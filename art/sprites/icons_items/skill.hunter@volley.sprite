@@ -1,0 +1,51 @@
+id: icon.skill.hunter@volley
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_hunter.0
+  b = it_c_hunter.1
+  c = it_c_hunter.2
+  d = it_c_hunter.3
+  e = it_steel.0
+  f = it_steel.1
+  g = it_steel.3
+  h = it_white.0
+  i = it_white.1
+  j = it_white.5
+  k = it_wood.0
+  l = it_wood.1
+  m = it_wood.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.adddddddddddddddddddddddddddda.
+.adddddddhiihdddhiihdddhiihddda.
+.addddddddijlihddijlihddijlihda.
+.addddddddimlhdddimlhdddimlhdda.
+.addddddddhmkddddhmkddddhmkddda.
+.adddddddddkkdddddkkdddddkkddda.
+.adddddddddkddddddkddddddkdddda.
+.addddddddlkdddddlkdddddlkdddda.
+.addddddddlkdddddlkdddddlkdddda.
+.acccccccclkccccclkccccclkcccca.
+.acccccccckcccccckcccccckccccca.
+.accccccclkccccclkccccclkccccca.
+.accccccclkccccclkccccclkccccca.
+.accccccclkccccclkccccclkccccca.
+.accccccckcccccckcccccckcccccca.
+.acccccclkccccclkccccclkcccccca.
+.acccecclkccecclkccecclkcccccca.
+.accccffgecccffgecccffgecccccca.
+.accccffgeeccfggeeccffgeeccccca.
+.accccefeeccceggecccefeecccccca.
+.abbbbbebbbbbbeebbbbbebbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

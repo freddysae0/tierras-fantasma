@@ -1,0 +1,45 @@
+id: icon.skill.druid@claw
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_blood.0
+  b = it_blood.1
+  c = it_blood.5
+  d = it_c_druid.0
+  e = it_c_druid.1
+  f = it_c_druid.2
+  g = it_c_druid.3
+---
+................................
+..dddddddddddddddddddddddddddd..
+.dgggggggggggggggggggggggggggdd.
+.dgggggggggggggaggggggaggggggad.
+.dggggggggggggbcaagggbcaagggbad.
+.dggggggggggggbcaggggbcaggggbad.
+.dggggggggggggbbaggggbbaggggbad.
+.dgggggggggggbcbagggbcbagggbcad.
+.dgggggggggggbcaggggbcaggggbcad.
+.dggggggggggbcaagggbcaagggbbbad.
+.dggggggggggbcaggggbcaggggbbagd.
+.dffffffffffbbaffffbbaffffbbafd.
+.dfffffffffbbaffffbbaffffbbaffd.
+.dfffffffffbbaffffbbaffffbbaffd.
+.dffffffffbbbafffbbbafffbbbaffd.
+.dffffffffbbaffffbbaffffbbafffd.
+.dffffffffbbaffffbbaffffbbafffd.
+.dfffffffbbaffffbbaffffbbaffffd.
+.dfffffffbbaffffbbaffffbbaffffd.
+.dfffffffbbaffffbbaffffbbaffffd.
+.dffffffbbaffffbbaffffbbafffffd.
+.dffffffbbaffffbbaffffbbafffffd.
+.deeeeebbaeeeebbaeeeebbaeeeeeed.
+.deeeeebbaeeeebbaeeeebbaeeeeeed.
+.deeeeebaeeeeebaeeeeebaeeeeeeed.
+.deeeebbaeeeebbaeeeebbaeeeeeeed.
+.deeeeabaeeeeabaeeeeabaeeeeeeed.
+.deeeeeaeeeeeeaeeeeeeaeeeeeeeed.
+.deeeeeeeeeeeeeeeeeeeeeeeeeeeed.
+.ddeeeeeeeeeeeeeeeeeeeeeeeeeedd.
+..dddddddddddddddddddddddddddd..
+................................

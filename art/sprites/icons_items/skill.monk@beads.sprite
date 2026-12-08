@@ -1,0 +1,53 @@
+id: icon.skill.monk@beads
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_monk.0
+  b = it_c_monk.1
+  c = it_c_monk.2
+  d = it_c_monk.3
+  e = it_jade.0
+  f = it_jade.1
+  g = it_jade.3
+  h = it_jade.4
+  i = it_jade.5
+  j = it_wood.0
+  k = it_wood.1
+  l = it_wood.2
+  m = it_wood.3
+  n = it_wood.4
+  o = it_wood.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddddddddddddddddddaa.
+.addddddddddddkkkjdddddddddddda.
+.addddddddkkjdkoojdkkjdddddddda.
+.adddddddkookknnmmjoojjddddddda.
+.adddddddjjjkjjjjjjmmjjddddddda.
+.adddddkjdjjjddddddjjjdkjddddda.
+.addddkojjddddddddddddknjjdddda.
+.addddkojjddddddddddddknjjdddda.
+.addddjkkjddddddddddddjnjjdddda.
+.accccckjcccccccccccccckjccccca.
+.accckkkjccccccccccccccknjjccca.
+.accckkmjccccccccccccccknljccca.
+.accckkmjcccccccccccccckkljccca.
+.acccjjmjcccccccccccccckkjjccca.
+.acccccjjcccccccccccccckkccccca.
+.accccknmjccccccccccccknjjcccca.
+.accccknmjccccccccccccknjjcccca.
+.accccjjjjccccccccccccjjjjcccca.
+.acccccjjckkjcccccckkjcjjccccca.
+.acccccccknnnkkkkkknnjjccccccca.
+.abbbbbbbjjjjjjjkkklljjbbbbbbba.
+.abbbbbbbbjjjbfiiebjjjbbbbbbbba.
+.abbbbbbbbbbbbfihebbbbbbbbbbbba.
+.abbbbbbbbbbbefhheebbbbbbbbbbba.
+.abbbbbbbbbbbbfhgebbbbbbbbbbbba.
+.abbbbbbbbbbbbehgebbbbbbbbbbbba.
+.abbbbbbbbbbbbbggebbbbbbbbbbbba.
+.aabbbbbbbbbbbbeeebbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

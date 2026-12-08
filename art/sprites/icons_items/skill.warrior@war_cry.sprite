@@ -1,0 +1,51 @@
+id: icon.skill.warrior@war_cry
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_bone.0
+  b = it_bone.1
+  c = it_bone.2
+  d = it_bone.3
+  e = it_bone.5
+  f = it_bronze.0
+  g = it_bronze.1
+  h = it_bronze.4
+  i = it_c_warrior.0
+  j = it_c_warrior.1
+  k = it_c_warrior.2
+  l = it_c_warrior.3
+  m = it_holy.5
+---
+................................
+..iiiiiiiiiiiiiiiiiiiiiiiiiiii..
+.iillllllllllllllllllllllllllii.
+.illlllllllllllllllllllllllllli.
+.illlllllllllllllllllllllllllli.
+.illllllllllllllllllllllmllllli.
+.illlllllllllllllllllllllmmllli.
+.illllllllllllllllllllllllmmlli.
+.illllllllllllllllllllmmlllmlli.
+.illlllllllllllllalllllmmllmmli.
+.illllllllllllllballllllmlllmli.
+.ikkkkkkkkkkkkkkbeakkkkkkmkkmki.
+.ikkkkkkkkkkkkkkbeakkkkkkmkkmki.
+.ikkkkkkkkkkkkgbeedakkkkkmkkmki.
+.ikkkkkkkkkkkgggeedakkkkkmkkmki.
+.ikkkkkkkkkkkbggeeccakkkmmkkmki.
+.ikkkkkkkkgbbbggdcccakkkmkkkmki.
+.ikkkkkkkgggdddhgcaaaakkmkkkmki.
+.ikkkkkkbeggdcchgbakkkkkkkkmkki.
+.ikkkkkbeeggcaafgfkkkkkkkkkkkki.
+.ikkkkbbddchgakkfkkkkkkkkkkkkki.
+.ikkkbbbdcchgkkkkkkkkkkkkkkkkki.
+.ijjaaccaaafgfjjjjjjjjjjjjjjjji.
+.ijjjacaajjjfjjjjjjjjjjjjjjjjji.
+.ijjjjaajjjjjjjjjjjjjjjjjjjjjji.
+.ijjjjjjjjjjjjjjjjjjjjjjjjjjjji.
+.ijjjjjjjjjjjjjjjjjjjjjjjjjjjji.
+.ijjjjjjjjjjjjjjjjjjjjjjjjjjjji.
+.ijjjjjjjjjjjjjjjjjjjjjjjjjjjji.
+.iijjjjjjjjjjjjjjjjjjjjjjjjjjii.
+..iiiiiiiiiiiiiiiiiiiiiiiiiiii..
+................................

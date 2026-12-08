@@ -1,0 +1,28 @@
+id: icon.map_marker@trainer
+size: 16x16
+kind: icon
+legend:
+  . = clear
+  a = it_paper.0
+  b = it_paper.1
+  c = it_paper.2
+  d = it_paper.3
+  e = it_paper.4
+  f = it_paper.5
+---
+................
+................
+................
+................
+................
+.ba..........ba.
+.bfbba....bbbba.
+.bffffbbbbffffa.
+.bffffffbfeedca.
+.bfeeeeebddddca.
+.bfeedddbddccca.
+.becccccbbbbbba.
+.aabbbbbbbbbbaa.
+...aaabbbbaaa...
+......aaba......
+................

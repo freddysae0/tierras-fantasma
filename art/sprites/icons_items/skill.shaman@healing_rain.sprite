@@ -1,0 +1,50 @@
+id: icon.skill.shaman@healing_rain
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_shaman.0
+  b = it_c_shaman.1
+  c = it_c_shaman.2
+  d = it_c_shaman.3
+  e = it_water.0
+  f = it_water.1
+  g = it_white.0
+  h = it_white.1
+  i = it_white.2
+  j = it_white.3
+  k = it_white.4
+  l = it_white.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.adddddddddddddddddddddddddddda.
+.addddddddddddhhhhhgdddddddddda.
+.adddddddddddhllllllggdddddddda.
+.addddddddddhlllllllkgdddddddda.
+.adddddddddhllllkkkkkkgddddddda.
+.addddddhhhllllkkjjjjjjgdddddda.
+.adddddhlllllkkjjjjjjjjjigdddda.
+.addddhllllkkkjjjjjjjjjjiigddda.
+.addddhllkkjjjjjjjjjjjjjiigddda.
+.acccchlkkjjjjjjjjjjjjiiiigccca.
+.accccggiiiiiiiiiiiiiiiiiigccca.
+.acccccgiiiiiiiiiiiiiiiiggcccca.
+.acccccgggggggggggggggggcccccca.
+.acccccccccccccccccccccccccccca.
+.acccccccccccccccccccccccccccca.
+.accccccfeccccccccccfecccccccca.
+.accccccfeccccccccccfecccccccca.
+.acccccfffeccccccccfffeccccccca.
+.accccceffecccccccceffeccccccca.
+.acccccceeccccfecccceecccccccca.
+.abbbbbbbbbbbbfebbbbbbbbbbbbbba.
+.abbbbbbbbbbbfffebbbbbbfebbbbba.
+.abbbbbbbbbfffffebbbbbbfebbbbba.
+.abbbbbbbbbffbeebbbbbbfffebbbba.
+.abbbbbbbbfffebbbbbbbbeffebbbba.
+.abbbbbbbbeffebbbbbbbbbeebbbbba.
+.abbbbbbbbbeebbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

@@ -1,0 +1,32 @@
+id: icon.buff@regeneration
+size: 16x16
+kind: icon
+legend:
+  . = clear
+  a = it_good.0
+  b = it_good.1
+  c = it_good.2
+  d = it_good.3
+  e = it_nature.0
+  f = it_nature.1
+  g = it_nature.2
+  h = it_nature.3
+  i = it_nature.4
+  j = it_nature.5
+---
+................
+..aaaaaaaaaaaa..
+.adddddddddddda.
+.adddddddddddda.
+.adddddddddddda.
+.addfffffffedda.
+.acfjjjjjjgeeca.
+.acejiijjjgeeca.
+.acceihhjggecca.
+.acccehhffeccca.
+.acccceefecccca.
+.abbbbbeebbbbba.
+.abbbbbbbbbbbba.
+.abbbbbbbbbbbba.
+..aaaaaaaaaaaa..
+................

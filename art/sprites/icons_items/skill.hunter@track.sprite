@@ -1,0 +1,47 @@
+id: icon.skill.hunter@track
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_hunter.0
+  b = it_c_hunter.1
+  c = it_c_hunter.2
+  d = it_c_hunter.3
+  e = it_root.0
+  f = it_root.1
+  g = it_root.2
+  h = it_root.3
+  i = it_root.4
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddfededdddddda.
+.adddddddddddddddddffffedddddda.
+.adddddddddddddddedeeeededdddda.
+.addddddddddddddfeeddddfeedddda.
+.addddddddddddddeeeddddeeedddda.
+.adddddddddddddddddfffeddddddda.
+.accccccccccccccccfiiieecccccca.
+.acccccccccccfececfihheecccccca.
+.acccccccccccffffeffggeecccccca.
+.accccccccceceeeecffeeeccccccca.
+.accccccccfeeccccfeecccccccccca.
+.acccccccceeecccceeecccccccccca.
+.acccccccccccfffeccccccccccccca.
+.accccccccccfiiieecccccccccccca.
+.acccccfececfihheecccccccccccca.
+.acccccffffeffggeecccccccccccca.
+.accceceeeecffeeeccccccccccccca.
+.abbfeebbbbfeebbbbbbbbbbbbbbbba.
+.abbeeebbbbeeebbbbbbbbbbbbbbbba.
+.abbbbbfffebbbbbbbbbbbbbbbbbbba.
+.abbbbfiiieebbbbbbbbbbbbbbbbbba.
+.abbbbfihheebbbbbbbbbbbbbbbbbba.
+.abbbbeeggeebbbbbbbbbbbbbbbbbba.
+.abbbbbeeeebbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

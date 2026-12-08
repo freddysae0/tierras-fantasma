@@ -1,0 +1,52 @@
+id: icon.skill.warlock@hex_breach
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_warlock.0
+  b = it_c_warlock.1
+  c = it_c_warlock.2
+  d = it_c_warlock.3
+  e = it_iron.0
+  f = it_iron.1
+  g = it_iron.4
+  h = it_iron.5
+  i = it_veil.0
+  j = it_veil.1
+  k = it_veil.2
+  l = it_veil.3
+  m = it_veil.4
+  n = it_veil.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddddddddddddddddddaa.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddjiddddddddddddda.
+.addddddddddddjnnidddddddddddda.
+.adddddddddddjnnnniddddddddddda.
+.addddddddddjnnnnmmidddddddddda.
+.adddddddddjnninmmmliddddddddda.
+.addddddddjnnnnimmmlkidddfeddda.
+.addddddddjnnnmiimmlkiddfeeedda.
+.accccccccjnnmmmimlfffffeccfeca.
+.accccccccjnnmmhiilfkkggeccfeca.
+.accccccccjnnmfffigfiieeeffecca.
+.acccccccfefhhfllgificecceeccca.
+.acccfeccecjggfllifffeeccccccca.
+.accfeeffecjffffiikkiccccccccca.
+.acfeccfeecjfmlfilkkiccccccccca.
+.aceeccfeeeffmliilkkiccccccccca.
+.acceffecccjnmlillkkiccccccccca.
+.accceeccccjnmilllkkiccccccccca.
+.acccccccccjnmiilkkkiccccccccca.
+.abbbbbbbbbjnmlilkkkibbbbbbbbba.
+.abbbbbbbbbinmliikkibbbbbbbbbba.
+.abbbbbbbbbbjmllikkibbbbbbbbbba.
+.abbbbbbbbbbjkkkiikibbbbbbbbbba.
+.abbbbbbbbbbjkkkkikibbbbbbbbbba.
+.abbbbbbbbbbiiiiiiiibbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

@@ -1,0 +1,47 @@
+id: icon.skill.paladin@consecration
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_paladin.0
+  b = it_c_paladin.1
+  c = it_c_paladin.2
+  d = it_c_paladin.3
+  e = it_holy.0
+  f = it_holy.1
+  g = it_holy.3
+  h = it_holy.4
+  i = it_holy.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddddddddddddddddddaa.
+.adddddddddddddddddddddddddddda.
+.addddddddddddddiddddddddddddda.
+.addddddddddddddiddddddddddddda.
+.addddddddddddddiddddddddddddda.
+.addddddddddddddiddddddddddddda.
+.addddddddddidddidddiddddddddda.
+.addddddddddidddidddiddddddddda.
+.addddddddddidddidddiddddddddda.
+.acccccccccciccciccciccccccccca.
+.acccccccccciccciccciccccccccca.
+.acccccciccciccciccciccciccccca.
+.acccccciccciccciccciccciccccca.
+.acccccciccciccciccciccciccccca.
+.acccccciccciccciccciccciccccca.
+.acccccciccciccciccciccciccccca.
+.acccccciccciccciccciccciccccca.
+.accccccifffifffifffiffficcccca.
+.accccffiiiiiiiiiiiiiiiiiecccca.
+.acccfiiihhhihhhihhhihhhiheccca.
+.abbfiihihhhihhhihhhihhhiheebba.
+.abbehhhhhhhhhhhhhhhhhhhhheebba.
+.abbbehhhhhhhhhhhhhhhhhggeebbba.
+.abbbbeegggggggggggggggeeebbbba.
+.abbbbbbeeeeeeeeeeeeeeeebbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

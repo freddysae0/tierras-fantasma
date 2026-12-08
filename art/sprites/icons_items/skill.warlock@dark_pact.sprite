@@ -1,0 +1,53 @@
+id: icon.skill.warlock@dark_pact
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_blood.0
+  b = it_blood.1
+  c = it_blood.2
+  d = it_blood.3
+  e = it_blood.4
+  f = it_blood.5
+  g = it_c_warlock.0
+  h = it_c_warlock.1
+  i = it_c_warlock.2
+  j = it_c_warlock.3
+  k = it_paper.0
+  l = it_paper.1
+  m = it_paper.2
+  n = it_paper.3
+  o = it_paper.4
+---
+................................
+..gggggggggggggggggggggggggggg..
+.ggjjjjjjjjjjjjjjjjjjjjjjjjjjgg.
+.gjjjjjjjjjjjjjjjjjjjjjjjjjjjjg.
+.gjjjjjjjjjjjjjjjjjjjjjjjjjjjjg.
+.gjjjjjjjjjjjjjjjjjjjjjjjjjjjjg.
+.gjjjjjlllllllllllllllllkjjjjjg.
+.gjjjjjlooooooooooooooookjjjjjg.
+.gjjjjjlooooooooooooooookjjjjjg.
+.gjjjjjloolllllllllllllmkjjjjjg.
+.gjjjjjloooooooooooooonmkjjjjjg.
+.giiiiilooooooooooooonmmkiiiiig.
+.giiiiiloolllllllllllllmkiiiiig.
+.giiiiiloooooooonnnnnnmmkiiiiig.
+.giiiiiloooooonnnnnnnnmmkiiiiig.
+.giiiiiloolllllllllllllmkiiiiig.
+.giiiiiloonnnnnnnnnnnnmmkiiiiig.
+.giiiiiloonnnnnnnnnnnnmmkiiiiig.
+.giiiiiloonnnnnnnfffbnmmkiiiiig.
+.giiiiiloonnnnnnffffebmmkiiiiig.
+.giiiiiloonnnnnfffeeebbmkiiiiig.
+.giiiiiloonbnnnffddddcbmkiiiiig.
+.ghhhhhloonebnnfeddddcbmkhhhhhg.
+.ghhhhhloomebmmbeddddbbmkhhhhhg.
+.ghhhhhlooeebmmmbcccbbmmkhhhhhg.
+.ghhhhhkkkaaaakkkaaaakkkkhhhhhg.
+.ghhhhhhhhhhhhhhhhhhhhhhhhhhhhg.
+.ghhhhhhhhhhhhhhhhhhhhhhhhhhhhg.
+.ghhhhhhhhhhhhhhhhhhhhhhhhhhhhg.
+.gghhhhhhhhhhhhhhhhhhhhhhhhhhgg.
+..gggggggggggggggggggggggggggg..
+................................

@@ -1,0 +1,53 @@
+id: icon.skill.paladin@judgement_hammer
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_paladin.0
+  b = it_c_paladin.1
+  c = it_c_paladin.2
+  d = it_c_paladin.3
+  e = it_holy.4
+  f = it_silver.0
+  g = it_silver.1
+  h = it_silver.2
+  i = it_silver.3
+  j = it_silver.4
+  k = it_silver.5
+  l = it_wood.0
+  m = it_wood.1
+  n = it_wood.4
+  o = it_wood.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddddeeddddddddddddaa.
+.addddeeddddddgeeeddddddeedddda.
+.adddddeeeedddgkgedddeeeeddddda.
+.addddddeeeeegkkkkggeeeedddddda.
+.adddddddeeeekkkkjkkkgeddddddda.
+.addddddddeekkkkjjjjjkkfdddddda.
+.adddddddddekkkjjjjiijjggfdddda.
+.adddddddddgkkjjiiiiiiiiihffdda.
+.addddddddeggiiiiiiiiiihhhfddda.
+.accccccceeeeggggiiiiiihhhfccca.
+.acccccceeeeeeeegghhiiihhfcccca.
+.accccceeeeccceeonghhhhhhfcccca.
+.acccceecccccceeollcffhhhfcccca.
+.acccccccccccccmnlccccfffccccca.
+.acccccccccccccmnlccccccfccccca.
+.accccccccccccmmmlcccccccccccca.
+.accccccccccccmmlccccccccccccca.
+.acccccccccccmmmlccccccccccccca.
+.acccccccccccmmlcccccccccccccca.
+.accccccccccmmmlcccccccccccccca.
+.abbbbbbbbbbmmlbbbbbbbbbbbbbbba.
+.abbbbbbbbbmmmlbbbbbbbbbbbbbbba.
+.abbbbbbbbbmmlbbbbbbbbbbbbbbbba.
+.abbbbbbbbmmmlbbbbbbbbbbbbbbbba.
+.abbbbbbbblllbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbblbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

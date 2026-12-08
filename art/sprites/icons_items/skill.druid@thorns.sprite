@@ -1,0 +1,49 @@
+id: icon.skill.druid@thorns
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_druid.0
+  b = it_c_druid.1
+  c = it_c_druid.2
+  d = it_c_druid.3
+  e = it_flower_violet.0
+  f = it_flower_violet.1
+  g = it_flower_violet.3
+  h = it_flower_violet.4
+  i = it_wood.0
+  j = it_wood.1
+  k = it_wood.4
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.adddddddddddddddddddddddddddda.
+.addddddddddddddddddddddddeddda.
+.addddddddddddddddddddddffffeda.
+.addddddddddddddddddddddffhhfia.
+.adddddddddddddddddddidffhhhfea.
+.addddddddddddddddddddikhhggeda.
+.adddddddddddddddddddddjfffeeda.
+.adddddddddddddddddddddjjjeddda.
+.addddddddddddddddddddjjjidddda.
+.acccccccccccccccccccjjjiccccca.
+.acccccccccccciccccccjjicccccca.
+.accccccccccccjiccccjjiccccccca.
+.accccccccccccjkicjjjicccccccca.
+.accccccccccccjkjjjjiicccccccca.
+.accccccccccccjjjiiciicccccccca.
+.accccicccccjjjiiccciicccccccca.
+.accccciiicjjiiccccccicccccccca.
+.accccccijjjiccccccccccccccccca.
+.acccccccjjicccccccccccccccccca.
+.accccccjjiccccccccccccccccccca.
+.abbbbbjjibbbbbbbbbbbbbbbbbbbba.
+.abbbbjjibbbbbbbbbbbbbbbbbbbbba.
+.abbbjjibbbbbbbbbbbbbbbbbbbbbba.
+.abbjjibbbbbbbbbbbbbbbbbbbbbbba.
+.abijibbbbbbbbbbbbbbbbbbbbbbbba.
+.abbibbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

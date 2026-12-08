@@ -1,0 +1,32 @@
+id: icon.buff@fear
+size: 16x16
+kind: icon
+legend:
+  . = clear
+  a = it_bad.0
+  b = it_bad.1
+  c = it_bad.2
+  d = it_bad.3
+  e = it_mist.0
+  f = it_mist.1
+  g = it_mist.3
+  h = it_mist.4
+  i = it_mist.5
+  j = it_shadow.1
+---
+................
+..aaaaaaaaaaaa..
+.adddddddddddda.
+.adddfffffeddda.
+.addfiiiiihedda.
+.addfihhhhhedda.
+.accfijhhjhecca.
+.accfijhhjhgeca.
+.accfhhhhhhgeca.
+.accfhhjjhhgeca.
+.accfhhjjgggeca.
+.abbfffffffeeba.
+.abbebebebebeba.
+.abbbbbbbbbbbba.
+..aaaaaaaaaaaa..
+................

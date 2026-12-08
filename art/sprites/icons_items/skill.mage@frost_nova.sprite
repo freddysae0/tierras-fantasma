@@ -1,0 +1,47 @@
+id: icon.skill.mage@frost_nova
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_mage.0
+  b = it_c_mage.1
+  c = it_c_mage.2
+  d = it_c_mage.3
+  e = it_frost.0
+  f = it_frost.1
+  g = it_frost.3
+  h = it_frost.4
+  i = it_frost.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.adddddddddddddddddddddddddddda.
+.adddddddddddddffedddddddddddda.
+.adddddddddddddfiedddddddddddda.
+.addddddddddeedfiedfeddddddddda.
+.adddddddddddeeiiffedddddddddda.
+.adddddeddddddeihfeddddedddddda.
+.adddddeeddddddfhedddddedddddda.
+.adddffieddddddfhedddddedfeddda.
+.addfiiieddddddfieddddfiiieedda.
+.acceiihhecccccfieccccfiieeecca.
+.acccffhhheecccfieccfffhhecccca.
+.acceeecehiihecfihfffffffeeccca.
+.aceccccceehhhiiihhhfeececeecca.
+.accccccccceehiiiheeeccccccccca.
+.accccccccccciihhheccccccccccca.
+.acccccccccffihhhhhheccccccccca.
+.accecccccffffhhhgghhecccfeccca.
+.acceeffffffeecfheeeeeffffeccca.
+.accccffffeecccfhecceeffffcccca.
+.acceffffecccccfheccccfgggeecca.
+.abbbffeebbbbbbfhebbbefeegebbba.
+.abbbeebebbbbbbfhebbbbebbeebbba.
+.abbbbbeebbbbbbfhebbbbbebbbbbba.
+.abbbbbbebbbbbfiheebbbebbbbbbba.
+.abbbbbbbbbbbffigeeebbbbbbbbbba.
+.abbbbbbbbbbeebggebeebbbbbbbbba.
+.abbbbbbbbbbbbbeeebbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

@@ -1,0 +1,51 @@
+id: icon.racial@goblin
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_bronze.0
+  b = it_bronze.1
+  c = it_bronze.2
+  d = it_bronze.3
+  e = it_bronze.4
+  f = it_gold.0
+  g = it_gold.1
+  h = it_gold.3
+  i = it_gold.5
+  j = it_veil.0
+  k = it_veil.1
+  l = it_veil.2
+  m = it_veil.3
+---
+................................
+..jjjjjjjjjjjjjjjjjjjjjjjjjjjj..
+.jmmmmmmmmmmmmmmmmmmmmmmmmmmmmj.
+.jmmmmmmmmmmmmmmmmmmmmmmmmmmmmj.
+.jmmmmmmmmmmmmmmmmmmmmmmmmmmmmj.
+.jmmmmmmmmmmmmmmmmmmmmmmmmmmmmj.
+.jmmmmmmmmmmmmmmmmmmmmmmmmmmmmj.
+.jmmmmmmmmmmmmmmmmmmmmbbammmmmj.
+.jmmmmmmmmmmmmmmmmbbbbbaaammmmj.
+.jmmmmmmmmmmmbbbbbaaaaammammmmj.
+.jmmmmmmbbbbbaabbammmmmggifmmmj.
+.jllbbbbaaaaallbdallllgiiiffllj.
+.jllaaaalllllllbdallllfihhffllj.
+.jlllllalllllllbdalllllgggflllj.
+.jlllllalllllllbdallbbbeeeebbaj.
+.jlllllalllllllbdallaeeeedddbaj.
+.jlllllalllllllbdalllaaaaaaaalj.
+.jlllllalllllllbdallllllllllllj.
+.jbbbbbbbbballlbdallllllllllllj.
+.jaeeeedddballlbdallllllllllllj.
+.jlaaaaaaaallllbdallllllllllllj.
+.jlllllllllllllbdallllllllllllj.
+.jkkkkkkkkkkkkkbdakkkkkkkkkkkkj.
+.jkkkkkkkkkkkkkbdakkkkkkkkkkkkj.
+.jkkkkkkkkkkkkkbdakkkkkkkkkkkkj.
+.jkkkkkkkkkkkkkbdakkkkkkkkkkkkj.
+.jkkkkkkkkbbbbbdddbbbbakkkkkkkj.
+.jkkkkkkkkbddddcccccccakkkkkkkj.
+.jkkkkkkkkaaaaaaaaaaaaakkkkkkkj.
+.jkkkkkkkkkkkkkkkkkkkkkkkkkkkkj.
+..jjjjjjjjjjjjjjjjjjjjjjjjjjjj..
+................................

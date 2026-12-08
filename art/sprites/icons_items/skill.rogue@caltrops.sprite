@@ -1,0 +1,47 @@
+id: icon.skill.rogue@caltrops
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_rogue.0
+  b = it_c_rogue.1
+  c = it_c_rogue.2
+  d = it_c_rogue.3
+  e = it_steel.0
+  f = it_steel.1
+  g = it_steel.3
+  h = it_steel.4
+  i = it_steel.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddfeddddddda.
+.adddddddfeddddddddddfeddddddda.
+.adddddddfeddddddddddfeddddddda.
+.adddddddfedddddddddfihedddddda.
+.addddddfiheddddddddfihedddddda.
+.addddddfiheddddddddfhhedddddda.
+.addddddfhhedddddddfhhhheddddda.
+.adddddfhhhhedddddfhhhhhhedddda.
+.accccfhhhhhhecccfhhggggggeccca.
+.acccfhhggggggecfffeeeeeeggecca.
+.accfffeeeeeeggffeecccccceeeeca.
+.aceeeecccccceeeeccccccccccccca.
+.acccccccccccccccccccfeccccccca.
+.accccccccfecccccccccfeccccccca.
+.accccccccfecccccccccfeccccccca.
+.accccccccfeccccccccfihecccccca.
+.acccccccfihecccccccfihecccccca.
+.acccccccfihecccccccfhhecccccca.
+.acccccccfhheccccccfhhhheccccca.
+.abbbbbbfhhhhebbbbfhhhhhhebbbba.
+.abbbbbfhhhhhhebbfhhggggggebbba.
+.abbbbfhhggggggffffeeeeeeggebba.
+.abbbfffeeeeeegfffebbbbbbeeeeba.
+.abbeeeebbbbbbeeeebbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................
