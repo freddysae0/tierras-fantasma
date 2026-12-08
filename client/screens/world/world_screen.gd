@@ -24,6 +24,7 @@ var _tick_accumulator := 0.0
 ## Waypoints of the click-to-move route (tiles); empty when not walking to a click.
 var _route: Array[Vector2] = []
 var _ready_logged := false
+var _autowalk_left := 0.0
 
 
 func _ready() -> void:
@@ -67,6 +68,14 @@ func _ready() -> void:
 	if not intro.is_empty():
 		hud.system_line(tr("INTRO_%s" % GameData.race(intro["race_id"]).get("code", "human").to_upper()))
 		Game.session.erase("intro")
+
+
+func _exit_tree() -> void:
+	if player != null:
+		Log.info("world.left", {"x": snappedf(player.position.x, 0.01), "y": snappedf(player.position.y, 0.01),
+			"inputs": player.sequence, "pending": player.pending.size(), "corrections": player.corrections,
+			"chunks_downloaded": controller.chunks_downloaded, "chunks_from_cache": controller.chunks_from_cache,
+			"entities": view.views.size()})
 
 
 func _on_object_created(fields: Dictionary) -> void:
@@ -114,6 +123,9 @@ func _input_direction() -> int:
 	if hud.blocks_movement():
 		_route.clear()
 		return 0
+	if _autowalk_left > 0.0:
+		_autowalk_left -= Movement.TICK_SECONDS
+		return 3  # east
 	var v := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if v != Vector2.ZERO:
 		_route.clear()
@@ -193,7 +205,9 @@ func _update_status() -> void:
 	if not loading and not _ready_logged:
 		_ready_logged = true
 		Log.info("world.ready", {"chunks": view.chunks.size(), "from_cache": controller.chunks_from_cache,
-			"downloaded": controller.chunks_downloaded, "entities": view.views.size()})
+			"downloaded": controller.chunks_downloaded, "entities": view.views.size(),
+			"x": snappedf(player.position.x, 0.01), "y": snappedf(player.position.y, 0.01)})
+		_autowalk_left = Game.args.autowalk_seconds
 		_after_ready()
 
 

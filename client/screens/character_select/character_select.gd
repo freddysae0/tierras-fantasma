@@ -18,6 +18,7 @@ var _delete: Button
 var _create: Button
 var _selected := {}
 var _list_arrived := false
+var _autocreated := false
 
 
 func _ready() -> void:
@@ -74,10 +75,26 @@ func _on_characters(characters: Array, last_guid: int) -> void:
 			if c["name"].to_lower() == Game.args.autochar.to_lower():
 				controller.enter(c)
 				return
+		if not Game.args.autocreate.is_empty() and not _autocreated:
+			_autocreated = true
+			_auto_create(Game.args.autocreate)
+			return
 	if await Game.take_shot("character_select"):
 		Game.change_screen(CREATE)
 	elif not Game.args.shots_directory.is_empty() and not preselect.is_empty():
 		controller.enter(preselect)  # shots: the selection was already captured
+
+
+## Test mode (--autocreate): create the character without the creation screen.
+func _auto_create(spec: Dictionary) -> void:
+	var creator := CharacterCreateController.new(Game.world)
+	creator.log_event = Log.info
+	creator.set_race(spec["race_id"])
+	creator.set_class(spec["class_id"])
+	creator.status_changed.connect(func(key: String, is_error: bool) -> void: UiKit.show_status(_status, key, is_error))
+	creator.created.connect(func(_guid: int) -> void: controller.refresh())
+	creator.create(spec["name"])
+	set_meta("auto_creator", creator)  # keep it alive until the answer arrives
 
 
 func _row_text(c: Dictionary) -> String:

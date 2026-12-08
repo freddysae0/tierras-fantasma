@@ -16,6 +16,11 @@ var autologin_account := ""
 ## (command lines end up in shell history and process lists).
 var autologin_password := ""
 var autochar := ""
+## --autocreate=Name:race_id:class_id creates that character if it is missing
+## (with --autochar=Name it then enters with it).
+var autocreate := {}
+## --autowalk=N walks east for N seconds once in the world (movement tests).
+var autowalk_seconds := 0.0
 var shots_directory := ""
 var quit_after_seconds := 0.0
 var mute := false
@@ -63,6 +68,17 @@ func _parse_one(arg: String) -> void:
 			autologin_account = _required(name, value)
 		"--autochar":
 			autochar = _required(name, value)
+		"--autocreate":
+			var parts := value.split(":")
+			if parts.size() == 3 and parts[1].is_valid_int() and parts[2].is_valid_int():
+				autocreate = {"name": parts[0], "race_id": parts[1].to_int(), "class_id": parts[2].to_int()}
+			else:
+				errors.append("--autocreate needs Name:race_id:class_id")
+		"--autowalk":
+			if value.is_valid_float() and value.to_float() > 0.0:
+				autowalk_seconds = value.to_float()
+			else:
+				errors.append("--autowalk needs a positive number of seconds")
 		"--shots":
 			shots_directory = _required(name, value)
 		"--quit-after":

@@ -53,7 +53,8 @@ func _request(method: int, path: String, body: Dictionary) -> Dictionary:
 	var response: Array = await http.request_completed  # [result, code, headers, body]
 	http.queue_free()
 	var status: int = response[1] if response[0] == HTTPRequest.RESULT_SUCCESS else 0
-	var parsed: Variant = JSON.parse_string((response[3] as PackedByteArray).get_string_from_utf8())
+	var raw := (response[3] as PackedByteArray).get_string_from_utf8()
+	var parsed: Variant = JSON.parse_string(raw) if not raw.is_empty() else null
 	var reply_body: Dictionary = parsed if typeof(parsed) == TYPE_DICTIONARY else {}
 	log_event.call("auth.http", {"path": path, "status": status, "ms": Time.get_ticks_msec() - start,
 		"result": reply_body.get("result", "")})  # never the body: it can hold the token
