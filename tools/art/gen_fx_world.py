@@ -141,21 +141,32 @@ def breach_capture() -> list:
 # ---------------------------------------------------------------- weather
 
 def mist(seed: str) -> list:
-    """Wisps of fog drifting across the map, seamless on 128 x 128."""
+    """Long wisps of fog drifting across the map, seamless on 128 x 128.
+
+    Each wisp is a band that runs left to right and wraps around: its centre
+    line waves gently and its thickness swells and thins (sums of sines whose
+    periods divide 128, so both ends meet). Three tones: a pale rim, a body
+    and a bright core only where the wisp is thickest."""
     c = new(128, 128, wrap=True)
     r = rng(seed)
-    banks = []
-    for _ in range(7):
-        x, y = r.randrange(128), r.randrange(128)
-        banks.append([(x + dx * 7, y + r.randrange(-3, 4), r.uniform(5, 9)) for dx in range(r.randrange(3, 6))])
-    for layer, (grow, name, lift) in enumerate(((1.0, "fx_mist.0", 0), (0.75, "fx_mist.1", -1.5), (0.4, "fx_mist.2", -2.5))):
-        for bank in banks:
-            for x, y, rad in bank:
-                for yy in range(int(y - rad), int(y + rad) + 1):
-                    for xx in range(int(x - rad * 1.8), int(x + rad * 1.8) + 1):
-                        d = ((xx - x) / (rad * 1.8 * grow)) ** 2 + ((yy - y - lift) / (rad * 0.6 * grow)) ** 2
-                        if d <= 1:
-                            c.set(xx, yy, name)
+    for i in range(5):
+        y0 = i * 128 / 5 + r.uniform(-6, 6)  # spread over the height, so no empty strip
+        waves = [(r.choice((1, 2)), r.uniform(0, 6.28), r.uniform(2.0, 5.0))]
+        swells = [(1, r.uniform(0, 6.28)), (2, r.uniform(0, 6.28))]
+        peak = r.uniform(6.0, 9.0)
+        for x in range(128):
+            t = x / 128 * 2 * math.pi
+            centre = y0 + sum(a * math.sin(k * t + ph) for k, ph, a in waves)
+            swell = sum(math.sin(k * t + ph) for k, ph in swells) / 2  # -1 .. 1
+            half = peak * (swell + 0.55) / 1.55
+            if half <= 0.8:
+                continue  # the wisp breaks here
+            for y in range(math.floor(centre - half), math.ceil(centre + half) + 1):
+                d = abs(y - centre) / half
+                if d > 1:
+                    continue
+                name = "fx_mist.2" if d < 0.3 and half > 3 else "fx_mist.1" if d < 0.7 else "fx_mist.0"
+                c.set(x, y, name)
     return [c]
 
 

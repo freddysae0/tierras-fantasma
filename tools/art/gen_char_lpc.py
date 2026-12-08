@@ -70,6 +70,9 @@ class Pose:
     dx: int          # move from the first walk frame of that direction
     dy: int
     hand: tuple[int, int] | None  # the weapon hand, in cell coordinates
+    head_box: tuple[int, int, int, int]  # where the head is drawn in this cell (x0, y0, x1, y1)
+    arms: frozenset = frozenset()  # front views: arm pixels crossing the chest
+    lying: tuple[int, int, int, int] | None = None  # last "hurt" frame: the head's box, pieces stay inside it
 
 
 def _load(path: str) -> np.ndarray:
@@ -124,8 +127,56 @@ def poses(template: str = "male") -> dict[tuple[int, int], Pose]:
                             best = (score, d, flipped, dx, dy)
         _, d, flipped, dx, dy = best
         hand = _hand(body, head, row, frame, expected, anim, cores[expected])
-        out[(row, frame)] = Pose(d, flipped, dx, dy, hand)
+        arms = _arms_on_chest(body, row, frame, expected, dx, dy) if expected == 2 else frozenset()
+        box = tuple(int(v) for v in box)
+        lying = (box[0] - 2, box[1] - 2, box[2] + 2, box[3] + 2) if anim == "hurt" and frame == 5 else None
+        out[(row, frame)] = Pose(d, flipped, dx, dy, hand, box, arms, lying)
     return out
+
+
+# The chest in the first front walk frame: where an arm can cross in front of
+# the torso (and where our pieces sit).
+CHEST = (23, 34, 40, 52)
+
+
+OUTLINE = (39, 25, 32)  # the LPC body outline color
+
+
+def _arms_on_chest(body: np.ndarray, row: int, frame: int, direction: int, dx: int, dy: int) -> frozenset:
+    """Front views: an arm that crosses in front of the chest is a band of
+    skin drawn between two dark outline lines INSIDE the body (the torso only
+    has its outline around the silhouette). A skin pixel of the chest with an
+    inner outline pixel a few px above it and another a few px below it is on
+    such a band. Only the mask is kept: our pieces leave it uncovered."""
+    if row == WALK_ROW + 2:
+        return frozenset()  # in the walk the arms hang at the sides
+    cell = _cell(body, row, frame)
+    opaque = cell[:, :, 3] > 0
+    line = opaque & np.all(cell[:, :, :3] == OUTLINE, axis=2)
+    padded = np.pad(opaque, 1)
+    inside = padded[:-2, 1:-1] & padded[2:, 1:-1] & padded[1:-1, :-2] & padded[1:-1, 2:]
+    inner_line = line & inside  # outline pixels with body all around: drawn over the body
+    skin = opaque & ~line
+    x0, y0, x1, y1 = CHEST
+    out = set()
+    reach = 6
+    for y in range(max(0, y0 + dy), min(CELL, y1 + dy + 1)):
+        for x in range(max(0, x0 + dx), min(CELL, x1 + dx + 1)):
+            if not skin[y, x]:
+                continue
+            above = inner_line[max(0, y - reach):y, x].any()
+            below = inner_line[y + 1:y + 1 + reach, x].any()
+            if above and below:
+                out.add((x, y))
+    # the band's own outline goes with it, and a lone pixel is not an arm
+    band = {p for p in out if sum((p[0] + a, p[1] + b) in out for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) >= 2}
+    edges = set()
+    for x, y in band:
+        for nx in (x - 1, x, x + 1):
+            for ny in (y - 1, y, y + 1):
+                if 0 <= nx < CELL and 0 <= ny < CELL and inner_line[ny, nx]:
+                    edges.add((nx, ny))
+    return frozenset(band | edges)
 
 
 def _match(cell: np.ndarray, ref: np.ndarray, dx: int, dy: int) -> int:
