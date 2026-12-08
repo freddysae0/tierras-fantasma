@@ -1,6 +1,6 @@
 # Botín
 
-> **Estado:** spec, sin implementar. · **Versión del juego:** v0.1 (botín de criaturas en solitario, recolección de Minería y Herboristería, botín de las batallas por Brechas) · v0.2 (reparto en grupo con los cuatro modos, Desuello, Pesca) · **Depende de:** objetos (`09-objetos.md`), inventario (`10-inventario-y-equipo.md`), moneda y correo (`11-moneda-vendedores-y-comercio.md`), profesiones (`13-profesiones-y-fabricacion.md`), criaturas y combate, grupos, batallas por Brechas, mundo por semilla.
+> **Estado:** implementado (v0.1): botín de criaturas en solitario, `roll` y `grant`; la recolección es del sistema 13 y la entrega de recompensas de Brechas del 18. · **Versión del juego:** v0.1 (botín de criaturas en solitario, recolección de Minería y Herboristería, botín de las batallas por Brechas) · v0.2 (reparto en grupo con los cuatro modos, Desuello, Pesca) · **Depende de:** objetos (`09-objetos.md`), inventario (`10-inventario-y-equipo.md`), moneda y correo (`11-moneda-vendedores-y-comercio.md`), profesiones (`13-profesiones-y-fabricacion.md`), criaturas y combate, grupos, batallas por Brechas, mundo por semilla.
 
 ## Qué es
 Lo que se gana al matar una criatura, al picar una veta, al coger una planta, al desollar una piel y al terminar una batalla por una Brecha. El jugador abre el cadáver o el nodo, ve una ventana con monedas y objetos y los recoge. En grupo, el botín se reparte según el modo que elija el líder (libre, por turnos, maestro despojador o necesidad/codicia) y los objetos buenos se sortean. Después de cada batalla de las 00:00, 06:00, 12:00 y 18:00, el botín de la Brecha llega por correo.
@@ -168,6 +168,16 @@ R38. Los pícaros del bando ganador que participaron hacen una tirada extra con 
 20. Reintentar el trabajo de una batalla ya escrita: no se crean cartas ni filas nuevas en `battle_reward`.
 21. Repetir una batalla con su semilla: mismas recompensas, incluida la tirada extra de los pícaros.
 22. Reino en v0.1: ninguna tabla entrega objetos de calidad rara o épica.
+
+## Implementación v0.1 (decisiones tomadas al implementar)
+- **Código:** `server/src/game/systems/s12_loot/` (`loot_tables.*`: carga, validación y tirada; `loot_service.*`: cadáveres, ventana, `grant`; `system.cpp`). Documento ODD: `odd/tasks/sistema-12-botin.md`.
+- **Datos:** `server/data/s12_loot/*.json`, una tabla por `loot_id` con sus entradas (`item` o `reference`, `chance` en milésimas, `group`, `min`, `max`, `quest`, `min_game_version`). Un solo espacio de ids para todas las fuentes (`source` es informativo), así `ILoot::roll` sirve igual a criaturas, misiones y Brechas (tablas 1801-1804).
+- **Generador:** SplitMix64 propio, no las distribuciones de la biblioteca estándar: la misma semilla da el mismo botín con cualquier compilador. La semilla va en `loot.generated`.
+- **Moneda:** `money_min`/`money_max` de `creature_template` (08) si los da; si no, `money_per_level` de la tabla × nivel de la criatura.
+- **Derecho:** exclusivo del que tiene el tap (y de los miembros de su grupo en el momento de la muerte, si existe 15) hasta que expira a los 5 minutos. `Loot.FreeForAllSeconds` (0 por defecto) permite liberarlo para la facción del dueño pasado un tiempo (pregunta abierta).
+- **Fin del botín:** al vaciarse y cerrarse todas las ventanas, o al expirar, se publica `LootCleared` y el sistema 08 decide cuándo desaparece el cadáver. `SMSG_LOOT_AVAILABLE` marca el cadáver como saqueable para el dueño (1) y lo apaga (0).
+- **`grant`:** guarda lo que cabe; el resto va por `IMoney::send_system_mail` (correo de 11) y, si no hay correo, a un buzón pendiente propio (`character_loot_pending`) que se entrega al entrar al mundo y cada `Loot.PendingRetrySeconds`. `roll` no da objetos de misión (no conoce al jugador).
+- **Fuera de la v0.1 de este sistema:** reparto en grupo y tiradas (v0.2), recolección (13), recompensas de batalla en la transacción de 18 (las entrega 18 con `roll` + `grant`).
 
 ## Preguntas abiertas
 - **Duración del cadáver y del derecho:** propuesta de 5 minutos; ¿se libera el botín para cualquiera de la facción pasado un tiempo, como hace WoW con algunos objetos?
