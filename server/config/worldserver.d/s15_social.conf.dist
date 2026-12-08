@@ -1,0 +1,22 @@
+# System 15 · Social, grupos y hermandades (docs/sistemas/15-social-grupos-y-hermandades.md)
+
+# Friends and ignored per character (R1).
+Social.MaxFriends = 50
+Social.MaxIgnores = 50
+# Friend additions per character and minute.
+Social.FriendAddsPerMinute = 10
+
+# Groups (R12-R17).
+Social.Group.MaxMembers = 5
+Social.Group.InviteSeconds = 60
+Social.Group.InvitesPerMinute = 10
+Social.Group.LeaderOfflineSeconds = 300
+
+# Guilds (R29-R34, R40). Cost in copper, charged with IMoney.
+Social.Guild.CreateLevel = 10
+Social.Guild.CreateCost = 1000
+Social.Guild.MaxMembers = 250
+Social.Guild.InviteSeconds = 60
+Social.Guild.InvitesPerMinute = 10
+Social.Guild.JoinCooldownSeconds = 86400
+Social.Guild.RosterIntervalSeconds = 5

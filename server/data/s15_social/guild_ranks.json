@@ -1,0 +1,10 @@
+{
+  "doc": "Rangos por defecto al fundar una hermandad (docs/sistemas/15-social-grupos-y-hermandades.md, tabla de permisos). El primero es el Maestre (rango 0). rights: nombres de la tabla de permisos o \"all\".",
+  "ranks": [
+    { "name": "Maestre", "rights": ["all"] },
+    { "name": "Oficial", "rights": ["chat_listen", "chat_speak", "officer_listen", "officer_speak", "invite", "remove", "promote", "demote", "set_motd", "edit_public_note", "view_officer_note", "edit_officer_note", "edit_info"] },
+    { "name": "Veterano", "rights": ["chat_listen", "chat_speak", "invite", "edit_public_note"] },
+    { "name": "Miembro", "rights": ["chat_listen", "chat_speak"] },
+    { "name": "Aspirante", "rights": ["chat_listen"] }
+  ]
+}
