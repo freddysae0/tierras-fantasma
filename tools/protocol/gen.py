@@ -20,11 +20,17 @@ SOURCE = ROOT / "shared" / "protocol" / "opcodes.json"
 TYPES = {"u8", "u16", "u32", "u64", "i32", "f32", "string"}
 STATES = ["unauthenticated", "authenticated", "in_world"]
 DIRECTIONS = {"client_to_server", "server_to_client"}
+SERVICES = {"authserver", "worldserver"}
+ENUM_TYPES = {"u8", "u16", "u32"}
 NAME_RE = re.compile(r"^(CMSG|SMSG)_[A-Z0-9_]+$")
 
 
 def load():
     data = json.loads(SOURCE.read_text(encoding="utf-8"))
+    enums = data.get("enums", {})
+    for enum_name, enum in enums.items():
+        if enum["type"] not in ENUM_TYPES or not enum["values"] or len(set(enum["values"])) != len(enum["values"]):
+            raise SystemExit(f"opcodes.json, enum {enum_name}: tipo u8/u16/u32 y valores no vacíos ni repetidos")
     seen_names, seen_values = set(), set()
     for op in data["opcodes"]:
         name, value = op["name"], int(op["opcode"], 16)
@@ -39,11 +45,19 @@ def load():
             problems.append(f"dirección desconocida: {op['direction']}")
         if (op["direction"] == "client_to_server") != name.startswith("CMSG_"):
             problems.append("CMSG_ va de cliente a servidor y SMSG_ de servidor a cliente")
+        if op.get("service", "worldserver") not in SERVICES:
+            problems.append(f"service desconocido: {op.get('service')}")
         if op["state"] not in STATES:
             problems.append(f"estado desconocido: {op['state']}")
         for field in op.get("fields", []):
             if field["type"] not in TYPES:
                 problems.append(f"tipo desconocido en {field['name']}: {field['type']}")
+            if "enum" in field:
+                enum = enums.get(field["enum"])
+                if enum is None:
+                    problems.append(f"enum desconocido en {field['name']}: {field['enum']}")
+                elif enum["type"] != field["type"]:
+                    problems.append(f"{field['name']}: el tipo no coincide con el de su enum {field['enum']}")
         if problems:
             raise SystemExit(f"opcodes.json, {name}: " + "; ".join(problems))
         seen_names.add(name)
@@ -56,10 +70,18 @@ def cpp_header(data):
     lines = [note, "#pragma once", "", "#include <cstdint>", "", "namespace tf {", ""]
     lines.append(f"constexpr std::uint32_t kProtocolVersion = {data['version']};")
     lines.append("")
+    for enum_name, enum in data.get("enums", {}).items():
+        lines.append(f"// {enum.get('doc', '')}".rstrip())
+        lines.append(f"enum class {enum_name} : std::{enum['type'].replace('u', 'uint')}_t {{")
+        for i, value in enumerate(enum["values"]):
+            lines.append(f"    {value} = {i},")
+        lines.append("};")
+        lines.append("")
     lines.append("enum class Opcode : std::uint16_t {")
     for op in data["opcodes"]:
-        fields = ", ".join(f"{f['name']}:{f['type']}" for f in op.get("fields", [])) or "sin campos"
-        lines.append(f"    {op['name']} = 0x{int(op['opcode'], 16):04X},  // {fields}")
+        fields = ", ".join(f"{f['name']}:{f.get('enum', f['type'])}" for f in op.get("fields", [])) or "sin campos"
+        service = op.get("service", "worldserver")
+        lines.append(f"    {op['name']} = 0x{int(op['opcode'], 16):04X},  // {service} · {fields}")
     lines.append("};")
     lines.append("")
     lines.append("// Minimum session state, as declared in opcodes.json:")

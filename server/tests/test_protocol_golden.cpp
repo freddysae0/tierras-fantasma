@@ -56,6 +56,17 @@ const std::map<std::string, std::function<std::vector<std::uint8_t>()>>& packet_
         {"ping_seq_1234", [] { return ping_like(tf::Opcode::CMSG_PING, 1234); }},
         {"pong_seq_1234", [] { return ping_like(tf::Opcode::SMSG_PONG, 1234); }},
         {"ping_seq_max", [] { return ping_like(tf::Opcode::CMSG_PING, 0xFFFFFFFFu); }},
+        {"logon_result_suspended",
+         [] {
+             // SMSG_AUTH_LOGON_RESULT: suspended until 2027-01-01 00:00 UTC, reason for the player.
+             tf::ByteBuffer payload;
+             payload.write_u8(static_cast<std::uint8_t>(tf::LogonResult::LOGON_SUSPENDED));
+             payload.write_u32(0);                // wait_seconds
+             payload.write_u64(1798761600ull);    // suspended_until
+             payload.write_string("Spam en el chat");
+             payload.write_u8(0);                 // deletion_cancelled
+             return frame(tf::Opcode::SMSG_AUTH_LOGON_RESULT, payload);
+         }},
     };
     return builders;
 }
