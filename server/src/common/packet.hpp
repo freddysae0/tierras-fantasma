@@ -25,7 +25,13 @@ struct PacketHeader {
 struct Packet {
     Opcode opcode;
     ByteBuffer payload;
+    // Transport channel (net::Channel): 0 = reliable and ordered (default),
+    // 1 = unreliable and sequenced (movement, docs/sistemas/21). Not sent on the wire.
+    std::uint8_t channel = 0;
 };
+
+constexpr std::uint8_t kReliableChannel = 0;
+constexpr std::uint8_t kUnreliableChannel = 1;
 
 std::array<std::uint8_t, kHeaderSize> encode_header(PacketHeader header);
 // Rejects input shorter than the header and payloads above kMaxPayloadSize.

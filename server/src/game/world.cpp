@@ -149,7 +149,9 @@ void World::flush_network() {
     for (auto& [id, session] : sessions_) {
         auto it = connection_by_session_.find(id);
         if (it == connection_by_session_.end()) continue;
-        for (const auto& packet : session->take_outbox()) deps_.network->send(it->second, packet);
+        for (const auto& packet : session->take_outbox()) {
+            deps_.network->send(it->second, packet, static_cast<net::Channel>(packet.channel));
+        }
         if (session->close_requested()) deps_.network->disconnect(it->second);
     }
     deps_.network->flush();
