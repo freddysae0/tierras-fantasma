@@ -265,3 +265,42 @@ func test_teleport_resets_the_prediction() -> void:
 	p.acknowledge(4, Vector2(200.2, 300), 4.0)
 	assert_almost_eq(p.position.x, 200.2, 0.0001)
 	assert_eq(p.corrections, 0)
+
+
+# --- Rules v2 (proposed): run and swim ------------------------------------------
+
+func test_proposed_run_and_swim_cases() -> void:
+	var path := ProjectSettings.globalize_path("res://").path_join(CASES).simplify_path()
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))["proposed_v2"]
+	assert_eq(data["run_factor"], Movement.RUN_FACTOR)
+	assert_eq(data["swim_factor"], Movement.SWIM_FACTOR)
+	var rows: Array = data["map"]
+	var cell := func(tx: int, ty: int) -> String:
+		return rows[ty][tx] if ty >= 0 and ty < rows.size() and tx >= 0 and tx < rows[ty].length() else "#"
+	var walkable := func(tx: int, ty: int) -> bool: return cell.call(tx, ty) != "#"
+	var water := func(tx: int, ty: int) -> bool: return cell.call(tx, ty) == "~"
+	for case in data["cases"]:
+		var pos := Vector2(case["start"][0], case["start"][1])
+		for input in case["inputs"]:
+			pos = Movement.step(pos, int(input[0]), case["speed"], walkable, Movement.TICK_SECONDS, int(input[1]), water)
+		assert_almost_eq(pos.x, float(case["expected"][0]), 0.0001, case["name"] + " x")
+		assert_almost_eq(pos.y, float(case["expected"][1]), 0.0001, case["name"] + " y")
+
+
+func test_v1_protocol_sends_no_flags_and_does_not_run() -> void:
+	if Movement.rules_v2():
+		pending("the protocol already has rules v2")
+		return
+	var sent: Array = []
+	var p := LocalPlayer.new(Vector2(10, 10), 4.0)
+	p.running = true
+	p.is_water = func(_x: int, _y: int) -> bool: return true
+	p.send = func(_op: int, f: Dictionary, _ch: int) -> void: sent.append(f)
+	p.tick(3)
+	assert_false(sent[0].has("flags"), "no field the server does not know")
+	assert_almost_eq(p.position.x, 10.2, 0.0001, "same speed as the server: no running, no swimming slowdown yet")
+
+
+func test_water_tiles_are_swim_terrain() -> void:
+	assert_true(TerrainData.is_swim(water))
+	assert_false(TerrainData.is_swim(grass))

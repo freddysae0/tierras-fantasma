@@ -12,12 +12,235 @@
     "##########"
   ],
   "cases": [
-    {"name": "quieto", "start": [2.5, 2.5], "speed": 4.0, "inputs": [0, 0], "expected": [2.5, 2.5]},
-    {"name": "este_un_tick", "start": [2.5, 2.5], "speed": 4.0, "inputs": [3], "expected": [2.7, 2.5]},
-    {"name": "diagonal_normalizada", "start": [2.5, 2.5], "speed": 4.0, "inputs": [4], "expected": [2.641421356, 2.641421356]},
-    {"name": "pared_norte_se_para", "start": [2.5, 1.3], "speed": 4.0, "inputs": [1, 1, 1], "expected": [2.5, 1.3]},
-    {"name": "desliza_por_la_pared", "start": [2.5, 1.2], "speed": 4.0, "inputs": [2, 2], "expected": [2.782842712, 1.2]},
-    {"name": "bloque_central", "start": [4.5, 2.5], "speed": 4.0, "inputs": [5, 5, 5], "expected": [4.5, 2.7]},
-    {"name": "oeste_hasta_la_pared", "start": [1.9, 4.5], "speed": 4.0, "inputs": [7, 7, 7, 7], "expected": [1.5, 4.5]}
-  ]
+    {
+      "name": "quieto",
+      "start": [
+        2.5,
+        2.5
+      ],
+      "speed": 4.0,
+      "inputs": [
+        0,
+        0
+      ],
+      "expected": [
+        2.5,
+        2.5
+      ]
+    },
+    {
+      "name": "este_un_tick",
+      "start": [
+        2.5,
+        2.5
+      ],
+      "speed": 4.0,
+      "inputs": [
+        3
+      ],
+      "expected": [
+        2.7,
+        2.5
+      ]
+    },
+    {
+      "name": "diagonal_normalizada",
+      "start": [
+        2.5,
+        2.5
+      ],
+      "speed": 4.0,
+      "inputs": [
+        4
+      ],
+      "expected": [
+        2.641421356,
+        2.641421356
+      ]
+    },
+    {
+      "name": "pared_norte_se_para",
+      "start": [
+        2.5,
+        1.3
+      ],
+      "speed": 4.0,
+      "inputs": [
+        1,
+        1,
+        1
+      ],
+      "expected": [
+        2.5,
+        1.3
+      ]
+    },
+    {
+      "name": "desliza_por_la_pared",
+      "start": [
+        2.5,
+        1.2
+      ],
+      "speed": 4.0,
+      "inputs": [
+        2,
+        2
+      ],
+      "expected": [
+        2.782842712,
+        1.2
+      ]
+    },
+    {
+      "name": "bloque_central",
+      "start": [
+        4.5,
+        2.5
+      ],
+      "speed": 4.0,
+      "inputs": [
+        5,
+        5,
+        5
+      ],
+      "expected": [
+        4.5,
+        2.7
+      ]
+    },
+    {
+      "name": "oeste_hasta_la_pared",
+      "start": [
+        1.9,
+        4.5
+      ],
+      "speed": 4.0,
+      "inputs": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "expected": [
+        1.5,
+        4.5
+      ]
+    }
+  ],
+  "proposed_v2": {
+    "notes": "PROPUESTA del cliente (reglas v2: correr y nadar), pendiente de que el servidor la adopte. CMSG_MOVE_INPUT lleva además flags u8 (bit 0 = correr, Shift). Velocidad del tick: si la casilla bajo el centro de la posición es agua (sus 4 esquinas son terrenos con swim = true en terrain.json: water_shallow, water_swamp; water_deep también si pasa a ser nadable), speed × 0.5 y sin correr; si no, × 1.6 corriendo. Se evalúa con la posición al empezar el tick. En el mapa, '~' es agua andable.",
+    "run_factor": 1.6,
+    "swim_factor": 0.5,
+    "map": [
+      "##########",
+      "#....~~~.#",
+      "#....~~~.#",
+      "#........#",
+      "##########"
+    ],
+    "cases": [
+      {
+        "name": "correr_este",
+        "start": [
+          1.5,
+          3.5
+        ],
+        "speed": 4.0,
+        "inputs": [
+          [
+            3,
+            1
+          ]
+        ],
+        "expected": [
+          1.82,
+          3.5
+        ]
+      },
+      {
+        "name": "andar_este",
+        "start": [
+          1.5,
+          3.5
+        ],
+        "speed": 4.0,
+        "inputs": [
+          [
+            3,
+            0
+          ]
+        ],
+        "expected": [
+          1.7,
+          3.5
+        ]
+      },
+      {
+        "name": "nadar_mitad",
+        "start": [
+          6.5,
+          1.5
+        ],
+        "speed": 4.0,
+        "inputs": [
+          [
+            3,
+            0
+          ]
+        ],
+        "expected": [
+          6.6,
+          1.5
+        ]
+      },
+      {
+        "name": "en_el_agua_no_se_corre",
+        "start": [
+          6.5,
+          1.5
+        ],
+        "speed": 4.0,
+        "inputs": [
+          [
+            3,
+            1
+          ]
+        ],
+        "expected": [
+          6.6,
+          1.5
+        ]
+      },
+      {
+        "name": "entra_en_el_agua",
+        "start": [
+          4.5,
+          1.5
+        ],
+        "speed": 4.0,
+        "inputs": [
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "expected": [
+          5.2,
+          1.5
+        ]
+      }
+    ]
+  }
 }

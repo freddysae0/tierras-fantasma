@@ -156,7 +156,7 @@ func _on_object_created(fields: Dictionary) -> void:
 	units.add_unit(fields)
 	if fields["type"] == Opcodes.ObjectType.OBJECT_NPC:
 		quests.query_status(fields["guid"])
-	if fields["type"] == Opcodes.ObjectType.OBJECT_CREATURE:
+	if fields["type"] == Opcodes.ObjectType.OBJECT_CREATURE or fields["type"] == Opcodes.ObjectType.OBJECT_NPC:
 		entity.apply_creature_template(creatures.get_template(fields["template_id"]))
 		if loot.lootable.has(fields["guid"]):
 			entity.set_lootable(true)
@@ -164,6 +164,7 @@ func _on_object_created(fields: Dictionary) -> void:
 		player_view = entity
 		player = LocalPlayer.new(Vector2(fields["x"], fields["y"]), fields["speed"], fields["facing"])
 		player.is_walkable = view.is_walkable
+		player.is_water = view.is_water
 		player.send = func(opcode: int, f: Dictionary, channel: int) -> void: Game.world.send_fields(opcode, f, channel)
 		hud.player_frame.setup(units, my_guid)
 
@@ -201,6 +202,10 @@ func _on_move_ack(fields: Dictionary) -> void:
 func _process(delta: float) -> void:
 	if player == null:
 		return
+	player.running = Input.is_key_pressed(KEY_SHIFT) and not hud.blocks_movement()
+	if player_view._preview is LpcCharacter:
+		var anim: float = 0.5 if player_view.swimming else (Movement.RUN_FACTOR if player.running and Movement.rules_v2() else 1.0)
+		(player_view._preview as LpcCharacter).anim_speed = anim
 	_tick_accumulator = minf(_tick_accumulator + delta, Movement.TICK_SECONDS * MAX_TICKS_PER_FRAME)
 	while _tick_accumulator >= Movement.TICK_SECONDS:
 		_tick_accumulator -= Movement.TICK_SECONDS
@@ -303,7 +308,7 @@ func _on_gossip_option(npc_guid: int, action: int) -> void:
 func _on_creature_template(entry: int) -> void:
 	for guid in view.views:
 		var e: EntityView = view.views[guid]
-		if e.fields["type"] == Opcodes.ObjectType.OBJECT_CREATURE and e.fields["template_id"] == entry:
+		if (e.fields["type"] == Opcodes.ObjectType.OBJECT_CREATURE or e.fields["type"] == Opcodes.ObjectType.OBJECT_NPC) and e.fields["template_id"] == entry:
 			e.apply_creature_template(creatures.get_template(entry))
 
 

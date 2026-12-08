@@ -24,6 +24,12 @@ var lootable := false
 var ghost := false
 ## Quest giver marker ("!" or "?", colour token), empty if none (16).
 var quest_marker: Array = []
+## Swimming (the tile under the feet is water): the lower body is hidden as
+## if under the water, with ripples around; set by the world every frame.
+var swimming := false
+## Height of the body hidden under the water, in pixels.
+const SUBMERGE_PX := 14
+var _clip := Control.new()
 
 
 func setup(create_fields: Dictionary, local: bool) -> void:
@@ -34,16 +40,29 @@ func setup(create_fields: Dictionary, local: bool) -> void:
 	var tiles := Vector2(create_fields["x"], create_fields["y"])
 	position = tiles * TerrainData.TILE_PIXELS
 	_snapshots.append([Time.get_ticks_msec(), tiles, create_fields["facing"]])
-	if create_fields["type"] == Opcodes.ObjectType.OBJECT_CREATURE:
-		var mob := MobSprite.new()
-		mob.setup(create_fields["template_id"])
-		_preview = mob
-	else:
-		var character := LpcCharacter.new()
-		character.setup(create_fields["race_id"], create_fields)
-		_preview = character
+	match create_fields["type"]:
+		Opcodes.ObjectType.OBJECT_CREATURE:
+			var mob := MobSprite.new()
+			mob.setup(create_fields["template_id"])
+			_preview = mob
+		Opcodes.ObjectType.OBJECT_GAMEOBJECT:
+			var node_sprite := NodeSprite.new()
+			node_sprite.setup(create_fields["template_id"], create_fields["name"])
+			_preview = node_sprite
+		_:
+			var character := LpcCharacter.new()
+			character.setup(_race_for(create_fields), create_fields)
+			_preview = character
 	_preview.facing = create_fields["facing"]
-	add_child(_preview)
+	# The body is drawn inside a clipping box whose bottom edge is the water
+	# line when swimming (Control.clip_contents also clips Node2D children).
+	_clip.clip_contents = true
+	_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_clip.position = Vector2(-64, -128)
+	_clip.size = Vector2(128, 128)
+	add_child(_clip)
+	_preview.position = Vector2(64, 128)
+	_clip.add_child(_preview)
 	_name_label = Label.new()
 	_name_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_name_label.text = create_fields["name"]
@@ -70,7 +89,7 @@ func set_local_position(tiles: Vector2, facing: int) -> void:
 
 
 func _process(_delta: float) -> void:
-	if lootable:
+	if lootable or swimming:
 		queue_redraw()
 	if is_local or _snapshots.is_empty() or dead:
 		return
@@ -99,11 +118,40 @@ func _place(new_position: Vector2) -> void:
 	_preview.moving = now - _last_moved_msec < MOVING_HOLD_MS
 
 
-## Creature template info (08): the real name, subname and art.
+## A character without a race (NPCs): human for the Seal and neutral, orc for the Veil.
+static func _race_for(f: Dictionary) -> int:
+	if int(f["race_id"]) > 0:
+		return f["race_id"]
+	return 5 if int(f["faction"]) == GameData.FACTION_VEIL else 1
+
+
+## NPC outfits by trade ("npc/<trade>_<faction>"): torso, legs, feet options.
+const OUTFITS := {"guard": [3, 2, 2], "vendor": [4, 0, 1], "banker": [4, 1, 1], "innkeeper": [4, 0, 1],
+	"trainer": [1, 0, 0], "profession_trainer": [1, 1, 0], "flight_master": [1, 1, 0], "spirit_healer": [0, 1, 1]}
+
+
+## Creature template info (08): the real name, subname and art (creatures)
+## or outfit (NPCs).
 func apply_creature_template(t: Dictionary) -> void:
-	if t.is_empty() or not (_preview is MobSprite):
+	if t.is_empty():
 		return
-	(_preview as MobSprite).setup(fields["template_id"], t.get("sprite_key", ""))
+	var sprite_key: String = t.get("sprite_key", "")
+	if _preview is LpcCharacter and sprite_key.begins_with("npc/"):
+		var trade := sprite_key.get_file()
+		for suffix in ["_seal", "_veil", "_neutral"]:
+			trade = trade.trim_suffix(suffix)
+		var outfit: Array = OUTFITS.get(trade, [0, 0, 0])
+		var look := fields.duplicate()
+		look["torso"] = outfit[0]
+		look["legs"] = outfit[1]
+		look["feet"] = outfit[2]
+		(_preview as LpcCharacter).setup(_race_for(fields), look)
+		if trade == "spirit_healer":
+			_preview.modulate = Color(0.75, 0.85, 1.0, 0.7)
+	elif _preview is MobSprite:
+		(_preview as MobSprite).setup(fields["template_id"], sprite_key)
+	else:
+		return
 	var name_text: String = t["name"]
 	if String(t.get("subname", "")) != "":
 		name_text += "
@@ -134,12 +182,29 @@ func set_ghost(is_ghost: bool) -> void:
 	_preview.modulate = Color(0.75, 0.85, 1.0, 0.55) if ghost else Color.WHITE
 
 
+func set_swimming(on: bool) -> void:
+	if on == swimming:
+		return
+	swimming = on
+	_clip.size.y = 128 - (SUBMERGE_PX if on else 0)
+	if _preview is LpcCharacter:
+		(_preview as LpcCharacter).anim_speed = 0.5 if on else 1.0
+	queue_redraw()
+
+
 func set_quest_marker(marker: Array) -> void:
 	quest_marker = marker
 	queue_redraw()
 
 
 func _draw() -> void:
+	if swimming:
+		# Ripples on the water line, pulsing.
+		var t := Time.get_ticks_msec() / 300.0
+		for i in 2:
+			var grow := fmod(t + i * 0.5, 1.0)
+			draw_arc(Vector2(0, -SUBMERGE_PX + 1), 9.0 + grow * 6.0, PI * 0.05, PI * 0.95, 12, Color(0.85, 0.95, 1.0, 0.7 * (1.0 - grow)), 1.0)
+			draw_arc(Vector2(0, -SUBMERGE_PX + 1), 9.0 + grow * 6.0, PI * 1.05, PI * 1.95, 12, Color(0.85, 0.95, 1.0, 0.35 * (1.0 - grow)), 1.0)
 	if not quest_marker.is_empty():
 		var font: Font = UiTheme.title_font() if UiTheme.title_font() != null else ThemeDB.fallback_font
 		draw_string(font, Vector2(-6, -70), quest_marker[0], HORIZONTAL_ALIGNMENT_CENTER, 12, UiTheme.size("font_title"), UiTheme.color(quest_marker[1]))

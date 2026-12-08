@@ -40,7 +40,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_accept") and not _selected.is_empty():
+	if UiKit.is_enter(event) and not _selected.is_empty():
 		controller.enter(_selected)
 
 

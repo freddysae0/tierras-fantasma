@@ -68,7 +68,8 @@ func is_typing() -> bool:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not input.visible and event.is_action_pressed("ui_accept"):
+	# Only Enter opens the chat ("ui_accept" also includes Space, which is for playing).
+	if not input.visible and UiKit.is_enter(event):
 		open_input()
 		get_viewport().set_input_as_handled()
 	elif input.visible and event.is_action_pressed("ui_cancel"):

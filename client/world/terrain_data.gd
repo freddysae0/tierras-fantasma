@@ -47,6 +47,15 @@ static func is_walkable(id: int) -> bool:
 	return bool(terrain(id).get("walkable", false))
 
 
+## Water you swim in (water_shallow, water_swamp…): "swim" in terrain.json,
+## or by code until the shared file has it.
+static func is_swim(id: int) -> bool:
+	var t := terrain(id)
+	if t.has("swim"):
+		return bool(t["swim"])
+	return String(t.get("code", "")).begins_with("water")
+
+
 static func color(id: int) -> Color:
 	return Color(terrain(id).get("color", "ff00ff"))
 

@@ -29,6 +29,8 @@ var facing := 0
 var moving := false
 ## Turn slowly through the four directions (character screens).
 var spin := false
+## Animation speed factor: 0.5 swimming, more than 1 running.
+var anim_speed := 1.0
 const SPIN_ORDER := [0, 1, 3, 2]
 var _layers: Array[Sprite2D] = []
 var _fallback: CharacterPreview
@@ -84,7 +86,8 @@ func setup(race: int, look: Dictionary) -> void:
 
 ## Appearance slots chosen in character creation; one layer each.
 const APPEARANCE_LAYERS: Array[String] = ["body_type", "head", "hair_style", "beard"]
-## Clothes until equipment drives them (10, visible equipment): option 0.
+## Clothes (torso, legs, feet): option from the look if it has one (NPC
+## outfits), otherwise 0 until visible equipment (10) drives them.
 const OUTFIT_LAYERS: Array[String] = ["torso", "legs", "feet"]
 
 
@@ -112,7 +115,8 @@ static func layers_for(race: int, look: Dictionary) -> Array:
 		if slot == "race_feature":
 			chosen = of_slot
 		else:
-			var wanted := int(look.get(slot, 0)) if slot in APPEARANCE_LAYERS else 0
+			# Clothes: the outfit in the look (NPCs by trade) or option 0.
+			var wanted := int(look.get(slot, 0))
 			if slot == "body_type":
 				wanted = body
 			if slot == "beard" and wanted == 0:
@@ -188,7 +192,7 @@ static func sheet_row(animation: String, protocol_facing: int) -> int:
 
 func _process(delta: float) -> void:
 	_time += delta
-	_walk_time = _walk_time + delta if moving else 0.0
+	_walk_time = _walk_time + delta * anim_speed if moving else 0.0
 	if spin:
 		facing = SPIN_ORDER[int(_time / 1.5) % SPIN_ORDER.size()]
 	if _fallback != null:

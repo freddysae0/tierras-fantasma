@@ -24,6 +24,7 @@ func _ready() -> void:
 	for i in SLOTS:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(SLOT_SIZE, SLOT_SIZE)
+		b.focus_mode = Control.FOCUS_NONE
 		b.expand_icon = true
 		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		b.pressed.connect(_press.bind(i))

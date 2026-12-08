@@ -79,6 +79,25 @@ func has_chunk(cx: int, cy: int, chunk_version: int) -> bool:
 	return view != null and view.version == chunk_version
 
 
+## Water under the feet: all four corners of the tile are "swim" terrains
+## (shared/data/terrain.json). Used for the swimming look and, with rules v2,
+## for the speed.
+func is_water(tx: int, ty: int) -> bool:
+	var size := TerrainData.CHUNK_SIZE
+	var cx := floori(float(tx) / size)
+	var cy := floori(float(ty) / size)
+	var view: ChunkView = chunks.get("%d:%d" % [cx, cy])
+	if view == null:
+		return false
+	var lx := tx - cx * size
+	var ly := ty - cy * size
+	for c in [TerrainData.corner(view.corners, lx, ly), TerrainData.corner(view.corners, lx + 1, ly),
+			TerrainData.corner(view.corners, lx, ly + 1), TerrainData.corner(view.corners, lx + 1, ly + 1)]:
+		if not TerrainData.is_swim(c):
+			return false
+	return true
+
+
 func chunk_built_at(tiles: Vector2) -> bool:
 	var size := TerrainData.CHUNK_SIZE
 	var view: ChunkView = chunks.get("%d:%d" % [floori(tiles.x / size), floori(tiles.y / size)])
@@ -120,6 +139,11 @@ func pending_chunks() -> int:
 
 
 func _process(_delta: float) -> void:
+	for guid in views:
+		var e: EntityView = views[guid]
+		if e.fields["type"] != Opcodes.ObjectType.OBJECT_GAMEOBJECT:
+			var p := e.tile_position()
+			e.set_swimming(is_water(floori(p.x), floori(p.y)))
 	var start := Time.get_ticks_usec()
 	while not _build_queue.is_empty() and (Time.get_ticks_usec() - start) / 1000.0 < BUILD_BUDGET_MS:
 		if _build_queue[0].build_step():

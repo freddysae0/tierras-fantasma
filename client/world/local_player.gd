@@ -21,6 +21,10 @@ var corrections := 0
 var last_correction := 0.0
 ## func(tile_x, tile_y) -> bool
 var is_walkable: Callable = func(_x: int, _y: int) -> bool: return true
+## func(tile_x, tile_y) -> bool: water tile (rules v2).
+var is_water: Callable = Callable()
+## Running (Shift); only used with rules v2.
+var running := false
 ## func(opcode, fields, channel) used to send inputs.
 var send: Callable = func(_opcode: int, _fields: Dictionary, _channel: int) -> void: pass
 
@@ -41,12 +45,17 @@ func tick(direction: int) -> void:
 		return  # standing still: nothing to send
 	_last_direction = direction
 	sequence += 1
-	pending.append([sequence, direction])
+	var v2 := Movement.rules_v2()
+	var flags := Movement.FLAG_RUN if running and v2 else 0
+	pending.append([sequence, direction, flags])
 	# Reliable channel (21): ENet drops unreliable packets at the source when it
 	# detects congestion, and a lost input is a correction later. At 20 per
 	# second the cost is nothing (WoW sends movement over TCP).
-	send.call(Opcodes.CMSG_MOVE_INPUT, {"sequence": sequence, "direction": direction}, Transport.CHANNEL_RELIABLE)
-	position = Movement.step(position, direction, speed, is_walkable)
+	var fields := {"sequence": sequence, "direction": direction}
+	if v2:
+		fields["flags"] = flags
+	send.call(Opcodes.CMSG_MOVE_INPUT, fields, Transport.CHANNEL_RELIABLE)
+	position = Movement.step(position, direction, speed, is_walkable, Movement.TICK_SECONDS, flags, is_water if v2 else Callable())
 	facing = Movement.facing_for(direction, facing)
 
 
@@ -71,8 +80,9 @@ func acknowledge(ack_sequence: int, server_position: Vector2, server_speed: floa
 		pending.pop_front()
 	var predicted := position
 	var replayed := server_position
+	var water: Callable = is_water if Movement.rules_v2() else Callable()
 	for input in pending:
-		replayed = Movement.step(replayed, input[1], speed, is_walkable)
+		replayed = Movement.step(replayed, input[1], speed, is_walkable, Movement.TICK_SECONDS, input[2], water)
 	position = replayed
 	last_correction = predicted.distance_to(replayed)
 	if last_correction > CORRECTION_EPSILON:
