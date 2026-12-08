@@ -1,0 +1,8 @@
+# art · fuentes del pixel art
+
+- **Arte propio** (todo lo que no son personajes): cada pieza se guarda como datos (cuadrícula de colores de una paleta fija) y un script de `tools/` la convierte en PNG y tilesets.
+- **Personajes LPC:** piezas exportadas del generador LPC con licencias CC0, CC-BY u OGA-BY, con su archivo de créditos.
+
+Guía de estilo y reglas en [`docs/arte/guia-de-arte.md`](../docs/arte/guia-de-arte.md).
+
+**Estado:** vacío.

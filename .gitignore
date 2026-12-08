@@ -1,0 +1,27 @@
+# Godot
+.godot/
+*.import
+export_presets.cfg
+client/build/
+
+# C++ / CMake
+server/build/
+server/out/
+*.obj
+*.pdb
+*.ilk
+*.exe
+CMakeUserPresets.json
+
+# Datos locales
+*.db
+*.sqlite
+*.log
+.env
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.vs/

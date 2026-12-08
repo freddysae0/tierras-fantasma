@@ -1,0 +1,74 @@
+# Arte del juego
+
+## Decisión (2026-12-08)
+
+- **Personajes:** el **generador LPC** ([Universal LPC Spritesheet Character Generator](https://liberatedpixelcup.github.io/Universal-LPC-Spritesheet-Character-Generator/)), siempre con el filtro de licencias en **CC0 + CC-BY + OGA-BY**. Ya vienen animados (andar, atacar, lanzar, disparar, morir) en 4 direcciones.
+- **Todo lo demás** (terreno, naturaleza, construcciones, Brechas, objetos, iconos, criaturas, interfaz): **generado por Claude, pixel a pixel**, siguiendo la guía de estilo LPC para que case con los personajes.
+- **Piezas de personaje que falten** (barbas de enano, rasgos de gnomo, detalles de raza): también las genera Claude, en estilo LPC. Al ser nuestras, sin restricciones de licencia.
+
+## Guía de estilo (la oficial de LPC, que seguimos)
+
+Fuente: [Liberated Pixel Cup styleguide](https://lpc.opengameart.org/static/LPC-Style-Guide/build/styleguide.html).
+
+| Regla | Valor |
+|---|---|
+| **Rejilla** | Tiles de **32 × 32**, con subtiles de 16 × 16 si hace falta |
+| **Perspectiva** | Cenital, unos 60°, **ortográfica**: las cosas no se hacen más pequeñas con la distancia |
+| **Sombreado** | Estilo "toon": por bloques, con textura media o baja. Detalle, pero sin ruido |
+| **Luz** | Desde arriba; si se inclina, un poco desde la izquierda |
+| **Rampas de color** | Nunca del mismo tono: las sombras se desplazan hacia el morado más cercano y las luces hacia el amarillo más cercano |
+| **Interiores y cuevas** | Colores más fríos y algo menos de contraste |
+| **Sombras proyectadas** | Siempre color `#322125` al 60 % de opacidad |
+| **Tramado (dithering)** | Casi nunca |
+| **Contornos (objetos y tiles)** | Una versión más oscura del color, o un tono oscuro; **nunca negro** |
+| **Contornos (personajes)** | Negro o casi negro |
+| **Tiles** | Detalle en los bordes, centro de un solo color o un patrón muy sutil, y de vez en cuando un tile con detalle para romper la repetición |
+| **Personajes** | Achatados y redondeados, unas dos cabezas y media de alto; la base cabe en 32 × 48 y con ropa en 48 × 64 (hoja en celdas de 64 × 64) |
+| **Orden de las filas de animación** | Espalda, izquierda, frente, derecha |
+| **Paleta** | No obligatoria; se toma como referencia la del set base LPC |
+| **Objetos** | Con colores que se distingan del fondo |
+
+## Cómo se genera lo nuestro
+
+El pixel art no se dibuja con una herramienta: se **escribe**.
+
+1. Cada pieza (un tile de hierba, un árbol, una espada) es un archivo de texto con su cuadrícula de colores, de una paleta fija.
+2. Un script la convierte en PNG y monta los tilesets y las hojas de sprites.
+3. Una **página de revisión** enseña las piezas a escala, junto a personajes LPC y sobre el terreno, antes de darlas por buenas.
+4. En Godot: filtro de textura en "nearest" (sin suavizado), ajuste al píxel y escala de pantalla en múltiplos enteros.
+
+**Para que el volumen sea viable:**
+- **Variantes por paleta:** una armadura, una roca o un árbol se dibujan una vez y salen en varios colores intercambiando la paleta (hierro, acero, bronce; árbol de verano, otoño, nevado).
+- **Generadores con semilla para lo repetitivo:** variaciones de hierba, piedra, arbustos y rocas.
+- **Por versiones:** la v0.1 solo necesita el terreno de un continente, la naturaleza básica, un pueblo, las Brechas y los iconos de las 4 profesiones de partida.
+
+## Inventario aproximado (lo que genera Claude)
+
+| Grupo | Para la v0.1 | Completo |
+|---|---|---|
+| Terreno (hierba, tierra, agua, arena, nieve, transiciones) | ~60 tiles | ~300 |
+| Naturaleza (árboles, rocas, arbustos, vetas, plantas recolectables) | ~30 | ~150 |
+| Construcciones (casas, murallas, castillos, las Brechas) | ~40 | ~300 |
+| Criaturas y enemigos (si el generador LPC no los cubre) | ~6 | ~60 |
+| Iconos de objetos, materiales y habilidades | ~80 | ~600 |
+| Interfaz (marcos, botones, barras, retratos) | ~30 | ~100 |
+| Piezas de personaje que falten en LPC | ~5 | ~30 |
+
+## Personajes LPC: piezas comprobadas por raza
+(Con el filtro de licencias; comprobado en los archivos de definición del repositorio.)
+
+- Humanos: cuerpo y cabeza base (OGA-BY).
+- Orcos: cabeza de orco (OGA-BY).
+- Trolls: cabeza de troll (CC-BY).
+- Goblins: cabeza de goblin (OGA-BY / CC-BY).
+- No muertos: esqueleto y cuerpo de zombi (OGA-BY). **No usar la cabeza de zombi** (solo CC-BY-SA / GPL).
+- Elfos: orejas élficas "medium" (OGA-BY / CC-BY). **No usar "Elven ears"** (solo CC-BY-SA / GPL).
+- Enanos y gnomos: cuerpo bajo, barbas y orejas grandes; comprobar cada pieza, y si falta algo, lo genera Claude.
+- Ropa y armaduras: pantalones, botas, armadura de placas y de cuero tienen opción OGA-BY.
+
+**Obligaciones:**
+- Un archivo `CREDITOS.md` en el juego con los autores de todas las piezas LPC usadas (el generador exporta la lista).
+- Las piezas LPC vienen en blanco y se colorean con paletas: en el generador al exportar, o en Godot con un shader de intercambio de paleta. Así salen los tonos de piel de cada raza (orco verde, troll gris, no muerto pálido).
+
+## Investigación anterior (descartada)
+Se revisaron tiles compatibles con LPC, Mage City Arcanos, los iconos de Idylwild y packs de pago (Raven Fantasy, Minifantasy, Oryx). No se usan: todo lo que no son personajes lo genera Claude. La escena de prueba que se montó con esos recursos se quedó fuera del repo (en la carpeta del canal, `Juego del curso/assets-prueba/`), solo como referencia de escala y calidad.

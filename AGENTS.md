@@ -1,0 +1,69 @@
+# AGENTS.md · Tierras Fantasma
+
+Instrucciones para cualquier agente de IA (Claude Code, OpenCode…) que trabaje en este repositorio. Léelo entero antes de tocar nada.
+
+## Qué es
+
+**Tierras Fantasma** (título provisional): un MMO 2D en pixel art. Mundo medieval de 1347, cuando la peste negra rasga el Velo entre nuestro mundo y el Otro Mundo de la mitología, y emergen en el Atlántico las islas fantasma de los mapas medievales. Dos facciones (el **Sello** y el **Velo**) se disputan las **Brechas** en batallas cada 6 horas. Mundo enorme generado por semillas.
+
+Se construye en público, con agentes, como hilo conductor de un curso de YouTube sobre ingeniería de software ("Software Engineer Senior en 2027"), y lo juega la comunidad del canal. El código tiene que ser **legible**: es material del curso.
+
+**Estado actual: diseño.** Todavía no hay código. `client/`, `server/`, `art/` y `tools/` están vacíos salvo su README.
+
+## Dónde está cada cosa
+
+| Necesito saber… | Archivo |
+|---|---|
+| La idea completa: mundo, facciones, clases, razas, profesiones, ciclo de juego, batallas, progresión, versiones | [`docs/diseno/idea.md`](docs/diseno/idea.md) |
+| El lore de cada raza, su cronología y **qué clases puede ser cada raza** (y por qué) | [`docs/lore/razas.md`](docs/lore/razas.md) |
+| El arte: qué se usa, la guía de estilo LPC, cómo se genera el pixel art y las licencias | [`docs/arte/guia-de-arte.md`](docs/arte/guia-de-arte.md) |
+| La arquitectura multijugador: authserver, worldserver, cuentas y personajes, bases de datos, protocolo, movimiento, batallas, stack del servidor | [`docs/arquitectura/multijugador.md`](docs/arquitectura/multijugador.md) |
+| Lo que aprendemos de los emuladores de WoW (TrinityCore, AzerothCore, CMaNGOS) | [`docs/arquitectura/emuladores-wow.md`](docs/arquitectura/emuladores-wow.md) |
+| Índice de toda la documentación | [`docs/README.md`](docs/README.md) |
+
+## Estructura del monorepo
+
+```
+tierras-fantasma/
+├── AGENTS.md        este archivo
+├── CLAUDE.md        remite aquí
+├── docs/            diseño, lore, arte y arquitectura (la fuente de verdad)
+├── client/          el juego: proyecto Godot (GDScript)
+├── server/          authserver y worldserver en C++ (CMake)
+├── art/             fuentes del pixel art propio (sprites como datos) y piezas LPC exportadas
+└── tools/           scripts: render del pixel art, importación de tiles, utilidades
+```
+
+## Decisiones tomadas (no las cambies sin preguntar)
+
+1. **Ante cualquier duda de diseño o arquitectura, haz lo que hace World of Warcraft**: sus flujos y su estructura (cuenta con varios personajes, pantalla de creación, authserver y worldserver, lista de reinos, zonas iniciales por raza, profesiones principales y secundarias, habilidades raciales…). **Nunca copies** sus nombres, su lore, su arte ni sus razas o clases propias (Tauren, Draenei, Worgen, Pandaren, Caballero de la Muerte, Cazador de demonios, Evocador…).
+2. **Cliente:** Godot 4.7 con GDScript. Solo dibuja, anima, lee la entrada y enseña la interfaz.
+3. **Servidor:** C++ propio (CMake + Build Tools de MSVC), con **autoridad total**. El cliente pide; el servidor valida, decide y avisa. Nunca te fíes de lo que mande el cliente.
+4. **Red:** protocolo propio con opcodes sobre la red de bajo nivel de Godot (`ENetConnection` o `WebSocketPeer`). **No uses** el multijugador de alto nivel de Godot (RPCs, `MultiplayerSynchronizer`, `MultiplayerSpawner`).
+5. **Servidor ligero:** el disco del autor es limitado. **Nada de Boost** ni dependencias grandes. Librerías pequeñas y de licencia permisiva (ver la tabla en `multijugador.md`).
+6. **Emuladores de WoW:** se estudian para aprender su arquitectura, **nunca se copia su código** (son GPL/AGPL y contaminarían la licencia del servidor).
+7. **Arte:** personajes del **generador LPC** con el filtro de licencias en CC0 + CC-BY + OGA-BY; **todo lo demás lo genera Claude**, pixel a pixel, siguiendo la guía de estilo LPC (tiles de 32 × 32). No se usan otras librerías de arte.
+8. **Licencias de cualquier recurso externo:** solo **CC0, CC-BY u OGA-BY**. Nada de CC-BY-SA, GPL ni packs de pago. Cada recurso externo se apunta en un archivo de créditos.
+9. **Mundo por semilla generado en el servidor** y enviado al cliente por trozos de 64 × 64 casillas.
+10. **Observabilidad desde el día 1 (ODD):** logs estructurados, métricas y trazas en los servidores. Las funcionalidades nuevas se diseñan con una spec antes de programar (Spec-Driven Development).
+11. **Seguridad:** contraseñas con Argon2, TLS en todas las conexiones, límite de intentos de login, nunca datos sensibles en los logs.
+12. **Sin dinero real** en el juego.
+
+## Pendiente de decidir
+- ENet o WebSocket (¿tendrá versión para navegador?).
+- Título definitivo.
+- Horario de las batallas (España y Latinoamérica).
+- Alojamiento de los servidores.
+- Acceso abierto o solo para miembros del canal.
+
+Si una tarea depende de algo de esta lista, **pregunta antes de decidir**.
+
+## Convenciones
+
+- **Documentación en español** (España: "vídeo", con tilde). Frases cortas y concretas.
+- **Código en inglés** (nombres de variables, funciones, clases, opcodes y comentarios). Los textos que ve el jugador, en español y fuera del código (archivos de textos o contenido en la base de datos).
+- **`docs/` es la fuente de verdad.** Si cambias algo del diseño, actualiza el documento correspondiente en el mismo cambio. Si encuentras una contradicción entre documentos, avisa en vez de elegir tú.
+- **Contenido por datos, no por código:** objetos, recetas, criaturas, clases y razas viven en datos (JSON o tablas), no escritos a mano en el código.
+- **Commits pequeños** y con mensajes que digan qué y por qué.
+- **Nada de datos personales** ni secretos en el repositorio (tokens, contraseñas, claves).
+- Antes de abrir el juego en una ventana, pregunta: el autor puede estar usando el ordenador para otra cosa.

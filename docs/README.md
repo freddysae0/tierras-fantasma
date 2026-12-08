@@ -1,0 +1,11 @@
+# Documentación
+
+| Carpeta | Documento | De qué trata |
+|---|---|---|
+| `diseno/` | [idea.md](diseno/idea.md) | La idea completa del juego: mundo, facciones, clases, razas, profesiones, ciclo de juego, progresión y versiones |
+| `lore/` | [razas.md](lore/razas.md) | Cronología, historia de cada raza, tierras natales, habilidades raciales y tabla de razas y clases |
+| `arte/` | [guia-de-arte.md](arte/guia-de-arte.md) | Qué arte se usa, guía de estilo LPC, cómo se genera el pixel art y licencias |
+| `arquitectura/` | [multijugador.md](arquitectura/multijugador.md) | authserver y worldserver, cuentas y personajes, bases de datos, protocolo, movimiento, batallas, stack del servidor |
+| `arquitectura/` | [emuladores-wow.md](arquitectura/emuladores-wow.md) | Lo que aprendemos de TrinityCore, AzerothCore y CMaNGOS |
+
+Cuando se añadan documentos nuevos (protocolo de red, esquema de base de datos, decisiones de arquitectura), van en la carpeta que les toque y se apuntan aquí y en [`AGENTS.md`](../AGENTS.md).
