@@ -26,7 +26,7 @@ Economy.TradeProposalCooldownMs = 3000
 # Aura "Buen precio" de los goblins (decisión C3, la da el sistema 06): con
 # ella, comprar cuesta un GoodPricePercent % menos y vender paga un
 # GoodPricePercent % más. 0 = desactivada hasta que el 06 le dé un id.
-Economy.GoodPriceSpellId = 0
+Economy.GoodPriceSpellId = 20007
 Economy.GoodPricePercent = 10
 
 # Días hasta que caduca una carta (R32).
