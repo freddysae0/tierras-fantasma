@@ -1,6 +1,6 @@
 # Misiones y reputación
 
-> **Estado:** spec, sin implementar. · **Versión del juego:** v0.3 (misiones, diario, cadenas, reputación) / v0.3 (encargos diarios de las Brechas) / más adelante (misiones de escolta complejas, semanales) · **Depende de:** personajes, experiencia y niveles (`04-experiencia-y-niveles.md`), inventario y objetos, criaturas y combate, profesiones, mundo y zonas (`17-mundo-zonas-y-viaje.md`), Brechas (`18-brechas-y-jcj.md`), social (`15-social-grupos-y-hermandades.md`)
+> **Estado:** implementado (v0.1). · **Versión del juego:** v0.3 (misiones, diario, cadenas, reputación) / v0.3 (encargos diarios de las Brechas) / más adelante (misiones de escolta complejas, semanales) · **Depende de:** personajes, experiencia y niveles (`04-experiencia-y-niveles.md`), inventario y objetos, criaturas y combate, profesiones, mundo y zonas (`17-mundo-zonas-y-viaje.md`), Brechas (`18-brechas-y-jcj.md`), social (`15-social-grupos-y-hermandades.md`)
 
 ## Qué es
 Las misiones son encargos de personajes no jugadores (PNJ): matar criaturas, recolectar, entregar algo, explorar un lugar o escoltar a alguien. Dan experiencia, moneda, objetos y **reputación** con las facciones del lore. Se encadenan para contar la historia de cada raza y de las Tierras Fantasma, y cada ciclo de 6 horas aparecen **encargos de las Brechas** que preparan la siguiente batalla.
@@ -48,6 +48,16 @@ Los rangos en números imitan la escala de WoW (estructura); los nombres son nue
 | Gorthul, Sol Caído, Las Siete, Último Puerto | Velo | Capitales de orcos, trolls, goblins y no muertos. Igual |
 | El Sello / El Velo | facción grande | Sube con los encargos de las Brechas y las batallas. La facción contraria empieza y se queda en Hostil (no se puede subir) |
 | Neutrales (por decidir) | ninguno | Por ejemplo, unos cartógrafos que estudian las islas fantasma o unos barqueros entre continentes. Ver preguntas abiertas |
+
+### Decisiones de la implementación (v0.1, 2026-12-08)
+Adelantamos a la v0.1 el motor básico (el flujo de WoW) aunque la versión del juego lo marque como v0.3. Detalle y tareas en [`odd/tasks/sistema-16-quests.md`](../../odd/tasks/sistema-16-quests.md).
+- **Datos:** `server/data/s16_quests/quests.json` (plantillas, objetivos, recompensas, objetos al aceptar y encargos en un solo archivo), `texts.es-ES.json` (textos por id de misión y saludos de los PNJ) y `reputation.json` (niveles, facciones, valores iniciales por relación con el personaje y reputación por matar). Razas y clases permitidas son listas de ids en vez de máscaras. Los paquetes llevan los textos ya resueltos.
+- **Objetivos de la v0.1:** matar (`CreatureKilled`, con etiqueta o grupo a 40 casillas), recoger (inventario; también sirve para «entregar»: los objetos se retiran al entregar), explorar una región (`RegionDiscovered` con `region_id`, hasta que existan las anclas del generador) y hablar con un PNJ (`CMSG_QUESTGIVER_HELLO` o la opción de misiones del gossip del 08). Escoltar, usar objeto en un lugar, compartir y las anclas (R2-R4, R16, R17, R20) quedan para la v0.3.
+- **Quién da y recibe** cada misión lo deciden `starter_npc`/`ender_npc` de los datos (como `creature_queststarter`/`questender`); el PNJ tiene que estar a 3 casillas, vivo y no ser hostil.
+- **Respuestas:** `SMSG_QUEST_RESULT` con un enum `QuestResult` (aceptada con su hueco, `log_full`, `too_far`, `inventory_full`, `brecha_limit`…). `SMSG_QUESTGIVER_QUEST_COMPLETE` se llama `SMSG_QUEST_REWARD`; `SMSG_INITIALIZE_FACTIONS` y `SMSG_SET_FACTION_STANDING` se llaman `SMSG_REPUTATION_LIST` y `SMSG_REPUTATION_UPDATE`. El diario completo llega al entrar con `SMSG_QUEST_LOG`.
+- **Encargos de las Brechas:** cada plantilla de encargo lleva su Brecha (`brecha_id`) hasta que la generación por semilla (R28-R29) llegue en la v0.3. El ciclo es la batalla actual del 18 (`IBreaches::current_battle_id`) y, sin el 18, la rejilla de 6 horas con `Quests.BrechaCycleOffsetSeconds`. Máximo 2 por ciclo contando los entregados y los activos. Cada encargo suma `preparación × (1 − actual/tope)` con tope del 10 %; el 18 lo lee con `IQuests::brecha_preparation_pct(ciclo, brecha, lado)` (tabla `brecha_preparation`).
+- **Reputación:** el contagio (R38) solo se aplica a las subidas. Un personaje ve las capitales de su lado y las dos facciones grandes; las capitales enemigas existen pero no se envían ni se pueden cambiar.
+- **Diarias:** se reinician a las `Quests.DailyResetHourUtc` (4:00 UTC por defecto).
 
 ## Requisitos
 

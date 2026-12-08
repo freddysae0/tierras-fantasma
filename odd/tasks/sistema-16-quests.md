@@ -25,22 +25,24 @@ S10. Contenido: "unas pocas misiones de ejemplo para la zona inicial de cada fac
 S11. Observabilidad: eventos `quest.accepted`, `quest.completed`, `quest.abandoned`, `quest.failed`, `quest.template_invalid`, `brecha_task.completed`, `reputation.changed` (sin nombres) y contadores `quest.accepted`, `quest.completed`, `quest.abandoned`, `money_created_total.quest`.
 
 ## Tasks
-- T1 | S9 | Opcodes y regeneración · principal | hecho | commit: ver log
-- T2 | S1 | Reputación: datos, IReputation, contagio, opcodes · principal | hecho | commit: ver log
-- T3 | S2-S5, S10 | Plantillas, aceptar, progreso, entrega, contenido · principal | hecho | commit: ver log
-- T4 | S6-S7 | Cadenas, diarias, tiempo límite, encargos de las Brechas · principal | hecho | commit: ver log
-- T5 | S8 | Persistencia (CharacterPart) y SQL · principal | hecho | commit: ver log
-- T6 | S11 | Spec actualizada, estado "implementado (v0.1)" · principal | hecho | commit: ver log
+- T1 | S9 | Opcodes y regeneración · principal | hecho | commit: 6f0cc62 (contratos: f8877e5)
+- T2 | S1 | Reputación: datos, IReputation, contagio, opcodes · principal | hecho | commit: fbc5109, 06bf52d
+- T3 | S2-S5, S10 | Plantillas, aceptar, progreso, entrega, contenido · principal | hecho | commit: fbc5109, 06bf52d
+- T4 | S6-S7 | Cadenas, diarias, tiempo límite, encargos de las Brechas · principal | hecho | commit: 06bf52d
+- T5 | S8 | Persistencia (CharacterPart) y SQL · principal | hecho | commit: fbc5109, 06bf52d
+- T6 | S11 | Spec actualizada, estado "implementado (v0.1)" · principal | hecho | commit: el de este documento
 
 ## Cambios fuera de mi sistema
 - `server/src/game/core/contracts/s16_quests.hpp`: añadidos al final `IReputation::tier_name`, `IQuests::brecha_preparation_pct` (lo lee 18 al hacer la foto de la batalla, R14 de 18) y `IQuests::brecha_cycle`.
-- Ningún cambio en el núcleo ni en `game_events.hpp`.
+- Ningún cambio en el núcleo ni en `game_events.hpp`. Se publican `QuestCompleted` (el 24 guarda al recibirlo) y `ReputationChanged`.
+- Configuración nueva: `server/config/worldserver.d/s16_quests.conf.dist`. Tablas nuevas: `server/sql/characters/16_001_quests.sql`.
 
 ## Dependencias de contenido de otros sistemas
-- 08 (criaturas): las plantillas de PNJ y criaturas de `server/data/s16_quests/quests.json` (entradas 16001-16099) deben existir en `creature_template`, los PNJ con la marca `quest_giver`. Si no existen, la validación del primer tic desactiva las misiones afectadas (`quest.template_invalid`).
-- 09 (objetos): los objetos de recompensa y de misión (16101-16199) deben existir en `item_template`; los de misión con `bonding = 3`.
+- 08 (criaturas): las misiones usan PNJ y criaturas que ya existen (101 Guardia del Sello, 103 Tomás el Mesonero, 111 Centinela del Velo, 113 Oisín el del Hogar, 102 y 112 para hablar; lobo 1, bandido 4, aparecido 5, trasgo de la Brecha 8). **Petición al 08:** añadir `QUEST_GIVER` a `npc_flags` de 101, 103, 111 y 113 para que su gossip ofrezca la opción de misiones (quién da cada misión ya lo dicen los datos del 16). Si una entrada deja de existir, la validación del primer tic desactiva la misión (`quest.template_invalid`).
+- 09 (objetos): recompensas y objetivos usan objetos existentes (100, 102, 104, 200-202, 300, 601). Aún no hay objetos de misión (`bonding = quest`); el motor ya los da al aceptar y los destruye al abandonar.
+- 12 (botín): para la misión de los dientes de lobo, la tabla de botín del lobo (1) debe soltar el objeto 601.
 - 17 (zonas): los objetivos de explorar usan `region_id` de `RegionDiscovered`. Las regiones de ejemplo son provisionales hasta tener los ids estables del generador.
-- 18 (Brechas): el ciclo se calcula aquí con `Quests.BrechaCycleOffsetSeconds` (Madrid en invierno, UTC+1). Si 18 publica su propio ciclo, conviene sustituirlo.
+- 18 (Brechas): el ciclo es `IBreaches::current_battle_id()`; sin el 18, la rejilla de 6 horas con `Quests.BrechaCycleOffsetSeconds`. **Petición al 18:** sumar `IQuests::brecha_preparation_pct(battle_id, brecha_id, lado)` (0-10 %) a la foto de la batalla (su R14 y decisión 6).
 
 ## Peticiones al cliente
 - Pantallas de diálogo de misiones con los opcodes 0x1001-0x1011: lista del PNJ, detalles, aceptar, entrega con recompensa a elegir, diario de 20 (abandonar por hueco) y signos sobre los PNJ (`SMSG_QUESTGIVER_STATUS`).
@@ -53,3 +55,5 @@ L2. Decisión: la spec marca todo como v0.3, pero la petición pide el motor bá
 L3. Decisión: el reloj de pared del sistema es `unix_now()` al instalar + `world.now_ms()`, para que los tests puedan avanzar días con `advance()`.
 L4. Decisión: los encargos llevan su Brecha en la plantilla (`brecha_id`) hasta que 18 genere las ofertas por semilla (R28-R29, v0.3). Preparación: cada encargo suma `preparation × (1 − actual/tope)`, con tope `Quests.BrechaPreparationCapPct` = 10 (%).
 L5. Decisión: la entrega es atómica por construcción (un solo hilo): se valida todo (objetos, sitio en el inventario) y después se aplica; la misión se marca como entregada antes de dar nada, así un segundo paquete la encuentra entregada.
+L6. Rebase sobre `feature/esqueleto-del-servidor` (con 01-11, 13, 18, 21, 22 y 24): las misiones de ejemplo usan los PNJ y criaturas reales del 08 y los objetos reales del 09.
+L7. Prueba observada: `server/build/bin/tf_tests.exe s16_` da 28 passed, 0 failed; `tools/server.ps1 test` da 537 passed, 0 failed, y el protocolo generado está al día.
