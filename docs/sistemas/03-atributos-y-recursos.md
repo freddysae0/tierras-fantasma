@@ -29,7 +29,7 @@ El equipo y las auras se suman encima en el momento; el resultado no se guarda: 
 1. **Copiamos la estructura de cinco primarios** con nombres genéricos en español: **Fuerza, Agilidad, Aguante, Intelecto y Espíritu**. Son palabras comunes del género, no contenido de WoW.
 2. **Atributos base por tablas, como los emuladores:** `player_class_level_stats` (clase × nivel) más `player_race_stat_mods` (modificador fijo por raza). Así un ajuste de equilibrio es un cambio de datos, sin recompilar. Las tablas se generan al principio con un script (en `tools/`) a partir de los valores de nivel 1 y crecimiento por nivel de este documento, y después se retocan a mano.
 3. **Valores derivados recalculados, nunca guardados** (salvo la salud y el recurso actuales). Se recalculan al entrar en el mundo, al cambiar de equipo, al subir de nivel y al aplicar o quitar un aura que los modifique.
-4. **Puntuaciones de combate simplificadas:** el equipo da puntuaciones (crítico, celeridad, precisión, esquiva, parada, bloqueo) y una tabla por nivel las convierte en porcentaje, como en Wrath. Así un objeto de nivel 5 no rompe el juego a nivel 30. Dejamos fuera la pericia, la penetración de armadura y la resiliencia (demasiado detalle para el tamaño del juego; se pueden añadir después como columnas nuevas).
+4. **Puntuaciones de combate simplificadas:** el equipo da puntuaciones (crítico, celeridad, precisión, esquiva, parada, bloqueo) y una tabla por nivel las convierte en porcentaje, como en Wrath. Así un objeto de nivel 5 no rompe el juego a nivel 60. Dejamos fuera la pericia, la penetración de armadura y la resiliencia (demasiado detalle para el tamaño del juego; se pueden añadir después como columnas nuevas).
 5. **Cuatro recursos principales** y dos secundarios (puntos):
    - **Maná**, **Ira**, **Energía** y **Foco** (principales).
    - **Ventaja** (0-5 puntos, pícaro y druida en forma de lince): el equivalente de los puntos de combo.
@@ -98,7 +98,7 @@ R20. Todas las constantes de este documento (coeficientes, ritmos, 5 s, ×1,33, 
 
 ### Valores iniciales y crecimiento por clase (para generar las tablas)
 
-Nivel 1 y crecimiento medio por nivel (el script redondea por nivel, de forma que el total a nivel 30 sea el indicado):
+Nivel 1 y crecimiento medio por nivel (el script redondea por nivel, de forma que el total a nivel 60 sea el doble del indicado a nivel 30: hasta tener las tablas de 31-60, se extrapola con el mismo crecimiento medio):
 
 | Clase | Salud n1 | +Salud/nivel | Maná n1 | +Maná/nivel | Fue | Agi | Agu | Int | Esp | Crecimiento/nivel (Fue/Agi/Agu/Int/Esp) | Regen salud base / coef Espíritu | Coef Espíritu maná |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

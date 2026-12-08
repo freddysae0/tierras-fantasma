@@ -28,6 +28,8 @@ public:
     void write_f32(float value);  // IEEE 754, little-endian
     // Strings: u16 length followed by the UTF-8 bytes.
     void write_string(std::string_view value);
+    // Bytes: u16 length followed by the raw bytes (type "bytes" in opcodes.json).
+    void write_bytes(std::span<const std::uint8_t> value);
 
     std::optional<std::uint8_t> read_u8();
     std::optional<std::uint16_t> read_u16();
@@ -36,6 +38,7 @@ public:
     std::optional<std::int32_t> read_i32();
     std::optional<float> read_f32();
     std::optional<std::string> read_string(std::size_t max_length = kDefaultMaxString);
+    std::optional<std::vector<std::uint8_t>> read_bytes(std::size_t max_length = 16 * 1024);
 
     const std::vector<std::uint8_t>& data() const { return data_; }
     std::size_t size() const { return data_.size(); }

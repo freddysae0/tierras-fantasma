@@ -19,12 +19,9 @@ Lo que las specs de `docs/sistemas/` no pueden cerrar solas. Cada spec tiene su 
 
 | # | Pregunta | Propuesta de las specs |
 |---|---|---|
-| B1 | **Nivel máximo** | 20 para la v0.1, 30 después (curva basada en la de WoW clásico) |
-| B2 | **Qué 4-5 clases salen en la v0.1** | Guerrero, Cazador, Pícaro, Sacerdote y Mago (prueban los cuatro tipos de recurso: ira, foco, energía, maná) |
-| B3 | **Edad mínima** y cómo proteger a menores sin guardar su fecha de nacimiento | 14 años (España, LOPDGDD) con casilla de declaración; marca de "cuenta protegida": solo susurros de amigos mutuos, grupo y hermandad |
+| B3 | **Cómo proteger a menores** sin guardar su fecha de nacimiento (la edad mínima ya está decidida: 14) | Marca de "cuenta protegida": solo susurros de amigos mutuos, grupo y hermandad |
 | B4 | **Correo electrónico obligatorio** en la v0.1 (recuperar cuenta; exige un proveedor de correo) | Opcional en v0.1; recuperación manual por un administrador |
 | B5 | **Registro desde el cliente o desde una web** (ligado a si el acceso es solo para miembros del canal) | Desde el cliente |
-| B6 | **Horario de las batallas por las Brechas** | Sigue abierto (España y Latinoamérica) |
 | B7 | **JcJ fuera de las Brechas** | Zonas seguras en territorio propio; JcJ siempre activo en territorio en disputa desde nivel 10 |
 | B8 | **Una cuenta con personajes de las dos facciones** | Sí, aunque permite pasar información de un bando a otro antes de la campana |
 | B9 | **Idioma entre facciones** | Como WoW: la otra facción no entiende decir, gritar ni emotes libres; sin susurros entre facciones |
@@ -53,4 +50,11 @@ Lo que las specs de `docs/sistemas/` no pueden cerrar solas. Cada spec tiene su 
 
 ## 4. Specs que faltan
 - **Mascotas y ayudantes** (cazador y brujo), para la v0.2.
-- Las de base técnica del catálogo: movimiento y visibilidad, generación del mundo, protocolo de red, persistencia.
+
+## Decididas (2026-12-08)
+- **Nivel máximo 60**, con la curva de experiencia de WoW clásico (04). Armadura de mejora a nivel 40 (09), talentos cada 10 niveles (06).
+- **Las 10 clases desde la v0.1** (02).
+- **Edad mínima como Blizzard:** la de consentimiento digital; 14 en España, para todos, configurable (01).
+- **Brechas a las 00:00, 06:00, 12:00 y 18:00, hora de Madrid** (18, idea.md).
+- **Login por HTTPS y juego por ENet** (01, 23).
+- Specs de base técnica escritas: 21 movimiento y visibilidad, 22 generación del mundo, 23 protocolo de red, 24 persistencia.

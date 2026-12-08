@@ -1,0 +1,28 @@
+// Contract of system 12 (docs/sistemas/12-botin.md). The owner system implements it and
+// provides it in install(); others get it from world.services().get<ILoot>().
+// Adding a method is fine (implement it in the owner, fake it in tests);
+// changing or removing one breaks other systems: avoid it.
+#pragma once
+
+#include "game/core/entity.hpp"
+
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace tf {
+
+struct LootItem { std::uint32_t item_id = 0; std::uint32_t count = 0; };
+
+class ILoot {
+public:
+    virtual ~ILoot() = default;
+    // Rolls a loot table with a seed (deterministic for tests and breaches).
+    virtual std::vector<LootItem> roll(std::uint32_t loot_table_id, std::uint64_t seed) const = 0;
+    // Gives items/money straight to a player (breach rewards, quests): mail if bags are full.
+    virtual void grant(Player& player, const std::vector<LootItem>& items, std::uint64_t money) = 0;
+};
+
+}  // namespace tf

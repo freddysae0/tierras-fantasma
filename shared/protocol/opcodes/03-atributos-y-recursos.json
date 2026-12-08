@@ -1,0 +1,140 @@
+{
+  "system": "03-atributos-y-recursos",
+  "range": [
+    "0x0300",
+    "0x03FF"
+  ],
+  "notes": "Opcodes del sistema 03 (docs/sistemas/03-atributos-y-recursos.md). Propuesta del cliente a partir de la tabla de mensajes de la spec.",
+  "enums": {
+    "PowerType": {
+      "type": "u8",
+      "doc": "Recurso de clase (03-atributos-y-recursos.md): maná, ira, foco, energía.",
+      "values": [
+        "POWER_MANA",
+        "POWER_RAGE",
+        "POWER_FOCUS",
+        "POWER_ENERGY"
+      ]
+    },
+    "StatType": {
+      "type": "u8",
+      "doc": "Atributos primarios (03-atributos-y-recursos.md).",
+      "values": [
+        "STAT_STRENGTH",
+        "STAT_AGILITY",
+        "STAT_STAMINA",
+        "STAT_INTELLECT",
+        "STAT_SPIRIT"
+      ]
+    }
+  },
+  "opcodes": [
+    {
+      "opcode": "0x0301",
+      "name": "SMSG_HEALTH_UPDATE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "guid",
+          "type": "u64"
+        },
+        {
+          "name": "current",
+          "type": "u32"
+        },
+        {
+          "name": "max",
+          "type": "u32"
+        }
+      ],
+      "doc": "Salud de una entidad visible (03)."
+    },
+    {
+      "opcode": "0x0302",
+      "name": "SMSG_POWER_UPDATE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "guid",
+          "type": "u64"
+        },
+        {
+          "name": "power_type",
+          "type": "u8",
+          "enum": "PowerType"
+        },
+        {
+          "name": "current",
+          "type": "u32"
+        },
+        {
+          "name": "max",
+          "type": "u32"
+        }
+      ],
+      "doc": "Recurso de clase (03). Al propio jugador siempre."
+    },
+    {
+      "opcode": "0x0303",
+      "name": "SMSG_STATS_UPDATE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "stats",
+          "type": "array",
+          "of": [
+            {
+              "name": "stat",
+              "type": "u8",
+              "enum": "StatType"
+            },
+            {
+              "name": "base",
+              "type": "i32"
+            },
+            {
+              "name": "total",
+              "type": "i32"
+            }
+          ]
+        },
+        {
+          "name": "attack_power",
+          "type": "i32"
+        },
+        {
+          "name": "spell_power",
+          "type": "i32"
+        },
+        {
+          "name": "armor",
+          "type": "i32"
+        },
+        {
+          "name": "crit_milli",
+          "type": "i32"
+        },
+        {
+          "name": "dodge_milli",
+          "type": "i32"
+        }
+      ],
+      "doc": "Hoja de personaje (03): primarios con base y total, y los derivados principales (porcentajes en milésimas)."
+    },
+    {
+      "opcode": "0x0304",
+      "name": "CMSG_REQUEST_STATS",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [],
+      "doc": "Pide SMSG_STATS_UPDATE (03); como mucho 1 por segundo."
+    }
+  ]
+}

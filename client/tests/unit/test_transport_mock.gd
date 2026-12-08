@@ -37,23 +37,6 @@ func test_ping_gets_pong_with_the_same_sequence() -> void:
 	assert_eq(transport.packets_received, 1)
 
 
-func test_logon_results() -> void:
-	_open()
-	assert_eq(_logon("prueba", "prueba"), Opcodes.LogonResult.LOGON_OK)
-	assert_eq(_logon("prueba", "mal"), Opcodes.LogonResult.LOGON_INVALID_CREDENTIALS)
-	assert_eq(_logon("nadie", "prueba"), Opcodes.LogonResult.LOGON_INVALID_CREDENTIALS)
-	assert_eq(_logon("suspendida", "prueba"), Opcodes.LogonResult.LOGON_SUSPENDED)
-	assert_eq(_logon("bloqueada", "prueba"), Opcodes.LogonResult.LOGON_BANNED)
-	assert_eq(_logon("prueba", "prueba", Opcodes.PROTOCOL_VERSION + 1), Opcodes.LogonResult.LOGON_VERSION_INVALID)
-
-
-func test_too_many_failures_are_rate_limited() -> void:
-	_open()
-	for i in 5:
-		_logon("prueba", "mal")
-	assert_eq(_logon("prueba", "prueba"), Opcodes.LogonResult.LOGON_RATE_LIMITED)
-
-
 func test_server_disconnect_reaches_the_client() -> void:
 	_open()
 	transport.server_disconnect("server_shutdown")
@@ -72,10 +55,3 @@ func test_mock_is_excluded_from_exports() -> void:
 func _open() -> void:
 	transport.connect_to("127.0.0.1", 7400)
 	transport.poll()
-
-
-func _logon(user: String, password: String, version: int = Opcodes.PROTOCOL_VERSION) -> int:
-	packets = []
-	transport.send_fields(Opcodes.CMSG_AUTH_LOGON, {"username": user, "password": password, "client_version": version, "locale": "es"})
-	transport.poll()
-	return PacketCodec.read_fields(Opcodes.SMSG_AUTH_LOGON_RESULT, packets[0][1])["result"]

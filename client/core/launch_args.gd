@@ -4,13 +4,13 @@ extends RefCounted
 ## They go after "--":  godot --path client -- --mock --autologin=prueba
 ## See docs/arquitectura/cliente.md, "Modos de prueba".
 
-const DEFAULT_HOST := "127.0.0.1"
-const DEFAULT_PORT := 7400  # authserver; the worldserver port comes in the realm ticket
+## The authserver (HTTPS + JSON; plain HTTP only on loopback in development).
+## The worldserver address comes in the realm ticket.
+const DEFAULT_AUTH_URL := "http://127.0.0.1:7400"
 const PASSWORD_ENV := "TF_PASSWORD"
 
 var use_mock := false
-var server_host := DEFAULT_HOST
-var server_port := DEFAULT_PORT
+var auth_url := DEFAULT_AUTH_URL
 var autologin_account := ""
 ## Read from the TF_PASSWORD environment variable, never from the command line
 ## (command lines end up in shell history and process lists).
@@ -54,8 +54,11 @@ func _parse_one(arg: String) -> void:
 			use_mock = true
 		"--mute":
 			mute = true
-		"--server":
-			_parse_server(value)
+		"--auth":
+			if value.begins_with("http://") or value.begins_with("https://"):
+				auth_url = value.trim_suffix("/")
+			else:
+				errors.append("--auth needs an http:// or https:// address")
 		"--autologin":
 			autologin_account = _required(name, value)
 		"--autochar":
@@ -76,19 +79,6 @@ func _parse_one(arg: String) -> void:
 				errors.append("--window-position needs x,y")
 		_:
 			errors.append("Unknown option %s" % name)
-
-
-func _parse_server(value: String) -> void:
-	var colon := value.rfind(":")
-	if colon <= 0:
-		errors.append("--server needs host:port")
-		return
-	var port_text := value.substr(colon + 1)
-	if not port_text.is_valid_int() or port_text.to_int() < 1 or port_text.to_int() > 65535:
-		errors.append("--server needs a port between 1 and 65535")
-		return
-	server_host = value.substr(0, colon)
-	server_port = port_text.to_int()
 
 
 func _required(name: String, value: String) -> String:

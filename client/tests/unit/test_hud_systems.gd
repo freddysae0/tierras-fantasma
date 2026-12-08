@@ -155,7 +155,7 @@ func test_exploring_a_new_chunk_gives_xp_and_can_level_up() -> void:
 	server.update(world.conn, 0)
 	for reply in server.update(world.conn, 100):
 		units.dispatch(reply[0], PacketCodec.write_fields(reply[0], reply[1]))
-	assert_eq(gained, [[60, Opcodes.XpSource.XP_EXPLORATION]])
+	assert_eq(gained, [[60, Opcodes.XpGainSource.XP_EXPLORATION]])
 	assert_eq(levels, [4])
 	assert_eq(units.level, 4)
 	assert_eq(units.xp, 40)

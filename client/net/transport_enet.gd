@@ -10,6 +10,10 @@ extends Transport
 const CONNECT_TIMEOUT := 5.0
 
 var tls_options: TLSOptions
+## Development only: connect without DTLS when the server is on this machine
+## (the worldserver has no DTLS yet; the authserver also uses plain HTTP on
+## loopback). Never for a remote address.
+var allow_plain_loopback := false
 ## Name the server certificate must be issued for (DTLS).
 var tls_hostname := ""
 ## Callback for log events: func(event: String, fields: Dictionary).
@@ -32,7 +36,8 @@ func connect_to(host: String, port: int) -> Error:
 	var err := _host.create_host(1, CHANNEL_COUNT)
 	if err != OK:
 		return err
-	if tls_options != null:
+	var plain := tls_options == null or (allow_plain_loopback and is_loopback(host))
+	if not plain:
 		err = _host.dtls_client_setup(tls_hostname if tls_hostname != "" else host, tls_options)
 		if err != OK:
 			return err
@@ -92,6 +97,10 @@ func close() -> void:
 
 func is_open() -> bool:
 	return _open
+
+
+static func is_loopback(host: String) -> bool:
+	return host == "127.0.0.1" or host == "localhost" or host == "::1"
 
 
 func _receive(peer: ENetPacketPeer) -> void:

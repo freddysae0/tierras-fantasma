@@ -44,7 +44,7 @@ Todo lo que pasa entre entrar al reino y estar jugando, y de vuelta: la **lista 
 **Adaptamos:**
 - **Raza → facción, siempre en el servidor.** El cliente nunca envía la facción. Humanos, enanos, elfos y gnomos son del **Sello**; orcos, trolls, goblins y no muertos, del **Velo**.
 - **Clase solo entre las permitidas** por la tabla de [`razas.md`](../lore/razas.md), copiada como datos en `world.race_class_allowed`. Un test comprueba que los datos coinciden con esa tabla y que cada facción tiene las 10 clases.
-- **Clases por versiones.** `idea.md` dice que la v0.1 puede salir con 4 o 5 clases. Cada clase tiene `enabled` en datos; las desactivadas dan `CHAR_CREATE_DISABLED`.
+- **Las 10 clases desde la v0.1** (decidido el 2026-12-08). Cada clase sigue teniendo `enabled` en datos para poder apagar una si hace falta; las desactivadas dan `CHAR_CREATE_DISABLED`.
 - **Aspecto con capas LPC.** En vez de `skin/face/hairStyle…` de WoW, guardamos un índice por capa (cuerpo, tono de piel, cabeza, peinado, color de pelo, barba). Las opciones válidas de cada raza están en datos (`world.race_appearance_option`) y apuntan a las piezas LPC permitidas (CC0, CC-BY, OGA-BY) o a las que genera Claude.
 - **Nombres en español.** 2 a 12 letras, como WoW y como dice `multijugador.md`. Se admiten letras con tilde, diéresis, `ñ` y `ç`; sin números, espacios ni símbolos. Para la unicidad se compara una **clave sin tildes y en minúsculas**: si existe "Peña", nadie puede crear "Pena" ni "PEÑA". Así se evita suplantar a otro con una tilde.
 - **Las dos facciones en la misma cuenta, permitido.** No hay PvP en tiempo real: las batallas son un job cada 6 horas. Ver preguntas abiertas.
@@ -306,7 +306,7 @@ Formato del esqueleto. Solo identificadores internos (`account_id`, `guid`); **n
 
 ## Preguntas abiertas
 1. **Las dos facciones en la misma cuenta:** propongo permitirlo (no hay PvP en tiempo real). Pero un jugador con personajes en los dos bandos puede pasar información de un lado a otro antes de la campana. ¿Lo permitimos, o una cuenta = una facción por reino, como en los reinos PvP de WoW?
-2. **¿Qué 4 o 5 clases salen en v0.1?** Afecta a `class_template.enabled` y a qué combinaciones se pueden crear al principio.
+2. ~~Clases de la v0.1~~: decidido, las 10.
 3. **Tipo de cuerpo y género gramatical:** los textos en español cambian según el género ("Bienvenido" o "Bienvenida"). ¿El tipo de cuerpo LPC decide también el género de los textos, o se eligen por separado?
 4. **Renombrar por voluntad propia:** sin dinero real, ¿se permite cambiar el nombre gratis cada X días, a cambio de moneda del juego, o solo cuando lo exige un moderador?
 5. **Plazos del borrado:** ¿30 días de recuperación, nivel 5 como mínimo para que sea recuperable y una recuperación cada 7 días te parecen bien?

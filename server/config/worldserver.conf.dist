@@ -21,3 +21,19 @@ Session.MaxPacketsPerUpdate = 100
 
 # Nivel mínimo de los logs: debug, info, warn, error.
 Log.Level = info
+
+# --- Reino en la lista de reinos (se anuncia en auth.realmlist) -------------
+Realm.Id = 1
+# Dirección que el cliente usará para conectar por ENet.
+Realm.PublicAddress = 127.0.0.1
+
+# --- Red (ENet, docs/sistemas/23-protocolo-de-red.md) -----------------------
+World.BindAddress = 127.0.0.1
+World.Port = 7401
+World.MaxConnections = 1000
+World.ClientVersion = 1
+
+# --- Bases de datos (SQLite; rutas relativas al ejecutable) -----------------
+# La de auth es la misma que usa el authserver (comprueba los pases).
+Database.Auth = auth.db
+Database.Characters = characters.db

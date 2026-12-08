@@ -78,7 +78,7 @@ R12. Si la versión del cliente no es la aceptada, responde `LOGON_VERSION_INVAL
 R13. Usuario inexistente y contraseña incorrecta dan el mismo resultado, `LOGON_INVALID_CREDENTIALS`. Si el usuario no existe, se calcula igualmente un Argon2 contra un hash ficticio para que el tiempo de respuesta no lo delate.
 R14. Una cuenta baneada recibe `LOGON_BANNED`; una suspendida, `LOGON_SUSPENDED` con la fecha de fin. Ambas incluyen el motivo pensado para el jugador, nunca la nota interna.
 R15. El login correcto cancela una petición de borrado de cuenta pendiente (R40) y lo avisa en la respuesta.
-R16. Tras el login, la conexión con el authserver pasa al estado `logged_in` y solo acepta lista de reinos, petición de pase, cambio de contraseña y borrado de cuenta. Se cierra sola a los 5 minutos sin actividad.
+R16. El login correcto devuelve un **token de sesión del authserver** (opaco, 32 bytes aleatorios, se guarda solo su resumen). Con él (cabecera `Authorization: Bearer`) se piden lista de reinos, pase, cambio de contraseña y borrado de cuenta: es el estado `logged_in`. Caduca a los 5 minutos sin actividad.
 
 **Límite de intentos**
 R17. Se cuentan los fallos de login por cuenta y por IP en una ventana deslizante de 15 minutos (configurable).
@@ -123,7 +123,7 @@ R43. La recuperación (`CMSG_ACCOUNT_RECOVERY_REQUEST`) envía al correo un cód
 R44. `CMSG_ACCOUNT_RECOVERY_CONFIRM` con un código válido pone la contraseña nueva (mismas reglas que R3) y cierra todas las sesiones y pases de la cuenta.
 
 **Seguridad de la conexión**
-R45. Toda conexión con el authserver y el worldserver va cifrada (DTLS sobre ENet, decidido el 2026-12-08). Sin cifrado, el servidor no acepta la conexión.
+R45. Toda conexión va cifrada: el authserver solo escucha HTTPS (TLS 1.2 o superior) y el worldserver solo acepta la sesión con el pase del authserver (ver `23-protocolo-de-red.md` para el cifrado de ENet). Sin cifrado, el servidor no acepta la conexión.
 R46. Ningún log, métrica, traza ni mensaje de error contiene contraseñas, hashes, pases, códigos de recuperación, correos, nombres de usuario ni IPs.
 
 ## Datos
@@ -218,7 +218,9 @@ Los contadores de intentos de login (R17-R18) viven **en memoria** del authserve
 
 ## Mensajes cliente-servidor
 
-Estados del authserver: `connected` y `logged_in`. Estados del worldserver (del esqueleto): `unauthenticated`, `authenticated`, `in_world`. Todos los textos tienen longitud máxima; un campo más largo invalida el paquete entero.
+**Transporte (decidido el 2026-12-08): el authserver es un servicio HTTPS con JSON.** Cada pareja `CMSG_…`/`SMSG_…` de esta tabla es un endpoint `POST` cuyo cuerpo lleva los mismos campos y cuya respuesta lleva el mismo resultado (`LOGON_OK`, `REGISTER_USERNAME_TAKEN`…): `/v1/register`, `/v1/logon`, `/v1/realms` (GET), `/v1/realm-ticket`, `/v1/account/password`, `/v1/account/delete`, `/v1/account/recovery/request`, `/v1/account/recovery/confirm`. El catálogo exacto, los códigos HTTP y el formato de error están en [23 · Protocolo de red](23-protocolo-de-red.md). Los opcodes de la tabla se conservan como nombres de los mensajes; los del worldserver sí son opcodes ENet.
+
+Estados del authserver: `connected` (sin token) y `logged_in` (con token de sesión válido). Estados del worldserver (del esqueleto): `unauthenticated`, `authenticated`, `in_world`. Todos los textos tienen longitud máxima; un campo más largo invalida el paquete entero.
 
 | Opcode | Dirección | Estado de sesión | Contenido | Validación del servidor |
 |---|---|---|---|---|
@@ -322,11 +324,11 @@ Los logs usan el formato del esqueleto (JSON, un objeto por línea, con `ts`, `l
 - Revisión automática de los logs de los tests: ninguna línea contiene la contraseña, el correo, el usuario ni el pase usados en el test.
 
 ## Preguntas abiertas
-1. **Edad mínima:** en España hoy son 14 años (art. 7 de la LOPDGDD), y hay un proyecto de ley para subirla a 16. Juegan también desde Latinoamérica. ¿14, 16, o 16 para todos para no complicarse? ¿Basta la declaración (casilla) o queremos algo más?
+1. ~~Edad mínima~~: decidido el 2026-12-08, **como Blizzard**: la edad de consentimiento digital del país del jugador, sin cuentas gestionadas por padres. Como el servicio está en España, se aplica **14 años** a todos (art. 7 de la LOPDGDD), configurable (`Auth.MinimumAge`) por si la ley sube a 16. Se declara con una casilla al registrarse.
 2. **Correo:** la recuperación necesita enviar correos (un proveedor SMTP, que depende del alojamiento). ¿Correo obligatorio desde v0.1? ¿Hay que verificarlo antes de jugar? Si no hay correo en v0.1, la recuperación la haría un administrador a mano.
 3. **¿Registro en el cliente o en una web?** WoW lo hace en la web. Si el acceso es solo para miembros del canal (pendiente de decidir), quizá convenga un registro con código de invitación o ligado a la membresía.
 4. **Acceso abierto o solo miembros** (pendiente en `AGENTS.md`): el diseño lo soporta con `allowed_access_level` del reino o con una marca en `account.flags`, pero hay que decidir cuál.
-5. **Transporte del authserver:** el transporte es ENet con DTLS (decidido). Queda por decidir si el authserver usa también ENet o HTTPS para el login.
+5. ~~Transporte del authserver~~: decidido el 2026-12-08, **HTTPS** para el login y ENet para el juego.
 6. **Plazos:** ¿14 días de gracia para borrar la cuenta? ¿2 años de auditoría de GM? ¿Borramos cuentas inactivas tras X años?
 7. **Guardar IPs:** propongo no guardar nunca IPs en claro (solo resumen con clave para baneos). Eso impide banear rangos de IPs. ¿Te vale?
 8. **¿Autenticador (TOTP) para GMs y administradores** ya en v0.1? Lo recomiendo para las cuentas con poder, aunque los jugadores lo tengan más adelante.

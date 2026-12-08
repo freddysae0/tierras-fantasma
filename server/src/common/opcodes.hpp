@@ -1,4 +1,4 @@
-// GENERADO por tools/protocol/gen.py a partir de shared/protocol/opcodes.json. No lo edites a mano.
+// GENERADO por tools/protocol/gen.py a partir de shared/protocol/opcodes*.json. No lo edites a mano.
 #pragma once
 
 #include <cstdint>
@@ -7,7 +7,7 @@ namespace tf {
 
 constexpr std::uint32_t kProtocolVersion = 1;
 
-// Resultado de CMSG_AUTH_LOGON (docs/sistemas/01-cuentas-y-acceso.md, R11-R18).
+// Resultado de CMSG_AUTH_LOGON (docs/sistemas/01-cuentas-y-acceso.md, R11-R18). Viaja por nombre en el JSON del authserver HTTPS.
 enum class LogonResult : std::uint8_t {
     LOGON_OK = 0,
     LOGON_INVALID_CREDENTIALS = 1,
@@ -18,7 +18,7 @@ enum class LogonResult : std::uint8_t {
     LOGON_SERVER_BUSY = 6,
 };
 
-// Estado de un reino en la lista (01-cuentas-y-acceso.md, R20).
+// Estado de un reino en la lista (01-cuentas-y-acceso.md, R20). Viaja por nombre en el JSON del authserver HTTPS.
 enum class RealmStatus : std::uint8_t {
     REALM_ONLINE = 0,
     REALM_OFFLINE = 1,
@@ -26,7 +26,7 @@ enum class RealmStatus : std::uint8_t {
     REALM_RECOMMENDED = 3,
 };
 
-// Población aproximada de un reino (R20).
+// Población aproximada de un reino (R20). Viaja por nombre en el JSON del authserver HTTPS.
 enum class RealmPopulation : std::uint8_t {
     POPULATION_LOW = 0,
     POPULATION_MEDIUM = 1,
@@ -34,7 +34,7 @@ enum class RealmPopulation : std::uint8_t {
     POPULATION_FULL = 3,
 };
 
-// Resultado de CMSG_REALM_TICKET_REQUEST (R21).
+// Resultado de CMSG_REALM_TICKET_REQUEST (R21). Viaja por nombre en el JSON del authserver HTTPS.
 enum class TicketResult : std::uint8_t {
     TICKET_OK = 0,
     TICKET_UNKNOWN_REALM = 1,
@@ -137,7 +137,7 @@ enum class StatType : std::uint8_t {
 };
 
 // Origen de la experiencia (04-experiencia-y-niveles.md).
-enum class XpSource : std::uint8_t {
+enum class XpGainSource : std::uint8_t {
     XP_CREATURE = 0,
     XP_EXPLORATION = 1,
     XP_GATHERING = 2,
@@ -261,35 +261,29 @@ enum class Opcode : std::uint16_t {
     SMSG_MOVE_UPDATE = 0x0062,  // worldserver · guid:u64, x:f32, y:f32, facing:u8, moving:u8, server_tick:u32
     CMSG_MOVE_INPUT = 0x0070,  // worldserver · sequence:u32, direction:u8
     SMSG_MOVE_ACK = 0x0071,  // worldserver · sequence:u32, x:f32, y:f32, speed:f32
-    SMSG_HEALTH_UPDATE = 0x0080,  // worldserver · guid:u64, current:u32, max:u32
-    SMSG_POWER_UPDATE = 0x0081,  // worldserver · guid:u64, power_type:PowerType, current:u32, max:u32
-    SMSG_STATS_UPDATE = 0x0082,  // worldserver · stats:[stat:StatType, base:i32, total:i32], attack_power:i32, spell_power:i32, armor:i32, crit_milli:i32, dodge_milli:i32
-    CMSG_REQUEST_STATS = 0x0083,  // worldserver · sin campos
-    SMSG_XP_STATE = 0x0084,  // worldserver · level:u8, xp:u32, xp_to_next:u32, rest_xp:u32, rest_state:RestState
-    SMSG_XP_GAINED = 0x0085,  // worldserver · amount:u32, source:XpSource, source_ref:u64, rest_bonus:u32, racial_bonus:u32, group_bonus:u32
-    SMSG_LEVELUP_INFO = 0x0086,  // worldserver · new_level:u8, health_delta:u32, power_delta:u32, new_spells_available:u8, talent_point:u8
-    CMSG_MESSAGECHAT = 0x0090,  // worldserver · chat_type:ChatType, target_name:string, channel_id:u32, text:string
-    SMSG_MESSAGECHAT = 0x0091,  // worldserver · message_id:u64, chat_type:ChatType, channel_id:u32, sender_guid:u64, sender_name:string, sender_flags:u8, language_garbled:u8, text:string
-    SMSG_CHAT_PLAYER_NOT_AVAILABLE = 0x0092,  // worldserver · target_name:string
-    SMSG_CHAT_RESTRICTED = 0x0093,  // worldserver · reason:ChatRestriction, seconds_left:u32
-    CMSG_CHAT_REPORT = 0x0094,  // worldserver · message_id:u64, category:u8, comment:string
-    SMSG_CHAT_REPORT_RESULT = 0x0095,  // worldserver · result:ChatReportResult
-    SMSG_SERVER_MESSAGE = 0x0096,  // worldserver · kind:ServerMessageKind, text_key:string, text:string
-    CMSG_BATTLE_STATE_QUERY = 0x00A0,  // worldserver · sin campos
-    SMSG_BATTLE_STATE = 0x00A1,  // worldserver · battle_id:u32, status:BattleStatus, bell_at_utc:u64, seconds_left:u32, brechas:[brecha_id:u32, region_name:string, owner:u8, category_id:u16, grace:u8, estimate:BattleEstimate, can_attack:u8, can_defend:u8], choice_brecha_id:u32, choice_side:BattleSide
-    CMSG_BATTLE_CHOOSE = 0x00A2,  // worldserver · brecha_id:u32, side:BattleSide, druid_mode:u8, supplies:[item_guid:u64]
-    CMSG_BATTLE_CANCEL = 0x00A3,  // worldserver · sin campos
-    SMSG_BATTLE_CHOICE_RESULT = 0x00A4,  // worldserver · result:BattleChoiceResult, brecha_id:u32, side:BattleSide
-    SMSG_BATTLE_BELL_WARNING = 0x00A5,  // worldserver · minutes_left:u8
-    SMSG_BATTLE_RESULT = 0x00A6,  // worldserver · battle_id:u32, brechas:[brecha_id:u32, region_name:string, old_owner:u8, new_owner:u8], participated:u8, fell:u8, xp:u32, honor:u32
-    CMSG_BATTLE_CHRONICLE_QUERY = 0x00A7,  // worldserver · battle_id:u32
-    SMSG_BATTLE_CHRONICLE = 0x00A8,  // worldserver · battle_id:u32, text:string
-    CMSG_AUTH_LOGON = 0x0100,  // authserver · username:string, password:string, client_version:u32, locale:string
-    SMSG_AUTH_LOGON_RESULT = 0x0101,  // authserver · result:LogonResult, wait_seconds:u32, suspended_until:u64, reason:string, deletion_cancelled:u8
-    CMSG_REALM_LIST = 0x0102,  // authserver · sin campos
-    SMSG_REALM_LIST = 0x0103,  // authserver · realms:[id:u16, name:string, status:RealmStatus, region:string, population:RealmPopulation, characters:u8]
-    CMSG_REALM_TICKET_REQUEST = 0x0104,  // authserver · realm_id:u16
-    SMSG_REALM_TICKET = 0x0105,  // authserver · result:TicketResult, ticket:bytes, address:string, port:u16
+    SMSG_HEALTH_UPDATE = 0x0301,  // worldserver · guid:u64, current:u32, max:u32
+    SMSG_POWER_UPDATE = 0x0302,  // worldserver · guid:u64, power_type:PowerType, current:u32, max:u32
+    SMSG_STATS_UPDATE = 0x0303,  // worldserver · stats:[stat:StatType, base:i32, total:i32], attack_power:i32, spell_power:i32, armor:i32, crit_milli:i32, dodge_milli:i32
+    CMSG_REQUEST_STATS = 0x0304,  // worldserver · sin campos
+    SMSG_XP_STATE = 0x0401,  // worldserver · level:u8, xp:u32, xp_to_next:u32, rest_xp:u32, rest_state:RestState
+    SMSG_XP_GAINED = 0x0402,  // worldserver · amount:u32, source:XpGainSource, source_ref:u64, rest_bonus:u32, racial_bonus:u32, group_bonus:u32
+    SMSG_LEVELUP_INFO = 0x0403,  // worldserver · new_level:u8, health_delta:u32, power_delta:u32, new_spells_available:u8, talent_point:u8
+    CMSG_MESSAGECHAT = 0x1401,  // worldserver · chat_type:ChatType, target_name:string, channel_id:u32, text:string
+    SMSG_MESSAGECHAT = 0x1402,  // worldserver · message_id:u64, chat_type:ChatType, channel_id:u32, sender_guid:u64, sender_name:string, sender_flags:u8, language_garbled:u8, text:string
+    SMSG_CHAT_PLAYER_NOT_AVAILABLE = 0x1403,  // worldserver · target_name:string
+    SMSG_CHAT_RESTRICTED = 0x1404,  // worldserver · reason:ChatRestriction, seconds_left:u32
+    CMSG_CHAT_REPORT = 0x1405,  // worldserver · message_id:u64, category:u8, comment:string
+    SMSG_CHAT_REPORT_RESULT = 0x1406,  // worldserver · result:ChatReportResult
+    SMSG_SERVER_MESSAGE = 0x1407,  // worldserver · kind:ServerMessageKind, text_key:string, text:string
+    CMSG_BATTLE_STATE_QUERY = 0x1801,  // worldserver · sin campos
+    SMSG_BATTLE_STATE = 0x1802,  // worldserver · battle_id:u32, status:BattleStatus, bell_at_utc:u64, seconds_left:u32, brechas:[brecha_id:u32, region_name:string, owner:u8, category_id:u16, grace:u8, estimate:BattleEstimate, can_attack:u8, can_defend:u8], choice_brecha_id:u32, choice_side:BattleSide
+    CMSG_BATTLE_CHOOSE = 0x1803,  // worldserver · brecha_id:u32, side:BattleSide, druid_mode:u8, supplies:[item_guid:u64]
+    CMSG_BATTLE_CANCEL = 0x1804,  // worldserver · sin campos
+    SMSG_BATTLE_CHOICE_RESULT = 0x1805,  // worldserver · result:BattleChoiceResult, brecha_id:u32, side:BattleSide
+    SMSG_BATTLE_BELL_WARNING = 0x1806,  // worldserver · minutes_left:u8
+    SMSG_BATTLE_RESULT = 0x1807,  // worldserver · battle_id:u32, brechas:[brecha_id:u32, region_name:string, old_owner:u8, new_owner:u8], participated:u8, fell:u8, xp:u32, honor:u32
+    CMSG_BATTLE_CHRONICLE_QUERY = 0x1808,  // worldserver · battle_id:u32
+    SMSG_BATTLE_CHRONICLE = 0x1809,  // worldserver · battle_id:u32, text:string
 };
 
 // Minimum session state, as declared in opcodes.json:
@@ -349,12 +343,6 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::SMSG_BATTLE_RESULT: return 2;
         case Opcode::CMSG_BATTLE_CHRONICLE_QUERY: return 2;
         case Opcode::SMSG_BATTLE_CHRONICLE: return 2;
-        case Opcode::CMSG_AUTH_LOGON: return 0;
-        case Opcode::SMSG_AUTH_LOGON_RESULT: return 0;
-        case Opcode::CMSG_REALM_LIST: return 1;
-        case Opcode::SMSG_REALM_LIST: return 1;
-        case Opcode::CMSG_REALM_TICKET_REQUEST: return 1;
-        case Opcode::SMSG_REALM_TICKET: return 1;
     }
     return 0xFF;
 }
@@ -414,12 +402,6 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::SMSG_BATTLE_RESULT: return "SMSG_BATTLE_RESULT";
         case Opcode::CMSG_BATTLE_CHRONICLE_QUERY: return "CMSG_BATTLE_CHRONICLE_QUERY";
         case Opcode::SMSG_BATTLE_CHRONICLE: return "SMSG_BATTLE_CHRONICLE";
-        case Opcode::CMSG_AUTH_LOGON: return "CMSG_AUTH_LOGON";
-        case Opcode::SMSG_AUTH_LOGON_RESULT: return "SMSG_AUTH_LOGON_RESULT";
-        case Opcode::CMSG_REALM_LIST: return "CMSG_REALM_LIST";
-        case Opcode::SMSG_REALM_LIST: return "SMSG_REALM_LIST";
-        case Opcode::CMSG_REALM_TICKET_REQUEST: return "CMSG_REALM_TICKET_REQUEST";
-        case Opcode::SMSG_REALM_TICKET: return "SMSG_REALM_TICKET";
     }
     return "UNKNOWN";
 }

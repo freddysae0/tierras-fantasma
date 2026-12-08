@@ -1,6 +1,8 @@
 """Genera el código de los opcodes a partir de shared/protocol/opcodes.json.
 
-Fuente:  shared/protocol/opcodes.json
+Fuente:  shared/protocol/opcodes.json           (núcleo: 0x0001-0x00FF)
+         shared/protocol/opcodes/NN-sistema.json (uno por sistema de docs/sistemas/,
+                                                  cada uno con su rango 0xNN00-0xNNFF)
 Salidas: server/src/common/opcodes.hpp   (C++)
          client/net/opcodes.gd            (GDScript, clase Opcodes)
          client/data/*.json               (copias de shared/data/ para el cliente)
@@ -17,6 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "shared" / "protocol" / "opcodes.json"
+SYSTEMS_DIR = ROOT / "shared" / "protocol" / "opcodes"
 
 TYPES = {"u8", "u16", "u32", "u64", "i32", "f32", "string", "bytes", "array"}
 # bytes: u16 de longitud + bytes. array: u8 con el número de elementos y, para
@@ -59,8 +62,32 @@ def gd_field(field):
     return f'["{field["name"]}", "{field["type"]}"]'
 
 
-def load():
+def read_sources():
+    """Une opcodes.json con los archivos por sistema. Cada archivo de sistema
+    declara su rango y solo puede usar valores dentro de él: así cada sistema
+    añade opcodes sin tocar los archivos de los demás."""
     data = json.loads(SOURCE.read_text(encoding="utf-8"))
+    for op in data["opcodes"]:
+        if not 0 < int(op["opcode"], 16) <= 0xFF:
+            raise SystemExit(f"opcodes.json, {op['name']}: el núcleo solo usa 0x0001-0x00FF")
+    data.setdefault("enums", {})
+    for path in sorted(SYSTEMS_DIR.glob("*.json")) if SYSTEMS_DIR.exists() else []:
+        part = json.loads(path.read_text(encoding="utf-8"))
+        low, high = (int(v, 16) for v in part["range"])
+        for enum_name, enum in part.get("enums", {}).items():
+            if enum_name in data["enums"]:
+                raise SystemExit(f"{path.name}: el enum {enum_name} ya existe")
+            data["enums"][enum_name] = enum
+        for op in part.get("opcodes", []):
+            if not low <= int(op["opcode"], 16) <= high:
+                raise SystemExit(f"{path.name}, {op['name']}: fuera del rango {part['range']}")
+            data["opcodes"].append(op)
+    data["opcodes"].sort(key=lambda op: int(op["opcode"], 16))
+    return data
+
+
+def load():
+    data = read_sources()
     enums = data.get("enums", {})
     for enum_name, enum in enums.items():
         if enum["type"] not in ENUM_TYPES or not enum["values"] or len(set(enum["values"])) != len(enum["values"]):
@@ -92,7 +119,7 @@ def load():
 
 
 def cpp_header(data):
-    note = "// GENERADO por tools/protocol/gen.py a partir de shared/protocol/opcodes.json. No lo edites a mano."
+    note = "// GENERADO por tools/protocol/gen.py a partir de shared/protocol/opcodes*.json. No lo edites a mano."
     lines = [note, "#pragma once", "", "#include <cstdint>", "", "namespace tf {", ""]
     lines.append(f"constexpr std::uint32_t kProtocolVersion = {data['version']};")
     lines.append("")

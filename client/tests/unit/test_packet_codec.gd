@@ -34,17 +34,18 @@ func test_read_fields_rejects_short_or_leftover_payload() -> void:
 func test_golden_packets() -> void:
 	var golden := _load_golden()
 	assert_true(golden["packet"].size() >= 4, "golden.txt has packets")
+	for name in golden["packet"]:
+		assert_true(name in ["ping_seq_1234", "pong_seq_1234", "ping_seq_max", "auth_session_ticket_ab"], "the client checks every reference packet: add %s here" % name)
 	_check_packet(golden["packet"]["ping_seq_1234"], Opcodes.CMSG_PING, {"sequence": 1234})
 	_check_packet(golden["packet"]["pong_seq_1234"], Opcodes.SMSG_PONG, {"sequence": 1234})
 	_check_packet(golden["packet"]["ping_seq_max"], Opcodes.CMSG_PING, {"sequence": 4294967295})
-	# Read it back and write it again: same bytes.
-	var hex: String = golden["packet"]["logon_result_suspended"]
-	var packet := PacketCodec.decode(hex.hex_decode())
-	assert_eq(packet["opcode"], Opcodes.SMSG_AUTH_LOGON_RESULT)
-	var fields: Variant = PacketCodec.read_fields(packet["opcode"], packet["payload"])
-	assert_not_null(fields)
-	assert_eq(fields["result"], Opcodes.LogonResult.LOGON_SUSPENDED)
-	_check_packet(hex, Opcodes.SMSG_AUTH_LOGON_RESULT, fields)
+	# The ticket travels as raw bytes (u16 length + 32 bytes).
+	var ticket := PackedByteArray()
+	ticket.resize(32)
+	ticket.fill(0xab)
+	_check_packet(golden["packet"]["auth_session_ticket_ab"], Opcodes.CMSG_AUTH_SESSION, {"ticket": ticket, "client_version": 1})
+	var back: Variant = PacketCodec.read_fields(Opcodes.CMSG_AUTH_SESSION, PacketCodec.decode(String(golden["packet"]["auth_session_ticket_ab"]).hex_decode())["payload"])
+	assert_eq(back["ticket"], ticket)
 
 
 func test_golden_values() -> void:
@@ -87,17 +88,19 @@ func _load_golden() -> Dictionary:
 
 
 func test_arrays_and_bytes_round_trip() -> void:
-	var fields := {"realms": [
-		{"id": 1, "name": "Brumaria", "status": Opcodes.RealmStatus.REALM_RECOMMENDED, "region": "es", "population": Opcodes.RealmPopulation.POPULATION_LOW, "characters": 2},
-		{"id": 2, "name": "Niebla", "status": Opcodes.RealmStatus.REALM_OFFLINE, "region": "latam", "population": Opcodes.RealmPopulation.POPULATION_HIGH, "characters": 0},
-	]}
-	var payload := PacketCodec.write_fields(Opcodes.SMSG_REALM_LIST, fields)
+	var one := {"guid": 7, "name": "Peña", "race_id": 1, "class_id": 1, "level": 12, "zone_id": 1, "body_type": 0, "skin_tone": 1,
+		"head": 0, "hair_style": 2, "hair_color": 3, "beard": 0, "at_login": 0, "banned": 0, "purge_at": 0}
+	var two := one.duplicate()
+	two["guid"] = 8
+	two["name"] = "Gorza"
+	var fields := {"characters": [one, two], "last_guid": 8}
+	var payload := PacketCodec.write_fields(Opcodes.SMSG_CHAR_ENUM, fields)
 	assert_eq(payload[0], 2, "u8 element count first")
-	assert_eq(PacketCodec.read_fields(Opcodes.SMSG_REALM_LIST, payload), fields)
-	var ticket := {"result": Opcodes.TicketResult.TICKET_OK, "ticket": PackedByteArray([1, 2, 3]), "address": "127.0.0.1", "port": 7410}
-	var back: Dictionary = PacketCodec.read_fields(Opcodes.SMSG_REALM_TICKET, PacketCodec.write_fields(Opcodes.SMSG_REALM_TICKET, ticket))
+	assert_eq(PacketCodec.read_fields(Opcodes.SMSG_CHAR_ENUM, payload), fields)
+	var session := {"ticket": PackedByteArray([1, 2, 3]), "client_version": 1}
+	var back: Dictionary = PacketCodec.read_fields(Opcodes.CMSG_AUTH_SESSION, PacketCodec.write_fields(Opcodes.CMSG_AUTH_SESSION, session))
 	assert_eq(back["ticket"], PackedByteArray([1, 2, 3]))
 
 
 func test_array_count_larger_than_the_data_is_rejected() -> void:
-	assert_null(PacketCodec.read_fields(Opcodes.SMSG_REALM_LIST, PackedByteArray([5, 1, 0])))
+	assert_null(PacketCodec.read_fields(Opcodes.SMSG_CHAR_ENUM, PackedByteArray([5, 1, 0])))

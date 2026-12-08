@@ -10,10 +10,11 @@ const DEBUG_OVERLAY_SCENE := "res://ui/debug_overlay.tscn"
 ## build must never reference it by class name.
 const MOCK_TRANSPORT_SCRIPT := "res://dev/transport_mock.gd"
 const MOCK_SERVER_SCRIPT := "res://dev/mock_server.gd"
+const MOCK_AUTH_SCRIPT := "res://dev/auth_api_mock.gd"
 
 var args: LaunchArgs
-## Connection to the authserver (login, realm list, ticket), or null.
-var auth: Transport
+## The authserver (HTTPS + JSON): login, realm list, ticket.
+var auth: AuthApi
 ## Connection to the worldserver of the chosen realm, or null.
 var world: Transport
 ## With --mock, the simulated server shared by both connections.
@@ -56,8 +57,6 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	# One place polls the connections; their signals reach the screens from here.
-	if auth != null:
-		auth.poll()
 	if world != null:
 		world.poll()
 
@@ -73,10 +72,17 @@ func change_screen(scene_path: String) -> void:
 	get_tree().change_scene_to_file.call_deferred(scene_path)
 
 
-## Opens a new connection to the authserver (closing the old one).
-func open_auth() -> Transport:
-	close_auth()
-	auth = _new_transport("auth")
+## The authserver client (simulated with --mock). Created once.
+func auth_api() -> AuthApi:
+	if auth == null:
+		if args.use_mock:
+			auth = load(MOCK_AUTH_SCRIPT).new(_mock())
+		else:
+			var http := AuthApiHttp.new(args.auth_url)
+			http.log_event = Log.info
+			auth = http
+		auth.name = "AuthApi"
+		add_child(auth)
 	return auth
 
 
@@ -87,10 +93,10 @@ func open_world() -> Transport:
 	return world
 
 
-func close_auth() -> void:
-	if auth != null:
-		auth.close()
-		auth = null
+func _mock() -> RefCounted:
+	if mock_server == null:
+		mock_server = load(MOCK_SERVER_SCRIPT).new()
+	return mock_server
 
 
 func close_world() -> void:
@@ -102,7 +108,8 @@ func close_world() -> void:
 ## Back to the login screen: closes everything and forgets the session.
 func logout_to_login() -> void:
 	close_world()
-	close_auth()
+	if auth != null:
+		auth.forget_session()
 	session = {}
 	change_screen("res://screens/login/login_screen.tscn")
 
@@ -131,9 +138,8 @@ func _keep_world_packet(opcode: int, payload: PackedByteArray) -> void:
 ## Packets sent and received by both connections (for the F3 panel).
 func packet_counts() -> Vector2i:
 	var counts := Vector2i.ZERO
-	for t in [auth, world]:
-		if t != null:
-			counts += Vector2i(t.packets_sent, t.packets_received)
+	if world != null:
+		counts += Vector2i(world.packets_sent, world.packets_received)
 	return counts
 
 
@@ -142,11 +148,10 @@ func packet_counts() -> Vector2i:
 func _new_transport(label: String) -> Transport:
 	var t: Transport
 	if args.use_mock:
-		if mock_server == null:
-			mock_server = load(MOCK_SERVER_SCRIPT).new()
-		t = load(MOCK_TRANSPORT_SCRIPT).new(mock_server)
+		t = load(MOCK_TRANSPORT_SCRIPT).new(_mock())
 	else:
 		var enet := TransportEnet.new(TLSOptions.client())
+		enet.allow_plain_loopback = args.auth_url.begins_with("http://")  # development
 		enet.log_event = Log.warn
 		t = enet
 	t.connected.connect(func() -> void: Log.info("net.connected", {"server": label, "mock": args.use_mock}))
@@ -177,7 +182,6 @@ func quit(exit_code: int = 0, reason: String = "") -> void:
 		return
 	_stopping = true
 	close_world()
-	close_auth()
 	Log.info("client.stopped", {
 		"exit_code": exit_code,
 		"reason": reason,

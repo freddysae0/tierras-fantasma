@@ -79,7 +79,7 @@ Todo lo que un personaje puede llevar encima: espadas, ballestas, cotas de malla
 | Druida | Tela, cuero | Maza, martillo, daga, asta, bastón, honda | Objeto de mano izquierda |
 | Monje | Tela, cuero | Espada, hacha, maza, asta, bastón, arrojadiza | Segunda arma |
 
-La tabla vive en datos (`class_item_proficiency`), no en código. "Nivel de mejora" es un dato (propuesta: 20); ver preguntas abiertas.
+La tabla vive en datos (`class_item_proficiency`), no en código. "Nivel de mejora" es un dato: **40**, como WoW clásico (nivel máximo 60, decidido el 2026-12-08).
 
 ### Vinculación
 - `NONE` (0), `ON_PICKUP` (1, al recoger), `ON_EQUIP` (2, al equipar), `ON_USE` (3, al usar), `QUEST` (4).
@@ -238,7 +238,7 @@ El equipar, mover y destruir están en `10-inventario-y-equipo.md`; reparar, com
 2. Simular una caída tras reservar un bloque: el siguiente arranque reserva un bloque nuevo y nunca repite guid.
 3. Cargar una plantilla con calidad 7, con `stack_size` 0 o equipable con `stack_size` 20: el servidor no arranca y dice qué plantilla falla.
 4. Equipar una espada siendo sacerdote: rechazado por competencia.
-5. Guerrero de nivel 19 intenta equipar placas con nivel de mejora 20: rechazado; al subir a 20, aceptado.
+5. Guerrero de nivel 39 intenta equipar placas con nivel de mejora 40: rechazado; al subir a 40, aceptado.
 6. Equipar un objeto `ON_EQUIP` sin `confirm_bind`: llega `SMSG_BIND_CONFIRM_REQUIRED`; con la confirmación, queda ligado y la fila de `item_instance` tiene `bound` = 1.
 7. Recoger un objeto `ON_PICKUP`: queda ligado en la misma transacción.
 8. Intentar comerciar, enviar o subastar un objeto ligado: rechazado; venderlo al PNJ: aceptado.
@@ -254,7 +254,6 @@ El equipar, mover y destruir están en `10-inventario-y-equipo.md`; reparar, com
 18. Reino en v0.1: ningún botín, vendedor ni receta produce un objeto de calidad 3-4.
 
 ## Preguntas abiertas
-- **Nivel de mejora de armadura** (malla para cazadores y chamanes, placas para guerreros y paladines): propuesta 20, pero depende del nivel máximo del personaje, que aún no está fijado.
 - **¿Calidades legendarias?** WoW tiene naranja; aquí podría reservarse para objetos únicos del lore (reliquias de las órdenes militares). Propuesta: no antes de "más adelante".
 - **idea.md habla de "común, raro, épico"** y deja el "equipo por calidades" para v0.2; esta spec usa cinco calidades y pone chatarra, común y poco común ya en v0.1 (la Herrería de v0.1 necesita al menos dos). Hay que confirmar.
 - **Pérdida de durabilidad por batalla de Brecha (5 %)**: buen sumidero, pero castiga participar. ¿Sí, no, o solo al bando perdedor?

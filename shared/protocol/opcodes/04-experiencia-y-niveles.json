@@ -1,0 +1,128 @@
+{
+  "system": "04-experiencia-y-niveles",
+  "range": [
+    "0x0400",
+    "0x04FF"
+  ],
+  "notes": "Opcodes del sistema 04 (docs/sistemas/04-experiencia-y-niveles.md). Propuesta del cliente a partir de la tabla de mensajes de la spec.",
+  "enums": {
+    "XpGainSource": {
+      "type": "u8",
+      "doc": "Origen de la experiencia (04-experiencia-y-niveles.md).",
+      "values": [
+        "XP_CREATURE",
+        "XP_EXPLORATION",
+        "XP_GATHERING",
+        "XP_CRAFTING",
+        "XP_BREACH_BATTLE",
+        "XP_QUEST"
+      ]
+    },
+    "RestState": {
+      "type": "u8",
+      "doc": "Estado de descanso (04-experiencia-y-niveles.md).",
+      "values": [
+        "REST_NONE",
+        "REST_RESTED"
+      ]
+    }
+  },
+  "opcodes": [
+    {
+      "opcode": "0x0401",
+      "name": "SMSG_XP_STATE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "level",
+          "type": "u8"
+        },
+        {
+          "name": "xp",
+          "type": "u32"
+        },
+        {
+          "name": "xp_to_next",
+          "type": "u32"
+        },
+        {
+          "name": "rest_xp",
+          "type": "u32"
+        },
+        {
+          "name": "rest_state",
+          "type": "u8",
+          "enum": "RestState"
+        }
+      ],
+      "doc": "Nivel y experiencia (04)."
+    },
+    {
+      "opcode": "0x0402",
+      "name": "SMSG_XP_GAINED",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "amount",
+          "type": "u32"
+        },
+        {
+          "name": "source",
+          "type": "u8",
+          "enum": "XpGainSource"
+        },
+        {
+          "name": "source_ref",
+          "type": "u64"
+        },
+        {
+          "name": "rest_bonus",
+          "type": "u32"
+        },
+        {
+          "name": "racial_bonus",
+          "type": "u32"
+        },
+        {
+          "name": "group_bonus",
+          "type": "u32"
+        }
+      ],
+      "doc": "Experiencia ganada (04)."
+    },
+    {
+      "opcode": "0x0403",
+      "name": "SMSG_LEVELUP_INFO",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "new_level",
+          "type": "u8"
+        },
+        {
+          "name": "health_delta",
+          "type": "u32"
+        },
+        {
+          "name": "power_delta",
+          "type": "u32"
+        },
+        {
+          "name": "new_spells_available",
+          "type": "u8"
+        },
+        {
+          "name": "talent_point",
+          "type": "u8"
+        }
+      ],
+      "doc": "Subida de nivel (04). Los cambios de cada atributo llegan con SMSG_STATS_UPDATE."
+    }
+  ]
+}

@@ -1,0 +1,302 @@
+{
+  "system": "18-brechas-y-jcj",
+  "range": [
+    "0x1800",
+    "0x18FF"
+  ],
+  "notes": "Opcodes del sistema 18 (docs/sistemas/18-brechas-y-jcj.md). Propuesta del cliente a partir de la tabla de mensajes de la spec.",
+  "enums": {
+    "BattleStatus": {
+      "type": "u8",
+      "doc": "Estado del ciclo de batalla (18-brechas-y-jcj.md, R3).",
+      "values": [
+        "BATTLE_OPEN",
+        "BATTLE_LOCKED",
+        "BATTLE_RESOLVING",
+        "BATTLE_PUBLISHED",
+        "BATTLE_FAILED"
+      ]
+    },
+    "BattleSide": {
+      "type": "u8",
+      "doc": "Lado elegido en una Brecha (18-brechas-y-jcj.md).",
+      "values": [
+        "SIDE_NONE",
+        "SIDE_ATTACK",
+        "SIDE_DEFEND"
+      ]
+    },
+    "BattleEstimate": {
+      "type": "u8",
+      "doc": "Estimación cualitativa del propio bando (R12).",
+      "values": [
+        "ESTIMATE_FEW",
+        "ESTIMATE_SOME",
+        "ESTIMATE_MANY"
+      ]
+    },
+    "BattleChoiceResult": {
+      "type": "u8",
+      "doc": "Resultado de CMSG_BATTLE_CHOOSE / CANCEL (18-brechas-y-jcj.md).",
+      "values": [
+        "CHOICE_OK",
+        "CHOICE_LOCKED",
+        "CHOICE_LEVEL_TOO_LOW",
+        "CHOICE_INVALID_BRECHA",
+        "CHOICE_NOT_DISCOVERED",
+        "CHOICE_INVALID_SUPPLY",
+        "CHOICE_THROTTLED"
+      ]
+    }
+  },
+  "opcodes": [
+    {
+      "opcode": "0x1801",
+      "name": "CMSG_BATTLE_STATE_QUERY",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [],
+      "doc": "Pide el estado del ciclo de batalla (18); 1 cada 5 s."
+    },
+    {
+      "opcode": "0x1802",
+      "name": "SMSG_BATTLE_STATE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "battle_id",
+          "type": "u32"
+        },
+        {
+          "name": "status",
+          "type": "u8",
+          "enum": "BattleStatus"
+        },
+        {
+          "name": "bell_at_utc",
+          "type": "u64"
+        },
+        {
+          "name": "seconds_left",
+          "type": "u32"
+        },
+        {
+          "name": "brechas",
+          "type": "array",
+          "of": [
+            {
+              "name": "brecha_id",
+              "type": "u32"
+            },
+            {
+              "name": "region_name",
+              "type": "string"
+            },
+            {
+              "name": "owner",
+              "type": "u8"
+            },
+            {
+              "name": "category_id",
+              "type": "u16"
+            },
+            {
+              "name": "grace",
+              "type": "u8"
+            },
+            {
+              "name": "estimate",
+              "type": "u8",
+              "enum": "BattleEstimate"
+            },
+            {
+              "name": "can_attack",
+              "type": "u8"
+            },
+            {
+              "name": "can_defend",
+              "type": "u8"
+            }
+          ]
+        },
+        {
+          "name": "choice_brecha_id",
+          "type": "u32"
+        },
+        {
+          "name": "choice_side",
+          "type": "u8",
+          "enum": "BattleSide"
+        }
+      ],
+      "doc": "Ciclo de batalla (18): campana en UTC, cuenta atrás, Brechas del frente (owner: facción 1 o 2) y elección actual. can_attack y can_defend aplican R6-R7 para este personaje."
+    },
+    {
+      "opcode": "0x1803",
+      "name": "CMSG_BATTLE_CHOOSE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "brecha_id",
+          "type": "u32"
+        },
+        {
+          "name": "side",
+          "type": "u8",
+          "enum": "BattleSide"
+        },
+        {
+          "name": "druid_mode",
+          "type": "u8"
+        },
+        {
+          "name": "supplies",
+          "type": "array",
+          "of": [
+            {
+              "name": "item_guid",
+              "type": "u64"
+            }
+          ]
+        }
+      ],
+      "doc": "Elige Brecha y lado (18, R5-R9)."
+    },
+    {
+      "opcode": "0x1804",
+      "name": "CMSG_BATTLE_CANCEL",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [],
+      "doc": "Anula la elección (18)."
+    },
+    {
+      "opcode": "0x1805",
+      "name": "SMSG_BATTLE_CHOICE_RESULT",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "result",
+          "type": "u8",
+          "enum": "BattleChoiceResult"
+        },
+        {
+          "name": "brecha_id",
+          "type": "u32"
+        },
+        {
+          "name": "side",
+          "type": "u8",
+          "enum": "BattleSide"
+        }
+      ],
+      "doc": "Resultado de elegir o anular (18)."
+    },
+    {
+      "opcode": "0x1806",
+      "name": "SMSG_BATTLE_BELL_WARNING",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "minutes_left",
+          "type": "u8"
+        }
+      ],
+      "doc": "Aviso a 30, 15 y 5 minutos (18, R4)."
+    },
+    {
+      "opcode": "0x1807",
+      "name": "SMSG_BATTLE_RESULT",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "battle_id",
+          "type": "u32"
+        },
+        {
+          "name": "brechas",
+          "type": "array",
+          "of": [
+            {
+              "name": "brecha_id",
+              "type": "u32"
+            },
+            {
+              "name": "region_name",
+              "type": "string"
+            },
+            {
+              "name": "old_owner",
+              "type": "u8"
+            },
+            {
+              "name": "new_owner",
+              "type": "u8"
+            }
+          ]
+        },
+        {
+          "name": "participated",
+          "type": "u8"
+        },
+        {
+          "name": "fell",
+          "type": "u8"
+        },
+        {
+          "name": "xp",
+          "type": "u32"
+        },
+        {
+          "name": "honor",
+          "type": "u32"
+        }
+      ],
+      "doc": "Resultado de la batalla (18)."
+    },
+    {
+      "opcode": "0x1808",
+      "name": "CMSG_BATTLE_CHRONICLE_QUERY",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "battle_id",
+          "type": "u32"
+        }
+      ],
+      "doc": "Pide la crónica de una batalla (18)."
+    },
+    {
+      "opcode": "0x1809",
+      "name": "SMSG_BATTLE_CHRONICLE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "battle_id",
+          "type": "u32"
+        },
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "doc": "Crónica de la batalla (18)."
+    }
+  ]
+}

@@ -12,11 +12,12 @@ var _auto_enter := true
 
 func _ready() -> void:
 	_build()
-	controller = RealmListController.new(Game.auth, Game.open_world)
+	controller = RealmListController.new(Game.auth_api(), Game.open_world)
 	controller.log_event = Log.info
 	controller.realms_received.connect(_on_realms)
 	controller.status_changed.connect(func(key: String, is_error: bool) -> void: UiKit.show_status(_status, key, is_error))
 	controller.entered_realm.connect(_on_entered_realm)
+	controller.session_expired.connect(Game.logout_to_login)
 	controller.refresh()
 
 
@@ -55,7 +56,6 @@ func _on_entered_realm(realm: Dictionary) -> void:
 	Settings.set_value("realm", "last_id", int(realm["id"]))
 	Settings.save()
 	Game.session["realm"] = realm
-	Game.close_auth()  # the authserver is no longer needed (R16)
 	Game.change_screen(CHARACTER_SELECT)
 
 

@@ -220,5 +220,16 @@
 	"INTRO_ORC": "Año de 1353. Rompiste tus cadenas en Thule. Si el Velo se cierra, tu pueblo deja de existir.",
 	"INTRO_TROLL": "Año de 1353. Los pinares de Buss te vieron nacer. El Velo abierto es la luz que no te convierte en piedra.",
 	"INTRO_GOBLIN": "Año de 1353. En los muelles de la Primera Ciudad todo tiene precio, también la guerra por el Velo.",
-	"INTRO_UNDEAD": "Año de 1353. Te levantaste en Último Puerto. El Velo abierto es lo único que te mantiene en pie."
+	"INTRO_UNDEAD": "Año de 1353. Te levantaste en Último Puerto. El Velo abierto es lo único que te mantiene en pie.",
+	"REGISTER_OPEN": "Crear cuenta",
+	"REGISTER_BACK": "Ya tengo cuenta",
+	"REGISTER_SUBMIT": "Crear la cuenta",
+	"REGISTER_REPEAT": "Repite la contraseña",
+	"REGISTER_PASSWORDS_DIFFER": "Las contraseñas no coinciden.",
+	"REGISTER_OK": "Cuenta creada. Ya puedes entrar.",
+	"REGISTER_USERNAME_TAKEN": "Ese nombre de cuenta ya existe.",
+	"REGISTER_INVALID_USERNAME": "El nombre de cuenta solo puede tener letras, números y guion bajo.",
+	"REGISTER_WEAK_PASSWORD": "La contraseña es demasiado débil: usa al menos 8 caracteres.",
+	"REGISTER_INVALID_EMAIL": "El correo no es válido.",
+	"REGISTER_TERMS_REQUIRED": "Tienes que aceptar las normas y la política de privacidad."
 }

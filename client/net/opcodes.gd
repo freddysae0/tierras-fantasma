@@ -9,16 +9,16 @@ const STATE_UNAUTHENTICATED := 0
 const STATE_AUTHENTICATED := 1
 const STATE_IN_WORLD := 2
 
-## Resultado de CMSG_AUTH_LOGON (docs/sistemas/01-cuentas-y-acceso.md, R11-R18).
+## Resultado de CMSG_AUTH_LOGON (docs/sistemas/01-cuentas-y-acceso.md, R11-R18). Viaja por nombre en el JSON del authserver HTTPS.
 enum LogonResult { LOGON_OK = 0, LOGON_INVALID_CREDENTIALS = 1, LOGON_BANNED = 2, LOGON_SUSPENDED = 3, LOGON_RATE_LIMITED = 4, LOGON_VERSION_INVALID = 5, LOGON_SERVER_BUSY = 6 }
 
-## Estado de un reino en la lista (01-cuentas-y-acceso.md, R20).
+## Estado de un reino en la lista (01-cuentas-y-acceso.md, R20). Viaja por nombre en el JSON del authserver HTTPS.
 enum RealmStatus { REALM_ONLINE = 0, REALM_OFFLINE = 1, REALM_FULL = 2, REALM_RECOMMENDED = 3 }
 
-## Población aproximada de un reino (R20).
+## Población aproximada de un reino (R20). Viaja por nombre en el JSON del authserver HTTPS.
 enum RealmPopulation { POPULATION_LOW = 0, POPULATION_MEDIUM = 1, POPULATION_HIGH = 2, POPULATION_FULL = 3 }
 
-## Resultado de CMSG_REALM_TICKET_REQUEST (R21).
+## Resultado de CMSG_REALM_TICKET_REQUEST (R21). Viaja por nombre en el JSON del authserver HTTPS.
 enum TicketResult { TICKET_OK = 0, TICKET_UNKNOWN_REALM = 1, TICKET_REALM_OFFLINE = 2, TICKET_RATE_LIMITED = 3 }
 
 ## Resultado de CMSG_AUTH_SESSION en el worldserver (R26-R27).
@@ -52,7 +52,7 @@ enum PowerType { POWER_MANA = 0, POWER_RAGE = 1, POWER_FOCUS = 2, POWER_ENERGY =
 enum StatType { STAT_STRENGTH = 0, STAT_AGILITY = 1, STAT_STAMINA = 2, STAT_INTELLECT = 3, STAT_SPIRIT = 4 }
 
 ## Origen de la experiencia (04-experiencia-y-niveles.md).
-enum XpSource { XP_CREATURE = 0, XP_EXPLORATION = 1, XP_GATHERING = 2, XP_CRAFTING = 3, XP_BREACH_BATTLE = 4, XP_QUEST = 5 }
+enum XpGainSource { XP_CREATURE = 0, XP_EXPLORATION = 1, XP_GATHERING = 2, XP_CRAFTING = 3, XP_BREACH_BATTLE = 4, XP_QUEST = 5 }
 
 ## Estado de descanso (04-experiencia-y-niveles.md).
 enum RestState { REST_NONE = 0, REST_RESTED = 1 }
@@ -111,35 +111,29 @@ const SMSG_OBJECT_DESTROY := 0x0061  # worldserver
 const SMSG_MOVE_UPDATE := 0x0062  # worldserver
 const CMSG_MOVE_INPUT := 0x0070  # worldserver
 const SMSG_MOVE_ACK := 0x0071  # worldserver
-const SMSG_HEALTH_UPDATE := 0x0080  # worldserver
-const SMSG_POWER_UPDATE := 0x0081  # worldserver
-const SMSG_STATS_UPDATE := 0x0082  # worldserver
-const CMSG_REQUEST_STATS := 0x0083  # worldserver
-const SMSG_XP_STATE := 0x0084  # worldserver
-const SMSG_XP_GAINED := 0x0085  # worldserver
-const SMSG_LEVELUP_INFO := 0x0086  # worldserver
-const CMSG_MESSAGECHAT := 0x0090  # worldserver
-const SMSG_MESSAGECHAT := 0x0091  # worldserver
-const SMSG_CHAT_PLAYER_NOT_AVAILABLE := 0x0092  # worldserver
-const SMSG_CHAT_RESTRICTED := 0x0093  # worldserver
-const CMSG_CHAT_REPORT := 0x0094  # worldserver
-const SMSG_CHAT_REPORT_RESULT := 0x0095  # worldserver
-const SMSG_SERVER_MESSAGE := 0x0096  # worldserver
-const CMSG_BATTLE_STATE_QUERY := 0x00A0  # worldserver
-const SMSG_BATTLE_STATE := 0x00A1  # worldserver
-const CMSG_BATTLE_CHOOSE := 0x00A2  # worldserver
-const CMSG_BATTLE_CANCEL := 0x00A3  # worldserver
-const SMSG_BATTLE_CHOICE_RESULT := 0x00A4  # worldserver
-const SMSG_BATTLE_BELL_WARNING := 0x00A5  # worldserver
-const SMSG_BATTLE_RESULT := 0x00A6  # worldserver
-const CMSG_BATTLE_CHRONICLE_QUERY := 0x00A7  # worldserver
-const SMSG_BATTLE_CHRONICLE := 0x00A8  # worldserver
-const CMSG_AUTH_LOGON := 0x0100  # authserver
-const SMSG_AUTH_LOGON_RESULT := 0x0101  # authserver
-const CMSG_REALM_LIST := 0x0102  # authserver
-const SMSG_REALM_LIST := 0x0103  # authserver
-const CMSG_REALM_TICKET_REQUEST := 0x0104  # authserver
-const SMSG_REALM_TICKET := 0x0105  # authserver
+const SMSG_HEALTH_UPDATE := 0x0301  # worldserver
+const SMSG_POWER_UPDATE := 0x0302  # worldserver
+const SMSG_STATS_UPDATE := 0x0303  # worldserver
+const CMSG_REQUEST_STATS := 0x0304  # worldserver
+const SMSG_XP_STATE := 0x0401  # worldserver
+const SMSG_XP_GAINED := 0x0402  # worldserver
+const SMSG_LEVELUP_INFO := 0x0403  # worldserver
+const CMSG_MESSAGECHAT := 0x1401  # worldserver
+const SMSG_MESSAGECHAT := 0x1402  # worldserver
+const SMSG_CHAT_PLAYER_NOT_AVAILABLE := 0x1403  # worldserver
+const SMSG_CHAT_RESTRICTED := 0x1404  # worldserver
+const CMSG_CHAT_REPORT := 0x1405  # worldserver
+const SMSG_CHAT_REPORT_RESULT := 0x1406  # worldserver
+const SMSG_SERVER_MESSAGE := 0x1407  # worldserver
+const CMSG_BATTLE_STATE_QUERY := 0x1801  # worldserver
+const SMSG_BATTLE_STATE := 0x1802  # worldserver
+const CMSG_BATTLE_CHOOSE := 0x1803  # worldserver
+const CMSG_BATTLE_CANCEL := 0x1804  # worldserver
+const SMSG_BATTLE_CHOICE_RESULT := 0x1805  # worldserver
+const SMSG_BATTLE_BELL_WARNING := 0x1806  # worldserver
+const SMSG_BATTLE_RESULT := 0x1807  # worldserver
+const CMSG_BATTLE_CHRONICLE_QUERY := 0x1808  # worldserver
+const SMSG_BATTLE_CHRONICLE := 0x1809  # worldserver
 
 ## Opcode -> name.
 const NAMES := {
@@ -196,12 +190,6 @@ const NAMES := {
 	SMSG_BATTLE_RESULT: "SMSG_BATTLE_RESULT",
 	CMSG_BATTLE_CHRONICLE_QUERY: "CMSG_BATTLE_CHRONICLE_QUERY",
 	SMSG_BATTLE_CHRONICLE: "SMSG_BATTLE_CHRONICLE",
-	CMSG_AUTH_LOGON: "CMSG_AUTH_LOGON",
-	SMSG_AUTH_LOGON_RESULT: "SMSG_AUTH_LOGON_RESULT",
-	CMSG_REALM_LIST: "CMSG_REALM_LIST",
-	SMSG_REALM_LIST: "SMSG_REALM_LIST",
-	CMSG_REALM_TICKET_REQUEST: "CMSG_REALM_TICKET_REQUEST",
-	SMSG_REALM_TICKET: "SMSG_REALM_TICKET",
 }
 
 ## Opcode -> minimum session state in which it is accepted.
@@ -259,12 +247,6 @@ const MIN_STATE := {
 	SMSG_BATTLE_RESULT: STATE_IN_WORLD,
 	CMSG_BATTLE_CHRONICLE_QUERY: STATE_IN_WORLD,
 	SMSG_BATTLE_CHRONICLE: STATE_IN_WORLD,
-	CMSG_AUTH_LOGON: STATE_UNAUTHENTICATED,
-	SMSG_AUTH_LOGON_RESULT: STATE_UNAUTHENTICATED,
-	CMSG_REALM_LIST: STATE_AUTHENTICATED,
-	SMSG_REALM_LIST: STATE_AUTHENTICATED,
-	CMSG_REALM_TICKET_REQUEST: STATE_AUTHENTICATED,
-	SMSG_REALM_TICKET: STATE_AUTHENTICATED,
 }
 
 ## Opcode -> service that handles it.
@@ -322,12 +304,6 @@ const SERVICE := {
 	SMSG_BATTLE_RESULT: "worldserver",
 	CMSG_BATTLE_CHRONICLE_QUERY: "worldserver",
 	SMSG_BATTLE_CHRONICLE: "worldserver",
-	CMSG_AUTH_LOGON: "authserver",
-	SMSG_AUTH_LOGON_RESULT: "authserver",
-	CMSG_REALM_LIST: "authserver",
-	SMSG_REALM_LIST: "authserver",
-	CMSG_REALM_TICKET_REQUEST: "authserver",
-	SMSG_REALM_TICKET: "authserver",
 }
 
 ## Opcode -> fields in wire order: [name, type] or [name, "array", [element fields]].
@@ -385,12 +361,6 @@ const FIELDS := {
 	SMSG_BATTLE_RESULT: [["battle_id", "u32"], ["brechas", "array", [["brecha_id", "u32"], ["region_name", "string"], ["old_owner", "u8"], ["new_owner", "u8"]]], ["participated", "u8"], ["fell", "u8"], ["xp", "u32"], ["honor", "u32"]],
 	CMSG_BATTLE_CHRONICLE_QUERY: [["battle_id", "u32"]],
 	SMSG_BATTLE_CHRONICLE: [["battle_id", "u32"], ["text", "string"]],
-	CMSG_AUTH_LOGON: [["username", "string"], ["password", "string"], ["client_version", "u32"], ["locale", "string"]],
-	SMSG_AUTH_LOGON_RESULT: [["result", "u8"], ["wait_seconds", "u32"], ["suspended_until", "u64"], ["reason", "string"], ["deletion_cancelled", "u8"]],
-	CMSG_REALM_LIST: [],
-	SMSG_REALM_LIST: [["realms", "array", [["id", "u16"], ["name", "string"], ["status", "u8"], ["region", "string"], ["population", "u8"], ["characters", "u8"]]]],
-	CMSG_REALM_TICKET_REQUEST: [["realm_id", "u16"]],
-	SMSG_REALM_TICKET: [["result", "u8"], ["ticket", "bytes"], ["address", "string"], ["port", "u16"]],
 }
 
 

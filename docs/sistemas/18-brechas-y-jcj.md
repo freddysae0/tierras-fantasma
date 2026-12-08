@@ -18,7 +18,7 @@ WoW no tiene batallas en lote: sus campos de batalla son partidas en tiempo real
 **Distancias:** el movimiento es libre (decisión del 2026-12-08); las distancias se miden entre las posiciones continuas que simula el servidor, con la casilla de 32 × 32 px como unidad.
 
 1. **La batalla es un trabajo programado, no tiempo real** (`multijugador.md`). No hace falta estar conectado a la hora de la campana (`02-personajes.md`): la elección se guarda.
-2. **Ciclo con estados:** `open` (se elige) → `locked` (5 minutos antes de la campana ya no se puede cambiar) → `resolving` → `published`. Horario por configuración (propuesta de `idea.md`: 00:00, 06:00, 12:00 y 18:00, hora de Madrid; **pendiente de decidir** en `AGENTS.md`).
+2. **Ciclo con estados:** `open` (se elige) → `locked` (5 minutos antes de la campana ya no se puede cambiar) → `resolving` → `published`. Horario por configuración: **00:00, 06:00, 12:00 y 18:00, hora de Madrid** (decidido el 2026-12-08; la primera del día es la de medianoche).
 3. **Una elección por personaje y ciclo**: una Brecha y un lado (atacar una enemiga del frente o defender una propia). El druida elige además su modo (ataque o defensa), como dice `idea.md`.
 4. **Fórmula con enteros y versionada.** Todo se calcula con aritmética entera (puntos fijos en milésimas), nunca con coma flotante, para que la repetición dé exactamente lo mismo en cualquier máquina. La fórmula y el generador de azar tienen número de versión que se guarda con cada batalla.
 5. **Azar reproducible:** semilla `H(semilla_del_mundo, battle_id, brecha_id)` con un generador propio pequeño y documentado (por ejemplo, de la familia PCG o xoshiro, escrito por nosotros). Se guardan la foto de las entradas y la semilla: cualquier batalla se puede volver a ejecutar para investigar un fallo o comprobar que no hubo trampa.
@@ -256,7 +256,7 @@ Sin nombres. Ids de personaje solo en las tablas de la batalla, no en métricas.
 26. Elección que llega en el mismo tick que el bloqueo: rechazada con `locked`, nunca a medias.
 
 ## Preguntas abiertas
-1. **Horario de las campanas** (pendiente en `AGENTS.md`): ¿00:00, 06:00, 12:00 y 18:00 de Madrid? La de las 00:00 y la de las 06:00 pillan a Latinoamérica a buena hora pero a España durmiendo.
+1. ~~Horario de las campanas~~: decidido, 00:00, 06:00, 12:00 y 18:00 de Madrid.
 2. **¿Qué Brechas se pueden atacar?** Propuesta: solo las del frente (contiguas a tu territorio). Alternativa: cualquiera, para que haya sorpresas.
 3. **Participación mínima para cobrar:** ¿10 minutos conectado en las últimas 24 horas te parece bien, o es demasiado exigente para «quien juega 30 minutos al día»?
 4. **Equilibrio entre facciones:** si una facción tiene muchos más jugadores, ¿añadimos un bonus para la facción en minoría (por ejemplo, más fortificación en sus Brechas)? WoW nunca lo resolvió bien.

@@ -20,7 +20,7 @@ const RATE_LIMIT_SECONDS := 300
 const MAX_CHARACTERS := 10
 const DELETE_KEEP_LEVEL := 5  # level 5+ goes to "deleted" for 30 days (R19)
 const RESTORE_DAYS := 30
-const WORLD_PORT := 7410
+const WORLD_PORT := 7401
 const START_POSITIONS := {  # race_id -> [map_id, x, y, facing]; provisional (17-mundo-zonas-y-viaje.md)
 	1: [1, 32.5, 32.5, 0], 2: [1, 32.5, 32.5, 0], 3: [1, 32.5, 32.5, 0], 4: [1, 32.5, 32.5, 0],
 	5: [2, 32.5, 32.5, 0], 6: [2, 32.5, 32.5, 0], 7: [2, 32.5, 32.5, 0], 8: [2, 32.5, 32.5, 0],
@@ -74,12 +74,6 @@ func handle(opcode: int, fields: Dictionary, conn: Dictionary) -> Array:
 	match opcode:
 		Opcodes.CMSG_PING:
 			return [[Opcodes.SMSG_PONG, {"sequence": fields["sequence"]}]]
-		Opcodes.CMSG_AUTH_LOGON:
-			return [[Opcodes.SMSG_AUTH_LOGON_RESULT, _logon(fields, conn)]]
-		Opcodes.CMSG_REALM_LIST:
-			return [[Opcodes.SMSG_REALM_LIST, {"realms": _realm_list(conn)}]]
-		Opcodes.CMSG_REALM_TICKET_REQUEST:
-			return [[Opcodes.SMSG_REALM_TICKET, _ticket(fields, conn)]]
 		Opcodes.CMSG_AUTH_SESSION:
 			return [[Opcodes.SMSG_AUTH_RESPONSE, _auth_session(fields, conn)]]
 		Opcodes.CMSG_CHAR_ENUM:
@@ -121,57 +115,73 @@ func handle(opcode: int, fields: Dictionary, conn: Dictionary) -> Array:
 	return []
 
 
-func _logon(fields: Dictionary, conn: Dictionary) -> Dictionary:
-	var reply := {"result": Opcodes.LogonResult.LOGON_OK, "wait_seconds": 0,
-		"suspended_until": 0, "reason": "", "deletion_cancelled": 0}
-	var account: String = fields["username"].to_lower()
-	if fields["client_version"] != Opcodes.PROTOCOL_VERSION:
-		reply["result"] = Opcodes.LogonResult.LOGON_VERSION_INVALID
-	elif failed_logons >= MAX_FAILED_LOGONS:
-		reply["result"] = Opcodes.LogonResult.LOGON_RATE_LIMITED
-		reply["wait_seconds"] = RATE_LIMIT_SECONDS
-	elif accounts.get(account, null) != fields["password"]:
+# --- Authserver over HTTP + JSON (01-cuentas-y-acceso.md) ----------------------
+# Same results as the real authserver, by name.
+
+var session_tokens := {}  # token -> account
+
+
+func http_register(username: String, password: String, client_version: int) -> Dictionary:
+	var account := username.to_lower()
+	if client_version != Opcodes.PROTOCOL_VERSION:
+		return {"result": "REGISTER_VERSION_INVALID"}
+	if account.length() < 3 or account.length() > 16 or not account.is_valid_identifier():
+		return {"result": "REGISTER_INVALID_USERNAME"}
+	if password.length() < 8:
+		return {"result": "REGISTER_WEAK_PASSWORD"}
+	if accounts.has(account):
+		return {"result": "REGISTER_USERNAME_TAKEN"}
+	accounts[account] = password
+	return {"result": "REGISTER_OK"}
+
+
+func http_logon(username: String, password: String, client_version: int) -> Dictionary:
+	var account := username.to_lower()
+	if client_version != Opcodes.PROTOCOL_VERSION:
+		return {"result": "LOGON_VERSION_INVALID"}
+	if failed_logons >= MAX_FAILED_LOGONS:
+		return {"result": "LOGON_RATE_LIMITED", "wait_seconds": RATE_LIMIT_SECONDS}
+	if accounts.get(account, null) != password:
 		failed_logons += 1
-		reply["result"] = Opcodes.LogonResult.LOGON_INVALID_CREDENTIALS
-	elif account == "suspendida":
-		reply["result"] = Opcodes.LogonResult.LOGON_SUSPENDED
-		reply["suspended_until"] = int(Time.get_unix_time_from_system()) + 3 * 24 * 3600
-		reply["reason"] = "Cuenta de prueba suspendida"
-	elif account == "bloqueada":
-		reply["result"] = Opcodes.LogonResult.LOGON_BANNED
-	else:
-		failed_logons = 0
-		conn["account"] = account
-		conn["state"] = Opcodes.STATE_AUTHENTICATED
-	return reply
+		return {"result": "LOGON_INVALID_CREDENTIALS"}
+	if account == "suspendida":
+		return {"result": "LOGON_SUSPENDED", "suspended_until": int(Time.get_unix_time_from_system()) + 3 * 24 * 3600,
+			"reason": "Cuenta de prueba suspendida"}
+	if account == "bloqueada":
+		return {"result": "LOGON_BANNED"}
+	failed_logons = 0
+	var token := Crypto.new().generate_random_bytes(24).hex_encode()
+	session_tokens[token] = account
+	return {"result": "LOGON_OK", "session_token": token, "expires_in": 300}
 
 
-func _realm_list(conn: Dictionary) -> Array:
-	var result := []
+## {} means 401 (no valid session).
+func http_realms(token: String) -> Dictionary:
+	if not session_tokens.has(token):
+		return {}
+	var account: String = session_tokens[token]
+	var list := []
 	for realm in realms:
-		var entry: Dictionary = realm.duplicate()
-		entry["characters"] = _active(conn.get("account", "")).size() if realm["id"] == 1 else 0
-		result.append(entry)
-	return result
+		list.append({"id": realm["id"], "name": realm["name"], "region": realm["region"],
+			"status": Opcodes.RealmStatus.find_key(realm["status"]), "population": Opcodes.RealmPopulation.find_key(realm["population"]),
+			"characters": _active(account).size() if realm["id"] == 1 else 0})
+	return {"realms": list}
 
 
-func _ticket(fields: Dictionary, conn: Dictionary) -> Dictionary:
-	var reply := {"result": Opcodes.TicketResult.TICKET_OK, "ticket": PackedByteArray(), "address": "", "port": 0}
+func http_ticket(token: String, realm_id: int) -> Dictionary:
+	if not session_tokens.has(token):
+		return {}
 	var realm: Variant = null
 	for r in realms:
-		if r["id"] == fields["realm_id"]:
+		if r["id"] == realm_id:
 			realm = r
 	if realm == null:
-		reply["result"] = Opcodes.TicketResult.TICKET_UNKNOWN_REALM
-	elif realm["status"] == Opcodes.RealmStatus.REALM_OFFLINE:
-		reply["result"] = Opcodes.TicketResult.TICKET_REALM_OFFLINE
-	else:
-		var ticket := Crypto.new().generate_random_bytes(32)
-		tickets[ticket.hex_encode()] = {"account": conn["account"], "realm_id": realm["id"]}
-		reply["ticket"] = ticket
-		reply["address"] = "127.0.0.1"
-		reply["port"] = WORLD_PORT
-	return reply
+		return {"result": "TICKET_UNKNOWN_REALM"}
+	if realm["status"] == Opcodes.RealmStatus.REALM_OFFLINE:
+		return {"result": "TICKET_REALM_OFFLINE"}
+	var ticket := Crypto.new().generate_random_bytes(32)
+	tickets[ticket.hex_encode()] = {"account": session_tokens[token], "realm_id": realm_id}
+	return {"result": "TICKET_OK", "ticket": ticket.hex_encode(), "address": "127.0.0.1", "port": WORLD_PORT, "expires_in": 60}
 
 
 func _auth_session(fields: Dictionary, conn: Dictionary) -> Dictionary:
@@ -323,7 +333,7 @@ func _world_updates(conn: Dictionary) -> Array:
 		var seen: Dictionary = c.get("seen_chunks", {})
 		c["seen_chunks"] = seen
 		if not seen.has(here) and not first:
-			replies.append_array(_give_xp(c, EXPLORATION_XP, Opcodes.XpSource.XP_EXPLORATION))
+			replies.append_array(_give_xp(c, EXPLORATION_XP, Opcodes.XpGainSource.XP_EXPLORATION))
 		seen[here] = true
 		var list := []
 		for dy in range(-VIEW_CHUNKS, VIEW_CHUNKS + 1):
