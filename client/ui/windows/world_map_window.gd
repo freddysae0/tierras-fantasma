@@ -97,4 +97,4 @@ func _draw_map() -> void:
 			var p := offset + (e.tile_position() - Vector2(_origin * TerrainData.CHUNK_SIZE)) / TILES_PER_PIXEL
 			_canvas.draw_circle(p, 1.5, UiTheme.faction_color(e.fields["faction"]))
 	_canvas.draw_circle(MAP_SIZE / 2, 3, Color.WHITE)
-	_canvas.draw_string(get_theme_default_font(), Vector2(MAP_SIZE.x / 2 - 3, 10), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UiTheme.color("gold"))
+	_canvas.draw_string(get_theme_default_font(), Vector2(MAP_SIZE.x / 2 - 3, 12), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.size("font"), UiTheme.color("gold"))

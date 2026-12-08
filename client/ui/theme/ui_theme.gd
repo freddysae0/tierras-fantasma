@@ -4,6 +4,8 @@ extends RefCounted
 ## for every screen. Frames ask UiTheme for colours and sizes by name.
 
 const TOKENS_PATH := "res://ui/theme/tokens.json"
+const FONT_PATH := "res://assets/font/font_small.fnt"
+const TITLE_FONT_PATH := "res://assets/font/font_large.fnt"
 
 static var _tokens := {}
 
@@ -33,6 +35,18 @@ static func power_color(power_type: int) -> Color:
 	return color(["power_mana", "power_rage", "power_focus", "power_energy"][clampi(power_type, 0, 3)])
 
 
+## The 16 px bitmap font for titles, or null without art.
+static func title_font() -> Font:
+	return load(TITLE_FONT_PATH) if ResourceLoader.exists(TITLE_FONT_PATH) else null
+
+
+static func style_title(label: Label) -> void:
+	var font := title_font()
+	if font != null:
+		label.add_theme_font_override("font", font)
+	label.add_theme_font_size_override("font_size", size("font_title"))
+
+
 static func panel_style(border_token: String = "panel_border") -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = color("panel")
@@ -45,6 +59,9 @@ static func panel_style(border_token: String = "panel_border") -> StyleBoxFlat:
 
 static func build() -> Theme:
 	var theme := Theme.new()
+	# The bitmap font drawn for the game (ui.font_small, 12 px line height).
+	if ResourceLoader.exists(FONT_PATH):
+		theme.default_font = load(FONT_PATH)
 	theme.default_font_size = size("font")
 	theme.set_color("font_color", "Label", color("text"))
 	theme.set_color("font_color", "Button", color("text"))

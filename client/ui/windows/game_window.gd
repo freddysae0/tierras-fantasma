@@ -24,6 +24,7 @@ func _ready() -> void:
 	var title := UiKit.label(title_key, "Title")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.modulate = UiTheme.color("gold")
+	UiTheme.style_title(title)
 	title.mouse_filter = Control.MOUSE_FILTER_PASS
 	bar.add_child(title)
 	bar.add_child(UiKit.dynamic_button("x", close))

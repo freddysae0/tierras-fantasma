@@ -226,6 +226,7 @@ TARGETS = {
     "client/net/opcodes.gd": gdscript,
     "client/data/characters.json": shared_copy("characters.json"),
     "client/data/terrain.json": shared_copy("terrain.json"),
+    "client/data/world_objects.json": shared_copy("world_objects.json"),
 }
 
 

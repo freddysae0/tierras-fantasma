@@ -26,6 +26,9 @@ var appearance := {}
 ## 0 down, 1 left, 2 right, 3 up (protocol order).
 var facing := 0
 var moving := false
+## Turn slowly through the four directions (character screens).
+var spin := false
+const SPIN_ORDER := [0, 1, 3, 2]
 var _layers: Array[Sprite2D] = []
 var _fallback: CharacterPreview
 var _time := 0.0
@@ -77,32 +80,57 @@ func setup(race: int, look: Dictionary) -> void:
 	_update_frame()
 
 
-## The layers (file, z, ramp colours) for a race and appearance, sorted by z.
+## Appearance slots chosen in character creation; one layer each.
+const APPEARANCE_LAYERS: Array[String] = ["body_type", "head", "hair_style", "beard"]
+## Clothes until equipment drives them (10, visible equipment): option 0.
+const OUTFIT_LAYERS: Array[String] = ["torso", "legs", "feet"]
+
+
+## The layers (file, z, recolour) for a race and appearance, sorted by z.
+## Rules (client/assets/characters/manifest.json):
+## - a layer belongs to the race (race_id) or to any (0), and to the body type
+##   (body_type) or to any (-1);
+## - appearance slots draw the chosen option; if the race has no layer for it,
+##   option 0 (beard 0 = no beard);
+## - race_feature layers (elf ears, gnome nose, troll tusks) are always drawn;
+## - clothes (torso, legs, feet) use option 0 until the equipment decides.
 static func layers_for(race: int, look: Dictionary) -> Array:
 	var m := manifest()
 	if m.is_empty():
 		return []
+	var body := int(look.get("body_type", 0))
+	var candidates: Array = m.get("layers", []).filter(func(l: Dictionary) -> bool:
+		return (int(l["race_id"]) == race or int(l["race_id"]) == 0) and (int(l.get("body_type", -1)) in [-1, body]))
 	var result := []
-	for layer in m.get("layers", []):
-		if int(layer["race_id"]) != race and int(layer["race_id"]) != 0:
+	for slot in APPEARANCE_LAYERS + OUTFIT_LAYERS + ["race_feature"]:
+		var of_slot: Array = candidates.filter(func(l: Dictionary) -> bool: return l["slot"] == slot)
+		if of_slot.is_empty():
 			continue
-		var slot: String = layer["slot"]
-		if look.has(slot) and int(look[slot]) != int(layer.get("option", 0)):
-			continue
-		if slot == "beard" and int(look.get("beard", 0)) == 0:
-			continue
-		var entry: Dictionary = layer.duplicate()
-		entry["recolour"] = _recolour_for(m, layer.get("palette", ""), race, look)
-		result.append(entry)
+		var chosen: Array
+		if slot == "race_feature":
+			chosen = of_slot
+		else:
+			var wanted := int(look.get(slot, 0)) if slot in APPEARANCE_LAYERS else 0
+			if slot == "body_type":
+				wanted = body
+			if slot == "beard" and wanted == 0:
+				continue
+			chosen = of_slot.filter(func(l: Dictionary) -> bool: return int(l["option"]) == wanted)
+			if chosen.is_empty():
+				chosen = of_slot.filter(func(l: Dictionary) -> bool: return int(l["option"]) == of_slot[0]["option"])
+		for layer in chosen:
+			var entry: Dictionary = layer.duplicate()
+			entry["recolour"] = _recolour_for(m, layer.get("palette", ""), race, look)
+			result.append(entry)
 	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("z", 0)) < int(b.get("z", 0)))
 	return result
 
 
-## How to recolour a layer:
-## - "skin": exact swap, palettes.skin_swap = {"from": [6 colours], "<race_id>": [[6 colours per tone], …]}
-##   (the table of art/palettes/char.json);
-## - "hair": luminance ramp, palettes.hair = [[dark … light], …] indexed by hair_color.
-## Returns {"swap_from", "swap_to"} or {"ramp"} or {}.
+## How to recolour a layer, always colour by colour (no banding):
+## - "skin": palettes.skin_swap.from -> palettes.skin_swap[race][skin_tone]
+##   (a race without tones keeps its sheet as it is);
+## - "hair": palettes.hair_from -> palettes.hair[hair_color].
+## Returns {"swap_from", "swap_to"}, or {"ramp"} for an old-style ramp, or {}.
 static func _recolour_for(m: Dictionary, palette: String, race: int, look: Dictionary) -> Dictionary:
 	var palettes: Dictionary = m.get("palettes", {})
 	match palette:
@@ -110,11 +138,16 @@ static func _recolour_for(m: Dictionary, palette: String, race: int, look: Dicti
 			var table: Dictionary = palettes.get("skin_swap", {})
 			var tones: Array = table.get(str(race), [])
 			if tones.is_empty():
-				return {}  # this race keeps the LPC light skin
+				return {}
 			return {"swap_from": table["from"], "swap_to": tones[int(look.get("skin_tone", 0)) % tones.size()]}
 		"hair":
-			var ramps: Array = palettes.get("hair", [])
-			return {"ramp": ramps[int(look.get("hair_color", 0)) % ramps.size()]} if not ramps.is_empty() else {}
+			var colours: Array = palettes.get("hair", [])
+			if colours.is_empty():
+				return {}
+			var chosen: Array = colours[int(look.get("hair_color", 0)) % colours.size()]
+			if palettes.has("hair_from"):
+				return {"swap_from": palettes["hair_from"], "swap_to": chosen}
+			return {"ramp": chosen}
 	return {}
 
 
@@ -153,6 +186,8 @@ static func sheet_row(animation: String, protocol_facing: int) -> int:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if spin:
+		facing = SPIN_ORDER[int(_time / 1.5) % SPIN_ORDER.size()]
 	if _fallback != null:
 		_fallback.facing = facing
 		return

@@ -23,13 +23,20 @@ func _draw() -> void:
 	if _item.is_empty():
 		return
 	var color := BagsWindow.quality_color(int(_template.get("quality", 1)))
+	var icon_path := "res://assets/icons/%s.png" % _template.get("icon", "")
+	if ResourceLoader.exists(icon_path):
+		draw_texture_rect(load(icon_path), Rect2(Vector2(1, 1), size - Vector2(2, 2)), false)
+		draw_rect(Rect2(Vector2(1, 1), size - Vector2(2, 2)), color, false, 1.0)
+		if int(_item.get("count", 1)) > 1:
+			draw_string(get_theme_default_font(), Vector2(0, size.y - 3), str(_item["count"]), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 3, UiTheme.size("font_small"), Color.WHITE)
+		return
 	draw_rect(Rect2(Vector2(3, 3), size - Vector2(6, 6)), color.darkened(0.6))
 	draw_rect(Rect2(Vector2(3, 3), size - Vector2(6, 6)), color, false, 1.0)
 	var font := get_theme_default_font()
 	var letter: String = String(_template.get("name", "?")).left(1)
-	draw_string(font, Vector2(0, size.y / 2 + 4), letter, HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, color)
+	draw_string(font, Vector2(0, size.y / 2 + 4), letter, HORIZONTAL_ALIGNMENT_CENTER, size.x, UiTheme.size("font"), color)
 	if int(_item.get("count", 1)) > 1:
-		draw_string(font, Vector2(0, size.y - 3), str(_item["count"]), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 3, 8, Color.WHITE)
+		draw_string(font, Vector2(0, size.y - 3), str(_item["count"]), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 3, UiTheme.size("font_small"), Color.WHITE)
 
 
 func _tooltip() -> String:

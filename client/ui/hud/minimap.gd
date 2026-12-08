@@ -43,7 +43,7 @@ func _draw() -> void:
 			var c: Color = Color(1, 0.85, 0.3) if e.fields["type"] == Opcodes.ObjectType.OBJECT_CREATURE else UiTheme.faction_color(e.fields["faction"])
 			draw_circle(center + rel, 2, c)
 	draw_circle(center, 2.5, Color.WHITE)
-	draw_string(get_theme_default_font(), Vector2(radius - 3, 9), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, UiTheme.color("gold"))
+	draw_string(get_theme_default_font(), Vector2(radius - 3, 11), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.size("font"), UiTheme.color("gold"))
 
 
 func _terrain_at(tx: int, ty: int) -> int:

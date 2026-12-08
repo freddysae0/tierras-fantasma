@@ -24,8 +24,8 @@ func _ready() -> void:
 	_name.position = Vector2(48, 2)
 	_name.add_theme_font_size_override("font_size", UiTheme.size("font_small"))
 	add_child(_name)
-	_health_text.position = Vector2(48, 15)
-	_health_text.add_theme_font_size_override("font_size", 8)
+	_health_text.position = Vector2(50, 13)
+	_health_text.add_theme_font_size_override("font_size", UiTheme.size("font_small"))
 	add_child(_health_text)
 
 
@@ -47,8 +47,8 @@ func _draw() -> void:
 	draw_circle(center + Vector2(0, -3), 7, UiTheme.color("text_dim"))
 	draw_rect(Rect2(center + Vector2(-9, 5), Vector2(18, 8)), UiTheme.color("text_dim"))
 	# Level badge.
-	draw_circle(center + Vector2(-14, 14), 7, UiTheme.color("panel"))
-	draw_string(get_theme_default_font(), center + Vector2(-19, 17), str(u["level"]), HORIZONTAL_ALIGNMENT_CENTER, 10, 8, UiTheme.color("gold"))
+	draw_circle(center + Vector2(-14, 14), 8, UiTheme.color("panel"))
+	draw_string(get_theme_default_font(), center + Vector2(-23, 18), str(u["level"]), HORIZONTAL_ALIGNMENT_CENTER, 18, UiTheme.size("font_small"), UiTheme.color("gold"))
 	var bar_x := 48.0
 	var bar_w := size.x - bar_x - 6
 	_bar(Rect2(bar_x, 16, bar_w, UiTheme.size("bar_height") + 2), float(u["health"]) / u["health_max"], UiTheme.color("health"), UiTheme.color("health_bg"))

@@ -39,3 +39,28 @@ func test_skin_uses_an_exact_swap_and_hair_a_ramp() -> void:
 	var material := LpcCharacter.recolour_material(skin)
 	assert_eq(material.get_shader_parameter("mode"), 1)
 	assert_eq(material.get_shader_parameter("swap_count"), 2)
+
+
+func test_layers_from_the_real_manifest() -> void:
+	if not LpcCharacter.has_art():
+		pending("no character art exported")
+		return
+	var human := LpcCharacter.layers_for(1, {"body_type": 0, "head": 0, "hair_style": 2, "beard": 0})
+	var slots := human.map(func(l: Dictionary) -> String: return l["slot"])
+	for slot in ["body_type", "head", "hair_style", "torso", "legs", "feet"]:
+		assert_true(slot in slots, "humans have %s" % slot)
+	assert_false("beard" in slots, "beard 0 = no beard")
+	assert_false("race_feature" in slots)
+	var zs := human.map(func(l: Dictionary) -> int: return int(l["z"]))
+	var sorted := zs.duplicate()
+	sorted.sort()
+	assert_eq(zs, sorted, "drawn bottom to top")
+	var elf := LpcCharacter.layers_for(3, {"body_type": 1})
+	assert_true(elf.any(func(l: Dictionary) -> bool: return l["slot"] == "race_feature"), "elves always have their ears")
+	assert_true(elf.all(func(l: Dictionary) -> bool: return int(l.get("body_type", -1)) in [-1, 1]), "only female-body layers")
+	var dwarf := LpcCharacter.layers_for(2, {"beard": 2, "hair_color": 3})
+	var beard: Dictionary = dwarf.filter(func(l: Dictionary) -> bool: return l["slot"] == "beard")[0]
+	assert_true(String(beard["file"]).begins_with("char.beard_dwarf"))
+	assert_true(beard["recolour"].has("swap_to"), "beards take the chosen hair colour")
+	for layer in human + elf + dwarf:
+		assert_true(ResourceLoader.exists(LpcCharacter.ART_DIR.path_join(layer["file"])), "%s exists" % layer["file"])

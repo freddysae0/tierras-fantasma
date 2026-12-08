@@ -13,7 +13,7 @@ func setup(unit_state: UnitState) -> void:
 
 
 func _ready() -> void:
-	_label.add_theme_font_size_override("font_size", 8)
+	_label.add_theme_font_size_override("font_size", UiTheme.size("font_small"))
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_label)
 
@@ -31,5 +31,5 @@ func _draw() -> void:
 		draw_line(Vector2(size.x * i / 20.0, 0), Vector2(size.x * i / 20.0, size.y), UiTheme.color("panel"), 1.0)
 	draw_rect(rect, UiTheme.color("panel_border"), false, 1.0)
 	_label.size = size
-	_label.position = Vector2(0, -2)
+	_label.position = Vector2(0, -14)
 	_label.text = tr("HUD_XP").format({"level": state.level, "xp": state.xp, "next": state.xp_to_next})

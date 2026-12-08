@@ -24,7 +24,7 @@ func setup(battle: BattleController) -> void:
 
 func _ready() -> void:
 	super()
-	_countdown.add_theme_font_size_override("font_size", UiTheme.size("font_title"))
+	UiTheme.style_title(_countdown)
 	body.add_child(_countdown)
 	body.add_child(_list)
 	_cancel = UiKit.button("BATTLE_CANCEL", func() -> void: controller.cancel(), "Cancel")

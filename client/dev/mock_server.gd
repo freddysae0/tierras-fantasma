@@ -372,11 +372,12 @@ func _chunk_request(fields: Dictionary, conn: Dictionary) -> Array:
 func _spawn_npcs(map_id: int, around: Vector2) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	var specs := [["Bruma", Opcodes.ObjectType.OBJECT_PLAYER, 3, 9], ["Jabalí", Opcodes.ObjectType.OBJECT_CREATURE, 0, 0],
-		["Jabalí", Opcodes.ObjectType.OBJECT_CREATURE, 0, 0], ["Lobo gris", Opcodes.ObjectType.OBJECT_CREATURE, 0, 0]]
+	# [name, type, race, class, template_id] (creature templates are provisional until spec 08 data exists)
+	var specs := [["Bruma", Opcodes.ObjectType.OBJECT_PLAYER, 3, 9, 0], ["Jabalí", Opcodes.ObjectType.OBJECT_CREATURE, 0, 0, 1],
+		["Jabalí", Opcodes.ObjectType.OBJECT_CREATURE, 0, 0, 1], ["Lobo gris", Opcodes.ObjectType.OBJECT_CREATURE, 0, 0, 2]]
 	for spec in specs:
 		var pos := around + Vector2(rng.randf_range(-6, 6), rng.randf_range(-6, 6))
-		npcs.append({"guid": next_npc_guid, "name": spec[0], "type": spec[1], "race_id": spec[2], "class_id": spec[3],
+		npcs.append({"guid": next_npc_guid, "name": spec[0], "type": spec[1], "race_id": spec[2], "class_id": spec[3], "template_id": spec[4],
 			"level": rng.randi_range(1, 4), "map_id": map_id, "x": pos.x, "y": pos.y, "facing": 0, "direction": 0,
 			"home": pos, "body_type": 0, "skin_tone": 1, "head": 0, "hair_style": 2, "hair_color": 3, "beard": 0})
 		next_npc_guid += 1
@@ -400,7 +401,7 @@ func _move_npc(npc: Dictionary, tick: int) -> void:
 
 func _create_fields(o: Dictionary, type: int) -> Dictionary:
 	var faction := GameData.faction_of(o["race_id"]) if o["race_id"] > 0 else 0
-	return {"guid": o["guid"], "type": type, "template_id": 0, "name": o["name"], "level": o["level"], "faction": faction,
+	return {"guid": o["guid"], "type": type, "template_id": o.get("template_id", 0), "name": o["name"], "level": o["level"], "faction": faction,
 		"race_id": o["race_id"], "class_id": o["class_id"], "body_type": o["body_type"], "skin_tone": o["skin_tone"],
 		"head": o["head"], "hair_style": o["hair_style"], "hair_color": o["hair_color"], "beard": o["beard"],
 		"x": o["x"], "y": o["y"], "facing": o["facing"], "speed": PLAYER_SPEED if type == Opcodes.ObjectType.OBJECT_PLAYER else 2.0}
@@ -575,22 +576,22 @@ func _battle_choose(fields: Dictionary, conn: Dictionary) -> Dictionary:
 ## Item templates of the mock (the real ones live in the world database).
 const ITEMS := {
 	101: {"entry": 101, "name": "Espada de hierro", "quality": 1, "item_class": 2, "item_subclass": 7, "inventory_type": 13,
-		"required_level": 1, "item_level": 5, "max_stack": 1, "sell_price": 120, "icon": "item.sword_iron", "display_id": 1,
+		"required_level": 1, "item_level": 5, "max_stack": 1, "sell_price": 120, "icon": "icon.sword@iron", "display_id": 1,
 		"armor": 0, "damage_min": 4, "damage_max": 9, "delay_ms": 2400, "max_durability": 40, "bonding": 0,
 		"stats": [{"stat": 0, "value": 1}], "description": ""},
 	102: {"entry": 102, "name": "Jubón de cuero curtido", "quality": 2, "item_class": 4, "item_subclass": 2, "inventory_type": 5,
-		"required_level": 5, "item_level": 8, "max_stack": 1, "sell_price": 210, "icon": "item.leather_chest", "display_id": 2,
+		"required_level": 5, "item_level": 8, "max_stack": 1, "sell_price": 210, "icon": "icon.armor_leather@jerkin_apprentice", "display_id": 2,
 		"armor": 38, "damage_min": 0, "damage_max": 0, "delay_ms": 0, "max_durability": 60, "bonding": 1,
 		"stats": [{"stat": 1, "value": 2}, {"stat": 2, "value": 1}], "description": "Cosido en San Borondón."},
 	103: {"entry": 103, "name": "Ungüento de caléndula", "quality": 1, "item_class": 0, "item_subclass": 1, "inventory_type": 0,
-		"required_level": 1, "item_level": 3, "max_stack": 20, "sell_price": 5, "icon": "item.salve", "display_id": 0,
+		"required_level": 1, "item_level": 3, "max_stack": 20, "sell_price": 5, "icon": "icon.bandage@salve", "display_id": 0,
 		"armor": 0, "damage_min": 0, "damage_max": 0, "delay_ms": 0, "max_durability": 0, "bonding": 0,
 		"stats": [], "description": "Lo preparaban los clérigos durante la peste."},
 	104: {"entry": 104, "name": "Mineral de hierro", "quality": 1, "item_class": 7, "item_subclass": 7, "inventory_type": 0,
-		"required_level": 1, "item_level": 5, "max_stack": 20, "sell_price": 2, "icon": "item.ore_iron", "display_id": 0,
+		"required_level": 1, "item_level": 5, "max_stack": 20, "sell_price": 2, "icon": "icon.ore@iron", "display_id": 0,
 		"armor": 0, "damage_min": 0, "damage_max": 0, "delay_ms": 0, "max_durability": 0, "bonding": 0, "stats": [], "description": ""},
 	105: {"entry": 105, "name": "Pico de minero", "quality": 1, "item_class": 2, "item_subclass": 14, "inventory_type": 0,
-		"required_level": 1, "item_level": 1, "max_stack": 1, "sell_price": 8, "icon": "item.pickaxe", "display_id": 0,
+		"required_level": 1, "item_level": 1, "max_stack": 1, "sell_price": 8, "icon": "icon.tool@pickaxe", "display_id": 0,
 		"armor": 0, "damage_min": 0, "damage_max": 0, "delay_ms": 0, "max_durability": 0, "bonding": 0, "stats": [], "description": "Herramienta de Minería."},
 }
 const BACKPACK_START := 21

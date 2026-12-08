@@ -75,14 +75,37 @@ func _plan_decals(decal_seed: int) -> void:
 		var p := Vector2(rng.randf() * size, rng.randf() * size)
 		var t := TerrainData.corner(corners, int(p.x + 0.5), int(p.y + 0.5))
 		var code := TerrainData.code(t)
-		if code in ["grass", "dirt", "sand", "rock", "breach_ground"]:
-			_decals.append([p * TerrainData.TILE_PIXELS, t, rng.randi_range(0, 7)])
+		var art: String = DECAL_ART.get(code, "")
+		if art != "":
+			_decals.append([p * TerrainData.TILE_PIXELS, t, rng.randi_range(0, 63), art])
+
+
+## Terrain code -> decal art (terrain.decal_<name>@<n>.png, 16 × 16).
+const DECAL_ART := {"grass": "grass", "dirt": "dirt", "sand": "sand", "rock": "rock", "breach_ground": "breach",
+	"snow": "snow", "ash": "ash", "mud": "swamp", "moss": "grass", "grass_dry": "grass"}
+static var _decal_textures := {}  # art -> Array[Texture2D] (empty if not exported)
+
+
+static func decal_textures(art: String) -> Array:
+	if not _decal_textures.has(art):
+		var list := []
+		for n in 32:
+			var path := "res://assets/terrain/terrain.decal_%s@%d.png" % [art, n]
+			if not ResourceLoader.exists(path):
+				break
+			list.append(load(path))
+		_decal_textures[art] = list
+	return _decal_textures[art]
 
 
 func _draw() -> void:
 	if not built:
 		return
 	for d in _decals:
+		var textures := decal_textures(d[3])
+		if not textures.is_empty():
+			draw_texture(textures[d[2] % textures.size()], (d[0] as Vector2).round() - Vector2(8, 8))
+			continue
 		var base := TerrainData.color(d[1])
 		var color := base.lightened(0.25) if d[2] % 3 == 0 else base.darkened(0.2)
 		if TerrainData.code(d[1]) == "grass" and d[2] == 7:

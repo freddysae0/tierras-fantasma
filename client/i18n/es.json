@@ -279,5 +279,8 @@
 	"EQUIP_SLOT_15": "Mano secundaria",
 	"EQUIP_SLOT_16": "A distancia",
 	"WORLD_NO_PATH": "No hay camino hasta ahí.",
-	"MAP_TITLE": "Mapa"
+	"MAP_TITLE": "Mapa",
+	"CREDITS_OPEN": "Créditos",
+	"CREDITS_TITLE": "Créditos",
+	"CREDITS_MISSING": "No se encuentra el archivo de créditos."
 }

@@ -11,7 +11,7 @@ const MAX_SNAPSHOTS := 20
 var guid := 0
 var fields := {}
 var is_local := false
-var _preview: LpcCharacter
+var _preview: Node2D  # LpcCharacter (players) or MobSprite (creatures): both have facing and moving
 var _name_label: Label
 var _snapshots: Array = []  # [msec, Vector2 tiles, facing]
 
@@ -24,21 +24,23 @@ func setup(create_fields: Dictionary, local: bool) -> void:
 	var tiles := Vector2(create_fields["x"], create_fields["y"])
 	position = tiles * TerrainData.TILE_PIXELS
 	_snapshots.append([Time.get_ticks_msec(), tiles, create_fields["facing"]])
-	_preview = LpcCharacter.new()
 	if create_fields["type"] == Opcodes.ObjectType.OBJECT_CREATURE:
-		_preview.setup(6, {})  # provisional creature look until creature sprites exist
-		_preview.modulate = Color(0.75, 0.55, 0.4)
+		var mob := MobSprite.new()
+		mob.setup(create_fields["template_id"])
+		_preview = mob
 	else:
-		_preview.setup(create_fields["race_id"], create_fields)
+		var character := LpcCharacter.new()
+		character.setup(create_fields["race_id"], create_fields)
+		_preview = character
 	_preview.facing = create_fields["facing"]
 	add_child(_preview)
 	_name_label = Label.new()
 	_name_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_name_label.text = create_fields["name"]
-	_name_label.add_theme_font_size_override("font_size", 8)
+	_name_label.add_theme_font_size_override("font_size", UiTheme.size("font_small"))
 	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name_label.size = Vector2(80, 10)
-	_name_label.position = Vector2(-40, -36)
+	_name_label.size = Vector2(120, 12)
+	_name_label.position = Vector2(-60, -66)
 	var faction: int = create_fields["faction"]
 	_name_label.modulate = UiKit.FACTION_COLORS.get(faction, Color(1.0, 0.9, 0.5))
 	add_child(_name_label)

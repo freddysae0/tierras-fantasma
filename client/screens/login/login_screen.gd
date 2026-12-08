@@ -93,6 +93,7 @@ func _build() -> void:
 	title.name = "Title"
 	title.text = "GAME_TITLE"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UiTheme.style_title(title)
 	box.add_child(title)
 
 	_account = LineEdit.new()
@@ -133,6 +134,8 @@ func _build() -> void:
 	_mode_button = UiKit.button("REGISTER_OPEN", func() -> void: _set_registering(not _registering), "Register")
 	box.add_child(_mode_button)
 
+	box.add_child(UiKit.button("CREDITS_OPEN", _show_credits, "Credits"))
+
 	var quit := Button.new()
 	quit.name = "Quit"
 	quit.text = "LOGIN_QUIT"
@@ -153,3 +156,17 @@ func _build() -> void:
 		notice.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 		notice.position = Vector2(8, -24)
 		add_child(notice)
+
+
+## Authors of every LPC piece (their licences require showing them).
+func _show_credits() -> void:
+	var window := AcceptDialog.new()
+	window.title = "CREDITS_TITLE"
+	var text := RichTextLabel.new()
+	text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	text.custom_minimum_size = Vector2(560, 360)
+	text.text = Credits.read()
+	window.add_child(text)
+	window.visibility_changed.connect(func() -> void: if not window.visible: window.queue_free())
+	add_child(window)
+	window.popup_centered()

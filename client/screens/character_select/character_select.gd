@@ -10,7 +10,7 @@ const LIST_TIMEOUT_SECONDS := 8.0
 
 var controller: CharacterSelectController
 var _list: VBoxContainer
-var _preview: CharacterPreview
+var _preview: LpcCharacter
 var _info: Label
 var _status: Label
 var _enter: Button
@@ -155,8 +155,9 @@ func _build() -> void:
 	stage.custom_minimum_size = Vector2(0, 260)
 	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	middle.add_child(stage)
-	_preview = CharacterPreview.new()
-	_preview.pixel_scale = 6
+	_preview = LpcCharacter.new()
+	_preview.spin = true
+	_preview.scale = Vector2(4, 4)
 	stage.resized.connect(func() -> void: _preview.position = Vector2(stage.size.x / 2, stage.size.y * 0.85))
 	stage.add_child(_preview)
 	_info = UiKit.dynamic_label("Info")
