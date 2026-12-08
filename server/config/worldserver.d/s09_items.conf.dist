@@ -1,0 +1,11 @@
+# Sistema 09 · Objetos (docs/sistemas/09-objetos.md)
+
+# Versión del juego publicada en este reino. Las plantillas con un
+# min_game_version posterior no se cargan ni se entregan (R30, R31).
+Items.GameVersion = 0.1
+
+# Consultas CMSG_ITEM_QUERY por segundo y sesión; las que pasan se descartan.
+Items.QueryRateLimit = 20
+
+# Guids de objeto que se reservan de una vez en guid_allocator (R4).
+Items.GuidBlockSize = 1000
