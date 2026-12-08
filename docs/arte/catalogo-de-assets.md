@@ -100,7 +100,7 @@ Complementa a la [guía de arte](guia-de-arte.md) (estilo LPC, reglas y cómo se
 | terrain.cliff_snow | Acantilado nevado | 32×32 | 20 palette (de cliff_rock) | 20 | 0.2 |
 | terrain.cliff_basalt | Acantilado de piedra volcánica (Thule) | 32×32 | 20 palette (de cliff_rock) | 20 | 0.2 |
 | terrain.cliff_cave | Pared de cueva y mina | 32×32 | 20 draw | 20 | 0.2 |
-| terrain.foam | Espuma de orilla, animada (se superpone a la transición arena-agua) | 32×32 | 4 fotogramas × 4 lados | 16 | 0.1 |
+| terrain.foam | Espuma de orilla, animada en 4 pasos; sigue las 14 formas con orilla de la transición arena-agua y se dibuja encima | 32×32 | 14 formas | 14 | 0.1 |
 | terrain.waterfall | Cascada (cabeza, cuerpo, pie), animada | 32×32 | 3 piezas × 4 fotogramas | 12 | 0.2 |
 | terrain.decal_grass | Calcomanías de hierba: matas, trébol, flores blancas, amarillas y azules, piedra, seta | 16×16 | 8 draw | 8 | 0.1 |
 | terrain.decal_dirt | Calcomanías de tierra: guijarros, piedra, grieta, charco, raíz | 16×16 | 6 draw | 6 | 0.1 |
@@ -112,7 +112,7 @@ Complementa a la [guía de arte](guia-de-arte.md) (estilo LPC, reglas y cómo se
 | terrain.decal_ash | Calcomanías de ceniza: brasas, piedra pómez, grieta humeante | 16×16 | 4 draw | 4 | 0.2 |
 | terrain.path_decal | Huellas y rodadas sobre tierra (calcomanías) | 32×32 | 6 draw | 6 | 0.1 |
 | terrain.stairs_stone | Escaleras de piedra para acantilados | 32×64 | 3 draw | 3 | 0.2 |
-| terrain.bridge_wood | Puente de madera (inicio, tramo, fin; horizontal y vertical) | 32×32 | 6 draw | 6 | 0.1 |
+| terrain.bridge_wood | Puente de madera (inicio, tramo, fin; horizontal y vertical). Hace transitable el agua de debajo | 32×32 | 6 draw | 6 | 0.1 |
 | terrain.bridge_stone | Puente de piedra | 32×32 | 6 draw | 6 | 0.2 |
 
 

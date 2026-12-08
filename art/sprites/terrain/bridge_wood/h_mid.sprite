@@ -1,0 +1,44 @@
+id: terrain.bridge_wood@h_mid
+size: 32x32
+kind: tile
+tags: overlay
+legend:
+  . = clear
+  a = shadow
+  b = wood.1
+  c = wood.2
+  d = wood.3
+  e = wood.4
+---
+................................
+................................
+..............eee...............
+..............ccb...............
+eeeeeeeeeeeeeeccbeeeeeeeeeeeeeee
+ccccccccccccccccbccccccccccccccc
+bbbbbbbbbbbbbbccbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+bbbbbbbbbbbbbbeeebbbbbbbbbbbbbbb
+ddddddddddddddccbddddddddddddddd
+ccccccccccccccccbccccccccccccccc
+bbbbbbbbbbbbbbccbbbbbbbbbbbbbbbb
+aaaaaaaaaaaaaaccbaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+................................
+................................

@@ -222,8 +222,8 @@ def check_calm_center(sprite: Sprite, frame: Image.Image) -> list[Problem]:
 
 def check_light_direction(sprite: Sprite, frame: Image.Image) -> list[Problem]:
     """Light comes from above (slightly left): the top half is brighter than the bottom."""
-    if sprite.kind not in ("object", "icon"):
-        return []
+    if sprite.kind not in ("object", "icon") or "ground-decal" in sprite.tags:
+        return []  # marks on the ground are dents: dark top, light bottom is correct
     w, h = frame.size
     px = frame.load()
     top, bottom = [], []

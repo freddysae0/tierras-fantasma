@@ -21,6 +21,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+from build import build
 from sprite import REPO
 
 BUILD = REPO / "art" / "build"
@@ -128,7 +129,7 @@ def transition_panel(outputs: list[str]) -> Image.Image:
 
 
 def make_sheet(prefix: str, ref: Path, scale: int) -> Path:
-    report = json.loads((BUILD / "qa.json").read_text(encoding="utf-8"))
+    report = build(prefix.split(",")[0] if "," not in prefix else "")  # fresh render and checks
     families: dict[str, list[str]] = defaultdict(list)
     failed: set[str] = set()
     for sprite_id, entry in report["sprites"].items():

@@ -53,8 +53,19 @@ class Palette:
 
     @classmethod
     def load(cls, name: str = "lpc") -> "Palette":
+        """The base palette plus the ramps of every other file in art/palettes/
+        (each group of assets can add its own ramps in its own file; a ramp
+        name may only be defined once)."""
         data = json.loads((PALETTE_DIR / f"{name}.json").read_text(encoding="utf-8"))
-        return cls(data["ramps"], data["shadow"], data["shadow_alpha"])
+        ramps = dict(data["ramps"])
+        for extra in sorted(PALETTE_DIR.glob("*.json")):
+            if extra.stem == name:
+                continue
+            for ramp, colors in json.loads(extra.read_text(encoding="utf-8")).get("ramps", {}).items():
+                if ramp in ramps:
+                    raise ValueError(f"ramp '{ramp}' defined twice (again in {extra.name})")
+                ramps[ramp] = colors
+        return cls(ramps, data["shadow"], data["shadow_alpha"])
 
     def color(self, name: str, swaps: dict[str, str] | None = None) -> RGBA:
         """Resolve a legend name ("grass.2", "clear", "shadow") to RGBA."""

@@ -5,7 +5,8 @@
 
 Writes:
     art/build/png/<id>.png      one PNG per output and frame (art/build is not versioned)
-    art/build/qa.json           result of the checks, read by catalog.py and review.py
+    art/build/qa.json           result of the checks of a full build, read by catalog.py
+    art/build/qa/<prefix>.json  result of a partial build (several builds can run at once)
 Exit code 1 if any sprite fails a check.
 """
 
@@ -50,7 +51,9 @@ def build(prefix: str = "") -> dict:
                 entry["outputs"].append(name)
         report["sprites"][sprite.id] = entry
 
-    (BUILD / "qa.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    target = BUILD / "qa" / f"{prefix}.json" if prefix else BUILD / "qa.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     return report
 
 

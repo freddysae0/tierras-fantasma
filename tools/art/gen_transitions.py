@@ -184,6 +184,48 @@ def _outside(index: int, x: int, y: int, noise) -> bool:
     return mask_pixel(neighbour, x % SIZE, y % SIZE, noise)
 
 
+# ------------------------------------------------------------------ shore foam
+
+def foam(index: int, noise) -> list[list[list[str]]]:
+    """Animated foam over the water along a sand shore (terrain.foam@index).
+
+    It follows the same shape as terrain.t.sand_water_shallow@index, so it is
+    drawn on top of it. The foam line breaks on the shore and slides back out
+    over 4 frames; the rest of the tile is transparent.
+    """
+    m = mask(index, noise)
+
+    def is_a(x, y):
+        return m[y][x] if 0 <= x < SIZE and 0 <= y < SIZE else _outside(index, x, y, noise)
+
+    distance = [[0] * SIZE for _ in range(SIZE)]
+    for y in range(SIZE):
+        for x in range(SIZE):
+            if m[y][x]:
+                continue
+            for d in range(1, 5):
+                ring = [(x + dx, y + dy) for dx in range(-d, d + 1) for dy in range(-d, d + 1)
+                        if max(abs(dx), abs(dy)) == d]
+                if any(is_a(px, py) for px, py in ring):
+                    distance[y][x] = d
+                    break
+    frames = []
+    for f in range(4):
+        line = [1, 2, 3, 2][f]  # how far from the sand the foam line is
+        grid = [["clear"] * SIZE for _ in range(SIZE)]
+        for y in range(SIZE):
+            for x in range(SIZE):
+                d = distance[y][x]
+                if not d:
+                    continue
+                if d == line and (x * 5 + y * 3 + f) % 7 != 0:
+                    grid[y][x] = "bloom_white.3" if (x + y + f) % 3 else "water.5"
+                elif d < line and (x * 3 + y * 7) % 5 == 0:
+                    grid[y][x] = "water.5"  # what the wave leaves behind
+        frames.append(grid)
+    return frames
+
+
 # ------------------------------------------------------------------ write
 
 def main() -> None:
@@ -201,6 +243,13 @@ def main() -> None:
             sprite = from_pixels(f"terrain.t.{pair.id}@{index}", "tile", frames, ["transition", "texture"])
             sprite.save(OUT / pair.id / f"{index:02d}.sprite")
             written += 1
+    shore = next(p for p in PAIRS if p.id == "sand_water_shallow")
+    seed = zlib.crc32(shore.id.encode())
+    coarse, fine = PeriodicNoise(seed, 8), PeriodicNoise(seed + 1, 4)
+    for index in range(1, 15):  # 0 is all water and 15 all sand: no shore, no foam
+        frames = foam(index, lambda x, y: coarse(x, y) * 0.75 + fine(x, y) * 0.25)
+        from_pixels(f"terrain.foam@{index}", "tile", frames, ["overlay"]).save(OUT.parent / "foam" / f"{index:02d}.sprite")
+        written += 1
     print(f"{written} sprites written to {OUT.relative_to(REPO).as_posix()}")
 
 
