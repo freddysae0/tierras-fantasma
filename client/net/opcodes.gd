@@ -48,6 +48,12 @@ enum ObjectType { OBJECT_PLAYER = 0, OBJECT_NPC = 1, OBJECT_CREATURE = 2, OBJECT
 ## Postura de un personaje (03, R9-R10): sentado regenera ×1,33 fuera de combate.
 enum StandState { STAND_STATE_STAND = 0, STAND_STATE_SIT = 1 }
 
+## De dónde sale la experiencia de SMSG_XP_GAINED (04, R20). Mismo orden que tf::XpSource del servidor.
+enum XpGainSource { XP_SOURCE_CREATURE = 0, XP_SOURCE_EXPLORATION = 1, XP_SOURCE_GATHERING = 2, XP_SOURCE_CRAFTING = 3, XP_SOURCE_BREACH_BATTLE = 4, XP_SOURCE_QUEST = 5, XP_SOURCE_GM = 6 }
+
+## Estado de descanso del personaje (04, Descanso): fuera o dentro de una zona de descanso (posada o capital).
+enum RestState { REST_STATE_NOT_RESTING = 0, REST_STATE_RESTING = 1 }
+
 ## Motivo de SMSG_INVENTORY_ERROR (10-inventario-y-equipo.md, R25). Los textos para el jugador van en la tabla de textos del cliente.
 enum InventoryError { INV_ITEM_NOT_FOUND = 0, INV_INVALID_SLOT = 1, INV_WRONG_SLOT = 2, INV_NOT_EQUIPPABLE = 3, INV_CANT_EQUIP_LEVEL = 4, INV_CANT_EQUIP_PROFICIENCY = 5, INV_CANT_EQUIP_IN_COMBAT = 6, INV_CANT_DUAL_WIELD = 7, INV_FULL = 8, INV_BAG_NOT_EMPTY = 9, INV_NOT_A_BAG = 10, INV_INVALID_COUNT = 11, INV_CANT_STACK = 12, INV_CONFIRM_REQUIRED = 13, INV_DEAD = 14, INV_INTERNAL_ERROR = 15 }
 
@@ -104,6 +110,10 @@ const SMSG_UNIT_HEALTH := 0x0301  # worldserver
 const CMSG_REQUEST_STATS := 0x0302  # worldserver
 const CMSG_STAND_STATE_CHANGE := 0x0303  # worldserver
 const SMSG_STAND_STATE_UPDATE := 0x0304  # worldserver
+const SMSG_XP_STATE := 0x0400  # worldserver
+const SMSG_XP_GAINED := 0x0401  # worldserver
+const SMSG_LEVELUP_INFO := 0x0402  # worldserver
+const SMSG_LEVELUP_VISUAL := 0x0403  # worldserver
 const CMSG_ITEM_QUERY := 0x0900  # worldserver
 const SMSG_ITEM_QUERY_RESPONSE := 0x0901  # worldserver
 const SMSG_ITEM_INSTANCE_DATA := 0x0902  # worldserver
@@ -165,6 +175,10 @@ const NAMES := {
 	CMSG_REQUEST_STATS: "CMSG_REQUEST_STATS",
 	CMSG_STAND_STATE_CHANGE: "CMSG_STAND_STATE_CHANGE",
 	SMSG_STAND_STATE_UPDATE: "SMSG_STAND_STATE_UPDATE",
+	SMSG_XP_STATE: "SMSG_XP_STATE",
+	SMSG_XP_GAINED: "SMSG_XP_GAINED",
+	SMSG_LEVELUP_INFO: "SMSG_LEVELUP_INFO",
+	SMSG_LEVELUP_VISUAL: "SMSG_LEVELUP_VISUAL",
 	CMSG_ITEM_QUERY: "CMSG_ITEM_QUERY",
 	SMSG_ITEM_QUERY_RESPONSE: "SMSG_ITEM_QUERY_RESPONSE",
 	SMSG_ITEM_INSTANCE_DATA: "SMSG_ITEM_INSTANCE_DATA",
@@ -227,6 +241,10 @@ const MIN_STATE := {
 	CMSG_REQUEST_STATS: STATE_IN_WORLD,
 	CMSG_STAND_STATE_CHANGE: STATE_IN_WORLD,
 	SMSG_STAND_STATE_UPDATE: STATE_IN_WORLD,
+	SMSG_XP_STATE: STATE_IN_WORLD,
+	SMSG_XP_GAINED: STATE_IN_WORLD,
+	SMSG_LEVELUP_INFO: STATE_IN_WORLD,
+	SMSG_LEVELUP_VISUAL: STATE_IN_WORLD,
 	CMSG_ITEM_QUERY: STATE_IN_WORLD,
 	SMSG_ITEM_QUERY_RESPONSE: STATE_IN_WORLD,
 	SMSG_ITEM_INSTANCE_DATA: STATE_IN_WORLD,
@@ -289,6 +307,10 @@ const SERVICE := {
 	CMSG_REQUEST_STATS: "worldserver",
 	CMSG_STAND_STATE_CHANGE: "worldserver",
 	SMSG_STAND_STATE_UPDATE: "worldserver",
+	SMSG_XP_STATE: "worldserver",
+	SMSG_XP_GAINED: "worldserver",
+	SMSG_LEVELUP_INFO: "worldserver",
+	SMSG_LEVELUP_VISUAL: "worldserver",
 	CMSG_ITEM_QUERY: "worldserver",
 	SMSG_ITEM_QUERY_RESPONSE: "worldserver",
 	SMSG_ITEM_INSTANCE_DATA: "worldserver",
@@ -351,6 +373,10 @@ const FIELDS := {
 	CMSG_REQUEST_STATS: [],
 	CMSG_STAND_STATE_CHANGE: [["state", "u8"]],
 	SMSG_STAND_STATE_UPDATE: [["guid", "u64"], ["state", "u8"]],
+	SMSG_XP_STATE: [["level", "u8"], ["max_level", "u8"], ["xp", "u32"], ["xp_to_next", "u32"], ["rest_xp", "u32"], ["rest_state", "u8"]],
+	SMSG_XP_GAINED: [["amount", "u32"], ["source", "u8"], ["source_ref", "u64"], ["rest_bonus", "u32"], ["racial_bonus", "u32"], ["group_bonus", "u32"], ["xp", "u32"], ["rest_xp", "u32"]],
+	SMSG_LEVELUP_INFO: [["new_level", "u8"], ["health_delta", "i32"], ["power_delta", "i32"], ["stat_deltas", "array", [["delta", "i32"]]], ["new_spells_available", "u8"], ["talent_points", "u8"]],
+	SMSG_LEVELUP_VISUAL: [["guid", "u64"], ["new_level", "u8"]],
 	CMSG_ITEM_QUERY: [["entry", "u32"]],
 	SMSG_ITEM_QUERY_RESPONSE: [["entry", "u32"], ["found", "u8"], ["name", "string"], ["description", "string"], ["quality", "u8"], ["item_class", "u8"], ["item_subclass", "u8"], ["inventory_type", "u8"], ["item_level", "u16"], ["required_level", "u8"], ["allowed_classes", "u32"], ["allowed_races", "u32"], ["bonding", "u8"], ["max_stack", "u32"], ["max_count", "u16"], ["unique_equipped", "u8"], ["bag_slots", "u8"], ["buy_price", "u32"], ["sell_price", "u32"], ["armor", "u32"], ["block", "u32"], ["damage_min", "u32"], ["damage_max", "u32"], ["weapon_speed_ms", "u32"], ["max_durability", "u32"], ["stats", "array", [["type", "u8"], ["value", "i32"]]], ["icon_key", "string"], ["display_id", "u32"], ["flags", "u32"]],
 	SMSG_ITEM_INSTANCE_DATA: [["item_guid", "u64"], ["entry", "u32"], ["count", "u32"], ["durability", "u32"], ["max_durability", "u32"], ["bound", "u8"], ["charges", "u16"], ["creator_guid", "u64"]],

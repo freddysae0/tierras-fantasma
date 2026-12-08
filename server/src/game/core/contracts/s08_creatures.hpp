@@ -28,6 +28,7 @@ struct CreatureInfo {  // read-only view of creature_template
     std::uint32_t npc_flags = 0;
     std::uint32_t loot_id = 0;
     float experience_modifier = 1.0f;
+    bool no_xp = false;  // flags_extra & NO_XP: summons, event creatures (04 R6)
 };
 
 class ICreatures {

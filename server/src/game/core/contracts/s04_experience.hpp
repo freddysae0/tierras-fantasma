@@ -26,6 +26,11 @@ public:
     virtual std::uint32_t creature_base_xp(std::uint8_t player_level, std::uint8_t creature_level) const = 0;
     virtual std::uint8_t gray_level(std::uint8_t player_level) const = 0;
     virtual std::uint8_t max_level() const = 0;
+    // Added by 04 itself. Not pure (default 0 / no-op) so existing fakes keep compiling.
+    virtual std::uint32_t xp(const Player& /*player*/) const { return 0; }       // XP inside the current level
+    virtual std::uint32_t rest_xp(const Player& /*player*/) const { return 0; }  // rested reserve
+    // Sets the level through the same level-up flow (19's audited GM command, 04 R21). XP in level -> 0.
+    virtual void set_level(Player& /*player*/, std::uint8_t /*level*/) {}
 };
 
 }  // namespace tf
