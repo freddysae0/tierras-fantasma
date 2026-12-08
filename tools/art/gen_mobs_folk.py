@@ -14,8 +14,8 @@ from gen_mobs_render import Material, add, lerp, mul, norm, rot_x, sub
 from gen_mobs_rigs import Humanoid, humanoid, on_sphere, state, weapon_dir
 
 
-def m(ramp: str, tones=(1, 2, 3, 4)) -> Material:
-    return Material(ramp, tones)
+def m(ramp: str, tones=(1, 2, 3, 4), highlight=None) -> Material:
+    return Material(ramp, tones, highlight=highlight)
 
 
 def posed(h: Humanoid, dress):
@@ -51,7 +51,7 @@ def robe(p, j, mat, r_top, r_bottom, group=1, hem=1.5):
     p.cap(add(hip, (0, 0, 2.0)), (0, step * 0.6 + hip[1] * 0.4, hem + r_bottom * 0.3), r_top, r_bottom, mat, group)
 
 
-def blade(p, j, length, mat="metal", r=1.2, hand="R", guard="metal", group=12):
+def blade(p, j, length, mat="metal", r=1.7, hand="R", guard="metal", group=12):
     """A sword or long knife in a hand, with its crossguard."""
     h = j["hand" + hand]
     d = weapon_dir(j["pitch" + hand], j["spread" + hand])
@@ -59,11 +59,11 @@ def blade(p, j, length, mat="metal", r=1.2, hand="R", guard="metal", group=12):
     p.cap(add(h, mul(d, 1.5)), tip, r, r * 0.55, mat, group)
     side = norm((d[1], -d[0], 0.0)) if abs(d[2]) < 0.95 else (1.0, 0.0, 0.0)
     gc = add(h, mul(d, 1.2))
-    p.cap(add(gc, mul(side, -2.0)), add(gc, mul(side, 2.0)), 0.7, 0.7, guard, group)
+    p.cap(add(gc, mul(side, -2.6)), add(gc, mul(side, 2.6)), 1.0, 1.0, guard, group)
     return tip
 
 
-def haft(p, j, length, head_fn, hand="R", mat="wood", r=0.8, group=12):
+def haft(p, j, length, head_fn, hand="R", mat="wood", r=1.2, group=12):
     """A handle (axe, club, pick, sickle) whose head is drawn by head_fn(p, tip, dir)."""
     h = j["hand" + hand]
     d = weapon_dir(j["pitch" + hand], j["spread" + hand])
@@ -84,7 +84,7 @@ def axe_head(mat="metal", size=1.0):
 def pick_head(mat="metal"):
     def fn(p, tip, d):
         up = norm(rot_x(d, -math.pi / 2))
-        p.cap(add(tip, mul(up, -4.0)), add(tip, mul(up, 4.5)), 1.0, 0.4, mat, 12)
+        p.cap(add(tip, mul(up, -4.5)), add(tip, mul(up, 5.0)), 1.5, 0.6, mat, 12)
     return fn
 
 
@@ -93,7 +93,7 @@ def sickle_head(mat="metal"):
         up = norm(rot_x(d, -math.pi / 2))
         pts = [tip, add(add(tip, mul(up, 3.0)), mul(d, 2.0)), add(add(tip, mul(up, 5.5)), mul(d, -0.5)),
                add(add(tip, mul(up, 5.0)), mul(d, -4.0))]
-        p.chain(pts, [1.2, 1.1, 0.9, 0.5], mat, 12)
+        p.chain(pts, [1.6, 1.5, 1.2, 0.6], mat, 12)
     return fn
 
 
@@ -132,7 +132,7 @@ def highwayman() -> Mob:
             "cloak": m("mob_cloth_green"), "pants": m("mob_cloth_grey", (1, 2, 3)),
             "boot": m("mob_leather", (1, 2, 3)), "glove": m("mob_leather", (2, 3, 4)),
             "sleeve": m("mob_cloth_brown", (2, 3, 4)), "scarf": m("mob_dark", (2, 3, 4)),
-            "metal": m("mob_metal", (2, 3, 4, 5))}
+            "metal": m("mob_metal", (2, 3, 4), highlight=5)}
     return Mob("mob.highwayman", 64, mats, posed(h, dress),
                {"red": {"mob_cloth_green": "mob_cloth_red", "mob_cloth_brown": "mob_cloth_grey",
                         "mob_cloth_grey": "mob_cloth_brown"},
@@ -149,10 +149,10 @@ def cultist() -> Mob:
         robe(p, j, "robe", 5.4, 8.6)
         hood(p, j, h.head_r, "robe", point=5.0)
         p.cap(add(j["hip"], (-5.6, 0.4, 2.6)), add(j["hip"], (5.6, 0.4, 2.6)), 1.3, 1.3, "rope", 11)
-        haft(p, j, 8, sickle_head(), r=1.0)
+        haft(p, j, 8, sickle_head())
 
     mats = {"mask": m("mob_bone", (2, 3, 4)), "robe": m("mob_robe_black"), "skin": m("mob_corpse", (2, 3, 4)),
-            "rope": m("mob_horn", (2, 3, 4)), "wood": m("mob_wood", (1, 2, 3)), "metal": m("mob_metal", (2, 3, 4, 5))}
+            "rope": m("mob_horn", (2, 3, 4)), "wood": m("mob_wood", (1, 2, 3)), "metal": m("mob_metal", (2, 3, 4), highlight=5)}
     return Mob("mob.cultist", 64, mats, posed(h, dress), {"bile": {"mob_robe_black": "mob_robe_bile"}})
 
 
@@ -172,10 +172,10 @@ def draugr() -> Mob:
         p.cap(add(head, (0, 6.0, -5.0)), add(head, (0, 5.0, -10.0)), 2.6, 0.8, "beard", 10)   # ragged beard
         p.cap(add(j["hip"], (0, 0, 1.0)), add(j["hip"], (0, 0, -3.0)), 5.8, 5.2, "mail", 1)  # mail skirt
         round_shield(p, j, 6.0)
-        haft(p, j, 9, axe_head(size=1.1))
+        haft(p, j, 9, axe_head(size=1.4))
 
     mats = {"skin": m("mob_corpse", (1, 2, 3, 4)), "mail": m("mob_metal", (1, 2, 3)), "rag": m("mob_cloth_grey", (1, 2, 3)),
-            "metal": m("mob_metal", (2, 3, 4, 5)), "beard": m("mob_bone", (1, 2, 3)), "wood": m("mob_wood", (1, 2, 3, 4))}
+            "metal": m("mob_metal", (2, 3, 4), highlight=5), "beard": m("mob_bone", (1, 2, 3)), "wood": m("mob_wood", (1, 2, 3, 4))}
     return Mob("mob.draugr", 64, mats, posed(h, dress))
 
 
@@ -197,7 +197,7 @@ def kobold() -> Mob:
 
     mats = {"skin": m("mob_kobold", (1, 2, 3, 4)), "tunic": m("mob_cloth_brown", (1, 2, 3)),
             "boot": m("mob_dark", (1, 2, 3)), "cap": m("mob_cloth_red"), "wood": m("mob_wood", (1, 2, 3)),
-            "metal": m("mob_metal", (2, 3, 4, 5))}
+            "metal": m("mob_metal", (2, 3, 4), highlight=5)}
     return Mob("mob.kobold", 64, mats, posed(h, dress))
 
 
@@ -225,7 +225,7 @@ def giant() -> Mob:
         p.dot(add(j["chest"], (-2.0, 8.6, 2.0)), "mob_lava.4", 2)
         p.dot(add(j["chest"], (2.6, 8.4, -1.5)), "mob_lava.3")
 
-    mats = {"stone": m("mob_stone", (1, 2, 3, 4)), "moss": m("mob_moss", (1, 2, 3, 4))}
+    mats = {"stone": m("mob_stone", (1, 2, 3, 4), highlight=5), "moss": m("mob_moss", (1, 2, 3, 4), highlight=5)}
     return Mob("mob.giant", 160, mats, posed(h, dress), scale=2.45)
 
 

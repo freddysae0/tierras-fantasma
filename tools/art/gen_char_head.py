@@ -198,7 +198,7 @@ def beard(style: str) -> Sheet:
         if style == "braided" and row != BACK:
             pixels.update((BRAID_FRONT if row == FRONT else BRAID_SIDE).pixels())
         by_dir[row] = resolve(pixels, HAIR, HAIR_OUTLINE, BEARD_COLORS, style="hair", levels=(2, 3, 4, 5))
-    return Sheet().head_piece(by_dir)
+    return Sheet().head_piece(by_dir, hide_lying=True)
 
 
 # ---------------------------------------------------------------- gnome
@@ -716,7 +716,7 @@ def troll_hair(style: str) -> Sheet:
     by_dir = {row: resolve(glyph.pixels(), HAIR, HAIR_OUTLINE, style="hair", levels=(2, 3, 4, 5)) for row, glyph in glyphs.items()}
     # hair hanging down the back must not cover the near arm in the side rows
     clip = near_arm if style == "mane" else None
-    return Sheet().head_piece(fit(by_dir, TROLL_HAIR_FIT), clip, template="troll")
+    return Sheet().head_piece(fit(by_dir, TROLL_HAIR_FIT), clip, template="troll", hide_lying=True)
 
 
 # ---------------------------------------------------------------- plague marks

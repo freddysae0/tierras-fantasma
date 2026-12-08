@@ -4,45 +4,46 @@ kind: tile
 tags: building, overlay
 legend:
   . = clear
-  a = bld_elfleaf.1
-  b = bld_elfleaf.2
-  c = bld_elfleaf.3
-  d = bld_elfleaf.4
-  e = bld_whitestone.1
-  f = bld_whitestone.2
-  g = bld_whitestone.3
-  h = bld_whitestone.4
-  i = bld_whitestone.5
+  a = bld_elfleaf.0
+  b = bld_elfleaf.1
+  c = bld_elfleaf.2
+  d = bld_elfleaf.3
+  e = bld_elfleaf.4
+  f = bld_whitestone.1
+  g = bld_whitestone.2
+  h = bld_whitestone.3
+  i = bld_whitestone.4
+  j = bld_whitestone.5
 ---
 ................................
-....d.......d.......d.......h...
-...db......db......db......dh...
-...dbb.....dbb.....dbb.....dhg..
-..dbb.....dbb.....dbb.....dbh...
-eeeeeeeeeeeeeeeeeeeeeeeeeeeehg..
-iiiiiiiiiiiiiiiiiiiiiiiiiiiihgfe
-iiiiiiiiiiiiiiiiiiiiiiiiiiiihgfe
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhgfe
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhgfe
-ffffffffffffffffffffffffffffhgfe
-aaaaaaaaaaaaaaaaaaaaaaaaaaaahgfe
-bbbaaccabbbaaddbcccaaddbcccahgfe
-bbbaaccabbbaaddbcccaaddbcccahgfe
-bbaaaacabbaaaadbccaaaadbccaahgfe
-bbaaaacabbaaaadbccaaaadbccaahgfe
-baaaaaabbaaaaaaccaaaaaaccaaahgfe
-accbbbbaaccbbbbaaddccccaaddchgfe
-cccabbbbcccabbbbdddbccccdddbhgfe
-cccabbbbcccabbbbdddbccccdddbhgfe
-accabbbaaccabbbaaddbcccaaddbhgfe
-accabbbaaccabbbaaddbcccaaddbhgfe
-aacabbaaaacabbaaaadbccaaaadbhgfe
-aacabbaaaacabbaaaadbccaaaadbhgfe
-aaabbaaaaaabbaaaaaaccaaaaaachgfe
-bbbaaccbbbbaaddccccaaddccccahgfe
-bbbbcccabbbbdddbccccdddbcccchgfe
-bbbbcccabbbbdddbccccdddbcccchgfe
-bbbaaccabbbaaddbcccaaddbcccahgfe
-bbbaaccabbbaaddbcccaaddbcccahgfe
-bbaaaacabbaaaadbccaaaadbccaahgfe
-bbaaaacabbaaaadbccaaaadbccaahgfe
+....e.......e.......e.......i...
+...ec......ec......ec......ei...
+...ecc.....ecc.....ecc.....eih..
+..ecc.....ecc.....ecc.....eci...
+ffffffffffffffffffffffffffffih..
+jjjjjjjjjjjjjjjjjjjjjjjjjjjjihgf
+jjjjjjjjjjjjjjjjjjjjjjjjjjjjihgf
+iiiiiiiiiiiiiiiiiiiiiiiiiiiiihgf
+iiiiiiiiiiiiiiiiiiiiiiiiiiiiihgf
+ggggggggggggggggggggggggggggihgf
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbihgf
+dddddedcddddbcdcccccbcccccccihgf
+dddbbedcdddbbadcccccbcccccccihgf
+ddbbbbdcddbbbbbaccccbcccccabihgf
+ddbbbbddddbbbbbaccccccccccabihgf
+dbaaaabddbaaaaabbaccccccabbbihgf
+bcdccccbbccccccdeddaaaadddedihgf
+dcdccccccccccccdedddddddddedihgf
+dcdccccbcccccccdeddcddddddedihgf
+dcdccccbcccccccdeddcddddddedihgf
+badccccbccccccabeddcddddbbedihgf
+bbbacccbccccabbbbddcdddbbbbdihgf
+bbbaccccccccabbbbddddddbbbbdihgf
+bbbbaccccccaaaaaaabddbbbbbbbihgf
+deddddaaaadccccccccbbbdeddddihgf
+deddddddbcdccccccccccbdeddddihgf
+dedcddddbcdcccbccccccbdeddcdihgf
+dedcddddbcdcccbccccccbdeddcdihgf
+bedcdddbbadcccbcccccabbeddcdihgf
+bbdcddbbbbacccbccccabbbbddcdihgf
+bbddddbbbbaccccccccabbbbddddihgf

@@ -9,36 +9,35 @@ legend:
   d = it_c_hunter.3
   e = it_steel.0
   f = it_steel.1
-  g = it_steel.3
-  h = it_white.0
-  i = it_white.1
-  j = it_white.5
-  k = it_wood.0
-  l = it_wood.1
-  m = it_wood.5
+  g = it_white.0
+  h = it_white.1
+  i = it_white.5
+  j = it_wood.0
+  k = it_wood.1
+  l = it_wood.5
 ---
 ................................
 ..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
 .adddddddddddddddddddddddddddda.
-.adddddddhiihdddhiihdddhiihddda.
-.addddddddijlihddijlihddijlihda.
-.addddddddimlhdddimlhdddimlhdda.
-.addddddddhmkddddhmkddddhmkddda.
-.adddddddddkkdddddkkdddddkkddda.
-.adddddddddkddddddkddddddkdddda.
-.addddddddlkdddddlkdddddlkdddda.
-.addddddddlkdddddlkdddddlkdddda.
-.acccccccclkccccclkccccclkcccca.
-.acccccccckcccccckcccccckccccca.
-.accccccclkccccclkccccclkccccca.
-.accccccclkccccclkccccclkccccca.
-.accccccclkccccclkccccclkccccca.
-.accccccckcccccckcccccckcccccca.
-.acccccclkccccclkccccclkcccccca.
-.acccecclkccecclkccecclkcccccca.
-.accccffgecccffgecccffgecccccca.
-.accccffgeeccfggeeccffgeeccccca.
-.accccefeeccceggecccefeecccccca.
+.adddddddghhgdddghhgdddghhgddda.
+.addddddddhikhgddhikhgddhikhgda.
+.addddddddhlkgdddhlkgdddhlkgdda.
+.addddddddgljddddgljddddgljddda.
+.adddddddddjjdddddjjdddddjjddda.
+.adddddddddjddddddjddddddjdddda.
+.addddddddkjdddddkjdddddkjdddda.
+.addddddddkjdddddkjdddddkjdddda.
+.acccccccckjccccckjccccckjcccca.
+.accccccccjccccccjccccccjccccca.
+.accccccckjccccckjccccckjccccca.
+.accccccckjccccckjccccckjccccca.
+.accccccckjccccckjccccckjccccca.
+.acccccccjccccccjccccccjcccccca.
+.acccccckjccccckjccccckjcccccca.
+.acccecckjccecckjccecckjcccccca.
+.accccfffecccfffecccfffecccccca.
+.accccffffeccffffeccffffeccccca.
+.accccefeeccceffecccefeecccccca.
 .abbbbbebbbbbbeebbbbbebbbbbbbba.
 .abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
 .abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
@@ -46,6 +45,6 @@ legend:
 .abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
 .abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
 .abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
-.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbba.
 ..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
 ................................

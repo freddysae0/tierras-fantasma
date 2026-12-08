@@ -33,12 +33,17 @@ def vein_rock(ramp: str = "rock", seed_name: str = "vein") -> Canvas:
     return c
 
 
-def bands(c: Canvas, top: str, low: str) -> None:
-    """The vein: broken diagonal bands across the rock (2 px: lit top, dark low)."""
+def bands(c: Canvas, rows: list[str], glints: str | None = None) -> None:
+    """The vein: broken diagonal bands across the rock, one colour per pixel row
+    (lit top, dark bottom). `glints`: pairs of shiny pixels along the top row."""
     marks = Canvas(32, 32)
     for points in VEIN_BANDS:
-        stroke(marks, points, [top])
-        stroke(marks, [(x, y + 1) for x, y in points], [low])
+        for dy, colour in enumerate(rows):
+            stroke(marks, [(x, y + dy) for x, y in points], [colour])
+        if glints:
+            for x, y in points[1:-1]:
+                marks.set(round(x) - 1, round(y) - 1, glints)
+                marks.set(round(x), round(y) - 1, glints)
     for y in range(32):   # only on the rock, never past its outline
         for x in range(32):
             here = c.get(x, y)
@@ -46,26 +51,69 @@ def bands(c: Canvas, top: str, low: str) -> None:
                 c.set(x, y, marks.get(x, y))
 
 
+NUGGET = [".hh.", "hggd", "hmmd", ".dd."]
+SOCKET = [".oo.", "o00o", "o00m", ".mm."]
+TIN_SPOTS = ((6, 14), (12, 19), (19, 11), (22, 19), (12, 10))
+
+
 def nuggets(c: Canvas, ore: str, spots=NUGGET_SPOTS) -> None:
     """Chunks of ore set in the rock along the vein: lit top-left, dark under, a glint."""
-    bands(c, f"{ore}.3", f"{ore}.1")
+    bands(c, [f"{ore}.3", f"{ore}.1"])
     for x, y in spots:
-        c.stamp(x, y, [".hh.", "hgmd", "hmmd", ".dd."], {"h": f"{ore}.4", "g": f"{ore}.5", "m": f"{ore}.3",
-                                                       "d": f"{ore}.1"})
+        c.stamp(x, y, NUGGET, {"h": f"{ore}.4", "g": f"{ore}.5", "m": f"{ore}.3", "d": f"{ore}.1"})
 
 
-def sockets(c: Canvas, ore: str, spots=NUGGET_SPOTS, rock: str = "rock") -> None:
-    """Where the nuggets were: empty hollows on a dull scar, and crumbs of ore at the foot."""
-    bands(c, f"{ore}.2", f"{rock}.1")
+def coal_seams(c: Canvas) -> None:
+    """Coal: thick glossy black seams with shiny streaks and big lumps."""
+    bands(c, ["nature_coal.2", "nature_coal.1", "nature_coal.0"], glints="nature_coal.5")
+    for x, y in NUGGET_SPOTS:
+        c.stamp(x, y, NUGGET, {"h": "nature_coal.3", "g": "nature_coal.5", "m": "nature_coal.1",
+                               "d": "nature_coal.0"})
+
+
+def tin_crystals(c: Canvas) -> None:
+    """Tin: no long vein, but scattered clusters of dull grey-green crystals."""
+    for k, (x, y) in enumerate(TIN_SPOTS):
+        c.stamp(x, y, [".hh.", "hnmd", "hmmd", ".dd."] if k % 2 else [".h..", "hnm.", "hmmd", ".ddd"],
+                {"h": "nature_tin.5", "n": "nature_tin.4", "m": "nature_tin.3", "d": "nature_tin.0"})
+
+
+def silver_vein(c: Canvas) -> None:
+    """Silver: bright white-blue vein and nuggets that sparkle."""
+    bands(c, ["nature_silver.4", "nature_silver.2"])
+    for x, y in NUGGET_SPOTS:
+        c.stamp(x, y, NUGGET, {"h": "nature_silver.5", "g": "nature_silver.5", "m": "nature_silver.3",
+                               "d": "nature_silver.1"})
+    for x, y in ((9, 10), (23, 15), (16, 20)):    # sparkles
+        c.stamp(x, y, [".s.", "sSs", ".s."], {"s": "nature_silver.4", "S": "nature_silver.5"})
+
+
+def sockets(c: Canvas, ore: str, spots=NUGGET_SPOTS, rock: str = "rock", scar: bool = True,
+            crumbs: int = 3) -> None:
+    """Where the ore was: empty hollows on a dull scar of bare rock, and a few crumbs at the foot."""
+    if scar:
+        bands(c, [f"{rock}.2", f"{rock}.1"])
     for x, y in spots:
-        c.stamp(x, y, [".oo.", "o00o", "o00m", ".mm."], {"o": f"{rock}.1", "0": f"{rock}.0", "m": f"{rock}.4"})
-    for x, y in ((6, 27), (25, 27), (21, 28)):
+        c.stamp(x, y, SOCKET, {"o": f"{rock}.1", "0": f"{rock}.0", "m": f"{rock}.4"})
+    for x, y in ((6, 27), (25, 27), (21, 28))[:crumbs]:
         c.stamp(x, y, ["hm", "md"], {"h": f"{ore}.4", "m": f"{ore}.2", "d": f"{ore}.1"})
 
 
 def vein(ore: str, full: bool, rock: str = "rock") -> Canvas:
     c = vein_rock(rock, f"vein-{ore}")
-    if full:
+    if ore == "nature_coal":
+        if full:
+            coal_seams(c)
+        else:   # mined out: mostly bare rock, a couple of hollows and crumbs
+            sockets(c, ore, spots=NUGGET_SPOTS[:2], scar=False, crumbs=2)
+    elif ore == "nature_tin":
+        if full:
+            tin_crystals(c)
+        else:
+            sockets(c, ore, spots=TIN_SPOTS[:3], scar=False)
+    elif ore == "nature_silver" and full:
+        silver_vein(c)
+    elif full:
         nuggets(c, ore)
     else:
         sockets(c, ore, rock=rock)

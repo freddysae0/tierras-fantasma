@@ -123,21 +123,34 @@ def lamp_post(f: int):
 
 
 def chimney_smoke(f: int):
-    """Puffs leave the chimney at the bottom, grow as they rise and shrink away at the top."""
+    """Soft puffs leave the chimney at the bottom, swell, drift to the right and
+    dissolve near the top. Each puff is a few overlapping lumps whose layout turns
+    as it rises; everything depends on the height alone, so frame 5 leads into 0."""
     c = layer(32, 64)
-    n = 6
+    n = 5
+    rng = rng_for("smoke-holes")
+    holes = [[rng.random() for _ in range(16)] for _ in range(32)]
     for k in reversed(range(n)):
-        u = (k + f / 6) / n          # 0 at the chimney, 1 at the top
-        cy = 59 - u * 52
-        cx = 14 + 5 * math.sin(u * 3.0) + u * 4
-        r = 2.5 + 5 * math.sin(math.pi * min(u, 0.85) / 1.7)
-        if u > 0.8:
-            r *= (1 - u) / 0.2       # the last puff melts away
-        if r < 1.2:
-            continue
-        lo, hi = (3, 5) if u < 0.5 else (2, 5)
+        u = (k + f / 6) / n                       # 0 at the chimney, 1 at the top
+        cy = 60 - u * 50
+        cx = 13 + 4 * math.sin(u * 2.6) + u * 7
+        r = 2.2 + 4.2 * math.sin(math.pi * min(u, 0.8) / 1.6)
         p = layer(32, 64)
-        smoke_puff(p, cx, cy, r, lo, hi, "rock")
+        for j in range(4):                        # the lumps of one puff
+            a = u * 3.5 + j * 1.9
+            lx = cx + r * 0.55 * math.cos(a)
+            ly = cy + r * 0.4 * math.sin(a) - (j == 0) * r * 0.3
+            lr = r * (0.75 if j else 0.9)
+            lo, hi = (3, 5) if u < 0.45 else (2, 5) if u < 0.75 else (2, 4)
+            blob(p, lx, ly, lr, lr * 0.85, "rock", lo, hi)
+        if u > 0.6:  # dissolving: whole 2 x 2 chunks drop out, more and more
+            gone = (u - 0.6) / 0.4
+            for y in range(0, 64, 2):
+                for x in range(0, 32, 2):
+                    if holes[y // 2][x // 2] < gone * 1.1:
+                        for dy in range(2):
+                            for dx in range(2):
+                                p.set(x + dx, y + dy, CLEAR)
         compose(c, p)
     return c
 

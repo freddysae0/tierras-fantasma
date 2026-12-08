@@ -164,10 +164,24 @@ class Style:
 
     # ================================================================ doors and windows
 
-    def door(self, open_: bool) -> Canvas:
-        c = self.wall("mid", "base")
-        self.draw_door(c, open_)
-        return c
+    def door(self, open_: bool) -> tuple[Canvas, Canvas]:
+        """The door is drawn on a canvas two tiles tall (32 x 64): a wall_mid_mid
+        on top of a wall_mid_base. Returns (door_top, door), the two halves."""
+        top, base = self.wall("mid", "mid"), self.wall("mid", "base")
+        tall = Canvas(S, 2 * S, CLEAR)
+        for y in range(S):
+            for x in range(S):
+                tall.set(x, y, top.get(x, y))
+                tall.set(x, y + S, base.get(x, y))
+        self.draw_door(tall, open_)
+        halves = []
+        for y0 in (0, S):
+            half = blank()
+            for y in range(S):
+                for x in range(S):
+                    half.set(x, y, tall.get(x, y0 + y))
+            halves.append(half)
+        return halves[0], halves[1]
 
     def window(self, kind: str) -> Canvas:
         c = self.wall("mid", "mid")

@@ -51,23 +51,21 @@ class Human(Style):
             c.line([(xa, ya + 1), (xb, yb + 1)], "bld_plaster.3")
 
     def draw_door(self, c: Canvas, open_: bool) -> None:
-        frame = arch_mask(7, 24, 0, 31)
-        paint_mask(c, frame, "wood.1")
-        inner = arch_mask(9, 22, 2, 31)
-        jamb = arch_mask(8, 23, 1, 31)
-        paint_mask(c, jamb, "wood.3")
+        paint_mask(c, arch_mask(7, 24, 11, 63), "wood.1")
+        paint_mask(c, arch_mask(8, 23, 12, 63), "wood.3")
+        inner = arch_mask(9, 22, 14, 63)
         if open_:
             self.open_doorway(c, inner, "wood.2")
         else:
             self.door_leaf(c, inner, "wood", 4)
-            for y in (9, 23):
+            for y in (25, 52):   # iron straps
                 hline(c, 9, 22, y, "iron.3")
                 hline(c, 9, 22, y + 1, "iron.1")
                 for x in (11, 15, 19):
                     c.set(x, y, "iron.1")
-            c.stamp(18, 15, [".a.", "a.a", ".a."], {"a": "iron.3"})
-        fill(c, 6, 30, 25, 31, "rock.3")
-        hline(c, 6, 25, 31, "rock.1")
+            c.stamp(18, 39, [".a.", "a.a", ".a."], {"a": "iron.3"})
+        fill(c, 6, 62, 25, 63, "rock.3")
+        hline(c, 6, 25, 63, "rock.1")
 
     def draw_window(self, c: Canvas, kind: str) -> None:
         if kind == "a":  # small window with a cross and open shutters
@@ -292,6 +290,32 @@ def wrap_set(c: Canvas, x: int, y: int, name: str) -> None:
     c.set(x % S, y, name)
 
 
+def course_cells(salt: str, k: int, low: int, high: int) -> list[tuple[int, int, int]]:
+    """Split a 32 px course into cells of random width (low..high), starting at
+    a random offset: [(cell, position in cell, cell width)] for x = 0..31.
+    Every course is different, but each repeats every 32 px."""
+    rng = rng_for(salt, "widths", k)
+    widths = []
+    while sum(widths) < S:
+        w = rng.randint(low, high)
+        if S - sum(widths) - w < low:
+            w = S - sum(widths)
+        widths.append(w)
+    cells = []
+    for i, w in enumerate(widths):
+        cells += [(i, p, w) for p in range(w)]
+    off = rng.randrange(S)
+    return [cells[(x + off) % S] for x in range(S)]
+
+
+def cell_kind(salt: str, k: int, cell: int) -> str:
+    """What a slate or a leaf looks like: mostly normal, a few lighter or
+    darker, now and then one slipped down or missing (the roof is old)."""
+    v = h01(salt, "kind", k, cell)
+    return ("missing" if v < 0.04 else "slipped" if v < 0.10 else "dark" if v < 0.20 else
+            "light" if v < 0.32 else "pale" if v < 0.62 else "normal")
+
+
 # ==================================================================== dwarf
 
 RUNES = [  # carved signs, 5 x 5, freely after the futhark
@@ -359,29 +383,36 @@ class Dwarf(Style):
                 vline(c, x0 + w - 2, y0 + 1, y0 + 14, "bld_granite.2")
 
     def draw_door(self, c: Canvas, open_: bool) -> None:
-        """A deep portal: stepped stone frame with a chamfered top."""
+        """A deep portal: stepped stone frame with a chamfered top, a rune on the lintel."""
         def chamfer(x0, x1, y0, cut):
-            return {(x, y) for y in range(y0, S) for x in range(x0, x1 + 1)
+            return {(x, y) for y in range(y0, 2 * S) for x in range(x0, x1 + 1)
                     if not (y - y0 < cut and (x - x0 < cut - (y - y0) or x1 - x < cut - (y - y0)))}
-        outer, ring, hole = chamfer(5, 26, 0, 6), chamfer(7, 24, 2, 5), chamfer(9, 22, 4, 4)
+        outer, ring, hole = chamfer(5, 26, 9, 6), chamfer(7, 24, 11, 5), chamfer(9, 22, 13, 4)
         paint_mask(c, outer, "bld_granite.0")
         for x, y in ring - hole:
             c.set(x, y, "bld_granite.4" if x < 12 else "bld_granite.3" if x < 20 else "bld_granite.2")
+        fill(c, 9, 1, 22, 7, "bld_granite.3")   # the lintel block with its rune
+        hline(c, 9, 22, 1, "bld_granite.4"); hline(c, 9, 22, 7, "bld_granite.0")
+        vline(c, 9, 1, 7, "bld_granite.4"); vline(c, 22, 1, 7, "bld_granite.0")
+        for dy, line in enumerate(RUNES[1]):
+            for dx, ch in enumerate(line):
+                if ch == "x":
+                    c.set(13 + dx, 2 + dy, "bld_rune.2")
         if open_:
             self.open_doorway(c, hole, "bld_granite.2")
         else:
             for x, y in hole:
                 p = (x - 9) % 5
                 c.set(x, y, "wood.1" if p == 4 else "wood.3" if p == 0 else "wood.2")
-            for y in (9, 18, 26):
+            for y in (21, 38, 55):
                 hline(c, 9, 22, y, "iron.3")
                 hline(c, 9, 22, y + 1, "iron.1")
                 for x in (10, 14, 18, 21):
                     c.set(x, y, "iron.1")
-            c.stamp(19, 13, ["aa", "a.", "aa"], {"a": "iron.3"})
-        fill(c, 4, 30, 27, 31, "bld_granite.3")
-        hline(c, 4, 27, 30, "bld_granite.4")
-        hline(c, 4, 27, 31, "bld_granite.0")
+            c.stamp(19, 44, ["aa", "a.", "aa"], {"a": "iron.3"})
+        fill(c, 4, 62, 27, 63, "bld_granite.3")
+        hline(c, 4, 27, 62, "bld_granite.4")
+        hline(c, 4, 27, 63, "bld_granite.0")
 
     def draw_window(self, c: Canvas, kind: str) -> None:
         if kind == "a":  # a narrow window in a block surround, with a bar
@@ -412,31 +443,30 @@ class Dwarf(Style):
                 if x in (15, 16) or y in (13, 14):
                     c.set(x, y, "iron.3" if x == 15 or y == 13 else "iron.1")
 
-    SLATE_WIDTHS = [[6, 5, 7, 6, 8], [5, 7, 6, 8, 6], [7, 6, 5, 6, 8], [6, 8, 6, 5, 7]]
-
     def slate_course(self, c: Canvas, k: int, y0: int) -> None:
-        """Slates of uneven width (so the roof does not read as brickwork)."""
+        """Slates of uneven width, each course laid differently; some lighter or
+        darker, a few slipped and one or two missing."""
         k %= 4
-        cells = []
-        for i, w in enumerate(self.SLATE_WIDTHS[k]):
-            cells += [(i, p, w) for p in range(w)]
-        off = 3 * k
+        cells = course_cells("slate", k, 4, 9)
         for x in range(S):
-            cell, p, w = cells[(x + off) % S]
-            tone = 3 if h01("slate", k, cell) < 0.5 else 2
-            drop = 1 if h01("slate-drop", k, cell) < 0.3 else 0
+            cell, p, w = cells[x]
+            kind = cell_kind("slate", k, cell)
+            tone = {"dark": 1, "light": 4, "pale": 3, "normal": 2}.get(kind, 2)
+            drop = 2 if kind == "slipped" else 1 if h01("slate-drop", k, cell) < 0.3 else 0
             for dy in range(8 + drop):
                 y = y0 + dy
-                if dy == 0:
+                if kind == "missing" and 1 <= dy <= 7:
+                    name = "bld_slate.0" if dy < 6 else "bld_slate.1"   # the dark battens show
+                elif dy == 0:
                     name = "bld_slate.0"
                 elif dy == 7 + drop:
-                    name = "bld_slate.4" if p < w - 1 else "bld_slate.2"
+                    name = "bld_slate.4" if p < w - 1 and tone < 4 else "bld_slate.5" if p < w - 1 else "bld_slate.2"
                 elif p == w - 1:
                     name = "bld_slate.1"
-                elif p == 0:
-                    name = f"bld_slate.{tone + 1}"
+                elif p == 0 and dy < 4:
+                    name = f"bld_slate.{min(5, tone + 1)}"
                 elif dy == 6 + drop:
-                    name = f"bld_slate.{tone - 1}"
+                    name = f"bld_slate.{max(0, tone - 1)}"
                 else:
                     name = f"bld_slate.{tone}"
                 c.set(x, y, name)
@@ -573,22 +603,22 @@ class Elf(Style):
 
     def draw_door(self, c: Canvas, open_: bool) -> None:
         import math
-        outer = arch_mask(5, 26, 0, 31, pointed=True)
-        ring = arch_mask(7, 24, 2, 31, pointed=True)
-        hole = arch_mask(9, 22, 4, 31, pointed=True)
+        outer = arch_mask(5, 26, 6, 63, pointed=True)
+        ring = arch_mask(7, 24, 8, 63, pointed=True)
+        hole = arch_mask(9, 22, 10, 63, pointed=True)
         paint_mask(c, outer, "bld_whitestone.1")
         for x, y in ring - hole:
-            seg = int(math.atan2(y - 14, x - 15.5) / 0.45) % 2
+            seg = int(math.atan2(y - 20, x - 15.5) / 0.45) % 2
             c.set(x, y, "bld_whitestone.3" if x > 20 else "bld_whitestone.5" if seg else "bld_whitestone.4")
         if open_:
             self.open_doorway(c, hole, "bld_whitestone.2")
         else:
             self.door_leaf(c, hole, "wood", 7)
-            for y0 in (10, 22):  # silver hinges that grow like branches
+            for y0 in (24, 50):  # silver hinges that grow like branches
                 c.line([(9, y0), (14, y0), (17, y0 - 2), (19, y0 - 3)], "iron.5")
                 c.line([(14, y0), (16, y0 + 2)], "iron.5")
                 c.line([(9, y0 + 1), (13, y0 + 1)], "wood.1")
-        c.stamp(14, 0, [".aa.", "abba", ".bb."], {"a": "bld_whitestone.5", "b": "bld_whitestone.2"})
+        c.stamp(14, 5, [".aa.", "abba", ".bb."], {"a": "bld_whitestone.5", "b": "bld_whitestone.2"})
 
     def draw_window(self, c: Canvas, kind: str) -> None:
         if kind == "a":  # a tall lancet with a mullion and a leaf at the top
@@ -625,27 +655,36 @@ class Elf(Style):
             outline_shape(c, inner, "bld_whitestone.2")
 
     def leaf_course(self, c: Canvas, k: int, y0: int) -> None:
+        """Leaf shingles of uneven size and tone, every course laid differently;
+        a few slipped down or fallen (the dark underlay shows)."""
         k %= 4
-        off = 4 * (k % 2)
-        widths = [4, 4, 4, 4, 4, 4, 3, 3, 2, 1]
-        for cell in range(5):
-            x0 = cell * 8 - off
-            tone = 3 if h01("elfleaf", k, cell % 4) < 0.6 else 2
-            for dy, hw in enumerate(widths):
-                y = y0 + dy
-                if y >= S:
-                    break
+        cells = course_cells("elfleaf", k, 7, 10)
+        starts = {}
+        for x in range(S):
+            cell, p, w = cells[x]
+            if p == 0:
+                starts[cell] = (x, w)
+        shape = [4, 4, 4, 4, 4, 4, 3, 3, 2, 1]
+        for cell, (x0, w) in sorted(starts.items()):
+            kind = cell_kind("elfleaf", k, cell)
+            if kind == "missing":
+                continue
+            tone = 2 if kind == "dark" else 3
+            ys = y0 + (2 if kind == "slipped" else 0)
+            scale = w / 8
+            for dy, hw0 in enumerate(shape):
+                hw = max(1, round(hw0 * scale))
                 for dx in range(-hw, hw):
-                    edge = dx in (-hw, hw - 1) or dy == len(widths) - 1
-                    if (edge and dy > 3) or dy == 0:
-                        name = "bld_elfleaf.1"
-                    elif dx == -1 and 2 <= dy <= 7:
-                        name = f"bld_elfleaf.{tone - 1}"   # the vein
-                    elif dx < -1:
-                        name = f"bld_elfleaf.{tone + 1}"
+                    edge = dx in (-hw, hw - 1) or dy == len(shape) - 1
+                    if dy == 0 or (edge and dy > 4):
+                        name = f"bld_elfleaf.{tone - 2}"            # the lower rim, in shade
+                    elif dx == -hw + 1 and 1 <= dy <= 5:
+                        name = f"bld_elfleaf.{min(5, tone + 1)}"    # lit left rim
+                    elif dx == -1 and 3 <= dy <= 6:
+                        name = f"bld_elfleaf.{tone - 1}"            # the vein
                     else:
                         name = f"bld_elfleaf.{tone}"
-                    wrap_set(c, x0 + 4 + dx, y, name)
+                    wrap_set(c, x0 + w // 2 + dx, ys + dy, name)
 
     def roof_texture(self, c: Canvas, row: str) -> None:
         fill(c, 0, 0, S - 1, S - 1, "bld_elfleaf.1")
@@ -766,11 +805,11 @@ class Gnome(Style):
 
     def draw_door(self, c: Canvas, open_: bool) -> None:
         import math
-        outer = arch_mask(5, 26, 0, 31)
-        hole = arch_mask(9, 22, 4, 31)
+        outer = arch_mask(5, 26, 8, 63)
+        hole = arch_mask(9, 22, 12, 63)
         paint_mask(c, outer, "bld_brick.0")
-        for x, y in arch_mask(6, 25, 1, 31) - hole:  # radial bricks of the arch
-            a = math.atan2(y - 11, x - 15.5)
+        for x, y in arch_mask(6, 25, 9, 63) - hole:  # radial bricks of the arch
+            a = math.atan2(y - 19, x - 15.5)
             c.set(x, y, "bld_brick.4" if int(a / 0.3) % 2 else "bld_brick.2")
         if open_:
             self.open_doorway(c, hole, "bld_brick.2")
@@ -778,15 +817,15 @@ class Gnome(Style):
             for x, y in hole:
                 p = (x - 9) % 5
                 c.set(x, y, "wood.1" if p == 4 else "wood.3" if p == 0 else "wood.2")
-            ring, glass = circle_mask(15.5, 12, 4), circle_mask(15.5, 12, 2.5)
+            ring, glass = circle_mask(15.5, 24, 4), circle_mask(15.5, 24, 2.5)
             for x, y in ring - glass:
-                c.set(x, y, "bld_brass.3" if (x - 15.5) + (y - 12) < 0 else "bld_brass.1")
+                c.set(x, y, "bld_brass.3" if (x - 15.5) + (y - 24) < 0 else "bld_brass.1")
             for x, y in glass:
                 c.set(x, y, "bld_glass.2")
-            c.set(14, 11, "bld_glass.4")
-            for y in (19, 26):
+            c.set(14, 23, "bld_glass.4")
+            for y in (40, 55):
                 hline(c, 9, 14, y, "bld_brass.3"); hline(c, 9, 14, y + 1, "bld_brass.1")
-            c.stamp(19, 20, ["a", "a"], {"a": "bld_brass.3"})
+            c.stamp(19, 45, ["a", "a"], {"a": "bld_brass.3"})
 
     def draw_window(self, c: Canvas, kind: str) -> None:
         import math

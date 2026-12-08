@@ -12,20 +12,21 @@ from gen_mobs_render import Material, Puppet, add, lerp, mul
 from gen_mobs_rigs import Ghost, Wisp, ease, ghost, recoil, state, wisp
 
 
-def m(ramp: str, tones=(1, 2, 3, 4), flat=False) -> Material:
-    return Material(ramp, tones, flat=flat)
+def m(ramp: str, tones=(1, 2, 3, 4), flat=False, highlight=None) -> Material:
+    return Material(ramp, tones, flat=flat, highlight=highlight)
 
 
 def wraith() -> Mob:
     """A spectre out of a Breach: a ragged hooded shroud, no legs, cold eyes."""
-    g = Ghost(hover=10, body_h=20, top_r=7.0, bottom_r=2.6, head_r=6.6, arm_len=12, arm_r=1.9, rags=3,
+    g = Ghost(hover=10, body_h=19, top_r=7.0, bottom_r=3.4, head_r=6.8, arm_len=12, arm_r=1.6, rags=5,
               mats={"robe": "robe", "hood": "robe", "inner": "void", "arm": "robe", "hand": "skin"},
               eye="mob_wisp_blue.5")
 
     def pose(anim, frame, facing):
         return ghost(g, state(anim, frame, facing))
 
-    mats = {"robe": m("mob_ghost", (1, 2, 3, 4)), "void": m("mob_shroud", (1, 1, 2)), "skin": m("mob_ghost", (3, 4, 5))}
+    # pale, glowing shroud; the hollow of the hood is almost black
+    mats = {"robe": m("mob_ghost", (2, 3, 4, 5)), "void": m("mob_shroud", (0, 1, 1)), "skin": m("mob_bone", (3, 4, 5))}
     return Mob("mob.wraith", 64, mats, pose)
 
 
@@ -160,7 +161,7 @@ def kraken_pose(anim, frame, facing):
 
 
 def kraken() -> Mob:
-    mats = {"body": m("mob_kraken", (1, 2, 3, 4)), "under": m("mob_pink", (1, 2, 3)), "eye_white": m("mob_eye_gold", (2, 3, 4))}
+    mats = {"body": m("mob_kraken", (1, 2, 3, 4), highlight=5), "under": m("mob_pink", (1, 2, 3)), "eye_white": m("mob_eye_gold", (2, 3, 4))}
     return Mob("mob.kraken", 160, mats, kraken_pose, scale=1.7, ground=118)
 
 

@@ -196,20 +196,42 @@ class Sheet:
             self.canvas.set(ox + x2, oy + y2, name)
 
     def head_piece(self, by_direction: dict[int, dict[tuple[int, int], str]], clip=None,
-                   template: str = "male") -> "Sheet":
+                   template: str = "male", hide_lying: bool = False) -> "Sheet":
         """A piece that follows the head into every cell of the sheet.
         by_direction has BACK, LEFT and FRONT; RIGHT is LEFT mirrored unless given.
-        clip(row, frame, pose) may return a test of the pixels to leave out."""
+        clip(row, frame, pose) may return a test of the pixels to leave out.
+        hide_lying: leave the last "hurt" frame (lying on the back) empty; hair
+        and beards would only make a smudge on the upside-down head."""
         by_direction = complete(by_direction)
         for (row, frame), pose in poses(template).items():
+            if hide_lying and pose.lying:
+                continue
             pixels = by_direction[pose.direction]
-            if pose.flipped:
-                pixels = upside_down(pixels)
-            self.put(row, frame, pixels, dy=pose.dy, dx=pose.dx, clip=clip(row, frame, pose) if clip else None)
+            if pose.flipped or pose.lying:
+                pixels = upside_down(pixels)  # lying: the top of the head points down
+            self.put(row, frame, pixels, dy=pose.dy, dx=pose.dx, clip=uncover(pose, clip(row, frame, pose) if clip else None))
         return self
 
     def rows(self) -> list[list[str]]:
         return self.canvas.rows()
+
+
+def uncover(pose: Pose, clip=None, head: bool = True):
+    """The pixels a piece must leave out in a cell: the extra test (if any),
+    the arms that cross in front of the chest, and, lying on the ground
+    (pose.lying), everything outside the head."""
+    arms = pose.arms
+
+    def test(x: int, y: int) -> bool:
+        if (x, y) in arms:
+            return True
+        if head and pose.lying is not None:
+            x0, y0, x1, y1 = pose.lying
+            if not (x0 <= x <= x1 and y0 <= y <= y1):
+                return True
+        return bool(clip and clip(x, y))
+
+    return test
 
 
 def complete(by_direction: dict[int, dict]) -> dict[int, dict]:

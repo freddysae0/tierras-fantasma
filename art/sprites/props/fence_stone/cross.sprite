@@ -6,41 +6,44 @@ collision: rect 9,17,14,11; rect 0,17,9,11; rect 23,17,9,11; rect 9,0,14,17; rec
 legend:
   . = clear
   a = shadow
-  b = prop_stone.0
-  c = prop_stone.1
-  d = prop_stone.2
-  e = prop_stone.4
-  f = prop_stone.5
+  b = leaf.2
+  c = leaf.3
+  d = prop_stone.0
+  e = prop_stone.1
+  f = prop_stone.2
+  g = prop_stone.3
+  h = prop_stone.4
+  i = prop_stone.5
 ---
-.........bbbbbbbbbbbbbbaaa......
-.........bddddddddddddbaaa......
-.........beeedffeedffebaaa......
-.........beeedeeeedeeebaaa......
-.........beeedeeeedeeebaaa......
-.........bddddddddddddbaaa......
-.........bffeeeedffeedbaaa......
-.........beeeeeedeeeedbaaa......
-.........beeeeeedeeeedbaaa......
-.........bddddddddddddbaaa......
-fffffffffeeedffeeeeedfffffffffff
-beeeeeddeeeedeeeeeeedeeeeedeeeeb
-bddddddddddddddddddddddddddddddb
-beedffeeeedffedffedffeeedffedffb
-beedeeeeeedeeedeeedeeeeedeeedeeb
-beedeeeeeedeeedeeedeeeeedeeedeeb
-beedeeeeeedeeedeeedeeeeedeeedeeb
-bddddddddddddddddddddddddddddddb
-bfeffddffedffeedffeedffeedffeeeb
-beeeeddeeedeeeedeeeedeeeedeeeeeb
-bddddddddddddddddddddddddddddddb
-bcccccccceedffedffedffeccccccccb
-bddddccddeedeeedeeedeeeddcdddddb
-bddddccddeedeeedeeedeeeddcdddddb
-bccccccccddddddddddddddccccccccb
-bcdddddcdffeedffeeeeedfdcdddcddb
-bcdddddcdeeeedeeeeeeededcdddcddb
-bbbbbbbbbeeeedeeeeeeedebbbbbbbbb
-aaaaaaaaabddddddddddddbaaaaaaaaa
-aaaaaaaaabfdeeedffeeeebaaaaaaaaa
-.........bedeeedeeeeeebaaa......
-.........bbbbbbbbbbbbbbaaa......
+.........ddddddddddddddaaa......
+.........diihgffffffiidaaa......
+.........dihhggffffiiidaaa......
+.........dhhgggffffiiidaaa......
+.........dhgggfffffhiidaaa......
+.........dggggfffffhhhdaaa......
+.........dgggffffffgggdaaa......
+.........dffiiihffffggdaaa......
+.........diiiiihhfffffdaaa......
+.........diiiiihhgffffdaaa......
+dddddddddgiiiiihhgfiiiiddddddddd
+dhgfhhgggfiiihhhggfiiiihhfiiiiid
+dggfgggggfhhhhhgggfiiiihgfiiiihd
+dgggffffffhhhhggggiiiihhgfiiihhd
+dggfiiiihggggggggfhhhhhggfhhhhhd
+dggfiiiihgfggggfffhhhhgggfhhhggd
+dgghiihhhggfgfiiihfggggggfgggggd
+dgfhhhhhgggffiiiihgfgggggffggggd
+dfffggggggffhiiihhggfffffffffggd
+dihhfggggfihfhhhhgggfffffffffffd
+dihhgfgffiiihhhggggfccccffffffid
+dggggggffiiihfggggfbbbbgfgggggfd
+dgggggfffiihhgfggfbbbbbgfegggffd
+dgggggfffihhgggfffhiihhffefffffd
+dggggffffhhgggfccchhhhgffffffffd
+dggffffffggggfccccfggggffeeefffd
+dfffffffegggfbbbbbhfgggeeeeeeeed
+dddddddddfffiiiihhggiiiddddddddd
+aaaaaaaaadfhiiihhhgfiidaaaaaaaaa
+aaaaaaaaadfhhhhhgggfiidaaaaaaaaa
+.........dffghgggggfhhdaaa......
+.........ddddddddddddddaaa......

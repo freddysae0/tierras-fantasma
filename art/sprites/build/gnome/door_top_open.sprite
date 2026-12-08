@@ -1,0 +1,47 @@
+id: build.gnome@door_top_open
+size: 32x32
+kind: tile
+tags: building
+legend:
+  a = bld_brick.0
+  b = bld_brick.1
+  c = bld_brick.2
+  d = bld_brick.3
+  e = bld_brick.4
+  f = bld_gloom.0
+  g = wood.1
+  h = wood.2
+  i = wood.3
+---
+eeeeeeebeeeeeeebeeeeeeebeeeeeeeb
+edddddcbedddddcbdccccccbdcccccbb
+cccccccbcccccccbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+eeebeeeeeeebeeeeeeebeeeeeeebeeee
+ddcbedddddcbedddddcbdcccccbbeddd
+cccbcccccccbcccccccbbbbbbbbbcccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+eeeeeeebeeeeeaaaaaaeeeebeeeeeeeb
+edddddcbedaaaceeeccaaacbedddddcb
+cccccccbcaaccceeecceeaabcccccccb
+bbbbbbbbaeeccceeecceeecabbbbbbbb
+eeebeeeaeeeecffffffeeeccaeebeeee
+ccbbedaaceeeffffffffecccaacbdccc
+bbbbccaccccgfffffffffcceeacbbbbb
+bbbbbbaecchgffffffffffeeeabbbbbb
+eeeeeaeeeihgfffffffffffeeeaeeeeb
+eccccaeeeihgfffffffffffcccadddcb
+cbbbbacccihgfffffffffffcccaccccb
+bbbbbacccihgfffffffffffcccabbbbb
+eeebeacccihgfffffffffffcccabeeee
+ddcbdaeeeihgfffffffffffcccabeddd
+cccbbaeeeihgfffffffffffeeeabcccc
+bbbbbaeecihgfffffffffffeeeabbbbb
+eeeeeacccihgfffffffffffeeeaeeeeb
+eddddacccihgfffffffffffcceadddcb
+cccccacceihgfffffffffffcccaccccb
+bbbbbaceeihgfffffffffffcccabbbbb
+eeebeaeeeihgfffffffffffcccabeeee
+ddcbeaeeeihgfffffffffffeccabeddd
+cccbcaeeeihgfffffffffffeecabcccc
+bbbbbaeeeihgfffffffffffeeeabbbbb

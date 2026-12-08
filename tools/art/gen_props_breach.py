@@ -58,50 +58,148 @@ def tear_outline(cx, y0, y1, half, t, seed, jag):
     return left + right[::-1], centre, left, right
 
 
-def tear(c, cx, y0, y1, half, t, g="breach_glow", seed=1, jag=3.0, motes=10, rng_name="rift"):
-    """A vertical tear in the Veil: ragged dark lips, light pouring out of the middle."""
+def _knots(rng, y0, y1, jag):
+    """Points down one torn edge, at uneven spacing, each pushed in or out."""
+    knots, y = [], float(y0)
+    while y < y1:
+        knots.append((y, rng.uniform(-0.6, 1.0) * jag, rng.random()))
+        y += rng.uniform(3, 8)
+    knots.append((float(y1), 0.0, 0.0))
+    return knots
+
+
+def _edge_at(knots, y, t, k_phase):
+    """Linear between knots: sharp corners, like torn cloth. The knots breathe with t."""
+    for i, ((ya, oa, pa), (yb, ob, pb)) in enumerate(zip(knots, knots[1:])):
+        if ya <= y <= yb:
+            oa += 0.9 * math.sin(2 * math.pi * (t + pa) + k_phase)
+            ob += 0.9 * math.sin(2 * math.pi * (t + pb) + k_phase)
+            f = (y - ya) / max(0.01, yb - ya)
+            return oa + (ob - oa) * f
+    return 0.0
+
+
+def tear(c, cx, y0, y1, half, t, g="breach_glow", seed=1, jag=3.0, motes=10, rng_name="rift", flaps=4):
+    """A tear in the air. Its lips are ragged, uneven on each side and curl outwards;
+    the light of the Otherworld bleeds out along them, and inside is a dark void
+    with depth, where faint shapes drift. Returns the centre line."""
     rng = rng_for(rng_name)
-    shape, centre, left_pts, right_pts = tear_outline(cx, y0, y1, half, t, seed, jag)
-    t_layer = layer(c.width, c.height)
-    poly(t_layer, shape, f"{g}.1")
-    # inside: bands of light by distance to the centre line, relative to the local width
+    left_knots, right_knots = _knots(rng, y0, y1, jag), _knots(rng, y0, y1, jag)
+    centre, rows = {}, {}
     for y in range(y0, y1 + 1):
-        xs = [x for x in range(c.width) if t_layer.get(x, y) != CLEAR]
-        if len(xs) < 3:
+        u = (y - y0) / (y1 - y0)
+        p = math.sin(math.pi * u) ** 0.7
+        mid = cx + 6 * math.sin(u * math.pi * 1.3 + seed) * p
+        # asymmetric: the left lip bulges near the top, the right one lower down
+        wl = half * p * (0.7 + 0.55 * math.sin(math.pi * u * 1.4 + 0.2) ** 2) + _edge_at(left_knots, y, t, 0.0) * p
+        wr = half * p * (0.6 + 0.6 * math.sin(math.pi * u * 0.9 + 1.2) ** 2) + _edge_at(right_knots, y, t, 1.3) * p
+        centre[y] = mid
+        rows[y] = (mid - max(0.0, wl), mid + max(0.0, wr))
+    inside = set()
+    for y, (lo, hi) in rows.items():
+        for x in range(math.ceil(lo - 0.5), math.floor(hi - 0.5) + 1):
+            inside.add((x, y))
+    # distance from the lip (4-neighbour steps), to shade the void by depth
+    dist, frontier = {}, []
+    for (x, y) in inside:
+        if any((x + dx, y + dy) not in inside for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            dist[(x, y)] = 0
+            frontier.append((x, y))
+    while frontier:
+        nxt = []
+        for (x, y) in frontier:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                q = (x + dx, y + dy)
+                if q in inside and q not in dist:
+                    dist[q] = dist[(x, y)] + 1
+                    nxt.append(q)
+        frontier = nxt
+    t_layer = layer(c.width, c.height)
+    for (x, y), d_raw in dist.items():
+        # the light from above pours in deeper along the upper part of the tear
+        d = 0 if d_raw == 0 else max(1, round(d_raw / (1 + 1.3 * (1 - (y - y0) / (y1 - y0)))))
+        lip_flicker = (x * 3 + y * 5 + int(t * 6) * 7) % 11 == 0
+        if d == 0:
+            lv = 5                                   # the lip itself, white-hot
+        elif d == 1:
+            lv = 4 if not lip_flicker else 5
+        elif d == 2:
+            lv = 3
+        elif d <= 4:
+            lv = 2
+        elif d <= 7:
+            lv = 1
+        else:
+            lv = 0                                   # deep in the Otherworld
+        t_layer.set(x, y, f"{g}.{lv}")
+    # faint shapes drifting in the depth: slow streaks that sink and loop
+    for k in range(7):
+        span = y1 - y0
+        yy = y0 + (k * 29 + int(t * span)) % span
+        if yy not in rows:
             continue
-        lo, hi, mid = xs[0], xs[-1], centre[y]
-        flick = 0.15 * math.sin(2 * math.pi * t * 2 + y * 0.25 + seed)
-        for x in xs:
-            half_w = (mid - lo) if x < mid else (hi - mid)
-            d = abs(x + 0.5 - mid) / max(1.0, half_w + 0.5)
-            if d < 0.2 + flick:
-                lv = 5
-            elif d < 0.42 + flick:
-                lv = 4
-            elif d < 0.66:
-                lv = 3
-            elif d < 0.84:
-                lv = 2
-            else:
-                lv = 1
-            t_layer.set(x, y, f"{g}.{lv}")
-    outline(t_layer, only={g})
-    # wisps: strands of light that flare from the tips of the teeth
-    for k, (x, y) in enumerate(left_pts[1:-1:2] + right_pts[2:-1:2]):
-        if (k + int(t * 6)) % 3:
+        lo, hi = rows[yy]
+        xx = int(centre[yy] + ((k * 37) % 7 - 3) * (hi - lo) / 14)
+        for i in range(3 if k % 2 else 2):
+            if dist.get((xx, yy - i), 0) >= 4:
+                t_layer.set(xx, yy - i, f"{g}.2" if i else f"{g}.3")
+    for k in range(4):  # distant points of light that twinkle
+        yy = y0 + 12 + (k * 23) % (y1 - y0 - 20)
+        xx = int(centre[yy]) + (k % 3) - 1
+        if dist.get((xx, yy), 0) >= 5 and (k + int(t * 6)) % 3:
+            t_layer.set(xx, yy, f"{g}.4")
+    # the light bleeds out: a broken halo just outside the lip
+    for (x, y) in list(dist):
+        if dist[(x, y)] != 0:
             continue
-        side = -1 if x < centre.get(int(y), cx) else 1
-        length = 3 + (k * 7 + int(t * 6)) % 4
-        for i in range(length):
-            xx = int(x + side * (i + 1))
-            yy = int(y - i * 0.6 - (i * i) * 0.08)
-            if t_layer.get(xx, yy) == CLEAR:
-                t_layer.set(xx, yy, f"{g}.4" if i < length - 1 else f"{g}.3")
+        for dx, dy in ((1, 0), (-1, 0), (0, -1), (0, 1)):
+            q = (x + dx, y + dy)
+            if q not in inside and t_layer.get(*q) == CLEAR and (q[0] * 7 + q[1] * 3 + int(t * 6)) % 4:
+                t_layer.set(*q, f"{g}.3")
+    # torn flaps that curl away from the lips: little triangles of torn air, bent down
+    for side, knots in ((-1, left_knots), (1, right_knots)):
+        tips = sorted(knots[1:-1], key=lambda k: -k[1])[:flaps]
+        for (ky, off, ph) in tips:
+            y = int(ky)
+            if y - 3 not in rows or y + 3 not in rows:
+                continue
+            x = rows[y][0] if side < 0 else rows[y][1]
+            sway = 0.8 * math.sin(2 * math.pi * (t + ph))
+            length = 4 + int(off * 3) % 3
+            tip = (x + side * length, y + length * 0.6 + sway)
+            tri = layer(c.width, c.height)
+            poly(tri, [(x, y - 3), tip, (x, y + 2)], f"{g}.3")
+            for yy in range(y - 4, y + 4 + length):
+                for xx in range(int(min(x, tip[0])) - 1, int(max(x, tip[0])) + 2):
+                    if tri.get(xx, yy) == f"{g}.3":
+                        up = tri.get(xx, yy - 1) in (CLEAR, None)
+                        down = tri.get(xx, yy + 1) in (CLEAR, None)
+                        tri.set(xx, yy, f"{g}.5" if up else f"{g}.1" if down else f"{g}.3")
+            for yy in range(tri.height):
+                for xx in range(tri.width):
+                    n = tri.get(xx, yy)
+                    if n != CLEAR and (xx, yy) not in inside:
+                        t_layer.set(xx, yy, n)
     compose(c, t_layer)
+    # wisps of light curling out of the tear
+    for k in range(6):
+        y = y0 + 10 + (k * 17) % (y1 - y0 - 20)
+        side = -1 if k % 2 else 1
+        if (k + int(t * 6)) % 3 == 0:
+            continue
+        lo, hi = rows[y]
+        x = lo if side < 0 else hi
+        phase = (t * 6 + k) % 3 / 3
+        for i in range(7):
+            a = i / 6
+            wx = int(x + side * (3 + i * 1.6))
+            wy = int(y - i * 1.4 + 2.5 * math.sin(a * math.pi * 1.5 + phase * 2 * math.pi))
+            if c.get(wx, wy) == CLEAR:
+                c.set(wx, wy, f"{g}.4" if i < 3 else f"{g}.3")
     # motes of light drifting up around the tear
     for k in range(motes):
         side = -1 if k % 2 else 1
-        base_x = cx + side * (half + 4 + rng.randrange(0, 10))
+        base_x = cx + side * (half + 5 + rng.randrange(0, 10))
         speed = rng.choice([1, 2])
         span = (y1 - y0) + 20
         yy = y1 + 8 - ((rng.randrange(span) + int(t * span * speed)) % span)
@@ -147,14 +245,19 @@ def shard(c, x, y, size, g="breach_glow", rock="rock", seed=0, lit=True):
 
 
 def ground_glow(c, cx, cy, rx, ry, g="breach_glow", t=0.0):
-    """The light of the tear on the ground: a lit rim on the shadow and a few crystals."""
-    for x in range(int(cx - rx), int(cx + rx) + 1):
-        u = (x + 0.5 - cx) / rx
-        if abs(u) < 0.95:
-            y = int(cy - ry * math.sqrt(1 - u * u))
-            if abs(u) < 0.6 and (x // 4) % 2:
+    """The tear lights the ground under it: a pool of its light, brighter in the
+    middle and broken at the rim, with small crystals growing in it."""
+    for y in range(int(cy - ry) - 1, int(cy + ry) + 2):
+        for x in range(int(cx - rx) - 1, int(cx + rx) + 2):
+            d = ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2
+            ragged = 0.12 * math.sin(x * 0.9 + y * 1.7) + 0.06 * math.sin(x * 2.3 - 2 * math.pi * t)
+            if d < 0.08 + ragged * 0.4:
+                c.set(x, y, f"{g}.3")
+            elif d < 0.35 + ragged:
+                c.set(x, y, f"{g}.2")
+            elif d < 0.95 + ragged:
                 c.set(x, y, f"{g}.1")
-    for k, (dx, dy) in enumerate([(-0.7, 0.2), (0.55, -0.3), (0.85, 0.35), (-0.35, 0.6)]):
+    for k, (dx, dy) in enumerate([(-0.75, 0.1), (0.6, -0.35), (0.85, 0.3), (-0.4, 0.55)]):
         px, py = int(cx + dx * rx), int(cy + dy * ry)
         h = 3 + k % 2
         for i in range(h):  # a little crystal standing in the ground
@@ -167,8 +270,7 @@ def rift_frame(f: int, frames: int, w=96, h=128, half=17, y0=8, y1=100, seed=1, 
     c = layer(w, h)
     t = f / frames
     cx = w // 2
-    shadow_ellipse(c, cx + 2, h - 12, half * 1.7, 6)
-    ground_glow(c, cx + 1, h - 12, half * 1.7, 6)
+    ground_glow(c, cx + 1, h - 12, half * 1.7, 6, t=t)
     tear(c, cx, y0, y1, half, t, seed=seed, rng_name=name)
     # stones caught in the pull of the tear, bobbing
     bob = [round(1.5 * math.sin(2 * math.pi * (t + k / 3))) for k in range(3)]
@@ -188,8 +290,7 @@ def rift_widened() -> list:
         t = f / 6
         c = layer(128, 160)
         cx = 64
-        shadow_ellipse(c, cx + 2, 146, 42, 8)
-        ground_glow(c, cx + 1, 146, 42, 8, g="breach_veil")
+        ground_glow(c, cx + 1, 146, 42, 8, g="breach_veil", t=t)
         # cracks spread from the tear into the air around it
         rng = rng_for("widened-cracks")
         for k in range(8):
@@ -202,7 +303,7 @@ def rift_widened() -> list:
             line(c, pts[:reach + 1], "breach_veil.2")
             for px, py in pts[1:reach]:
                 c.set(px, py - 1, "breach_veil.4")
-        tear(c, cx, 6, 130, 28, t, g="breach_veil", seed=4, jag=4.5, motes=16, rng_name="widened")
+        tear(c, cx, 6, 130, 28, t, g="breach_veil", seed=4, jag=5.0, motes=16, rng_name="widened", flaps=6)
         bob = [round(2 * math.sin(2 * math.pi * (t + k / 4))) for k in range(4)]
         shard(c, cx - 50, 40 + bob[0], 6, g="breach_veil", seed=4)
         shard(c, cx + 48, 62 + bob[1], 7, g="breach_veil", seed=5)

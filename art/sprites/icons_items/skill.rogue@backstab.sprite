@@ -5,7 +5,7 @@ legend:
   . = clear
   a = it_blood.0
   b = it_blood.1
-  c = it_blood.4
+  c = it_blood.3
   d = it_c_rogue.0
   e = it_c_rogue.1
   f = it_c_rogue.2
@@ -26,25 +26,25 @@ legend:
 .dgggggggiiiiiiiiiiiiiihggggggd.
 .dgggggggijjjjjjjjjjjjhhggggggd.
 .dggggggghiiiiiiiiiiiihhggggggd.
-.dggggggggkppppppppnkkggggggggd.
+.dggggggggkppppppppllkggggggggd.
 .dggggggggglppppmoonkgggggggggd.
 .dggggggggglpooomonnkgggggggggd.
-.dgggggggggkpooomonnkgggggggggd.
+.dgggggggggkpooomonkkgggggggggd.
 .dgggggggggglpoomnnkggggggggggd.
 .dfffffffffflpoomnnkffffffffffd.
-.dffffffffffkpoomnnkffffffffffd.
+.dffffffffffkpoomnkkffffffffffd.
 .dfffffffffffloomnkfffffffffffd.
 .dffffffffffflpomnkfffffffffffd.
 .dffffffffffflpomnkfffffffffffd.
-.dfffffffffffkpomnkfffffffffffd.
+.dfffffffffffkpomkkfffffffffffd.
 .dfffffffffffflomkffffffffffffd.
 .dfffffffffffflomkffffffffffffd.
 .dffffffffffffkomkffffffffffffd.
 .dffffffffffffflmfffffffffffffd.
 .dffffffbaffffflmfffffffffffffd.
 .deeeeeebaeeeeekkeeeeebaeeeeeed.
-.deeeeebccaeeeeeeeeeeebaeeeeeed.
-.deeeeeaccaeeeeeeeeeebccaeeeeed.
+.deeeeebbbaeeeeeeeeeeebaeeeeeed.
+.deeeeeabbaeeeeeeeeeebbaaeeeeed.
 .deeeeeeaaeeeeeeeeeeebccaeeeeed.
 .deeeeeeeeeeeeeeeeeeebccaeeeeed.
 .deeeeeeeeeeeeeeeeeeeaaaaeeeeed.

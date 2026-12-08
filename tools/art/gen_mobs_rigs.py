@@ -115,6 +115,8 @@ class Quad:
     body_w: float = 0.0         # broad bodies: two capsules this far apart (x)
     head_w: float = 0.0         # broad heads, the same way
     chest_drop: float = 0.0     # deep chest: the front of the body sits lower
+    head_up_fb: float = 0.0     # seen from the front/back, the head is raised this much to read clearly
+    squash: float = 0.6         # front/back views shorten the body this much (see Puppet.squash)
     width: float = 0.55         # leg spread, as a fraction of the body radius
     leg_r: float = 1.6
     thigh_r: float = 3.0
@@ -151,7 +153,8 @@ def quadruped(q: Quad, s: State, extras=None) -> Puppet:
     p = Puppet()
     m = q.mats
     L, H = q.length, q.height
-    bob = q.bob * abs(math.sin(s.phase * 2)) if s.anim == "walk" else 0.0
+    fb = s.facing in ("front", "back")
+    bob = q.bob * (1.6 if fb else 1.0) * abs(math.sin(s.phase * 2)) if s.anim == "walk" else 0.0
     lunge = s.lunge
     # the body leans and moves with the attack
     body_y = lunge * 3.0
@@ -178,13 +181,14 @@ def quadruped(q: Quad, s: State, extras=None) -> Puppet:
     for name, base, front in (("fl", shoulder, True), ("fr", shoulder, True),
                               ("bl", hip, False), ("br", hip, False)):
         side = -1 if name[1] == "l" else 1
-        x = side * (q.chest_r if front else q.hip_r) * q.width
+        x = side * ((q.chest_r if front else q.hip_r) * q.width + q.body_w * 0.8)
         joint = (x, base[1], base[2] - 1.0)
         foot_y, foot_z = joint[1], 0.0
         if s.anim == "walk":
             ph = s.phase + phases[name]
             foot_y += q.stride * math.sin(ph)
-            foot_z = q.lift * max(0.0, math.cos(ph))
+            # seen from the front the stride is foreshortened: lift the feet more
+            foot_z = q.lift * (1.8 if fb else 1.0) * max(0.0, math.cos(ph))
         elif s.anim == "attack" and front:
             foot_y += lunge * 2.5
             foot_z = max(0.0, lunge) * 1.2
@@ -210,7 +214,7 @@ def quadruped(q: Quad, s: State, extras=None) -> Puppet:
     # neck and head
     a = math.radians(q.neck_angle - lunge * 25 + s.recoil * 15)
     neck_base = add(chest, (0, q.chest_r * 0.35, q.chest_r * 0.35))
-    head = add(neck_base, (0, q.neck_len * math.cos(a), q.neck_len * math.sin(a)))
+    head = add(neck_base, (0, q.neck_len * math.cos(a), q.neck_len * math.sin(a) + (q.head_up_fb if fb else 0.0)))
     p.cap(neck_base, head, q.neck_r, q.neck_r * 0.9, m["body"], 1, belly=m["belly"])
     for side in ((-1, 1) if q.head_w else (0,)):
         p.ball(add(head, (side * q.head_w, 0, 0)), q.head_r, m["head"], 6)
@@ -251,6 +255,8 @@ def quadruped(q: Quad, s: State, extras=None) -> Puppet:
     if extras:
         extras(p, s, joints)
 
+    p.squash = q.squash
+    p.squash_pivot = neck_base[1]
     p.shadow = (0.0, body_y, q.chest_r * 1.0 + q.body_w, L / 2 + q.hip_r * 0.9)
     if q.rear and s.anim == "attack":
         angle = q.rear[s.frame]
@@ -307,7 +313,7 @@ def humanoid(h: Humanoid, s: State, dress=None) -> Puppet:
     m = h.mats
     walk = s.anim == "walk"
     swing = math.sin(s.phase) if walk else 0.0
-    bob = abs(math.cos(s.phase)) * 1.0 if walk else 0.0
+    bob = abs(math.cos(s.phase)) * (1.6 if s.facing in ("front", "back") else 1.0) if walk else 0.0
     lunge = s.lunge
     hip_c = (0.0, lunge * 2.5, h.hip_z - (1 - bob) * 0.8)
     lean = h.hunch + lunge * 0.18 - s.recoil * 0.0
@@ -322,7 +328,10 @@ def humanoid(h: Humanoid, s: State, dress=None) -> Puppet:
             a = (0.35 if side == -1 else -0.25) * max(0.0, lunge)
         knee_pitch = a + (0.35 * max(0.0, -side * swing) if walk else 0.0)
         knee = _limb(hip_j, h.hip_z * 0.5, a)
-        lift = max(0.0, -side * swing) * 2.0 if walk else 0.0
+        # the leg moving forward is lifted; more so from the front, where the
+        # swing itself is foreshortened
+        fb = s.facing in ("front", "back")
+        lift = max(0.0, side * math.cos(s.phase)) * (3.5 if fb else 2.0) if walk else 0.0
         foot = _limb(knee, h.hip_z * 0.5 - h.foot_r * 0.5, knee_pitch - 0.25 if lift else knee_pitch * 0.5)
         foot = (foot[0], foot[1], max(h.foot_r * 0.6, foot[2] + lift))
         g = 2 if side == -1 else 3
@@ -631,15 +640,17 @@ def serpent(sp: Serpent, s: State, extras=None) -> Puppet:
 
 @dataclass
 class Ghost:
-    """No legs: a floating hooded shape that ends in rags (wraith)."""
-    hover: float = 6
-    body_h: float = 22
-    top_r: float = 7.5
-    bottom_r: float = 4.0
-    head_r: float = 6.0
-    arm_len: float = 11
-    arm_r: float = 1.8
-    rags: int = 3
+    """No legs: a hooded spectre floating over the ground (wraith). A tapering
+    shroud that ends in rags trailing behind, wide sleeves with bony hands, and
+    a dark hollow inside the hood where the eyes glow."""
+    hover: float = 8
+    body_h: float = 20
+    top_r: float = 7.0
+    bottom_r: float = 3.0
+    head_r: float = 6.6
+    arm_len: float = 12
+    arm_r: float = 1.6
+    rags: int = 5
     mats: dict = field(default_factory=lambda: {"robe": "robe", "hood": "robe", "inner": "inner",
                                                  "arm": "robe", "hand": "skin"})
     eye: str = "mob_wisp_blue.5"
@@ -650,39 +661,51 @@ def ghost(g: Ghost, s: State, extras=None) -> Puppet:
     p = Puppet()
     m = g.mats
     t = s.death
-    sway = math.sin(s.phase) if s.anim == "walk" else 0.0
-    z0 = g.hover + (math.sin(s.phase) * 1.5 if s.anim == "walk" else 0.0)
+    walk = s.anim == "walk"
+    sway = math.sin(s.phase) if walk else 0.0
+    z0 = g.hover + (math.sin(s.phase) * 1.5 if walk else 0.0)
     y0 = s.lunge * 3.0
     sink = ease(t) * (g.hover + g.body_h * 0.45) if t else 0.0
-    shrink = 1 - 0.55 * ease(t) if t else 1.0
-    base = (0.0, y0, z0 - sink)
-    top = add(base, (0.0, 0.6 + s.lunge, g.body_h * shrink))
-    p.cap(base, lerp(base, top, 0.55), g.bottom_r * shrink, g.top_r * 0.9 * shrink, m["robe"], 1)
-    p.cap(lerp(base, top, 0.5), top, g.top_r * 0.95 * shrink, g.top_r * 0.8 * shrink, m["robe"], 1)
-    # rags trailing below
+    k = 1 - 0.3 * ease(t) if t else 1.0
+    lean = 0.15 + 0.2 * max(0.0, s.lunge)
+    base = (0.0, y0 - 1.5, z0 - sink)
+    top = add(base, (0.0, 1.5 + g.body_h * math.sin(lean) * k, g.body_h * k))
+    # the shroud: wide shoulders tapering down
+    p.cap(base, lerp(base, top, 0.6), g.bottom_r * k, g.top_r * 0.95 * k, m["robe"], 1)
+    p.cap(lerp(base, top, 0.55), top, g.top_r * k, g.top_r * 0.8 * k, m["robe"], 1)
+    # ragged hem: strips of different lengths that trail behind and sway
     for i in range(g.rags):
-        a = (i / max(1, g.rags - 1) - 0.5) * 2
-        tip = add(base, (a * g.bottom_r * 0.9 + sway * 1.2, -1.5 - abs(a), -g.hover * 0.75 + abs(a) * 1.2))
-        p.cap(add(base, (a * g.bottom_r * 0.5, 0, 1.5)), tip, g.bottom_r * 0.55 * shrink, 0.5, m["robe"], 1)
-    head = add(top, (0, 0.8, g.head_r * 0.55))
-    p.ball(head, g.head_r * shrink, m["hood"], 6)
-    face = on_sphere(head, g.head_r * 0.62 * shrink, (0, 1, -0.15))
-    p.ball(face, g.head_r * 0.62 * shrink, m["inner"], 7)
+        a = (i / (g.rags - 1) - 0.5) * 2
+        length = (0.75 if i % 2 else 1.0) * g.hover * 0.95
+        root = add(base, (a * g.bottom_r * 1.1, 0.5 - abs(a), 2.5))
+        tip = add(root, (a * 1.5 + sway * (1.5 if i % 2 else -1.0), -2.5 - abs(a) * 1.5 - (2.0 if walk else 1.0),
+                         -length))
+        p.cap(root, tip, g.bottom_r * 0.6 * k, 0.5, m["robe"], 2 + i % 2)
+    # hood with a dark hollow and glowing eyes
+    head = add(top, (0, 1.2, g.head_r * 0.45))
+    p.ball(head, g.head_r * k, m["hood"], 6)
+    p.cap(add(head, (0, -g.head_r * 0.5, g.head_r * 0.2)), add(head, (0, -g.head_r * 1.5, g.head_r * 0.1)),
+          g.head_r * 0.55 * k, 0.6, m["hood"], 6)
+    hollow = add(head, (0, g.head_r * 0.55 * k, -g.head_r * 0.12))
+    p.ball(hollow, g.head_r * 0.58 * k, m["inner"], 7)
+    if t < 0.9:
+        for side in (-1, 1):
+            p.dot(add(hollow, (side * g.head_r * 0.24 - 0.5, g.head_r * 0.58, 0.8)), g.eye, 4, lift=6)
+    # sleeves that widen to the cuff, and thin pale hands reaching out
     for side in (-1, 1):
-        e = add(face, (side * g.head_r * 0.32, g.head_r * 0.45, 0.3))
-        if t < 0.9:
-            p.dot(e, g.eye, 1, lift=4)
-    # arms reaching forward
-    for side in (-1, 1):
-        sh = add(top, (side * g.top_r * 0.85, 0, -2.0))
-        reach = 0.9 + 0.35 * sway * side + (1.2 * max(0.0, s.lunge) if s.anim == "attack" else 0.0)
+        sh = add(top, (side * g.top_r * 0.8, 0, -1.5))
+        reach = 1.0 + 0.3 * sway * side + (1.0 * max(0.0, s.lunge) if s.anim == "attack" else 0.0)
         reach -= 0.6 * s.recoil
-        hand = _limb(sh, g.arm_len * shrink, reach, side * 0.25)
-        p.cap(sh, hand, g.arm_r * 1.6, g.arm_r * 0.8, m["arm"], 4 if side < 0 else 5)
-        p.ball(hand, g.arm_r * 0.9, m["hand"], 4 if side < 0 else 5)
+        cuff = _limb(sh, g.arm_len * 0.8 * k, reach, side * 0.3)
+        grp = 4 if side < 0 else 5
+        p.cap(sh, cuff, g.arm_r * 1.4, g.arm_r * 2.3, m["arm"], grp)
+        hand = _limb(cuff, g.arm_len * 0.3 * k, reach + 0.3, side * 0.3)
+        p.cap(cuff, hand, g.arm_r * 0.8, g.arm_r * 0.6, m["hand"], grp)
+        for f in (-1, 1):
+            p.cap(hand, add(hand, (f * 0.9, 1.4, -1.2)), 0.5, 0.35, m["hand"], grp)
     if extras:
-        extras(p, s, {"head": head, "top": top, "base": base, "shrink": shrink})
-    p.shadow = (0.0, y0, g.top_r * 0.9 * shrink, g.top_r * 0.7 * shrink)
+        extras(p, s, {"head": head, "top": top, "base": base, "shrink": k})
+    p.shadow = (0.0, y0, g.top_r * 0.9 * k, g.top_r * 0.7 * k)
     recoil(p, s, z0, amount=0.25, back=2)
     p.clip_below = 0.0      # dying, it sinks into the ground
     p.squash = 1.0

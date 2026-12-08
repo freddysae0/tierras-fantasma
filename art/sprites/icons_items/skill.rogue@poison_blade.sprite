@@ -10,12 +10,12 @@ legend:
   e = it_leather.0
   f = it_leather.1
   g = it_leather.3
-  h = it_poison_green.0
-  i = it_poison_green.1
-  j = it_poison_green.4
-  k = it_poison_green.5
-  l = it_steel.0
-  m = it_steel.1
+  h = it_leather.4
+  i = it_poison_green.0
+  j = it_poison_green.1
+  k = it_poison_green.4
+  l = it_poison_green.5
+  m = it_steel.0
   n = it_steel.3
   o = it_steel.4
   p = it_steel.5
@@ -25,30 +25,30 @@ legend:
 .adddddddddddddddddddddddddddda.
 .addddddddddddddeddddddddddddda.
 .addddddddddddddffeddddddddddda.
-.adddddddddddddegggedddddddddda.
-.addddddddddddddfffffedddddddda.
-.addddddddddddddmpffggeddddddda.
+.adddddddddddddehhhedddddddddda.
+.addddddddddddddffhhhedddddddda.
+.addddddddddddddmpfhhheddddddda.
 .addddddddddddddmppffggedddddda.
 .addddddddddddddmppppfgggedddda.
 .adddddddddddddmpppoppffggeddda.
 .acccccccccccccmppoooooofgfeeca.
-.acccccccccccccmpponnnnllefecca.
-.acccccccccccckipnnnnnllcceecca.
-.accccccccccclkkinnnllcccccccca.
-.acccccccccccckjjjilcccccccccca.
-.accccccccccckkjiiiccccccccccca.
-.accccccccccckkiiliccccccccccca.
-.accccccccccmiiiiccccccccccccca.
-.accccccccccjiilcccccccccccccca.
-.acccccccccciilccccccccccccccca.
-.acccccihccmlccccccccccccccccca.
-.abbbbbihbbllbbbbbbbbbbbbbbbbba.
-.abbbbikjhbbbbbbbbbbbbbbbbbbbba.
-.abbbbikjhbbbbbbbbbbbbbbbbbbbba.
-.abbbbijjhbbihbbbbbbbbbbbbbbbba.
-.abbbbhhhhbbihbbbbbbbbbbbbbbbba.
-.abbbbbbbbbijhhbbbbbbbbbbbbbbba.
-.abbbbbbbbbhjhhbbbbbbbbbbbbbbba.
-.abbbbbbbbbbhhbbbbbbbbbbbbbbbba.
+.acccccccccccccmpponnnnmmefecca.
+.accccccccccccljppnnnmmmcceecca.
+.acccccccccccmlljnnmmmcccccccca.
+.acccccccccccclkkkjmcccccccccca.
+.acccccccccccllkjjjccccccccccca.
+.accccccccccclljjmjccccccccccca.
+.accccccccccmjjjjccccccccccccca.
+.acccccccccckjjmcccccccccccccca.
+.accccccccccjjmccccccccccccccca.
+.acccccjiccmmccccccccccccccccca.
+.abbbbbjibbmmbbbbbbbbbbbbbbbbba.
+.abbbbjlkibbbbbbbbbbbbbbbbbbbba.
+.abbbbjlkibbbbbbbbbbbbbbbbbbbba.
+.abbbbjiiibbjibbbbbbbbbbbbbbbba.
+.abbbbiiiibbjibbbbbbbbbbbbbbbba.
+.abbbbbbbbbjkiibbbbbbbbbbbbbbba.
+.abbbbbbbbbikiibbbbbbbbbbbbbbba.
+.abbbbbbbbbbiibbbbbbbbbbbbbbbba.
 ..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
 ................................

@@ -384,10 +384,213 @@ def bag_slot() -> None:
          icon_rect=[2, 2, 32, 32])
 
 
+EQUIP_PATTERNS = {
+    "head": """
+.....########.....
+...############...
+..##############..
+.################.
+.################.
+##################
+##################
+##################
+####..........####
+####..........####
+##################
+######.#..#.######
+######.#..#.######
+##################
+.################.
+.################.
+..##############..
+...############...
+""",
+    "shoulders": """
+...######....######...
+.#########..#########.
+###########.##########
+##########..##########
+##########..##########
+##########..##########
+......................
+##########..##########
+.#########..#########.
+......................
+.########....########.
+..######......######..
+""",
+    "chest": """
+#####..........#####
+######........######
+#######......#######
+####################
+####################
+####################
+#########..#########
+####################
+.##################.
+.########..########.
+..################..
+..################..
+...######..######...
+...##############...
+......................
+..################..
+.##################.
+""",
+    "hands": """
+....##.##.##......
+....##.##.##.##...
+....##.##.##.##...
+....##.##.##.##...
+....##.##.##.##...
+....###########...
+##..###########...
+###.###########...
+.###.##########...
+..#############...
+...############...
+....##########....
+....##########....
+.....########.....
+....##########....
+....##########....
+""",
+    "legs": """
+################
+################
+#######..#######
+######....######
+######....######
+######....######
+######....######
+######....######
+######....######
+######....######
+######....######
+######....######
+######....######
+######....######
+######....######
+######....######
+######....######
+######....######
+######....######
+""",
+    "feet": """
+....########......
+....########......
+....########......
+...##########.....
+...##########.....
+....########......
+....########......
+....########......
+....#########.....
+....##########....
+....############..
+...##############.
+..################
+..################
+..################
+""",
+    "waist": """
+......................
+######################
+######################
+########......########
+########.####.########
+########.####.########
+########......########
+######################
+######################
+...#####..............
+...#####..............
+...#####..............
+....###...............
+""",
+    "back": """
+.......######.......
+......########......
+.....##########.....
+.....##########.....
+......########......
+...##############...
+..################..
+..################..
+..####.######.####..
+.#####.######.#####.
+.#####.######.#####.
+.####.########.####.
+####.##########.####
+####.##########.####
+###.############.###
+####################
+""",
+}
+
+
+def drawn_silhouettes() -> dict[str, list[str]]:
+    """The equipment shapes that are easier to draw with lines than to type."""
+    def rows(c: Canvas) -> list[str]:
+        return ["".join("#" if n != CLEAR else "." for n in row) for row in c.cells]
+
+    out = {}
+    c = Canvas(22, 22)                                  # sword, point up-right
+    for start, end in (((6, 15), (20, 1)), ((7, 15), (21, 1)), ((7, 14), (20, 1)), ((7, 16), (21, 2))):
+        c.line([start, end], "#")                       # blade, 3 px wide
+    for d in (0, 1):
+        c.line([(2 + d, 12), (9 + d, 19)], "#")         # cross guard
+    for d in (0, 1):
+        c.line([(4 + d, 17), (1 + d, 20)], "#")         # grip
+    fill(c, 0, 20, 1, 21, "#")
+    out["main_hand"] = rows(c)
+    c = Canvas(18, 21)                                  # heater shield with a boss
+    for y in range(21):
+        for x in range(18):
+            u, v = (x + 0.5 - 9) / 9, (y + 0.5) / 21
+            if v < 0.42 or abs(u) <= math.sqrt(max(0, 1 - ((v - 0.42) / 0.6) ** 2)):
+                c.set(x, y, "#")
+    for y in range(2, 13):
+        c.set(8, y, CLEAR) if y not in (6, 7, 8) else None
+    for x in range(3, 15):
+        c.set(x, 7, CLEAR) if x not in (7, 8, 9) else None
+    out["off_hand"] = rows(c)
+    c = Canvas(16, 22)                                  # bow and string
+    for y in range(22):
+        for x in range(16):
+            d = math.hypot(x + 0.5 - 1, (y + 0.5 - 11) * 1.0)
+            if 11.6 <= d <= 13.6 and x >= 4:
+                c.set(x, y, "#")
+    for y in range(1, 21):
+        c.set(4, y, "#")
+    out["ranged"] = rows(c)
+    c = Canvas(18, 20)                                  # ring with a gem on top
+    for y in range(20):
+        for x in range(18):
+            d = math.hypot(x + 0.5 - 9, (y + 0.5 - 12.5) * 1.1)
+            if 4.4 <= d <= 7.4:
+                c.set(x, y, "#")
+    stamp(c, 5, 0, "..####.. .######. ######## .######. ..####..", {"#": "#"})
+    out["ring"] = rows(c)
+    c = Canvas(20, 21)                                  # amulet on a chain
+    for d in (0, 1):
+        c.line([(1 + d, 0), (9 + d, 10)], "#")
+        c.line([(18 - d, 0), (10 - d, 10)], "#")
+    disc(c, 10, 15.5, 5.2, "#")
+    disc(c, 10, 15.5, 2.2, CLEAR)
+    out["neck"] = rows(c)
+    return out
+
+
 def equip_slot() -> None:
+    shapes = {name: text.split() for name, text in EQUIP_PATTERNS.items()}
+    shapes.update(drawn_silhouettes())
     for name in ("head", "shoulders", "chest", "hands", "legs", "feet", "waist", "back",
                  "main_hand", "off_hand", "ranged", "ring", "neck"):
-        save(f"ui.equip_slot@{name}", [item_slot(SILHOUETTES[name].split())],
+        rows = shapes[name]
+        width = max(len(r) for r in rows)
+        save(f"ui.equip_slot@{name}", [item_slot([r.ljust(width, ".") for r in rows])],
              file_name=f"equip_slot@{name}", icon_rect=[2, 2, 32, 32])
 
 
@@ -479,22 +682,32 @@ def menu_bar() -> None:
 # ------------------------------------------------------------------ markers
 
 def target_ring() -> None:
+    """Selection ellipse on the ground. From the outside in: a dark edge (reads on
+    snow and sand), the coloured band with four bright dashes that turn, a pale
+    line (reads on grass and dirt) and a dark inner edge."""
     f = lambda i: f"ui_friendly.{i}"
+    rx, ry = 31.0, 15.0
     frames = []
     for frame in range(4):
         c = Canvas(64, 32)
         for y in range(32):
             for x in range(64):
-                dx, dy = (x + 0.5 - 32) / 30, (y + 0.5 - 16) / 13
-                d = math.hypot(dx, dy)
-                if 0.86 <= d <= 1.0:
-                    angle = math.degrees(math.atan2(dy, dx)) % 360
-                    phase = (angle - frame * 22.5) % 90
-                    bright = phase < 40
-                    if d > 0.95 or d < 0.9:
-                        c.set(x, y, f(0) if not bright else f(1))
-                    else:
-                        c.set(x, y, f(3) if bright else f(2))
+                px, py = x + 0.5 - 32, y + 0.5 - 16
+                d = math.hypot(px / rx, py / ry)
+                if d > 1 or d == 0:
+                    continue
+                a = math.atan2(py, px)
+                r_dir = 1 / math.hypot(math.cos(a) / rx, math.sin(a) / ry)
+                t = (1 - d) * r_dir                  # pixels in from the outer edge
+                bright = (math.degrees(a) - frame * 22.5) % 90 < 40
+                if t < 1.0:
+                    c.set(x, y, f(0))
+                elif t < 2.9:
+                    c.set(x, y, f(3) if bright else f(2))
+                elif t < 3.9:
+                    c.set(x, y, "ui_font.1" if bright else f(3))
+                elif t < 4.9:
+                    c.set(x, y, f(0))
         frames.append(c)
     variants = {"neutral": {"ui_friendly": "ui_neutral"}, "hostile": {"ui_friendly": "ui_hostile"}}
     save("ui.target_ring", frames, variants=variants, fps=6,

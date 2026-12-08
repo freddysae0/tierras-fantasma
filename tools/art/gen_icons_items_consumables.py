@@ -341,16 +341,20 @@ def siege_bombard() -> Icon:
 
 def trap_jaw() -> Icon:
     i = Icon()
-    # a jaw trap, open, seen from the front: a base, two toothed jaws, a chain
-    i.add(ellipse(16, 25, 12, 3.5), "it_iron", levels=(1, 2, 3, 3), reach=1)
-    upper = ellipse(16, 18, 12, 11) - ellipse(16, 18, 9.5, 8.5) - rect(0, 18, 32, 14)
-    lower = ellipse(16, 22, 12, 4) - ellipse(16, 22, 9.5, 2.4) - rect(0, 0, 32, 22)
+    # a jaw trap set open, seen from the front: two thick curved jaws rising
+    # from the base like a wide "U", big bright teeth along their inner edge
+    i.add(rect(3, 23, 26, 4), "it_iron", levels=(1, 2, 3, 3), reach=1)
+    i.add(line([(27, 25), (30, 29)], 1.8), "it_iron", flat=2)
+    jaws = ring(16, 11, 14, 9.5, 14, 9.5) - rect(0, 0, 32, 8) - rect(0, 23, 32, 10)
+    i.add(jaws, "it_steel", levels=(2, 3, 4, 5), reach=2, bias=0.6)
     teeth = set()
-    for x in range(8, 24, 3):
-        teeth |= poly([(x, 10 + abs(x + 1.5 - 16) * 0.35), (x + 1.5, 16), (x + 3, 10 + abs(x + 1.5 - 16) * 0.35)])
-    i.add(upper | (teeth & ellipse(16, 18, 10, 9)), "it_steel", levels=(2, 3, 4, 5), reach=1, bias=0.6)
-    i.add(lower, "it_steel", levels=(2, 3, 3, 4), reach=1)
-    i.add(line([(28, 24), (30, 29)], 1.6), "it_iron", flat=2)
+    for y in (9, 13, 17):
+        dx = 9.5 * (1 - ((y - 11) / 12) ** 2) ** 0.5
+        for side in (-1, 1):
+            bx = 16 + side * (dx - 0.5)
+            teeth |= poly([(bx, y - 1.8), (bx - side * 4.5, y + 0.5), (bx, y + 2)])
+    i.add(teeth, "it_silver", levels=(4, 4, 5, 5), reach=1, outline=False)
+    i.add(ellipse(16, 22, 4, 1.8), "it_bronze", levels=(3, 4, 4, 5), reach=1)
     return i
 
 

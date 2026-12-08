@@ -500,9 +500,9 @@ def shield_shapes():
     def oval(u, v): return (u / 0.78) ** 2 + (v * 2 - 1) ** 2 <= 1
     def pavise(u, v): return abs(u) <= 0.82 and (v > 0.06 or abs(u) < 0.6)
     def notched(u, v):
-        inside = heater(u, v) and abs(u) <= 0.9
-        notch = (u + 0.62) ** 2 + ((v - 0.22) / 1.2) ** 2 < 0.03
-        return inside and not notch
+        # a heater shield "a bouche": a round bite in its upper left edge for the lance
+        bite = math.hypot((u + 1.0) * 13, (v - 0.27) * 28) < 5.2
+        return heater(u, v) and not bite
     return {"heater": heater, "kite": kite, "round": round_, "iberian": iberian,
             "lozenge": lozenge, "oval": oval, "pavise": pavise, "notched": notched}
 

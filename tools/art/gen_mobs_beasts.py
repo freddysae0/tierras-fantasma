@@ -98,7 +98,7 @@ def wolf() -> Mob:
 
 
 def boar() -> Mob:
-    q = Quad(length=15, height=9.5, chest_r=8.4, hip_r=7.4, body_w=2.2, chest_drop=0.5, leg_r=1.9,
+    q = Quad(length=15, height=9.5, head_up_fb=6.0, squash=0.35, chest_r=8.4, hip_r=7.4, body_w=2.2, chest_drop=0.5, leg_r=1.9,
              thigh_r=3.8, foot_r=1.8, neck_len=3.5, neck_angle=5, neck_r=6.2, head_r=6.0, head_w=1.2,
              snout_len=6.5, snout_r=3.2, snout_drop=2.2, ear_len=3.2, ear_r=1.8, ear_spread=0.7,
              ear_back=0.6, tail=(5, 1.1, 0.4), stride=3, lift=2.0, eye="mob_eye_red.3",
@@ -149,7 +149,7 @@ def deer() -> Mob:
 
 
 def bear() -> Mob:
-    q = Quad(length=18, height=14, chest_r=9.0, hip_r=8.4, body_w=2.6, leg_r=3.0,
+    q = Quad(length=18, height=14, head_up_fb=7.0, squash=0.3, chest_r=9.0, hip_r=8.4, body_w=2.6, leg_r=3.0,
              thigh_r=4.8, foot_r=3.2, neck_len=5, neck_angle=25, neck_r=6.4, head_r=6.6, head_w=1.6,
              snout_len=4.6, snout_r=3.0, snout_drop=1.4, ear_len=2.8, ear_r=2.2, ear_spread=0.8,
              ear_back=0.1, tail=(3, 2.0, 0.3), stride=4.5, lift=3.0, bob=1.2, gait_pairs=False,
@@ -158,9 +158,11 @@ def bear() -> Mob:
                    "ear": "body", "tail": "body", "foot": "body"})
 
     def extras(p, s, j):
-        p.ball(add(j["shoulder"], (0, -1.0, 7.0)), 6.6, "body", 1)   # shoulder hump
+        fb = s.facing in ("front", "back")
+        p.ball(add(j["shoulder"], (0, -1.5, 5.0 if fb else 7.0)), 5.6 if fb else 6.6, "body", 1)   # shoulder hump
+        p.ball(add(j["snout_tip"], (0, -0.6, 0.6)), 2.6, "snout", 6)                           # pale muzzle
 
-    m = mats(body=fur("mob_bear"), snout=fur("mob_bear", (2, 3, 4)))
+    m = mats(body=fur("mob_bear"), snout=fur("mob_horn", (2, 3, 4)))
     return Mob("mob.bear", 96, m, posed(q, extras), {"white": {"mob_bear": "mob_wolf_white"}}, scale=1.5)
 
 
@@ -309,7 +311,7 @@ def nuckelavee() -> Mob:
             p.dot(add(c, (0, 0, 9.0)), "mob_eye_gold.3", 2)
 
     m = mats(body=fur("mob_flesh"), hoof=Material("mob_dark", (1, 2, 3)))
-    return Mob("mob.nuckelavee", 96, m, posed(q, extras), scale=1.3)
+    return Mob("mob.nuckelavee", 96, m, posed(q, extras), scale=1.1)
 
 
 # ---------------------------------------------------------------- mounts

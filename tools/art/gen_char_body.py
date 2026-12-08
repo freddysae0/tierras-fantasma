@@ -20,7 +20,7 @@ import json
 import math
 
 from gen_char_lib import (BACK, FRONT, LEFT, RIGHT, SWAY_FRONT, SWAY_SIDE, Glyph, Sheet, complete, is_walk,
-                          near_arm, resolve, sym, upside_down)
+                          near_arm, resolve, sym, uncover, upside_down)
 from gen_char_lpc import SHOULDER, poses
 from sprite import PALETTE_DIR, REPO, from_pixels
 
@@ -46,10 +46,10 @@ def body_piece(by_direction: dict[int, dict], sway: bool = False, clip_arm: bool
             if pose.direction == RIGHT:
                 dx = -dx
             pixels = {(x + (dx if y >= HEM_Y else 0), y): n for (x, y), n in pixels.items()}
-        if pose.flipped:
-            pixels = upside_down(pixels)
+        if pose.flipped or pose.lying:
+            pixels = upside_down(pixels)  # lying on the back: the body is above the head
         sheet.put(row, frame, pixels, dy=pose.dy, dx=pose.dx,
-                  clip=near_arm(row, frame, pose) if clip_arm else None)
+                  clip=uncover(pose, near_arm(row, frame, pose) if clip_arm else None, head=False))
     return sheet
 
 
@@ -397,7 +397,7 @@ def shaft(hx: int, hy: int, ux: float, uy: float, start: int, end: int) -> dict:
     return out
 
 
-def staff_pixels(hx: int, hy: int, ux: float = 0.0, uy: float = -1.0) -> dict:
+def staff_pixels(hx: int, hy: int, ux: float = 0.0, uy: float = -1.0, reach: float = 1.0) -> dict:
     """Upright (ux, uy = 0, -1) or along the arm in the strikes."""
     if (ux, uy) == (0.0, -1.0):
         # 40 px above the hand and 10 below; a raised hand grips it lower
@@ -408,22 +408,22 @@ def staff_pixels(hx: int, hy: int, ux: float = 0.0, uy: float = -1.0) -> dict:
             pixels.update(Glyph(hx - 1, y, STAFF_POLE).pixels())
         pixels.update(Glyph(hx - 1, min(top + 50, 62), STAFF_FOOT).pixels())
         return pixels
-    pixels = shaft(hx, hy, ux, uy, -10, 28)
-    tx, ty = hx + ux * 33, hy + uy * 33
+    pixels = shaft(hx, hy, ux, uy, round(-10 * reach), round(28 * reach))
+    tx, ty = hx + ux * (28 * reach + 5), hy + uy * (28 * reach + 5)
     pixels.update(Glyph(round(tx) - 3, round(ty) - 5, STAFF_TOP).pixels())
     return pixels
 
 
-def totem_pixels(hx: int, hy: int, ux: float = 0.0, uy: float = -1.0) -> dict:
+def totem_pixels(hx: int, hy: int, ux: float = 0.0, uy: float = -1.0, reach: float = 1.0) -> dict:
     if (ux, uy) == (0.0, -1.0):
         return Glyph(hx - 5, max(1, hy - 21), TOTEM).pixels()
-    pixels = shaft(hx, hy, ux, uy, -4, 12)
-    tx, ty = hx + ux * 18, hy + uy * 18
+    pixels = shaft(hx, hy, ux, uy, round(-4 * reach), round(12 * reach))
+    tx, ty = hx + ux * (12 * reach + 6), hy + uy * (12 * reach + 6)
     pixels.update(Glyph(round(tx) - 5, round(ty) - 7, TOTEM[:14]).pixels())
     return pixels
 
 
-def reliquary_pixels(hx: int, hy: int, ux: float = 0.0, uy: float = -1.0) -> dict:
+def reliquary_pixels(hx: int, hy: int, ux: float = 0.0, uy: float = -1.0, reach: float = 1.0) -> dict:
     return Glyph(hx - 3, hy + 1, RELIQUARY).pixels()  # it always hangs from its chain
 
 
@@ -453,7 +453,12 @@ def weapon(draw, grip: bool = True, template: str = "male") -> Sheet:
                 vx, vy = (hx - sx) / n, (hy - sy) / n
                 if (thrust and vy < 0.6) or (slash and n >= 11 and vy < 0.5):
                     ux, uy = vx, vy
-        pixels = resolve(draw(hx, hy, ux, uy), "char_wood", INK, WEAPON, clean_all=True)
+        # a tilted weapon is shortened until nothing sticks out of the cell
+        for reach in (1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3):
+            raw = draw(hx, hy, ux, uy, reach)
+            if all(0 <= x < 64 and 0 <= y < 64 for x, y in raw):
+                break
+        pixels = resolve(raw, "char_wood", INK, WEAPON, clean_all=True)
         sheet.put(row, frame, pixels, clip=fist(hx, hy) if grip else None)
     return sheet
 

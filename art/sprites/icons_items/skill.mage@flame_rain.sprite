@@ -13,29 +13,30 @@ legend:
   h = it_ember.4
   i = it_fire.0
   j = it_fire.1
-  k = it_fire.5
+  k = it_fire.3
+  l = it_fire.5
 ---
 ................................
 ..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
-.adddddddddddiddddddjjiddddddda.
+.aaddddddddddiddddddjjiddddddaa.
 .addddddddddjjiddjjjjidddddddda.
-.adddddddddjjiddjkkkiddddddddda.
-.addddddddjjiddjkkkkiddddddddda.
-.adddddjjjjidddikkkkiddddddddda.
-.addddjkkjidddddiiiidddddddddda.
-.adddjkkkjiddddddiiddddddddddia.
-.adddikkkjidddddddddddddddddjia.
-.addddiiiidddddddddddddddddjjia.
+.adddddddddjjiddjllliddddddddda.
+.addddddddjjiddjllkkiddddddddda.
+.adddddjjjjidddilkkkiddddddddda.
+.addddjlljidddddikkidddddddddda.
+.adddjllkkiddddddiiddddddddddia.
+.adddilkkkidddddddddddddddddjia.
+.addddikkidddddddddddddddddjjia.
 .accccciicccccccccccccccccjjica.
 .acccccccccccccccicccccjjjjicca.
-.accccccccccccccjjicccjkkjiccca.
-.acccccccccccccjjicccjkkkjiccca.
-.accccccccccccjjiccccikkkjiccca.
-.acccccccccjjjjicccccciiiicccca.
-.accccccccjkkjicccccccciiccccca.
-.acccccccjkkkjiccccccccccccccca.
-.acccccccikkkjiccccccccccccccca.
-.acccccccciiiicccccccccccccccca.
+.accccccccccccccjjicccjlljiccca.
+.acccccccccccccjjicccjllkkiccca.
+.accccccccccccjjiccccilkkkiccca.
+.acccccccccjjjjiccccccikkicccca.
+.accccccccjlljicccccccciiccccca.
+.acccccccjllkkiccccccccccccccca.
+.acccccccilkkkiccccccccccccccca.
+.accccccccikkicccccccccccccccca.
 .accccccccciiccccccccccccccccca.
 .abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
 .abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
@@ -44,6 +45,6 @@ legend:
 .abfffffffffffffffffffffffffeba.
 .abfhhhhgggggggggggggggggggeeba.
 .abeeeeeeeeeeeeeeeeeeeeeeeeeeba.
-.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
 ..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
 ................................

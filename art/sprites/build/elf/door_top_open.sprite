@@ -1,0 +1,47 @@
+id: build.elf@door_top_open
+size: 32x32
+kind: tile
+tags: building
+legend:
+  a = bld_gloom.0
+  b = bld_whitestone.1
+  c = bld_whitestone.2
+  d = bld_whitestone.3
+  e = bld_whitestone.4
+  f = bld_whitestone.5
+  g = wood.1
+  h = wood.2
+  i = wood.3
+---
+fcffffffffffffffffcfffffffffffff
+dcfeeeeeeeeeeeeeedcfeeeeeeeeeeee
+dcfeeeeeeeeeeeeeedcfeeeeeeeeeeee
+dcfeeeeeeeeeeeeeedcfeeeeeeeeeeee
+dcfeeeeeeeeeeeeeedcfeeeeeeeeeeee
+dcfeeeeeeeeeeeeffdcfeeeeeeeeeeee
+dcfeeeeeebbbbbfccfbbbbbeeeeeeeee
+dcfeeeeebbbbbbbccbbbbbbbeeeeeeee
+dcddddddbbeeeffffffeedbbdddddddd
+cccccccbbeeeefffffeeeddbbccccccc
+fffcfffbbeegaaaaaaaaaddbbfffffff
+ddccfebbfeegaaaaaaaaadddbbdddddd
+ddccfebbffhgaaaaaaaaaaddbbdddddd
+ddccfebbffhgaaaaaaaaaaddbbdddddd
+ddccfbbffihgaaaaaaaaaaaddbbddddd
+ddccfbbffihgaaaaaaaaaaaddbbddddd
+ddccfbbefihgaaaaaaaaaaaddbbddddd
+ddccfbbeeihgaaaaaaaaaaaddbbddddd
+ddccfbbeeihgaaaaaaaaaaaddbbddddd
+ccccdbbeeihgaaaaaaaaaaaddbbccccc
+cccccbbeeihgaaaaaaaaaaaddbbccccc
+fffcfbbeeihgaaaaaaaaaaaddbbfffff
+ddccfbbeeihgaaaaaaaaaaaddbbddddd
+ddccfbbeeihgaaaaaaaaaaaddbbddddd
+ddccfbbefihgaaaaaaaaaaaddbbddddd
+ddccfbbffihgaaaaaaaaaaaddbbddddd
+ddccfbbffihgaaaaaaaaaaaddbbddddd
+ddccfbbffihgaaaaaaaaaaaddbbddddd
+ddccfbbffihgaaaaaaaaaaaddbbddddd
+ddccfbbffihgaaaaaaaaaaaddbbddddd
+ccccdbbfeihgaaaaaaaaaaaddbbccccc
+cccccbbeeihgaaaaaaaaaaaddbbccccc

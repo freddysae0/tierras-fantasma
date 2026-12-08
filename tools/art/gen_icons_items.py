@@ -382,6 +382,14 @@ class Icon:
         if 1 <= x < self.w - 1 and 1 <= y < self.h - 1:
             self.marks.append((x, y, name))
 
+    def detail(self, mask: Mask, name: str) -> None:
+        """Paint over the last added layer, only where it stays visible (a
+        later layer drawn on top hides the detail too)."""
+        layer = len(self.layers) - 1
+        for x, y in sorted(mask):
+            if 1 <= x < self.w - 1 and 1 <= y < self.h - 1:
+                self.marks.append((x, y, name, layer))
+
     def paint(self, mask: Mask, name: str) -> None:
         for x, y in sorted(mask):
             self.px(x, y, name)
@@ -449,7 +457,9 @@ class Icon:
                 tone = min(tone, 1)
             grid[y][x] = f"{layer.ramp}.{tone}"
         _despeckle(grid)
-        for x, y, name in self.marks:
+        for x, y, name, *on in self.marks:
+            if on and owner.get((x, y)) != on[0]:
+                continue
             grid[y][x] = name
         return grid
 

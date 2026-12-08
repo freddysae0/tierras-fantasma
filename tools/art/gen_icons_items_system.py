@@ -302,10 +302,11 @@ def plain16(mask, ramp: str, levels=(2, 3, 4, 5)) -> Icon:
 
 def stat(name: str) -> Icon:
     if name == "attack":
+        # a bright sword, point up-right: wide steel blade, gold guard, grip
         i = Icon(16)
-        i.add(poly([(5, 9), (12, 2), (14, 2), (14, 4), (7, 11)]), "it_steel", levels=(4, 4, 5, 5), reach=1)
-        i.add(line([(3, 8), (8, 13)], 1.6), "it_gold", levels=(3, 4, 4, 5), reach=1)
-        i.add(line([(2, 14), (5, 11)], 2), "it_wood", levels=(2, 3, 3, 3), reach=1)
+        i.add(poly([(4, 10), (12, 2), (14, 2), (14, 4), (6, 12)]), "it_silver", levels=(3, 4, 5, 5), reach=1, bias=0.6)
+        i.add(line([(3, 9), (7, 13)], 2), "it_gold", levels=(3, 4, 4, 5), reach=1)
+        i.add(line([(2, 14), (4, 12)], 2), "it_leather_light", levels=(2, 3, 3, 3), reach=1)
         return i
     if name == "defense":
         return plain16(shield_shape(8, 7.5, 6, 6.5), "it_silver")

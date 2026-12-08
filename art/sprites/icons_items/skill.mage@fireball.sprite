@@ -16,7 +16,7 @@ legend:
 ---
 ................................
 ..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
-.adddddddddddddddddddddddddddda.
+.aaddddddddddddddddddddddddddaa.
 .adddddddddddddddddddddddddddda.
 .adddddddddddddddddddddddddddda.
 .addddddddddddddfffffedddddddda.
@@ -29,11 +29,11 @@ legend:
 .accccccccfiiijjjjjjhhhhggeccca.
 .acccccccffiiihjjjjhhhhhggeccca.
 .accccccfhgiiihhhhhhhhhgggeccca.
-.acccccfhhgiiihhhhhhhhhggeeccca.
+.acccccfhhggiihhhhhhhhhgggeccca.
 .accccffggggiihhhhhhhhgggecccca.
-.acccfffeeggiihhhhhhggggeecccca.
-.accfeeeccgggggggggggggeeccccca.
-.aceeccccfggggeegggggeeecccccca.
+.acccfffeegggihhhhhhgggggecccca.
+.accfeeeccggggggggggggggeccccca.
+.aceeccccfggggggggggggeecccccca.
 .accccccffgffeeceeeeeecccccccca.
 .accccccffffeccccccccccccccccca.
 .abbbbbfffeebbbbbbbbbbbbbbbbbba.
@@ -43,6 +43,6 @@ legend:
 .abbbebbbbbbbbbbbbbbbbbbbbbbbba.
 .abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
 .abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
-.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
 ..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
 ................................

@@ -85,29 +85,29 @@ class Orc(Style):
 
     def draw_door(self, c: Canvas, open_: bool) -> None:
         """A battered opening between two log posts, closed by a hide curtain."""
-        hole = {(x, y) for y in range(4, S) for x in range(9 - (y - 4) // 10, 23 + (y - 4) // 10)}
+        hole = {(x, y) for y in range(14, 2 * S) for x in range(9 - (y - 14) // 17, 23 + (y - 14) // 17)}
         paint_mask(c, {(x + dx, y) for x, y in hole for dx in (-1, 1)}, "bld_basalt.0")
         for x0, shades in ((6, (1, 3, 3)), (23, (3, 2, 1))):
             for i, sh in enumerate(shades):
-                vline(c, x0 + i, 2, S - 1, f"wood.{sh}")
+                vline(c, x0 + i, 12, 2 * S - 1, f"wood.{sh}")
         if open_:
             for x, y in hole:
-                c.set(x, y, "bld_gloom.0" if y < 22 else "bld_gloom.1")
+                c.set(x, y, "bld_gloom.0" if y < 46 else "bld_gloom.1")
             for x, y in hole:  # the curtain, tied back to the left
                 left = min(px for px, py in hole if py == y)
-                if x - left < 4 and y < S - 2:
+                if x - left < 4 and y < 2 * S - 2:
                     c.set(x, y, f"bld_hide.{(3, 3, 2, 2)[x - left]}")
-            hline(c, 8, 24, S - 1, "bld_basalt.2")
+            hline(c, 7, 24, 2 * S - 1, "bld_basalt.2")
         else:
             for x, y in hole:
                 p = (x - 9) % 4
                 c.set(x, y, "bld_hide.4" if p == 0 else "bld_hide.2" if p == 3 else "bld_hide.3")
-            for x in range(8, 25):  # ragged lower edge of the hide
+            for x in range(7, 25):  # ragged lower edge of the hide
                 if h01("orc-door", x // 2) < 0.5:
-                    c.set(x, S - 1, "bld_basalt.0")
+                    c.set(x, 2 * S - 1, "bld_basalt.0")
             for i in range(3):  # claw marks painted on it
-                c.line([(12 + i * 3, 12), (15 + i * 3, 21)], "bld_hide.2")
-        log_rows(c, 0, 4, 27, rows=(3, 3, 2, 2, 1))
+                c.line([(12 + i * 3, 24), (15 + i * 3, 38)], "bld_hide.2")
+        log_rows(c, 9, 4, 27, rows=(3, 3, 2, 2, 1))
 
     def draw_window(self, c: Canvas, kind: str) -> None:
         if kind == "a":  # a square hole with bone bars under a log lintel
@@ -270,20 +270,21 @@ class Troll(Style):
             c.set(x0 + 3, y0 + 3 + (k % 2), "wood.2")
 
     def draw_door(self, c: Canvas, open_: bool) -> None:
-        hole = arch_mask(8, 23, 4, 31)
-        paint_mask(c, arch_mask(6, 25, 2, 31), "wood.1")
+        hole = arch_mask(8, 23, 15, 63)
+        paint_mask(c, arch_mask(6, 25, 13, 63), "wood.1")
         if open_:
             self.open_doorway(c, hole, "wood.2")
         else:
             for x, y in hole:  # split logs, round on the face
                 p = (x - 8) % 4
                 c.set(x, y, ("wood.4", "wood.3", "wood.3", "wood.1")[p])
-            log_rows(c, 15, 8, 23, rows=(4, 2, 1))
-            for x in (11, 20):
-                c.set(x, 16, "wood.1")
-        log_rows(c, 0, 3, 28, rows=(4, 3, 3, 2, 1))
+            for y0 in (28, 48):   # cross bars, pegged
+                log_rows(c, y0, 8, 23, rows=(4, 2, 1))
+                for x in (11, 20):
+                    c.set(x, y0 + 1, "wood.1")
+        log_rows(c, 8, 3, 28, rows=(4, 3, 3, 2, 1))
         for x0 in (3, 25):
-            c.stamp(x0, 0, ["aaaa", "abba", "abba", "aaaa"], {"a": "wood.1", "b": "wood.4"})
+            c.stamp(x0, 8, ["aaaa", "abba", "abba", "aaaa"], {"a": "wood.1", "b": "wood.4"})
 
     def draw_window(self, c: Canvas, kind: str) -> None:
         if kind == "a":  # a small square hole framed by branches, moss on the sill
@@ -407,27 +408,24 @@ class Goblin(Style):
             c.set(x, y, "bld_ochre.0")
 
     def draw_door(self, c: Canvas, open_: bool) -> None:
-        """A red door split in two (a merchant's half door), brass lock and studs."""
-        fill(c, 7, 1, 24, 31, "bld_ochre.1")
-        fill(c, 8, 2, 23, 31, "bld_ochre.3")
-        hline(c, 8, 23, 2, "bld_ochre.4")
-        hole = {(x, y) for x in range(10, 22) for y in range(4, S)}
+        """A red door split in two (a merchant's half door), with a lock and studs."""
+        fill(c, 7, 9, 24, 63, "bld_ochre.1")
+        fill(c, 8, 10, 23, 63, "bld_ochre.3")
+        hline(c, 8, 23, 10, "bld_ochre.4")
+        hole = {(x, y) for x in range(10, 22) for y in range(12, 2 * S)}
         if open_:
             self.open_doorway(c, hole, "bld_ochre.2")
         else:
             for x, y in hole:
                 p = (x - 10) % 4
                 c.set(x, y, ("bld_cloth.4", "bld_cloth.3", "bld_cloth.3", "bld_cloth.1")[p])
-            hline(c, 10, 21, 16, "bld_cloth.1")
-            hline(c, 9, 22, 17, "bld_ochre.4")
+            hline(c, 10, 21, 39, "bld_cloth.1")
+            hline(c, 9, 22, 40, "bld_ochre.4")
             for x in (11, 14, 17, 20):
-                for y in (7, 25):
+                for y in (16, 57):
                     c.set(x, y, "bld_ochre.4")
-            for x, y in hole:
-                if c.get(x, y) == "bld_cloth.2":
-                    c.set(x, y, "bld_cloth.3")
-            fill(c, 18, 19, 20, 22, "bld_ochre.4")
-            c.set(19, 21, "bld_cloth.1")
+            fill(c, 18, 43, 20, 46, "bld_ochre.4")
+            c.set(19, 45, "bld_cloth.1")
 
     def awning(self, c: Canvas, y0: int, y1: int) -> None:
         """Striped cloth with a scalloped edge."""
@@ -642,9 +640,9 @@ class Undead(Style):
 
     def draw_door(self, c: Canvas, open_: bool) -> None:
         """A ship's hatch for a door: tarred planks, iron bands, a porthole."""
-        hole = arch_mask(9, 22, 2, 31)
-        paint_mask(c, arch_mask(6, 25, 0, 31), "bld_shipwood.0")
-        for x, y in arch_mask(7, 24, 1, 31) - hole:
+        hole = arch_mask(9, 22, 13, 63)
+        paint_mask(c, arch_mask(6, 25, 10, 63), "bld_shipwood.0")
+        for x, y in arch_mask(7, 24, 11, 63) - hole:
             c.set(x, y, "bld_shipwood.4" if x < 16 else "bld_shipwood.2")
         if open_:
             self.open_doorway(c, hole, "bld_shipwood.2")
@@ -652,13 +650,13 @@ class Undead(Style):
             for x, y in hole:
                 p = (x - 9) % 5
                 c.set(x, y, ("bld_shipwood.3", "bld_shipwood.2", "bld_shipwood.2", "bld_shipwood.2", "bld_shipwood.0")[p])
-            for y in (16, 26):
+            for y in (40, 54):
                 hline(c, 9, 22, y, "iron.3"); hline(c, 9, 22, y + 1, "iron.1")
-            ring, glass = circle_mask(15.5, 9, 4), circle_mask(15.5, 9, 2.5)
+            ring, glass = circle_mask(15.5, 25, 4), circle_mask(15.5, 25, 2.5)
             for x, y in ring - glass:
-                c.set(x, y, "iron.3" if (x - 15.5) + (y - 9) < 0 else "iron.1")
+                c.set(x, y, "iron.3" if (x - 15.5) + (y - 25) < 0 else "iron.1")
             for x, y in glass:
-                c.set(x, y, "bld_ghost.3" if (x - 15.5) + (y - 9) < 0 else "bld_ghost.2")
+                c.set(x, y, "bld_ghost.3" if (x - 15.5) + (y - 25) < 0 else "bld_ghost.2")
 
     def draw_window(self, c: Canvas, kind: str) -> None:
         if kind == "a":  # a porthole with a cracked glass and a green glow

@@ -11,8 +11,8 @@ from gen_mobs_render import Material, Puppet, add, lerp, mul, norm, rot_x, rot_z
 from gen_mobs_rigs import (Bird, Serpent, State, bird, ease, fall_over, recoil, serpent, state)
 
 
-def m(ramp: str, tones=(1, 2, 3, 4)) -> Material:
-    return Material(ramp, tones)
+def m(ramp: str, tones=(1, 2, 3, 4), highlight=None) -> Material:
+    return Material(ramp, tones, highlight=highlight)
 
 
 def posed(rig, params, extras=None):
@@ -24,8 +24,8 @@ def posed(rig, params, extras=None):
 # ---------------------------------------------------------------- birds and bats
 
 def crow() -> Mob:
-    b = Bird(body_len=6, body_r=2.7, head_r=2.4, beak_len=2.6, beak_r=0.9, wing_span=16, wing_chord=6.0,
-             tail_len=4.0, tail_w=2.0, hover=9, flap=0.9, leg_len=2.4, eye="mob_dark.0", eye_shut="mob_crow.2",
+    b = Bird(body_len=6, body_r=2.7, head_r=2.4, beak_len=2.6, beak_r=0.9, wing_span=15.5, wing_chord=8.0,
+             tail_len=4.0, tail_w=2.0, hover=9, flap=0.6, dihedral=0.12, leg_len=2.4, eye="mob_dark.0", eye_shut="mob_crow.2",
              mats={"body": "body", "wing": "wing", "beak": "beak", "leg": "beak", "head": "body", "tail": "wing"})
     mats = {"body": m("mob_crow", (1, 2, 3, 4)), "wing": m("mob_crow", (1, 2, 3)), "beak": m("mob_dark", (2, 3, 4)),
             "mouth": m("mob_mouth", (1, 2, 3))}
@@ -33,8 +33,8 @@ def crow() -> Mob:
 
 
 def bat() -> Mob:
-    b = Bird(body_len=4.5, body_r=2.6, head_r=2.4, beak_len=0.8, beak_r=0.9, wing_span=16, wing_chord=7,
-             tail_len=1.5, tail_w=1.5, hover=10, flap=1.1, leg_len=1.5, eye="mob_eye_red.4", membrane=True, ears=2.6,
+    b = Bird(body_len=4.5, body_r=2.6, head_r=2.4, beak_len=0.8, beak_r=0.9, wing_span=17, wing_chord=8.5,
+             tail_len=1.5, tail_w=1.5, hover=10, flap=0.65, dihedral=0.12, leg_len=1.5, eye="mob_eye_red.4", membrane=True, ears=2.6,
              mats={"body": "body", "wing": "wing", "beak": "body", "leg": "body", "head": "body", "tail": "wing"})
     mats = {"body": m("mob_bat", (1, 2, 3, 4)), "wing": m("mob_membrane", (1, 2, 3)), "mouth": m("mob_mouth", (1, 2, 3))}
     return Mob("mob.bat", 32, mats, posed(bird, b), ground=29, scale=0.9)
@@ -131,7 +131,7 @@ def lindworm() -> Mob:
             for k in (-1, 0, 1):
                 p.cap(foot, add(foot, (k * 1.2, 2.4, -0.6)), 0.8, 0.4, "horn", g)
 
-    mats = {"body": m("mob_scale_green", (1, 2, 3, 4)), "belly": m("mob_bone", (2, 3, 4)),
+    mats = {"body": m("mob_scale_green", (1, 2, 3, 4), highlight=5), "belly": m("mob_bone", (2, 3, 4)),
             "horn": m("mob_bone", (2, 3, 4)), "mouth": m("mob_mouth", (1, 2, 3))}
     return Mob("mob.lindworm", 128, mats, posed(serpent, sp, extras), scale=1.1)
 

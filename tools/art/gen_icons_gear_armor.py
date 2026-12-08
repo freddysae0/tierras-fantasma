@@ -16,6 +16,7 @@ from __future__ import annotations
 import math
 
 from gen_icons_gear import Drawing, save_icon
+from gen_icons_gear_drape import cloak, hood, mantle, pauldron
 from gen_icons_gear_weapons import area, strip, taper
 
 
@@ -117,53 +118,14 @@ CLOTH.update({"T": ("t", None), "U": ("t", None), "G": ("g", None), "d": ("c", 1
 
 
 def cloth_hood() -> Drawing:
-    """A hood with its shoulder cape, dagged at the hem."""
-    return draw(pad(M([
-        "............HHHH",
-        "..........HHHHHH",
-        ".........HHHHHHH",
-        "........HHHHHHHH",
-        ".......HHHHHHHHH",
-        ".......HHHHHHHHH",
-        "......HHHHHHHeee",
-        "......HHHHHHeddd",
-        "......HHHHHHeddd",
-        "......HHHHHHeddd",
-        "......HHHHHHeddd",
-        "......HHHHHHHddd",
-        ".....HHHHHHHHHdd",
-        ".....HHHHHHHHHHH",
-        "....CCCCDDDDCCCC",
-        "...CCCCCDDDDCCCC",
-        "...CCCCCDDDDCCCC",
-        "..CCCCCCDDDDCCCC",
-        "..CCCCCCDDDDCCCC",
-        "..CCCCCCDDDDCCCC",
-        "..TTTTTTTTTTTTTT",
-        "..CC..CCC..CCCCC",
-        "..C....C....CCCC",
-    ]), 3), CLOTH, dim_y=14)
+    """A hood with its shoulder cape, dagged at the hem, and a long liripipe."""
+    return hood("c", liripipe=True, dagged=True)
 
 
 
 def cloth_mantle() -> Drawing:
-    """A short shoulder cape (mantle) closed with a round clasp, falling in folds."""
-    return draw(pad(M([
-        "..........TTTTTT",
-        ".........TTeeeee",
-        "........CTTeeeee",
-        "......CCCCTTTTTT",
-        ".....CCCCCCCCCGG",
-        "....CCCCCCCCCCGo",
-        "...CCCCCCCCCCCGG",
-        "...CCCCCCCCCCCCC",
-        "..AAAABBBBAAAABB",
-        "..AAAABBBBAAAABB",
-        "..AAAABBBBAAAABB",
-        "..AAAABBBBAAAABB",
-        "..AAAABBBBAAAABB",
-        "..TTTTTTTTTTTTTT",
-    ]), 8), {**CLOTH, "A": ("c", None), "B": ("c", None)}, dim_y=18)
+    """A short shoulder cape (mantle) closed with a clasp, falling in folds."""
+    return mantle("c")
 
 
 
@@ -293,38 +255,12 @@ def cloth_sash() -> Drawing:
     ], 7), {**CLOTH, "G": ("c", None)})
 
 
-def cloak_rows(collar: str) -> list[str]:
-    """A cloak hanging from the shoulders, open at the front to show its lining."""
-    c = collar
-    return pad(M([
-        "............" + c * 4,
-        "..........." + c * 5,
-        ".........." + c * 6,
-        ".........CCCCCGG",
-        "........CCCCCCGo",
-        "........CCCCCCGG",
-        ".......CCCCCCCUU",
-        ".......AAABBBCUU",
-        ".......AAABBBCUU",
-        "......AAAABBBCUU",
-        "......AAAABBBCUU",
-        "......AAAABBBCUU",
-        ".....AAAAABBBBUU",
-        ".....AAAAABBBBUU",
-        ".....AAAAABBBBUU",
-        "....AAAAAABBBBUU",
-        "....AAAAAABBBBUU",
-        "....AAAAAABBBBUU",
-        "...AAAAAAABBBBUU",
-        "...AAAAAAABBBBUU",
-        "...TTTTTTTTTTTUU",
-        "...TTTTTTTTTTTUU",
-    ]), 4)
+
 
 
 def cloth_cloak() -> Drawing:
-    """A long cloak with its hood down, closed with a clasp at the neck."""
-    return draw(cloak_rows("H"), {**CLOTH, "A": ("c", None), "B": ("c", None), "U": ("t", None)}, dim_y=18)
+    """A long cloak with a standing collar and clasp, folds and an open front."""
+    return cloak("c")
 
 
 # ======================================================================= leather
@@ -336,35 +272,13 @@ LEATHER.update({"T": ("t", None), "U": ("t", None), "G": ("g", None), "d": ("l",
 
 def leather_hood() -> Drawing:
     """A leather coif with a seam over the crown, laced under the chin."""
-    return draw(pad(M([
-        "............HHTT",
-        "..........HHHHTT",
-        ".........HHHHHTT",
-        "........HHHHHHTT",
-        ".......HHHHHHHTT",
-        ".......HHHHHHHTT",
-        "......HHHHHHHeee",
-        "......HHHHHHeddd",
-        "......HHHHHHeddd",
-        "......HHHHHHeddd",
-        "......JJJJJJeddd",
-        "......JJJJJJJddd",
-        "......JJJJJJJJGx",
-        ".......JJJJJJJGx",
-        "......CCCCCCCCCC",
-        ".....CCCCCCCCCCC",
-        "....CCCCCCCCCCCC",
-        "....CCCCCCCCCCCC",
-        "....TTTTTTTTTTTT",
-    ]), 4), LEATHER, dim_y=16)
+    return hood("l", seam=True, laces=True)
 
 
 
 def leather_spaulders() -> Drawing:
-    """A boiled-leather spaulder: a riveted cap over laced lames."""
-    d = shell(Drawing(), rivets=True)
-    d.cells = [[(("l",) + c[1:]) if c and c[0] == "m" else c for c in row] for row in d.cells]
-    return d
+    """A boiled-leather spaulder: a riveted cap over laced lames, with its strap."""
+    return pauldron("l", trim="t", rivets=True)
 
 
 
@@ -481,8 +395,7 @@ def leather_belt() -> Drawing:
 
 def leather_cloak() -> Drawing:
     """A traveller's cloak of hide with a fur collar."""
-    rows = [r.replace("T", "D") for r in cloak_rows("F")]
-    return draw(rows, {**LEATHER, "F": ("t", None), "A": ("l", None), "B": ("l", None), "U": ("t", None)}, dim_y=18)
+    return cloak("l", fur=True)
 
 
 # ======================================================================= mail
@@ -494,49 +407,13 @@ MAIL.update({"T": ("t", None), "U": ("t", None), "G": ("g", None), "d": ("m", 1)
 
 def mail_coif() -> Drawing:
     """A mail coif (almófar): hood and shoulder cape of rings in one piece."""
-    return draw(pad(M([
-        "............HHHH",
-        "..........HHHHHH",
-        ".........HHHHHHH",
-        "........HHHHHHHH",
-        ".......HHHHHHHHH",
-        ".......HHHHHHHHH",
-        "......HHHHHHHeee",
-        "......HHHHHHeddd",
-        "......HHHHHHeddd",
-        "......HHHHHHeddd",
-        "......HHHHHHeddd",
-        "......HHHHHHHddd",
-        ".....HHHHHHHHHdd",
-        ".....HHHHHHHHHHH",
-        "....CCCCCCCCCCCC",
-        "...CCCCCCCCCCCCC",
-        "..CCCCCCCCCCCCCC",
-        "..CCCCCCCCCCCCCC",
-        "..CCCCCCCCCCCCCC",
-        "..TTTTTTTTTTTTTT",
-    ]), 4), MAIL)
+    return hood("m", mail=True)
 
 
 
 def mail_mantle() -> Drawing:
     """A mail tippet over the shoulders on a leather collar."""
-    return draw(pad(M([
-        "..........TTTTTT",
-        ".........TTeeeee",
-        "........TTTeeeee",
-        "......AATTTTTTTT",
-        ".....AAAAAAAAAGG",
-        "....AAAAAAAAAAGo",
-        "...AAAAAAAAAAAGG",
-        "...AAAAAAAAAAAAA",
-        "..AAAAAAAAAAAAAA",
-        "..AAAAAAAAAAAAAA",
-        "..AAAAAAAAAAAAAA",
-        "..AAAAAAAAAAAAAA",
-        "..AAAAAAAAAAAAAA",
-        "..TTTTTTTTTTTTTT",
-    ]), 8), {**MAIL, "e": ("t", 1)})
+    return mantle("m", mail=True)
 
 
 
@@ -709,41 +586,12 @@ def plate_helm() -> Drawing:
     ]), 4), PLATE)
 
 
-def shell(d: Drawing, lames: int = 3, rivets: bool = False) -> Drawing:
-    """A shoulder guard seen from the front-left: a domed cap at the top-left
-    and lames fanning out below it like the ribs of a shell."""
-    cx, cy = 9.0, 6.0
-    for y in range(2, 30):
-        for x in range(2, 30):
-            r = math.hypot(x - cx, y - cy)
-            a = math.degrees(math.atan2(y - cy, x - cx))
-            if not -12 <= a <= 112:
-                continue
-            if r <= 8.5:
-                glow = math.hypot(x - cx + 2, y - cy + 1)   # highlight up and left of the centre
-                d.put(x, y, "m", 5 if glow < 2.5 else 4 if glow < 5.5 else 3 if r < 7.5 else 2, "cap")
-            elif r <= 8.5 + 3.5 * lames:
-                k = int((r - 8.5) // 3.5)
-                rr = r - 8.5 - 3.5 * k
-                if -8 + 5 * k <= a <= 108 - 5 * k:
-                    tone = 4 if rr < 1.3 else (3 if rr < 2.5 else 2)
-                    d.put(x, y, "m", tone - (1 if y >= 22 and tone > 2 else 0), f"lame{k}")
-    if rivets:
-        for x, y in ((10, 7), (13, 10), (7, 11)):
-            d.put(x, y, "g", 5, "rivet")
-            d.put(x + 1, y, "g", 5, "rivet")
-    return d
+
 
 
 def plate_pauldrons() -> Drawing:
-    """A plate pauldron seen from the front-left: a domed cap with a rolled
-    edge, three lames sweeping down toward the arm."""
-    d = shell(Drawing())
-    for x in range(2, 30):           # a gilt rolled edge on the cap
-        for y in range(2, 30):
-            if 7.5 <= math.hypot(x - 9, y - 6) <= 8.5 and d.cells[y][x]:
-                d.put(x, y, "g", 4 if math.atan2(y - 6, x - 9) < 0.8 else 3, "roll")
-    return d
+    """A plate pauldron: domed cap with a rolled gilt edge, three lames, strap."""
+    return pauldron("m")
 
 
 

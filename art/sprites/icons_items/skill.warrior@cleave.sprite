@@ -15,7 +15,7 @@ legend:
   j = it_steel.4
   k = it_steel.5
   l = it_wood.0
-  m = it_wood.1
+  m = it_wood.2
   n = it_wood.3
   o = it_wood.4
   p = it_wood.5
@@ -23,28 +23,28 @@ legend:
 ................................
 ..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
 .aadddddddddfgggfddddddddddddaa.
-.adddddddddddgjjfddddddddddddda.
-.adddddddddggjjjjjfddddddddddda.
-.adddddddddgjjjjjiffdddddddddda.
-.adddddddmgkjjiiiifddddddddddda.
-.addddddmpkkjiiiiihfdddddddddda.
-.addddddmpkjiiiiiihfdddddddddda.
+.adddddddddddggjfddddddddddddda.
+.adddddddddgggjjjffddddddddddda.
+.adddddddddggjjjjiffdddddddddda.
+.adddddddlgkjjiiiifddddddddddda.
+.addddddlpkkjiiiiihfdddddddddda.
+.addddddlpkjiiiiiihfdddddddddda.
 .addddddlpgjiiiiihhfdddddddddda.
-.adddddddloghhhhhhggeddddddddda.
+.adddddddooghhhhhhggeddddddddda.
 .accccccclongffffffegecccccccca.
 .accccccccoolccccccceeeccccccca.
-.acccccccclollccccccceeecccccca.
-.accccccccclllcccccccceeeccccca.
-.acccccccccclllccccccceeeccccca.
-.accccccccccllnlccccccceeecccca.
-.accccccccccclnlccccccceeecccca.
-.acccccccccccllllccccccceecccca.
-.acccccccccccclnlccccccceecccca.
-.acccccccccccclnllcccccceeeccca.
-.accccccccccccclllcccccceeeccca.
-.abbbbbbbbbbbbbblnlbbbbbeeebbba.
-.abbbbbbbbbbbbbblnnlbbbbeeebbba.
-.abbbbbbbbbbbbbbblnlbbbbeebbbba.
+.accccccccloolccccccceeecccccca.
+.accccccccclolcccccccceeeccccca.
+.accccccccccoolccccccceeeccccca.
+.acccccccccclonlccccccceeecccca.
+.accccccccccconlccccccceeecccca.
+.accccccccccclmmlccccccceecccca.
+.accccccccccccmnlccccccceecccca.
+.acccccccccccclnnlcccccceeeccca.
+.accccccccccccclnlcccccceeeccca.
+.abbbbbbbbbbbbbbnnlbbbbbeeebbba.
+.abbbbbbbbbbbbbblnmlbbbbeeebbba.
+.abbbbbbbbbbbbbbbmmlbbbbeebbbba.
 .abbbbbbbbbbbbbbbllllbbbbbbbbba.
 .abbbbbbbbbbbbbbbblbbbbbbbbbbba.
 .abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
