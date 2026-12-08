@@ -34,24 +34,25 @@ S9. Terminar todo el catálogo trabajando en paralelo (L16: "no te pares hasta q
 - T4 | S7 | principal: lote 1a · terreno base v0.1 (36 tiles: hierba, tierra, arena, roca, adoquín, campo, suelo de Brecha, agua somera y profunda animadas) con `gen_terrain.py` | hecho | commit: f47e642
 - T5 | S7 | principal: lote 1b · transiciones v0.1 (9 parejas × 16, esquinas de Godot) con `gen_transitions.py` | hecho | commit: 8e919b9
 - T6 | S7 | principal: lote 1c · acantilado de tierra, espuma, huellas y puente de madera (`gen_terrain_props.py`, espuma en `gen_transitions.py`) | hecho | commit: ee1aafe
-- T7 | S7, S5 | principal: lote 2 · naturaleza v0.1 (árboles con variantes de estación, arbustos, rocas, vetas, hierbas) | pendiente | commit: —
-- T8 | S7, S5 | principal: lote 3 · pueblo humano y objetos de oficio v0.1 | pendiente | commit: —
-- T9 | S7, S5 | principal: lote 4 · las Brechas | pendiente | commit: —
-- T10 | S7 | principal: lote 5 · iconos v0.1 | pendiente | commit: —
-- T11 | S7, S6 | principal: lote 6 · interfaz y fuente v0.1 (incluye el exportador BMFont) | pendiente | commit: —
-- T12 | S7 | principal: lote 7 · criaturas y piezas de personaje v0.1 | pendiente | commit: —
-- T13 | S7 | principal: lote 8 · efectos v0.1 | pendiente | commit: —
+- T7 | S7, S5 | principal: lote 2 · naturaleza v0.1 (árboles con variantes de estación, arbustos, rocas, vetas, hierbas) | hecho dentro de T16 | commit: ver T16
+- T8 | S7, S5 | principal: lote 3 · pueblo humano y objetos de oficio v0.1 | hecho dentro de T17-T18 | commit: ver T17-T18
+- T9 | S7, S5 | principal: lote 4 · las Brechas | hecho dentro de T18 | commit: ver T18
+- T10 | S7 | principal: lote 5 · iconos v0.1 | hecho dentro de T19-T20 | commit: ver T19-T20
+- T11 | S7, S6 | principal: lote 6 · interfaz y fuente v0.1 (incluye el exportador BMFont) | hecho dentro de T21 | commit: ver T21
+- T12 | S7 | principal: lote 7 · criaturas y piezas de personaje v0.1 | hecho dentro de T22-T23 | commit: ver T22-T23
+- T13 | S7 | principal: lote 8 · efectos v0.1 | hecho dentro de T23 | commit: ver T23
 - T15 | S8 | principal: texturas de 128 × 128, transiciones recortadas de ellas, calcomanías de suelo (`gen_decals.py`), campo arado nuevo y hoja de revisión como mundo simulado | hecho | commit: 00ec89e
-- T16 | S9 | escritor A: sección 2 del catálogo entera (naturaleza: árboles, arbustos, rocas, recursos `nature.*` y `node.*`), `gen_nature*.py` | en curso | commit: —
-- T17 | S9 | escritor B: secciones 3.1-3.3 (estilos de construcción modulares `build.*` y fortificaciones), `gen_build*.py` | en curso | commit: —
-- T18 | S9 | escritor C: secciones 3.4-3.5 (las Brechas `breach.*` y los objetos de pueblo y oficio `prop.*`), `gen_props*.py` | en curso | commit: —
-- T19 | S9 | escritor D1: iconos 5.1, 5.2, 5.5 y 5.6 (materiales, consumibles, herramientas, habilidades, clases, razas, profesiones, estados, marcadores), `gen_icons_items*.py` | en curso | commit: —
-- T20 | S9 | escritor D2: iconos 5.3 y 5.4 (armas y armaduras), `gen_icons_gear*.py` | en curso | commit: —
-- T21 | S9, S6 | escritor E: sección 6 (interfaz) y sección 9 (fuente, con el exportador BMFont `tools/art/export_font.py`), `gen_ui*.py` | en curso | commit: —
-- T22 | S9 | escritor F1: sección 4 (criaturas, monturas y mascotas), `gen_mobs*.py` | en curso | commit: —
-- T23 | S9 | escritor F2: sección 8 (efectos) y sección 7 (piezas de personaje), `gen_fx*.py` y `gen_char*.py` | en curso | commit: —
-- T24 | S9 | principal: terreno v0.2, v0.3 y + (texturas, transiciones, acantilados, cascada, escaleras, puente de piedra, calcomanías) e integración de los escritores | terreno hecho; integración en curso | commit: ver Log L20
-- T14 | S1-S7 | principal: exportar tilesets y hojas para Godot (`client/assets/`), cuando exista el proyecto del cliente | pendiente | commit: —
+- T16 | S9 | escritor A: sección 2 del catálogo entera (naturaleza: árboles, arbustos, rocas, recursos `nature.*` y `node.*`), `gen_nature*.py` | hecho | commit: ccb7222
+- T17 | S9 | escritor B: secciones 3.1-3.3 (estilos de construcción modulares `build.*` y fortificaciones), `gen_build*.py` | hecho | commit: 7e638d8
+- T18 | S9 | escritor C: secciones 3.4-3.5 (las Brechas `breach.*` y los objetos de pueblo y oficio `prop.*`), `gen_props*.py` | hecho | commit: c082f56
+- T19 | S9 | escritor D1: iconos 5.1, 5.2, 5.5 y 5.6 (materiales, consumibles, herramientas, habilidades, clases, razas, profesiones, estados, marcadores), `gen_icons_items*.py` | hecho | commit: 092c410
+- T20 | S9 | escritor D2: iconos 5.3 y 5.4 (armas y armaduras), `gen_icons_gear*.py` | hecho | commit: 85461ab
+- T21 | S9, S6 | escritor E: sección 6 (interfaz) y sección 9 (fuente, con el exportador BMFont `tools/art/export_font.py`), `gen_ui*.py` | hecho | commit: 2e590c1
+- T22 | S9 | escritor F1: sección 4 (criaturas, monturas y mascotas), `gen_mobs*.py` | hecho | commit: 50817d8
+- T23 | S9 | escritor F2: sección 8 (efectos) y sección 7 (piezas de personaje), `gen_fx*.py` y `gen_char*.py` | hecho | commit: b3aa987
+- T24 | S9 | principal: terreno v0.2, v0.3 y + (texturas, transiciones, acantilados, cascada, escaleras, puente de piedra, calcomanías) e integración de los escritores | hecho | commit: 5cfb0b9
+- T14 | S1-S7 | principal: exportar a `client/assets/<grupo>/` con `manifest.json` (colisiones), la fuente, `ui_slices.json` y los personajes (`tools/art/export.py`) | hecho | commit: ver Log L27
+- T25 | S9 | principal: importar las capas del generador LPC con filtro de licencias por archivo, créditos y manifiesto de personajes (`tools/art/lpc_import.py`) | hecho | commit: 01f3531
 
 ## Log
 L1. Petición original, palabra por palabra: "y le digo, mira, vas a encargarte de desarrollar todos los assets que vamos a necesitar. Primero vamos a definir todos los assets. Necesarios en una spec. Entiendo que van a ser muchos, pero quiero que los definas en la spec. Y luego que crees la spec y eso, empieza con el proceso de desarrollo de esos assets, que sería, bueno, pintarlos y controlar su calidad con respecto al estilo que tenemos en el juego."
@@ -76,3 +77,9 @@ L19. Mensaje del usuario: "Me voy a ir, quiero que sigas trabajando autónomamen
 L20. Terreno completo (T24, parte del principal): 17 texturas nuevas (paleta propia `art/palettes/terrain.json`), 20 parejas de transición más, acantilados de roca, nieve, basalto y cueva (mismo dibujo que el de tierra con otros materiales), cascada animada, escaleras de piedra, puente de piedra y 12 calcomanías (nieve, pantano, ceniza). Revisión visual: las grietas del hielo parecían gaviotas (ahora largas y con alguna bifurcación), la nieve y el hielo tenían "nubes" (ahora placas planas y una media luna de sombra), la hierba seca salía plana (más briznas y tallos). La rampa automática de la ceniza salió rosa; los grises neutros (ceniza, cueva, losas) usan un matiz que va de morado a azul frío. Todas las filas `terrain.*` del catálogo cuadran.
 L21. Rendimiento: las comprobaciones de ruido, tramado, costuras, luz y contraste pasan a numpy (mismas reglas; los tests siguen en verde). El terreno entero (666 sprites) se comprueba en unos 40 s.
 L22. Acordado con la sesión del cliente: en `terrain.t.<encima>_<debajo>` el primero es siempre el de encima (máscara 1); exportación (T14) a `client/assets/terrain/` en plano, con estos mismos nombres.
+L23. Integración de los 8 escritores: cada entrega se comprobó con su build parcial, su hoja de revisión (mirada a mano) y un commit propio. Cambios compartidos que pidieron y se hicieron: varias formas de colisión por sprite separadas por ";" (vallas, murallas, puertas); la hoja de revisión enseña un fotograma por dirección en criaturas y compone las piezas de personaje sobre el cuerpo LPC; la exportación copia `ui_slices.json` y la fuente. Decisión sobre los tamaños de la interfaz: el catálogo da medidas que no son múltiplos de 16; cada pieza va en un lienzo redondeado y su región real está en `ui_slices.json` (anotado en el catálogo). `art/.gitignore` ignoraba también `art/sprites/build/` y ahora solo ignora `art/build/`.
+L24. Mensaje del usuario: "No necesitas mi permiso para nada, prácticamente puedes hacerlo tú. Yo te lo concedo. O sea, te lo estoy concediendo ahora mismo." Con eso se descargó el generador LPC (clon parcial del repositorio oficial en `../Juego del curso/lpc-generator`, fuera del repo; solo definiciones, paletas y las hojas usadas).
+L25. Importación LPC (T25): la licencia se comprueba por archivo acreditado (`body.json` mezcla cuerpos OGA-BY con otros solo CC-BY-SA; se usan masculino, femenino y zombi, que tienen opción OGA-BY). "OGA-BY 3.0+" cuenta como OGA-BY. 60 hojas universales (832 × 1344), 42 archivos en `art/lpc/CREDITOS.md`. Piel: las imágenes LPC están en la paleta "light", que es la fuente de la tabla de cambio de color; pelo y barbas, en la paleta "orange". Prueba compuesta de las 8 razas: pieles, pelo, orejas élficas, orejas y nariz de gnomo y barbas de enano encajan.
+L26. Contradicciones que hay que decidir (no se eligió): `idea.md` dice "9 principales" y "fabricación (6)" pero enumera 10 profesiones principales (3 + 7); los iconos cubren las 13 que enumera y la fila del catálogo pasa a 13.
+L27. Resultado: `python tools/art/build.py` → 1.977 de 1.977 sprites pasan, paleta bien; `python tools/art/catalog.py` → 2.338 de 2.338 piezas (v0.1: 985 de 985). Exportación: 2.104 piezas a `client/assets/` (11 MB).
+L28. Pendiente de pulido (no bloquea, todo cumple la spec): la puerta de las casas mide 32 px y el personaje 48 (añadir `door_top` al catálogo); criaturas más sencillas que el dibujo LPC a mano (oso y jabalí de frente, aparecido); los peores iconos de habilidad (war_cry, track, sabotage, flying_kick, claw); pizarra enana y tejado élfico algo regulares de lejos; la rasgadura de la Brecha se lee algo como un cristal; las siluetas de los huecos de equipo, pequeñas; el interior de las transiciones repite la textura sin las calcomanías.
