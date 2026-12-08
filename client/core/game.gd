@@ -44,6 +44,10 @@ func _ready() -> void:
 	})
 	for problem in args.errors:
 		Log.warn("client.bad_argument", {"problem": problem})
+	if args.use_mock and not ResourceLoader.exists(MOCK_SERVER_SCRIPT):
+		# Release builds do not ship dev/: the simulated server is not there.
+		Log.warn("client.bad_argument", {"problem": "--mock is only available in development builds"})
+		args.use_mock = false
 	get_tree().root.theme = UiTheme.build()  # the design tokens, for every screen
 	apply_key_bindings()
 	apply_video_audio()
