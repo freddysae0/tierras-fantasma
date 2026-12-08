@@ -95,7 +95,7 @@ func test_character_list_preselects_the_last_used() -> void:
 	var got: Array = []
 	select.characters_received.connect(func(list: Array, last: int) -> void: got.append([list, last]))
 	server.last_guid["prueba"] = 2
-	select.refresh()
+	await select.refresh()
 	_pump()
 	assert_eq(got[0][0].size(), 2)
 	assert_eq(got[0][0][0]["name"], "Peña")
@@ -156,7 +156,7 @@ func test_delete_needs_the_word() -> void:
 	await _join_realm()
 	var select := CharacterSelectController.new(world)
 	select.status_changed.connect(func(key: String, is_error: bool) -> void: statuses.append([key, is_error]))
-	select.refresh()
+	await select.refresh()
 	_pump()
 	var sent_before: int = world.packets_sent
 	select.delete(select.characters[0], "borrar")
@@ -168,14 +168,18 @@ func test_delete_high_level_is_restorable_low_level_is_gone() -> void:
 	await _join_realm()
 	var select := CharacterSelectController.new(world)
 	select.status_changed.connect(func(key: String, is_error: bool) -> void: statuses.append([key, is_error]))
-	select.refresh()
+	await select.refresh()
 	_pump()
 	select.delete(select.characters[0], "BORRAR")  # Peña, level 12
+	_pump()
+	await wait_seconds(2.3)
 	_pump()
 	assert_eq(statuses.back(), ["CHAR_DELETED_RESTORABLE", false])
 	assert_gt(select.characters[0]["purge_at"], 0)
 	assert_false(select.playable(select.characters[0]))
 	select.delete(select.characters[1], "BORRAR")  # Gorza, level 3
+	_pump()
+	await wait_seconds(2.3)
 	_pump()
 	assert_eq(statuses.back(), ["CHAR_DELETED", false])
 	assert_eq(select.characters.size(), 1)
@@ -186,7 +190,7 @@ func test_enter_world_and_log_out() -> void:
 	var select := CharacterSelectController.new(world)
 	var entered: Array = []
 	select.entered_world.connect(func(c: Dictionary, pos: Dictionary) -> void: entered.append([c, pos]))
-	select.refresh()
+	await select.refresh()
 	_pump()
 	select.enter(select.characters[1])
 	_pump()
@@ -207,7 +211,7 @@ func test_first_login_sends_the_intro() -> void:
 	var select := CharacterSelectController.new(world)
 	var intros: Array = []
 	select.first_login_intro.connect(func(race: int, text: int) -> void: intros.append(race))
-	select.refresh()
+	await select.refresh()
 	_pump()
 	for c in select.characters:
 		if c["guid"] == guid[0]:
