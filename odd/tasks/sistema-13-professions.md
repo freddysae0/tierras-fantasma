@@ -16,12 +16,12 @@ S5. Opcodes en `shared/protocol/opcodes/13-professions.json` (0x0D00-0x0DFF): CM
 S6. Observabilidad: logs `profession.learned`, `profession.unlearned`, `recipe.learned`, `craft.completed` (con semilla, probabilidad, materiales usados y perdidos, habilidad antes y después) y `gather.completed`; métricas `craft_reagents_consumed_total.<prof>`, `craft_fail_loss_total.<prof>`, `craft_results_created_total.<prof>`, `training_spent_total.<prof>`, `professions_chosen_total.<prof>`, `craft_cancelled_total.<motivo>`, `gather_completed_total.<prof>`.
 
 ## Tasks
-- T1 | S1-S6 | Documento ODD, decisión C1 (Vigor) en la spec | principal | hecho | commit: 50bb07c
-- T2 | S5, S3 | Opcodes, datos (profesiones, recetas, nodos, instructores, estaciones, suministros) y reglas puras (colores, subida, éxito, generador sembrado) con tests | principal | hecho | commit: 47039cb (opcodes), f1eb920 (datos y reglas)
-- T3 | S1, S6 | Aprender, olvidar, recetas de instructor, SMSG_PROFESSIONS | principal | hecho | commit: f1eb920
-- T4 | S2, S6 | Nodos por semilla, recolección con Vigor, reaparición, eventos de GameObject | principal | hecho | commit: f1eb920
-- T5 | S3, S6 | Fabricación con lanzamiento, serie, fallo y subida | principal | hecho | commit: f1eb920
-- T6 | S4 | CharacterPart y migración `13_001_professions.sql` | principal | hecho | commit: f1eb920
+- T1 | S1-S6 | Documento ODD, decisión C1 (Vigor) en la spec | principal | hecho | commit: 64d5bd6
+- T2 | S5, S3 | Opcodes, datos (profesiones, recetas, nodos, instructores, estaciones, suministros) y reglas puras (colores, subida, éxito, generador sembrado) con tests | principal | hecho | commit: d53433f (opcodes), 99ffcdf (datos y reglas)
+- T3 | S1, S6 | Aprender, olvidar, recetas de instructor, SMSG_PROFESSIONS | principal | hecho | commit: 99ffcdf
+- T4 | S2, S6 | Nodos por semilla, recolección con Vigor, reaparición, eventos de GameObject | principal | hecho | commit: 99ffcdf
+- T5 | S3, S6 | Fabricación con lanzamiento, serie, fallo y subida | principal | hecho | commit: 99ffcdf
+- T6 | S4 | CharacterPart y migración `13_001_professions.sql` | principal | hecho | commit: 99ffcdf
 
 ## Cambios fuera de mi sistema
 - `game/core/contracts/s13_professions.hpp` (añadido, con cuerpos por defecto): `GatherNodeInfo`, `vigor(player)`, `gather_nodes(map_id)` (nodos activos) e `is_battle_supply(item_id)` (el 18 sabe qué objetos fabrica una profesión como suministro; su efecto sigue en los datos del 18).
@@ -49,4 +49,4 @@ L5. Posición de los nodos: zonas de aparición en datos (`nodes.json`, centro, 
 L6. Ids de objeto: tras el rebase, el 09 ya tiene materiales y herramientas (400-417, 500-506); los uso. Solo faltaban los dos suministros que fabrica Alquimia (18001, 18004), que añado a su catálogo.
 L7. Experiencia (04): cada recolección publica un `ResourceGathered` por objeto, pero solo el del recurso principal lleva el color; los secundarios (piedra) van con color gris para no dar experiencia dos veces por acción.
 L8. Estaciones: puntos fijos en `stations.json` y, si el 22 genera capitales (`PoiKind::capital`), toda capital tiene forja, yunque y alambique a 8 casillas de su centro.
-L9. Verificación: `tools/server.ps1 test` en verde (415 tests de `tf_tests`, 31 de ellos `professions_*`, y `protocol_generated_up_to_date`).
+L9. Verificación: `tools/server.ps1 test` en verde (509 tests de `tf_tests` tras el rebase, 31 de ellos `professions_*`, y `protocol_generated_up_to_date`).
