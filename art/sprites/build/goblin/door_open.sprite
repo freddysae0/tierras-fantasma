@@ -1,0 +1,50 @@
+id: build.goblin@door_open
+size: 32x32
+kind: tile
+tags: building
+legend:
+  a = bld_gloom.0
+  b = bld_gloom.1
+  c = bld_gloom.2
+  d = bld_ochre.1
+  e = bld_ochre.2
+  f = bld_ochre.3
+  g = bld_ochre.4
+  h = bld_teal.0
+  i = bld_teal.1
+  j = bld_teal.2
+  k = bld_teal.3
+  l = bld_teal.4
+---
+lkkkkilkkkikjjjjjhlkkkkilkkkkkki
+lkkkkilddddddddddddddddddkkkkkki
+lkkkkildggggggggggggggggdkkkkkki
+lkkkkildffffffffffffffffdkkkkkki
+lkkkkildfffedaaaaaaaaaffdkkkkkki
+lkkkkildfffedaaaaaaaaaffdkkkkkki
+lkkkkildfffedaaaaaaaaaffdkkkkkki
+lkkkkildfffedaaaaaaaaaffdkkkkkki
+lkkkkildfffedaaaaaaaaaffdkkkkkki
+lkkkkildfffedaaaaaaaaaffdkkkkkki
+lkkkkildfffedaaaaaaaaaffdkkkkkki
+lkkkkildfffedaaaaaaaaaffdkkkkkki
+lkkkkildfffedaaaaaaaaaffdkkkkkki
+lkkkkildfffedaaaaaaaaaffdkkkkkki
+lkkkkildfffedaaaaaaaaaffdkkkkkki
+lkkkkildfffedaaaaaaaaaffdkkkkkki
+lkkkkildfffedaaaaaaaaaffdkkkkkki
+lkkkkildfffedbbbbbbbbbffdkkkkkki
+lkkkkildfffedbbbbbbbbbffdkkkkkki
+lkkkkildfffedbbbbbbbbbffdkkkkkki
+lkkkkildfffedbbbbbbbbbffdkkkkkki
+lkkkkildfffedbbbbbbbbbffdkkkkkki
+lkkkkildfffedbbbbbbbbbffdkkkkkki
+lkkkkildfffedbbbbbbbbbffdkkkkkki
+gggggggdfffedbbbbbbbbbffdggggggg
+fffffffdfffedbbbbbbbbbffdfffffff
+fffdfffdfffedcccccccccffdffdffff
+fffffffdfffedcccccccccffdfffffff
+fffffffdfffedcccccccccffdfffffff
+eeeeeeedfffedcccccccccffdeeeeeee
+ddddddddffeeeeeeeeeeeeffdddddddd
+ddddddddffeeeeeeeeeeeeffdddddddd

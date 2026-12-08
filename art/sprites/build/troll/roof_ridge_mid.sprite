@@ -1,0 +1,44 @@
+id: build.troll@roof_ridge_mid
+size: 32x32
+kind: tile
+tags: building, overlay
+legend:
+  . = clear
+  a = bld_moss.1
+  b = bld_moss.2
+  c = bld_moss.3
+  d = bld_moss.4
+  e = bld_moss.5
+---
+................................
+................................
+................................
+................................
+.d...d...d..d...d..........d....
+.c...c...c..c...c.....c...cc....
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+dddddddddddddddddddddddddddddddd
+ddddddccccccddddddccccccddddddcc
+ccccccccccccccccccccbbbcddddcccc
+ccccccdddccccccccccccccdddddddcc
+cccccdddddccccccccccccccdddddccc
+bcccccdddccccccccccecccccccccccc
+bcccccccccccccccccdcccbbcccccccc
+ccccccccccccccccccdcdccbbbbccbbb
+cccccbbcccbbccccccbbbcccbbbbbbbc
+ccccccbbbbbccccccccccccccccccccc
+cccccccccccccccccccccccccccddddd
+ccccccccccccccccccccccccccdddddd
+cccceccccccccccccccccccccccddddc
+cccdccccccdddccccccccccecccccccc
+cccdcdcccdddddccccccccdccbbccccc
+cbbbbbccccdddcccccccccdcdcbbcccc
+bbccccccccccccccccccccbbbccbbbbb
+cccccccccbcccccbcccccccccccccccc
+cccccccccbbbccbbcccccccccccccccc
+ccccccccccbbbbbccccccccccccccccc
+cccccccceccccccccccccccccccecccc
+cccccccdcccccccdddccccccccdccccc
+cccccccdcdccccdddddcccccccdcdccc
+cccccccbbbcccccdddccccccccbbbccc
+cccccccccccccccccccccccccccccccc

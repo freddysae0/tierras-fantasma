@@ -1,0 +1,46 @@
+id: build.orc@inner_base_mid
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_basalt.1
+  b = bld_basalt.2
+  c = bld_basalt.3
+  d = wood.0
+  e = wood.1
+  f = wood.2
+  g = wood.3
+---
+ccaaacccaaaccccccaaaccccccaaaccc
+bbaacbbbaacbbbbbbaacbbbbbbaacbbb
+bbaacbbbaacbbbbbbaacbbbbbbaacbbb
+bbaacbbbaacbbbbbbaacbbbbbbaacbbb
+bbaacbbbaacbbbbbbaacbbbbbbaacbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+gggggggggggggggggggggggggggggggg
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+gffffffegffffffegffffffegffffffe
+gffffffegffffffegffffffegffffffe
+gffffffegffffffegffffffegffffffe
+gffffffegffffffegffffffegffffffe
+gffffffegffffffegffffffegffffffe
+gffffffegffffffegffffffegffffffe
+gffffffegffffffegffffffegffffffe
+gffffffegffffffegffffffegffffffe
+gffffffegffffffegffffffegffffffe
+gffffffegffffffegffffffegffffffe
+gffffffegffffffegffffffegffffffe
+gffffffegffffffegffffffegffffffe
+gffffffegffffffegffffffegffffffe
+gffffffegffffffegffffffegffffffe
+gffffffegffffffegffffffegffffffe
+gffffffegffffffegffffffegffffffe
+gffffffegffffffegffffffegffffffe
+gffffffegffffffegffffffegffffffe
+gffffffegffffffegffffffegffffffe
+gffffffegffffffegffffffegffffffe
+gffffffegffffffegffffffegffffffe
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+dddddddddddddddddddddddddddddddd

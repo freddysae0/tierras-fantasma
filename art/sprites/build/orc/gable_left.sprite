@@ -1,0 +1,50 @@
+id: build.orc@gable_left
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_basalt.0
+  b = bld_basalt.1
+  c = bld_basalt.2
+  d = bld_basalt.3
+  e = bld_basalt.4
+  f = bld_bone.3
+  g = bld_hide.0
+  h = bld_hide.1
+  i = bld_hide.2
+  j = bld_hide.3
+  k = bld_hide.4
+---
+hhhhhiifkjjhhhhhhhhhhjjfkiihhhhh
+iiiiihhhhhhiiiifjjjjjhhhhhhjjjjf
+kjjjjjjjjjjjjjjhkkkkkkkkkkkkkkkh
+kjjjjjjjjjjjjjjhkkkkkkkkkkkkkkkh
+kjjjjjjjjjjjjjjfkkkkkkkkkkkkkkkf
+kjjjjjjjjjjjjjjhkkkkkkkkkkkkkkkh
+kjijjjijjjjjjjjhkkjkkkjkkkkkkkkh
+kjijjjijjjjjjijfkkjkkkjkkkkkkjkf
+kjjjjjjjjjjjjijhkkkkkkkkkkkkkjkh
+kjjjjjjjjjjjjjjhkkkkkkkkkkkkkkkh
+kjjjjjjjjjjjjjjfkkkkkkkkkkkkkkkf
+kjjjjjjjjjjjjjjhkkkkkkkkkkkkkkkk
+kjjjjjiiiijjjjjhkkkkkkjjjjkkkkii
+kjjiiiiiiiiiijjfkkkjjjjjjjjkkiii
+kjjiiihhhhiiijjhkkkjjjhhhhkiiigg
+kiihhhhhhhhhhiihkjjhhhhhkkiiigaa
+kiihhhhhhhhhhiifkjjhhhkkiiiggeee
+hhhiiiifjjjjjhhhhhhjjkiiiigadccc
+jjjjjjjhkkkkkkkkkkkkkiiiggcadccc
+jjjjjjjhkkkkkkkkkkkiiiggddcadccc
+jjjjjjjfkkkkkkkkkkiiigedddcadccc
+jjjjjjjhkkkkkkkkiiiggaedddcadccc
+jjjijjjikkkkkkkiiigcaaacccaaabbb
+jjjijjjikkkkkiiiggaaaaaaaaaaaaaa
+jjjjjjjhkkkkiiigeeeaaaeeeeeeeeaa
+jjjjjjjhkkiiiggddddcaeddddddddca
+jjjjjjjkkiiigaeddddcaeddddddddca
+jjjjjkkiiiggcaedccdcaeddddddddca
+iijjkiiiigddcaeddddcaeddddddddca
+iikkiiiggdddcaeddddcaeddddddddca
+hkiiiggcccccaaaccccaaaccccccccaa
+kiiigaaaaaaaaaaaaaaaaaaaaaaaaaaa

@@ -1,0 +1,48 @@
+id: build.palisade@nes
+size: 32x32
+kind: object
+tags: autotile, blocks
+collision: rect 13,21,19,5; rect 13,0,6,21; rect 13,26,6,6
+legend:
+  . = clear
+  a = shadow
+  b = bld_hide.1
+  c = bld_hide.3
+  d = wood.1
+  e = wood.2
+  f = wood.3
+  g = wood.4
+  h = wood.5
+---
+.............dggfed.............
+.............dgffed.............
+.............dgffed.............
+.............dgffedaa...........
+.............dghfedaa...........
+.............dghfed.............
+.............dggfed.......hf...h
+.............dgffedahf...ggfe.gg
+.............dgffedggfe.dgffedgf
+.............dghfedgffeddgffedgf
+.............dggfedgffeddgffedgf
+.............dgffedgffeddgffedgf
+.............dgffedgffeddgffedgf
+.............dgffedgffeddgffedgf
+.............dghfedgffeddgffedgf
+.............dggfedgffeddgffedgf
+.............dgffedgffeddgffedgf
+.............dgffedccbccbccbcbcc
+.............dghfedbbbbbbbbbbbbb
+.............dggfedgffeddgffedgf
+.............dgffedgffeddgffedgf
+.............dgffedgffeddgffedgf
+.............dghfedgffeddgffedgf
+.............dggfedgffeddgffedgf
+.............dgffedddddddddddddd
+.............dgffedaaaaaaaaaaaaa
+.............dghfedaaaaaaaaaaaaa
+.............dggfed.............
+.............dgffed.............
+.............dgffedaa...........
+.............dghfedaa...........
+.............dggfed.............

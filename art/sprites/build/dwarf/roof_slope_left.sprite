@@ -1,0 +1,48 @@
+id: build.dwarf@roof_slope_left
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_granite.0
+  b = bld_granite.1
+  c = bld_granite.3
+  d = bld_granite.4
+  e = bld_slate.0
+  f = bld_slate.1
+  g = bld_slate.2
+  h = bld_slate.3
+  i = bld_slate.4
+---
+adcbeiiiiigiiiigeeeeeeeeeeeeeeee
+adcbgfhgggfihhhhhfihhhhfhggggggf
+adcbgfhgggfihhhhhfihhhhfhggggggf
+adcbgfhgggfihhhhhfihhhhfhggggggf
+adcbgfhgggfihhhhhfihhhhfhggggggf
+adcbgfhgggfihhhhhfihhhhfhggggggf
+adcbffhffffihhhhhfihhhhfhfffffff
+abbbigiiiigigggggfiggggfiiiiiiig
+adcbeeeeeeeiiiiiigiiiiigeeeeeeee
+adcbggggfihhhhfihhhhhhfhggggfhgg
+adcbggggfihhhhfihhhhhhfhggggfhgg
+adcbggggfihhhhfihhhhhhfhggggfhgg
+adcbggggfihhhhfihhhhhhfhggggfhgg
+adcbggggfihhhhfihhhhhhfhggggfhgg
+adcbfffffihhhhfihhhhhhfhfffffhff
+abbbiiiigiggggfiggggggfiiiiigiii
+adcbeeeeeiiiiigiiiiiiigeeeeeeeee
+adcbggfihhhfihhhhfhggggggfhggggg
+adcbggfihhhfihhhhfhggggggfhggggg
+adcbggfihhhfihhhhfhggggggfhggggg
+adcbggfihhhfihhhhfhggggggfhggggg
+adcbggfihhhfihhhhfhggggggfhggggg
+adcbfffihhhfihhhhfhfffffffhfffff
+abbbiigigggfiggggfiiiiiiigiiiiii
+adcbeeeiiiigiiiiigeeeeeeeeeeeeee
+adcbfihhhhfihhhfhgggggfhggggfhgg
+adcbfihhhhfihhhfhgggggfhggggfhgg
+adcbfihhhhfihhhfhgggggfhggggfhgg
+adcbfihhhhfihhhfhgggggfhggggfhgg
+adcbfihhhhfihhhfhgggggfhggggfhgg
+adcbfihhhhfihhhfhffffffhfffffhff
+abbbgiggggfigggfiiiiiigiiiiigiii

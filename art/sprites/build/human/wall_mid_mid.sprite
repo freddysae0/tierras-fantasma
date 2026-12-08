@@ -1,0 +1,45 @@
+id: build.human@wall_mid_mid
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_plaster.3
+  b = bld_plaster.4
+  c = bld_plaster.5
+  d = wood.1
+  e = wood.2
+  f = wood.3
+---
+dfedabbbbbbbbbbbbbbbbbbbbbbbbbbb
+dfedabbbbbbbbbbbbbbbbbbbbbbbbbbb
+dfedabbbbbbbbbbbbbbbbbbbbbbbbbbb
+dfedabbbbbbbbbbbbbbbbbbbbbbbbbbb
+dfedabbbbbbbbbbbbbbbbbbbbbbbbbbb
+dfedabbbbbbbbbbbbbbbbbbbbbbbbbbb
+dfedabbbbbbbbbbbbbbbbbbbbbbbbbbb
+dfedabbbbbbbbbcccccbbbbbbbbbbbbb
+dfedabbbbbbbbcccccccbbbbbbbbbbbb
+dfedabbbbbbbbbcccccbbbbbbbbbbbbb
+dfedabbbbbbbbbbbbbbbbbbbbbbbbbbb
+dfedabbbbbbbbbbbbbbbbbbbbbbbbbbb
+dfedffffffffffffffffffffffffffff
+dfddeeeeeeeeeeeeeeeeeeeeeeeeeeee
+dfddeeeeeeeeeeeeeeeeeeeeeeeeeeee
+dfeddddddddddddddddddddddddddddd
+dfedaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+dfedabbbbbbbbbbbbbbbbbbbbbbbbbbb
+dfedabbbbbbbbbbbbbbbbbbbbbbbbbbb
+dfedabbbbbbbbbbbbbbbbbbbbbbbbbbb
+dfedabbbbbbbbbbbbbbbbbbbbbbbbbbb
+dfedabbbbbbbbbbbbbbbbbbbbbbbbbbb
+dfedabbbbbbbbbbbbbbbbbbbbbbbbbbb
+dfedabbbbbbbbbbbbbbbbbbbbbbbbbbb
+dfedabbbbbbbbbbbbbbbbbbbbbbbbbbb
+dfedabbbbbbbbbbbbbaaabbbbbbbbbbb
+dfedabbbbbbbbbbbaaaaaaabbbbbbbbb
+dfedabbbbbbbbbbbbbaaabbbbbbbbbbb
+dfedabbbbbbbbbbbbbbbbbbbbbbbbbbb
+dfedabbbbbbbbbbbbbbbbbbbbbbbbbbb
+dfedabbbbbbbbbbbbbbbbbbbbbbbbbbb
+dfedabbbbbbbbbbbbbbbbbbbbbbbbbbb

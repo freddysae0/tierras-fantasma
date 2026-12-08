@@ -1,0 +1,48 @@
+id: build.undead@roof_eave_mid
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_gloom.1
+  b = bld_sail.1
+  c = bld_sail.2
+  d = bld_sail.3
+  e = bld_sail.4
+  f = iron.0
+  g = wood.0
+  h = wood.1
+  i = wood.2
+---
+gggggggggggggggggggggggggggggggg
+iiiiiiiiiiiiiiiiiiigiiiiiiiigiii
+hhhhhhhhhhhhhhhhhhhgfhhhhhhhgfii
+hhhhhhhhhhhhhhhhhhhghhhhhhhhgiii
+hhhhhhhhhhhhhhhhhhhghhhhhhhhgiii
+hhhhhhhhhhhhhhhhhhhgfhhhhhhhgfii
+ggggggggggggggggggggggggggggghhh
+ggggggggggggggggggggggggggggghhh
+gggggggggggggggggggggggggggggggg
+iiiiiiiiiiiiiiiiiiigiiiiiiiigiii
+hhhhhhhhhhhhhhhhhhhgfhhhhhhhgfii
+hhhhhhhhhhhhhhhhhhhghhhhhhhhgiii
+hhhhhhhhhhhhhhhhhhhghhhhhhhhgiii
+hhhhhhhhhhhhhhhhhhhgfhhhhhhhgfii
+ggggggggggggggggggggggggggggghhh
+ggggggggggggggggggggggggggggghhh
+gggggggggggggggggggggggggggggggg
+iiiiiiiiiiiiiiiiiiigiiiiiiiigiii
+hhhhhhhhhhhhhhhhhhhgfhhhhhhhgfii
+hhhhhhhhhhhhhhhhhhhghhhhhhhhgiii
+hhhhhhhhhhhhhhhhhhhghhhhhhhhgiii
+hhhhhhhhhhhhhhhhhhhgfhhhhhhhgfii
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+dcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdc
+dcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdc
+dcaadcdcdcaadcdcdcaadcdcdcdcdcdc
+dcaadcdcdcaadcdcdcaaaaaadcdcaaaa
+aaaadcdcaaaadcdcaaaaaaaadcdcaaaa
+aaaaaadcaaaaaadcaaaaaaaadcdcaaaa
+aaaaaadcaaaaaadcaaaaaaaadcaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

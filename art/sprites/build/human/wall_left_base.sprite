@@ -1,0 +1,48 @@
+id: build.human@wall_left_base
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_plaster.4
+  b = rock.1
+  c = rock.2
+  d = rock.3
+  e = rock.4
+  f = wood.0
+  g = wood.1
+  h = wood.2
+  i = wood.3
+---
+fiihgaaaaaaaaaaaaaaaaaaaaaaaaaaa
+fiihgaaaaaaaaaaaaaaaaaaaaaaaaaaa
+fiihgaaaaaaaaaaaaaaaaaaaaaaaaaaa
+fiihgaaaaaaaaaaaaaaaaaaaaaaaaaaa
+fiihgaaaaaaaaaaaaaaaaaaaaaaaaaaa
+fiihgaaaaaaaaaaaaaaaaaaaaaaaaaaa
+fiihgaaaaaaaaaaaaaaaaaaaaaaaaaaa
+fiihgaaaaaaaaaaaaaaaaaaaaaaaaaaa
+fiihgaaaaaaaaaaaaaaaaaaaaaaaaaaa
+fiihgaaaaaaaaaaaaaaaaaaaaaaaaaaa
+fiihgaaaaaaaaaaaaaaaaaaaaaaaaaaa
+fiihgaaaaaaaaaaaaaaaaaaaaaaaaaaa
+fiihgaaaaaaaaaaaaaaaaaaaaaaaaaaa
+fiihgaaaaaaaaaaaaaaaaaaaaaaaaaaa
+fiihgaaaaaaaaaaaaaaaaaaaaaaaaaaa
+fiihgaaaaaaaaaaaaaaaaaaaaaaaaaaa
+fiihgaaaaaaaaaaaaaaaaaaaaaaaaaaa
+fiihgaaaaaaaaaaaaaaaaaaaaaaaaaaa
+fiihgaaaaaaaaaaaaaaaaaaaaaaaaaaa
+fiihgiiiiiiiiiiiiiiiiiiiiiiiiiii
+fiihghhhhhhhhhhhhhhhhhhhhhhhhhhh
+fiihghhhhhhhhhhhhhhhhhhhhhhhhhhh
+fiihgggggggggggggggggggggggggggg
+bbeeebbbeeeebbbeeeeeeeeeebbbeeeb
+bedddcbdccccbbdccccccccccbbedddc
+bedddcbdccccbbdccccccccccbbedddc
+bbcccbbbbbbbbbbbbbbbbbbbbbbbcccb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+beeeeeebeeeeeeeebeeeeeeeeebeeeee
+bcccccbbeddddddcbedddddddcbdcccc
+bbbbbbbbccccccccbcccccccccbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb

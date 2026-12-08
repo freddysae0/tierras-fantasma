@@ -1,0 +1,48 @@
+id: build.undead@door_open
+size: 32x32
+kind: tile
+tags: building
+legend:
+  a = bld_bone.3
+  b = bld_gloom.0
+  c = bld_gloom.1
+  d = bld_gloom.2
+  e = bld_shipwood.0
+  f = bld_shipwood.1
+  g = bld_shipwood.2
+  h = bld_shipwood.3
+  i = bld_shipwood.4
+  j = iron.1
+---
+figefffffffffeeeeeefffffffffffff
+figeiiiiiiieeiiigggeeiiiiiifiiii
+figehhhhheeiibbbbbbggeehhhhfjhhh
+figehhhheeiibbbbbbbbggeehhhfhhhh
+fiiehhhheiifbbbbbbbbbggehhhfhhhh
+figehhheiigfbbbbbbbbbbggehhfjhhh
+figegggeihgfbbbbbbbbbbbgeggfgggg
+figeggeiihgfbbbbbbbbbbbggegfgggg
+figeffeiihgfbbbbbbbbbbbggeffffff
+figeiieiihgfbbbbbbbbbbbggeifiiii
+figehheiihgfbbbbbbbbbbbggehfjhhh
+figehheiihgfbbbbbbbbbbbggehfhhhh
+figehheiihgfbbbbbbbbbbbggehfhhhh
+figehheiihgfbbbbbbbbbbbggehfjhhh
+figeggeiihgfbbbbbbbbbbbggegfgggg
+figeggeiihgfbbbbbbbbbbbggegfgggg
+figeffeiihgfcccccccccccggeffffff
+figeiieiihgfcccccccccccggeifiiii
+figehheiihgfcccccccccccggehfjhhh
+figehheiihgfcccccccccccggehfhhhh
+fiiehheiihgfcccccccccccggehfhhhh
+figehheiihgfcccccccccccggehfjhhh
+figeggeiihgfcccccccccccggegfgggg
+figeggeiihgfcccccccccccggegfgggg
+figeffeiihgfcccccccccccggeffffff
+ggggggeiihgfcccccccccccggegggggg
+fffeffeiihgfdddddddddddggeffjfff
+fffeffeiihgfdddddddddddggeffffff
+fffeffeiihgfdddddddddddggeffffff
+fffeffeiihgfdddddddddddggeffafff
+fffeffeiiggggggggggggggggeffffff
+eeeeeeeiiggggggggggggggggeeeeeee

@@ -1,0 +1,48 @@
+id: build.elf@gable_left
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_elfleaf.1
+  b = bld_elfleaf.2
+  c = bld_elfleaf.3
+  d = bld_elfleaf.4
+  e = bld_whitestone.0
+  f = bld_whitestone.2
+  g = bld_whitestone.3
+  h = bld_whitestone.4
+  i = bld_whitestone.5
+---
+baaaaaabbaaaaaaccaaaaaaccaaaaaab
+accbbbbaaccbbbbaaddccccaaddcccca
+cccabbbbcccabbbbdddbccccdddbcccc
+cccabbbbcccabbbbdddbccccdddbcccc
+accabbbaaccabbbaaddbcccaaddbccca
+accabbbaaccabbbaaddbcccaaddbccca
+aacabbaaaacabbaaaadbccaaaadbccaa
+aacabbaaaacabbaaaadbccaaaadbccaa
+aaabbaaaaaabbaaaaaaccaaaaaaccaaa
+bbbaaccbbbbaaddccccaaddccccaaccb
+bbbbcccabbbbdddbccccdddbccccccca
+bbbbcccabbbbdddbccccdddbcccccchh
+bbbaaccabbbaaddbcccaaddbcccaahff
+bbbaaccabbbaaddbcccaaddbccchhfff
+bbaaaacabbaaaadbccaaaadbcchfffee
+bbaaaacabbaaaadbccaaaadbhhfffegg
+baaaaaabbaaaaaaccaaaaahhfffeeggg
+accbbbbaaccbbbbaaddcchffffeggggg
+cccabbbbcccabbbbdddhhfffeegggggg
+cccabbbbcccabbbbddhfffeeffffffff
+accabbbaaccabbbahhfffeffffffffff
+accabbbaaccabbbhfffeeifiiiiiiiii
+aacabbaaaacabhhfffehhgfhgggggggg
+aacabbaaaacahfffeehhhgfhgggggggg
+aaccccaaaahhfffehhhhhgfhgggggggg
+aaccccaaahfffeehhhhhhgfhgggggggg
+iiaccaihhfffehhhhhhhhgfhgggggggg
+hhhaahhfffeehhhhhhhhhgfhgggggggg
+hhhhhffffehhhhhhhhhhhgfhgggggggg
+gghhfffeehhhhhhhhhhhhgfhgggggggg
+fhfffeegggggggggggggggffffffffff
+hfffefffffffffffffffffffffffffff

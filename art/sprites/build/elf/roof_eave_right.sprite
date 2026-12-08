@@ -1,0 +1,49 @@
+id: build.elf@roof_eave_right
+size: 32x32
+kind: tile
+tags: blocks, building, overlay
+collision: rect 0,0,32,32
+legend:
+  . = clear
+  a = bld_elfleaf.1
+  b = bld_elfleaf.2
+  c = bld_elfleaf.3
+  d = bld_elfleaf.4
+  e = bld_whitestone.1
+  f = bld_whitestone.2
+  g = bld_whitestone.3
+  h = bld_whitestone.4
+  i = bld_whitestone.5
+---
+baaaaaabbaaaaaaccaaaaaaccaaahgfe
+accbbbbaaccbbbbaaddccccaaddchgfe
+cccabbbbcccabbbbdddbccccdddbhgfe
+cccabbbbcccabbbbdddbccccdddbhgfe
+accabbbaaccabbbaaddbcccaaddbhgfe
+accabbbaaccabbbaaddbcccaaddbhgfe
+aacabbaaaacabbaaaadbccaaaadbhgfe
+aacabbaaaacabbaaaadbccaaaadbhgfe
+aaabbaaaaaabbaaaaaaccaaaaaachgfe
+bbbaaccbbbbaaddccccaaddccccahgfe
+bbbbcccabbbbdddbccccdddbcccchgfe
+bbbbcccabbbbdddbccccdddbcccchgfe
+bbbaaccabbbaaddbcccaaddbcccahgfe
+bbbaaccabbbaaddbcccaaddbcccahgfe
+bbaaaacabbaaaadbccaaaadbccaahgfe
+bbaaaacabbaaaadbccaaaadbccaahgfe
+baaaaaabbaaaaaaccaaaaaaccaaahgfe
+accbbbbaaccbbbbaaddccccaaddchgfe
+cccabbbbcccabbbbdddbccccdddbhgfe
+cccabbbbcccabbbbdddbccccdddbhgfe
+accabbbaaccabbbaaddbcccaaddbhgfe
+accabbbaaccabbbaaddbcccaaddbhgfe
+aacabbaaaacabbaaaadbccaaaadbhgfe
+aacabbaaaacabbaaaadbccaaaadbhgfe
+aaccccaaaaccccaaaaccccaaaacchgfe
+aaccccaaaaccccaaaaccccaaaacchgfe
+iiaccaiiiiaccaiiiiaccaiiiiachgfe
+hhhaahhhhhhaahhhhhhaahhhhhhahgfe
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhgfe
+gggggggggggggggggggggggggggghgfe
+ffffffffffffffffffffffffffffhgfe
+eeeeeeeeeeeeeeeeeeeeeeeeeeeehgf.

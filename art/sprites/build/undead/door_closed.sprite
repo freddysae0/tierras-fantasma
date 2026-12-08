@@ -1,0 +1,49 @@
+id: build.undead@door_closed
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_bone.3
+  b = bld_ghost.2
+  c = bld_ghost.3
+  d = bld_shipwood.0
+  e = bld_shipwood.1
+  f = bld_shipwood.2
+  g = bld_shipwood.3
+  h = bld_shipwood.4
+  i = iron.1
+  j = iron.3
+---
+ehfdeeeeeeeeeddddddeeeeeeeeeeeee
+ehfdhhhhhhhddhhhfffddhhhhhhehhhh
+ehfdgggggddhhdgfffdffddggggeiggg
+ehfdggggddhhfdgfffdgffddgggegggg
+ehhdggggdhhffdgfffdgfffdgggegggg
+ehfdgggdhhfffdgfffdgffffdggeiggg
+ehfdfffdhgfffjjjjjjgffffdffeffff
+ehfdffdhhgfffjccccigfffffdfeffff
+ehfdeedhhgffjjcccbiifffffdeeeeee
+ehfdhhdhhgffjcccbbbifffffdhehhhh
+ehfdggdhhgffjjcbbbiifffffdgeiggg
+ehfdggdhhgfffjbbbbigfffffdgegggg
+ehfdggdhhgfffiiiiiigfffffdgegggg
+ehfdggdhhgfffdgfffdgfffffdgeiggg
+ehfdffdhhgfffdgfffdgfffffdfeffff
+ehfdffdhhgfffdgfffdgfffffdfeffff
+ehfdeedhhjjjjjjjjjjjjjjffdeeeeee
+ehfdhhdhhiiiiiiiiiiiiiiffdhehhhh
+ehfdggdhhgfffdgfffdgfffffdgeiggg
+ehfdggdhhgfffdgfffdgfffffdgegggg
+ehhdggdhhgfffdgfffdgfffffdgegggg
+ehfdggdhhgfffdgfffdgfffffdgeiggg
+ehfdffdhhgfffdgfffdgfffffdfeffff
+ehfdffdhhgfffdgfffdgfffffdfeffff
+ehfdeedhhgfffdgfffdgfffffdeeeeee
+ffffffdhhgfffdgfffdgfffffdffffff
+eeedeedhhjjjjjjjjjjjjjjffdeeieee
+eeedeedhhiiiiiiiiiiiiiiffdeeeeee
+eeedeedhhgfffdgfffdgfffffdeeeeee
+eeedeedhhgfffdgfffdgfffffdeeaeee
+eeedeedhhgfffdgfffdgfffffdeeeeee
+dddddddhhgfffdgfffdgfffffddddddd

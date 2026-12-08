@@ -1,0 +1,51 @@
+id: build.gnome@roof_eave_left
+size: 32x32
+kind: tile
+tags: blocks, building, overlay
+collision: rect 0,0,32,32
+legend:
+  . = clear
+  a = bld_brass.1
+  b = bld_brass.3
+  c = bld_verdigris.0
+  d = bld_verdigris.1
+  e = bld_verdigris.2
+  f = bld_verdigris.3
+  g = bld_verdigris.4
+  h = copper.1
+  i = copper.2
+  j = copper.3
+  k = copper.4
+---
+cgeggggggggggggggdffffffffffffee
+cgegggggggggggeegdffffffffffffee
+cgefffffffffffeegdffffffffffffee
+cgefffffffffffeegdffffffffffffee
+cgefffffffffffeegdffffffffffffee
+cgefffffffffffeegdffffffffffffee
+cgefffffffffffeegdffffffffffffee
+cgefffffffffffeegddddddddddddddd
+cgefffffffffffeegdgggggggggggggg
+cgefffffffffffeegdggggggggggggee
+cgefffffffffffeegdffffffffffffee
+cgefffffffffffeegdffffffffffffee
+cgefffffffffffeegdffffffffffffee
+cgefffffffffffeegdffffffffffffee
+cgefffffffffffeegdffffffffffffee
+cgedddddddddddddgdffffffffffffee
+cgeggggggggggggggdffffffffffffee
+cgegggggggggggeegdffffffffffffee
+cgefffffffffffeegdffffffffffffee
+cgefffffffffffeegdffffffffffffee
+cgefffffffffffeegdffffffffffffee
+cgefffffffffffeegdffffffffffffee
+cgefffffffffffeegdffffffffffffee
+cgeddddddddddddddddddddddddddddd
+cgehbahhhhhhhhhhhhhhbahhhhhhhhhh
+cgekbakkkkkkkkkkkkkkbakkkkkkkkkk
+cgejbajjjjjjjjjjjjjjbajjjjjjjjjj
+cgejbajjjjjjjjjjjjjjbajjjjjjjjjj
+cgeibaiiiiiiiiiiiiiibaiiiiiiiiii
+cgehbahhhhhhhhhhhhhhbahhhhhhhhhh
+cgecbaccccccccccccccbacccccccccc
+.ceccccccccccccccccccccccccccccc

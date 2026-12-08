@@ -1,0 +1,47 @@
+id: build.goblin@wall_mid_mid
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_ochre.1
+  b = bld_ochre.3
+  c = bld_ochre.4
+  d = bld_teal.0
+  e = bld_teal.1
+  f = bld_teal.2
+  g = bld_teal.3
+  h = bld_teal.4
+---
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+cccccccccccccccccccccccccccccccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge
+hggggehgggegfffffdhggggehgggggge

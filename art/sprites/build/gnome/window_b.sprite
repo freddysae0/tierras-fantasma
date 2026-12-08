@@ -1,0 +1,50 @@
+id: build.gnome@window_b
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_brass.0
+  b = bld_brass.1
+  c = bld_brass.3
+  d = bld_brick.1
+  e = bld_brick.2
+  f = bld_brick.3
+  g = bld_brick.4
+  h = bld_glass.1
+  i = bld_glass.2
+  j = bld_glass.3
+  k = bld_glass.4
+---
+gggggggdgggggggdgggggggdgggggggd
+gfffffedgfffffedfeeeeeedfeeeeedd
+eeeeeeedeeeeeeeddddddddddddddddd
+dddddddddddddddddddddddddddddddd
+gggdgggggggdgggggggdgggggggdgggg
+ffedgfffffedgfffffedfeeeeeddgfff
+eeedeeeeaaaaaaaaeeedddddddddeeee
+dddddddaccccccccaddddddddddddddd
+ggggggaccjjiiiicbagggggdgggggggd
+gfffffacjjiiiiiibaffffedgfffffed
+eeeeeacjjikiiiiiibaeeeedeeeeeeed
+dddddacjjiiiiiiiibaddddddddddddd
+gggdgaciiiiiiiiihbadgggggggdgggg
+eeddgaciiiiiiiihhbadgfffffedfeee
+ddddeaciiiiiiihhhbadeeeeeeeddddd
+ddddddaciiiiihhhbadddaaaaadddddd
+ggggggacbiiihhhbbaggacjiicaggggd
+geeeeeeabbbbbbbbaffacjjiiibaffed
+edddddddaaaaaaaacccajjkiiiiaeeed
+ddddddddddddbbbbbbbaiiiiiihadddd
+gggdgggggggdgggggggaiiiiihhagggg
+ffedfeeeeeddgfffffeaciiihhbagfff
+eeedddddddddeeeeeeedabihhbadeeee
+dddddddddddddddddddddaaaaadddddd
+gggggggdgggggggdgggggggdgggggggd
+gfffffedgfffffedgfffffedgfffffed
+eeeeeeedeeeeeeedeeeeeeedeeeeeeed
+dddddddddddddddddddddddddddddddd
+gggdgggggggdgggggggdgggggggdgggg
+ffedgfffffedfeeeeeddgfffffedgfff
+eeedeeeeeeedddddddddeeeeeeedeeee
+dddddddddddddddddddddddddddddddd

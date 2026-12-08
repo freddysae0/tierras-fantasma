@@ -1,0 +1,46 @@
+id: build.undead@wall_left_mid
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_shipwood.1
+  b = bld_shipwood.2
+  c = bld_shipwood.3
+  d = bld_shipwood.4
+  e = bld_shipwood.5
+  f = iron.1
+  g = iron.3
+---
+adecbaaaaaaaaaaaaaaaaaaaaaaaaaaa
+adecbaddddddddddaddddddddddddadd
+adecbaccccccccccafbbbbbbbbbbbafc
+adecbaccccccccccabbbbbbbbbbbbacc
+adecbaccccccccccabbbbbbbbbbbbacc
+adecbaccccccccccafbbbbbbbbbbbafc
+adecbabbbbbbbbbbaaaaaaaaaaaaaabb
+adecbabbbbbbbbbbaaaaaaaaaaaaaabb
+ggggggaaaaaaaaaaaaaaaaaaaaaaaaaa
+ffffffddddddddddaddddddddddddadd
+adecbaccccccccccafbbbbbbbbbbbafc
+adecbaccccccccccabbbbbbbbbbbbacc
+adecbaccccccccccabbbbbbbbbbbbacc
+adecbaccccccccccafbbbbbbbbbbbafc
+adecbabbbbbbbbbbaaaaaaaaaaaaaabb
+adecbabbbbbbbbbbaaaaaaaaaaaaaabb
+adecbaaaaaaaaaaaaaaaaaaaaaaaaaaa
+adecbaddddddddddaddddddddddddadd
+adecbaccccccccccafbbbbbbbbbbbafc
+adecbaccccccccccabbbbbbbbbbbbacc
+adecbaccccccccccabbbbbbbbbbbbacc
+adecbaccccccccccafbbbbbbbbbbbafc
+adecbabbbbbbbbbbaaaaaaaaaaaaaabb
+adecbabbbbbbbbbbaaaaaaaaaaaaaabb
+ggggggaaaaaaaaaaaaaaaaaaaaaaaaaa
+ffffffddddddddddaddddddddddddadd
+adecbaccccccccccafbbbbbbbbbbbafc
+adecbaccccccccccabbbbbbbbbbbbacc
+adecbaccccccccccabbbbbbbbbbbbacc
+adecbaccccccccccafbbbbbbbbbbbafc
+adecbabbbbbbbbbbaaaaaaaaaaaaaabb
+adecbabbbbbbbbbbaaaaaaaaaaaaaabb

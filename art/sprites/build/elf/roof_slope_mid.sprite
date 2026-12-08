@@ -1,0 +1,43 @@
+id: build.elf@roof_slope_mid
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_elfleaf.1
+  b = bld_elfleaf.2
+  c = bld_elfleaf.3
+  d = bld_elfleaf.4
+---
+baaaaaabbaaaaaaccaaaaaaccaaaaaab
+accbbbbaaccbbbbaaddccccaaddcccca
+cccabbbbcccabbbbdddbccccdddbcccc
+cccabbbbcccabbbbdddbccccdddbcccc
+accabbbaaccabbbaaddbcccaaddbccca
+accabbbaaccabbbaaddbcccaaddbccca
+aacabbaaaacabbaaaadbccaaaadbccaa
+aacabbaaaacabbaaaadbccaaaadbccaa
+aaabbaaaaaabbaaaaaaccaaaaaaccaaa
+bbbaaccbbbbaaddccccaaddccccaaccb
+bbbbcccabbbbdddbccccdddbccccccca
+bbbbcccabbbbdddbccccdddbccccccca
+bbbaaccabbbaaddbcccaaddbcccaacca
+bbbaaccabbbaaddbcccaaddbcccaacca
+bbaaaacabbaaaadbccaaaadbccaaaaca
+bbaaaacabbaaaadbccaaaadbccaaaaca
+baaaaaabbaaaaaaccaaaaaaccaaaaaab
+accbbbbaaccbbbbaaddccccaaddcccca
+cccabbbbcccabbbbdddbccccdddbcccc
+cccabbbbcccabbbbdddbccccdddbcccc
+accabbbaaccabbbaaddbcccaaddbccca
+accabbbaaccabbbaaddbcccaaddbccca
+aacabbaaaacabbaaaadbccaaaadbccaa
+aacabbaaaacabbaaaadbccaaaadbccaa
+aaabbaaaaaabbaaaaaaccaaaaaaccaaa
+bbbaaccbbbbaaddccccaaddccccaaccb
+bbbbcccabbbbdddbccccdddbccccccca
+bbbbcccabbbbdddbccccdddbccccccca
+bbbaaccabbbaaddbcccaaddbcccaacca
+bbbaaccabbbaaddbcccaaddbcccaacca
+bbaaaacabbaaaadbccaaaadbccaaaaca
+bbaaaacabbaaaadbccaaaadbccaaaaca

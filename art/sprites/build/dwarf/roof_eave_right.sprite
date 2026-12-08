@@ -1,0 +1,50 @@
+id: build.dwarf@roof_eave_right
+size: 32x32
+kind: tile
+tags: blocks, building, overlay
+collision: rect 0,0,32,32
+legend:
+  . = clear
+  a = bld_granite.0
+  b = bld_granite.1
+  c = bld_granite.2
+  d = bld_granite.3
+  e = bld_granite.4
+  f = bld_slate.0
+  g = bld_slate.1
+  h = bld_slate.2
+  i = bld_slate.3
+  j = bld_slate.4
+---
+fffffjjjjjhjjjjhffffffffffffdcba
+ihhhhgihhhgjiiiiigjiiiigihhhdcba
+ihhhhgihhhgjiiiiigjiiiigihhhdcba
+ihhhhgihhhgjiiiiigjiiiigihhhdcba
+ihhhhgihhhgjiiiiigjiiiigihhhdcba
+ihhhhgihhhgjiiiiigjiiiigihhhdcba
+igggggiggggjiiiiigjiiiigigggdcba
+jjjjjhjjjjhjhhhhhgjhhhhgjjjjdbba
+fffffffffffjjjjjjhjjjjjhffffdcba
+hgihhhhhgjiiiigjiiiiiigihhhhdcba
+hgihhhhhgjiiiigjiiiiiigihhhhdcba
+hgihhhhhgjiiiigjiiiiiigihhhhdcba
+hgihhhhhgjiiiigjiiiiiigihhhhdcba
+hgihhhhhgjiiiigjiiiiiigihhhhdcba
+ggiggggggjiiiigjiiiiiigiggggdcba
+jhjjjjjjhjhhhhgjhhhhhhgjjjjjdbba
+fffffffffjjjjjhjjjjjjjhfffffdcba
+gihhhhgjiiigjiiiigihhhhhhgihdcba
+gihhhhgjiiigjiiiigihhhhhhgihdcba
+gihhhhgjiiigjiiiigihhhhhhgihdcba
+gihhhhgjiiigjiiiigihhhhhhgihdcba
+gihhhhgjiiigjiiiigihhhhhhgihdcba
+gigggggjiiigjiiiigigggggggigdcba
+hjjjjjhjhhhgjhhhhgjjjjjjjhjjdbba
+eeeeeeeeeeeeeeeeeeeeeeeeeeeedcba
+dddddddddddddddddddddddddddddcba
+dddddddddddddddddddddddddddddcba
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbdcba
+aedaaedaaedaaedaaedaaedaaedadcba
+addaaddaaddaaddaaddaaddaaddadcba
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbdcbf
+aaaaaaaaaaaaaaaaaaaaaaaaaaaadbf.

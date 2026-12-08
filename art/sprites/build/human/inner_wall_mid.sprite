@@ -1,0 +1,45 @@
+id: build.human@inner_wall_mid
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_plaster.1
+  b = bld_plaster.2
+  c = bld_plaster.3
+  d = wood.0
+  e = wood.1
+  f = wood.2
+---
+dddddddddddddddddddddddddddddddd
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ffffffffffffffffffffffffffffffff
+bbbbbbbbbbbbbbdedabbbbbbbbbbbbbb
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc
+ccccccccccccccefebcccccccccccccc

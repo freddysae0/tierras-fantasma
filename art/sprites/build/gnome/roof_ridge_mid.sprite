@@ -1,0 +1,48 @@
+id: build.gnome@roof_ridge_mid
+size: 32x32
+kind: tile
+tags: building, overlay
+legend:
+  . = clear
+  a = bld_brass.0
+  b = bld_brass.1
+  c = bld_brass.2
+  d = bld_brass.3
+  e = bld_brass.4
+  f = bld_verdigris.1
+  g = bld_verdigris.2
+  h = bld_verdigris.3
+  i = bld_verdigris.4
+---
+...........e...............e....
+...........d...............d....
+...........d...............d....
+...........d...............d....
+...........d...............d....
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+dddedddddddedddddddedddddddedddd
+cccccccccccccccccccccccccccccccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+ifhhhhhhhhhhhhggifhhhhhhhhhhhhgg
+ifhhhhhhhhhhhhggifhhhhhhhhhhhhgg
+ifhhhhhhhhhhhhggifhhhhhhhhhhhhgg
+ifhhhhhhhhhhhhggifhhhhhhhhhhhhgg
+ifhhhhhhhhhhhhggifhhhhhhhhhhhhgg
+ifffffffffffffffifhhhhhhhhhhhhgg
+ifiiiiiiiiiiiiiiifhhhhhhhhhhhhgg
+ifiiiiiiiiiiiiggifhhhhhhhhhhhhgg
+ifhhhhhhhhhhhhggifhhhhhhhhhhhhgg
+ifhhhhhhhhhhhhggifhhhhhhhhhhhhgg
+ifhhhhhhhhhhhhggifhhhhhhhhhhhhgg
+ifhhhhhhhhhhhhggifhhhhhhhhhhhhgg
+ifhhhhhhhhhhhhggifhhhhhhhhhhhhgg
+ifhhhhhhhhhhhhggifffffffffffffff
+ifhhhhhhhhhhhhggifiiiiiiiiiiiiii
+ifhhhhhhhhhhhhggifiiiiiiiiiiiigg
+ifhhhhhhhhhhhhggifhhhhhhhhhhhhgg
+ifhhhhhhhhhhhhggifhhhhhhhhhhhhgg
+ifhhhhhhhhhhhhggifhhhhhhhhhhhhgg
+ifhhhhhhhhhhhhggifhhhhhhhhhhhhgg
+ifhhhhhhhhhhhhggifhhhhhhhhhhhhgg
+ifffffffffffffffifhhhhhhhhhhhhgg

@@ -1,0 +1,46 @@
+id: build.elf@inner_wall_mid
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_whitestone.1
+  b = bld_whitestone.2
+  c = bld_whitestone.3
+  d = bld_whitestone.4
+  e = wood.0
+  f = wood.1
+  g = wood.2
+---
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffff
+gggggggggggggggggggggggggggggggg
+bbbbbbbaacbbbbbbbbbbbbbbbbaacbbb
+cccccccbbdccccccccccccccccbbdccc
+cccccccbbdccccccccccccccccbbdccc
+cccccccbbdccccccccccccccccbbdccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+dddbddddddddddddddddddbddddddddd
+ccbbdccccccccccccccccbbdcccccccc
+ccbbdccccccccccccccccbbdcccccccc
+ccbbdccccccccccccccccbbdcccccccc
+ccbbdccccccccccccccccbbdcccccccc
+ccbbdccccccccccccccccbbdcccccccc
+ccbbdccccccccccccccccbbdcccccccc
+ccbbdccccccccccccccccbbdcccccccc
+ccbbdccccccccccccccccbbdcccccccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+dbdddddddddddddddbdddddddddddddd
+bbdcccccccccccccbbdccccccccccccc
+bbdcccccccccccccbbdccccccccccccc
+bbdcccccccccccccbbdccccccccccccc
+bbdcccccccccccccbbdccccccccccccc
+bbdcccccccccccccbbdccccccccccccc
+bbdcccccccccccccbbdccccccccccccc
+bbdcccccccccccccbbdccccccccccccc
+bbdcccccccccccccbbdccccccccccccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb

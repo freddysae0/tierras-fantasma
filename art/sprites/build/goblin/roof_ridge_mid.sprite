@@ -1,0 +1,51 @@
+id: build.goblin@roof_ridge_mid
+size: 32x32
+kind: tile
+tags: building, overlay
+legend:
+  . = clear
+  a = bld_canvas.1
+  b = bld_canvas.2
+  c = bld_canvas.3
+  d = bld_canvas.4
+  e = bld_cloth.1
+  f = bld_cloth.2
+  g = bld_cloth.3
+  h = bld_cloth.4
+  i = bld_ochre.1
+  j = bld_ochre.2
+  k = bld_ochre.3
+  l = bld_ochre.4
+---
+................................
+................................
+................................
+................................
+................................
+.......ddd.............ddd......
+lllllllbbblllllllllllllbbbllllll
+kkkkkkkdddkkkkkkkkkkkkkdddkkkkkk
+jjjjjjjbbbjjjjjjjjjjjjjbbbjjjjjj
+iiiiiiidddiiiiiiiiiiiiidddiiiiii
+fggggggbbbccccccfggggggbbbcccccc
+fgggggggdcccccccfgggggggdccccccc
+fggggggfbccccccbfggggggfbccccccb
+fffggfffbbbccbbbfffggfffbbbccbbb
+ffffffffbbbbbbbbffffffffbbbbbbbb
+effffffeabbbbbbaeffffffeabbbbbba
+heeffeehdaabbaadheeffeehdaabbaad
+fhheehhgdddaaddcfhheehhgdddaaddc
+fgghhgggdccddcccfgghhgggdccddccc
+fgggggggdcccccccfgggggggdccccccc
+fgggggggdcccccccfgggggggdccccccc
+fgggggggdcccccccfgggggggdccccccc
+fgggggggdcccccccfgggggggdccccccc
+fgggggggdcccccccfgggggggdccccccc
+fgggggggdcccccccfgggggggdccccccc
+fgggggggdcccccccfgggggggdccccccc
+fgggggggdcccccccfgggggggdccccccc
+fgggggggdcccccccfgggggggdccccccc
+fggggggfbccccccbfggggggfbccccccb
+fffggfffbbbccbbbfffggfffbbbccbbb
+ffffffffbbbbbbbbffffffffbbbbbbbb
+effffffeabbbbbbaeffffffeabbbbbba

@@ -1,0 +1,50 @@
+id: build.orc@door_open
+size: 32x32
+kind: tile
+tags: building
+legend:
+  a = bld_basalt.0
+  b = bld_basalt.1
+  c = bld_basalt.2
+  d = bld_basalt.3
+  e = bld_basalt.4
+  f = bld_gloom.0
+  g = bld_gloom.1
+  h = bld_hide.2
+  i = bld_hide.3
+  j = wood.1
+  k = wood.2
+  l = wood.3
+---
+eeeellllllllllllllllllllllllaaee
+ddddllllllllllllllllllllllllaedd
+ddddkkkkkkkkkkkkkkkkkkkkkkkkaedd
+dccdkkkkkkkkkkkkkkkkkkkkkkkkaedd
+ddddjjjjjjjjjjjjjjjjjjjjjjjjaedd
+cccccajlliihhfffffffffflkjbaaacc
+aaaaaajlliihhfffffffffflkjaaaaaa
+eeaaaejlliihhfffffffffflkjeeaaae
+ddcaedjlliihhfffffffffflkjddcaed
+ddcaedjlliihhfffffffffflkjddcaed
+ddcaedjlliihhfffffffffflkjddcaed
+ddcaedjlliihhfffffffffflkjddcaed
+ddcaedjlliihhfffffffffflkjddcaed
+ddcaedjlliihhfffffffffflkjddcaed
+ccaaacjliihhffffffffffffkjccaaac
+aaaaaajliihhffffffffffffkjaaaaaa
+eeeaaajliihhffffffffffffkjaaaeee
+cccbaejliihhffffffffffffkjcadccc
+cccbaejliihhffffffffffffkjcadccc
+cccbaejliihhffffffffffffkjcadccc
+cccbaejliihhffffffffffffkjcadccc
+cccbaejliihhffffffffffffkjcadccc
+bbbaaajliihhggggggggggggkjaaabbb
+ddddddjliihhggggggggggggkjaaaddd
+ccccccjiihhggggggggggggggjaadccc
+ccccccjiihhggggggggggggggjaadccc
+ccccccjiihhggggggggggggggjaadccc
+ccccccjiihhggggggggggggggjaadccc
+ccccccjiihhggggggggggggggjaadccc
+ccccccjiihhggggggggggggggjaadccc
+bbbbbbjggggggggggggggggggjaaabbb
+aaaaaajgcccccccccccccccccjaaaaaa

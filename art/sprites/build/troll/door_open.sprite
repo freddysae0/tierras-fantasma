@@ -1,0 +1,50 @@
+id: build.troll@door_open
+size: 32x32
+kind: tile
+tags: building
+legend:
+  a = bld_gloom.0
+  b = bld_gloom.1
+  c = bld_gloom.2
+  d = bld_moss.2
+  e = rock.1
+  f = rock.2
+  g = rock.3
+  h = rock.4
+  i = wood.1
+  j = wood.2
+  k = wood.3
+  l = wood.4
+---
+dddiiiilllllllllllllllllliiiiddd
+lllillikkkkkkkkkkkkkkkkkkillilll
+kkkillikkkkkkkkkkkkkkkkkkillikkk
+kkkiiiijjjjjjjjjjjjjjjjjjiiiikkk
+kkkiiiiiiiiiiiiiiiiiiiiiiiiiijjk
+jjjjjjjjiiiaaaaaaaaaaiiijjjjjjjj
+jjjjjjjjiiiaaaaaaaaaaaiijjjjjjjj
+iiiiiiiiijiaaaaaaaaaaaaiiiiiiiii
+dddddddiijiaaaaaaaaaaaaiiddddddd
+lllllliikjiaaaaaaaaaaaaaiillllll
+kkkkkkiikjiaaaaaaaaaaaaaiikkkkkk
+kkkkkkiikjiaaaaaaaaaaaaaiikkkkkk
+kkkkkkiikjiaaaaaaaaaaaaaiikkjjjk
+jjjjjjiikjiaaaaaaaaaaaaaiijjjjjj
+jjjjjjiikjiaaaaaaaaaaaaaiijjjjjj
+iiiiiiiikjiaaaaaaaaaaaaaiiiiiiii
+ddddddiikjiaaaaaaaaaaaaaiidddddd
+lllllliikjibbbbbbbbbbbbbiillllll
+kkkkkkiikjibbbbbbbbbbbbbiikkkkkk
+kkkkkkiikjibbbbbbbbbbbbbiikkkkkk
+kkkkkkiikjibbbbbbbbbbbbbiikkjjjk
+jjjjjjiikjibbbbbbbbbbbbbiijjjjjj
+hhhhheiikjibbbbbbbbbbbbbiieeehhh
+gggggfiikjibbbbbbbbbbbbbiieehggg
+gggggfiikjibbbbbbbbbbbbbiieehggg
+gggggfiikjibbbbbbbbbbbbbiieehggg
+gggggfiikjiccccccccccccciieehggg
+gggggfiikjiccccccccccccciieehggg
+gggggfiikjiccccccccccccciieehggg
+gggggfiikjiccccccccccccciieehggg
+fffffeiijjjjjjjjjjjjjjjjiieeefff
+eeeeeeiijjjjjjjjjjjjjjjjiieeeeee

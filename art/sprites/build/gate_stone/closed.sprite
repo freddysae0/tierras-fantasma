@@ -1,0 +1,117 @@
+id: build.gate_stone@closed
+size: 96x96
+kind: object
+tags: blocks
+collision: rect 0,72,96,21
+legend:
+  . = clear
+  a = shadow
+  b = bld_castle.1
+  c = bld_castle.2
+  d = bld_castle.3
+  e = bld_castle.4
+  f = bld_castle.5
+  g = iron.1
+  h = iron.2
+  i = iron.3
+  j = wood.0
+  k = wood.1
+  l = wood.2
+  m = wood.3
+---
+................................................................................................
+................................................................................................
+................................................................................................
+................................................................................................
+................................................................................................
+................................................................................................
+................................................................................................
+................................................................................................
+................................................................................................
+ccccc...ccccc...ccccc.....................................................ccc...ccccc...ccccc...
+fffff...fffff...fffff.....................................................fff...fffff...fffff...
+ecccb...ecccb...ecccb.....................................................ecb...ecccb...ecccb...
+ecccb...ecccb...ecccb.....................................................ecb...ecccb...ecccb...
+ecccbcccecccbcccecccbc....................................................ecbcccecccbcccecccbccc
+ecccbfffecccbfffecccbf....................................................ecbfffecccbfffecccbfff
+eccccccbdccccccccccccb....................................................eccccccccccccbdccccccb
+dbbbbbbbdbbbbbbbbbbbbb....................................................dbbbbbbbbbbbbbdbbbbbbb
+dbbbbbbbbbbbbbbbbbbbbb....................................................dbbbbbbbbbbbbbbbbbbbbb
+dddddddcdddddddcdddddd....................................................dddddcdddddddcdddddddc
+dddddddcdddddddcdddddd....................................................dddddcdddddddcdddddddc
+dddddddcdddddddcdddddd....................................................dddddcdddddddcdddddddc
+dddddddcdddddddcdddddd....................................................dddddcdddddddcdddddddc
+cccccccccccccccccccccc....................................................cccccccccccccccccccccc
+dddddddcdddddddcdddddd..ccccc...ccccc...ccccc...ccccc...ccccc...ccccc...ccdddddcdddddddcdddddddc
+dddddddcdddddddcdddddd..fffff...fffff...fffff...fffff...fffff...fffff...ffdddddcdddddddcdddddddc
+dddddddcdddddddcdddddd..ecccb...ecccb...ecccb...ecccb...ecccb...ecccb...ecdddddcdddddddcdddddddc
+dddddddcdddddddcddddcd..dbbbb...ebbbb...dbbbb...ebbbb...dbbbb...ebbbb...dbccdddcdddddddcdddddddc
+cccccddccccccddccccccdccdbbbbcccdbbbbcccdbbbbcccdbbbbcccdbbbbcccdbbbbcccdbcccddccccccddccccccddc
+fffffcccfffffcccfffffcffeeeedfffeeeedfffeeeedfffeeeedfffeeeedfffeeeedfffeefffcccfffffcccfffffccc
+ecccbddcecccbddcecccbdcbdccccccccccccccbdccccccccccccccbdccccccccccccccbdcecbddcecccbddcecccbddc
+ecccbddcecccbddcecccbccbdccccccccccccccbdccccccccccccccbdccccccccccccccbdcecbddcecccbddcecccbddc
+ecccbcccecccbcccecccbccbdccccccccccccccbdccccccccccccccbdccccccccccccccbdcecbcccecccbcccecccbccc
+ecccbfffecccbfffecccbfdcdddddddcdddddddcdddddddcdddddddcdddddddcdddddddcddecbfffecccbfffecccbfff
+eccccccbdccccccccccccbdcdddddddcdddddddcdddddddcdddddddcdddddddcdddddddcddeccccccccccccbdccccccb
+dbbbbbbbdbbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccdbbbbbbbbbbbbbdbbbbbbb
+dbbbbbbbbbbbbbbbbbbbbbdcdddddddcdddddddcdddddddcdddddddcdddddddcdddddddcdddbbbbbbbbbbbbbbbbbbbbb
+eeeeeeeeeeeeeeebeeeeeddccccccddccccccddccccccddccccccddccccccddccccccddccceeeeebeeeeeeeeeeeeeeeb
+eccccccccccccccbdccccbdcfffffddcfffffddcfffffddcfffffddcfffffddcfffffddcffeccccbdccccccccccccccb
+eccccccccccccccbdccccbdcecccbddcecccbddcecccbddcecccbddcecccbddcecccbddcececcccbdccccccccccccccb
+eccccccccccccccbdccccbdcdbbbbddcebbbbddcdbbbbddcebbbbddcdbbbbddcebbbbddcdbeccccbdccccccccccccccb
+eccccccccccccccbdccccbccdbbbbcccdbbbbcccdbbbbcccdbbbbcccdbbbbcccdbbbbcccdbeccccbdccccccccccccccb
+eccccccccccccccbdccccbffeeeedfffeeeedfffeeeedfffeeeedfffeeeedfffeeeedfffeeeccccbdccccccccccccccb
+ebbbbbbbbbbbbbbbdbbbbbcbdccccccccccccccbdccccccccccccccbdccccccccccccccbdcdbbbbbdbbbbbbbbbbbbbbb
+dbbbbbbbbbbbbbbbbbbbbbcbdccccccccccccccbdccccccccccccccbdccccccccccccccbdcdbbbbbbbbbbbbbbbbbbbbb
+eeeeeeebeeeeeeeeeeeeedcbdccccccccccccccbdccccccccccccccbdccccccccccccccbdceeeeeeeeeeeeebeeeeeeed
+eccccccbdccccccccccccbcbdccccccccccccccbdccccccccccccccbdccccccccccccccbdceccccccccccccbdccccccb
+eccccccbdccccccccccccbcbdccccccccccccccbdccccccccccccccbdccccccccccccccbdceccccccccccccbdccccccb
+eccccccbdccccccccccccbbbdbbbbbbbbbbbbbbbdbbbbbbbbbbbbbbbdbbbbbbbbbbbbbbbdbeccccccccccccbdccccccb
+eccccccbdccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeccccccccccccbdccccccb
+eccccccbdccccccccccccbeeeeeeeeebeeeeeeeeeeeeeeebeeeeeeeeeeeeeeebeeeeeeeeeeeccccccccccccbdccccccb
+dbbbbbbbdbbbbbbbbbbbbbcccccccccbdccccccccccccccbdccccccccccccccbdcccccccccdbbbbbbbbbbbbbdbbbbbbb
+dbbbbbbbbbbbbbbbbbbbbbcccccccccbdccccccccccccccbdccccccccccccccbdcccccccccdbbbbbbbbbbbbbbbbbbbbb
+eeeeeeeeeeeeeeebeeeeedcccccccccbdccccccccccccccbdccccccccccccccbdccccccccceeeeebeeeeeeeeeeeeeeeb
+eccccccccccccccbdccccbcccccccccbdccccccccddeeeeeddddeeeccccccccbdccccccccceccccbdccccccccccccccb
+eccccccccccccccbdccccbcccccccccbdccccccddddeeeeeddddeeeeeccccccbdccccccccceccccbdccccccccccccccb
+eccccccccccccccbdccccbbbbbbbbbbbdbbbbedddddkmlljjmllleeeeddbbbbbdbbbbbbbbbeccccbdccccccccccccccb
+eccccccccccccccbdccccbbbbbbbbbbbbbbbeeeddllhmllhjmlhlkmeddddbbbbbbbbbbbbbbeccccbdccccccccccccccb
+eccccccccccccccbdccccbebeeeeeeeeeeeeeeehlllhmllhjmlhlkmhlddddeeeeeeeeeebeeeccccbdccccccccccccccb
+ebbbbbbbbbbbbbbbdbbbbbcbdcccccccccceeekhlllhmllhjmlhlkmhlldddccccccccccbdcdbbbbbdbbbbbbbbbbbbbbb
+dbbbbbbbbbbbbbbbbbbbbbcbdccccccccceeelkhlllhmllhjmlhlkmhllkdeecccccccccbdcdbbbbbbbbbbbbbbbbbbbbb
+eeeeeeebeeeeeeeeeeeeedcbdccccccccdddeggggggggggggggggggggggeeeeccccccccbdceeeeeeeeeeeeebeeeeeeed
+eccccccbdccccccccccccbcbdccccccccdddllkhlllhmllhjmlhlkmhllkheeeccccccccbdceccccccccccccbdccccccb
+eccccccbdccccccccccccbcbdccccccccddhllkhlllhmllhjmlhlkmhllkhleeccccccccbdceccccccccccccbdccccccb
+eccccccbdccccccccccccbbbdbbbbbbbdddhllkhlllhmllhjmlhlkmhllkhleedbbbbbbbbdbeccccccccccccbdccccccb
+eccccccbdccccccccccccbbbbbbbbbbbeddhiiihiiihiiihiiihiiihiiihidddbbbbbbbbbbeccccccccccccbdccccccb
+eccccccbdccccccccccccbeeeeeeeeebeemhggghggghggghggghggghggghglddeeeeeeeeeeeccccccccccccbdccccccb
+dbbbbbbbdbbbbbbbbbbbbbccccccccceeeggggggggggggggggggggggggggggdddcccccccccdbbbbbbbbbbbbbdbbbbbbb
+dbbbbbbbbbbbbbbbbbbbbbccccccccceeemhllkhlllhmllhjmlhlkmhllkhlldddcccccccccdbbbbbbbbbbbbbbbbbbbbb
+eeeeeeeeeeeeeeebeeeeedccccccccceemmhllkhlllhmllhjmlhlkmhllkhlldddccccccccceeeeebeeeeeeeeeeeeeeeb
+eccccccccccccccbdccccbccccccccceemmhllkhlllhmllhjmlhlkmhllkhlldddccccccccceccccbdccccccccccccccb
+eccccccccccccccbdccccbccccccccceemmhllkhlllhmllhjmlhlkmhllkhlldddccccccccceccccbdccccccccccccccb
+eccccccccccccccbdccccbbbbbbbbbbeemmhllkhlllhmllhjmlhlkmhllkhlldddbbbbbbbbbeccccbdccccccccccccccb
+eccccccccccccccbdccccbbbbbbbbbbeegggggggggggggggggggggggggggggddbbbbbbbbbbeccccbdccccccccccccccb
+eccccccccccccccbdccccbebeeeeeeeddmmhllkhlllhmllhjmlhlkmhllkhlledeeeeeeebeeeccccbdccccccccccccccb
+ebbbbbbbbbbbbbbbdbbbbbcbdccccccddmmhllkhlllhmllhjmlhlkmhllkhlleecccccccbdcdbbbbbdbbbbbbbbbbbbbbb
+dbbbbbbbbbbbbbbbbbbbbbcbdccccccddmmhllkhlllhmllhjmlhlkmhllkhlleecccccccbdcdbbbbbbbbbbbbbbbbbbbbb
+eeeeeeebeeeeeeeeeeeeedcbdccccccddmmhllkhlllhmllhjmlhlkmhllkhlleecccccccbdceeeeeeeeeeeeebeeeeeeed
+eccccccbdccccccccccccbcbdccccccddmmhllkhlllhmllhjmlhlkmhllkhlleecccccccbdceccccccccccccbdccccccb
+eccccccbdccccccccccccbcbdccccccddgggggggggggggggggggggggggggggeecccccccbdceccccccccccccbdccccccb
+eccccccbdccccccccccccbbbdbbbbbbeegghggghggghggghggghggghggghggdebbbbbbbbdbeccccccccccccbdccccccb
+eccccccbdccccccccccccbbbbbbbbbbeemmhllkhlllhmllhjmlhlkmhllkhllddbbbbbbbbbbeccccccccccccbdccccccb
+eccccccbdccccccccccccbeeeeeeeeeeemmhllkhlllhmllhjmlhlkmhllkhllddeeeeeeeeeeeccccccccccccbdccccccb
+dbbbbbbbdbbbbbbbbbbbbbccccccccceemmhllkhlllhmllhjmlhlkmhllkhlldddcccccccccdbbbbbbbbbbbbbdbbbbbbb
+dbbbbbbbbbbbbbbbbbbbbbccccccccceemmhllkhlllhmllhjmlhlkmhllkhlldddcccccccccdbbbbbbbbbbbbbbbbbbbbb
+eeeeeeeeeeeeeeebeeeeedccccccccceegggggggggggggggggggggggggggggdddccccccccceeeeebeeeeeeeeeeeeeeeb
+eccccccccccccccbdccccbccccccccceemmhllkhlllhmllhjmlhlkmhllkhlldddccccccccceccccbdccccccccccccccb
+eccccccccccccccbdccccbccccccccceemmhllkhlllhmllhjmlhlkmhllkhlldddccccccccceccccbdccccccccccccccb
+eccccccccccccccbdccccbbbbbbbbbbeemmlllkmlllkmlljjmlllkmlllkmllddcbbbbbbbbbeccccbdccccccccccccccb
+eccccccccccccccbdccccbbbbbbbbbbedmmlllkmlllkmlljjmlllkmlllkmllddbbbbbbbbbbeccccbdccccccccccccccb
+eccccccccccccccbdccccbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeccccbdccccccccccccccb
+cbbbbbbbbbbbbbbbcbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacbbbbbcbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbb....................................................bbbbbbbbbbbbbbbbbbbbbb
+aaaaaaaaaaaaaaaaaaaaaa....................................................aaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaa....................................................aaaaaaaaaaaaaaaaaaaaaa
+................................................................................................
+................................................................................................
