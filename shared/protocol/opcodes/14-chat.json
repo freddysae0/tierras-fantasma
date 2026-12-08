@@ -1,227 +1,159 @@
 {
   "system": "14-chat",
-  "range": [
-    "0x0E00",
-    "0x0EFF"
-  ],
-  "notes": "PROVISIONAL: propuesta del cliente para simular el servidor. Se sustituye por el archivo del agente de este sistema al mezclar las ramas; el cliente solo usa los nombres. Opcodes del sistema 14 (docs/sistemas/14-chat.md). Propuesta del cliente a partir de la tabla de mensajes de la spec.",
+  "doc": "Chat: decir, gritar, emote, susurro, facción, grupo, hermandad, canales fijos y mensajes del servidor (docs/sistemas/14-chat.md).",
+  "range": ["0x0E00", "0x0EFF"],
   "enums": {
-    "ChatType": {
+    "ChatMsgType": {
       "type": "u8",
-      "doc": "Tipo de mensaje de chat (14-chat.md).",
+      "doc": "Tipo de mensaje de chat (14-chat.md). WHISPER_INFORM solo lo envía el servidor: la copia que recibe quien susurra (R10).",
       "values": [
-        "CHAT_SAY",
-        "CHAT_YELL",
-        "CHAT_EMOTE",
-        "CHAT_WHISPER",
-        "CHAT_PARTY",
-        "CHAT_RAID",
-        "CHAT_GUILD",
-        "CHAT_OFFICER",
-        "CHAT_CHANNEL",
-        "CHAT_WHISPER_INFORM",
-        "CHAT_SYSTEM"
+        "CHAT_MSG_SAY",
+        "CHAT_MSG_YELL",
+        "CHAT_MSG_EMOTE",
+        "CHAT_MSG_WHISPER",
+        "CHAT_MSG_WHISPER_INFORM",
+        "CHAT_MSG_PARTY",
+        "CHAT_MSG_GUILD",
+        "CHAT_MSG_FACTION",
+        "CHAT_MSG_CHANNEL"
       ]
     },
     "ChatRestriction": {
       "type": "u8",
-      "doc": "Motivo de SMSG_CHAT_RESTRICTED (14-chat.md).",
+      "doc": "Motivo de SMSG_CHAT_RESTRICTED (14-chat.md). NEW_CHARACTER e INVALID_LINK quedan reservados para cuando se implementen R27 y R23.",
       "values": [
-        "CHAT_MUTED",
-        "CHAT_THROTTLED",
-        "CHAT_DUPLICATE",
-        "CHAT_FILTERED",
-        "CHAT_TOO_LONG",
-        "CHAT_NEW_CHARACTER",
-        "CHAT_NOT_IN_TRADE_AREA",
-        "CHAT_READ_ONLY_CHANNEL",
-        "CHAT_INVALID_LINK",
-        "CHAT_NO_REPLY_TARGET"
+        "CHAT_RESTRICTED_MUTED",
+        "CHAT_RESTRICTED_THROTTLED",
+        "CHAT_RESTRICTED_DUPLICATE",
+        "CHAT_RESTRICTED_FILTERED",
+        "CHAT_RESTRICTED_TOO_LONG",
+        "CHAT_RESTRICTED_NEW_CHARACTER",
+        "CHAT_RESTRICTED_NOT_IN_TRADE_AREA",
+        "CHAT_RESTRICTED_READ_ONLY_CHANNEL",
+        "CHAT_RESTRICTED_INVALID_LINK",
+        "CHAT_RESTRICTED_NO_REPLY_TARGET",
+        "CHAT_RESTRICTED_NOT_IN_GROUP",
+        "CHAT_RESTRICTED_NOT_IN_GUILD",
+        "CHAT_RESTRICTED_UNAVAILABLE",
+        "CHAT_RESTRICTED_INVALID_TYPE"
+      ]
+    },
+    "ChatChannelNotify": {
+      "type": "u8",
+      "doc": "Aviso de SMSG_CHANNEL_NOTIFY (R13).",
+      "values": [
+        "CHANNEL_JOINED",
+        "CHANNEL_LEFT",
+        "CHANNEL_ZONE_CHANGED",
+        "CHANNEL_NOT_MEMBER",
+        "CHANNEL_UNKNOWN"
       ]
     },
     "ServerMessageKind": {
       "type": "u8",
-      "doc": "Tipo de SMSG_SERVER_MESSAGE (14-chat.md).",
+      "doc": "Tipo de SMSG_SERVER_MESSAGE: texto amarillo del sistema, anuncio a todos, aviso de defensa de la zona o salida de un comando.",
       "values": [
-        "SERVER_ANNOUNCE",
-        "SERVER_SHUTDOWN",
-        "SERVER_BELL_WARNING"
-      ]
-    },
-    "ChatReportResult": {
-      "type": "u8",
-      "doc": "Resultado de CMSG_CHAT_REPORT (14-chat.md).",
-      "values": [
-        "REPORT_RECEIVED",
-        "REPORT_INVALID_MESSAGE",
-        "REPORT_ALREADY_REPORTED",
-        "REPORT_THROTTLED"
+        "SERVER_MSG_INFO",
+        "SERVER_MSG_ANNOUNCE",
+        "SERVER_MSG_DEFENSE",
+        "SERVER_MSG_COMMAND"
       ]
     }
   },
   "opcodes": [
     {
-      "opcode": "0x0E01",
+      "opcode": "0x0E00",
       "name": "CMSG_MESSAGECHAT",
-      "service": "worldserver",
       "direction": "client_to_server",
       "state": "in_world",
       "fields": [
-        {
-          "name": "chat_type",
-          "type": "u8",
-          "enum": "ChatType"
-        },
-        {
-          "name": "target_name",
-          "type": "string"
-        },
-        {
-          "name": "channel_id",
-          "type": "u32"
-        },
-        {
-          "name": "text",
-          "type": "string"
-        }
+        {"name": "chat_type", "type": "u8", "enum": "ChatMsgType"},
+        {"name": "target_name", "type": "string"},
+        {"name": "channel_id", "type": "u32"},
+        {"name": "text", "type": "string"}
       ],
-      "doc": "Mensaje de chat (14)."
+      "doc": "Un mensaje de chat. target_name solo en susurro (vacío = responder al último que te susurró, R11); channel_id solo en CHAT_MSG_CHANNEL. Una línea que empieza por '.' es un comando (sistema 19)."
+    },
+    {
+      "opcode": "0x0E01",
+      "name": "SMSG_MESSAGECHAT",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "message_id", "type": "u64"},
+        {"name": "chat_type", "type": "u8", "enum": "ChatMsgType"},
+        {"name": "channel_id", "type": "u32"},
+        {"name": "sender_guid", "type": "u64"},
+        {"name": "sender_name", "type": "string"},
+        {"name": "sender_flags", "type": "u8"},
+        {"name": "language_garbled", "type": "u8"},
+        {"name": "text", "type": "string"}
+      ],
+      "doc": "Un mensaje entregado. message_id es del servidor y el mismo en todas las copias (R36). En WHISPER_INFORM, sender_guid y sender_name son los del destinatario. language_garbled = 1 si el texto llega en la lengua de la otra facción (R7). sender_flags: bit 0 GM (reservado, R45)."
     },
     {
       "opcode": "0x0E02",
-      "name": "SMSG_MESSAGECHAT",
-      "service": "worldserver",
+      "name": "SMSG_CHAT_PLAYER_NOT_AVAILABLE",
       "direction": "server_to_client",
       "state": "in_world",
       "fields": [
-        {
-          "name": "message_id",
-          "type": "u64"
-        },
-        {
-          "name": "chat_type",
-          "type": "u8",
-          "enum": "ChatType"
-        },
-        {
-          "name": "channel_id",
-          "type": "u32"
-        },
-        {
-          "name": "sender_guid",
-          "type": "u64"
-        },
-        {
-          "name": "sender_name",
-          "type": "string"
-        },
-        {
-          "name": "sender_flags",
-          "type": "u8"
-        },
-        {
-          "name": "language_garbled",
-          "type": "u8"
-        },
-        {
-          "name": "text",
-          "type": "string"
-        }
+        {"name": "target_name", "type": "string"}
       ],
-      "doc": "Mensaje de chat recibido (14). sender_flags: 1 GM, 2 ausente, 4 ocupado."
+      "doc": "El susurro no se entregó. Siempre la misma respuesta, sea inexistente, desconectado, otra facción, te ignora o cuenta protegida, para no revelar cuál (R9). target_name tal como lo escribió el jugador."
     },
     {
       "opcode": "0x0E03",
-      "name": "SMSG_CHAT_PLAYER_NOT_AVAILABLE",
-      "service": "worldserver",
-      "direction": "server_to_client",
-      "state": "in_world",
-      "fields": [
-        {
-          "name": "target_name",
-          "type": "string"
-        }
-      ],
-      "doc": "El destinatario del susurro no está (14)."
-    },
-    {
-      "opcode": "0x0E04",
-      "name": "SMSG_CHAT_RESTRICTED",
-      "service": "worldserver",
-      "direction": "server_to_client",
-      "state": "in_world",
-      "fields": [
-        {
-          "name": "reason",
-          "type": "u8",
-          "enum": "ChatRestriction"
-        },
-        {
-          "name": "seconds_left",
-          "type": "u32"
-        }
-      ],
-      "doc": "El mensaje no se ha enviado y por qué (14)."
-    },
-    {
-      "opcode": "0x0E05",
-      "name": "CMSG_CHAT_REPORT",
-      "service": "worldserver",
+      "name": "CMSG_JOIN_CHANNEL",
       "direction": "client_to_server",
       "state": "in_world",
       "fields": [
-        {
-          "name": "message_id",
-          "type": "u64"
-        },
-        {
-          "name": "category",
-          "type": "u8"
-        },
-        {
-          "name": "comment",
-          "type": "string"
-        }
+        {"name": "channel_id", "type": "u32"}
       ],
-      "doc": "Reporta un mensaje recibido (14)."
+      "doc": "Volver a un canal fijo (general, comercio, defensa, buscar grupo). No hay canales creados por jugadores."
     },
     {
-      "opcode": "0x0E06",
-      "name": "SMSG_CHAT_REPORT_RESULT",
-      "service": "worldserver",
+      "opcode": "0x0E04",
+      "name": "CMSG_LEAVE_CHANNEL",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "channel_id", "type": "u32"}
+      ],
+      "doc": "Salir de un canal fijo."
+    },
+    {
+      "opcode": "0x0E05",
+      "name": "SMSG_CHANNEL_NOTIFY",
       "direction": "server_to_client",
       "state": "in_world",
       "fields": [
-        {
-          "name": "result",
-          "type": "u8",
-          "enum": "ChatReportResult"
-        }
+        {"name": "notify", "type": "u8", "enum": "ChatChannelNotify"},
+        {"name": "channel_id", "type": "u32"},
+        {"name": "zone_id", "type": "u32"}
       ],
-      "doc": "Resultado del reporte (14)."
+      "doc": "Cambio en un canal: unido, salido, cambio de zona del canal general, no eres miembro, canal desconocido."
+    },
+    {
+      "opcode": "0x0E06",
+      "name": "SMSG_CHAT_RESTRICTED",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "reason", "type": "u8", "enum": "ChatRestriction"},
+        {"name": "seconds_left", "type": "u32"}
+      ],
+      "doc": "El mensaje no se entregó y por qué. seconds_left en MUTED y THROTTLED (0 si no aplica). Nunca dice qué palabra bloqueó el filtro (R20)."
     },
     {
       "opcode": "0x0E07",
       "name": "SMSG_SERVER_MESSAGE",
-      "service": "worldserver",
       "direction": "server_to_client",
-      "state": "in_world",
+      "state": "authenticated",
       "fields": [
-        {
-          "name": "kind",
-          "type": "u8",
-          "enum": "ServerMessageKind"
-        },
-        {
-          "name": "text_key",
-          "type": "string"
-        },
-        {
-          "name": "text",
-          "type": "string"
-        }
+        {"name": "kind", "type": "u8", "enum": "ServerMessageKind"},
+        {"name": "text", "type": "string"}
       ],
-      "doc": "Aviso del servidor (14)."
+      "doc": "Mensaje del sistema o anuncio (texto ya en español). No se puede ignorar (R46)."
     }
   ]
 }

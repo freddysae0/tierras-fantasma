@@ -19,6 +19,7 @@ var _create: Button
 var _selected := {}
 var _list_arrived := false
 var _autocreated := false
+var _closed := PacketDispatcher.new()
 
 
 func _ready() -> void:
@@ -30,6 +31,10 @@ func _ready() -> void:
 	controller.entered_world.connect(_on_entered_world)
 	controller.first_login_intro.connect(func(race: int, text: int) -> void: Game.session["intro"] = {"race_id": race, "text_id": text})
 	Game.world.disconnected.connect(_on_disconnected)
+	# The server closes sessions idle for 15 minutes here (02, R4), among others.
+	_closed.register(Opcodes.SMSG_SESSION_CLOSED, func(f: Dictionary) -> void:
+		Game.logout_with_notice("SESSION_CLOSED_%s" % Opcodes.SessionCloseReason.find_key(f["reason"])))
+	Game.world.packet_received.connect(_closed.dispatch)
 	controller.refresh()
 	_warn_if_slow()
 
@@ -134,7 +139,7 @@ func _on_entered_world(character: Dictionary, position: Dictionary) -> void:
 
 func _on_disconnected(reason: String) -> void:
 	if reason != Transport.LOCAL_CLOSE:
-		Game.logout_to_login()
+		Game.logout_with_notice("LOGIN_DISCONNECTED")
 
 
 func _ask_delete() -> void:

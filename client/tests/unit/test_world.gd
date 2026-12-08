@@ -240,3 +240,28 @@ func test_world_map_knows_cached_chunks_only() -> void:
 	var known := map.known_chunks()
 	assert_eq(known.keys(), [Vector2i(3, 4)])
 	cache.clear()
+
+
+func test_old_acks_are_ignored() -> void:
+	var p := LocalPlayer.new(Vector2(10, 10), 4.0)
+	for i in 4:
+		p.tick(3)
+	p.acknowledge(3, Vector2(10.6, 10), 4.0)
+	var after := p.position
+	p.acknowledge(2, Vector2(0, 0), 4.0)  # late, unreliable channel
+	assert_eq(p.position, after, "an older ACK changes nothing")
+
+
+func test_teleport_resets_the_prediction() -> void:
+	var p := LocalPlayer.new(Vector2(10, 10), 4.0)
+	for i in 3:
+		p.tick(3)
+	p.teleport(Vector2(200, 300), 0)
+	assert_eq(p.position, Vector2(200, 300))
+	assert_eq(p.pending.size(), 0)
+	p.acknowledge(3, Vector2(10.6, 10), 4.0)  # an ACK from before the teleport
+	assert_eq(p.position, Vector2(200, 300), "ignored")
+	p.tick(3)
+	p.acknowledge(4, Vector2(200.2, 300), 4.0)
+	assert_almost_eq(p.position.x, 200.2, 0.0001)
+	assert_eq(p.corrections, 0)

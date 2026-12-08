@@ -1,0 +1,50 @@
+{
+  "notes": "Tipos de nodo de recolección (gather_node_template de docs/sistemas/12-botin.md) y dónde aparecen. vigor_cost en puntos de Vigor (decisión C1). El primer botín es seguro; los demás tiran chance_pct. spawns: con ITerrain se usan sus regiones (per_region nodos alrededor del centro de cada región de tierra, con los tipos de la primera regla cuyo max_region_level alcanza el nivel de la región) y la semilla del mapa; sin regiones, las zonas fijas de areas con la semilla seed.",
+  "node_types": [
+    {
+      "node_type": 1, "name": "Veta de cobre", "profession_id": 1, "level": 5,
+      "required_skill": 1, "skill_yellow": 25, "skill_green": 50, "skill_grey": 100,
+      "vigor_cost": 2, "cast_ms": 3000, "charges_min": 2, "charges_max": 3, "respawn_seconds": 300,
+      "loot": [ { "item_id": 400, "min": 1, "max": 3 }, { "item_id": 403, "min": 1, "max": 1, "chance_pct": 40 } ]
+    },
+    {
+      "node_type": 2, "name": "Veta de estaño", "profession_id": 1, "level": 12,
+      "required_skill": 65, "skill_yellow": 90, "skill_green": 115, "skill_grey": 165,
+      "vigor_cost": 3, "cast_ms": 3000, "charges_min": 2, "charges_max": 3, "respawn_seconds": 600,
+      "loot": [ { "item_id": 401, "min": 1, "max": 2 }, { "item_id": 403, "min": 1, "max": 1, "chance_pct": 40 } ]
+    },
+    {
+      "node_type": 3, "name": "Ruda", "profession_id": 2, "level": 5,
+      "required_skill": 1, "skill_yellow": 25, "skill_green": 50, "skill_grey": 100,
+      "vigor_cost": 2, "cast_ms": 3000, "charges_min": 1, "charges_max": 1, "respawn_seconds": 300,
+      "loot": [ { "item_id": 404, "min": 1, "max": 2 } ]
+    },
+    {
+      "node_type": 4, "name": "Salvia", "profession_id": 2, "level": 7,
+      "required_skill": 15, "skill_yellow": 40, "skill_green": 65, "skill_grey": 115,
+      "vigor_cost": 2, "cast_ms": 3000, "charges_min": 1, "charges_max": 1, "respawn_seconds": 300,
+      "loot": [ { "item_id": 405, "min": 1, "max": 2 } ]
+    },
+    {
+      "node_type": 5, "name": "Caléndula", "profession_id": 2, "level": 12,
+      "required_skill": 50, "skill_yellow": 75, "skill_green": 100, "skill_grey": 150,
+      "vigor_cost": 3, "cast_ms": 3000, "charges_min": 1, "charges_max": 1, "respawn_seconds": 450,
+      "loot": [ { "item_id": 406, "min": 1, "max": 2 } ]
+    }
+  ],
+  "spawns": {
+    "seed": 1347,
+    "maps": [ 0 ],
+    "per_region": 6,
+    "region_radius": 12.0,
+    "region_rules": [
+      { "max_region_level": 10, "node_types": [ 1, 3, 4 ] },
+      { "max_region_level": 60, "node_types": [ 1, 2, 4, 5 ] }
+    ],
+    "areas": [
+      { "map_id": 0, "x": 20.0, "y": 20.0, "radius": 12.0, "count": 4, "node_types": [ 1 ] },
+      { "map_id": 0, "x": 20.0, "y": 45.0, "radius": 12.0, "count": 6, "node_types": [ 3, 4 ] },
+      { "map_id": 0, "x": 60.0, "y": 20.0, "radius": 15.0, "count": 4, "node_types": [ 2, 5 ] }
+    ]
+  }
+}

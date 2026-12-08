@@ -1,0 +1,24 @@
+###############################################################################
+# s08_creatures.conf.dist · Criaturas y PNJ
+# (docs/sistemas/08-criaturas-y-pnj.md)
+###############################################################################
+
+# Segundos que se queda el cadáver de una criatura (R22) y, si ya se ha
+# despojado del todo, segundos hasta que desaparece.
+Creatures.CorpseSeconds = 300
+Creatures.LootedCorpseSeconds = 60
+
+# Las criaturas quietas sin ningún jugador a esta distancia (casillas) no
+# ejecutan IA (R25).
+Creatures.SleepRadius = 40
+
+# Distancia de combate para hablar con un PNJ (R18) y a la que se cierra su ventana.
+Creatures.InteractRange = 4
+Creatures.GossipCloseRange = 6
+
+# Semilla del generador de niveles, merodeo y tiempos de reaparición al azar.
+# Los puntos de aparición no dependen de ella: salen de la semilla del mundo.
+Creatures.Seed = 1347
+
+# Mapa cuyos puntos de interés (22) anclan las apariciones.
+Creatures.WorldMap = 0

@@ -1,0 +1,292 @@
+{
+  "system": "16-misiones-y-reputacion",
+  "range": ["0x1000", "0x10FF"],
+  "enums": {
+    "QuestGiverStatus": {
+      "type": "u8",
+      "doc": "Signo sobre la cabeza de un PNJ para un personaje (16, R7).",
+      "values": ["QUESTGIVER_NONE", "QUESTGIVER_AVAILABLE_LOW_LEVEL", "QUESTGIVER_INCOMPLETE", "QUESTGIVER_AVAILABLE", "QUESTGIVER_REWARD_READY"]
+    },
+    "QuestState": {
+      "type": "u8",
+      "doc": "Estado de una misión en el diario (16, character_quest.status).",
+      "values": ["QUEST_INCOMPLETE", "QUEST_COMPLETE", "QUEST_FAILED"]
+    },
+    "QuestResult": {
+      "type": "u8",
+      "doc": "Respuesta del servidor a aceptar, entregar o abandonar una misión (16, R6-R27).",
+      "values": [
+        "QUEST_RESULT_ACCEPTED",
+        "QUEST_RESULT_LOG_FULL",
+        "QUEST_RESULT_NOT_ELIGIBLE",
+        "QUEST_RESULT_TOO_FAR",
+        "QUEST_RESULT_ALREADY_HAS",
+        "QUEST_RESULT_ALREADY_DONE",
+        "QUEST_RESULT_NOT_COMPLETE",
+        "QUEST_RESULT_INVALID_CHOICE",
+        "QUEST_RESULT_INVENTORY_FULL",
+        "QUEST_RESULT_BRECHA_LIMIT",
+        "QUEST_RESULT_UNKNOWN_QUEST",
+        "QUEST_RESULT_ABANDONED",
+        "QUEST_RESULT_FAILED"
+      ]
+    },
+    "QuestFailReason": {
+      "type": "u8",
+      "doc": "Motivo de SMSG_QUESTUPDATE_FAILED (16, R19 y R31).",
+      "values": ["QUEST_FAIL_TIMEOUT", "QUEST_FAIL_ESCORT_DIED", "QUEST_FAIL_DIED", "QUEST_FAIL_CYCLE_ENDED"]
+    },
+    "QuestObjectiveType": {
+      "type": "u8",
+      "doc": "Tipo de objetivo de misión (16, quest_objective.type). En la v0.1: matar, recoger, explorar una región y hablar con un PNJ.",
+      "values": ["OBJECTIVE_KILL", "OBJECTIVE_COLLECT", "OBJECTIVE_EXPLORE", "OBJECTIVE_TALK"]
+    }
+  },
+  "opcodes": [
+    {
+      "opcode": "0x1001",
+      "name": "CMSG_QUESTGIVER_STATUS_QUERY",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [{"name": "npc_guid", "type": "u64"}],
+      "doc": "Pregunta qué signo enseñar sobre un PNJ (16, R7)."
+    },
+    {
+      "opcode": "0x1002",
+      "name": "SMSG_QUESTGIVER_STATUS",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [{"name": "npc_guid", "type": "u64"}, {"name": "status", "type": "u8", "enum": "QuestGiverStatus"}],
+      "doc": "Signo sobre el PNJ calculado por el servidor para este personaje (R7)."
+    },
+    {
+      "opcode": "0x1003",
+      "name": "CMSG_QUESTGIVER_HELLO",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [{"name": "npc_guid", "type": "u64"}],
+      "doc": "Hablar con un PNJ que da o recibe misiones. Exige estar a 3 casillas o menos. Cuenta para los objetivos de hablar."
+    },
+    {
+      "opcode": "0x1004",
+      "name": "SMSG_QUESTGIVER_QUEST_LIST",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "npc_guid", "type": "u64"},
+        {"name": "greeting", "type": "string"},
+        {"name": "quests", "type": "array", "of": [
+          {"name": "quest_id", "type": "u32"},
+          {"name": "title", "type": "string"},
+          {"name": "status", "type": "u8", "enum": "QuestGiverStatus"}
+        ]}
+      ],
+      "doc": "Misiones que el PNJ ofrece (filtradas por R6) o puede recibir de este personaje."
+    },
+    {
+      "opcode": "0x1005",
+      "name": "CMSG_QUESTGIVER_QUERY_QUEST",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [{"name": "npc_guid", "type": "u64"}, {"name": "quest_id", "type": "u32"}],
+      "doc": "Pide los detalles de una misión que el PNJ ofrece."
+    },
+    {
+      "opcode": "0x1006",
+      "name": "SMSG_QUEST_DETAILS",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "npc_guid", "type": "u64"},
+        {"name": "quest_id", "type": "u32"},
+        {"name": "quest_level", "type": "u8"},
+        {"name": "title", "type": "string"},
+        {"name": "details", "type": "string"},
+        {"name": "objectives_text", "type": "string"},
+        {"name": "objectives", "type": "array", "of": [
+          {"name": "type", "type": "u8", "enum": "QuestObjectiveType"},
+          {"name": "target", "type": "u32"},
+          {"name": "count", "type": "u16"},
+          {"name": "text", "type": "string"}
+        ]},
+        {"name": "reward_xp", "type": "u32"},
+        {"name": "reward_money", "type": "u32"},
+        {"name": "reward_items", "type": "array", "of": [
+          {"name": "choice", "type": "u8"},
+          {"name": "item_id", "type": "u32"},
+          {"name": "count", "type": "u32"}
+        ]},
+        {"name": "reward_reputation", "type": "array", "of": [
+          {"name": "faction_id", "type": "u32"},
+          {"name": "value", "type": "i32"}
+        ]}
+      ],
+      "doc": "Textos, objetivos y recompensas de una misión. reward_xp ya lleva la reducción por nivel (R26). choice = 1 si es una recompensa a elegir."
+    },
+    {
+      "opcode": "0x1007",
+      "name": "CMSG_QUESTGIVER_ACCEPT_QUEST",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [{"name": "npc_guid", "type": "u64"}, {"name": "quest_id", "type": "u32"}],
+      "doc": "Aceptar una misión (R6, R8, R9 y tope de encargos R30)."
+    },
+    {
+      "opcode": "0x1008",
+      "name": "SMSG_QUEST_RESULT",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "quest_id", "type": "u32"},
+        {"name": "result", "type": "u8", "enum": "QuestResult"},
+        {"name": "slot", "type": "u8"}
+      ],
+      "doc": "Resultado de aceptar (con el hueco del diario), entregar o abandonar. Tras ACCEPTED llega un SMSG_QUESTUPDATE_PROGRESS por objetivo con lo que ya se tenía (R10)."
+    },
+    {
+      "opcode": "0x1009",
+      "name": "SMSG_QUESTUPDATE_PROGRESS",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "quest_id", "type": "u32"},
+        {"name": "index", "type": "u8"},
+        {"name": "current", "type": "u16"},
+        {"name": "required", "type": "u16"}
+      ],
+      "doc": "Progreso de un objetivo (R18)."
+    },
+    {
+      "opcode": "0x100A",
+      "name": "SMSG_QUESTUPDATE_COMPLETE",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [{"name": "quest_id", "type": "u32"}],
+      "doc": "Todos los objetivos cumplidos: lista para entregar (R18)."
+    },
+    {
+      "opcode": "0x100B",
+      "name": "SMSG_QUESTUPDATE_FAILED",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [{"name": "quest_id", "type": "u32"}, {"name": "reason", "type": "u8", "enum": "QuestFailReason"}],
+      "doc": "La misión ha fallado (tiempo límite, R19) o el encargo ha caducado (fin del ciclo, R31; entonces sale del diario)."
+    },
+    {
+      "opcode": "0x100C",
+      "name": "CMSG_QUESTGIVER_COMPLETE_QUEST",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [{"name": "npc_guid", "type": "u64"}, {"name": "quest_id", "type": "u32"}],
+      "doc": "Hablar con el PNJ de destino para entregar (R21). Si está completa responde SMSG_QUESTGIVER_OFFER_REWARD."
+    },
+    {
+      "opcode": "0x100D",
+      "name": "SMSG_QUESTGIVER_OFFER_REWARD",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "npc_guid", "type": "u64"},
+        {"name": "quest_id", "type": "u32"},
+        {"name": "completion_text", "type": "string"},
+        {"name": "reward_xp", "type": "u32"},
+        {"name": "reward_money", "type": "u32"},
+        {"name": "reward_items", "type": "array", "of": [
+          {"name": "choice", "type": "u8"},
+          {"name": "item_id", "type": "u32"},
+          {"name": "count", "type": "u32"}
+        ]},
+        {"name": "reward_reputation", "type": "array", "of": [
+          {"name": "faction_id", "type": "u32"},
+          {"name": "value", "type": "i32"}
+        ]}
+      ],
+      "doc": "Texto de entrega y recompensas; el cliente elige con CMSG_QUESTGIVER_CHOOSE_REWARD (índice entre las de choice = 1)."
+    },
+    {
+      "opcode": "0x100E",
+      "name": "CMSG_QUESTGIVER_CHOOSE_REWARD",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [{"name": "npc_guid", "type": "u64"}, {"name": "quest_id", "type": "u32"}, {"name": "choice_index", "type": "u8"}],
+      "doc": "Entrega la misión con la recompensa elegida (R21-R25, una sola transacción). choice_index se ignora si no hay recompensas a elegir."
+    },
+    {
+      "opcode": "0x100F",
+      "name": "SMSG_QUEST_REWARD",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "quest_id", "type": "u32"},
+        {"name": "xp", "type": "u32"},
+        {"name": "money", "type": "u32"},
+        {"name": "items", "type": "array", "of": [
+          {"name": "item_id", "type": "u32"},
+          {"name": "count", "type": "u32"}
+        ]},
+        {"name": "next_quest_id", "type": "u32"}
+      ],
+      "doc": "Misión entregada (SMSG_QUESTGIVER_QUEST_COMPLETE de WoW): lo que se ha dado. next_quest_id = siguiente de la cadena (0 si no hay); si el mismo PNJ la da, llega también su SMSG_QUEST_DETAILS."
+    },
+    {
+      "opcode": "0x1010",
+      "name": "CMSG_QUESTLOG_REMOVE_QUEST",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [{"name": "slot", "type": "u8"}],
+      "doc": "Abandonar la misión de ese hueco del diario (R11). Responde SMSG_QUEST_RESULT con ABANDONED."
+    },
+    {
+      "opcode": "0x1011",
+      "name": "SMSG_QUEST_LOG",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "max_entries", "type": "u8"},
+        {"name": "entries", "type": "array", "of": [
+          {"name": "slot", "type": "u8"},
+          {"name": "quest_id", "type": "u32"},
+          {"name": "title", "type": "string"},
+          {"name": "state", "type": "u8", "enum": "QuestState"},
+          {"name": "seconds_left", "type": "u32"},
+          {"name": "progress0", "type": "u16"},
+          {"name": "progress1", "type": "u16"},
+          {"name": "progress2", "type": "u16"},
+          {"name": "progress3", "type": "u16"}
+        ]}
+      ],
+      "doc": "El diario entero al entrar al mundo. seconds_left = 0 si no hay tiempo límite."
+    },
+    {
+      "opcode": "0x1020",
+      "name": "SMSG_REPUTATION_LIST",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "watched_faction_id", "type": "u32"},
+        {"name": "factions", "type": "array", "of": [
+          {"name": "faction_id", "type": "u32"},
+          {"name": "standing", "type": "i32"},
+          {"name": "flags", "type": "u8"}
+        ]}
+      ],
+      "doc": "Todas las reputaciones visibles al entrar (SMSG_INITIALIZE_FACTIONS, R40). flags: 1 visible, 2 seguida. El nivel se calcula con los umbrales de los datos (R36)."
+    },
+    {
+      "opcode": "0x1021",
+      "name": "SMSG_REPUTATION_UPDATE",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [{"name": "faction_id", "type": "u32"}, {"name": "standing", "type": "i32"}, {"name": "delta", "type": "i32"}],
+      "doc": "Cambio de reputación con una facción (SMSG_SET_FACTION_STANDING, R40)."
+    },
+    {
+      "opcode": "0x1022",
+      "name": "CMSG_SET_WATCHED_FACTION",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [{"name": "faction_id", "type": "u32"}],
+      "doc": "Facción seguida en la barra (R42; 0 = ninguna). Solo preferencia de interfaz."
+    }
+  ]
+}

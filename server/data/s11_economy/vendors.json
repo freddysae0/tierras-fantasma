@@ -1,0 +1,725 @@
+{
+  "notes": "Listas de los vendedores (como world.npc_vendor). creature_entry: plantilla de criatura del sistema 08, que debe tener la marca vendor (y repair si repara). item_entry: plantilla de s09_items/items.json. max_count 0 = sin límite; restock_seconds: reposición completa ese tiempo después de la primera venta; buy_price null = el de la plantilla por el lote; batch: objetos por compra. Vendedores del 08: 102/112 (mercaderes con reparación, Sello/Velo) y 103/113 (posaderos).",
+  "vendors": [
+    {
+      "creature_entry": 102,
+      "items": [
+        {
+          "item_entry": 200,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 201,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 202,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 203,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 204,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 205,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 206,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 210,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 211,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 212,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 213,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 214,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 215,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 216,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 220,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 221,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 222,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 223,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 224,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 225,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 230,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 300,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 301,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 302,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 303,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 304,
+          "max_count": 10,
+          "restock_seconds": 600,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 305,
+          "max_count": 10,
+          "restock_seconds": 600,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 306,
+          "max_count": 3,
+          "restock_seconds": 1800,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 307,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": 200,
+          "batch": 5
+        },
+        {
+          "item_entry": 308,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 309,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        }
+      ]
+    },
+    {
+      "creature_entry": 112,
+      "items": [
+        {
+          "item_entry": 200,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 201,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 202,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 203,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 204,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 205,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 206,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 210,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 211,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 212,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 213,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 214,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 215,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 216,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 220,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 221,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 222,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 223,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 224,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 225,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 230,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 300,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 301,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 302,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 303,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 304,
+          "max_count": 10,
+          "restock_seconds": 600,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 305,
+          "max_count": 10,
+          "restock_seconds": 600,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 306,
+          "max_count": 3,
+          "restock_seconds": 1800,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 307,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": 200,
+          "batch": 5
+        },
+        {
+          "item_entry": 308,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 309,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        }
+      ]
+    },
+    {
+      "creature_entry": 103,
+      "items": [
+        {
+          "item_entry": 300,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 301,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 302,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 303,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 304,
+          "max_count": 10,
+          "restock_seconds": 600,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 305,
+          "max_count": 10,
+          "restock_seconds": 600,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 306,
+          "max_count": 3,
+          "restock_seconds": 1800,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 307,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": 200,
+          "batch": 5
+        },
+        {
+          "item_entry": 308,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 309,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 10,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 11,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 500,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 501,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 502,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 503,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 504,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 505,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 506,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        }
+      ]
+    },
+    {
+      "creature_entry": 113,
+      "items": [
+        {
+          "item_entry": 300,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 301,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 302,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 303,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 304,
+          "max_count": 10,
+          "restock_seconds": 600,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 305,
+          "max_count": 10,
+          "restock_seconds": 600,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 306,
+          "max_count": 3,
+          "restock_seconds": 1800,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 307,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": 200,
+          "batch": 5
+        },
+        {
+          "item_entry": 308,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 309,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 10,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 11,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 500,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 501,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 502,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 503,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 504,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 505,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        },
+        {
+          "item_entry": 506,
+          "max_count": 0,
+          "restock_seconds": 0,
+          "buy_price": null,
+          "batch": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "system": "20-progresion-extra",
+  "range": ["0x1400", "0x14FF"],
+  "enums": {
+    "TitleResult": {
+      "type": "u8",
+      "doc": "Resultado de CMSG_SET_TITLE (20-progresion-extra.md, R11).",
+      "values": ["TITLE_OK", "TITLE_NOT_OWNED", "TITLE_RATE_LIMITED"]
+    },
+    "LeaderboardBoard": {
+      "type": "u8",
+      "doc": "Clasificaciones de la temporada (20-progresion-extra.md, R16).",
+      "values": ["BOARD_SEASON_HONOR", "BOARD_BATTLES_WON", "BOARD_ACHIEVEMENT_POINTS", "BOARD_REGIONS_DISCOVERED"]
+    },
+    "LeaderboardResult": {
+      "type": "u8",
+      "doc": "Resultado de CMSG_LEADERBOARD_QUERY.",
+      "values": ["LEADERBOARD_OK", "LEADERBOARD_UNKNOWN_BOARD", "LEADERBOARD_BAD_PAGE", "LEADERBOARD_RATE_LIMITED", "LEADERBOARD_NO_SEASON"]
+    },
+    "StatisticId": {
+      "type": "u8",
+      "doc": "Estadísticas por personaje que cuenta el servidor (SMSG_STATISTICS).",
+      "values": [
+        "STAT_CREATURES_KILLED",
+        "STAT_DEATHS",
+        "STAT_QUESTS_COMPLETED",
+        "STAT_REGIONS_DISCOVERED",
+        "STAT_ITEMS_CRAFTED",
+        "STAT_RESOURCES_GATHERED",
+        "STAT_BATTLES_PARTICIPATED",
+        "STAT_BATTLES_WON",
+        "STAT_BRECHAS_FLIPPED",
+        "STAT_HONORABLE_KILLS",
+        "STAT_ACHIEVEMENT_POINTS",
+        "STAT_HONOR_EARNED"
+      ]
+    }
+  },
+  "opcodes": [
+    {
+      "opcode": "0x1401", "name": "CMSG_ACHIEVEMENT_LIST_QUERY", "direction": "client_to_server", "state": "in_world",
+      "fields": [{"name": "character_guid", "type": "u64"}],
+      "doc": "Pide los logros de un personaje: el propio u otro a 20 casillas o menos, del mismo grupo o de la misma hermandad. Ritmo: 1 cada 5 s. Respuesta: SMSG_ALL_ACHIEVEMENTS (y SMSG_CRITERIA_UPDATE si es el propio)."
+    },
+    {
+      "opcode": "0x1402", "name": "SMSG_ALL_ACHIEVEMENTS", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        {"name": "character_guid", "type": "u64"},
+        {"name": "total_points", "type": "u32"},
+        {"name": "final", "type": "u8"},
+        {"name": "achievements", "type": "array", "of": [{"name": "achievement_id", "type": "u32"}, {"name": "earned_at", "type": "u64"}]}
+      ],
+      "doc": "Logros conseguidos con su fecha (unix UTC). Se envía al entrar en el mundo (los propios) y como respuesta a CMSG_ACHIEVEMENT_LIST_QUERY. Si hay más de 255 se trocea: final = 1 en el último trozo."
+    },
+    {
+      "opcode": "0x1403", "name": "SMSG_CRITERIA_UPDATE", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        {"name": "criteria", "type": "array", "of": [{"name": "criteria_id", "type": "u32"}, {"name": "counter", "type": "u32"}]}
+      ],
+      "doc": "Progreso de criterios, solo al dueño: todos al entrar y luego los que cambian, agrupados como mucho una vez por segundo. Se trocea en paquetes de 255."
+    },
+    {
+      "opcode": "0x1404", "name": "SMSG_ACHIEVEMENT_EARNED", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        {"name": "character_guid", "type": "u64"},
+        {"name": "name", "type": "string"},
+        {"name": "achievement_id", "type": "u32"},
+        {"name": "earned_at", "type": "u64"}
+      ],
+      "doc": "Un personaje consigue un logro. Al propio siempre; si el logro es anunciable, también a quienes estén a 20 casillas y a su hermandad (R6)."
+    },
+    {
+      "opcode": "0x1405", "name": "CMSG_SET_TITLE", "direction": "client_to_server", "state": "in_world",
+      "fields": [{"name": "title_id", "type": "u32"}, {"name": "show_in_chat", "type": "u8"}],
+      "doc": "Elige el título que se muestra (0 = ninguno) y si sale en el chat. Solo uno que se tenga (R11). Ritmo: 1 cada 5 s."
+    },
+    {
+      "opcode": "0x1406", "name": "SMSG_SET_TITLE_RESULT", "direction": "server_to_client", "state": "in_world",
+      "fields": [{"name": "result", "type": "u8", "enum": "TitleResult"}, {"name": "title_id", "type": "u32"}],
+      "doc": "Respuesta a CMSG_SET_TITLE."
+    },
+    {
+      "opcode": "0x1407", "name": "SMSG_TITLE_CHANGED", "direction": "server_to_client", "state": "in_world",
+      "fields": [{"name": "character_guid", "type": "u64"}, {"name": "title_id", "type": "u32"}, {"name": "show_in_chat", "type": "u8"}],
+      "doc": "Un personaje cambia de título: a él y a quienes lo ven (R12). El texto (masculino o femenino) sale de los datos de títulos."
+    },
+    {
+      "opcode": "0x1408", "name": "SMSG_KNOWN_TITLES", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        {"name": "active_title", "type": "u32"},
+        {"name": "show_in_chat", "type": "u8"},
+        {"name": "titles", "type": "array", "of": [{"name": "title_id", "type": "u32"}]}
+      ],
+      "doc": "Títulos que tiene el personaje y el elegido. Al entrar en el mundo."
+    },
+    {
+      "opcode": "0x1409", "name": "SMSG_TITLE_EARNED", "direction": "server_to_client", "state": "in_world",
+      "fields": [{"name": "title_id", "type": "u32"}],
+      "doc": "El personaje gana un título (logro, temporada, rango de JcJ o GM)."
+    },
+    {
+      "opcode": "0x140A", "name": "SMSG_TITLE_LOST", "direction": "server_to_client", "state": "in_world",
+      "fields": [{"name": "title_id", "type": "u32"}],
+      "doc": "Un GM retira un título concedido por error (R14). Si era el elegido, queda sin título."
+    },
+    {
+      "opcode": "0x140B", "name": "CMSG_LEADERBOARD_QUERY", "direction": "client_to_server", "state": "in_world",
+      "fields": [
+        {"name": "board", "type": "u8", "enum": "LeaderboardBoard"},
+        {"name": "faction_side", "type": "u8"},
+        {"name": "page", "type": "u8"}
+      ],
+      "doc": "Pide una página de la foto de una clasificación. faction_side: 0 general, 1 Sello, 2 Velo. page: 0-9 (25 filas por página). Ritmo: 1 cada 3 s."
+    },
+    {
+      "opcode": "0x140C", "name": "SMSG_LEADERBOARD", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        {"name": "result", "type": "u8", "enum": "LeaderboardResult"},
+        {"name": "board", "type": "u8", "enum": "LeaderboardBoard"},
+        {"name": "faction_side", "type": "u8"},
+        {"name": "page", "type": "u8"},
+        {"name": "season_id", "type": "u32"},
+        {"name": "computed_at", "type": "u64"},
+        {"name": "own_rank", "type": "u32"},
+        {"name": "own_value", "type": "u32"},
+        {"name": "rows", "type": "array", "of": [
+          {"name": "rank", "type": "u32"},
+          {"name": "name", "type": "string"},
+          {"name": "faction_side", "type": "u8"},
+          {"name": "race_id", "type": "u8"},
+          {"name": "class_id", "type": "u8"},
+          {"name": "value", "type": "u32"}
+        ]}
+      ],
+      "doc": "Filas de la foto de la clasificación (calculada por lotes, computed_at en unix UTC). own_rank = 0 si el personaje no aparece; si está oculto, su puesto solo se le muestra a él."
+    },
+    {
+      "opcode": "0x140D", "name": "CMSG_SET_PRIVACY", "direction": "client_to_server", "state": "in_world",
+      "fields": [{"name": "hide_public", "type": "u8"}, {"name": "hide_ingame", "type": "u8"}],
+      "doc": "Ocultarse de las clasificaciones fuera del juego (hide_public) y dentro (hide_ingame). R20. Ritmo: 1 cada 5 s."
+    },
+    {
+      "opcode": "0x140E", "name": "SMSG_PRIVACY", "direction": "server_to_client", "state": "in_world",
+      "fields": [{"name": "hide_public", "type": "u8"}, {"name": "hide_ingame", "type": "u8"}],
+      "doc": "Privacidad efectiva del personaje: al entrar y como respuesta a CMSG_SET_PRIVACY."
+    },
+    {
+      "opcode": "0x140F", "name": "CMSG_STATISTICS_QUERY", "direction": "client_to_server", "state": "in_world",
+      "fields": [],
+      "doc": "Pide las estadísticas del propio personaje. Ritmo: 1 cada 5 s."
+    },
+    {
+      "opcode": "0x1410", "name": "SMSG_STATISTICS", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        {"name": "stats", "type": "array", "of": [{"name": "stat", "type": "u8", "enum": "StatisticId"}, {"name": "value", "type": "u32"}]}
+      ],
+      "doc": "Estadísticas del personaje (totales de siempre; STAT_HONOR_EARNED es el honor ganado en total)."
+    }
+  ]
+}

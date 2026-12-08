@@ -113,8 +113,8 @@ func handle(opcode: int, fields: Dictionary, conn: Dictionary) -> Array:
 			return _attack_stop(conn)
 		Opcodes.CMSG_MESSAGECHAT:
 			return _chat(fields, conn)
-		Opcodes.CMSG_CHAT_REPORT:
-			return [[Opcodes.SMSG_CHAT_REPORT_RESULT, {"result": Opcodes.ChatReportResult.REPORT_RECEIVED}]]
+		Opcodes.CMSG_REPORT_PLAYER:
+			return [[Opcodes.SMSG_REPORT_RESULT, {"result": Opcodes.ReportResult.REPORT_RECEIVED}]]
 		Opcodes.CMSG_BATTLE_STATE_QUERY:
 			return [[Opcodes.SMSG_BATTLE_STATE, _battle_state(conn)]]
 		Opcodes.CMSG_BATTLE_CHOOSE:
@@ -358,7 +358,7 @@ func _world_updates(conn: Dictionary) -> Array:
 		var seen: Dictionary = c.get("seen_chunks", {})
 		c["seen_chunks"] = seen
 		if not seen.has(here) and not first:
-			replies.append_array(_give_xp(c, EXPLORATION_XP, Opcodes.XpGainSource.XP_EXPLORATION))
+			replies.append_array(_give_xp(c, EXPLORATION_XP, Opcodes.XpGainSource.XP_SOURCE_EXPLORATION))
 		seen[here] = true
 		var list := []
 		for dy in range(-VIEW_CHUNKS, VIEW_CHUNKS + 1):
@@ -477,17 +477,20 @@ func _unit_status(o: Dictionary) -> Array:
 
 
 func _xp_state(c: Dictionary) -> Dictionary:
-	return {"level": c["level"], "xp": c.get("xp", 0), "xp_to_next": XP_PER_LEVEL * c["level"], "rest_xp": 150, "rest_state": Opcodes.RestState.REST_RESTED}
+	return {"level": c["level"], "max_level": 60, "xp": c.get("xp", 0), "xp_to_next": XP_PER_LEVEL * c["level"], "rest_xp": 150,
+		"rest_state": Opcodes.RestState.REST_STATE_RESTING}
 
 
 func _give_xp(c: Dictionary, amount: int, source: int) -> Array:
-	var replies := [[Opcodes.SMSG_XP_GAINED, {"amount": amount, "source": source, "source_ref": 0, "rest_bonus": 0, "racial_bonus": 0, "group_bonus": 0}]]
 	c["xp"] = c.get("xp", 0) + amount
+	var replies := [[Opcodes.SMSG_XP_GAINED, {"amount": amount, "source": source, "source_ref": 0, "rest_bonus": 0, "racial_bonus": 0,
+		"group_bonus": 0, "xp": c["xp"], "rest_xp": 150}]]
 	while c["xp"] >= XP_PER_LEVEL * c["level"]:
 		c["xp"] -= XP_PER_LEVEL * c["level"]
 		c["level"] += 1
 		c.erase("health")
-		replies.append([Opcodes.SMSG_LEVELUP_INFO, {"new_level": c["level"], "health_delta": 18, "power_delta": 20, "new_spells_available": 1, "talent_point": 1}])
+		replies.append([Opcodes.SMSG_LEVELUP_INFO, {"new_level": c["level"], "health_delta": 18, "power_delta": 20,
+			"stat_deltas": [{"delta": 2}, {"delta": 2}, {"delta": 2}, {"delta": 1}, {"delta": 1}], "new_spells_available": 1, "talent_points": 1}])
 		replies.append_array(_unit_status(c))
 		replies.append([Opcodes.SMSG_UNIT_STATS, _stats(c)])
 	replies.append([Opcodes.SMSG_XP_STATE, _xp_state(c)])
@@ -517,30 +520,30 @@ func _chat(fields: Dictionary, conn: Dictionary) -> Array:
 	var text: String = fields["text"].strip_edges()
 	var restricted := -1
 	if text.length() > 255:
-		restricted = Opcodes.ChatRestriction.CHAT_TOO_LONG
+		restricted = Opcodes.ChatRestriction.CHAT_RESTRICTED_TOO_LONG
 	elif text == conn.get("last_text", "") and conn.get("repeat", 0) >= 2:
-		restricted = Opcodes.ChatRestriction.CHAT_DUPLICATE
+		restricted = Opcodes.ChatRestriction.CHAT_RESTRICTED_DUPLICATE
 	else:
 		for word in FILTER:
 			if NameRules.key(text).contains(word):
-				restricted = Opcodes.ChatRestriction.CHAT_FILTERED
+				restricted = Opcodes.ChatRestriction.CHAT_RESTRICTED_FILTERED
 	conn["repeat"] = conn.get("repeat", 0) + 1 if text == conn.get("last_text", "") else 0
 	conn["last_text"] = text
 	if restricted >= 0:
 		return [[Opcodes.SMSG_CHAT_RESTRICTED, {"reason": restricted, "seconds_left": 0}]]
 	var type: int = fields["chat_type"]
-	if type == Opcodes.ChatType.CHAT_WHISPER:
+	if type == Opcodes.ChatMsgType.CHAT_MSG_WHISPER:
 		var target: String = fields["target_name"]
 		var npc_player := npcs.filter(func(n: Dictionary) -> bool:
 			return n["type"] == Opcodes.ObjectType.OBJECT_PLAYER and NameRules.key(n["name"]) == NameRules.key(target))
 		if npc_player.is_empty():
 			return [[Opcodes.SMSG_CHAT_PLAYER_NOT_AVAILABLE, {"target_name": target}]]
 		var n: Dictionary = npc_player[0]
-		return [[Opcodes.SMSG_MESSAGECHAT, _message(Opcodes.ChatType.CHAT_WHISPER_INFORM, 0, 0, n["name"], text)],
-			[Opcodes.SMSG_MESSAGECHAT, _message(Opcodes.ChatType.CHAT_WHISPER, 0, n["guid"], n["name"], "Ahora no puedo, estoy recogiendo hierbas.")]]
+		return [[Opcodes.SMSG_MESSAGECHAT, _message(Opcodes.ChatMsgType.CHAT_MSG_WHISPER_INFORM, 0, 0, n["name"], text)],
+			[Opcodes.SMSG_MESSAGECHAT, _message(Opcodes.ChatMsgType.CHAT_MSG_WHISPER, 0, n["guid"], n["name"], "Ahora no puedo, estoy recogiendo hierbas.")]]
 	var replies := [[Opcodes.SMSG_MESSAGECHAT, _message(type, fields["channel_id"], c["guid"], c["name"], text)]]
-	if type == Opcodes.ChatType.CHAT_SAY and text.ends_with("?"):
-		replies.append([Opcodes.SMSG_MESSAGECHAT, _message(Opcodes.ChatType.CHAT_SAY, 0, next_npc_guid - 4, "Bruma", "¡Yo voy! Nos vemos en la campana.")])
+	if type == Opcodes.ChatMsgType.CHAT_MSG_SAY and text.ends_with("?"):
+		replies.append([Opcodes.SMSG_MESSAGECHAT, _message(Opcodes.ChatMsgType.CHAT_MSG_SAY, 0, next_npc_guid - 4, "Bruma", "¡Yo voy! Nos vemos en la campana.")])
 	return replies
 
 
@@ -848,5 +851,5 @@ func _creature_died(conn: Dictionary, npc: Dictionary) -> Array:
 	conn["visible"].erase(npc["guid"])
 	var replies := [[Opcodes.SMSG_ATTACK_STOP, {"attacker_guid": c["guid"], "victim_guid": npc["guid"]}],
 		[Opcodes.SMSG_OBJECT_DESTROY, {"guid": npc["guid"]}], [Opcodes.SMSG_COMBAT_STATE, {"in_combat": 0}]]
-	replies.append_array(_give_xp(c, 40 + npc["level"] * 10, Opcodes.XpGainSource.XP_CREATURE))
+	replies.append_array(_give_xp(c, 40 + npc["level"] * 10, Opcodes.XpGainSource.XP_SOURCE_CREATURE))
 	return replies

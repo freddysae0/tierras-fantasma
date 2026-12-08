@@ -47,8 +47,14 @@ enum class XpSource : std::uint8_t { creature, exploration, gathering, crafting,
 struct XpGained { ObjectGuid player; std::uint32_t amount; XpSource source; };  // 04
 struct LevelUp { ObjectGuid player; std::uint8_t old_level; std::uint8_t new_level; };  // 04
 struct ProfessionSkillUp { ObjectGuid player; std::uint32_t skill_id; std::uint16_t new_value; };  // 13
-struct ItemCrafted { ObjectGuid player; std::uint32_t recipe_id; std::uint32_t item_id; std::uint32_t count; };  // 13
-struct ResourceGathered { ObjectGuid player; std::uint32_t node_entry; std::uint32_t item_id; std::uint32_t count; };  // 13
+struct ItemCrafted { ObjectGuid player; std::uint32_t recipe_id; std::uint32_t item_id; std::uint32_t count;  // 13
+    std::uint8_t content_level = 0;        // recipe level (04 uses it for crafting XP)
+    std::uint8_t difficulty_color = 0xFF;  // at craft time: 0 gray, 1 green, 2 yellow, 3 orange, 0xFF unknown
+};
+struct ResourceGathered { ObjectGuid player; std::uint32_t node_entry; std::uint32_t item_id; std::uint32_t count;  // 13
+    std::uint8_t content_level = 0;        // resource level (04 uses it for gathering XP)
+    std::uint8_t difficulty_color = 0xFF;  // at gather time: 0 gray, 1 green, 2 yellow, 3 orange, 0xFF unknown
+};
 struct QuestCompleted { ObjectGuid player; std::uint32_t quest_id; };   // 16
 struct ReputationChanged { ObjectGuid player; std::uint32_t faction_id; std::int32_t new_value; };  // 16
 
@@ -76,5 +82,25 @@ struct PvpKillTradeSuspected { ObjectGuid a; ObjectGuid b; std::uint32_t kills_2
 // and right before it is removed: 21 sends SMSG_OBJECT_CREATE/DESTROY.
 struct EntitySpawned { ObjectGuid entity; };    // 08 creatures, 13 nodes
 struct EntityDespawned { ObjectGuid entity; };  // 08 creatures, 13 nodes
+
+// --- Creatures and NPCs (08) ------------------------------------------------
+// A player chose an option of an NPC's menu (CMSG_GOSSIP_SELECT_OPTION), already
+// validated by 08 (R18). `action` is a GossipAction value (common/opcodes.hpp):
+// the owner of that window (11 vendor, 06 trainer, 10 bank, 17 innkeeper,
+// 07 spirit healer, 16 quests, 13 profession trainer) opens it.
+struct GossipOptionSelected { ObjectGuid player; ObjectGuid npc; std::uint8_t action; };  // 08
+// A creature started to evade (R11): its threat and tap are gone (05 may log the encounter).
+struct CreatureEvaded { ObjectGuid creature; std::uint32_t entry; };  // 08
+
+// --- Loot (12) -------------------------------------------------------------
+// The loot of a corpse is gone: emptied (and every window closed) or expired.
+// 08 decides when the corpse disappears.
+struct LootCleared { ObjectGuid corpse; bool expired; };                 // 12
+
+// --- Achievements and titles (20) -------------------------------------------
+// A character earned an achievement (already saved in its state).
+struct AchievementEarned { ObjectGuid player; std::uint32_t achievement_id; std::uint16_t points; };  // 20
+// The chosen title changed (0 = none): 21 may refresh what others see, 14 the chat name.
+struct TitleChanged { ObjectGuid player; std::uint32_t title_id; bool show_in_chat; };  // 20
 
 }  // namespace tf

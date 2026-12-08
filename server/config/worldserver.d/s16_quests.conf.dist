@@ -1,0 +1,31 @@
+###############################################################################
+# s16_quests.conf.dist · Misiones y reputación
+# (docs/sistemas/16-misiones-y-reputacion.md)
+# Distancias en casillas de 32 x 32 entre las posiciones del servidor.
+###############################################################################
+
+# Plantillas de misión y sus textos, relativas a World.DataDir.
+Quests.TemplatesFile = s16_quests/quests.json
+Quests.TextsFile = s16_quests/texts.es-ES.json
+
+# Tamaño del diario de misiones (R9; 20 como el WoW clásico).
+Quests.LogSize = 20
+
+# Distancia máxima al PNJ para aceptar o entregar (R8, R21).
+Quests.InteractDistance = 3
+
+# Los miembros del grupo a esta distancia de la criatura también cuentan la muerte (R12).
+Quests.GroupKillDistance = 40
+
+# Encargos de las Brechas por personaje y ciclo de 6 horas (R30).
+Quests.BrechaTasksPerCycle = 2
+
+# Tope de preparación por Brecha, lado y ciclo, en % de su ataque o defensa base (R33).
+Quests.BrechaPreparationCapPct = 10
+
+# Desfase respecto a UTC de las campanas (00, 06, 12 y 18 de Madrid). Solo se usa
+# si el sistema 18 no está instalado: entonces el ciclo lo da su batalla actual.
+Quests.BrechaCycleOffsetSeconds = 3600
+
+# Hora UTC del reinicio de las misiones diarias.
+Quests.DailyResetHourUtc = 4

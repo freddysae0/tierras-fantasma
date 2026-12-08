@@ -460,6 +460,14 @@
   "607": {
    "name": "Colmillo de jabalí mellado",
    "description": "Un colmillo roto en la pelea."
+  },
+  "18001": {
+   "name": "Aceite de asedio",
+   "description": "Brea y aceite de linaza para untar arietes y manteletes. Suministro de Brecha."
+  },
+  "18004": {
+   "name": "Ungüento de corteza",
+   "description": "Corteza de roble y salvia machacadas en sebo. Suministro de Brecha."
   }
  }
 }

@@ -89,6 +89,21 @@ public:
     // R39: audit row for an action decided elsewhere (19's commands). No personal data in detail.
     virtual void log_gm_action(std::uint32_t actor_account_id, std::string_view permission, std::uint32_t target_account_id,
                                std::uint64_t target_character_guid, bool allowed, std::string_view detail) = 0;
+
+    // --- Added by system 14 (chat). Not pure so 01 keeps compiling until it
+    // overrides them; the defaults mean "no data". ---------------------------
+    // Unix seconds when the mute ends (0 = not muted). 14 shows the time left (R28).
+    virtual std::int64_t muted_until(std::uint32_t /*account_id*/) const { return 0; }
+    // Account flag PROTECTED (minor, decision B3 / 14-chat.md R44): only
+    // mutual friends, group and guild may whisper it. False until 01 stores it.
+    virtual bool is_protected(std::uint32_t /*account_id*/) const { return false; }
+
+    // Added by 19 (.desilenciar): lifts the account's active mute early (permission
+    // account.mute, target level lower). Not pure so 01 keeps compiling until it
+    // overrides it; the default answers error.
+    virtual void lift_mute(std::uint32_t /*actor_account_id*/, std::uint32_t /*target_account_id*/, SanctionCallback done) {
+        if (done) done(SanctionResult::error);
+    }
 };
 
 }  // namespace tf

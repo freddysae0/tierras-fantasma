@@ -21,10 +21,12 @@ const CHANNEL_LFG := 4
 const CHANNEL_FACTION := 5
 const CHANNEL_NAMES := {1: "CHAT_CHANNEL_GENERAL", 2: "CHAT_CHANNEL_TRADE", 3: "CHAT_CHANNEL_DEFENSE",
 	4: "CHAT_CHANNEL_LFG", 5: "CHAT_CHANNEL_FACTION"}
-const REPORT_CATEGORY_ABUSE := 1
+## Lines made by the client itself (server notices, errors, XP…): not a
+## protocol type, so a value no ChatMsgType uses.
+const SYSTEM := -1
 
 var world: Transport
-var sticky := {"chat_type": Opcodes.ChatType.CHAT_SAY, "target_name": "", "channel_id": 0}
+var sticky := {"chat_type": Opcodes.ChatMsgType.CHAT_MSG_SAY, "target_name": "", "channel_id": 0}
 var last_whisper_from := ""
 ## message_id of every line received, so it can be reported.
 var history: Array[Dictionary] = []
@@ -39,9 +41,9 @@ func _init(world_connection: Transport) -> void:
 	_dispatcher.register(Opcodes.SMSG_CHAT_PLAYER_NOT_AVAILABLE, func(f: Dictionary) -> void:
 		_system(tr_format("CHAT_PLAYER_NOT_AVAILABLE", {"name": f["target_name"]})))
 	_dispatcher.register(Opcodes.SMSG_CHAT_RESTRICTED, func(f: Dictionary) -> void:
-		error.emit("CHAT_RESTRICTED_%s" % Opcodes.ChatRestriction.find_key(f["reason"])))
-	_dispatcher.register(Opcodes.SMSG_CHAT_REPORT_RESULT, func(f: Dictionary) -> void:
-		_system(TranslationServer.translate("CHAT_REPORT_%s" % Opcodes.ChatReportResult.find_key(f["result"]))))
+		error.emit(Opcodes.ChatRestriction.find_key(f["reason"])))
+	_dispatcher.register(Opcodes.SMSG_REPORT_RESULT, func(f: Dictionary) -> void:
+		_system(TranslationServer.translate(Opcodes.ReportResult.find_key(f["result"]))))
 	_dispatcher.register(Opcodes.SMSG_SERVER_MESSAGE, _on_server_message)
 	world.packet_received.connect(_dispatcher.dispatch)
 
@@ -59,25 +61,25 @@ func parse(input: String) -> Dictionary:
 		var rest := "" if space == -1 else text.substr(space + 1).strip_edges()
 		match command:
 			"/s", "/decir":
-				message = {"chat_type": Opcodes.ChatType.CHAT_SAY, "target_name": "", "channel_id": 0}
+				message = {"chat_type": Opcodes.ChatMsgType.CHAT_MSG_SAY, "target_name": "", "channel_id": 0}
 			"/y", "/gritar":
-				message = {"chat_type": Opcodes.ChatType.CHAT_YELL, "target_name": "", "channel_id": 0}
+				message = {"chat_type": Opcodes.ChatMsgType.CHAT_MSG_YELL, "target_name": "", "channel_id": 0}
 			"/e", "/me":
-				message = {"chat_type": Opcodes.ChatType.CHAT_EMOTE, "target_name": "", "channel_id": 0}
+				message = {"chat_type": Opcodes.ChatMsgType.CHAT_MSG_EMOTE, "target_name": "", "channel_id": 0}
 			"/1", "/general":
-				message = {"chat_type": Opcodes.ChatType.CHAT_CHANNEL, "target_name": "", "channel_id": CHANNEL_GENERAL}
+				message = {"chat_type": Opcodes.ChatMsgType.CHAT_MSG_CHANNEL, "target_name": "", "channel_id": CHANNEL_GENERAL}
 			"/f", "/faccion", "/facción":
-				message = {"chat_type": Opcodes.ChatType.CHAT_CHANNEL, "target_name": "", "channel_id": CHANNEL_FACTION}
+				message = {"chat_type": Opcodes.ChatMsgType.CHAT_MSG_FACTION, "target_name": "", "channel_id": 0}
 			"/w", "/susurrar":
 				var parts := rest.split(" ", false, 1)
 				if parts.size() < 2:
 					return {"error": "CHAT_WHISPER_USAGE"}
-				message = {"chat_type": Opcodes.ChatType.CHAT_WHISPER, "target_name": parts[0], "channel_id": 0}
+				message = {"chat_type": Opcodes.ChatMsgType.CHAT_MSG_WHISPER, "target_name": parts[0], "channel_id": 0}
 				rest = parts[1]
 			"/r", "/responder":
 				if last_whisper_from.is_empty():
-					return {"error": "CHAT_RESTRICTED_CHAT_NO_REPLY_TARGET"}
-				message = {"chat_type": Opcodes.ChatType.CHAT_WHISPER, "target_name": last_whisper_from, "channel_id": 0}
+					return {"error": "CHAT_RESTRICTED_NO_REPLY_TARGET"}
+				message = {"chat_type": Opcodes.ChatMsgType.CHAT_MSG_WHISPER, "target_name": last_whisper_from, "channel_id": 0}
 			_:
 				return {"error": "CHAT_UNKNOWN_COMMAND"}
 		text = rest
@@ -85,7 +87,7 @@ func parse(input: String) -> Dictionary:
 		if text.is_empty():
 			return {}
 	if text.length() > MAX_LENGTH:
-		return {"error": "CHAT_RESTRICTED_CHAT_TOO_LONG"}
+		return {"error": "CHAT_RESTRICTED_TOO_LONG"}
 	message["text"] = text
 	return message
 
@@ -102,29 +104,34 @@ func submit(input: String) -> bool:
 	return true
 
 
+## Reports the sender of a line (19, CMSG_REPORT_PLAYER) with the line as comment.
 func report(message_id: int) -> void:
-	world.send_fields(Opcodes.CMSG_CHAT_REPORT, {"message_id": message_id, "category": REPORT_CATEGORY_ABUSE, "comment": ""})
+	for line in history:
+		if line["message_id"] == message_id and line.get("sender_guid", 0) != 0:
+			world.send_fields(Opcodes.CMSG_REPORT_PLAYER, {"target_guid": line["sender_guid"],
+				"category": Opcodes.ReportCategory.REPORT_CAT_HARASSMENT, "comment": line["raw_text"]})
+			return
 
 
-## Which tab shows a line: every line goes to General; faction channel lines
-## also to Faction; system lines also to System.
+## Which tab shows a line: every line goes to General; faction lines also to
+## Faction; system lines also to System.
 static func tabs_for(line: Dictionary) -> Array[String]:
 	var tabs: Array[String] = ["general"]
-	if line["chat_type"] == Opcodes.ChatType.CHAT_CHANNEL and line["channel_id"] == CHANNEL_FACTION:
+	if line["chat_type"] == Opcodes.ChatMsgType.CHAT_MSG_FACTION:
 		tabs.append("faction")
-	if line["chat_type"] == Opcodes.ChatType.CHAT_SYSTEM:
+	if line["chat_type"] == SYSTEM:
 		tabs.append("system")
 	return tabs
 
 
 func _on_message(f: Dictionary) -> void:
-	if f["chat_type"] == Opcodes.ChatType.CHAT_WHISPER:
+	if f["chat_type"] == Opcodes.ChatMsgType.CHAT_MSG_WHISPER:
 		last_whisper_from = f["sender_name"]
-	var key := "CHAT_FMT_%s" % Opcodes.ChatType.find_key(f["chat_type"])
+	var key := "CHAT_FMT_%s" % Opcodes.ChatMsgType.find_key(f["chat_type"])
 	var channel := TranslationServer.translate(CHANNEL_NAMES.get(f["channel_id"], "CHAT_CHANNEL_GENERAL"))
 	var line := {"message_id": f["message_id"], "chat_type": f["chat_type"], "channel_id": f["channel_id"],
 		"sender": f["sender_name"], "text": tr_format(key, {"name": f["sender_name"], "text": f["text"], "channel": channel}),
-		"gm": f["sender_flags"] & 1 != 0}
+		"gm": f["sender_flags"] & 1 != 0, "sender_guid": f["sender_guid"], "raw_text": f["text"]}
 	history.append(line)
 	if history.size() > 500:
 		history.pop_front()
@@ -132,12 +139,11 @@ func _on_message(f: Dictionary) -> void:
 
 
 func _on_server_message(f: Dictionary) -> void:
-	var text: String = f["text"] if f["text_key"].is_empty() else TranslationServer.translate(f["text_key"])
-	_system(text)
+	_system(f["text"])
 
 
 func _system(text: String) -> void:
-	line_added.emit({"message_id": 0, "chat_type": Opcodes.ChatType.CHAT_SYSTEM, "channel_id": 0, "sender": "", "text": text, "gm": false})
+	line_added.emit({"message_id": 0, "chat_type": SYSTEM, "channel_id": 0, "sender": "", "text": text, "gm": false})
 
 
 static func tr_format(key: String, values: Dictionary) -> String:

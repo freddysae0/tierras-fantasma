@@ -1,0 +1,129 @@
+{
+  "system": "17 · Mundo, zonas y viaje (docs/sistemas/17-mundo-zonas-y-viaje.md)",
+  "range": ["0x1100", "0x11FF"],
+  "enums": {
+    "HearthstoneResult": {
+      "type": "u8",
+      "doc": "Resultado de CMSG_USE_HEARTHSTONE (17, R18-R20). seconds: canalización (CASTING) o reutilización restante (COOLDOWN).",
+      "values": ["HEARTH_CASTING", "HEARTH_INTERRUPTED", "HEARTH_COOLDOWN", "HEARTH_NOT_ALLOWED", "HEARTH_DONE"]
+    },
+    "TeleportCause": {
+      "type": "u8",
+      "doc": "Por qué el servidor recoloca al personaje en SMSG_TELEPORT.",
+      "values": ["TELEPORT_HEARTHSTONE", "TELEPORT_TAXI_ARRIVAL", "TELEPORT_SERVER"]
+    },
+    "TaxiResult": {
+      "type": "u8",
+      "doc": "Resultado de CMSG_ACTIVATE_TAXI (17, casas de postas). Ningún rechazo cobra.",
+      "values": ["TAXI_OK", "TAXI_TOO_FAR", "TAXI_NOT_A_MASTER", "TAXI_UNKNOWN_NODE", "TAXI_NO_ROUTE", "TAXI_NOT_ENOUGH_MONEY", "TAXI_NOT_ALLOWED"]
+    }
+  },
+  "opcodes": [
+    {
+      "opcode": "0x1101", "name": "SMSG_ZONE_CHANGED", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        { "name": "zone_id", "type": "u32" },
+        { "name": "name", "type": "string" },
+        { "name": "min_level", "type": "u8" },
+        { "name": "max_level", "type": "u8" },
+        { "name": "owner", "type": "u8" },
+        { "name": "sanctuary", "type": "u8" },
+        { "name": "rest_area", "type": "u8" },
+        { "name": "pvp", "type": "u8" }
+      ],
+      "doc": "El personaje ha entrado en otra zona (o acaba de entrar en el mundo). owner: 0 en disputa, 1 Sello, 2 Velo. pvp: 1 si el JcJ está activo para él en esta zona (B7)."
+    },
+    {
+      "opcode": "0x1102", "name": "SMSG_EXPLORATION", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        { "name": "region_id", "type": "u32" },
+        { "name": "zone_id", "type": "u32" },
+        { "name": "name", "type": "string" }
+      ],
+      "doc": "Región descubierta por primera vez (R8). La experiencia llega aparte (04, SMSG_XP_GAINED)."
+    },
+    {
+      "opcode": "0x1103", "name": "CMSG_BINDER_ACTIVATE", "direction": "client_to_server", "state": "in_world",
+      "fields": [{ "name": "npc_guid", "type": "u64" }],
+      "doc": "Ligar la insignia de hogar a la posada de este posadero (R16). Validación: posadero, a 3 casillas o menos, vivo."
+    },
+    {
+      "opcode": "0x1104", "name": "SMSG_BIND_POINT", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        { "name": "zone_id", "type": "u32" },
+        { "name": "name", "type": "string" },
+        { "name": "map_id", "type": "u32" },
+        { "name": "x", "type": "f32" },
+        { "name": "y", "type": "f32" }
+      ],
+      "doc": "La insignia está ligada a este punto (la posición del posadero); name es el nombre de su zona."
+    },
+    {
+      "opcode": "0x1105", "name": "CMSG_USE_HEARTHSTONE", "direction": "client_to_server", "state": "in_world",
+      "fields": [],
+      "doc": "Usar la insignia de hogar (R18-R20). El servidor responde con SMSG_HEARTHSTONE_RESULT."
+    },
+    {
+      "opcode": "0x1106", "name": "SMSG_HEARTHSTONE_RESULT", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        { "name": "result", "type": "u8", "enum": "HearthstoneResult" },
+        { "name": "seconds", "type": "u32" }
+      ],
+      "doc": "Estado de la insignia: canalizando (seconds = duración), interrumpida, en reutilización (seconds restantes), no permitida o hecha."
+    },
+    {
+      "opcode": "0x1107", "name": "SMSG_TELEPORT", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        { "name": "map_id", "type": "u32" },
+        { "name": "x", "type": "f32" },
+        { "name": "y", "type": "f32" },
+        { "name": "facing", "type": "u8" },
+        { "name": "cause", "type": "u8", "enum": "TeleportCause" }
+      ],
+      "doc": "El servidor ha recolocado al personaje: el cliente lo pone en esta posición, descarta las entradas pendientes y reinicia la predicción (21)."
+    },
+    {
+      "opcode": "0x1108", "name": "CMSG_TAXI_NODES", "direction": "client_to_server", "state": "in_world",
+      "fields": [{ "name": "npc_guid", "type": "u64" }],
+      "doc": "Hablar con un maestro de postas: descubre su posta si no se conocía y pide los destinos."
+    },
+    {
+      "opcode": "0x1109", "name": "SMSG_TAXI_NODES", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        { "name": "current_node", "type": "u32" },
+        { "name": "destinations", "type": "array", "of": [
+          { "name": "node_id", "type": "u32" },
+          { "name": "name", "type": "string" },
+          { "name": "price", "type": "u32" },
+          { "name": "duration_s", "type": "u32" }
+        ]}
+      ],
+      "doc": "Destinos alcanzables desde esta posta por postas conocidas y permitidas, con precio (cornados) y duración."
+    },
+    {
+      "opcode": "0x110A", "name": "CMSG_ACTIVATE_TAXI", "direction": "client_to_server", "state": "in_world",
+      "fields": [
+        { "name": "npc_guid", "type": "u64" },
+        { "name": "dest_node", "type": "u32" }
+      ],
+      "doc": "Viajar a una posta conocida. El servidor cobra y mueve al personaje por la ruta."
+    },
+    {
+      "opcode": "0x110B", "name": "SMSG_TAXI_RESULT", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        { "name": "result", "type": "u8", "enum": "TaxiResult" },
+        { "name": "dest_node", "type": "u32" },
+        { "name": "duration_s", "type": "u32" }
+      ],
+      "doc": "Respuesta a CMSG_ACTIVATE_TAXI. Con TAXI_OK el viaje empieza y el cliente no manda movimiento hasta el SMSG_TELEPORT de llegada."
+    },
+    {
+      "opcode": "0x110C", "name": "SMSG_TAXI_NODE_DISCOVERED", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        { "name": "node_id", "type": "u32" },
+        { "name": "name", "type": "string" }
+      ],
+      "doc": "Posta descubierta (R10, R22)."
+    }
+  ]
+}

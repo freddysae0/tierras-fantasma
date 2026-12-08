@@ -1,0 +1,39 @@
+{
+  "notes": "Botín de las batallas por Brechas (battle_reward_template de docs/sistemas/12-botin.md). El sistema 18 las tira con ILoot::roll y la semilla de la batalla y las entrega con ILoot::grant. Ids provisionales que usa server/data/s18_breaches/brechas.json (loot_table_win / loot_table_loss). El bando ganador recibe más.",
+  "tables": [
+    {
+      "loot_id": 1801, "source": "BATTLE", "comment": "Brecha menor, victoria",
+      "entries": [
+        { "item": 417, "chance": 100000, "min": 1, "max": 3, "comment": "Ceniza del Velo" },
+        { "item": 304, "chance": 50000, "group": 1, "min": 1, "max": 2 },
+        { "item": 305, "chance": 50000, "group": 1, "min": 1, "max": 2 },
+        { "reference": 10002, "chance": 15000, "max": 1 }
+      ]
+    },
+    {
+      "loot_id": 1802, "source": "BATTLE", "comment": "Brecha menor, derrota",
+      "entries": [
+        { "item": 417, "chance": 60000, "comment": "Ceniza del Velo" },
+        { "item": 307, "chance": 50000, "min": 1, "max": 2, "comment": "Venda de lino" }
+      ]
+    },
+    {
+      "loot_id": 1803, "source": "BATTLE", "comment": "Brecha mayor, victoria",
+      "entries": [
+        { "item": 417, "chance": 100000, "min": 2, "max": 5, "comment": "Ceniza del Velo" },
+        { "item": 411, "chance": 30000, "comment": "Ámbar en bruto" },
+        { "item": 304, "chance": 50000, "group": 1, "min": 2, "max": 3 },
+        { "item": 305, "chance": 50000, "group": 1, "min": 2, "max": 3 },
+        { "reference": 10002, "chance": 35000, "max": 1 }
+      ]
+    },
+    {
+      "loot_id": 1804, "source": "BATTLE", "comment": "Brecha mayor, derrota",
+      "entries": [
+        { "item": 417, "chance": 100000, "min": 1, "max": 2, "comment": "Ceniza del Velo" },
+        { "item": 307, "chance": 60000, "min": 1, "max": 3, "comment": "Venda de lino" },
+        { "reference": 10002, "chance": 5000, "max": 1 }
+      ]
+    }
+  ]
+}

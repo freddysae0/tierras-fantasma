@@ -1,0 +1,40 @@
+{
+  "notes": "Reputación de docs/sistemas/16-misiones-y-reputacion.md (reputation_tier, reputation_faction, reputation_start y reputación por matar). Niveles con nombres propios, no los de WoW; los rangos numéricos imitan su escala. kind: capital (una por raza, race_id), major (El Sello / El Velo) o neutral. side: seal, veil o none. spillover_pct: lo que reciben las otras capitales del mismo lado cuando sube esta (R38). Una facción major solo la puede cambiar su propio lado (R39). start: valor inicial según la relación con el personaje (R35). kill: reputación al matar una criatura (entry de s08_creatures).",
+  "min_value": -42000,
+  "max_value": 42999,
+  "tiers": [
+    { "tier": 0, "min_value": -42000, "name": "Proscrito" },
+    { "tier": 1, "min_value": -6000, "name": "Hostil" },
+    { "tier": 2, "min_value": -3000, "name": "Receloso" },
+    { "tier": 3, "min_value": 0, "name": "Neutral" },
+    { "tier": 4, "min_value": 3000, "name": "Amigo" },
+    { "tier": 5, "min_value": 9000, "name": "Honrado" },
+    { "tier": 6, "min_value": 21000, "name": "Juramentado" },
+    { "tier": 7, "min_value": 42000, "name": "Leyenda" }
+  ],
+  "factions": [
+    { "id": 1, "name": "Puerto Borondón", "kind": "capital", "side": "seal", "race_id": 1, "spillover_pct": 25 },
+    { "id": 2, "name": "Hondaveta", "kind": "capital", "side": "seal", "race_id": 2, "spillover_pct": 25 },
+    { "id": 3, "name": "Tír na Ceo", "kind": "capital", "side": "seal", "race_id": 3, "spillover_pct": 25 },
+    { "id": 4, "name": "Alambique", "kind": "capital", "side": "seal", "race_id": 4, "spillover_pct": 25 },
+    { "id": 5, "name": "Gorthul", "kind": "capital", "side": "veil", "race_id": 5, "spillover_pct": 25 },
+    { "id": 6, "name": "Sol Caído", "kind": "capital", "side": "veil", "race_id": 6, "spillover_pct": 25 },
+    { "id": 7, "name": "Las Siete", "kind": "capital", "side": "veil", "race_id": 7, "spillover_pct": 25 },
+    { "id": 8, "name": "Último Puerto", "kind": "capital", "side": "veil", "race_id": 8, "spillover_pct": 25 },
+    { "id": 9, "name": "El Sello", "kind": "major", "side": "seal" },
+    { "id": 10, "name": "El Velo", "kind": "major", "side": "veil" }
+  ],
+  "start": {
+    "own_capital": 3000,
+    "same_side_capital": 0,
+    "enemy_capital": -6000,
+    "own_major": 0,
+    "enemy_major": -6000,
+    "neutral": 0
+  },
+  "kill": [
+    { "creature_entry": 4, "faction_side": "own_major", "value": 5 },
+    { "creature_entry": 8, "faction_side": "own_major", "value": 10 },
+    { "creature_entry": 9, "faction_side": "own_major", "value": 50 }
+  ]
+}

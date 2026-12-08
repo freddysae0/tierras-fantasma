@@ -5,10 +5,10 @@ extends PanelContainer
 ## Clicking a name offers to whisper or report that message.
 
 const COLOR_TOKENS := {
-	Opcodes.ChatType.CHAT_SAY: "chat_say", Opcodes.ChatType.CHAT_YELL: "chat_yell",
-	Opcodes.ChatType.CHAT_EMOTE: "chat_emote", Opcodes.ChatType.CHAT_WHISPER: "chat_whisper",
-	Opcodes.ChatType.CHAT_WHISPER_INFORM: "chat_whisper", Opcodes.ChatType.CHAT_CHANNEL: "chat_channel",
-	Opcodes.ChatType.CHAT_SYSTEM: "chat_system",
+	Opcodes.ChatMsgType.CHAT_MSG_SAY: "chat_say", Opcodes.ChatMsgType.CHAT_MSG_YELL: "chat_yell",
+	Opcodes.ChatMsgType.CHAT_MSG_EMOTE: "chat_emote", Opcodes.ChatMsgType.CHAT_MSG_WHISPER: "chat_whisper",
+	Opcodes.ChatMsgType.CHAT_MSG_WHISPER_INFORM: "chat_whisper", Opcodes.ChatMsgType.CHAT_MSG_CHANNEL: "chat_channel",
+	Opcodes.ChatMsgType.CHAT_MSG_FACTION: "chat_faction", ChatController.SYSTEM: "chat_system",
 }
 const TABS: Array[String] = ["general", "faction", "system"]
 const MAX_LINES := 200
@@ -100,8 +100,6 @@ func _refresh() -> void:
 
 func _format(line: Dictionary) -> String:
 	var color := UiTheme.color(COLOR_TOKENS.get(line["chat_type"], "chat_say"))
-	if line["chat_type"] == Opcodes.ChatType.CHAT_CHANNEL and line["channel_id"] == ChatController.CHANNEL_FACTION:
-		color = UiTheme.color("chat_faction")
 	var text: String = line["text"].replace("[", "[lb]")
 	if line["sender"] != "" and line["message_id"] != 0:
 		var linked := "[url=%d]%s[/url]" % [line["message_id"], line["sender"]]

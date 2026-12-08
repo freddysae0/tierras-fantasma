@@ -1,0 +1,23 @@
+{
+  "_doc": "Constantes de docs/sistemas/07-muerte-y-resurreccion.md (R18, world.death_config). Tiempos en milisegundos, porcentajes de 0 a 100.",
+  "auto_release_ms": 360000,
+  "ghost_speed_mult": 1.25,
+  "reclaim_radius": 3.0,
+  "reclaim_health_pct": 50,
+  "reclaim_mana_pct": 50,
+  "durability_loss_death_pct": 10,
+  "durability_loss_guardian_pct": 25,
+  "weakness_min_level": 11,
+  "weakness_minutes_per_level": 1,
+  "weakness_max_minutes": 10,
+  "weakness_stat_pct": 75,
+  "weakness_spell_id": 0,
+  "pvp_reclaim_delays_ms": [0, 30000, 60000],
+  "pvp_death_window_ms": 600000,
+  "resurrect_request_ttl_ms": 60000,
+  "return_breath_ms": 5000,
+  "repop_min_interval_ms": 1000,
+  "spirit_healer_range": 5.0,
+  "spirit_healer_entry": 7001,
+  "spawn_spirit_healers": true
+}

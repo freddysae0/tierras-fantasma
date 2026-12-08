@@ -46,6 +46,10 @@ public:
     virtual void clear_threat(Entity& /*creature*/) {}
     // Vanish-like effects (06): takes `source` out of the creature's table.
     virtual void remove_threat(Entity& /*creature*/, ObjectGuid /*source*/) {}
+
+    // Added by 07 (death): stops auto attack and casts, and removes the unit from
+    // every threat list (R1). Default no-op so older fakes keep compiling; 05 overrides it.
+    virtual void stop_combat(Entity& /*unit*/) {}
 };
 
 }  // namespace tf

@@ -1,0 +1,19 @@
+# --- Botín (docs/sistemas/12-botin.md) ---------------------------------------
+# Distancia máxima (en casillas, de centro a centro) para abrir un cadáver.
+Loot.OpenRangeTiles = 2
+# La ventana de botín se cierra sola si el personaje se aleja más que esto.
+Loot.KeepRangeTiles = 3
+# Segundos que dura el botín de un cadáver. Al expirar se pierde lo que quede
+# y el sistema 08 puede hacer desaparecer el cadáver.
+Loot.CorpseSeconds = 300
+# Segundos tras los que el botín deja de ser exclusivo del dueño y lo puede
+# abrir cualquiera de su facción. 0 = exclusivo hasta expirar (WoW clásico).
+Loot.FreeForAllSeconds = 0
+# Cada cuántos segundos se reintenta entregar lo pendiente de ILoot::grant
+# (bolsa llena y sin correo del sistema 11).
+Loot.PendingRetrySeconds = 5
+# Versión del reino: las entradas con min_game_version mayor nunca caen.
+Loot.RealmGameVersion = 0.1
+# Semilla base de las tiradas de botín. 0 = distinta en cada arranque. Cada
+# botín guarda su semilla en el evento loot.generated para reproducirlo.
+Loot.RandomSeed = 0

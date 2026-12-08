@@ -28,6 +28,14 @@ var _shots_taken: Array[String] = []
 var _world_backlog: Array = []
 ## Extra lines for the F3 panel, filled by the world screen.
 var debug_info := {}
+## Keep-alive (01): the server closes idle sessions (900 s choosing a
+## character, 120 s in the world), so a CMSG_PING goes every 30 s. Its answer
+## gives the latency shown in the F3 panel.
+const PING_SECONDS := 30.0
+var ping_ms := -1
+var _ping_sequence := 0
+var _ping_sent_msec := {}
+var _ping_elapsed := 0.0
 
 
 func _ready() -> void:
@@ -63,6 +71,12 @@ func _process(_delta: float) -> void:
 	# One place polls the connections; their signals reach the screens from here.
 	if world != null:
 		world.poll()
+		_ping_elapsed += _delta
+		if _ping_elapsed >= PING_SECONDS and world.is_open():
+			_ping_elapsed = 0.0
+			_ping_sequence += 1
+			_ping_sent_msec[_ping_sequence] = Time.get_ticks_msec()
+			world.send_fields(Opcodes.CMSG_PING, {"sequence": _ping_sequence})
 
 
 func _notification(what: int) -> void:
@@ -107,6 +121,21 @@ func close_world() -> void:
 	if world != null:
 		world.close()
 		world = null
+
+
+func _on_packet_for_ping(opcode: int, payload: PackedByteArray) -> void:
+	if opcode != Opcodes.SMSG_PONG:
+		return
+	var fields: Variant = PacketCodec.read_fields(opcode, payload)
+	if fields != null and _ping_sent_msec.has(fields["sequence"]):
+		ping_ms = Time.get_ticks_msec() - _ping_sent_msec[fields["sequence"]]
+		_ping_sent_msec.erase(fields["sequence"])
+
+
+## Back to the login screen with a message (e.g. why the server closed the session).
+func logout_with_notice(text_key: String) -> void:
+	logout_to_login()
+	session["notice"] = text_key
 
 
 ## Back to the login screen: closes everything and forgets the session.
@@ -154,11 +183,11 @@ func _new_transport(label: String) -> Transport:
 	if args.use_mock:
 		t = load(MOCK_TRANSPORT_SCRIPT).new(_mock())
 	else:
-		var enet := TransportEnet.new(TLSOptions.client())
-		enet.allow_plain_loopback = args.auth_url.begins_with("http://")  # development
+		var enet := TransportEnet.new()
 		enet.log_event = Log.warn
 		t = enet
 	t.connected.connect(func() -> void: Log.info("net.connected", {"server": label, "mock": args.use_mock}))
+	t.packet_received.connect(_on_packet_for_ping)
 	t.disconnected.connect(func(reason: String) -> void: Log.info("net.disconnected", {"server": label, "reason": reason}))
 	return t
 

@@ -47,7 +47,7 @@ func setup(unit_state: UnitState, chat_controller: ChatController, battle_contro
 	state.leveled_up.connect(func(level: int) -> void:
 		errors.show_message(tr("HUD_LEVEL_UP").format({"level": level}), "gold"))
 	state.xp_gained.connect(func(amount: int, source: int) -> void:
-		system_line(tr("HUD_XP_GAINED").format({"amount": amount, "source": tr("XP_SOURCE_%s" % Opcodes.XpGainSource.find_key(source))})))
+		system_line(tr("HUD_XP_GAINED").format({"amount": amount, "source": tr(Opcodes.XpGainSource.find_key(source))})))
 	battle.bell_warning.connect(func(minutes: int) -> void:
 		errors.show_message(tr("BATTLE_BELL_WARNING").format({"minutes": minutes}), "gold"))
 	battle.result_received.connect(_on_battle_result)
@@ -163,7 +163,7 @@ func _open_options() -> void:
 
 ## A line in the chat's System tab (and General).
 func system_line(text: String) -> void:
-	chat_frame._on_line({"message_id": 0, "chat_type": Opcodes.ChatType.CHAT_SYSTEM, "channel_id": 0, "sender": "", "text": text})
+	chat_frame._on_line({"message_id": 0, "chat_type": ChatController.SYSTEM, "channel_id": 0, "sender": "", "text": text})
 
 
 func _process(_delta: float) -> void:

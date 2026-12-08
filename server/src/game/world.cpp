@@ -3,6 +3,7 @@
 #include "common/log.hpp"
 #include "common/metrics.hpp"
 #include "common/shutdown.hpp"
+#include "game/core/contracts/s23_network.hpp"
 #include "game/core/core_handlers.hpp"
 #include "game/core/game_events.hpp"
 
@@ -45,8 +46,10 @@ void World::update(std::chrono::milliseconds elapsed) {
     now_ms_ += static_cast<std::uint64_t>(elapsed.count());
     poll_network();
 
+    // System 23 (if installed) sees every packet first: limits and encryption.
+    INetworkGuard* guard = services_.get<INetworkGuard>();
     for (auto& [id, session] : sessions_) {
-        session->update(opcodes_, settings_.max_packets_per_update);
+        session->update(opcodes_, settings_.max_packets_per_update, guard);
     }
     for (auto& system : systems_) system->update(*this, elapsed);
 
@@ -141,7 +144,21 @@ void World::poll_network() {
         connection_by_session_.erase(session_id);
         remove_session(session_id);
     };
-    events.on_malformed = [](net::ConnectionId) { metrics().increment("net.malformed_frames"); };
+    // A frame that does not parse or decrypt: tell the client why, then close (spec 23 R23).
+    events.on_malformed = [this](net::ConnectionId connection) {
+        auto it = session_by_connection_.find(connection);
+        Session* session = it == session_by_connection_.end() ? nullptr : find_session(it->second);
+        if (session) {
+            session->close(SessionCloseReason::PROTOCOL_ERROR);
+        } else {
+            deps_.network->disconnect(connection);
+        }
+    };
+    events.cipher_for = [this](net::ConnectionId connection) -> net::PacketCipher* {
+        auto it = session_by_connection_.find(connection);
+        Session* session = it == session_by_connection_.end() ? nullptr : find_session(it->second);
+        return session ? session->cipher().get() : nullptr;
+    };
     deps_.network->poll(events);
 }
 
@@ -153,7 +170,7 @@ void World::flush_network() {
         auto it = connection_by_session_.find(id);
         if (it == connection_by_session_.end()) continue;
         for (const auto& packet : session->take_outbox()) {
-            deps_.network->send(it->second, packet, static_cast<net::Channel>(packet.channel));
+            deps_.network->send(it->second, packet, static_cast<net::Channel>(packet.channel), session->cipher().get());
         }
         if (session->close_requested()) deps_.network->disconnect(it->second);
     }

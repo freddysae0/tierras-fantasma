@@ -1,0 +1,375 @@
+{
+ "spells": [
+  {
+   "spell_id": 2001,
+   "class_id": 2,
+   "spell_level": 1,
+   "target_type": "ENEMY",
+   "range": 1.5,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "WEAPON_DAMAGE",
+     "base_points": 5,
+     "die_sides": 3,
+     "points_per_level": 0.8,
+     "ap_coef": 0.2
+    },
+    {
+     "type": "SCHOOL_DAMAGE",
+     "base_points": 4,
+     "die_sides": 2,
+     "points_per_level": 0.5,
+     "sp_coef": 0.2
+    }
+   ],
+   "cooldown_ms": 6000,
+   "power_type": "MANA",
+   "power_cost_pct": 8,
+   "school": "HOLY",
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "learn_on_create": true
+  },
+  {
+   "spell_id": 2002,
+   "class_id": 2,
+   "spell_level": 1,
+   "target_type": "ALLY",
+   "range": 8,
+   "cast_time_ms": 2500,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "HEAL",
+     "base_points": 18,
+     "die_sides": 6,
+     "points_per_level": 3.0,
+     "sp_coef": 0.5
+    }
+   ],
+   "power_type": "MANA",
+   "power_cost_pct": 20,
+   "school": "HOLY",
+   "learn_on_create": true
+  },
+  {
+   "spell_id": 2003,
+   "class_id": 2,
+   "spell_level": 3,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_ARMOR_PCT",
+     "base_points": 10,
+     "target": "PARTY_IN_RADIUS",
+     "radius": 10
+    }
+   ],
+   "exclusive_group": "aura_paladin",
+   "duration_ms": 1800000,
+   "school": "HOLY",
+   "attributes": [
+    "CANCELLABLE"
+   ]
+  },
+  {
+   "spell_id": 2004,
+   "class_id": 2,
+   "spell_level": 5,
+   "target_type": "ENEMY",
+   "range": 4,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "SCHOOL_DAMAGE",
+     "base_points": 10,
+     "die_sides": 5,
+     "points_per_level": 1.5,
+     "sp_coef": 0.4
+    }
+   ],
+   "cooldown_ms": 8000,
+   "power_type": "MANA",
+   "power_cost_pct": 6,
+   "school": "HOLY",
+   "attributes": [
+    "NEGATIVE"
+   ]
+  },
+  {
+   "spell_id": 2005,
+   "class_id": 2,
+   "spell_level": 9,
+   "target_type": "ENEMY",
+   "range": 4,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "STUN"
+    }
+   ],
+   "cooldown_ms": 60000,
+   "power_type": "MANA",
+   "power_cost_pct": 5,
+   "duration_ms": 4000,
+   "mechanic": "STUN",
+   "school": "HOLY",
+   "dispel_type": "MAGIC",
+   "attributes": [
+    "NEGATIVE"
+   ]
+  },
+  {
+   "spell_id": 2006,
+   "class_id": 2,
+   "spell_level": 11,
+   "target_type": "ALLY",
+   "range": 8,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_STAT",
+     "base_points": 6,
+     "points_per_level": 0.5,
+     "stat": "STAMINA"
+    }
+   ],
+   "power_type": "MANA",
+   "power_cost_pct": 10,
+   "duration_ms": 1800000,
+   "exclusive_group": "aguante",
+   "dispel_type": "MAGIC",
+   "school": "HOLY",
+   "attributes": [
+    "CANCELLABLE"
+   ]
+  },
+  {
+   "spell_id": 2007,
+   "class_id": 2,
+   "spell_level": 13,
+   "target_type": "DEAD_ALLY",
+   "range": 8,
+   "cast_time_ms": 10000,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "RESURRECT",
+     "base_points": 35
+    }
+   ],
+   "power_type": "MANA",
+   "power_cost_pct": 60,
+   "school": "HOLY",
+   "attributes": [
+    "NOT_IN_COMBAT"
+   ]
+  },
+  {
+   "spell_id": 2008,
+   "class_id": 2,
+   "spell_level": 17,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "SCHOOL_IMMUNITY",
+     "target": "CASTER"
+    }
+   ],
+   "cooldown_ms": 300000,
+   "power_type": "MANA",
+   "power_cost_pct": 3,
+   "duration_ms": 8000,
+   "school": "HOLY",
+   "attributes": [
+    "USABLE_WHILE_CONTROLLED"
+   ]
+  },
+  {
+   "spell_id": 2500,
+   "class_id": 2,
+   "spell_level": 10,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_POWER_REGEN_PCT",
+     "base_points": 15,
+     "target": "CASTER"
+    }
+   ],
+   "attributes": [
+    "PASSIVE",
+    "HIDDEN"
+   ]
+  },
+  {
+   "spell_id": 2501,
+   "class_id": 2,
+   "spell_level": 10,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_STAT",
+     "base_points": 3,
+     "target": "CASTER",
+     "stat": "INTELLECT"
+    }
+   ],
+   "attributes": [
+    "PASSIVE",
+    "HIDDEN"
+   ]
+  },
+  {
+   "spell_id": 2502,
+   "class_id": 2,
+   "spell_level": 10,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_POWER_COST_PCT",
+     "base_points": -10,
+     "target": "CASTER"
+    }
+   ],
+   "attributes": [
+    "PASSIVE",
+    "HIDDEN"
+   ]
+  },
+  {
+   "spell_id": 2510,
+   "class_id": 2,
+   "spell_level": 20,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "INCAPACITATE",
+     "target": "AREA_AROUND_CASTER",
+     "radius": 2.0
+    }
+   ],
+   "cooldown_ms": 30000,
+   "power_type": "MANA",
+   "power_cost_pct": 8,
+   "mechanic": "INCAPACITATE",
+   "duration_ms": 4000,
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "dispel_type": "MAGIC"
+  },
+  {
+   "spell_id": 2511,
+   "class_id": 2,
+   "spell_level": 20,
+   "target_type": "ENEMY",
+   "range": 4,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "ROOT"
+    }
+   ],
+   "cooldown_ms": 30000,
+   "power_type": "MANA",
+   "power_cost_pct": 8,
+   "mechanic": "ROOT",
+   "duration_ms": 4000,
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "dispel_type": "MAGIC"
+  },
+  {
+   "spell_id": 2512,
+   "class_id": 2,
+   "spell_level": 20,
+   "target_type": "ENEMY",
+   "range": 4,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "SILENCE"
+    }
+   ],
+   "cooldown_ms": 30000,
+   "power_type": "MANA",
+   "power_cost_pct": 8,
+   "mechanic": "SILENCE",
+   "duration_ms": 3000,
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "dispel_type": "MAGIC"
+  }
+ ],
+ "talents": [
+  {
+   "class_id": 2,
+   "row": 0,
+   "column": 0,
+   "spell_id": 2500
+  },
+  {
+   "class_id": 2,
+   "row": 0,
+   "column": 1,
+   "spell_id": 2501
+  },
+  {
+   "class_id": 2,
+   "row": 0,
+   "column": 2,
+   "spell_id": 2502
+  },
+  {
+   "class_id": 2,
+   "row": 1,
+   "column": 0,
+   "spell_id": 2510
+  },
+  {
+   "class_id": 2,
+   "row": 1,
+   "column": 1,
+   "spell_id": 2511
+  },
+  {
+   "class_id": 2,
+   "row": 1,
+   "column": 2,
+   "spell_id": 2512
+  }
+ ]
+}

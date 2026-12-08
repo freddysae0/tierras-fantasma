@@ -1,0 +1,19 @@
+{
+  "notes": "Textos de conversación de los PNJ (es-ES). El servidor envía las claves; el cliente enseña el texto. Se copian al cliente cuando haya tabla de textos compartida.",
+  "texts": {
+    "gossip.greeting.default": "¿En qué puedo serviros, viajero?",
+    "gossip.greeting.spirit_healer": "Tu ánima vaga sin cuerpo. Puedo devolverte a la carne… a un precio.",
+    "gossip.greeting.innkeeper": "Pasad, que fuera arrecia la peste. Hay sopa caliente y paja limpia.",
+    "gossip.option.quests": "¿Tenéis algún encargo para mí?",
+    "gossip.option.vendor": "Enseñadme vuestra mercancía.",
+    "gossip.option.trainer": "Quiero aprender.",
+    "gossip.option.profession_trainer": "Enseñadme vuestro oficio.",
+    "gossip.option.bind_home": "Haced de esta posada mi hogar.",
+    "gossip.option.bank": "Quiero ver lo que guardo.",
+    "gossip.option.auction": "Quiero ver la subasta.",
+    "gossip.option.battlemaster": "Llevadme a la Brecha.",
+    "gossip.option.flight_master": "Necesito viajar.",
+    "gossip.option.spirit_heal": "Devuélveme a la vida aquí mismo.",
+    "gossip.option.innkeeper_rumours": "¿Qué se cuenta por los caminos?"
+  }
+}

@@ -25,6 +25,8 @@ var is_walkable: Callable = func(_x: int, _y: int) -> bool: return true
 var send: Callable = func(_opcode: int, _fields: Dictionary, _channel: int) -> void: pass
 
 var _last_direction := 0
+var _last_acknowledged := 0
+var _ignore_until_sequence := 0
 
 
 func _init(start: Vector2, move_speed: float, start_facing: int = 0) -> void:
@@ -45,7 +47,22 @@ func tick(direction: int) -> void:
 	facing = Movement.facing_for(direction, facing)
 
 
+## A teleport: new position, no pending inputs, prediction starts again.
+## Acknowledgements of older inputs that still arrive are ignored.
+func teleport(to: Vector2, new_facing: int) -> void:
+	position = to
+	facing = new_facing
+	pending.clear()
+	_ignore_until_sequence = sequence
+	_last_direction = 0
+
+
 func acknowledge(ack_sequence: int, server_position: Vector2, server_speed: float) -> void:
+	# An ACK older than the last one applied (it can come by the unreliable
+	# channel, 21) or from before a teleport: ignore it.
+	if ack_sequence <= _last_acknowledged or ack_sequence <= _ignore_until_sequence:
+		return
+	_last_acknowledged = ack_sequence
 	speed = server_speed
 	while not pending.is_empty() and pending[0][0] <= ack_sequence:
 		pending.pop_front()

@@ -1,0 +1,305 @@
+{
+  "doc": "Nivel gris y ZD (diferencia cero) por nivel del personaje (04, fórmulas por fuente). Precalculados con la fórmula de la spec.",
+  "levels": [
+    {
+      "level": 1,
+      "gray_level": 0,
+      "zero_difference": 5
+    },
+    {
+      "level": 2,
+      "gray_level": 0,
+      "zero_difference": 5
+    },
+    {
+      "level": 3,
+      "gray_level": 0,
+      "zero_difference": 5
+    },
+    {
+      "level": 4,
+      "gray_level": 0,
+      "zero_difference": 5
+    },
+    {
+      "level": 5,
+      "gray_level": 0,
+      "zero_difference": 5
+    },
+    {
+      "level": 6,
+      "gray_level": 1,
+      "zero_difference": 5
+    },
+    {
+      "level": 7,
+      "gray_level": 2,
+      "zero_difference": 5
+    },
+    {
+      "level": 8,
+      "gray_level": 3,
+      "zero_difference": 6
+    },
+    {
+      "level": 9,
+      "gray_level": 4,
+      "zero_difference": 6
+    },
+    {
+      "level": 10,
+      "gray_level": 4,
+      "zero_difference": 7
+    },
+    {
+      "level": 11,
+      "gray_level": 5,
+      "zero_difference": 7
+    },
+    {
+      "level": 12,
+      "gray_level": 6,
+      "zero_difference": 8
+    },
+    {
+      "level": 13,
+      "gray_level": 7,
+      "zero_difference": 8
+    },
+    {
+      "level": 14,
+      "gray_level": 8,
+      "zero_difference": 8
+    },
+    {
+      "level": 15,
+      "gray_level": 9,
+      "zero_difference": 8
+    },
+    {
+      "level": 16,
+      "gray_level": 10,
+      "zero_difference": 9
+    },
+    {
+      "level": 17,
+      "gray_level": 11,
+      "zero_difference": 9
+    },
+    {
+      "level": 18,
+      "gray_level": 12,
+      "zero_difference": 9
+    },
+    {
+      "level": 19,
+      "gray_level": 13,
+      "zero_difference": 9
+    },
+    {
+      "level": 20,
+      "gray_level": 13,
+      "zero_difference": 11
+    },
+    {
+      "level": 21,
+      "gray_level": 14,
+      "zero_difference": 11
+    },
+    {
+      "level": 22,
+      "gray_level": 15,
+      "zero_difference": 11
+    },
+    {
+      "level": 23,
+      "gray_level": 16,
+      "zero_difference": 11
+    },
+    {
+      "level": 24,
+      "gray_level": 17,
+      "zero_difference": 11
+    },
+    {
+      "level": 25,
+      "gray_level": 18,
+      "zero_difference": 11
+    },
+    {
+      "level": 26,
+      "gray_level": 19,
+      "zero_difference": 11
+    },
+    {
+      "level": 27,
+      "gray_level": 20,
+      "zero_difference": 11
+    },
+    {
+      "level": 28,
+      "gray_level": 21,
+      "zero_difference": 11
+    },
+    {
+      "level": 29,
+      "gray_level": 22,
+      "zero_difference": 11
+    },
+    {
+      "level": 30,
+      "gray_level": 22,
+      "zero_difference": 12
+    },
+    {
+      "level": 31,
+      "gray_level": 23,
+      "zero_difference": 12
+    },
+    {
+      "level": 32,
+      "gray_level": 24,
+      "zero_difference": 12
+    },
+    {
+      "level": 33,
+      "gray_level": 25,
+      "zero_difference": 12
+    },
+    {
+      "level": 34,
+      "gray_level": 26,
+      "zero_difference": 12
+    },
+    {
+      "level": 35,
+      "gray_level": 27,
+      "zero_difference": 12
+    },
+    {
+      "level": 36,
+      "gray_level": 28,
+      "zero_difference": 12
+    },
+    {
+      "level": 37,
+      "gray_level": 29,
+      "zero_difference": 12
+    },
+    {
+      "level": 38,
+      "gray_level": 30,
+      "zero_difference": 12
+    },
+    {
+      "level": 39,
+      "gray_level": 31,
+      "zero_difference": 12
+    },
+    {
+      "level": 40,
+      "gray_level": 31,
+      "zero_difference": 13
+    },
+    {
+      "level": 41,
+      "gray_level": 32,
+      "zero_difference": 13
+    },
+    {
+      "level": 42,
+      "gray_level": 33,
+      "zero_difference": 13
+    },
+    {
+      "level": 43,
+      "gray_level": 34,
+      "zero_difference": 13
+    },
+    {
+      "level": 44,
+      "gray_level": 35,
+      "zero_difference": 13
+    },
+    {
+      "level": 45,
+      "gray_level": 35,
+      "zero_difference": 14
+    },
+    {
+      "level": 46,
+      "gray_level": 36,
+      "zero_difference": 14
+    },
+    {
+      "level": 47,
+      "gray_level": 37,
+      "zero_difference": 14
+    },
+    {
+      "level": 48,
+      "gray_level": 38,
+      "zero_difference": 14
+    },
+    {
+      "level": 49,
+      "gray_level": 39,
+      "zero_difference": 14
+    },
+    {
+      "level": 50,
+      "gray_level": 39,
+      "zero_difference": 15
+    },
+    {
+      "level": 51,
+      "gray_level": 40,
+      "zero_difference": 15
+    },
+    {
+      "level": 52,
+      "gray_level": 41,
+      "zero_difference": 15
+    },
+    {
+      "level": 53,
+      "gray_level": 42,
+      "zero_difference": 15
+    },
+    {
+      "level": 54,
+      "gray_level": 43,
+      "zero_difference": 15
+    },
+    {
+      "level": 55,
+      "gray_level": 43,
+      "zero_difference": 16
+    },
+    {
+      "level": 56,
+      "gray_level": 44,
+      "zero_difference": 16
+    },
+    {
+      "level": 57,
+      "gray_level": 45,
+      "zero_difference": 16
+    },
+    {
+      "level": 58,
+      "gray_level": 46,
+      "zero_difference": 16
+    },
+    {
+      "level": 59,
+      "gray_level": 47,
+      "zero_difference": 16
+    },
+    {
+      "level": 60,
+      "gray_level": 51,
+      "zero_difference": 17
+    }
+  ]
+}

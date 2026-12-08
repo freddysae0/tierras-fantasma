@@ -1,0 +1,820 @@
+{
+  "system": "11 · Moneda, vendedores y comercio (docs/sistemas/11-moneda-vendedores-y-comercio.md)",
+  "range": [
+    "0x0B00",
+    "0x0BFF"
+  ],
+  "enums": {
+    "VendorAction": {
+      "type": "u8",
+      "doc": "Acción de SMSG_VENDOR_RESULT (11).",
+      "values": [
+        "VENDOR_ACTION_LIST",
+        "VENDOR_ACTION_BUY",
+        "VENDOR_ACTION_SELL",
+        "VENDOR_ACTION_BUYBACK",
+        "VENDOR_ACTION_REPAIR"
+      ]
+    },
+    "VendorResult": {
+      "type": "u8",
+      "doc": "Resultado de una operación con un vendedor (11, R5-R14).",
+      "values": [
+        "VENDOR_OK",
+        "VENDOR_NOT_ENOUGH_MONEY",
+        "VENDOR_OUT_OF_STOCK",
+        "VENDOR_INV_FULL",
+        "VENDOR_PRICE_CHANGED",
+        "VENDOR_MONEY_CAP",
+        "VENDOR_CANT_SELL",
+        "VENDOR_TOO_FAR",
+        "VENDOR_NOT_A_VENDOR",
+        "VENDOR_NOT_SOLD_HERE",
+        "VENDOR_ITEM_LOCKED",
+        "VENDOR_BAD_COUNT",
+        "VENDOR_BUYBACK_EMPTY",
+        "VENDOR_NOTHING_TO_REPAIR",
+        "VENDOR_ITEM_NOT_FOUND"
+      ]
+    },
+    "MoneyReasonCode": {
+      "type": "u8",
+      "doc": "Motivo de un cambio de moneda (11); mismo orden que tf::MoneyReason.",
+      "values": [
+        "MONEY_LOOT",
+        "MONEY_VENDOR_BUY",
+        "MONEY_VENDOR_SELL",
+        "MONEY_REPAIR",
+        "MONEY_TRADE",
+        "MONEY_MAIL",
+        "MONEY_AUCTION",
+        "MONEY_QUEST",
+        "MONEY_TRAINING",
+        "MONEY_BREACH",
+        "MONEY_GM",
+        "MONEY_OTHER",
+        "MONEY_VENDOR_BUYBACK"
+      ]
+    },
+    "TradeStatus": {
+      "type": "u8",
+      "doc": "Estado de la ventana de comercio (11).",
+      "values": [
+        "TRADE_PROPOSED",
+        "TRADE_OPEN",
+        "TRADE_ACCEPTED_BY_OTHER",
+        "TRADE_COMPLETE",
+        "TRADE_CANCELLED"
+      ]
+    },
+    "TradeReason": {
+      "type": "u8",
+      "doc": "Motivo de un rechazo o una cancelación del comercio (11, R15-R24).",
+      "values": [
+        "TRADE_REASON_NONE",
+        "TRADE_REASON_TARGET_NOT_FOUND",
+        "TRADE_REASON_TOO_FAR",
+        "TRADE_REASON_OTHER_FACTION",
+        "TRADE_REASON_BUSY",
+        "TRADE_REASON_IGNORED",
+        "TRADE_REASON_DEAD",
+        "TRADE_REASON_IN_COMBAT",
+        "TRADE_REASON_RATE_LIMITED",
+        "TRADE_REASON_SELF",
+        "TRADE_REASON_BAD_TRADE",
+        "TRADE_REASON_ITEM_BOUND",
+        "TRADE_REASON_ITEM_NOT_FOUND",
+        "TRADE_REASON_NOT_ENOUGH_MONEY",
+        "TRADE_REASON_ACCEPT_LOCKED",
+        "TRADE_REASON_CANCELLED",
+        "TRADE_REASON_DECLINED",
+        "TRADE_REASON_LOGGED_OUT",
+        "TRADE_REASON_TIMEOUT",
+        "TRADE_REASON_INV_FULL",
+        "TRADE_REASON_MONEY_CAP",
+        "TRADE_REASON_COMMIT_FAILED",
+        "TRADE_REASON_OPENED_VENDOR",
+        "TRADE_REASON_INVENTORY_CHANGED",
+        "TRADE_REASON_BAD_SLOT"
+      ]
+    },
+    "MailType": {
+      "type": "u8",
+      "doc": "Tipo de carta (11).",
+      "values": [
+        "MAIL_PLAYER",
+        "MAIL_SYSTEM",
+        "MAIL_AUCTION",
+        "MAIL_BATTLE"
+      ]
+    },
+    "MailAction": {
+      "type": "u8",
+      "doc": "Acción de SMSG_MAIL_RESULT (11).",
+      "values": [
+        "MAIL_ACTION_TAKE_ITEM",
+        "MAIL_ACTION_TAKE_MONEY",
+        "MAIL_ACTION_DELETE"
+      ]
+    },
+    "MailResult": {
+      "type": "u8",
+      "doc": "Resultado de una acción del correo (11, R30-R31).",
+      "values": [
+        "MAIL_OK",
+        "MAIL_NOT_FOUND",
+        "MAIL_INV_FULL",
+        "MAIL_MONEY_CAP",
+        "MAIL_NOT_EMPTY",
+        "MAIL_TOO_FAR",
+        "MAIL_BUSY"
+      ]
+    }
+  },
+  "opcodes": [
+    {
+      "opcode": "0x0B01",
+      "name": "CMSG_LIST_INVENTORY",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "vendor_guid",
+          "type": "u64"
+        }
+      ],
+      "doc": "Abre un vendedor: PNJ con la marca vendor a 4 casillas o menos, de la facción del jugador o neutral (R6). Cancela un comercio abierto (R24)."
+    },
+    {
+      "opcode": "0x0B02",
+      "name": "SMSG_LIST_INVENTORY",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "vendor_guid",
+          "type": "u64"
+        },
+        {
+          "name": "can_repair",
+          "type": "u8"
+        },
+        {
+          "name": "items",
+          "type": "array",
+          "of": [
+            {
+              "name": "item_entry",
+              "type": "u32"
+            },
+            {
+              "name": "price",
+              "type": "u32"
+            },
+            {
+              "name": "stock",
+              "type": "i32"
+            },
+            {
+              "name": "batch",
+              "type": "u32"
+            }
+          ]
+        }
+      ],
+      "doc": "Lista del vendedor: precio final de un lote para este jugador (en cornados), existencias (-1 = sin límite) y tamaño del lote."
+    },
+    {
+      "opcode": "0x0B03",
+      "name": "CMSG_BUY_ITEM",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "request_id",
+          "type": "u32"
+        },
+        {
+          "name": "vendor_guid",
+          "type": "u64"
+        },
+        {
+          "name": "item_entry",
+          "type": "u32"
+        },
+        {
+          "name": "count",
+          "type": "u32"
+        },
+        {
+          "name": "expected_total",
+          "type": "u64"
+        }
+      ],
+      "doc": "Compra count objetos (múltiplo del lote). expected_total es el precio total que muestra la interfaz (0 = no comprobar); si no coincide, PRICE_CHANGED (R5-R8)."
+    },
+    {
+      "opcode": "0x0B04",
+      "name": "CMSG_SELL_ITEM",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "request_id",
+          "type": "u32"
+        },
+        {
+          "name": "vendor_guid",
+          "type": "u64"
+        },
+        {
+          "name": "item_entry",
+          "type": "u32"
+        },
+        {
+          "name": "count",
+          "type": "u32"
+        }
+      ],
+      "doc": "Vende count objetos de esa plantilla de las bolsas (R9-R10). Lo vendido pasa a la recompra."
+    },
+    {
+      "opcode": "0x0B05",
+      "name": "CMSG_BUYBACK_ITEM",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "request_id",
+          "type": "u32"
+        },
+        {
+          "name": "vendor_guid",
+          "type": "u64"
+        },
+        {
+          "name": "buyback_slot",
+          "type": "u8"
+        }
+      ],
+      "doc": "Recompra lo vendido en esa casilla (0 = lo más reciente) por lo mismo que se cobró (R11)."
+    },
+    {
+      "opcode": "0x0B06",
+      "name": "CMSG_REPAIR_ITEM",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "request_id",
+          "type": "u32"
+        },
+        {
+          "name": "vendor_guid",
+          "type": "u64"
+        },
+        {
+          "name": "item_guid",
+          "type": "u64"
+        }
+      ],
+      "doc": "Repara un objeto (item_guid) o todo (0) en un vendedor con la marca repair (R14)."
+    },
+    {
+      "opcode": "0x0B07",
+      "name": "SMSG_VENDOR_RESULT",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "request_id",
+          "type": "u32"
+        },
+        {
+          "name": "action",
+          "type": "u8",
+          "enum": "VendorAction"
+        },
+        {
+          "name": "result",
+          "type": "u8",
+          "enum": "VendorResult"
+        },
+        {
+          "name": "item_entry",
+          "type": "u32"
+        },
+        {
+          "name": "count",
+          "type": "u32"
+        },
+        {
+          "name": "money",
+          "type": "u64"
+        }
+      ],
+      "doc": "Resultado de una compra, venta, recompra o reparación. money = cornados cobrados o pagados."
+    },
+    {
+      "opcode": "0x0B08",
+      "name": "SMSG_BUYBACK_LIST",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "items",
+          "type": "array",
+          "of": [
+            {
+              "name": "buyback_slot",
+              "type": "u8"
+            },
+            {
+              "name": "item_entry",
+              "type": "u32"
+            },
+            {
+              "name": "count",
+              "type": "u32"
+            },
+            {
+              "name": "price",
+              "type": "u32"
+            }
+          ]
+        }
+      ],
+      "doc": "Las casillas de recompra (hasta 12, la 0 es la más reciente). Se envía al abrir un vendedor y tras vender o recomprar."
+    },
+    {
+      "opcode": "0x0B09",
+      "name": "SMSG_MONEY_UPDATE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "money",
+          "type": "u64"
+        },
+        {
+          "name": "delta",
+          "type": "u64"
+        },
+        {
+          "name": "delta_negative",
+          "type": "u8"
+        },
+        {
+          "name": "reason",
+          "type": "u8",
+          "enum": "MoneyReasonCode"
+        }
+      ],
+      "doc": "Moneda del personaje en cornados (1 dobla = 100 reales = 10.000 cornados) tras un cambio ya confirmado. delta en valor absoluto; delta_negative = 1 si fue un cargo."
+    },
+    {
+      "opcode": "0x0B20",
+      "name": "CMSG_INITIATE_TRADE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "target_guid",
+          "type": "u64"
+        }
+      ],
+      "doc": "Propone un comercio: misma facción, mismo mapa, 6 casillas o menos, vivos, fuera de combate, sin ignorar (R15). Una propuesta cada 3 segundos."
+    },
+    {
+      "opcode": "0x0B21",
+      "name": "CMSG_BEGIN_TRADE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "trade_id",
+          "type": "u64"
+        }
+      ],
+      "doc": "El destinatario acepta la propuesta y se abre la ventana."
+    },
+    {
+      "opcode": "0x0B22",
+      "name": "CMSG_SET_TRADE_ITEM",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "trade_id",
+          "type": "u64"
+        },
+        {
+          "name": "trade_slot",
+          "type": "u8"
+        },
+        {
+          "name": "item_entry",
+          "type": "u32"
+        },
+        {
+          "name": "count",
+          "type": "u32"
+        }
+      ],
+      "doc": "Pone count objetos de esa plantilla en la casilla 0-5. Prohibido lo ligado y lo de misión (R17). Sube la revisión (R19)."
+    },
+    {
+      "opcode": "0x0B23",
+      "name": "CMSG_CLEAR_TRADE_ITEM",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "trade_id",
+          "type": "u64"
+        },
+        {
+          "name": "trade_slot",
+          "type": "u8"
+        }
+      ],
+      "doc": "Vacía una casilla de la oferta propia. Sube la revisión (R19)."
+    },
+    {
+      "opcode": "0x0B24",
+      "name": "CMSG_SET_TRADE_MONEY",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "trade_id",
+          "type": "u64"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ],
+      "doc": "Moneda ofrecida, en cornados; queda reservada (R18). Sube la revisión (R19)."
+    },
+    {
+      "opcode": "0x0B25",
+      "name": "CMSG_ACCEPT_TRADE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "trade_id",
+          "type": "u64"
+        },
+        {
+          "name": "revision",
+          "type": "u32"
+        }
+      ],
+      "doc": "Acepta la revisión que se está viendo (R20). Bloqueado 2 segundos tras cada cambio. Si los dos aceptan, se ejecuta (R21-R23)."
+    },
+    {
+      "opcode": "0x0B26",
+      "name": "CMSG_UNACCEPT_TRADE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "trade_id",
+          "type": "u64"
+        }
+      ],
+      "doc": "Retira la aceptación propia."
+    },
+    {
+      "opcode": "0x0B27",
+      "name": "CMSG_CANCEL_TRADE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "trade_id",
+          "type": "u64"
+        }
+      ],
+      "doc": "Cancela la ventana o rechaza la propuesta. Desbloquea todo."
+    },
+    {
+      "opcode": "0x0B28",
+      "name": "SMSG_TRADE_STATUS",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "trade_id",
+          "type": "u64"
+        },
+        {
+          "name": "status",
+          "type": "u8",
+          "enum": "TradeStatus"
+        },
+        {
+          "name": "reason",
+          "type": "u8",
+          "enum": "TradeReason"
+        },
+        {
+          "name": "other_guid",
+          "type": "u64"
+        }
+      ],
+      "doc": "Estado de la ventana de comercio, con el motivo si se rechaza o se cancela."
+    },
+    {
+      "opcode": "0x0B29",
+      "name": "SMSG_TRADE_UPDATE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "trade_id",
+          "type": "u64"
+        },
+        {
+          "name": "revision",
+          "type": "u32"
+        },
+        {
+          "name": "accept_unlock_in_ms",
+          "type": "u32"
+        },
+        {
+          "name": "my_money",
+          "type": "u64"
+        },
+        {
+          "name": "my_accepted",
+          "type": "u8"
+        },
+        {
+          "name": "my_items",
+          "type": "array",
+          "of": [
+            {
+              "name": "trade_slot",
+              "type": "u8"
+            },
+            {
+              "name": "item_entry",
+              "type": "u32"
+            },
+            {
+              "name": "count",
+              "type": "u32"
+            }
+          ]
+        },
+        {
+          "name": "their_money",
+          "type": "u64"
+        },
+        {
+          "name": "their_accepted",
+          "type": "u8"
+        },
+        {
+          "name": "their_items",
+          "type": "array",
+          "of": [
+            {
+              "name": "trade_slot",
+              "type": "u8"
+            },
+            {
+              "name": "item_entry",
+              "type": "u32"
+            },
+            {
+              "name": "count",
+              "type": "u32"
+            }
+          ]
+        }
+      ],
+      "doc": "Las dos ofertas tras cualquier cambio, la revisión que hay que aceptar y cuánto falta para poder aceptar."
+    },
+    {
+      "opcode": "0x0B40",
+      "name": "CMSG_GET_MAIL_LIST",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "mailbox_guid",
+          "type": "u64"
+        }
+      ],
+      "doc": "Abre el buzón: PNJ con la marca mailbox a 3 casillas o menos."
+    },
+    {
+      "opcode": "0x0B41",
+      "name": "SMSG_MAIL_LIST",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "mails",
+          "type": "array",
+          "of": [
+            {
+              "name": "mail_id",
+              "type": "u64"
+            },
+            {
+              "name": "type",
+              "type": "u8",
+              "enum": "MailType"
+            },
+            {
+              "name": "sender_guid",
+              "type": "u64"
+            },
+            {
+              "name": "subject",
+              "type": "string"
+            },
+            {
+              "name": "body",
+              "type": "string"
+            },
+            {
+              "name": "money",
+              "type": "u64"
+            },
+            {
+              "name": "expires_in_s",
+              "type": "u32"
+            },
+            {
+              "name": "read",
+              "type": "u8"
+            }
+          ]
+        },
+        {
+          "name": "attachments",
+          "type": "array",
+          "of": [
+            {
+              "name": "mail_id",
+              "type": "u64"
+            },
+            {
+              "name": "attachment_id",
+              "type": "u64"
+            },
+            {
+              "name": "item_entry",
+              "type": "u32"
+            },
+            {
+              "name": "count",
+              "type": "u32"
+            }
+          ]
+        }
+      ],
+      "doc": "Hasta 50 cartas entregadas y sus adjuntos. subject y body son claves de texto del cliente en el correo del sistema."
+    },
+    {
+      "opcode": "0x0B42",
+      "name": "CMSG_MAIL_TAKE_ITEM",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "request_id",
+          "type": "u32"
+        },
+        {
+          "name": "mailbox_guid",
+          "type": "u64"
+        },
+        {
+          "name": "mail_id",
+          "type": "u64"
+        },
+        {
+          "name": "attachment_id",
+          "type": "u64"
+        }
+      ],
+      "doc": "Recoge un adjunto; si no cabe, se rechaza y sigue en la carta (R30)."
+    },
+    {
+      "opcode": "0x0B43",
+      "name": "CMSG_MAIL_TAKE_MONEY",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "request_id",
+          "type": "u32"
+        },
+        {
+          "name": "mailbox_guid",
+          "type": "u64"
+        },
+        {
+          "name": "mail_id",
+          "type": "u64"
+        }
+      ],
+      "doc": "Recoge la moneda de una carta, una sola vez (R31, R4)."
+    },
+    {
+      "opcode": "0x0B44",
+      "name": "CMSG_MAIL_DELETE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "request_id",
+          "type": "u32"
+        },
+        {
+          "name": "mailbox_guid",
+          "type": "u64"
+        },
+        {
+          "name": "mail_id",
+          "type": "u64"
+        }
+      ],
+      "doc": "Borra una carta sin adjuntos ni moneda."
+    },
+    {
+      "opcode": "0x0B45",
+      "name": "SMSG_MAIL_RESULT",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "request_id",
+          "type": "u32"
+        },
+        {
+          "name": "action",
+          "type": "u8",
+          "enum": "MailAction"
+        },
+        {
+          "name": "result",
+          "type": "u8",
+          "enum": "MailResult"
+        },
+        {
+          "name": "mail_id",
+          "type": "u64"
+        }
+      ],
+      "doc": "Resultado de recoger o borrar."
+    },
+    {
+      "opcode": "0x0B46",
+      "name": "SMSG_NEW_MAIL",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "unread",
+          "type": "u32"
+        }
+      ],
+      "doc": "Número de cartas sin leer: al entrar en el mundo y al llegar una carta."
+    }
+  ]
+}

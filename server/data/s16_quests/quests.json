@@ -1,0 +1,83 @@
+{
+  "notes": "quest_template, quest_objective, quest_reward_item, quest_reward_reputation, quest_start_item y brecha_task_template de docs/sistemas/16-misiones-y-reputacion.md, en un solo archivo. Los textos están en texts.es-ES.json, con la misma id. starter_npc / ender_npc: entry de s08_creatures (creature_queststarter / creature_questender). objectives.type: kill (entry de criatura), collect (entry de objeto; se retiran al entregar), explore (region_id de RegionDiscovered) o talk (entry de PNJ: hablarle con CMSG_QUESTGIVER_HELLO). allowed_races / allowed_classes: listas de ids (vacío = todas). repeat: none, daily o brecha_cycle. brecha: solo en los encargos (kind brecha_task): Brecha, papel (defense o siege) y preparación que suma, en puntos porcentuales (R33). Campos que faltan = 0, vacío o none.",
+  "quests": [
+    {
+      "id": 1601, "quest_level": 2, "min_level": 1, "faction_side": "seal",
+      "starter_npc": 103, "ender_npc": 103, "next_quest_id": 1602,
+      "objectives": [{ "type": "kill", "target": 1, "count": 6 }],
+      "reward_xp": 250, "reward_money": 75,
+      "reward_choice": [{ "item": 100, "count": 1 }, { "item": 102, "count": 1 }, { "item": 104, "count": 1 }],
+      "reward_reputation": [{ "faction_id": 1, "value": 150 }]
+    },
+    {
+      "id": 1602, "quest_level": 3, "min_level": 1, "faction_side": "seal",
+      "starter_npc": 103, "ender_npc": 101, "prev_quest_id": 1601, "next_quest_id": 1603,
+      "objectives": [{ "type": "collect", "target": 601, "count": 4 }],
+      "reward_xp": 300, "reward_money": 100,
+      "reward_items": [{ "item": 300, "count": 5 }],
+      "reward_reputation": [{ "faction_id": 1, "value": 150 }]
+    },
+    {
+      "id": 1603, "quest_level": 4, "min_level": 2, "faction_side": "seal",
+      "starter_npc": 101, "ender_npc": 103, "prev_quest_id": 1602,
+      "objectives": [{ "type": "kill", "target": 4, "count": 5 }, { "type": "talk", "target": 102, "count": 1 }],
+      "reward_xp": 450, "reward_money": 150,
+      "reward_choice": [{ "item": 200, "count": 1 }, { "item": 201, "count": 1 }, { "item": 202, "count": 1 }],
+      "reward_reputation": [{ "faction_id": 1, "value": 250 }, { "faction_id": 9, "value": 100 }]
+    },
+    {
+      "id": 1604, "quest_level": 4, "min_level": 3, "faction_side": "seal", "repeat": "daily",
+      "starter_npc": 101, "ender_npc": 101,
+      "objectives": [{ "type": "kill", "target": 1, "count": 8 }],
+      "reward_xp": 200, "reward_money": 250,
+      "reward_reputation": [{ "faction_id": 1, "value": 75 }]
+    },
+    {
+      "id": 1605, "kind": "brecha_task", "quest_level": 6, "min_level": 5, "faction_side": "seal", "repeat": "brecha_cycle",
+      "starter_npc": 101, "ender_npc": 101,
+      "brecha": { "brecha_id": 1, "role": "defense", "preparation": 2.0 },
+      "objectives": [{ "type": "kill", "target": 8, "count": 6 }],
+      "reward_xp": 400, "reward_money": 300,
+      "reward_reputation": [{ "faction_id": 9, "value": 150 }]
+    },
+    {
+      "id": 1611, "quest_level": 2, "min_level": 1, "faction_side": "veil",
+      "starter_npc": 113, "ender_npc": 113, "next_quest_id": 1612,
+      "objectives": [{ "type": "kill", "target": 5, "count": 6 }],
+      "reward_xp": 250, "reward_money": 75,
+      "reward_choice": [{ "item": 100, "count": 1 }, { "item": 102, "count": 1 }, { "item": 104, "count": 1 }],
+      "reward_reputation": [{ "faction_id": 8, "value": 150 }]
+    },
+    {
+      "id": 1612, "quest_level": 3, "min_level": 1, "faction_side": "veil",
+      "starter_npc": 113, "ender_npc": 111, "prev_quest_id": 1611, "next_quest_id": 1613,
+      "objectives": [{ "type": "collect", "target": 601, "count": 4 }],
+      "reward_xp": 300, "reward_money": 100,
+      "reward_items": [{ "item": 300, "count": 5 }],
+      "reward_reputation": [{ "faction_id": 8, "value": 150 }]
+    },
+    {
+      "id": 1613, "quest_level": 4, "min_level": 2, "faction_side": "veil",
+      "starter_npc": 111, "ender_npc": 113, "prev_quest_id": 1612,
+      "objectives": [{ "type": "kill", "target": 4, "count": 5 }, { "type": "talk", "target": 112, "count": 1 }],
+      "reward_xp": 450, "reward_money": 150,
+      "reward_choice": [{ "item": 200, "count": 1 }, { "item": 201, "count": 1 }, { "item": 202, "count": 1 }],
+      "reward_reputation": [{ "faction_id": 8, "value": 250 }, { "faction_id": 10, "value": 100 }]
+    },
+    {
+      "id": 1614, "quest_level": 4, "min_level": 3, "faction_side": "veil", "repeat": "daily",
+      "starter_npc": 111, "ender_npc": 111,
+      "objectives": [{ "type": "kill", "target": 1, "count": 8 }],
+      "reward_xp": 200, "reward_money": 250,
+      "reward_reputation": [{ "faction_id": 8, "value": 75 }]
+    },
+    {
+      "id": 1615, "kind": "brecha_task", "quest_level": 6, "min_level": 5, "faction_side": "veil", "repeat": "brecha_cycle",
+      "starter_npc": 111, "ender_npc": 111,
+      "brecha": { "brecha_id": 4, "role": "defense", "preparation": 2.0 },
+      "objectives": [{ "type": "kill", "target": 8, "count": 6 }],
+      "reward_xp": 400, "reward_money": 300,
+      "reward_reputation": [{ "faction_id": 10, "value": 150 }]
+    }
+  ]
+}

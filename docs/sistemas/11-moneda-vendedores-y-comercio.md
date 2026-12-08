@@ -1,6 +1,6 @@
 # Moneda, vendedores y comercio
 
-> **Estado:** spec, sin implementar. · **Versión del juego:** v0.1 (moneda, vendedores con recompra y reparación, comercio entre jugadores, correo del sistema) · v0.2 (correo entre jugadores) · v0.3 (mercado: la Lonja) · **Depende de:** objetos (`09-objetos.md`), inventario (`10-inventario-y-equipo.md`), botín (`12-botin.md`), profesiones (`13-profesiones-y-fabricacion.md`), personajes, chat (filtro de textos), batallas por Brechas.
+> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 (moneda, vendedores con recompra y reparación, comercio entre jugadores, correo del sistema) · v0.2 (correo entre jugadores) · v0.3 (mercado: la Lonja) · **Depende de:** objetos (`09-objetos.md`), inventario (`10-inventario-y-equipo.md`), botín (`12-botin.md`), profesiones (`13-profesiones-y-fabricacion.md`), personajes, chat (filtro de textos), batallas por Brechas.
 
 ## Qué es
 Cómo se gana, se guarda y se gasta el dinero en Tierras Fantasma, y cómo pasan los objetos de unas manos a otras. El jugador vende chatarra y compra suministros a los mercaderes de las ciudades, repara su equipo con el armero, cambia objetos y monedas con otro jugador en una ventana con doble confirmación, recibe el botín de las Brechas por correo y, desde v0.3, compra y vende en la Lonja de su facción. Nunca hay dinero real (AGENTS.md, decisión 13).
@@ -31,7 +31,7 @@ Tres monedas reales de Castilla en torno a 1350:
 
 ### Vendedores
 - Como WoW: lista por PNJ con existencias opcionales, compra, venta, **12 casillas de recompra** y reparación en armeros y herreros.
-- **Bonus goblin** (idea.md y razas.md: "+5 % al vender"): +5 % sobre el precio de venta a un PNJ, redondeado hacia abajo. El precio lo calcula el servidor.
+- **Bonus goblin** (decisión C3 de `decisiones-pendientes.md`): la pasiva es pagar **la mitad de la comisión en la Lonja** (v0.3; un +5 % al vender crearía moneda de la nada). La activa **"Buen precio"** (aura del sistema 06, 10 minutos, enfriamiento de 1 hora) da precios un 10 % mejores con los vendedores: comprar cuesta un 10 % menos (descuento redondeado hacia abajo) y vender paga un 10 % más (redondeado hacia abajo). El servidor mira el aura con `ISpells::has_aura` y el id de `Economy.GoodPriceSpellId`. El precio lo calcula siempre el servidor.
 - Precio de compra igual al de la plantilla salvo que la lista del vendedor lo cambie.
 
 ### Comercio entre jugadores
@@ -81,7 +81,7 @@ R6. La lista de un vendedor solo se envía si el jugador está a 4 casillas o me
 R7. Comprar exige: el objeto está en la lista del vendedor, hay existencias (si son limitadas), cantidad múltiplo del lote, moneda suficiente, sitio en el inventario, `max_count` respetado y versión del objeto publicada.
 R8. Comprar cobra la moneda, crea la instancia (motivo `VENDOR_BUY`) y descuenta las existencias en una sola transacción; solo después se avisa al cliente.
 R9. Vender exige: objeto del jugador, no bloqueado, `sell_price` > 0, no de misión, y cantidad ≤ pila.
-R10. Vender paga `sell_price × cantidad` (+5 % redondeado hacia abajo si el personaje es goblin), mueve el objeto a la casilla de recompra más reciente y, si están las 12 llenas, destruye la más antigua con motivo `VENDOR_SELL`; todo en una transacción.
+R10. Vender paga `sell_price × cantidad` (+10 % redondeado hacia abajo con el aura "Buen precio"), mueve el objeto a la casilla de recompra más reciente y, si están las 12 llenas, destruye la más antigua con motivo `VENDOR_SELL`; todo en una transacción.
 R11. Recomprar cobra exactamente lo que se pagó por esa venta y devuelve el mismo objeto (mismo guid) al inventario, si hay sitio.
 R12. Al desconectar, los objetos en recompra se destruyen con motivo `VENDOR_SELL` en una transacción.
 R13. Las existencias limitadas se reponen según `restock_seconds` y son las mismas para todos los jugadores del reino.
@@ -97,6 +97,7 @@ R20. Aceptar exige enviar `trade_id` y la revisión actual; una aceptación con 
 R21. Cuando los dos han aceptado la misma revisión, el servidor vuelve a validar todo (presencia, distancia, objetos en su sitio y con su `version`, moneda, sitio en ambos inventarios, `max_count`, máximo de moneda) y ejecuta el intercambio en **una sola transacción** que incluye las escrituras pendientes de las colas de los dos personajes.
 R22. Si cualquier comprobación de la transacción falla (filas afectadas distintas de las esperadas), se deshace entera, la ventana se cancela con motivo, y ningún objeto ni moneda cambia de manos.
 R23. Solo después de confirmar la transacción se aplican los cambios en memoria, se desbloquean los objetos y se avisa a los dos clientes.
+    *Implementación v0.1:* el contrato de inventario no permite escribir "en hipótesis", así que el orden es: validar todo → mover objetos y moneda en memoria con pasos de deshacer (si uno falla, se deshacen los anteriores y la ventana se cancela con `COMMIT_FAILED`) → escribir los dos personajes (todas sus `CharacterPart`) y `trade_log` en **una sola transacción**. Las instancias de objeto las escribe el sistema 09 en sus propios trabajos, que van antes en la misma cola de la base de datos. Si la transacción falla, se registra `trade.commit_failed` y se pide el guardado normal de los dos.
 R24. La ventana se cancela si cualquiera de los dos se aleja más de 6 casillas, muere, entra en combate, se desconecta, abre un vendedor, banco, buzón o la Lonja, envía `CMSG_CANCEL_TRADE` o pasan 5 minutos sin cambios.
 R25. Cada comercio completado deja una fila en `trade_log` con el contenido de ambos lados.
 
@@ -142,6 +143,8 @@ R43. El servidor publica métricas de fuentes y sumideros por motivo y la masa m
 - **`auction`** (v0.3): `id`, `faction`, `item_guid` UNIQUE, `seller_guid`, `start_bid`, `buyout`, `last_bid`, `bidder_guid`, `deposit`, `ends_at`, `state` (`active`, `sold`, `expired`, `cancelled`), `version`.
 
 ## Mensajes cliente-servidor
+Los mensajes reales están en `shared/protocol/opcodes/11-economy.json` (0x0B00-0x0BFF). Cambios de la v0.1 respecto a la tabla: los objetos se identifican por `item_entry` + `count` (el contrato de inventario trabaja por plantilla), `SMSG_MONEY_UPDATE` lleva el delta en valor absoluto más `delta_negative` (el protocolo no tiene i64), hay un `SMSG_BUYBACK_LIST`, `CMSG_BUY_ITEM` lleva `expected_total` (0 = no comprobar) y la recompra no persiste: misma plantilla y cantidad, no el mismo guid. El buzón es un PNJ con la marca `mailbox` de `npc_flags`.
+
 | Opcode | Dirección | Estado de sesión | Contenido | Validación del servidor |
 |---|---|---|---|---|
 | `CMSG_LIST_INVENTORY` | cliente → servidor | `in_world` | `vendor_guid` | R6 |
@@ -212,7 +215,7 @@ R43. El servidor publica métricas de fuentes y sumideros por motivo y la masa m
 2. Comprar con un cornado menos: `NOT_ENOUGH_MONEY` y nada cambia.
 3. Comprar con el inventario lleno: `INV_FULL`, la moneda no se cobra.
 4. Comprar con `expected_price` distinto del real: `PRICE_CHANGED`.
-5. Vender como goblin un objeto de 100 cornados: recibe 105.
+5. Vender con el aura "Buen precio" un objeto de 100 cornados: recibe 110 (decisión C3).
 6. Vender 13 objetos: el primero desaparece de la recompra con motivo `VENDOR_SELL`; recomprar el último cuesta lo mismo que se cobró y devuelve el mismo guid.
 7. Desconectar con objetos en recompra: al volver, la recompra está vacía y hay filas `DESTROY/VENDOR_SELL`.
 8. Ingresar moneda por encima del máximo: `MONEY_CAP`, nada cambia.
@@ -238,7 +241,7 @@ R43. El servidor publica métricas de fuentes y sumideros por motivo y la masa m
 
 ## Preguntas abiertas
 - **Nombres de la moneda:** propuesta castellana (dobla, real, cornado). Alternativas paneuropeas: florín, groat y penique, o "corona, sueldo y dinero". ¿Cuál prefiere la comunidad?
-- **Bonus goblin en la Lonja y en la compra:** idea.md dice "+5 % al vender en el mercado"; razas.md dice que la pasiva es "+5 % al vender" y que la habilidad **activa** "Buen precio" da mejores precios al comprar y vender con vendedores y en el mercado. Son dos cosas distintas y hay que decidir cuál vale. Además, en la Lonja un +5 % pagado por nadie crearía moneda; propuesta: que el goblin pague la mitad de la comisión.
+- **Bonus goblin en la Lonja y en la compra:** resuelta por la decisión C3 (ver Vendedores). Planteamiento original: idea.md dice "+5 % al vender en el mercado"; razas.md dice que la pasiva es "+5 % al vender" y que la habilidad **activa** "Buen precio" da mejores precios al comprar y vender con vendedores y en el mercado. Son dos cosas distintas y hay que decidir cuál vale. Además, en la Lonja un +5 % pagado por nadie crearía moneda; propuesta: que el goblin pague la mitad de la comisión.
 - **Comercio entre facciones:** WoW lo prohíbe. ¿Una Lonja neutral en algún sitio (como las casas de subastas goblin de WoW) o nada?
 - **Contra reembolso en el correo:** útil para vender a amigos sin estar conectados a la vez, pero añade casos raros. ¿v0.2, v0.3 o nunca?
 - **Ventana de 2 horas para comerciar objetos ligados al recoger** entre quienes estaban en el grupo (WoW la añadió en 3.x): ¿la queremos?

@@ -1,0 +1,22 @@
+{
+  "notes": "gossip_menu: saludo y opciones extra de cada menú. service_options: la opción que añade cada oficio (npc_flags) a cualquier PNJ que lo tenga, en este orden. Los textos son claves de la tabla de textos (los traduce el cliente). Acciones: CLOSE, OPEN_VENDOR, OPEN_TRAINER, OPEN_BANK, BIND_HOME, SPIRIT_HEAL, QUEST_LIST, OPEN_PROFESSION_TRAINER, OPEN_AUCTION, OPEN_BATTLEMASTER, OPEN_FLIGHT_MASTER, TEXT.",
+  "default_text_key": "gossip.greeting.default",
+  "service_options": [
+    {"flag": "QUEST_GIVER",        "action": "QUEST_LIST",              "text_key": "gossip.option.quests"},
+    {"flag": "VENDOR",             "action": "OPEN_VENDOR",             "text_key": "gossip.option.vendor"},
+    {"flag": "TRAINER",            "action": "OPEN_TRAINER",            "text_key": "gossip.option.trainer"},
+    {"flag": "PROFESSION_TRAINER", "action": "OPEN_PROFESSION_TRAINER", "text_key": "gossip.option.profession_trainer"},
+    {"flag": "INNKEEPER",          "action": "BIND_HOME",               "text_key": "gossip.option.bind_home"},
+    {"flag": "BANKER",             "action": "OPEN_BANK",               "text_key": "gossip.option.bank"},
+    {"flag": "AUCTIONEER",         "action": "OPEN_AUCTION",            "text_key": "gossip.option.auction"},
+    {"flag": "BATTLEMASTER",       "action": "OPEN_BATTLEMASTER",       "text_key": "gossip.option.battlemaster"},
+    {"flag": "FLIGHT_MASTER",      "action": "OPEN_FLIGHT_MASTER",      "text_key": "gossip.option.flight_master"},
+    {"flag": "SPIRIT_HEALER",      "action": "SPIRIT_HEAL",             "text_key": "gossip.option.spirit_heal"}
+  ],
+  "menus": [
+    {"menu_id": 1, "text_key": "gossip.greeting.spirit_healer", "options": []},
+    {"menu_id": 2, "text_key": "gossip.greeting.innkeeper", "options": [
+      {"action": "TEXT", "text_key": "gossip.option.innkeeper_rumours"}
+    ]}
+  ]
+}

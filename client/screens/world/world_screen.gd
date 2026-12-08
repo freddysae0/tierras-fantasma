@@ -30,6 +30,10 @@ var _tick_accumulator := 0.0
 var _route: Array[Vector2] = []
 var _ready_logged := false
 var _autowalk_left := 0.0
+## Travelling by post house (between TAXI_OK and the arrival teleport) or
+## frozen by a GM: no movement inputs at all.
+var _travelling := false
+var _frozen := false
 
 
 func _ready() -> void:
@@ -63,11 +67,24 @@ func _ready() -> void:
 	_dispatcher.log_event = Log.info
 	_dispatcher.register(Opcodes.SMSG_LOGOUT_RESPONSE, _on_logout_response)
 	_dispatcher.register(Opcodes.SMSG_LOGOUT_COMPLETE, func(_f: Dictionary) -> void: Game.change_screen(SELECT))
-	_dispatcher.register(Opcodes.SMSG_SESSION_CLOSED, func(_f: Dictionary) -> void: Game.logout_to_login())
+	_dispatcher.register(Opcodes.SMSG_SESSION_CLOSED, func(f: Dictionary) -> void:
+		Game.logout_with_notice("SESSION_CLOSED_%s" % Opcodes.SessionCloseReason.find_key(f["reason"])))
+	_dispatcher.register(Opcodes.SMSG_TELEPORT, _on_teleport)
+	_dispatcher.register(Opcodes.SMSG_TAXI_RESULT, func(f: Dictionary) -> void:
+		if f["result"] == Opcodes.TaxiResult.TAXI_OK:
+			_travelling = true  # no movement until the arrival teleport (17)
+			hud.errors.show_message("WORLD_TAXI_TRAVELLING", "gold")
+		else:
+			hud.errors.show_message(Opcodes.TaxiResult.find_key(f["result"])))
+	_dispatcher.register(Opcodes.SMSG_FROZEN_STATE, func(f: Dictionary) -> void:
+		_frozen = f["frozen"] == 1
+		hud.errors.show_message("WORLD_FROZEN" if _frozen else "WORLD_UNFROZEN", "gold"))
+	_dispatcher.register(Opcodes.SMSG_ZONE_CHANGED, func(f: Dictionary) -> void:
+		hud.errors.show_message(f["name"], "gold"))
 	Game.world.packet_received.connect(_dispatcher.dispatch)
 	Game.world.disconnected.connect(func(reason: String) -> void:
 		if reason != Transport.LOCAL_CLOSE:
-			Game.logout_to_login())
+			Game.logout_with_notice("LOGIN_DISCONNECTED"))
 	# Packets that arrived while the screen was changing: every system sees them.
 	for p in Game.take_world_backlog():
 		controller.replay([p])
@@ -107,6 +124,21 @@ func _on_object_destroyed(guid: int) -> void:
 		_set_target(0)
 
 
+## SMSG_TELEPORT (17): the server puts us somewhere else. Place the
+## character, forget the inputs it will never acknowledge and start the
+## prediction again from there.
+func _on_teleport(f: Dictionary) -> void:
+	_travelling = false
+	_route.clear()
+	if player == null:
+		return
+	if f["map_id"] != view.map_id:
+		view.keep_only(f["map_id"], [])  # another map: its chunks will be announced
+	player.teleport(Vector2(f["x"], f["y"]), f["facing"])
+	player_view.set_local_position(player.position, player.facing)
+	Log.info("world.teleported", {"cause": Opcodes.TeleportCause.find_key(f["cause"]), "map_id": f["map_id"]})
+
+
 func _on_move_ack(fields: Dictionary) -> void:
 	if player == null:
 		return
@@ -130,7 +162,7 @@ func _process(delta: float) -> void:
 
 ## Keyboard first; otherwise follow the route to the clicked point.
 func _input_direction() -> int:
-	if hud.blocks_movement():
+	if hud.blocks_movement() or _travelling or _frozen:
 		_route.clear()
 		return 0
 	if _autowalk_left > 0.0:

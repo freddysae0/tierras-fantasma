@@ -1,0 +1,8 @@
+[
+  {"tld": "com"}, {"tld": "net"}, {"tld": "org"}, {"tld": "es"}, {"tld": "eu"}, {"tld": "io"},
+  {"tld": "gg"}, {"tld": "tv"}, {"tld": "me"}, {"tld": "co"}, {"tld": "info"}, {"tld": "xyz"},
+  {"tld": "app"}, {"tld": "dev"}, {"tld": "ly"}, {"tld": "be"}, {"tld": "to"}, {"tld": "cat"},
+  {"tld": "mx"}, {"tld": "ar"}, {"tld": "cl"}, {"tld": "pe"}, {"tld": "uk"}, {"tld": "de"},
+  {"tld": "fr"}, {"tld": "it"}, {"tld": "pt"}, {"tld": "ru"}, {"tld": "link"}, {"tld": "site"},
+  {"tld": "online"}, {"tld": "shop"}, {"tld": "store"}, {"tld": "club"}, {"tld": "live"}
+]

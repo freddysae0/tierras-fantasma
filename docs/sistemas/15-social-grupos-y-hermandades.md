@@ -1,6 +1,6 @@
 # Social: amigos, grupos y hermandades
 
-> **Estado:** spec, sin implementar. · **Versión del juego:** v0.1 (ignorados) / v0.2 (amigos, grupos de 5) / más adelante (bandas, hermandades; banco de hermandad aún después) · **Depende de:** cuentas y acceso (`01-cuentas-y-acceso.md`), personajes, chat (`14-chat.md`), Brechas (`18-brechas-y-jcj.md`), botín e inventario, GM y moderación (`19-gm-y-moderacion.md`)
+> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 (ignorados) / v0.2 (amigos, grupos de 5) / más adelante (bandas, hermandades; banco de hermandad aún después) · **Depende de:** cuentas y acceso (`01-cuentas-y-acceso.md`), personajes, chat (`14-chat.md`), Brechas (`18-brechas-y-jcj.md`), botín e inventario, GM y moderación (`19-gm-y-moderacion.md`)
 
 ## Qué es
 Las herramientas para jugar con otros: una lista de **amigos** (ver quién está conectado), una lista de **ignorados**, **grupos** de hasta 5 personajes para explorar y combatir juntos, **bandas** para grupos grandes, y **hermandades**: asociaciones permanentes con nombre, rangos, permisos, mensaje del día y, más adelante, un banco común. Todo dentro de la misma facción.
@@ -21,7 +21,7 @@ Las herramientas para jugar con otros: una lista de **amigos** (ver quién está
 3. **Privacidad (cambio respecto a WoW):** el estado de conexión de un amigo **solo se ve si la amistad es mutua**. En WoW cualquiera que te añada ve cuándo te conectas; con menores en la comunidad, eso facilita el acoso. Además, cada jugador puede **aparecer desconectado**.
 4. **Grupo de 5 en v0.2.** Encaja con las Brechas: el grupo puede **elegir junto** la misma Brecha (el líder propone, cada miembro confirma; ver `18-brechas-y-jcj.md`).
 5. **Bandas más adelante**, de hasta **20** (4 subgrupos de 5), no de 40: la comunidad es pequeña y no hay contenido de banda hasta las instancias. Ver preguntas abiertas.
-6. **Hermandades más adelante.** En `idea.md` aparecen como **«órdenes (gremios)»**. Este documento las llama hermandades por la petición, pero el nombre en el juego está por decidir (ver preguntas abiertas). Encaja con el lore: las órdenes militares del siglo XIV.
+6. **Nombre en el juego: hermandad** (decisión C6, tomada al implementar). En `idea.md` aparecen como «órdenes (gremios)»; hay que unificar ese documento. Las órdenes militares del siglo XIV pueden ser nombres de hermandades concretas («Orden del Alba»).
 7. **Fundación con carta y pocas firmas** (4, no 9 como en WoW clásico): la comunidad es pequeña.
 8. **Banco de hermandad, después de las hermandades** y del mercado: depende de transacciones de inventario y es justo el problema del vídeo de duplicar objetos.
 9. **Nombres y textos con el filtro del chat** (nombre de hermandad, rangos, mensaje del día, información, notas).
@@ -47,6 +47,16 @@ Las herramientas para jugar con otros: una lista de **amigos** (ver quién está
 | 16-23 | reservados para el banco | `bank_view_tab_N`, `bank_deposit`, `bank_withdraw_items`, `bank_withdraw_money`… |
 
 Rangos por defecto al fundar: **Maestre** (todos), **Oficial** (0-12), **Veterano** (0-1, 4, 9), **Miembro** (0-1), **Aspirante** (0). Los nombres se pueden cambiar.
+
+## Implementación v0.1 (decisiones del 2026-12-08)
+Código en `server/src/game/systems/s15_social/`, opcodes en `shared/protocol/opcodes/15-social.json` (0x0F00-0x0FFF), tablas en `server/sql/characters/15_001_social.sql`, rangos por defecto en `server/data/s15_social/guild_ranks.json` y ajustes en `server/config/worldserver.d/s15_social.conf.dist`. Documento ODD: `odd/tasks/sistema-15-social.md`.
+- **Hecho:** amigos e ignorados (R1-R11 salvo el filtro de la nota), aparecer desconectado (R6), grupos de 5 (R12-R19 y el modo y umbral de botín de R20), hermandades (R29-R35, R38 solo el mensaje del día, R40) y los eventos y métricas de observabilidad.
+- **Fundar sin carta:** en la v0.1 la hermandad se crea con `CMSG_GUILD_CREATE` pagando `Social.Guild.CreateCost` (1000 cobres) con nivel `Social.Guild.CreateLevel` (10). La carta con 4 firmas (R27-R28) llega después. Sin el sistema de moneda instalado no se puede fundar.
+- **Mensajes:** los errores de amigos, grupo y hermandad van todos en `SMSG_SOCIAL_RESULT` (orden, resultado, nombre) en vez de `SMSG_PARTY_COMMAND_RESULT` y `SMSG_GUILD_COMMAND_RESULT`; la lista de contactos se llama `SMSG_FRIEND_LIST` (amigos e ignorados). `CMSG_GUILD_RANKS` edita, añade o borra rangos; `CMSG_GUILD_MOTD` cambia el mensaje del día.
+- **La facción de un desconectado** sale de `characters.faction` (sistema 02).
+- **Contactos:** se escriben en cada cambio y en cada guardado del personaje. La amistad mutua con un desconectado se calcula al cargar.
+- **Liderazgo del grupo (R17):** pasa al miembro más antiguo que esté conectado; si no hay nadie conectado, espera.
+- **Fuera de la v0.1:** filtro del chat en notas y mensaje del día (el contrato de 14 aún no lo ofrece), `CMSG_SET_CONTACT_NOTE`, `CMSG_CONTACT_LIST`, `SMSG_PARTY_MEMBER_STATS` (R22), Brechas en grupo (R23), experiencia compartida (R21, la hace 04 con `group_members`), bandas, carta de fundación, información, notas y registro de la hermandad, Maestre inactivo, disolver con confirmación, nombres reservados y cambio de nombre por GM.
 
 ## Requisitos
 
@@ -118,7 +128,7 @@ R44. Se especificará en su propio documento cuando exista el mercado. Requisito
 
 **`character_social_settings`**: `character_guid` PK, `appear_offline` bool.
 
-**`groups`**
+**`social_group`** (en la spec se llamaba `groups`, que es palabra reservada de SQL)
 | Campo | Tipo | Notas |
 |---|---|---|
 | `group_id` | u32 PK | |
@@ -130,7 +140,7 @@ R44. Se especificará en su propio documento cuando exista el mercado. Requisito
 | `round_robin_next` | u32 nullable | Siguiente en el turno |
 | `created_at` | timestamp | |
 
-**`group_member`**
+**`social_group_member`** (`join_order` en vez de `joined_at` para R17; `subgroup` e `is_assistant` llegarán con las bandas)
 | Campo | Tipo | Notas |
 |---|---|---|
 | `group_id` | u32 PK | |
@@ -291,7 +301,7 @@ Sin nombres de personajes ni de hermandades, sin textos (notas, MOTD), sin IP.
 21. El Maestre intenta salir sin pasar el liderazgo: rechazado. Lleva 90 días sin conectarse: un Oficial activo lo reclama y queda en el registro.
 
 ## Preguntas abiertas
-1. **Nombre en el juego:** ¿«hermandad», «orden» (como en `idea.md` y las órdenes militares del siglo XIV), «compañía» o «gremio»? Hay que dejarlo igual en todos los documentos.
+1. ~~**Nombre en el juego**~~: decidido, **hermandad** (C6). Falta unificar `idea.md`.
 2. **Estado de conexión solo con amistad mutua:** es un cambio respecto a WoW pensado para proteger a menores. ¿Lo confirmas?
 3. **Tamaño de banda:** propongo 20 (4 × 5). ¿O 40 como en WoW clásico, o 10?
 4. **Fundar una hermandad:** ¿4 firmas, nivel 10 y qué precio? ¿Hace falta ser de nivel mínimo para firmar?

@@ -1,0 +1,315 @@
+// System 08: the creature AI (docs/sistemas/08-criaturas-y-pnj.md, R9-R13,
+// R20, R25 and test cases 8-13, 19, 22).
+#include "game/systems/s08_creatures/tests/creatures_fakes.hpp"
+#include "game/core/contracts/s21_visibility.hpp"
+#include "tests/tf_test.hpp"
+
+#include <cmath>
+
+using namespace tf;
+using namespace tf::s08;
+using namespace tf::s08::test;
+using namespace std::chrono_literals;
+
+namespace {
+
+Player& add_player(Fixture& f, tf::test::FakeClient& client, float x, float y, std::uint8_t level = 6,
+                   Faction faction = Faction::seal, const char* name = "Aldara") {
+    return f.tw.spawn_player(client, {.name = name, .level = level, .faction = faction, .position = {0, x, y, Facing::south}});
+}
+
+float dist(const Entity& a, const Entity& b) { return std::hypot(a.position.x - b.position.x, a.position.y - b.position.y); }
+
+}  // namespace
+
+// Test case 8: wolf and player of level 6, edge distance 6.0 -> attacks; 6.1 -> no.
+TF_TEST(creatures_ai_aggressive_aggro_radius_by_level) {
+    Fixture f;
+    f.tw.tick();
+    Creature& wolf = f.spawn(1, 0, 0, 6);
+    auto client = f.tw.connect();
+    const float centres = 0.35f + 0.4f;  // wolf radius + player radius
+    Player& player = add_player(f, client, 6.1f + centres, 0);
+    f.tw.advance(300ms);
+    TF_CHECK(f.state(wolf).state == AiState::idle);
+
+    f.move(player, 5.95f + centres, 0);
+    f.tw.advance(300ms);
+    TF_CHECK(f.state(wolf).state == AiState::combat);
+    TF_CHECK(f.combat->top_threat(wolf) == player.guid());
+    TF_CHECK(client.count(Opcode::SMSG_AI_REACTION) >= 1u);
+}
+
+TF_TEST(creatures_ai_no_aggro_when_gray_or_behind_a_wall) {
+    Fixture f;
+    f.tw.tick();
+    Creature& wolf = f.spawn(1, 0, 0, 6);
+    auto client = f.tw.connect();
+    Player& veteran = add_player(f, client, 3, 0, 20);  // 6 <= gray(20) = 13
+    f.tw.advance(300ms);
+    TF_CHECK(f.state(wolf).state == AiState::idle);
+
+    veteran.level = 6;
+    f.terrain->blocked = [](float x, float) { return x > 1.4f && x < 1.6f; };  // a wall in between
+    f.tw.advance(300ms);
+    TF_CHECK(f.state(wolf).state == AiState::idle);
+
+    f.terrain->blocked = [](float, float) { return false; };
+    f.tw.advance(300ms);
+    TF_CHECK(f.state(wolf).state == AiState::combat);
+}
+
+// Test case 9: defensive boar and passive deer.
+TF_TEST(creatures_ai_defensive_and_passive) {
+    Fixture f;
+    f.tw.tick();
+    Creature& boar = f.spawn(2, 0, 0, 3);
+    Creature& deer = f.spawn(3, 20, 0, 3);
+    auto client = f.tw.connect();
+    Player& player = add_player(f, client, 1.5f, 0, 3);
+    f.tw.advance(500ms);
+    TF_CHECK(f.state(boar).state == AiState::idle);  // does not attack on approach
+
+    f.tw.world().events().publish(DamageDealt{player.guid(), boar.guid(), 5, DamageSchool::physical, 0, false});
+    TF_CHECK(f.state(boar).state == AiState::combat);
+
+    f.move(player, 19, 0);
+    const float before = dist(player, deer);
+    f.tw.world().events().publish(DamageDealt{player.guid(), deer.guid(), 5, DamageSchool::physical, 0, false});
+    TF_CHECK(f.state(deer).state == AiState::flee);
+    f.tw.advance(1000ms);
+    TF_CHECK(dist(player, deer) > before + 2.0f);  // running away
+    f.tw.advance(6000ms);
+    TF_CHECK(f.state(deer).state == AiState::idle);  // never attacks
+}
+
+// Test case 10: three bandits of the same assist_group within 2 tiles join; one at 5 does not.
+TF_TEST(creatures_ai_call_for_help) {
+    Fixture f;
+    f.tw.tick();
+    Creature& a = f.spawn(4, 0, 0, 8);
+    Creature& b = f.spawn(4, 2, 0, 8);
+    Creature& c = f.spawn(4, 0, 2, 8);
+    Creature& far = f.spawn(4, -5, 0, 8);
+    auto client = f.tw.connect();
+    Player& player = add_player(f, client, 0, 30, 8);
+    f.tw.world().events().publish(DamageDealt{player.guid(), a.guid(), 5, DamageSchool::physical, 0, false});
+    TF_CHECK(f.state(a).state == AiState::combat);
+    TF_CHECK(f.state(b).state == AiState::combat);
+    TF_CHECK(f.state(c).state == AiState::combat);
+    TF_CHECK(f.state(far).state == AiState::idle);
+    TF_CHECK(f.combat->top_threat(b) == player.guid());
+}
+
+TF_TEST(creatures_ai_pack_enters_combat_together) {
+    Fixture f;
+    f.tw.tick();
+    Creature& a = f.spawn(1, 0, 0, 5);
+    Creature& b = f.spawn(1, 30, 0, 5);  // far, but same pack
+    f.state(a).pack_id = 7;
+    f.state(b).pack_id = 7;
+    f.state(b).asleep = false;
+    auto client = f.tw.connect();
+    Player& player = add_player(f, client, 0, 20, 5);
+    f.tw.world().events().publish(DamageDealt{player.guid(), a.guid(), 5, DamageSchool::physical, 0, false});
+    TF_CHECK(f.state(b).state == AiState::combat);
+}
+
+// Chase in a straight line and start the melee swing (05) on arrival.
+TF_TEST(creatures_ai_chases_and_starts_attacking) {
+    Fixture f;
+    f.tw.tick();
+    Creature& wolf = f.spawn(1, 0, 0, 6);
+    auto client = f.tw.connect();
+    Player& player = add_player(f, client, 5, 0, 6);
+    f.tw.advance(300ms);
+    TF_CHECK(f.state(wolf).state == AiState::combat);
+    f.tw.advance(2000ms);
+    TF_CHECK(f.service().settings().melee_reach >= dist(wolf, player) - wolf.radius - player.radius);
+    TF_CHECK(f.combat->victim_of(wolf) == player.guid());
+}
+
+// Test case 11: flees at 14 %, comes back after 6 s, does not flee again at 10 %.
+TF_TEST(creatures_ai_flee_once_at_low_health) {
+    Fixture f;
+    f.tw.tick();
+    Creature& bandit = f.spawn(4, 0, 0, 8);
+    auto client = f.tw.connect();
+    Player& player = add_player(f, client, 1.2f, 0, 8);
+    f.tw.world().events().publish(DamageDealt{player.guid(), bandit.guid(), 5, DamageSchool::physical, 0, false});
+    f.stats->unit(bandit).health = 14;
+    f.tw.tick();
+    TF_CHECK(f.state(bandit).state == AiState::flee);
+    f.tw.advance(3000ms);
+    TF_CHECK(f.state(bandit).state == AiState::flee);
+    f.tw.world().events().publish(DamageDealt{player.guid(), bandit.guid(), 1, DamageSchool::physical, 0, false});
+    f.tw.advance(3100ms);
+    TF_CHECK(f.state(bandit).state == AiState::combat);
+    f.stats->unit(bandit).health = 10;
+    f.tw.tick();
+    TF_CHECK(f.state(bandit).state == AiState::combat);
+}
+
+// Test case 12: dragged past leash_radius: evades, immune, back home at full health.
+TF_TEST(creatures_ai_leash_evade_and_return_home) {
+    Fixture f;
+    f.tw.tick();
+    Creature& wolf = f.spawn(1, 0, 0, 6);
+    auto client = f.tw.connect();
+    Player& player = add_player(f, client, 4, 0, 6);
+    f.tw.advance(300ms);
+    TF_CHECK(f.state(wolf).state == AiState::combat);
+    f.stats->unit(wolf).health = 40;
+
+    // The player runs away faster than the wolf; the wolf keeps chasing.
+    for (int i = 0; i < 200 && f.state(wolf).state == AiState::combat; ++i) {
+        f.move(player, player.position.x + 0.4f, 0);
+        f.tw.world().events().publish(DamageDealt{player.guid(), wolf.guid(), 1, DamageSchool::physical, 0, false});
+        f.tw.tick();
+    }
+    TF_CHECK(f.state(wolf).state == AiState::evade);
+    TF_CHECK(f.service().is_evading(wolf));
+    TF_CHECK(f.combat->cleared.contains(wolf.guid().raw));
+    TF_CHECK(f.combat->top_threat(wolf).empty());
+    TF_CHECK(wolf.position.x > 25.0f);
+
+    f.tw.advance(10s, 100ms);
+    TF_CHECK(f.state(wolf).state != AiState::evade);
+    TF_CHECK(std::hypot(wolf.position.x, wolf.position.y) <= 6.0f);  // home (it may wander there)
+    TF_CHECK_EQ(f.stats->unit(wolf).health, f.stats->unit(wolf).max);
+}
+
+// Test case 13: no straight path to the target -> evade.
+TF_TEST(creatures_ai_evades_without_a_path) {
+    Fixture f;
+    f.tw.tick();
+    Creature& wolf = f.spawn(1, 0, 0, 6);
+    auto client = f.tw.connect();
+    Player& player = add_player(f, client, 8, 0, 6);
+    f.terrain->blocked = [](float x, float) { return x > 3.0f && x < 4.0f; };
+    f.tw.world().events().publish(DamageDealt{player.guid(), wolf.guid(), 5, DamageSchool::physical, 0, false});
+    f.tw.advance(2000ms);
+    TF_CHECK(f.state(wolf).state != AiState::combat);
+    TF_CHECK(f.combat->cleared.contains(wolf.guid().raw));
+}
+
+TF_TEST(creatures_ai_evades_after_ten_seconds_without_progress) {
+    Fixture f;
+    f.tw.tick();
+    Creature& wolf = f.spawn(1, 0, 0, 6);
+    auto client = f.tw.connect();
+    add_player(f, client, 1.0f, 0, 6);
+    f.tw.advance(300ms);
+    TF_CHECK(f.state(wolf).state == AiState::combat);
+    f.tw.advance(9000ms);
+    TF_CHECK(f.state(wolf).state == AiState::combat);
+    f.tw.advance(1500ms);
+    TF_CHECK(f.combat->cleared.contains(wolf.guid().raw));  // evaded (it may re-aggro right away)
+}
+
+TF_TEST(creatures_ai_target_dead_returns_home) {
+    Fixture f;
+    f.tw.tick();
+    Creature& wolf = f.spawn(1, 0, 0, 6);
+    auto client = f.tw.connect();
+    Player& player = add_player(f, client, 2.0f, 0, 6);
+    f.tw.advance(300ms);
+    TF_CHECK(f.state(wolf).state == AiState::combat);
+    f.death->ghosts.insert(player.guid().raw);
+    f.tw.tick();
+    TF_CHECK(f.state(wolf).state == AiState::evade);
+}
+
+// Test case 19 and R20: guards attack hostile creatures and enemy players
+// that 05 lets them attack, and call other guards.
+TF_TEST(creatures_ai_guards) {
+    Fixture f;
+    f.tw.tick();
+    Creature& guard = f.spawn(101, 0, 0);
+    Creature& other_guard = f.spawn(101, -7, 0);
+    auto client = f.tw.connect();
+    Player& enemy = add_player(f, client, 5, 0, 10, Faction::veil);
+    f.combat->allow_attack = false;  // not marked for PvP
+    f.tw.advance(300ms);
+    TF_CHECK(f.state(guard).state == AiState::idle);
+
+    f.combat->allow_attack = true;  // marked
+    f.tw.advance(300ms);
+    TF_CHECK(f.state(guard).state == AiState::combat);
+    TF_CHECK(f.combat->top_threat(guard) == enemy.guid());
+    TF_CHECK(f.state(other_guard).state == AiState::combat);  // help at 7 tiles (assist_radius 8)
+
+    Fixture g;
+    g.tw.tick();
+    Creature& seal_guard = g.spawn(101, 0, 0);
+    Creature& wolf = g.spawn(1, 6, 0, 5);
+    auto friendly_client = g.tw.connect();
+    add_player(g, friendly_client, 0, 2, 10, Faction::seal);  // keeps them awake, never attacked
+    g.tw.advance(300ms);
+    TF_CHECK(g.state(seal_guard).state == AiState::combat);
+    TF_CHECK(g.combat->top_threat(seal_guard) == wolf.guid());
+}
+
+// Test case 22 / R25: with nobody around, idle creatures do not run their AI.
+TF_TEST(creatures_ai_sleeps_without_players) {
+    Fixture f;
+    f.tw.tick();
+    Creature& hare = f.spawn(13, 0, 0);
+    const Position start = hare.position;
+    f.tw.advance(20s, 100ms);
+    TF_CHECK(hare.position.x == start.x && hare.position.y == start.y);
+    TF_CHECK(f.state(hare).asleep);
+
+    auto client = f.tw.connect();
+    add_player(f, client, 10, 10, 1);
+    f.tw.advance(20s, 100ms);
+    TF_CHECK(hare.position.x != start.x || hare.position.y != start.y);  // wanders
+    TF_CHECK(std::hypot(hare.position.x, hare.position.y) <= 5.1f);      // within wander_radius
+}
+
+// Movement goes through IVisibility::relocate: 21 hears every step.
+namespace {
+class CountingVisibility final : public IVisibility {
+public:
+    explicit CountingVisibility(World& world) : world_(world) {}
+    int relocations = 0;
+    std::vector<Player*> players_near(const Position& at, float radius) override {
+        std::vector<Player*> out;
+        world_.for_each_player([&](Player& p) {
+            if (std::hypot(p.position.x - at.x, p.position.y - at.y) <= radius) out.push_back(&p);
+        });
+        return out;
+    }
+    std::vector<Entity*> entities_near(const Position& at, float radius) override {
+        std::vector<Entity*> out;
+        for (Player* p : players_near(at, radius)) out.push_back(p);
+        return out;
+    }
+    void send_to_nearby(const Entity&, const Packet&, bool) override {}
+    float distance(const Entity& a, const Entity& b) const override {
+        return std::max(0.0f, std::hypot(a.position.x - b.position.x, a.position.y - b.position.y) - a.radius - b.radius);
+    }
+    void relocate(Entity& entity, const Position& to) override {
+        ++relocations;
+        entity.position = to;
+    }
+
+private:
+    World& world_;
+};
+}  // namespace
+
+TF_TEST(creatures_ai_moves_through_relocate) {
+    Fixture f;
+    auto visibility = std::make_shared<CountingVisibility>(f.tw.world());
+    f.tw.world().services().provide<IVisibility>(visibility);
+    f.tw.tick();
+    Creature& wolf = f.spawn(1, 0, 0, 6);
+    auto client = f.tw.connect();
+    add_player(f, client, 5, 0, 6);
+    const Position before = wolf.position;
+    f.tw.advance(1000ms);
+    TF_CHECK(wolf.position.x > before.x);
+    TF_CHECK(visibility->relocations > 0);
+    TF_CHECK(wolf.position.facing == Facing::east);
+}

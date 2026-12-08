@@ -1,6 +1,6 @@
 # Muerte y resurrección
 
-> **Estado:** spec, sin implementar. · **Versión del juego:** v0.1 · **Depende de:** [03 · Atributos y recursos](03-atributos-y-recursos.md), [05 · Combate](05-combate.md), [06 · Habilidades, talentos y auras](06-habilidades-talentos-y-auras.md), [08 · Criaturas y PNJ](08-criaturas-y-pnj.md) (plañideras), objetos ([09](09-objetos.md): durabilidad), movimiento libre y mundo (`17-mundo-zonas-y-viaje.md`, [`cliente.md`](../arquitectura/cliente.md))
+> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 · **Depende de:** [03 · Atributos y recursos](03-atributos-y-recursos.md), [05 · Combate](05-combate.md), [06 · Habilidades, talentos y auras](06-habilidades-talentos-y-auras.md), [08 · Criaturas y PNJ](08-criaturas-y-pnj.md) (plañideras), objetos ([09](09-objetos.md): durabilidad), movimiento libre y mundo (`17-mundo-zonas-y-viaje.md`, [`cliente.md`](../arquitectura/cliente.md))
 
 ## Qué es
 Lo que pasa cuando la salud de un personaje llega a 0 en el mundo. Como en WoW: el cuerpo se queda en el suelo, el jugador **libera su espíritu** y aparece como **ánima** en el **cementerio** más cercano de su bando; desde allí vuelve corriendo hasta su cadáver para resucitar gratis, o pide a la **plañidera** del cementerio que lo devuelva allí mismo a cambio de durabilidad y de la **Debilidad del retorno**. Otro jugador con un hechizo de resurrección puede devolverlo a la vida donde cayó. Encaja con el lore: el Velo está rasgado y los muertos vuelven… pero no gratis.
@@ -115,6 +115,19 @@ El hechizo de resurrección lo lanza el vivo con `CMSG_CAST_SPELL` ([05](05-comb
 17. Monje con Último aliento disponible recibe un golpe mortal: no muere (06).
 18. Ánima entra en una región no descubierta: no da experiencia de exploración.
 19. Resucitar con un enemigo marcado al lado: durante 5 s su ataque se rechaza; si el resucitado ataca antes, el Aliento se rompe.
+
+## Implementación v0.1 (decisiones tomadas al implementar)
+Código en `server/src/game/systems/s07_death/`, opcodes en `shared/protocol/opcodes/07-death.json`, tabla en `server/sql/characters/07_001_death.sql`, datos en `server/data/s07_death/` y documento ODD en [`odd/tasks/sistema-07-death.md`](../../odd/tasks/sistema-07-death.md).
+- **Opcodes:** `SMSG_PLAYER_DIED` (antes `SMSG_PLAYER_DEATH`) y `CMSG_SPIRIT_HEALER_ACTIVATE` (antes `CMSG_GUARDIAN_RESURRECT`); se añade `SMSG_DEATH_ACTION_FAILED` con el motivo del rechazo. Los tiempos viajan como milisegundos restantes (`auto_release_in_ms`, `reclaim_in_ms`, `expires_in_ms`), no como instantes.
+- **Constantes** (R18) en `server/data/s07_death/death_config.json`, más `repop_min_interval_ms`, `spirit_healer_range`, `spirit_healer_entry` y `spawn_spirit_healers`.
+- **Cementerios:** primero el que da el generador (`ITerrain::nearest_poi`, 22); si no hay, `graveyards.json` (provisional), cuya facción `none` la decide el dueño de la zona (`IZones`). Sin ninguno, el ánima aparece junto al cadáver.
+- **Plañideras:** si existe `ICreatures`, 07 coloca una (plantilla `spirit_healer_entry`) junto a cada cementerio en el primer tic. Vale como plañidera la criatura con `NpcFlag::spirit_healer` (o, sin 08, con esa plantilla).
+- **Durabilidad:** la aplica 09 (`IItems::apply_death_durability_loss` y `apply_spirit_healer_durability_loss`); 09 quita el 25 % de la plañidera a todo lo que lleva el personaje, no solo al equipo puesto (pregunta abierta 1).
+- **Debilidad del retorno:** componente propio con el tiempo restante (se pausa desconectado); 03 y 05 leen `IDeath::primary_stat_multiplier` y `damage_done_multiplier`. Si `weakness_spell_id` ≠ 0 y existe 06, además se aplica ese aura para que se vea.
+- **Aliento del retorno:** 5 s; 05 y 06 consultan `IDeath::is_protected_from_players` y llaman a `break_return_breath`.
+- **Persistencia:** tabla propia `character_death` (estado, cadáver, `died_at`, tipo de asesino, retraso y ventana JcJ y Debilidad restantes) en vez de columnas en `characters` y `character_corpse`.
+- **Teleporte** con `IVisibility::relocate` (21). La salud del ánima se queda en 0: los demás sistemas preguntan a `IDeath::is_dead`.
+- **Fuera de v0.1:** `/atascado` (17), descubrimiento de regiones como ánima (04/17), chat de ánimas (14) y la visibilidad de ánimas (21).
 
 ## Preguntas abiertas
 1. **Durabilidad de la plañidera:** se propone 25 % solo del equipo puesto (WoW también castigaba lo que llevas en las bolsas). ¿De acuerdo? Hay que añadirlo a [09](09-objetos.md), que hoy solo recoge el 10 % por muerte.

@@ -1,0 +1,117 @@
+{
+  "notes": "Botín de criaturas (creature_loot_template de docs/sistemas/12-botin.md), enlazado desde creature_template.loot_id (server/data/s08_creatures/creature_templates.json: un loot_id por plantilla). La moneda sale de money_min/money_max de 08; money_per_level solo se usa si 08 no da moneda (las bestias no sueltan monedas, como en WoW). Humanoides: tela; bestias: carne y pieles; no muertos y espíritus: restos del Otro Mundo (08 R24). chance en milésimas de porcentaje (100000 = 100 %).",
+  "tables": [
+    {
+      "loot_id": 1, "source": "CREATURE", "comment": "Lobo gris (bestia)",
+      "entries": [
+        { "item": 407, "chance": 55000, "min": 1, "max": 2, "comment": "Piel de lobo raída" },
+        { "item": 601, "chance": 40000, "comment": "Diente de lobo astillado" },
+        { "reference": 10002, "chance": 300, "max": 1 }
+      ]
+    },
+    {
+      "loot_id": 2, "source": "CREATURE", "comment": "Jabalí de monte (bestia)",
+      "entries": [
+        { "item": 412, "chance": 60000, "min": 1, "max": 2, "comment": "Carne de jabalí" },
+        { "item": 607, "chance": 35000, "comment": "Colmillo de jabalí mellado" },
+        { "item": 408, "chance": 20000, "comment": "Cuero ligero" },
+        { "reference": 10002, "chance": 300, "max": 1 }
+      ]
+    },
+    {
+      "loot_id": 3, "source": "CREATURE", "comment": "Ciervo (bestia pacífica)",
+      "entries": [
+        { "item": 408, "chance": 45000, "comment": "Cuero ligero" },
+        { "item": 603, "chance": 30000, "comment": "Hueso roído" }
+      ]
+    },
+    {
+      "loot_id": 4, "source": "CREATURE", "comment": "Bandido de los caminos (humanoide)",
+      "money_per_level": { "min": 2, "max": 6 },
+      "entries": [
+        { "reference": 10003, "chance": 35000, "max": 1 },
+        { "reference": 10001, "chance": 45000, "max": 1 },
+        { "item": 300, "chance": 8000, "group": 1, "comment": "Pan de centeno" },
+        { "item": 303, "chance": 8000, "group": 1, "comment": "Sidra aguada" },
+        { "item": 304, "chance": 3000, "group": 1, "comment": "Poción de sangría menor" },
+        { "reference": 10004, "chance": 2500, "max": 1 },
+        { "reference": 10002, "chance": 800, "max": 1 }
+      ]
+    },
+    {
+      "loot_id": 5, "source": "CREATURE", "comment": "Aparecido de la peste (no muerto)",
+      "money_per_level": { "min": 1, "max": 4 },
+      "entries": [
+        { "item": 417, "chance": 15000, "comment": "Ceniza del Velo" },
+        { "item": 602, "chance": 30000, "comment": "Jirón de tela manchada" },
+        { "reference": 10001, "chance": 40000, "max": 1 },
+        { "reference": 10002, "chance": 600, "max": 1 }
+      ]
+    },
+    {
+      "loot_id": 6, "source": "CREATURE", "comment": "Ahogado (no muerto)",
+      "money_per_level": { "min": 1, "max": 3 },
+      "entries": [
+        { "item": 413, "chance": 25000, "comment": "Trucha de río" },
+        { "item": 417, "chance": 10000, "comment": "Ceniza del Velo" },
+        { "reference": 10001, "chance": 45000, "max": 1 },
+        { "reference": 10002, "chance": 500, "max": 1 }
+      ]
+    },
+    {
+      "loot_id": 7, "source": "CREATURE", "comment": "Fuego fatuo (espíritu)",
+      "entries": [
+        { "item": 417, "chance": 40000, "comment": "Ceniza del Velo" },
+        { "item": 411, "chance": 3000, "comment": "Ámbar en bruto" }
+      ]
+    },
+    {
+      "loot_id": 8, "source": "CREATURE", "comment": "Trasgo de la Brecha (espíritu)",
+      "money_per_level": { "min": 1, "max": 4 },
+      "entries": [
+        { "item": 417, "chance": 35000, "comment": "Ceniza del Velo" },
+        { "item": 416, "chance": 10000, "comment": "Rueda dentada de bronce" },
+        { "reference": 10001, "chance": 40000, "max": 1 },
+        { "reference": 10002, "chance": 800, "max": 1 }
+      ]
+    },
+    {
+      "loot_id": 9, "source": "CREATURE", "comment": "Trasgo de la Brecha, élite (espíritu)",
+      "money_per_level": { "min": 3, "max": 10 },
+      "entries": [
+        { "item": 417, "chance": 80000, "min": 1, "max": 2, "comment": "Ceniza del Velo" },
+        { "item": 416, "chance": 25000, "comment": "Rueda dentada de bronce" },
+        { "reference": 10001, "chance": 50000, "max": 1 },
+        { "reference": 10002, "chance": 6000, "max": 1 }
+      ]
+    },
+    {
+      "loot_id": 10, "source": "CREATURE", "comment": "Gigante de piedra (gigante)",
+      "money_per_level": { "min": 3, "max": 10 },
+      "entries": [
+        { "item": 403, "chance": 70000, "min": 1, "max": 3, "comment": "Piedra tosca" },
+        { "item": 411, "chance": 8000, "comment": "Ámbar en bruto" },
+        { "reference": 10001, "chance": 30000, "max": 1 },
+        { "reference": 10002, "chance": 5000, "max": 1 }
+      ]
+    },
+    {
+      "loot_id": 11, "source": "CREATURE", "comment": "La Santa Compaña (espíritu raro)",
+      "money_per_level": { "min": 10, "max": 30 },
+      "entries": [
+        { "item": 417, "chance": 100000, "min": 2, "max": 4, "comment": "Ceniza del Velo" },
+        { "item": 606, "chance": 50000, "min": 1, "max": 3, "comment": "Cuenta de rosario partida" },
+        { "reference": 10002, "chance": 100000, "max": 1 }
+      ]
+    },
+    {
+      "loot_id": 12, "source": "CREATURE", "comment": "El Cuélebre (jefe)",
+      "money_per_level": { "min": 30, "max": 100 },
+      "entries": [
+        { "item": 411, "chance": 100000, "min": 1, "max": 3, "comment": "Ámbar en bruto" },
+        { "item": 417, "chance": 100000, "min": 3, "max": 6, "comment": "Ceniza del Velo" },
+        { "reference": 10002, "chance": 100000, "max": 2 }
+      ]
+    }
+  ]
+}

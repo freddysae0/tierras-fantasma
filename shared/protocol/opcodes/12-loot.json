@@ -1,0 +1,173 @@
+{
+  "system": "12-botin",
+  "range": ["0x0C00", "0x0CFF"],
+  "enums": {
+    "LootResult": {
+      "type": "u8",
+      "doc": "Resultado de abrir un botín o de recoger una entrada (docs/sistemas/12-botin.md, R9-R13).",
+      "values": [
+        "LOOT_OK",
+        "LOOT_NOT_FOUND",
+        "LOOT_TOO_FAR",
+        "LOOT_NO_RIGHTS",
+        "LOOT_DEAD",
+        "LOOT_NOT_OPEN",
+        "LOOT_ALREADY_TAKEN",
+        "LOOT_INV_FULL",
+        "LOOT_FAILED"
+      ]
+    },
+    "LootSlotState": {
+      "type": "u8",
+      "doc": "Estado de una entrada del botín (12-botin.md, R11). ROLLING y ASSIGNED llegan con el reparto en grupo (v0.2).",
+      "values": [
+        "LOOT_SLOT_AVAILABLE",
+        "LOOT_SLOT_TAKING",
+        "LOOT_SLOT_TAKEN",
+        "LOOT_SLOT_ROLLING",
+        "LOOT_SLOT_ASSIGNED"
+      ]
+    }
+  },
+  "opcodes": [
+    {
+      "opcode": "0x0C00",
+      "name": "CMSG_LOOT",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [{"name": "target_guid", "type": "u64"}],
+      "doc": "Abrir el botín de un cadáver: vivo, a 2 casillas o menos del centro y con derecho (R8-R9)."
+    },
+    {
+      "opcode": "0x0C01",
+      "name": "SMSG_LOOT_RESPONSE",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "target_guid", "type": "u64"},
+        {"name": "loot_id", "type": "u32"},
+        {"name": "result", "type": "u8", "enum": "LootResult"},
+        {"name": "money", "type": "u32"},
+        {"name": "items", "type": "array", "of": [
+          {"name": "loot_slot", "type": "u8"},
+          {"name": "entry", "type": "u32"},
+          {"name": "count", "type": "u32"},
+          {"name": "state", "type": "u8", "enum": "LootSlotState"}
+        ]}
+      ],
+      "doc": "La ventana de botín: moneda (en cornados) y entradas que este jugador puede ver. Si result no es LOOT_OK, loot_id es 0 y no hay entradas."
+    },
+    {
+      "opcode": "0x0C02",
+      "name": "CMSG_AUTOSTORE_LOOT_ITEM",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "request_id", "type": "u32"},
+        {"name": "loot_id", "type": "u32"},
+        {"name": "loot_slot", "type": "u8"}
+      ],
+      "doc": "Recoger una entrada a la bolsa: ventana abierta, a 3 casillas o menos, entrada disponible (R11-R13)."
+    },
+    {
+      "opcode": "0x0C03",
+      "name": "CMSG_LOOT_MONEY",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "request_id", "type": "u32"},
+        {"name": "loot_id", "type": "u32"}
+      ],
+      "doc": "Recoger la moneda del botín (R15)."
+    },
+    {
+      "opcode": "0x0C04",
+      "name": "CMSG_LOOT_RELEASE",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [{"name": "loot_id", "type": "u32"}],
+      "doc": "Cerrar la ventana. Si el botín queda vacío, el cadáver se marca para desaparecer (lo decide el sistema 08)."
+    },
+    {
+      "opcode": "0x0C05",
+      "name": "SMSG_LOOT_REMOVED",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "loot_id", "type": "u32"},
+        {"name": "loot_slot", "type": "u8"}
+      ],
+      "doc": "Una entrada se ha recogido: a todos los que tienen la ventana abierta (R12)."
+    },
+    {
+      "opcode": "0x0C06",
+      "name": "SMSG_LOOT_RELEASE",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [{"name": "loot_id", "type": "u32"}],
+      "doc": "El servidor cierra la ventana: respuesta a CMSG_LOOT_RELEASE, alejarse más de 3 casillas, abrir otro botín o expirar el botín."
+    },
+    {
+      "opcode": "0x0C07",
+      "name": "SMSG_LOOT_MONEY_CLEARED",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [{"name": "loot_id", "type": "u32"}],
+      "doc": "La moneda del botín se ha recogido: a todos los que tienen la ventana abierta."
+    },
+    {
+      "opcode": "0x0C08",
+      "name": "SMSG_LOOT_MONEY_NOTIFY",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "amount", "type": "u32"},
+        {"name": "shared", "type": "u8"}
+      ],
+      "doc": "Moneda recibida del botín. shared = 1 si es una parte del reparto en grupo (v0.2)."
+    },
+    {
+      "opcode": "0x0C09",
+      "name": "SMSG_LOOT_ACTION_FAILED",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "request_id", "type": "u32"},
+        {"name": "loot_id", "type": "u32"},
+        {"name": "loot_slot", "type": "u8"},
+        {"name": "result", "type": "u8", "enum": "LootResult"}
+      ],
+      "doc": "Una petición de recoger falló (LOOT_INV_FULL, LOOT_ALREADY_TAKEN, LOOT_TOO_FAR, LOOT_NOT_OPEN...). loot_slot = 255 para la moneda."
+    },
+    {
+      "opcode": "0x0C0A",
+      "name": "CMSG_AUTOLOOT_ALL",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [{"name": "loot_id", "type": "u32"}],
+      "doc": "Despojar todo: la moneda y cada entrada que quepa, con las mismas reglas que una a una."
+    },
+    {
+      "opcode": "0x0C0B",
+      "name": "SMSG_LOOT_AVAILABLE",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "target_guid", "type": "u64"},
+        {"name": "lootable", "type": "u8"}
+      ],
+      "doc": "Marca de cadáver saqueable, solo a quien tiene derecho: 1 al generarse el botín, 0 al vaciarse o expirar. El sistema 21 puede enviarla también al crear el cadáver para un cliente (ILoot::is_lootable_by)."
+    },
+    {
+      "opcode": "0x0C0C",
+      "name": "SMSG_LOOT_PENDING",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "items", "type": "u32"},
+        {"name": "money", "type": "u32"}
+      ],
+      "doc": "Recompensas entregadas con la bolsa llena que esperan sitio en el buzón pendiente del botín (sin correo del sistema 11)."
+    }
+  ]
+}

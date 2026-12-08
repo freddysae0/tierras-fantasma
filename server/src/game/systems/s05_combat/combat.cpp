@@ -4,6 +4,7 @@
 #include "common/metrics.hpp"
 #include "common/packet.hpp"
 #include "game/core/contracts/s03_stats.hpp"
+#include "game/core/contracts/s06_spells.hpp"
 #include "game/core/contracts/s07_death.hpp"
 #include "game/core/contracts/s08_creatures.hpp"
 #include "game/core/contracts/s09_items.hpp"
@@ -221,6 +222,12 @@ void Combat::process_attack(Entity& attacker, CombatState& state) {
     }
     const auto now = world_.now_ms();
     if (now < state.next_swing_ms) return;
+    // Stunned, feared, asleep, incapacitated or pacified units do not swing (06 R16).
+    if (const auto* spells = world_.services().get<ISpells>()) {
+        constexpr std::uint32_t no_swing = ISpells::control_stunned | ISpells::control_feared | ISpells::control_asleep |
+                                           ISpells::control_incapacitated | ISpells::control_pacified;
+        if (spells->control_flags(attacker) & no_swing) return;
+    }
 
     const auto weapon = weapon_of(attacker, state.ranged);
     if (!weapon) {  // the ranged weapon was unequipped
@@ -299,6 +306,20 @@ std::uint32_t Combat::apply_damage(Entity& attacker, Entity& victim, std::uint32
         return 0;
     }
     if (!stats->is_alive(victim)) return 0;
+
+    // Aura modifiers (06) and the Debilidad del retorno (07), then shields.
+    if (amount > 0) {
+        double scaled = amount;
+        if (auto* spells = world_.services().get<ISpells>()) {
+            scaled *= (100.0 + spells->aura_modifier(attacker, ISpells::AuraModifier::damage_done_pct)) / 100.0;
+            scaled *= (100.0 + spells->aura_modifier(victim, ISpells::AuraModifier::damage_taken_pct)) / 100.0;
+        }
+        if (auto* death = world_.services().get<IDeath>(); death && is_player(attacker)) {
+            scaled *= death->damage_done_multiplier(static_cast<const Player&>(attacker));
+        }
+        amount = static_cast<std::uint32_t>(std::max(0.0, std::floor(scaled)));
+        if (auto* spells = world_.services().get<ISpells>()) amount = spells->absorb_damage(victim, amount, school);
+    }
 
     // Any attack, even a miss, is a hostile action (R19, R18).
     mark_hostile(attacker);
@@ -488,6 +509,15 @@ bool Combat::on_any_threat_table(ObjectGuid unit) const {
         }
     }
     return false;
+}
+
+// 07 (death): the unit stops attacking, nobody keeps attacking it, it leaves
+// every threat table and its combat flag drops at once.
+void Combat::stop_combat(Entity& unit) {
+    stop_attack(unit);
+    stop_attacks_on(unit.guid());
+    remove_from_threat_tables(unit.guid());
+    if (auto* state = unit.get<CombatState>(); state && state->in_combat) leave_combat(unit, *state);
 }
 
 void Combat::stop_attacks_on(ObjectGuid victim) {

@@ -1,0 +1,9 @@
+{
+  "locale": "es-ES",
+  "notes": "Textos de las misiones de prueba (fixtures/test_quests.json).",
+  "greetings": { "9101": "Hola, viajero." },
+  "quests": {
+    "9001": { "title": "Lobos de prueba", "details": "Caza lobos.", "objectives": "Caza 8 lobos.", "completion": "Gracias.",
+              "objective_texts": ["Lobos cazados"] }
+  }
+}

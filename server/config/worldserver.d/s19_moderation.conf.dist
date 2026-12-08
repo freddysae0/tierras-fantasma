@@ -1,0 +1,12 @@
+###############################################################################
+# s19_moderation.conf.dist · GM y moderación (docs/sistemas/19-gm-y-moderacion.md)
+#
+# Las reglas (categorías de ticket, límites, escalera de sanciones) están en
+# server/data/s19_moderation/; los permisos de cada nivel, en la base de datos
+# auth (access_level_permission).
+###############################################################################
+
+# Consola del servidor: las líneas escritas en la terminal del worldserver se
+# ejecutan como comandos de GM (sin el punto) con nivel de consola.
+# 0 = desactivada (por ejemplo, si el servidor corre sin terminal).
+Console.Enabled = 1

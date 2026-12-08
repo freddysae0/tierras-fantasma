@@ -1,0 +1,13 @@
+{
+  "notes": "Reglas de viaje del sistema 17. pvp_min_level: decisión B7. rest: radio de descanso (casillas) alrededor de cada capital y de cada punto de inicio (posadas). hearthstone: canalización y reutilización de la insignia de hogar en segundos (spec 17, decisión 5). El posadero liga la insignia a su propia posición. taxi: casas de postas en cada capital, punto de inicio y Brecha; rutas: cada punto de inicio con la capital más cercana de su facción, las capitales de cada facción en árbol (la más cercana primero) y cada Brecha con la capital más cercana de cada facción. speed en casillas por segundo (3 veces a pie); precio = max(min_price, copper_per_tile × casillas). master_search_radius: distancia máxima entre el maestro de postas y la posta. node_name: nombre de la posta; {zone} es el nombre de su zona.",
+  "pvp_min_level": 10,
+  "rest": { "capital_radius": 24.0, "start_location_radius": 8.0 },
+  "hearthstone": { "cast_s": 10, "cooldown_s": 1800 },
+  "taxi": {
+    "speed_tiles_per_s": 12.0,
+    "copper_per_tile": 2,
+    "min_price": 10,
+    "master_search_radius": 12.0,
+    "node_name": "Postas de {zone}"
+  }
+}

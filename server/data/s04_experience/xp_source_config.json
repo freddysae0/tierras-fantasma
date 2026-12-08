@@ -1,0 +1,18 @@
+{
+  "doc": "Constantes de la experiencia (docs/sistemas/04-experiencia-y-niveles.md, R19). Los multiplicadores de rango van en el orden de CreatureInfo::rank: 0 normal, 1 élite, 2 élite rara, 3 jefe, 4 rara. Los factores de color: 0 gris, 1 verde, 2 amarillo, 3 naranja. El descanso: rest_rate_inn de la experiencia del nivel cada rest_period_hours en zona de descanso; rest_rate_outside_mult de eso si se desconecta fuera; tope rest_cap_mult niveles.",
+  "rank_mult": [1.0, 2.0, 3.0, 5.0, 2.0],
+  "explore_mult": 3.0,
+  "explore_gray_mult": 0.1,
+  "explore_breach_mult": 6.0,
+  "gather_mult": 0.4,
+  "craft_mult": 0.6,
+  "color_mult": [0.0, 0.5, 0.75, 1.0],
+  "breach_k_win": 0.08,
+  "breach_k_loss": 0.05,
+  "breach_fell_mult": 0.5,
+  "rest_rate_inn": 0.05,
+  "rest_period_hours": 8,
+  "rest_rate_outside_mult": 0.25,
+  "rest_cap_mult": 1.5,
+  "race_xp_bonus_pct": { "1": 5 }
+}

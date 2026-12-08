@@ -26,6 +26,10 @@ func _ready() -> void:
 	_remember.button_pressed = Settings.get_value("account", "remember")
 	_account.text = Settings.get_value("account", "name") if _remember.button_pressed else ""
 	(_password if not _account.text.is_empty() else _account).grab_focus()
+	var notice: String = Game.session.get("notice", "")
+	if notice != "":
+		UiKit.show_status(_status, notice, true)
+		Game.session.erase("notice")
 	if not Game.args.autologin_account.is_empty():
 		_account.text = Game.args.autologin_account
 		_password.text = Game.args.autologin_password

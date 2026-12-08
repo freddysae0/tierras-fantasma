@@ -1,21 +1,16 @@
 class_name TransportEnet
 extends Transport
-## The real transport: Godot's low-level ENetConnection, encrypted with DTLS.
+## The real transport: Godot's low-level ENetConnection.
 ## One ENet packet = one protocol packet (header + payload).
 ##
-## DTLS is required in production. [member tls_options] = null disables it,
-## and is only meant for local tests (it is logged as a warning).
+## No DTLS: the server's ENet does not speak Godot's DTLS. Encryption goes
+## inside the protocol (system 23: CMSG_ENCRYPTION_START / SMSG_ENCRYPTION_READY,
+## test vectors in shared/protocol/crypto_vectors.json). It is off by default on
+## the server (World.EncryptPackets = 0) and not implemented in the client yet.
 
 ## Seconds to wait for the server to answer the connection.
 const CONNECT_TIMEOUT := 5.0
 
-var tls_options: TLSOptions
-## Development only: connect without DTLS when the server is on this machine
-## (the worldserver has no DTLS yet; the authserver also uses plain HTTP on
-## loopback). Never for a remote address.
-var allow_plain_loopback := false
-## Name the server certificate must be issued for (DTLS).
-var tls_hostname := ""
 ## Callback for log events: func(event: String, fields: Dictionary).
 var log_event: Callable = func(_event: String, _fields: Dictionary) -> void: pass
 
@@ -25,24 +20,15 @@ var _open := false
 var _connecting_since := -1.0
 
 
-func _init(options: TLSOptions = null, hostname: String = "") -> void:
-	tls_options = options
-	tls_hostname = hostname
-
-
 func connect_to(host: String, port: int) -> Error:
 	close()
 	_host = ENetConnection.new()
 	var err := _host.create_host(1, CHANNEL_COUNT)
 	if err != OK:
 		return err
-	var plain := tls_options == null or (allow_plain_loopback and is_loopback(host))
-	if not plain:
-		err = _host.dtls_client_setup(tls_hostname if tls_hostname != "" else host, tls_options)
-		if err != OK:
-			return err
-	else:
-		log_event.call("net.insecure_connection", {"host": host, "port": port})
+	if not is_loopback(host):
+		# Until system 23 is done, packets to a remote server travel unencrypted.
+		log_event.call("net.unencrypted_connection", {"host": host, "port": port})
 	_peer = _host.connect_to_host(host, port, CHANNEL_COUNT)
 	if _peer == null:
 		return ERR_CANT_CONNECT

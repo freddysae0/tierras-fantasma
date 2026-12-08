@@ -1,0 +1,413 @@
+{
+ "spells": [
+  {
+   "spell_id": 1001,
+   "class_id": 1,
+   "spell_level": 1,
+   "target_type": "ENEMY",
+   "range": 1.5,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "WEAPON_DAMAGE",
+     "base_points": 8,
+     "die_sides": 4,
+     "points_per_level": 1.0,
+     "ap_coef": 0.3
+    }
+   ],
+   "power_type": "RAGE",
+   "power_cost": 12,
+   "attributes": [
+    "NEGATIVE",
+    "PHYSICAL"
+   ],
+   "learn_on_create": true
+  },
+  {
+   "spell_id": 1002,
+   "class_id": 1,
+   "spell_level": 3,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_STAT",
+     "base_points": 5,
+     "target": "PARTY_IN_RADIUS",
+     "radius": 8,
+     "points_per_level": 0.5,
+     "stat": "STRENGTH"
+    }
+   ],
+   "power_type": "RAGE",
+   "power_cost": 10,
+   "duration_ms": 120000,
+   "exclusive_group": "grito",
+   "dispel_type": "MAGIC",
+   "attributes": [
+    "PHYSICAL",
+    "CANCELLABLE"
+   ]
+  },
+  {
+   "spell_id": 1003,
+   "class_id": 1,
+   "spell_level": 5,
+   "target_type": "ENEMY",
+   "range": 8,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "CHARGE"
+    },
+    {
+     "type": "ENERGIZE",
+     "base_points": 15,
+     "target": "CASTER",
+     "power": "RAGE"
+    },
+    {
+     "type": "TRIGGER_SPELL",
+     "trigger_spell_id": 1901
+    }
+   ],
+   "cooldown_ms": 15000,
+   "min_range": 2,
+   "attributes": [
+    "NEGATIVE",
+    "PHYSICAL",
+    "NOT_IN_COMBAT"
+   ]
+  },
+  {
+   "spell_id": 1901,
+   "class_id": 1,
+   "spell_level": 5,
+   "target_type": "ENEMY",
+   "range": 8,
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "STUN"
+    }
+   ],
+   "duration_ms": 1000,
+   "mechanic": "STUN",
+   "attributes": [
+    "NEGATIVE",
+    "PHYSICAL",
+    "HIDDEN"
+   ]
+  },
+  {
+   "spell_id": 1004,
+   "class_id": 1,
+   "spell_level": 7,
+   "target_type": "ENEMY",
+   "range": 1.5,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "WEAPON_DAMAGE",
+     "base_points": 3,
+     "points_per_level": 0.3
+    },
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_SPEED_PCT",
+     "base_points": -50
+    }
+   ],
+   "power_type": "RAGE",
+   "power_cost": 8,
+   "duration_ms": 10000,
+   "mechanic": "SLOW",
+   "attributes": [
+    "NEGATIVE",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 1005,
+   "class_id": 1,
+   "spell_level": 9,
+   "target_type": "ENEMY",
+   "range": 1.5,
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "INTERRUPT",
+     "base_points": 4000
+    }
+   ],
+   "cooldown_ms": 12000,
+   "power_type": "RAGE",
+   "power_cost": 10,
+   "attributes": [
+    "NEGATIVE",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 1006,
+   "class_id": 1,
+   "spell_level": 11,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_DAMAGE_TAKEN_PCT",
+     "base_points": -10,
+     "target": "CASTER"
+    },
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_DAMAGE_DONE_PCT",
+     "base_points": -10,
+     "target": "CASTER"
+    },
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_THREAT_PCT",
+     "base_points": 50,
+     "target": "CASTER"
+    }
+   ],
+   "cooldown_ms": 1000,
+   "attributes": [
+    "PHYSICAL",
+    "CANCELLABLE"
+   ]
+  },
+  {
+   "spell_id": 1007,
+   "class_id": 1,
+   "spell_level": 13,
+   "target_type": "ENEMY",
+   "range": 4,
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "TAUNT",
+     "base_points": 1000
+    }
+   ],
+   "cooldown_ms": 8000,
+   "attributes": [
+    "NEGATIVE",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 1008,
+   "class_id": 1,
+   "spell_level": 19,
+   "target_type": "ENEMY",
+   "range": 1.5,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "WEAPON_DAMAGE",
+     "base_points": 40,
+     "die_sides": 10,
+     "points_per_level": 2.0,
+     "ap_coef": 0.6
+    }
+   ],
+   "power_type": "RAGE",
+   "power_cost": 20,
+   "requires_target_health_below_pct": 20,
+   "attributes": [
+    "NEGATIVE",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 1500,
+   "class_id": 1,
+   "spell_level": 10,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_DAMAGE_DONE_PCT",
+     "base_points": 5,
+     "target": "CASTER"
+    }
+   ],
+   "attributes": [
+    "PASSIVE",
+    "HIDDEN"
+   ]
+  },
+  {
+   "spell_id": 1501,
+   "class_id": 1,
+   "spell_level": 10,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_STAT",
+     "base_points": 3,
+     "target": "CASTER",
+     "stat": "STRENGTH"
+    }
+   ],
+   "attributes": [
+    "PASSIVE",
+    "HIDDEN"
+   ]
+  },
+  {
+   "spell_id": 1502,
+   "class_id": 1,
+   "spell_level": 10,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_POWER_COST_PCT",
+     "base_points": -10,
+     "target": "CASTER"
+    }
+   ],
+   "attributes": [
+    "PASSIVE",
+    "HIDDEN"
+   ]
+  },
+  {
+   "spell_id": 1510,
+   "class_id": 1,
+   "spell_level": 20,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "FEAR",
+     "target": "AREA_AROUND_CASTER",
+     "radius": 2.0
+    }
+   ],
+   "cooldown_ms": 30000,
+   "power_type": "RAGE",
+   "power_cost": 10,
+   "mechanic": "FEAR",
+   "duration_ms": 4000,
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "dispel_type": "MAGIC"
+  },
+  {
+   "spell_id": 1511,
+   "class_id": 1,
+   "spell_level": 20,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_SPEED_PCT",
+     "base_points": -30,
+     "target": "AREA_AROUND_CASTER",
+     "radius": 2.0
+    }
+   ],
+   "cooldown_ms": 30000,
+   "power_type": "RAGE",
+   "power_cost": 10,
+   "mechanic": "SLOW",
+   "duration_ms": 6000,
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "dispel_type": "MAGIC"
+  },
+  {
+   "spell_id": 1512,
+   "class_id": 1,
+   "spell_level": 20,
+   "target_type": "ENEMY",
+   "range": 1.5,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "STUN"
+    }
+   ],
+   "cooldown_ms": 30000,
+   "power_type": "RAGE",
+   "power_cost": 10,
+   "mechanic": "STUN",
+   "duration_ms": 2000,
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "dispel_type": "MAGIC"
+  }
+ ],
+ "talents": [
+  {
+   "class_id": 1,
+   "row": 0,
+   "column": 0,
+   "spell_id": 1500
+  },
+  {
+   "class_id": 1,
+   "row": 0,
+   "column": 1,
+   "spell_id": 1501
+  },
+  {
+   "class_id": 1,
+   "row": 0,
+   "column": 2,
+   "spell_id": 1502
+  },
+  {
+   "class_id": 1,
+   "row": 1,
+   "column": 0,
+   "spell_id": 1510
+  },
+  {
+   "class_id": 1,
+   "row": 1,
+   "column": 1,
+   "spell_id": 1511
+  },
+  {
+   "class_id": 1,
+   "row": 1,
+   "column": 2,
+   "spell_id": 1512
+  }
+ ]
+}

@@ -22,6 +22,11 @@ public:
     // System message to everyone online, optionally only one faction.
     virtual void broadcast_system(std::string_view text, Faction faction = Faction::none) = 0;
     virtual bool is_muted(const Player& player) const = 0;
+
+    // --- Added later (defaults keep older fakes compiling) -----------------
+    // Defense channel (R15): only the server writes it. Players of `faction`
+    // in `zone_id` who did not leave the channel get it (needs IZones).
+    virtual void send_defense(std::uint32_t /*zone_id*/, Faction /*faction*/, std::string_view /*text*/) {}
 };
 
 }  // namespace tf

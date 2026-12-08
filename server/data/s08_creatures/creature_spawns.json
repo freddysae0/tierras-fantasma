@@ -1,0 +1,451 @@
+{
+  "notes": "Apariciones de docs/sistemas/08-criaturas-y-pnj.md. fixed = creature_spawn_fixed (lugares diseñados): una criatura por punto de interés del ancla, a (dx, dy) casillas de él. rules = creature_spawn_rule: puntos sembrados alrededor del ancla, entre min_distance y radius casillas, con count_min-count_max grupos de pack_min-pack_max criaturas separadas hasta pack_spread casillas. Ancla: {\"poi\": START_LOCATION | CAPITAL | GRAVEYARD | BREACH, \"faction\": SEAL | VEIL (opcional), \"max_anchors\": n (opcional)} o {\"map\": 0, \"x\": .., \"y\": ..}. Mientras el 17 y el 22 no den biomas por trozo, las reglas se anclan a los puntos de interés que genera el 22. respawn_secs 0 = por rango.",
+  "fixed": [
+    {
+      "entry": 101,
+      "anchor": {
+        "poi": "CAPITAL",
+        "faction": "SEAL"
+      },
+      "dx": 3,
+      "dy": 3
+    },
+    {
+      "entry": 101,
+      "anchor": {
+        "poi": "CAPITAL",
+        "faction": "SEAL"
+      },
+      "dx": -3,
+      "dy": 3
+    },
+    {
+      "entry": 102,
+      "anchor": {
+        "poi": "CAPITAL",
+        "faction": "SEAL"
+      },
+      "dx": 2,
+      "dy": -2
+    },
+    {
+      "entry": 103,
+      "anchor": {
+        "poi": "CAPITAL",
+        "faction": "SEAL"
+      },
+      "dx": -2,
+      "dy": -2
+    },
+    {
+      "entry": 104,
+      "anchor": {
+        "poi": "CAPITAL",
+        "faction": "SEAL"
+      },
+      "dx": 4,
+      "dy": 0
+    },
+    {
+      "entry": 105,
+      "anchor": {
+        "poi": "CAPITAL",
+        "faction": "SEAL"
+      },
+      "dx": -4,
+      "dy": 0
+    },
+    {
+      "entry": 106,
+      "anchor": {
+        "poi": "CAPITAL",
+        "faction": "SEAL"
+      },
+      "dx": 0,
+      "dy": -4
+    },
+    {
+      "entry": 111,
+      "anchor": {
+        "poi": "CAPITAL",
+        "faction": "VEIL"
+      },
+      "dx": 3,
+      "dy": 3
+    },
+    {
+      "entry": 111,
+      "anchor": {
+        "poi": "CAPITAL",
+        "faction": "VEIL"
+      },
+      "dx": -3,
+      "dy": 3
+    },
+    {
+      "entry": 112,
+      "anchor": {
+        "poi": "CAPITAL",
+        "faction": "VEIL"
+      },
+      "dx": 2,
+      "dy": -2
+    },
+    {
+      "entry": 113,
+      "anchor": {
+        "poi": "CAPITAL",
+        "faction": "VEIL"
+      },
+      "dx": -2,
+      "dy": -2
+    },
+    {
+      "entry": 114,
+      "anchor": {
+        "poi": "CAPITAL",
+        "faction": "VEIL"
+      },
+      "dx": 4,
+      "dy": 0
+    },
+    {
+      "entry": 115,
+      "anchor": {
+        "poi": "CAPITAL",
+        "faction": "VEIL"
+      },
+      "dx": -4,
+      "dy": 0
+    },
+    {
+      "entry": 116,
+      "anchor": {
+        "poi": "CAPITAL",
+        "faction": "VEIL"
+      },
+      "dx": 0,
+      "dy": -4
+    },
+    {
+      "entry": 102,
+      "anchor": {
+        "poi": "START_LOCATION",
+        "faction": "SEAL"
+      },
+      "dx": 2,
+      "dy": -2
+    },
+    {
+      "entry": 104,
+      "anchor": {
+        "poi": "START_LOCATION",
+        "faction": "SEAL"
+      },
+      "dx": -2,
+      "dy": -2
+    },
+    {
+      "entry": 112,
+      "anchor": {
+        "poi": "START_LOCATION",
+        "faction": "VEIL"
+      },
+      "dx": 2,
+      "dy": -2
+    },
+    {
+      "entry": 114,
+      "anchor": {
+        "poi": "START_LOCATION",
+        "faction": "VEIL"
+      },
+      "dx": -2,
+      "dy": -2
+    },
+    {
+      "entry": 120,
+      "anchor": {
+        "poi": "GRAVEYARD"
+      },
+      "dx": 1,
+      "dy": 0
+    },
+    {
+      "entry": 1301,
+      "anchor": {
+        "poi": "CAPITAL",
+        "faction": "SEAL"
+      },
+      "dx": 5,
+      "dy": 2
+    },
+    {
+      "entry": 1302,
+      "anchor": {
+        "poi": "CAPITAL",
+        "faction": "SEAL"
+      },
+      "dx": 5,
+      "dy": -2
+    },
+    {
+      "entry": 1304,
+      "anchor": {
+        "poi": "CAPITAL",
+        "faction": "SEAL"
+      },
+      "dx": -5,
+      "dy": 2
+    },
+    {
+      "entry": 1305,
+      "anchor": {
+        "poi": "CAPITAL",
+        "faction": "SEAL"
+      },
+      "dx": -5,
+      "dy": -2
+    },
+    {
+      "entry": 1301,
+      "anchor": {
+        "poi": "CAPITAL",
+        "faction": "VEIL"
+      },
+      "dx": 5,
+      "dy": 2
+    },
+    {
+      "entry": 1302,
+      "anchor": {
+        "poi": "CAPITAL",
+        "faction": "VEIL"
+      },
+      "dx": 5,
+      "dy": -2
+    },
+    {
+      "entry": 1304,
+      "anchor": {
+        "poi": "CAPITAL",
+        "faction": "VEIL"
+      },
+      "dx": -5,
+      "dy": 2
+    },
+    {
+      "entry": 1305,
+      "anchor": {
+        "poi": "CAPITAL",
+        "faction": "VEIL"
+      },
+      "dx": -5,
+      "dy": -2
+    },
+    {
+      "entry": 130,
+      "anchor": {
+        "poi": "CAPITAL"
+      },
+      "dx": 0,
+      "dy": 6
+    },
+    {
+      "entry": 130,
+      "anchor": {
+        "poi": "START_LOCATION"
+      },
+      "dx": 0,
+      "dy": 6
+    },
+    {
+      "entry": 130,
+      "anchor": {
+        "poi": "BREACH"
+      },
+      "dx": 0,
+      "dy": 6
+    }
+  ],
+  "rules": [
+    {
+      "rule_id": 1,
+      "entries": [
+        {
+          "entry": 13,
+          "weight": 2
+        },
+        {
+          "entry": 14,
+          "weight": 1
+        },
+        {
+          "entry": 15,
+          "weight": 1
+        }
+      ],
+      "anchor": {
+        "poi": "START_LOCATION"
+      },
+      "min_distance": 6,
+      "radius": 30,
+      "count_min": 3,
+      "count_max": 5,
+      "movement_type": "WANDER",
+      "wander_radius": 4
+    },
+    {
+      "rule_id": 2,
+      "entries": [
+        {
+          "entry": 2,
+          "weight": 1
+        },
+        {
+          "entry": 3,
+          "weight": 1
+        }
+      ],
+      "anchor": {
+        "poi": "START_LOCATION"
+      },
+      "min_distance": 15,
+      "radius": 45,
+      "count_min": 4,
+      "count_max": 6
+    },
+    {
+      "rule_id": 3,
+      "entries": [
+        {
+          "entry": 1,
+          "weight": 1
+        }
+      ],
+      "anchor": {
+        "poi": "START_LOCATION"
+      },
+      "min_distance": 30,
+      "radius": 60,
+      "count_min": 2,
+      "count_max": 3,
+      "pack_min": 2,
+      "pack_max": 3,
+      "pack_spread": 2
+    },
+    {
+      "rule_id": 4,
+      "entries": [
+        {
+          "entry": 4,
+          "weight": 1
+        }
+      ],
+      "anchor": {
+        "poi": "START_LOCATION"
+      },
+      "min_distance": 45,
+      "radius": 80,
+      "count_min": 2,
+      "count_max": 3,
+      "pack_min": 2,
+      "pack_max": 3,
+      "pack_spread": 2
+    },
+    {
+      "rule_id": 5,
+      "entries": [
+        {
+          "entry": 5,
+          "weight": 1
+        }
+      ],
+      "anchor": {
+        "poi": "GRAVEYARD"
+      },
+      "min_distance": 12,
+      "radius": 25,
+      "count_min": 1,
+      "count_max": 2
+    },
+    {
+      "rule_id": 6,
+      "entries": [
+        {
+          "entry": 7,
+          "weight": 2
+        },
+        {
+          "entry": 8,
+          "weight": 3
+        },
+        {
+          "entry": 9,
+          "weight": 1
+        }
+      ],
+      "anchor": {
+        "poi": "BREACH"
+      },
+      "min_distance": 6,
+      "radius": 30,
+      "count_min": 3,
+      "count_max": 5,
+      "pack_min": 1,
+      "pack_max": 3,
+      "pack_spread": 2,
+      "level_offset": 2
+    },
+    {
+      "rule_id": 7,
+      "entries": [
+        {
+          "entry": 10,
+          "weight": 1
+        }
+      ],
+      "anchor": {
+        "poi": "BREACH"
+      },
+      "min_distance": 30,
+      "radius": 50,
+      "count_min": 1,
+      "count_max": 1
+    },
+    {
+      "rule_id": 8,
+      "entries": [
+        {
+          "entry": 11,
+          "weight": 1
+        }
+      ],
+      "anchor": {
+        "poi": "BREACH",
+        "max_anchors": 2
+      },
+      "min_distance": 20,
+      "radius": 40,
+      "count_min": 1,
+      "count_max": 1
+    },
+    {
+      "rule_id": 9,
+      "entries": [
+        {
+          "entry": 12,
+          "weight": 1
+        }
+      ],
+      "anchor": {
+        "poi": "BREACH",
+        "max_anchors": 1
+      },
+      "min_distance": 10,
+      "radius": 20,
+      "count_min": 1,
+      "count_max": 1
+    }
+  ]
+}

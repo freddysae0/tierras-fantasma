@@ -1,6 +1,6 @@
 extends GutTest
-## S6b: the real transport. A local ENet host with DTLS (self-signed
-## certificate made for the test) plays the server.
+## S6b: the real transport. A local ENet host plays the server (no DTLS:
+## encryption goes inside the protocol, system 23).
 
 const PORT := 47400
 
@@ -10,16 +10,6 @@ var server_received: Array = []
 var client: TransportEnet
 var client_received: Array = []
 var client_disconnects: Array = []
-var cert: X509Certificate
-var key: CryptoKey
-
-
-func before_all() -> void:
-	var crypto := Crypto.new()
-	key = crypto.generate_rsa(2048)
-	cert = crypto.generate_self_signed_certificate(key, "CN=localhost,O=Tierras Fantasma,C=ES")
-
-
 func before_each() -> void:
 	server_received = []
 	client_received = []
@@ -27,8 +17,7 @@ func before_each() -> void:
 	server_peer = null
 	server = ENetConnection.new()
 	assert_eq(server.create_host_bound("127.0.0.1", PORT, 4, Transport.CHANNEL_COUNT), OK)
-	assert_eq(server.dtls_server_setup(TLSOptions.server(key, cert)), OK)
-	client = TransportEnet.new(TLSOptions.client(cert), "localhost")
+	client = TransportEnet.new()
 	client.packet_received.connect(func(op: int, payload: PackedByteArray) -> void: client_received.append([op, payload]))
 	client.disconnected.connect(func(reason: String) -> void: client_disconnects.append(reason))
 
@@ -38,7 +27,7 @@ func after_each() -> void:
 	server.destroy()
 
 
-func test_connects_over_dtls_and_exchanges_packets_on_both_channels() -> void:
+func test_connects_and_exchanges_packets_on_both_channels() -> void:
 	watch_signals(client)
 	assert_eq(client.connect_to("127.0.0.1", PORT), OK)
 	_pump_until(func() -> bool: return client.is_open() and server_peer != null)

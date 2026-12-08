@@ -26,17 +26,17 @@ func _login(guid: int = 1) -> void:
 
 func test_chat_commands() -> void:
 	var chat := ChatController.new(world)
-	assert_eq(chat.parse("hola")["chat_type"], Opcodes.ChatType.CHAT_SAY)
-	assert_eq(chat.parse("/y ¡a la Brecha!")["chat_type"], Opcodes.ChatType.CHAT_YELL)
+	assert_eq(chat.parse("hola")["chat_type"], Opcodes.ChatMsgType.CHAT_MSG_SAY)
+	assert_eq(chat.parse("/y ¡a la Brecha!")["chat_type"], Opcodes.ChatMsgType.CHAT_MSG_YELL)
 	var w := chat.parse("/w Bruma ¿vienes?")
-	assert_eq([w["chat_type"], w["target_name"], w["text"]], [Opcodes.ChatType.CHAT_WHISPER, "Bruma", "¿vienes?"])
+	assert_eq([w["chat_type"], w["target_name"], w["text"]], [Opcodes.ChatMsgType.CHAT_MSG_WHISPER, "Bruma", "¿vienes?"])
 	var f := chat.parse("/f reunión en la plaza")
-	assert_eq([f["chat_type"], f["channel_id"]], [Opcodes.ChatType.CHAT_CHANNEL, ChatController.CHANNEL_FACTION])
-	assert_eq(chat.parse("sigo en facción")["channel_id"], ChatController.CHANNEL_FACTION, "the last type sticks")
+	assert_eq(f["chat_type"], Opcodes.ChatMsgType.CHAT_MSG_FACTION)
+	assert_eq(chat.parse("sigo en facción")["chat_type"], Opcodes.ChatMsgType.CHAT_MSG_FACTION, "the last type sticks")
 	assert_eq(chat.parse("/nada"), {"error": "CHAT_UNKNOWN_COMMAND"})
 	assert_eq(chat.parse("/w Bruma"), {"error": "CHAT_WHISPER_USAGE"})
-	assert_eq(chat.parse("/r hola"), {"error": "CHAT_RESTRICTED_CHAT_NO_REPLY_TARGET"})
-	assert_eq(chat.parse("x".repeat(256)), {"error": "CHAT_RESTRICTED_CHAT_TOO_LONG"})
+	assert_eq(chat.parse("/r hola"), {"error": "CHAT_RESTRICTED_NO_REPLY_TARGET"})
+	assert_eq(chat.parse("x".repeat(256)), {"error": "CHAT_RESTRICTED_TOO_LONG"})
 	assert_eq(chat.parse("   "), {})
 
 
@@ -53,7 +53,7 @@ func test_say_whisper_and_reply_round_trip() -> void:
 	assert_true(lines[0]["text"].contains("Peña"))
 	chat.submit("/w Bruma ¿vienes?")
 	world.poll()
-	assert_eq(lines.back()["chat_type"], Opcodes.ChatType.CHAT_WHISPER)
+	assert_eq(lines.back()["chat_type"], Opcodes.ChatMsgType.CHAT_MSG_WHISPER)
 	assert_eq(chat.last_whisper_from, "Bruma")
 	assert_eq(chat.parse("/r vale")["target_name"], "Bruma")
 	chat.submit("/w Nadie hola")
@@ -61,13 +61,13 @@ func test_say_whisper_and_reply_round_trip() -> void:
 	assert_true(lines.back()["text"].contains("Nadie"))
 	chat.submit("qué mierda")
 	world.poll()
-	assert_eq(errors, ["CHAT_RESTRICTED_CHAT_FILTERED"])
+	assert_eq(errors, ["CHAT_RESTRICTED_FILTERED"])
 
 
 func test_faction_lines_also_go_to_the_faction_tab() -> void:
-	var line := {"chat_type": Opcodes.ChatType.CHAT_CHANNEL, "channel_id": ChatController.CHANNEL_FACTION}
+	var line := {"chat_type": Opcodes.ChatMsgType.CHAT_MSG_FACTION, "channel_id": 0}
 	assert_eq(ChatController.tabs_for(line), ["general", "faction"] as Array[String])
-	assert_eq(ChatController.tabs_for({"chat_type": Opcodes.ChatType.CHAT_SAY, "channel_id": 0}), ["general"] as Array[String])
+	assert_eq(ChatController.tabs_for({"chat_type": Opcodes.ChatMsgType.CHAT_MSG_SAY, "channel_id": 0}), ["general"] as Array[String])
 
 
 func test_report_a_message() -> void:
@@ -75,9 +75,12 @@ func test_report_a_message() -> void:
 	var chat := ChatController.new(world)
 	var lines: Array = []
 	chat.line_added.connect(func(l: Dictionary) -> void: lines.append(l))
-	chat.report(42)
+	chat.submit("¿Alguien?")
 	world.poll()
-	assert_eq(lines.back()["chat_type"], Opcodes.ChatType.CHAT_SYSTEM)
+	var bruma_line: Dictionary = lines.filter(func(l: Dictionary) -> bool: return l["sender"] == "Bruma")[0]
+	chat.report(bruma_line["message_id"])
+	world.poll()
+	assert_eq(lines.back()["chat_type"], ChatController.SYSTEM)
 
 
 # --- Breach -----------------------------------------------------------------
@@ -227,7 +230,7 @@ func test_exploring_a_new_chunk_gives_xp_and_can_level_up() -> void:
 	server.update(world.conn, 0)
 	for reply in server.update(world.conn, 100):
 		units.dispatch(reply[0], PacketCodec.write_fields(reply[0], reply[1]))
-	assert_eq(gained, [[60, Opcodes.XpGainSource.XP_EXPLORATION]])
+	assert_eq(gained, [[60, Opcodes.XpGainSource.XP_SOURCE_EXPLORATION]])
 	assert_eq(levels, [4])
 	assert_eq(units.level, 4)
 	assert_eq(units.xp, 40)
