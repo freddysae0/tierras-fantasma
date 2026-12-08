@@ -2,6 +2,7 @@
  "spells": [
   {
    "spell_id": 7001,
+   "icon_key": "icon.skill.mage@fireball",
    "class_id": 7,
    "spell_level": 1,
    "target_type": "ENEMY",
@@ -27,6 +28,7 @@
   },
   {
    "spell_id": 7002,
+   "icon_key": "icon.scroll@frost",
    "class_id": 7,
    "spell_level": 1,
    "target_type": "ENEMY",
@@ -60,6 +62,7 @@
   },
   {
    "spell_id": 7003,
+   "icon_key": "icon.skill.mage@arcane_ward",
    "class_id": 7,
    "spell_level": 3,
    "target_type": "SELF",
@@ -87,6 +90,7 @@
   },
   {
    "spell_id": 7004,
+   "icon_key": "icon.skill.mage@arcane_bolt",
    "class_id": 7,
    "spell_level": 5,
    "target_type": "SELF",
@@ -112,6 +116,7 @@
   },
   {
    "spell_id": 7005,
+   "icon_key": "icon.skill.mage@frost_nova",
    "class_id": 7,
    "spell_level": 7,
    "target_type": "SELF",
@@ -138,6 +143,7 @@
   },
   {
    "spell_id": 7006,
+   "icon_key": "icon.glyph@mage",
    "class_id": 7,
    "spell_level": 9,
    "target_type": "ENEMY",
@@ -160,6 +166,7 @@
   },
   {
    "spell_id": 7007,
+   "icon_key": "icon.skill.mage@enchant",
    "class_id": 7,
    "spell_level": 13,
    "target_type": "ENEMY",
@@ -184,6 +191,7 @@
   },
   {
    "spell_id": 7500,
+   "icon_key": "icon.potion_energy@normal",
    "class_id": 7,
    "spell_level": 10,
    "target_type": "SELF",
@@ -204,6 +212,7 @@
   },
   {
    "spell_id": 7501,
+   "icon_key": "icon.tome@leather",
    "class_id": 7,
    "spell_level": 10,
    "target_type": "SELF",
@@ -225,6 +234,7 @@
   },
   {
    "spell_id": 7502,
+   "icon_key": "icon.skill.mage@teleport",
    "class_id": 7,
    "spell_level": 10,
    "target_type": "SELF",
@@ -245,6 +255,7 @@
   },
   {
    "spell_id": 7510,
+   "icon_key": "icon.skill.mage@blizzard",
    "class_id": 7,
    "spell_level": 20,
    "target_type": "SELF",
@@ -270,6 +281,7 @@
   },
   {
    "spell_id": 7511,
+   "icon_key": "icon.tome@veil",
    "class_id": 7,
    "spell_level": 20,
    "target_type": "ENEMY",
@@ -294,6 +306,7 @@
   },
   {
    "spell_id": 7512,
+   "icon_key": "icon.skill.mage@flame_rain",
    "class_id": 7,
    "spell_level": 20,
    "target_type": "SELF",

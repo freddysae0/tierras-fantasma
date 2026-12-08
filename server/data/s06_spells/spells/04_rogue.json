@@ -2,6 +2,7 @@
  "spells": [
   {
    "spell_id": 4001,
+   "icon_key": "icon.dagger@iron",
    "class_id": 4,
    "spell_level": 1,
    "target_type": "ENEMY",
@@ -32,6 +33,7 @@
   },
   {
    "spell_id": 4002,
+   "icon_key": "icon.skill.rogue@stealth",
    "class_id": 4,
    "spell_level": 1,
    "target_type": "SELF",
@@ -65,6 +67,7 @@
   },
   {
    "spell_id": 4003,
+   "icon_key": "icon.skill.rogue@poison_blade",
    "class_id": 4,
    "spell_level": 3,
    "target_type": "ENEMY",
@@ -92,6 +95,7 @@
   },
   {
    "spell_id": 4004,
+   "icon_key": "icon.skill.rogue@backstab",
    "class_id": 4,
    "spell_level": 5,
    "target_type": "ENEMY",
@@ -122,6 +126,7 @@
   },
   {
    "spell_id": 4005,
+   "icon_key": "icon.fist@leather",
    "class_id": 4,
    "spell_level": 7,
    "target_type": "ENEMY",
@@ -151,6 +156,7 @@
   },
   {
    "spell_id": 4006,
+   "icon_key": "icon.skill.rogue@sabotage",
    "class_id": 4,
    "spell_level": 9,
    "target_type": "ENEMY",
@@ -173,6 +179,7 @@
   },
   {
    "spell_id": 4007,
+   "icon_key": "icon.skill.rogue@caltrops",
    "class_id": 4,
    "spell_level": 19,
    "target_type": "ENEMY",
@@ -200,6 +207,7 @@
   },
   {
    "spell_id": 4500,
+   "icon_key": "icon.stat@energy",
    "class_id": 4,
    "spell_level": 10,
    "target_type": "SELF",
@@ -220,6 +228,7 @@
   },
   {
    "spell_id": 4501,
+   "icon_key": "icon.skill.rogue@pickpocket",
    "class_id": 4,
    "spell_level": 10,
    "target_type": "SELF",
@@ -241,6 +250,7 @@
   },
   {
    "spell_id": 4502,
+   "icon_key": "icon.skill.rogue@lockpick",
    "class_id": 4,
    "spell_level": 10,
    "target_type": "SELF",
@@ -261,6 +271,7 @@
   },
   {
    "spell_id": 4510,
+   "icon_key": "icon.skill.rogue@smoke_bomb",
    "class_id": 4,
    "spell_level": 20,
    "target_type": "SELF",
@@ -286,6 +297,7 @@
   },
   {
    "spell_id": 4511,
+   "icon_key": "icon.thread",
    "class_id": 4,
    "spell_level": 20,
    "target_type": "ENEMY",
@@ -310,6 +322,7 @@
   },
   {
    "spell_id": 4512,
+   "icon_key": "icon.fist@linen",
    "class_id": 4,
    "spell_level": 20,
    "target_type": "ENEMY",

@@ -2,6 +2,7 @@
  "spells": [
   {
    "spell_id": 9001,
+   "icon_key": "icon.skill.druid@thorns",
    "class_id": 9,
    "spell_level": 1,
    "target_type": "ENEMY",
@@ -27,6 +28,7 @@
   },
   {
    "spell_id": 9002,
+   "icon_key": "icon.skill.druid@herb_lore",
    "class_id": 9,
    "spell_level": 1,
    "target_type": "ALLY",
@@ -49,6 +51,7 @@
   },
   {
    "spell_id": 9003,
+   "icon_key": "icon.skill.druid@entangle",
    "class_id": 9,
    "spell_level": 3,
    "target_type": "ENEMY",
@@ -73,6 +76,7 @@
   },
   {
    "spell_id": 9004,
+   "icon_key": "icon.skill.druid@rejuvenation",
    "class_id": 9,
    "spell_level": 5,
    "target_type": "ALLY",
@@ -97,6 +101,7 @@
   },
   {
    "spell_id": 9005,
+   "icon_key": "icon.skill.druid@moonbeam",
    "class_id": 9,
    "spell_level": 7,
    "target_type": "ENEMY",
@@ -131,6 +136,7 @@
   },
   {
    "spell_id": 9006,
+   "icon_key": "icon.herb@sage",
    "class_id": 9,
    "spell_level": 13,
    "target_type": "DEAD_ALLY",
@@ -152,6 +158,7 @@
   },
   {
    "spell_id": 9007,
+   "icon_key": "icon.skill.druid@dual_form",
    "class_id": 9,
    "spell_level": 19,
    "target_type": "DEAD_ALLY",
@@ -171,6 +178,7 @@
   },
   {
    "spell_id": 9500,
+   "icon_key": "icon.glyph@druid",
    "class_id": 9,
    "spell_level": 10,
    "target_type": "SELF",
@@ -191,6 +199,7 @@
   },
   {
    "spell_id": 9501,
+   "icon_key": "icon.skill.druid@barkskin",
    "class_id": 9,
    "spell_level": 10,
    "target_type": "SELF",
@@ -212,6 +221,7 @@
   },
   {
    "spell_id": 9502,
+   "icon_key": "icon.herb@mist_moss",
    "class_id": 9,
    "spell_level": 10,
    "target_type": "SELF",
@@ -232,6 +242,7 @@
   },
   {
    "spell_id": 9510,
+   "icon_key": "icon.buff@sleep",
    "class_id": 9,
    "spell_level": 20,
    "target_type": "ENEMY",
@@ -256,6 +267,7 @@
   },
   {
    "spell_id": 9511,
+   "icon_key": "icon.skill.druid@entangle",
    "class_id": 9,
    "spell_level": 20,
    "target_type": "SELF",
@@ -281,6 +293,7 @@
   },
   {
    "spell_id": 9512,
+   "icon_key": "icon.skill.druid@claw",
    "class_id": 9,
    "spell_level": 20,
    "target_type": "SELF",

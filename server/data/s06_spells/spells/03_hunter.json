@@ -2,6 +2,7 @@
  "spells": [
   {
    "spell_id": 3001,
+   "icon_key": "icon.bow@yew",
    "class_id": 3,
    "spell_level": 1,
    "target_type": "ENEMY",
@@ -28,6 +29,7 @@
   },
   {
    "spell_id": 3002,
+   "icon_key": "icon.skill.hunter@track",
    "class_id": 3,
    "spell_level": 3,
    "target_type": "ENEMY",
@@ -52,6 +54,7 @@
   },
   {
    "spell_id": 3003,
+   "icon_key": "icon.skill.hunter@scout",
    "class_id": 3,
    "spell_level": 5,
    "target_type": "SELF",
@@ -72,6 +75,7 @@
   },
   {
    "spell_id": 3004,
+   "icon_key": "icon.skill.hunter@snare",
    "class_id": 3,
    "spell_level": 7,
    "target_type": "ENEMY",
@@ -103,6 +107,7 @@
   },
   {
    "spell_id": 3005,
+   "icon_key": "icon.skill.hunter@aimed_shot",
    "class_id": 3,
    "spell_level": 9,
    "target_type": "ENEMY",
@@ -131,6 +136,7 @@
   },
   {
    "spell_id": 3006,
+   "icon_key": "icon.skill.hunter@volley",
    "class_id": 3,
    "spell_level": 19,
    "target_type": "ENEMY",
@@ -158,6 +164,7 @@
   },
   {
    "spell_id": 3500,
+   "icon_key": "icon.glyph@hunter",
    "class_id": 3,
    "spell_level": 10,
    "target_type": "SELF",
@@ -178,6 +185,7 @@
   },
   {
    "spell_id": 3501,
+   "icon_key": "icon.skill.hunter@hawk_eye",
    "class_id": 3,
    "spell_level": 10,
    "target_type": "SELF",
@@ -199,6 +207,7 @@
   },
   {
    "spell_id": 3502,
+   "icon_key": "icon.ammo@arrows",
    "class_id": 3,
    "spell_level": 10,
    "target_type": "SELF",
@@ -219,6 +228,7 @@
   },
   {
    "spell_id": 3510,
+   "icon_key": "icon.buff@sleep",
    "class_id": 3,
    "spell_level": 20,
    "target_type": "ENEMY",
@@ -243,6 +253,7 @@
   },
   {
    "spell_id": 3511,
+   "icon_key": "icon.trap@jaw_trap",
    "class_id": 3,
    "spell_level": 20,
    "target_type": "ENEMY",
@@ -267,6 +278,7 @@
   },
   {
    "spell_id": 3512,
+   "icon_key": "icon.ammo@bolts",
    "class_id": 3,
    "spell_level": 20,
    "target_type": "ENEMY",

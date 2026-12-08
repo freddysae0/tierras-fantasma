@@ -2,6 +2,7 @@
  "spells": [
   {
    "spell_id": 10001,
+   "icon_key": "icon.skill.monk@palm_strike",
    "class_id": 10,
    "spell_level": 1,
    "target_type": "ENEMY",
@@ -32,6 +33,7 @@
   },
   {
    "spell_id": 10002,
+   "icon_key": "icon.fist@leather",
    "class_id": 10,
    "spell_level": 3,
    "target_type": "ENEMY",
@@ -59,6 +61,7 @@
   },
   {
    "spell_id": 10003,
+   "icon_key": "icon.skill.monk@chi_flow",
    "class_id": 10,
    "spell_level": 5,
    "target_type": "SELF",
@@ -89,6 +92,7 @@
   },
   {
    "spell_id": 10004,
+   "icon_key": "icon.skill.monk@flying_kick",
    "class_id": 10,
    "spell_level": 7,
    "target_type": "SELF",
@@ -110,6 +114,7 @@
   },
   {
    "spell_id": 10005,
+   "icon_key": "icon.fist@linen",
    "class_id": 10,
    "spell_level": 9,
    "target_type": "ENEMY",
@@ -132,6 +137,7 @@
   },
   {
    "spell_id": 10006,
+   "icon_key": "icon.skill.monk@iron_body",
    "class_id": 10,
    "spell_level": 11,
    "target_type": "SELF",
@@ -159,6 +165,7 @@
   },
   {
    "spell_id": 10007,
+   "icon_key": "icon.skill.monk@meditation",
    "class_id": 10,
    "spell_level": 15,
    "target_type": "SELF",
@@ -183,6 +190,7 @@
   },
   {
    "spell_id": 10008,
+   "icon_key": "icon.skill.monk@deflect",
    "class_id": 10,
    "spell_level": 19,
    "target_type": "SELF",
@@ -208,6 +216,7 @@
   },
   {
    "spell_id": 10500,
+   "icon_key": "icon.skill.monk@lotus",
    "class_id": 10,
    "spell_level": 10,
    "target_type": "SELF",
@@ -228,6 +237,7 @@
   },
   {
    "spell_id": 10501,
+   "icon_key": "icon.skill.monk@beads",
    "class_id": 10,
    "spell_level": 10,
    "target_type": "SELF",
@@ -249,6 +259,7 @@
   },
   {
    "spell_id": 10502,
+   "icon_key": "icon.glyph@monk",
    "class_id": 10,
    "spell_level": 10,
    "target_type": "SELF",
@@ -269,6 +280,7 @@
   },
   {
    "spell_id": 10510,
+   "icon_key": "icon.buff@sleep",
    "class_id": 10,
    "spell_level": 20,
    "target_type": "ENEMY",
@@ -293,6 +305,7 @@
   },
   {
    "spell_id": 10511,
+   "icon_key": "icon.fist@veil",
    "class_id": 10,
    "spell_level": 20,
    "target_type": "SELF",
@@ -318,6 +331,7 @@
   },
   {
    "spell_id": 10512,
+   "icon_key": "icon.trap@padlock",
    "class_id": 10,
    "spell_level": 20,
    "target_type": "ENEMY",
