@@ -139,6 +139,58 @@ enum class InventoryError : std::uint8_t {
     INV_INTERNAL_ERROR = 15,
 };
 
+// Estado del ciclo de batalla (R3).
+enum class BattleStatus : std::uint8_t {
+    BATTLE_OPEN = 0,
+    BATTLE_LOCKED = 1,
+    BATTLE_RESOLVING = 2,
+    BATTLE_PUBLISHED = 3,
+};
+
+// Lado elegido en una Brecha.
+enum class BattleSide : std::uint8_t {
+    BATTLE_SIDE_ATTACK = 0,
+    BATTLE_SIDE_DEFENSE = 1,
+};
+
+// Modo del druida (R8); los demás envían BATTLE_MODE_NONE.
+enum class BattleDruidMode : std::uint8_t {
+    BATTLE_MODE_NONE = 0,
+    BATTLE_MODE_ATTACK = 1,
+    BATTLE_MODE_DEFENSE = 2,
+};
+
+// Estimación cualitativa del propio bando en una Brecha (R12).
+enum class BattleEstimate : std::uint8_t {
+    BATTLE_ESTIMATE_NONE = 0,
+    BATTLE_ESTIMATE_FEW = 1,
+    BATTLE_ESTIMATE_PLENTY = 2,
+    BATTLE_ESTIMATE_MANY = 3,
+};
+
+// Resultado de CMSG_BATTLE_CHOOSE y CMSG_BATTLE_CANCEL_CHOICE.
+enum class BattleChoiceResult : std::uint8_t {
+    BATTLE_CHOICE_OK = 0,
+    BATTLE_CHOICE_LOCKED = 1,
+    BATTLE_CHOICE_LEVEL_TOO_LOW = 2,
+    BATTLE_CHOICE_INVALID_BRECHA = 3,
+    BATTLE_CHOICE_NOT_DISCOVERED = 4,
+    BATTLE_CHOICE_INVALID_SUPPLY = 5,
+    BATTLE_CHOICE_THROTTLED = 6,
+    BATTLE_CHOICE_INVALID_MODE = 7,
+    BATTLE_CHOICE_NO_CHOICE = 8,
+    BATTLE_CHOICE_CANCELLED = 9,
+};
+
+// Motivo de un cambio de honor en SMSG_HONOR_UPDATE.
+enum class HonorSource : std::uint8_t {
+    HONOR_SOURCE_NONE = 0,
+    HONOR_SOURCE_BATTLE = 1,
+    HONOR_SOURCE_KILL = 2,
+    HONOR_SOURCE_DISHONOR = 3,
+    HONOR_SOURCE_OTHER = 4,
+};
+
 enum class Opcode : std::uint16_t {
     CMSG_PING = 0x0001,  // worldserver · sequence:u32
     SMSG_PONG = 0x0002,  // worldserver · sequence:u32
@@ -182,6 +234,17 @@ enum class Opcode : std::uint16_t {
     CMSG_EQUIP_ITEM = 0x0A12,  // worldserver · request_id:u32, src_container:u8, src_slot:u8, src_item_guid:u64
     CMSG_AUTOSTORE_ITEM = 0x0A13,  // worldserver · request_id:u32, src_container:u8, src_slot:u8, src_item_guid:u64
     CMSG_DESTROY_ITEM = 0x0A14,  // worldserver · request_id:u32, container:u8, slot:u8, item_guid:u64, count:u32, confirm:u8
+    CMSG_BATTLE_STATE_QUERY = 0x1201,  // worldserver · sin campos
+    SMSG_BATTLE_STATE = 0x1202,  // worldserver · battle_id:u32, status:BattleStatus, bell_at_utc:u64, seconds_left:u32, brechas:[brecha_id:u32, region_id:u32, owner:u8, category_id:u16, in_grace:u8, can_attack:u8, can_defend:u8, own_estimate:BattleEstimate], choice_brecha_id:u32, choice_side:BattleSide, choice_mode:BattleDruidMode, choice_supplies:[item_id:u32]
+    CMSG_BATTLE_CHOOSE = 0x1203,  // worldserver · brecha_id:u32, side:BattleSide, druid_mode:BattleDruidMode, supplies:[item_id:u32]
+    CMSG_BATTLE_CANCEL_CHOICE = 0x1204,  // worldserver · sin campos
+    SMSG_BATTLE_CHOICE_RESULT = 0x1205,  // worldserver · result:BattleChoiceResult, battle_id:u32, brecha_id:u32, side:BattleSide, druid_mode:BattleDruidMode
+    SMSG_BATTLE_RESULT = 0x1206,  // worldserver · battle_id:u32, brechas:[brecha_id:u32, old_owner:u8, new_owner:u8, attackers:BattleEstimate, defenders:BattleEstimate], participated:u8, brecha_id:u32, won:u8, fallen:u8, xp:u32, honor:u32, items:u8
+    CMSG_BATTLE_CHRONICLE = 0x1207,  // worldserver · battle_id:u32
+    SMSG_BATTLE_CHRONICLE = 0x1208,  // worldserver · battle_id:u32, found:u8, text:string
+    SMSG_HONOR_UPDATE = 0x1209,  // worldserver · honor_total:u32, honor_season:u32, honorable_kills_total:u32, honorable_kills_today:u32, delta:i32, source:HonorSource, victim_name:string, dr_percent:u8
+    SMSG_BATTLE_BELL_WARNING = 0x120A,  // worldserver · minutes_left:u8
+    CMSG_SET_CHRONICLE_OPT_IN = 0x120B,  // worldserver · enabled:u8
 };
 
 // Minimum session state, as declared in opcodes.json:
@@ -230,6 +293,17 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::CMSG_EQUIP_ITEM: return 2;
         case Opcode::CMSG_AUTOSTORE_ITEM: return 2;
         case Opcode::CMSG_DESTROY_ITEM: return 2;
+        case Opcode::CMSG_BATTLE_STATE_QUERY: return 2;
+        case Opcode::SMSG_BATTLE_STATE: return 2;
+        case Opcode::CMSG_BATTLE_CHOOSE: return 2;
+        case Opcode::CMSG_BATTLE_CANCEL_CHOICE: return 2;
+        case Opcode::SMSG_BATTLE_CHOICE_RESULT: return 2;
+        case Opcode::SMSG_BATTLE_RESULT: return 2;
+        case Opcode::CMSG_BATTLE_CHRONICLE: return 2;
+        case Opcode::SMSG_BATTLE_CHRONICLE: return 2;
+        case Opcode::SMSG_HONOR_UPDATE: return 2;
+        case Opcode::SMSG_BATTLE_BELL_WARNING: return 2;
+        case Opcode::CMSG_SET_CHRONICLE_OPT_IN: return 2;
     }
     return 0xFF;
 }
@@ -278,6 +352,17 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::CMSG_EQUIP_ITEM: return "CMSG_EQUIP_ITEM";
         case Opcode::CMSG_AUTOSTORE_ITEM: return "CMSG_AUTOSTORE_ITEM";
         case Opcode::CMSG_DESTROY_ITEM: return "CMSG_DESTROY_ITEM";
+        case Opcode::CMSG_BATTLE_STATE_QUERY: return "CMSG_BATTLE_STATE_QUERY";
+        case Opcode::SMSG_BATTLE_STATE: return "SMSG_BATTLE_STATE";
+        case Opcode::CMSG_BATTLE_CHOOSE: return "CMSG_BATTLE_CHOOSE";
+        case Opcode::CMSG_BATTLE_CANCEL_CHOICE: return "CMSG_BATTLE_CANCEL_CHOICE";
+        case Opcode::SMSG_BATTLE_CHOICE_RESULT: return "SMSG_BATTLE_CHOICE_RESULT";
+        case Opcode::SMSG_BATTLE_RESULT: return "SMSG_BATTLE_RESULT";
+        case Opcode::CMSG_BATTLE_CHRONICLE: return "CMSG_BATTLE_CHRONICLE";
+        case Opcode::SMSG_BATTLE_CHRONICLE: return "SMSG_BATTLE_CHRONICLE";
+        case Opcode::SMSG_HONOR_UPDATE: return "SMSG_HONOR_UPDATE";
+        case Opcode::SMSG_BATTLE_BELL_WARNING: return "SMSG_BATTLE_BELL_WARNING";
+        case Opcode::CMSG_SET_CHRONICLE_OPT_IN: return "CMSG_SET_CHRONICLE_OPT_IN";
     }
     return "UNKNOWN";
 }

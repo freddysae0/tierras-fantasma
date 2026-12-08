@@ -48,6 +48,24 @@ enum ObjectType { OBJECT_PLAYER = 0, OBJECT_NPC = 1, OBJECT_CREATURE = 2, OBJECT
 ## Motivo de SMSG_INVENTORY_ERROR (10-inventario-y-equipo.md, R25). Los textos para el jugador van en la tabla de textos del cliente.
 enum InventoryError { INV_ITEM_NOT_FOUND = 0, INV_INVALID_SLOT = 1, INV_WRONG_SLOT = 2, INV_NOT_EQUIPPABLE = 3, INV_CANT_EQUIP_LEVEL = 4, INV_CANT_EQUIP_PROFICIENCY = 5, INV_CANT_EQUIP_IN_COMBAT = 6, INV_CANT_DUAL_WIELD = 7, INV_FULL = 8, INV_BAG_NOT_EMPTY = 9, INV_NOT_A_BAG = 10, INV_INVALID_COUNT = 11, INV_CANT_STACK = 12, INV_CONFIRM_REQUIRED = 13, INV_DEAD = 14, INV_INTERNAL_ERROR = 15 }
 
+## Estado del ciclo de batalla (R3).
+enum BattleStatus { BATTLE_OPEN = 0, BATTLE_LOCKED = 1, BATTLE_RESOLVING = 2, BATTLE_PUBLISHED = 3 }
+
+## Lado elegido en una Brecha.
+enum BattleSide { BATTLE_SIDE_ATTACK = 0, BATTLE_SIDE_DEFENSE = 1 }
+
+## Modo del druida (R8); los demás envían BATTLE_MODE_NONE.
+enum BattleDruidMode { BATTLE_MODE_NONE = 0, BATTLE_MODE_ATTACK = 1, BATTLE_MODE_DEFENSE = 2 }
+
+## Estimación cualitativa del propio bando en una Brecha (R12).
+enum BattleEstimate { BATTLE_ESTIMATE_NONE = 0, BATTLE_ESTIMATE_FEW = 1, BATTLE_ESTIMATE_PLENTY = 2, BATTLE_ESTIMATE_MANY = 3 }
+
+## Resultado de CMSG_BATTLE_CHOOSE y CMSG_BATTLE_CANCEL_CHOICE.
+enum BattleChoiceResult { BATTLE_CHOICE_OK = 0, BATTLE_CHOICE_LOCKED = 1, BATTLE_CHOICE_LEVEL_TOO_LOW = 2, BATTLE_CHOICE_INVALID_BRECHA = 3, BATTLE_CHOICE_NOT_DISCOVERED = 4, BATTLE_CHOICE_INVALID_SUPPLY = 5, BATTLE_CHOICE_THROTTLED = 6, BATTLE_CHOICE_INVALID_MODE = 7, BATTLE_CHOICE_NO_CHOICE = 8, BATTLE_CHOICE_CANCELLED = 9 }
+
+## Motivo de un cambio de honor en SMSG_HONOR_UPDATE.
+enum HonorSource { HONOR_SOURCE_NONE = 0, HONOR_SOURCE_BATTLE = 1, HONOR_SOURCE_KILL = 2, HONOR_SOURCE_DISHONOR = 3, HONOR_SOURCE_OTHER = 4 }
+
 const CMSG_PING := 0x0001  # worldserver
 const SMSG_PONG := 0x0002  # worldserver
 const CMSG_AUTH_SESSION := 0x0010  # worldserver
@@ -90,6 +108,17 @@ const CMSG_SPLIT_ITEM := 0x0A11  # worldserver
 const CMSG_EQUIP_ITEM := 0x0A12  # worldserver
 const CMSG_AUTOSTORE_ITEM := 0x0A13  # worldserver
 const CMSG_DESTROY_ITEM := 0x0A14  # worldserver
+const CMSG_BATTLE_STATE_QUERY := 0x1201  # worldserver
+const SMSG_BATTLE_STATE := 0x1202  # worldserver
+const CMSG_BATTLE_CHOOSE := 0x1203  # worldserver
+const CMSG_BATTLE_CANCEL_CHOICE := 0x1204  # worldserver
+const SMSG_BATTLE_CHOICE_RESULT := 0x1205  # worldserver
+const SMSG_BATTLE_RESULT := 0x1206  # worldserver
+const CMSG_BATTLE_CHRONICLE := 0x1207  # worldserver
+const SMSG_BATTLE_CHRONICLE := 0x1208  # worldserver
+const SMSG_HONOR_UPDATE := 0x1209  # worldserver
+const SMSG_BATTLE_BELL_WARNING := 0x120A  # worldserver
+const CMSG_SET_CHRONICLE_OPT_IN := 0x120B  # worldserver
 
 ## Opcode -> name.
 const NAMES := {
@@ -135,6 +164,17 @@ const NAMES := {
 	CMSG_EQUIP_ITEM: "CMSG_EQUIP_ITEM",
 	CMSG_AUTOSTORE_ITEM: "CMSG_AUTOSTORE_ITEM",
 	CMSG_DESTROY_ITEM: "CMSG_DESTROY_ITEM",
+	CMSG_BATTLE_STATE_QUERY: "CMSG_BATTLE_STATE_QUERY",
+	SMSG_BATTLE_STATE: "SMSG_BATTLE_STATE",
+	CMSG_BATTLE_CHOOSE: "CMSG_BATTLE_CHOOSE",
+	CMSG_BATTLE_CANCEL_CHOICE: "CMSG_BATTLE_CANCEL_CHOICE",
+	SMSG_BATTLE_CHOICE_RESULT: "SMSG_BATTLE_CHOICE_RESULT",
+	SMSG_BATTLE_RESULT: "SMSG_BATTLE_RESULT",
+	CMSG_BATTLE_CHRONICLE: "CMSG_BATTLE_CHRONICLE",
+	SMSG_BATTLE_CHRONICLE: "SMSG_BATTLE_CHRONICLE",
+	SMSG_HONOR_UPDATE: "SMSG_HONOR_UPDATE",
+	SMSG_BATTLE_BELL_WARNING: "SMSG_BATTLE_BELL_WARNING",
+	CMSG_SET_CHRONICLE_OPT_IN: "CMSG_SET_CHRONICLE_OPT_IN",
 }
 
 ## Opcode -> minimum session state in which it is accepted.
@@ -181,6 +221,17 @@ const MIN_STATE := {
 	CMSG_EQUIP_ITEM: STATE_IN_WORLD,
 	CMSG_AUTOSTORE_ITEM: STATE_IN_WORLD,
 	CMSG_DESTROY_ITEM: STATE_IN_WORLD,
+	CMSG_BATTLE_STATE_QUERY: STATE_IN_WORLD,
+	SMSG_BATTLE_STATE: STATE_IN_WORLD,
+	CMSG_BATTLE_CHOOSE: STATE_IN_WORLD,
+	CMSG_BATTLE_CANCEL_CHOICE: STATE_IN_WORLD,
+	SMSG_BATTLE_CHOICE_RESULT: STATE_IN_WORLD,
+	SMSG_BATTLE_RESULT: STATE_IN_WORLD,
+	CMSG_BATTLE_CHRONICLE: STATE_IN_WORLD,
+	SMSG_BATTLE_CHRONICLE: STATE_IN_WORLD,
+	SMSG_HONOR_UPDATE: STATE_IN_WORLD,
+	SMSG_BATTLE_BELL_WARNING: STATE_IN_WORLD,
+	CMSG_SET_CHRONICLE_OPT_IN: STATE_IN_WORLD,
 }
 
 ## Opcode -> service that handles it.
@@ -227,6 +278,17 @@ const SERVICE := {
 	CMSG_EQUIP_ITEM: "worldserver",
 	CMSG_AUTOSTORE_ITEM: "worldserver",
 	CMSG_DESTROY_ITEM: "worldserver",
+	CMSG_BATTLE_STATE_QUERY: "worldserver",
+	SMSG_BATTLE_STATE: "worldserver",
+	CMSG_BATTLE_CHOOSE: "worldserver",
+	CMSG_BATTLE_CANCEL_CHOICE: "worldserver",
+	SMSG_BATTLE_CHOICE_RESULT: "worldserver",
+	SMSG_BATTLE_RESULT: "worldserver",
+	CMSG_BATTLE_CHRONICLE: "worldserver",
+	SMSG_BATTLE_CHRONICLE: "worldserver",
+	SMSG_HONOR_UPDATE: "worldserver",
+	SMSG_BATTLE_BELL_WARNING: "worldserver",
+	CMSG_SET_CHRONICLE_OPT_IN: "worldserver",
 }
 
 ## Opcode -> fields in wire order: [name, type] or [name, "array", [element fields]].
@@ -273,6 +335,17 @@ const FIELDS := {
 	CMSG_EQUIP_ITEM: [["request_id", "u32"], ["src_container", "u8"], ["src_slot", "u8"], ["src_item_guid", "u64"]],
 	CMSG_AUTOSTORE_ITEM: [["request_id", "u32"], ["src_container", "u8"], ["src_slot", "u8"], ["src_item_guid", "u64"]],
 	CMSG_DESTROY_ITEM: [["request_id", "u32"], ["container", "u8"], ["slot", "u8"], ["item_guid", "u64"], ["count", "u32"], ["confirm", "u8"]],
+	CMSG_BATTLE_STATE_QUERY: [],
+	SMSG_BATTLE_STATE: [["battle_id", "u32"], ["status", "u8"], ["bell_at_utc", "u64"], ["seconds_left", "u32"], ["brechas", "array", [["brecha_id", "u32"], ["region_id", "u32"], ["owner", "u8"], ["category_id", "u16"], ["in_grace", "u8"], ["can_attack", "u8"], ["can_defend", "u8"], ["own_estimate", "u8"]]], ["choice_brecha_id", "u32"], ["choice_side", "u8"], ["choice_mode", "u8"], ["choice_supplies", "array", [["item_id", "u32"]]]],
+	CMSG_BATTLE_CHOOSE: [["brecha_id", "u32"], ["side", "u8"], ["druid_mode", "u8"], ["supplies", "array", [["item_id", "u32"]]]],
+	CMSG_BATTLE_CANCEL_CHOICE: [],
+	SMSG_BATTLE_CHOICE_RESULT: [["result", "u8"], ["battle_id", "u32"], ["brecha_id", "u32"], ["side", "u8"], ["druid_mode", "u8"]],
+	SMSG_BATTLE_RESULT: [["battle_id", "u32"], ["brechas", "array", [["brecha_id", "u32"], ["old_owner", "u8"], ["new_owner", "u8"], ["attackers", "u8"], ["defenders", "u8"]]], ["participated", "u8"], ["brecha_id", "u32"], ["won", "u8"], ["fallen", "u8"], ["xp", "u32"], ["honor", "u32"], ["items", "u8"]],
+	CMSG_BATTLE_CHRONICLE: [["battle_id", "u32"]],
+	SMSG_BATTLE_CHRONICLE: [["battle_id", "u32"], ["found", "u8"], ["text", "string"]],
+	SMSG_HONOR_UPDATE: [["honor_total", "u32"], ["honor_season", "u32"], ["honorable_kills_total", "u32"], ["honorable_kills_today", "u32"], ["delta", "i32"], ["source", "u8"], ["victim_name", "string"], ["dr_percent", "u8"]],
+	SMSG_BATTLE_BELL_WARNING: [["minutes_left", "u8"]],
+	CMSG_SET_CHRONICLE_OPT_IN: [["enabled", "u8"]],
 }
 
 

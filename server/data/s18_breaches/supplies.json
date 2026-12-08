@@ -1,0 +1,11 @@
+{
+  "notes": "Suministros de batalla (13-profesiones-y-fabricacion.md, R9). item_id: plantilla de 09 (provisional hasta que 13 cree las recetas). group: como mucho uno por grupo. faction: any, seal o veil. side: any, attack o defense. bonus_milli: aporte extra del que lo lleva; el total de la Brecha tiene tope (+20 %).",
+  "supplies": [
+    { "item_id": 18001, "name": "Aceite de asedio", "group": "siege", "faction": "any", "side": "attack", "bonus_milli": 100 },
+    { "item_id": 18002, "name": "Empalizada de campaña", "group": "fortification", "faction": "any", "side": "defense", "bonus_milli": 100 },
+    { "item_id": 18003, "name": "Vendas de lino", "group": "medicine", "faction": "any", "side": "any", "bonus_milli": 50 },
+    { "item_id": 18004, "name": "Ungüento de corteza", "group": "medicine", "faction": "any", "side": "any", "bonus_milli": 80 },
+    { "item_id": 18005, "name": "Estandarte del Sello", "group": "banner", "faction": "seal", "side": "any", "bonus_milli": 60 },
+    { "item_id": 18006, "name": "Estandarte del Velo", "group": "banner", "faction": "veil", "side": "any", "bonus_milli": 60 }
+  ]
+}

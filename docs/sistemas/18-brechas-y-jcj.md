@@ -1,6 +1,6 @@
 # Brechas y JcJ
 
-> **Estado:** spec, sin implementar. · **Versión del juego:** v0.1 (ciclo de 6 horas, elegir atacar o defender, resolución en lote con semilla, cambio de dueño, recompensas, crónica con plantillas, honor básico) / v0.2 (rangos de JcJ por temporada) / v0.3 (crónica con IA) · **Depende de:** personajes (`02-personajes.md`), atributos (`03-atributos-y-recursos.md`), experiencia (`04-experiencia-y-niveles.md`: experiencia de batalla), combate y JcJ en el mundo (`05-combate.md`), equipo (`10-inventario-y-equipo.md`: resumen de equipo), botín (`12-botin.md`: recompensas de batalla), profesiones (`13-profesiones-y-fabricacion.md`: suministros), social (`15-social-grupos-y-hermandades.md`), misiones (`16-misiones-y-reputacion.md`: encargos y preparación), mundo (`17-mundo-zonas-y-viaje.md`), clasificaciones (`20-progresion-extra.md`)
+> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 (ciclo de 6 horas, elegir atacar o defender, resolución en lote con semilla, cambio de dueño, recompensas, crónica con plantillas, honor básico) / v0.2 (rangos de JcJ por temporada) / v0.3 (crónica con IA) · **Depende de:** personajes (`02-personajes.md`), atributos (`03-atributos-y-recursos.md`), experiencia (`04-experiencia-y-niveles.md`: experiencia de batalla), combate y JcJ en el mundo (`05-combate.md`), equipo (`10-inventario-y-equipo.md`: resumen de equipo), botín (`12-botin.md`: recompensas de batalla), profesiones (`13-profesiones-y-fabricacion.md`: suministros), social (`15-social-grupos-y-hermandades.md`), misiones (`16-misiones-y-reputacion.md`: encargos y preparación), mundo (`17-mundo-zonas-y-viaje.md`), clasificaciones (`20-progresion-extra.md`)
 
 ## Qué es
 El corazón del juego. Las **Brechas** son rasgaduras del Velo repartidas por la frontera entre el Sello y el Velo. Cada 6 horas suena la **campana**: el servidor resuelve a la vez todas las batallas con lo que cada jugador eligió antes (atacar una Brecha enemiga o defender una propia), con su clase, su equipo, sus suministros y un poco de azar con semilla. Las Brechas con más ataque que defensa **cambian de bando**. Todos los participantes ganan experiencia, honor y botín (más el bando ganador), y se publica la **crónica** de la batalla. Además, este documento fija el **honor**, los **rangos de JcJ** y las reglas de honor del **JcJ en el mundo abierto**.
@@ -59,6 +59,18 @@ Los números concretos se ajustan con los datos de cada batalla (`idea.md`). La 
 | 8 | 50 000 | Guardián del Concilio | Voz del Juramento |
 
 Umbrales fijos (no por puesto relativo como en el WoW clásico, que obligaba a jugar sin parar). Títulos inspirados en el lore (Concilio de las Brumas, Juramento de la Orilla).
+
+### Decisiones de implementación (v0.1, 2026-12-08)
+Código en `server/src/game/systems/s18_breaches/`, datos en `server/data/s18_breaches/`, tablas en `server/sql/characters/18_001_breaches.sql`, opcodes en `shared/protocol/opcodes/18-breaches.json` y documento de trabajo en `odd/tasks/sistema-18-brechas.md`.
+- **Zona horaria:** reglas de la UE escritas a mano (invierno +60 min; verano +60 más entre el último domingo de marzo y el de octubre a la 01:00 UTC), sin la tzdb del sistema, para que cualquier máquina calcule el mismo instante. Configurable en `s18_breaches.conf.dist` (`Breaches.BellHours`, `Breaches.UtcOffsetMinutes`, `Breaches.EuSummerTime`).
+- **Azar (rng_version 1):** SplitMix64 para mezclar la semilla y PCG32 para los números. **Fórmula v1** en `formula_v1.json`; un test dorado falla si cambia sin subir de versión (caso 19).
+- **Suministros por `item_id`** (el contrato de inventario trabaja por plantilla): al elegir salen de la bolsa (`remove_item`), así no se pueden vender ni comerciar; vuelven al anular o si la Brecha no tiene atacantes (a los desconectados, al volver).
+- **Foto y resolución** son trabajos del DbWorker de `characters` (su propio hilo). El paso a `locked` ocurre antes en el hilo del mundo: una elección procesada en el mismo tick, antes del cambio, entra entera en la foto; cualquier otra posterior recibe `locked`.
+- **Debilitación de brujo:** no se acumula (vale la mayor), dura 3 ciclos y se borra si la Brecha cambia de dueño (pregunta abierta 10).
+- **Brecha sin atacantes:** sus defensores solo reciben la experiencia de perder (0,05); ni honor ni botín, y sus suministros vuelven.
+- **Druida:** la clase que debe elegir modo se deduce de los datos (tiene efectos con `mode`); a las demás se les ignora el modo.
+- **Protocolo:** `CMSG_BATTLE_CANCEL_CHOICE` (en vez de `CMSG_BATTLE_CANCEL`), `CMSG_BATTLE_CHRONICLE` con `battle_id` 0 = la última (en vez de `CMSG_BATTLE_CHRONICLE_QUERY`) y el crédito de muerte (`SMSG_PVP_CREDIT`) va dentro de `SMSG_HONOR_UPDATE`. `CMSG_PVP_INFO_QUERY` y `SMSG_PVP_INFO` quedan para la v0.2 con los rangos.
+- **Pendiente (fuera de la v0.1 o sin contrato todavía):** R11 (baneados en el bloqueo), R13 (propuestas de grupo), R29 (reputación), R32 filtro de nombres, R25 comando de GM (la repetición existe en `IBreaches::replay_battle`; falta registrarla en 19), preparación de encargos (16), efectos de controlar una Brecha en la región (17 y 08), un banco cronometrado de R23 y la regla de una facción por cuenta.
 
 ## Requisitos
 
