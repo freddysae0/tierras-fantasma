@@ -220,6 +220,44 @@ def shared_copy(name):
     return render
 
 
+CLASS_CODES = ["warrior", "paladin", "hunter", "rogue", "priest", "shaman", "mage", "warlock", "druid", "monk"]
+
+
+def client_spells(_data):
+    """client/data/spells.json: lo que el cliente necesita de cada hechizo para
+    la barra de acción y el libro (server/data/s06_spells): nombre y
+    descripción, clase, objetivo, alcance, tiempo de lanzamiento, coste e icono.
+    El icono sale de los 8 icon.skill.<clase>@* del arte, en orden de nivel,
+    hasta que los datos de los hechizos lleven su propio icon_key."""
+    base = ROOT / "server" / "data" / "s06_spells"
+    texts = json.loads((base / "texts_es.json").read_text(encoding="utf-8"))
+    icons_dir = ROOT / "client" / "assets" / "icons"
+    out = {}
+    for path in sorted((base / "spells").glob("*.json")):
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        spells = raw if isinstance(raw, list) else raw.get("spells", [])
+        spells = sorted(spells, key=lambda sp: (sp.get("spell_level", 0), sp["spell_id"]))
+        icon_names = []
+        for sp in spells:
+            code = CLASS_CODES[sp["class_id"] - 1] if 1 <= sp.get("class_id", 0) <= 10 else ""
+            if code and not icon_names:
+                icon_names = sorted(f.stem for f in icons_dir.glob(f"icon.skill.{code}@*.png")) if icons_dir.exists() else []
+        passive_count = 0
+        for i, sp in enumerate(spells):
+            text = texts.get(str(sp["spell_id"]), {})
+            passive = "PASSIVE" in sp.get("attributes", [])
+            icon = icon_names[(i - passive_count) % len(icon_names)] if icon_names and not passive else ""
+            passive_count += int(passive)
+            out[str(sp["spell_id"])] = {
+                "name": text.get("name", str(sp["spell_id"])), "description": text.get("description", ""),
+                "class_id": sp.get("class_id", 0), "level": sp.get("spell_level", 1), "target_type": sp.get("target_type", "SELF"),
+                "range": sp.get("range", 0), "cast_time_ms": sp.get("cast_time_ms", 0), "power_cost": sp.get("power_cost", 0),
+                "power_type": sp.get("power_type", ""), "passive": passive, "icon": icon,
+            }
+    return json.dumps({"notes": "Generado por tools/protocol/gen.py desde server/data/s06_spells. No lo edites a mano.", "spells": out},
+                      ensure_ascii=False, indent=1) + "\n"
+
+
 # Destinos: ruta relativa a la raíz -> función que genera su contenido.
 TARGETS = {
     "server/src/common/opcodes.hpp": cpp_header,
@@ -227,6 +265,7 @@ TARGETS = {
     "client/data/characters.json": shared_copy("characters.json"),
     "client/data/terrain.json": shared_copy("terrain.json"),
     "client/data/world_objects.json": shared_copy("world_objects.json"),
+    "client/data/spells.json": client_spells,
 }
 
 

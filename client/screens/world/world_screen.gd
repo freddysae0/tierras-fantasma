@@ -26,6 +26,7 @@ var creatures: CreatureCache
 var death: DeathController
 var loot: LootController
 var gossip: GossipController
+var spells: SpellState
 var hud := Hud.new()
 
 var _dispatcher := PacketDispatcher.new()
@@ -71,6 +72,8 @@ func _ready() -> void:
 	hud.setup(units, chat, battle, view, my_guid)
 	hud.setup_inventory(inventory)
 	hud.setup_death_and_loot(death, loot, gossip)
+	spells = SpellState.new(Game.world, my_guid)
+	hud.setup_spells(spells, func(spell_id: int) -> void: spells.cast(spell_id, hud.target_frame.guid))
 	hud.map_window.cache = controller.cache
 	hud.logout_requested.connect(func() -> void: Game.world.send_fields(Opcodes.CMSG_LOGOUT_REQUEST, {}))
 	hud.quit_requested.connect(func() -> void: Game.quit(0, "menu_quit"))

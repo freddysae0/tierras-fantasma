@@ -327,3 +327,31 @@ func test_death_release_and_reclaim() -> void:
 func test_money_format() -> void:
 	assert_eq(LootController.format_money(12345), "1 o 23 p 45 c")
 	assert_eq(LootController.format_money(7), "7 c")
+
+
+# --- Spells (06) ----------------------------------------------------------------
+
+func test_spellbook_and_casting_on_a_creature() -> void:
+	var spells := SpellState.new(world, 1)
+	_login()  # Peña, level 12 warrior
+	world.poll()
+	assert_gt(spells.known.size(), 3, "warrior spells up to level 12")
+	var castable := spells.castable()
+	assert_false(castable.is_empty())
+	assert_eq(SpellState.info(castable[0])["name"], "Tajo")
+	var errors: Array = []
+	spells.failed.connect(func(k: String) -> void: errors.append(k))
+	spells.cast(castable[0], 0)
+	assert_eq(errors, ["SPELL_FAILED_BAD_TARGET"], "an enemy spell needs a target (checked before sending)")
+	var boar: Dictionary = server.npcs.filter(func(n: Dictionary) -> bool: return n["type"] == Opcodes.ObjectType.OBJECT_CREATURE)[0]
+	world.conn["character"]["x"] = boar["x"] + 1.0
+	world.conn["character"]["y"] = boar["y"]
+	var ended: Array = []
+	spells.cast_ended.connect(func(id: int, ok: bool) -> void: ended.append([id, ok]))
+	spells.cast(castable[0], boar["guid"])
+	world.poll()
+	assert_eq(ended, [[castable[0], true]])
+	assert_gt(spells.cooldown_left(castable[0]), 0.0, "GCD running")
+	spells.cast(castable[0], boar["guid"])
+	world.poll()
+	assert_eq(errors.back(), "SPELL_FAILED_GCD_ACTIVE")

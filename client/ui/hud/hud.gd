@@ -25,6 +25,13 @@ var bags_window := BagsWindow.new()
 var map_window := WorldMapWindow.new()
 var loot_window := LootWindow.new()
 var gossip_window := GossipWindow.new()
+var spellbook_window := SpellbookWindow.new()
+var trainer_window := TrainerWindow.new()
+var action_bar := ActionBar.new()
+var cast_bar := CastBar.new()
+var player_auras := AuraRow.new()
+var target_auras := AuraRow.new()
+var spells: SpellState
 var death: DeathController
 var _death_panel := PanelContainer.new()
 var _death_text := UiKit.dynamic_label("DeathText")
@@ -119,15 +126,16 @@ func _ready() -> void:
 	xp_bar.offset_left = 320
 	xp_bar.offset_right = -240
 	bottom.add_child(xp_bar)
-	var actions := UiKit.hbox(2)
-	actions.name = "ActionBar"
-	actions.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	actions.position = Vector2(-60, -44)
-	for i in 6:  # slots filled by abilities (spec 06) later
-		var slot := Panel.new()
-		slot.custom_minimum_size = Vector2(28, 28)
-		actions.add_child(slot)
-	bottom.add_child(actions)
+	action_bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	action_bar.position = Vector2(-150, -44)
+	bottom.add_child(action_bar)
+	cast_bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	cast_bar.position = Vector2(-100, -100)
+	bottom.add_child(cast_bar)
+	player_auras.position = Vector2(54, 54)
+	add_child(player_auras)
+	target_auras.position = Vector2(232, 54)
+	add_child(target_auras)
 
 	var bottom_right := UiKit.hbox(2)
 	bottom_right.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -140,7 +148,7 @@ func _ready() -> void:
 	bottom_right.add_child(UiKit.button("HUD_BAGS", func() -> void: bags_window.toggle(), "BagsButton"))
 	add_child(bottom_right)
 
-	for w in [battle_window, character_window, options_window, bags_window, map_window, loot_window, gossip_window]:
+	for w in [battle_window, character_window, options_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window]:
 		add_child(w)
 	_death_panel.name = "DeathPanel"
 	_death_panel.visible = false
@@ -257,19 +265,33 @@ func set_in_combat(on: bool) -> void:
 
 
 func any_window_open() -> bool:
-	for w in [options_window, battle_window, character_window, bags_window, map_window, loot_window, gossip_window]:
+	for w in [options_window, battle_window, character_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window]:
 		if w.visible:
 			return true
 	return menu.visible
 
 
+## Spells arrive after setup (they need the world connection and our guid).
+func setup_spells(state: SpellState, cast_on_target: Callable) -> void:
+	spells = state
+	action_bar.setup(state, cast_on_target)
+	cast_bar.setup(state)
+	player_auras.setup(state, player_frame.guid)
+	target_auras.setup(state, 0)
+	spellbook_window.setup(state)
+	trainer_window.setup(state)
+	state.failed.connect(errors.show_message)
+
+
 func set_target(guid: int) -> void:
+	if spells != null:
+		target_auras.setup(spells, guid)
 	target_frame.setup(state, guid)
 
 
 func handle_key(event: InputEvent) -> bool:
 	if event.is_action_pressed("ui_cancel"):
-		for w in [options_window, battle_window, character_window, bags_window, map_window, loot_window, gossip_window]:
+		for w in [options_window, battle_window, character_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window]:
 			if w.visible:
 				w.close()
 				return true
@@ -288,6 +310,11 @@ func handle_key(event: InputEvent) -> bool:
 		return true
 	if event.is_action_pressed("open_map"):
 		map_window.toggle()
+		return true
+	if event.is_action_pressed("open_spellbook"):
+		spellbook_window.toggle()
+		return true
+	if action_bar.handle_key(event):
 		return true
 	return false
 

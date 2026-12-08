@@ -34,6 +34,7 @@ const DEFAULTS := {
 		"open_bags": KEY_I,
 		"open_character": KEY_C,
 		"open_map": KEY_M,
+		"open_spellbook": KEY_P,
 		"target_next": KEY_TAB,
 		"toggle_debug_overlay": KEY_F3,
 	},

@@ -112,6 +112,8 @@ func handle(opcode: int, fields: Dictionary, conn: Dictionary) -> Array:
 			return _loot_take(opcode, fields, conn)
 		Opcodes.CMSG_LOOT_RELEASE:
 			return []
+		Opcodes.CMSG_CAST_SPELL:
+			return _cast(fields, conn)
 		Opcodes.CMSG_REPOP_REQUEST:
 			return _repop(conn)
 		Opcodes.CMSG_RECLAIM_CORPSE:
@@ -312,6 +314,7 @@ func _player_login(fields: Dictionary, conn: Dictionary) -> Array:
 	replies.append([Opcodes.SMSG_XP_STATE, _xp_state(c)])
 	replies.append([Opcodes.SMSG_UNIT_STATS, _stats(c)])
 	replies.append_array(_inventory_full(c))
+	replies.append([Opcodes.SMSG_SPELLBOOK, _spellbook(c)])
 	if npcs.is_empty():
 		_spawn_npcs(c["map_id"], Vector2(c["x"], c["y"]))
 	replies.append_array(_world_updates(conn))
@@ -967,3 +970,49 @@ func _reclaim(conn: Dictionary) -> Array:
 	c["health"] = c["health_max"] / 2
 	return [[Opcodes.SMSG_RESURRECTED, {"map_id": c["map_id"], "x": c["x"], "y": c["y"], "health": c["health"], "power": 0,
 		"source": Opcodes.ResurrectSource.RESURRECT_CORPSE}]] + _unit_status(c)
+
+
+# --- Spells (06) ----------------------------------------------------------------
+
+func _spellbook(c: Dictionary) -> Dictionary:
+	var list := []
+	SpellState.info(0)  # loads the data
+	for id in SpellState._data:
+		var info: Dictionary = SpellState._data[id]
+		if info["class_id"] == c["class_id"] and info["level"] <= c["level"]:
+			list.append({"spell_id": int(id)})
+	return {"spells": list, "cooldowns": [], "secondary_power": 0}
+
+
+func _cast(f: Dictionary, conn: Dictionary) -> Array:
+	if not conn.has("character"):
+		return []
+	var c: Dictionary = conn["character"]
+	var info := SpellState.info(f["spell_id"])
+	var fail := func(reason: int) -> Array:
+		return [[Opcodes.SMSG_SPELL_FAILED, {"caster_guid": c["guid"], "cast_id": f["cast_id"], "spell_id": f["spell_id"], "reason": reason}]]
+	if info.is_empty() or info["class_id"] != c["class_id"] or info["level"] > c["level"]:
+		return fail.call(Opcodes.SpellFailReason.SPELL_FAILED_NOT_KNOWN)
+	if conn.get("gcd_tick", -1) > conn.get("tick", 0):
+		return fail.call(Opcodes.SpellFailReason.SPELL_FAILED_GCD_ACTIVE)
+	var replies := []
+	conn["gcd_tick"] = conn.get("tick", 0) + 30
+	if info["target_type"] == "ENEMY":
+		var target := _npc(f["target_guid"])
+		if target.is_empty() or target.get("dead", false):
+			return fail.call(Opcodes.SpellFailReason.SPELL_FAILED_BAD_TARGET)
+		if Vector2(c["x"], c["y"]).distance_to(Vector2(target["x"], target["y"])) > maxf(1.6, float(info["range"]) + 0.5):
+			return fail.call(Opcodes.SpellFailReason.SPELL_FAILED_OUT_OF_RANGE)
+		replies.append([Opcodes.SMSG_SPELL_GO, {"caster_guid": c["guid"], "cast_id": f["cast_id"], "spell_id": f["spell_id"], "targets": [{"guid": target["guid"]}]}])
+		var rng := RandomNumberGenerator.new()
+		rng.seed = conn.get("tick", 0) * 31 + f["cast_id"]
+		replies.append_array(_swing(c, target, rng, 8, 14))
+		target["fighting"] = c["guid"]
+		if target["health"] <= 0:
+			replies.append_array(_creature_died(conn, target))
+	else:
+		replies.append([Opcodes.SMSG_SPELL_GO, {"caster_guid": c["guid"], "cast_id": f["cast_id"], "spell_id": f["spell_id"], "targets": [{"guid": c["guid"]}]}])
+		replies.append([Opcodes.SMSG_AURA_UPDATE, {"unit_guid": c["guid"], "slot": 0, "spell_id": f["spell_id"], "caster_guid": c["guid"],
+			"stacks": 1, "duration_ms": 10000, "remaining_ms": 10000, "flags": 2}])
+	replies.append([Opcodes.SMSG_COOLDOWN, {"spell_id": f["spell_id"], "duration_ms": 0, "category_id": 0, "gcd_ms": 1500}])
+	return replies

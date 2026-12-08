@@ -4,7 +4,7 @@ extends GameWindow
 ## Saved in user://settings.cfg and applied at once.
 
 const ACTIONS: Array[String] = ["move_up", "move_down", "move_left", "move_right", "open_battle",
-	"open_bags", "open_character", "open_map", "target_next", "toggle_debug_overlay"]
+	"open_bags", "open_character", "open_map", "open_spellbook", "target_next", "toggle_debug_overlay"]
 
 var _waiting_action := ""
 var _key_buttons := {}
