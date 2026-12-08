@@ -119,6 +119,59 @@ enum class ObjectType : std::uint8_t {
     OBJECT_GAMEOBJECT = 3,
 };
 
+// Motivo de SMSG_SPELL_FAILED: validación de CMSG_CAST_SPELL (05, "Validación de un lanzamiento") o interrupción de un lanzamiento en curso.
+enum class SpellFailReason : std::uint8_t {
+    SPELL_FAILED_NOT_KNOWN = 0,
+    SPELL_FAILED_GCD_ACTIVE = 1,
+    SPELL_FAILED_ON_COOLDOWN = 2,
+    SPELL_FAILED_NO_POWER = 3,
+    SPELL_FAILED_OUT_OF_RANGE = 4,
+    SPELL_FAILED_BAD_TARGET = 5,
+    SPELL_FAILED_MOVING = 6,
+    SPELL_FAILED_CONTROLLED = 7,
+    SPELL_FAILED_SILENCED = 8,
+    SPELL_FAILED_SCHOOL_LOCKED = 9,
+    SPELL_FAILED_CASTER_DEAD = 10,
+    SPELL_FAILED_TARGET_DEAD = 11,
+    SPELL_FAILED_IN_COMBAT = 12,
+    SPELL_FAILED_ALREADY_CASTING = 13,
+    SPELL_FAILED_REQUIREMENTS = 14,
+    SPELL_FAILED_NO_SECONDARY = 15,
+    SPELL_FAILED_IMMUNE = 16,
+    SPELL_FAILED_INTERRUPTED = 17,
+    SPELL_FAILED_CANCELLED = 18,
+    SPELL_FAILED_MOVED = 19,
+    SPELL_FAILED_PASSIVE = 20,
+    SPELL_FAILED_RATE_LIMITED = 21,
+};
+
+// Resultado de CMSG_LEARN_TALENT en SMSG_TALENTS (06, R7 y R8). TALENT_INFO = solo información (al entrar o al subir de nivel).
+enum class TalentResult : std::uint8_t {
+    TALENT_INFO = 0,
+    TALENT_OK = 1,
+    TALENT_ROW_LOCKED = 2,
+    TALENT_INVALID = 3,
+    TALENT_IN_COMBAT = 4,
+    TALENT_NOT_RESTING = 5,
+    TALENT_TOO_SOON = 6,
+};
+
+// Estado de cada hechizo en SMSG_TRAINER_LIST.
+enum class TrainerSpellState : std::uint8_t {
+    TRAINER_SPELL_AVAILABLE = 0,
+    TRAINER_SPELL_LEVEL_TOO_LOW = 1,
+    TRAINER_SPELL_KNOWN = 2,
+};
+
+// Resultado de CMSG_TRAINER_BUY_SPELL (06, R5).
+enum class TrainerBuyResult : std::uint8_t {
+    TRAINER_BUY_OK = 0,
+    TRAINER_BUY_NOT_ENOUGH_MONEY = 1,
+    TRAINER_BUY_LEVEL_TOO_LOW = 2,
+    TRAINER_BUY_ALREADY_KNOWN = 3,
+    TRAINER_BUY_NOT_AVAILABLE = 4,
+};
+
 enum class Opcode : std::uint16_t {
     CMSG_PING = 0x0001,  // worldserver · sequence:u32
     SMSG_PONG = 0x0002,  // worldserver · sequence:u32
@@ -150,6 +203,21 @@ enum class Opcode : std::uint16_t {
     SMSG_MOVE_UPDATE = 0x0062,  // worldserver · guid:u64, x:f32, y:f32, facing:u8, moving:u8, server_tick:u32
     CMSG_MOVE_INPUT = 0x0070,  // worldserver · sequence:u32, direction:u8
     SMSG_MOVE_ACK = 0x0071,  // worldserver · sequence:u32, x:f32, y:f32, speed:f32
+    CMSG_CAST_SPELL = 0x0600,  // worldserver · cast_id:u32, spell_id:u32, target_guid:u64, target_x:f32, target_y:f32
+    SMSG_SPELL_START = 0x0601,  // worldserver · caster_guid:u64, cast_id:u32, spell_id:u32, target_guid:u64, cast_time_ms:u32
+    SMSG_SPELL_GO = 0x0602,  // worldserver · caster_guid:u64, cast_id:u32, spell_id:u32, targets:[guid:u64]
+    SMSG_SPELL_FAILED = 0x0603,  // worldserver · caster_guid:u64, cast_id:u32, spell_id:u32, reason:SpellFailReason
+    CMSG_CANCEL_CAST = 0x0604,  // worldserver · spell_id:u32
+    SMSG_AURA_UPDATE = 0x0605,  // worldserver · unit_guid:u64, slot:u8, spell_id:u32, caster_guid:u64, stacks:u8, duration_ms:u32, remaining_ms:u32, flags:u8
+    SMSG_SPELLBOOK = 0x0606,  // worldserver · spells:[spell_id:u32], cooldowns:[spell_id:u32, remaining_ms:u32], secondary_power:u8
+    CMSG_LEARN_TALENT = 0x0607,  // worldserver · row:u8, column:u8
+    SMSG_TALENTS = 0x0608,  // worldserver · result:TalentResult, unlocked_rows:u8, choices:[row:u8, column:u8, spell_id:u32], next_change_ms:u32
+    SMSG_COOLDOWN = 0x0609,  // worldserver · spell_id:u32, duration_ms:u32, category_id:u32, gcd_ms:u32
+    CMSG_CANCEL_AURA = 0x060A,  // worldserver · spell_id:u32
+    CMSG_TRAINER_LIST = 0x060B,  // worldserver · npc_guid:u64
+    SMSG_TRAINER_LIST = 0x060C,  // worldserver · npc_guid:u64, spells:[spell_id:u32, cost_copper:u32, required_level:u8, state:TrainerSpellState]
+    CMSG_TRAINER_BUY_SPELL = 0x060D,  // worldserver · npc_guid:u64, spell_id:u32
+    SMSG_TRAINER_BUY_RESULT = 0x060E,  // worldserver · spell_id:u32, result:TrainerBuyResult
 };
 
 // Minimum session state, as declared in opcodes.json:
@@ -186,6 +254,21 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::SMSG_MOVE_UPDATE: return 2;
         case Opcode::CMSG_MOVE_INPUT: return 2;
         case Opcode::SMSG_MOVE_ACK: return 2;
+        case Opcode::CMSG_CAST_SPELL: return 2;
+        case Opcode::SMSG_SPELL_START: return 2;
+        case Opcode::SMSG_SPELL_GO: return 2;
+        case Opcode::SMSG_SPELL_FAILED: return 2;
+        case Opcode::CMSG_CANCEL_CAST: return 2;
+        case Opcode::SMSG_AURA_UPDATE: return 2;
+        case Opcode::SMSG_SPELLBOOK: return 2;
+        case Opcode::CMSG_LEARN_TALENT: return 2;
+        case Opcode::SMSG_TALENTS: return 2;
+        case Opcode::SMSG_COOLDOWN: return 2;
+        case Opcode::CMSG_CANCEL_AURA: return 2;
+        case Opcode::CMSG_TRAINER_LIST: return 2;
+        case Opcode::SMSG_TRAINER_LIST: return 2;
+        case Opcode::CMSG_TRAINER_BUY_SPELL: return 2;
+        case Opcode::SMSG_TRAINER_BUY_RESULT: return 2;
     }
     return 0xFF;
 }
@@ -222,6 +305,21 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::SMSG_MOVE_UPDATE: return "SMSG_MOVE_UPDATE";
         case Opcode::CMSG_MOVE_INPUT: return "CMSG_MOVE_INPUT";
         case Opcode::SMSG_MOVE_ACK: return "SMSG_MOVE_ACK";
+        case Opcode::CMSG_CAST_SPELL: return "CMSG_CAST_SPELL";
+        case Opcode::SMSG_SPELL_START: return "SMSG_SPELL_START";
+        case Opcode::SMSG_SPELL_GO: return "SMSG_SPELL_GO";
+        case Opcode::SMSG_SPELL_FAILED: return "SMSG_SPELL_FAILED";
+        case Opcode::CMSG_CANCEL_CAST: return "CMSG_CANCEL_CAST";
+        case Opcode::SMSG_AURA_UPDATE: return "SMSG_AURA_UPDATE";
+        case Opcode::SMSG_SPELLBOOK: return "SMSG_SPELLBOOK";
+        case Opcode::CMSG_LEARN_TALENT: return "CMSG_LEARN_TALENT";
+        case Opcode::SMSG_TALENTS: return "SMSG_TALENTS";
+        case Opcode::SMSG_COOLDOWN: return "SMSG_COOLDOWN";
+        case Opcode::CMSG_CANCEL_AURA: return "CMSG_CANCEL_AURA";
+        case Opcode::CMSG_TRAINER_LIST: return "CMSG_TRAINER_LIST";
+        case Opcode::SMSG_TRAINER_LIST: return "SMSG_TRAINER_LIST";
+        case Opcode::CMSG_TRAINER_BUY_SPELL: return "CMSG_TRAINER_BUY_SPELL";
+        case Opcode::SMSG_TRAINER_BUY_RESULT: return "SMSG_TRAINER_BUY_RESULT";
     }
     return "UNKNOWN";
 }

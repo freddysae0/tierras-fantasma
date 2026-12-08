@@ -28,6 +28,7 @@ struct CreatureInfo {  // read-only view of creature_template
     std::uint32_t npc_flags = 0;
     std::uint32_t loot_id = 0;
     float experience_modifier = 1.0f;
+    std::uint32_t trainer_id = 0;  // added by 06: class trainer (s06_spells/trainers.json), 0 = none
 };
 
 class ICreatures {

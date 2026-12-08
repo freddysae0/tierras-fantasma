@@ -1,0 +1,252 @@
+{
+  "system": "06 · Habilidades, talentos y auras (docs/sistemas/06-habilidades-talentos-y-auras.md)",
+  "range": ["0x0600", "0x06FF"],
+  "enums": {
+    "SpellFailReason": {
+      "type": "u8",
+      "doc": "Motivo de SMSG_SPELL_FAILED: validación de CMSG_CAST_SPELL (05, \"Validación de un lanzamiento\") o interrupción de un lanzamiento en curso.",
+      "values": [
+        "SPELL_FAILED_NOT_KNOWN",
+        "SPELL_FAILED_GCD_ACTIVE",
+        "SPELL_FAILED_ON_COOLDOWN",
+        "SPELL_FAILED_NO_POWER",
+        "SPELL_FAILED_OUT_OF_RANGE",
+        "SPELL_FAILED_BAD_TARGET",
+        "SPELL_FAILED_MOVING",
+        "SPELL_FAILED_CONTROLLED",
+        "SPELL_FAILED_SILENCED",
+        "SPELL_FAILED_SCHOOL_LOCKED",
+        "SPELL_FAILED_CASTER_DEAD",
+        "SPELL_FAILED_TARGET_DEAD",
+        "SPELL_FAILED_IN_COMBAT",
+        "SPELL_FAILED_ALREADY_CASTING",
+        "SPELL_FAILED_REQUIREMENTS",
+        "SPELL_FAILED_NO_SECONDARY",
+        "SPELL_FAILED_IMMUNE",
+        "SPELL_FAILED_INTERRUPTED",
+        "SPELL_FAILED_CANCELLED",
+        "SPELL_FAILED_MOVED",
+        "SPELL_FAILED_PASSIVE",
+        "SPELL_FAILED_RATE_LIMITED"
+      ]
+    },
+    "TalentResult": {
+      "type": "u8",
+      "doc": "Resultado de CMSG_LEARN_TALENT en SMSG_TALENTS (06, R7 y R8). TALENT_INFO = solo información (al entrar o al subir de nivel).",
+      "values": [
+        "TALENT_INFO",
+        "TALENT_OK",
+        "TALENT_ROW_LOCKED",
+        "TALENT_INVALID",
+        "TALENT_IN_COMBAT",
+        "TALENT_NOT_RESTING",
+        "TALENT_TOO_SOON"
+      ]
+    },
+    "TrainerSpellState": {
+      "type": "u8",
+      "doc": "Estado de cada hechizo en SMSG_TRAINER_LIST.",
+      "values": [
+        "TRAINER_SPELL_AVAILABLE",
+        "TRAINER_SPELL_LEVEL_TOO_LOW",
+        "TRAINER_SPELL_KNOWN"
+      ]
+    },
+    "TrainerBuyResult": {
+      "type": "u8",
+      "doc": "Resultado de CMSG_TRAINER_BUY_SPELL (06, R5).",
+      "values": [
+        "TRAINER_BUY_OK",
+        "TRAINER_BUY_NOT_ENOUGH_MONEY",
+        "TRAINER_BUY_LEVEL_TOO_LOW",
+        "TRAINER_BUY_ALREADY_KNOWN",
+        "TRAINER_BUY_NOT_AVAILABLE"
+      ]
+    }
+  },
+  "opcodes": [
+    {
+      "opcode": "0x0600",
+      "name": "CMSG_CAST_SPELL",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "cast_id", "type": "u32"},
+        {"name": "spell_id", "type": "u32"},
+        {"name": "target_guid", "type": "u64"},
+        {"name": "target_x", "type": "f32"},
+        {"name": "target_y", "type": "f32"}
+      ],
+      "doc": "Pide lanzar un hechizo. target_guid 0 = sin objetivo (uno mismo); target_x/target_y solo para hechizos sobre un punto. Límite de 10 por segundo."
+    },
+    {
+      "opcode": "0x0601",
+      "name": "SMSG_SPELL_START",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "caster_guid", "type": "u64"},
+        {"name": "cast_id", "type": "u32"},
+        {"name": "spell_id", "type": "u32"},
+        {"name": "target_guid", "type": "u64"},
+        {"name": "cast_time_ms", "type": "u32"}
+      ],
+      "doc": "Empieza un lanzamiento con tiempo (a los que ven al lanzador): el cliente dibuja la barra. cast_id solo tiene sentido para el propio lanzador."
+    },
+    {
+      "opcode": "0x0602",
+      "name": "SMSG_SPELL_GO",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "caster_guid", "type": "u64"},
+        {"name": "cast_id", "type": "u32"},
+        {"name": "spell_id", "type": "u32"},
+        {"name": "targets", "type": "array", "of": [{"name": "guid", "type": "u64"}]}
+      ],
+      "doc": "El hechizo se ha lanzado y afecta a estas unidades (a los que ven al lanzador). Los números van en los registros de daño y curación de 05."
+    },
+    {
+      "opcode": "0x0603",
+      "name": "SMSG_SPELL_FAILED",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "caster_guid", "type": "u64"},
+        {"name": "cast_id", "type": "u32"},
+        {"name": "spell_id", "type": "u32"},
+        {"name": "reason", "type": "u8", "enum": "SpellFailReason"}
+      ],
+      "doc": "Lanzamiento rechazado (solo al lanzador) o interrumpido a medias (a los que ven al lanzador, para quitar la barra)."
+    },
+    {
+      "opcode": "0x0604",
+      "name": "CMSG_CANCEL_CAST",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "spell_id", "type": "u32"}
+      ],
+      "doc": "Cancela el lanzamiento en curso de ese hechizo. Responde SMSG_SPELL_FAILED(CANCELLED)."
+    },
+    {
+      "opcode": "0x0605",
+      "name": "SMSG_AURA_UPDATE",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "unit_guid", "type": "u64"},
+        {"name": "slot", "type": "u8"},
+        {"name": "spell_id", "type": "u32"},
+        {"name": "caster_guid", "type": "u64"},
+        {"name": "stacks", "type": "u8"},
+        {"name": "duration_ms", "type": "u32"},
+        {"name": "remaining_ms", "type": "u32"},
+        {"name": "flags", "type": "u8"}
+      ],
+      "doc": "Un hueco de aura (0-31) de una unidad cambia. spell_id 0 = el hueco se vacía. duration_ms 0 = sin fin. flags: 1 perjuicio, 2 cancelable, 4 oculta (solo la ve la propia unidad)."
+    },
+    {
+      "opcode": "0x0606",
+      "name": "SMSG_SPELLBOOK",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "spells", "type": "array", "of": [{"name": "spell_id", "type": "u32"}]},
+        {"name": "cooldowns", "type": "array", "of": [{"name": "spell_id", "type": "u32"}, {"name": "remaining_ms", "type": "u32"}]},
+        {"name": "secondary_power", "type": "u8"}
+      ],
+      "doc": "Libro de habilidades completo (al entrar y al aprender o perder un hechizo): conocidos, talentos activos incluidos, y enfriamientos en curso. secondary_power: puntos de Ventaja o Temple."
+    },
+    {
+      "opcode": "0x0607",
+      "name": "CMSG_LEARN_TALENT",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "row", "type": "u8"},
+        {"name": "column", "type": "u8"}
+      ],
+      "doc": "Elige (o cambia) el talento de una fila (0-5 = niveles 10-60), columna 0-2. Responde SMSG_TALENTS."
+    },
+    {
+      "opcode": "0x0608",
+      "name": "SMSG_TALENTS",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "result", "type": "u8", "enum": "TalentResult"},
+        {"name": "unlocked_rows", "type": "u8"},
+        {"name": "choices", "type": "array", "of": [{"name": "row", "type": "u8"}, {"name": "column", "type": "u8"}, {"name": "spell_id", "type": "u32"}]},
+        {"name": "next_change_ms", "type": "u32"}
+      ],
+      "doc": "Filas desbloqueadas, la elección de cada fila y cuánto falta para poder cambiar (0 = ya)."
+    },
+    {
+      "opcode": "0x0609",
+      "name": "SMSG_COOLDOWN",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "spell_id", "type": "u32"},
+        {"name": "duration_ms", "type": "u32"},
+        {"name": "category_id", "type": "u32"},
+        {"name": "gcd_ms", "type": "u32"}
+      ],
+      "doc": "Empieza un enfriamiento (y el GCD) de un hechizo del jugador."
+    },
+    {
+      "opcode": "0x060A",
+      "name": "CMSG_CANCEL_AURA",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "spell_id", "type": "u32"}
+      ],
+      "doc": "Quita un aura propia beneficiosa y cancelable (R12). Si no lo es, se ignora."
+    },
+    {
+      "opcode": "0x060B",
+      "name": "CMSG_TRAINER_LIST",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "npc_guid", "type": "u64"}
+      ],
+      "doc": "Pide la lista del entrenador de clase. El PNJ existe, es entrenador de su clase, está vivo y a 5 casillas o menos."
+    },
+    {
+      "opcode": "0x060C",
+      "name": "SMSG_TRAINER_LIST",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "npc_guid", "type": "u64"},
+        {"name": "spells", "type": "array", "of": [{"name": "spell_id", "type": "u32"}, {"name": "cost_copper", "type": "u32"}, {"name": "required_level", "type": "u8"}, {"name": "state", "type": "u8", "enum": "TrainerSpellState"}]}
+      ],
+      "doc": "Lo que enseña el entrenador y en qué estado está cada hechizo para este personaje."
+    },
+    {
+      "opcode": "0x060D",
+      "name": "CMSG_TRAINER_BUY_SPELL",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "npc_guid", "type": "u64"},
+        {"name": "spell_id", "type": "u32"}
+      ],
+      "doc": "Compra un hechizo al entrenador (R5): clase, nivel, no conocido y moneda suficiente."
+    },
+    {
+      "opcode": "0x060E",
+      "name": "SMSG_TRAINER_BUY_RESULT",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "spell_id", "type": "u32"},
+        {"name": "result", "type": "u8", "enum": "TrainerBuyResult"}
+      ],
+      "doc": "Resultado de la compra. Si es TRAINER_BUY_OK llega además un SMSG_SPELLBOOK."
+    }
+  ]
+}
