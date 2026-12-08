@@ -1,6 +1,6 @@
 # Movimiento y visibilidad
 
-> **Estado:** spec, sin implementar. · **Versión del juego:** v0.1 · **Depende de:** esqueleto del servidor, 22 (terreno: `ITerrain::is_walkable`), 02 (entrada al mundo y aspecto), 08 (criaturas), 17 (teletransportes)
+> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 · **Depende de:** esqueleto del servidor, 22 (terreno: `ITerrain::is_walkable`), 02 (entrada al mundo y aspecto), 08 (criaturas), 17 (teletransportes)
 
 ## Qué es
 El servidor decide dónde está cada cosa del mundo y quién la ve. El jugador manda solo **entradas** (hacia dónde quiere ir); el servidor las simula con la misma regla que el cliente, choca contra el terreno y le devuelve la posición buena. A cada jugador solo le llega lo que tiene dentro de su **radio de visión**: un bloque de creación cuando algo entra, posiciones mientras se mueve y un bloque de destrucción cuando sale.

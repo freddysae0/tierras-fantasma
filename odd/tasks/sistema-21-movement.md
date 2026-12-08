@@ -27,9 +27,24 @@ S7. Observabilidad: contadores `movement.*` y `visibility.*` de la spec, sin dat
 
 ## Cambios fuera de mi sistema
 - `docs/sistemas/README.md`: enlace a la spec 21.
+- `common/packet.hpp`: campo `Packet::channel` (0 fiable por defecto, 1 no fiable) y constantes `kReliableChannel` / `kUnreliableChannel`. No viaja por la red.
+- `game/world.cpp` (`flush_network`): pasa `packet.channel` a `EnetServer::send`.
+- `game/core/entity.hpp` (al final): componente `Appearance` (los 6 campos de aspecto; lo rellena 02) y `facing_to_wire` / `facing_from_wire`.
+- `game/core/game_events.hpp` (al final): `EntitySpawned` y `EntityDespawned` (los publican 08 y 13).
+- `game/core/contracts/s21_visibility.hpp` (al final): `add_entity`, `remove_entity` y `can_see`, **virtuales con implementación por defecto** (los falsos de otros sistemas siguen compilando); componente `ObjectDisplay` para entidades que no son jugadores ni criaturas (nodos del 13).
+- `game/core/contracts/s21_movement.hpp` (nuevo): `IMovement` (`speed`, `set_speed`, `is_moving`).
+- Para los demás sistemas (aviso al coordinador):
+  - **02:** publicar `PlayerEnteredWorld` justo después de enviar `SMSG_LOGIN_VERIFY_WORLD` (así el propio `SMSG_OBJECT_CREATE` va detrás); rellenar `Appearance` al cargar; usar `facing_to_wire` en `SMSG_LOGIN_VERIFY_WORLD`; publicar `PlayerLeavingWorld` antes de quitar al jugador.
+  - **08:** publicar `EntitySpawned` tras `add_creature` y `EntityDespawned` antes de `remove_creature`; mover criaturas con `IVisibility::relocate`.
+  - **13:** nodos con `IVisibility::add_entity` / `remove_entity` y el componente `ObjectDisplay`.
+  - **17:** teletransportes con `relocate` (vacía la cola de entradas y envía un `SMSG_MOVE_ACK` fiable).
+  - Si alguien olvida los eventos, el lote de visibilidad sigue al día: mete en la rejilla a los jugadores y criaturas de `World` que no conocía y destruye los que ya no están.
+- **Contradicción en el núcleo (no la he resuelto):** `enum Facing` de `entity.hpp` vale sur 0, oeste 1, norte 2, este 3; el protocolo (`SMSG_LOGIN_VERIFY_WORLD`, cliente) usa 0 abajo, 1 izquierda, 2 derecha, 3 arriba. Se traduce con las dos funciones; nadie debe hacer `static_cast` del enum al paquete.
 
 ## Peticiones al cliente
-- (ninguna todavía)
+- **Ignorar un `SMSG_MOVE_ACK` con secuencia menor que la del último aplicado.** Las confirmaciones normales van por el canal no fiable, pero la de un teletransporte va por el fiable; al ser canales distintos, una vieja podría llegar después y devolver al personaje al sitio anterior. Con igual secuencia, aplicarla (la del teletransporte repite la última recibida).
+- Aceptar `SMSG_MOVE_ACK` por los dos canales.
+- `SMSG_MOVE_UPDATE` con `moving` = 0 llega también si un jugador pasa 5 tics sin entradas (por si se perdió su parada).
 
 ## Log
 L1. Petición original, palabra por palabra:
@@ -65,3 +80,5 @@ Para saber si una casilla se puede andar, usa ITerrain::is_walkable(map, x, y). 
 - Los datos de aspecto son del sistema 02. Si no tienes de dónde leerlos, añade a entity.hpp un componente Appearance mínimo y apúntalo.
 - Las criaturas (08) y los nodos (13) avisarán con un evento de aparición: define CreatureSpawned/EntitySpawned y EntityDespawned al final de game_events.hpp si no existen y apúntalo."
 L2. T1: spec escrita con las decisiones (radio 40 + margen 2, celdas de 16, lotes de 250 ms, ACK por el canal no fiable salvo tras teletransporte, velocidad 4/2). Contradicción encontrada: `enum Facing` de `entity.hpp` (sur 0, oeste 1, norte 2, este 3) frente al protocolo (0 abajo, 1 izquierda, 2 derecha, 3 arriba). No se cambia el enum; se añaden `facing_to_wire`/`facing_from_wire`. Aviso para el coordinador.
+L3. Decisiones de implementación: una entrada por tic y sin repetir la última dirección si la cola está vacía (la parada no se reenvía); entradas descartadas sin tocar la secuencia cuando superan el tope por tic; en la cola llena se tira la más vieja para acotar el retraso. `moving` = dirección distinta de 0 (como el servidor simulado del cliente). `relocate` de un jugador vacía su cola y confirma con la secuencia más alta recibida por el canal fiable. La visibilidad crea a 40 casillas y destruye pasadas 42; lote cada 250 ms.
+L4. Pruebas: `tools/server.ps1 test` en verde (ctest 2/2; `tf_tests.exe` 80 pasados, 0 fallados, de ellos 29 del sistema 21). `worldserver.exe --run-seconds 2` arranca con el sistema instalado.
