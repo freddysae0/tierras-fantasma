@@ -242,6 +242,30 @@
       },
       "dx": -5,
       "dy": -2
+    },
+    {
+      "entry": 130,
+      "anchor": {
+        "poi": "CAPITAL"
+      },
+      "dx": 0,
+      "dy": 6
+    },
+    {
+      "entry": 130,
+      "anchor": {
+        "poi": "START_LOCATION"
+      },
+      "dx": 0,
+      "dy": 6
+    },
+    {
+      "entry": 130,
+      "anchor": {
+        "poi": "BREACH"
+      },
+      "dx": 0,
+      "dy": 6
     }
   ],
   "rules": [

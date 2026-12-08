@@ -41,6 +41,7 @@ bool parse_zone(const json& z, ZoneDef& out, std::string& error) {
     out.info.sanctuary = z.value("sanctuary", false);
     out.info.rest_area = z.value("rest_area", false);
     out.kind = *kind;
+    out.info.capital = out.kind == ZoneKind::capital;  // 14: the trade channel works only in capitals
     out.race_id = z.value("race_id", std::uint8_t{0});
     out.map_id = z.value("map_id", std::uint32_t{0});
     out.x0 = rect[0].get<float>();

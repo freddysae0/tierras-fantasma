@@ -600,6 +600,25 @@
         "NO_LOOT"
       ],
       "sprite_key": "npc/profession_trainer_neutral"
+    },
+    {
+      "entry": 130,
+      "name": "Gonzalo el de las Postas",
+      "subname": "Maestro de postas",
+      "level_min": 40,
+      "level_max": 40,
+      "faction": "NEUTRAL_PASSIVE",
+      "type": "HUMANOID",
+      "ai_type": "DEFENSIVE",
+      "npc_flags": [
+        "FLIGHT_MASTER"
+      ],
+      "flags_extra": [
+        "CIVILIAN",
+        "NO_XP",
+        "NO_LOOT"
+      ],
+      "sprite_key": "npc/flight_master"
     }
   ]
 }
