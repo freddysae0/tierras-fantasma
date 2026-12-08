@@ -1,6 +1,6 @@
 # Mundo: zonas y viaje
 
-> **Estado:** spec, sin implementar. · **Versión del juego:** v0.1 (regiones, zonas iniciales, capitales, descubrimiento, mapa y minimapa, posadas, insignia de hogar, cementerios) / v0.2 (casas de postas, barcos entre continentes, monturas) / más adelante (rutas nuevas por eventos) · **Depende de:** generación del mundo por semilla y trozos de 64 × 64 casillas (`multijugador.md`), movimiento libre (posiciones continuas; ver `docs/arquitectura/multijugador.md` y `docs/arquitectura/cliente.md`), personajes (`02-personajes.md`), experiencia y niveles (`04-experiencia-y-niveles.md`: experiencia por explorar y descanso), combate (`05-combate.md`), muerte y resurrección (`07-muerte-y-resurreccion.md`), criaturas y PNJ (`08-criaturas-y-pnj.md`), Brechas y JcJ (`18-brechas-y-jcj.md`)
+> **Estado:** implementado (v0.1) (`server/src/game/systems/s17_zones/`; ver «Implementación v0.1» y `odd/tasks/sistema-17-zones.md`) · **Versión del juego:** v0.1 (regiones, zonas iniciales, capitales, descubrimiento, mapa y minimapa, posadas, insignia de hogar, cementerios) / v0.2 (casas de postas, barcos entre continentes, monturas) / más adelante (rutas nuevas por eventos) · **Depende de:** generación del mundo por semilla y trozos de 64 × 64 casillas (`multijugador.md`), movimiento libre (posiciones continuas; ver `docs/arquitectura/multijugador.md` y `docs/arquitectura/cliente.md`), personajes (`02-personajes.md`), experiencia y niveles (`04-experiencia-y-niveles.md`: experiencia por explorar y descanso), combate (`05-combate.md`), muerte y resurrección (`07-muerte-y-resurreccion.md`), criaturas y PNJ (`08-criaturas-y-pnj.md`), Brechas y JcJ (`18-brechas-y-jcj.md`)
 
 ## Qué es
 Cómo se organiza el mundo generado por semilla en lugares con sentido para el jugador: **regiones** (las provincias del generador) con su nivel y su tipo (inicial, capital, de nivel, en disputa), cómo se **descubren**, el **mapa** y el **minimapa**, las **posadas** y la **insignia de hogar** para volver a ellas, el **viaje rápido** por casas de postas y barcos, las **monturas** y los **cementerios** a los que vuelve el espíritu al morir.
@@ -122,6 +122,19 @@ R38. **Atascado:** un comando de ayuda (`/atascado`) lleva al personaje (vivo o 
 Cadáveres y espíritus: datos en `07-muerte-y-resurreccion.md`.
 **`character_travel`**: (`character_guid` PK, `kind` `post|ship`, `route_id`, `started_at`, `arrives_at`, `dest_poi`) mientras dura el viaje (R25).
 
+## Implementación v0.1
+Lo que hace el servidor hoy (`server/src/game/systems/s17_zones/`, datos en `server/data/s17_zones/`):
+- **Un solo continente (decisión C5):** las 8 zonas iniciales, una por raza, están en el mapa 0: el Sello al oeste y el Velo al este, con sus 8 capitales, una zona de nivel por facción y una franja en disputa en el centro. Las islas natales llegan en la v0.2.
+- **Zona y región:** una **zona** (nombre, niveles, dueño, santuario, descanso) agrupa **regiones** del sistema 22. La región con la capital de una raza es la zona capital de esa raza; la que tiene su punto de inicio, su zona inicial; el resto va a la zona de nivel de la facción dueña de la región o a la zona en disputa. La tabla `region_zones` de los datos (o `IZones::map_region_to_zone`) fuerza una región. Sin regiones del 22 se usan rectángulos en datos. La región es la unidad de exploración (si no hay regiones, la zona).
+- **JcJ (decisión B7):** solo entre facciones distintas, con los dos personajes en una zona en disputa (no santuario) y con nivel ≥ 10. En el territorio de una facción no hay JcJ para nadie.
+- **Descanso:** 24 casillas alrededor de cada capital y 8 alrededor de cada punto de inicio (posada).
+- **Insignia de hogar:** se liga en un posadero (`CMSG_BINDER_ACTIVATE` o la opción del menú del 08) a la posición del posadero; sin ligar, al punto de inicio de la raza. 10 s de canalización (se interrumpe al moverse, al recibir daño o al entrar en combate; no se gasta la reutilización) y **30 minutos** de reutilización, en datos (la petición hablaba de 1 hora; manda la decisión 5).
+- **Casas de postas (adelantadas a la v0.1, sin barcos ni monturas):** una posta en cada capital, punto de inicio y Brecha; rutas generadas (cada punto de inicio con la capital más cercana de su facción, las capitales de cada facción en árbol y cada Brecha con la capital más cercana de cada facción). Se descubre una posta hablando con su maestro; se viaja por la ruta más corta entre postas conocidas y de tu facción o neutrales, pagando `max(10, 2 × casillas)` cornados con `IMoney`. El servidor mueve al personaje tramo a tramo a 12 casillas/s (`IVisibility::relocate`) y al llegar envía `SMSG_TELEPORT`. Si sale del mundo a mitad de viaje, aparece en el destino.
+- **Persistencia:** `character_zone`, `character_homebind`, `character_taxi_node` y las filas de `character_exploration` (tabla del 04).
+- **Fuera de la v0.1 de este sistema:** mapa grande y niebla del mapa (R11-R14), cementerios (los coloca el 22 y los usa el 07), barcos, monturas y `/atascado`.
+
+Opcodes reales (`shared/protocol/opcodes/17-zones.json`, 0x1101-0x110C): `SMSG_ZONE_CHANGED`, `SMSG_EXPLORATION`, `CMSG_BINDER_ACTIVATE`, `SMSG_BIND_POINT`, `CMSG_USE_HEARTHSTONE`, `SMSG_HEARTHSTONE_RESULT`, `SMSG_TELEPORT` (el cliente se coloca y reinicia la predicción), `CMSG_TAXI_NODES`, `SMSG_TAXI_NODES`, `CMSG_ACTIVATE_TAXI`, `SMSG_TAXI_RESULT` y `SMSG_TAXI_NODE_DISCOVERED`. Sustituyen a los nombres provisionales de la tabla de mensajes.
+
 ## Mensajes cliente-servidor
 | Opcode | Dirección | Estado de sesión | Contenido | Validación del servidor |
 |---|---|---|---|---|
@@ -201,7 +214,7 @@ Sin nombres de personajes. Los nombres de regiones son contenido generado, no da
 20. Cambiar la versión del generador sin migración: el servidor no arranca y lo explica en el log.
 
 ## Preguntas abiertas
-1. **v0.1 tiene un solo continente** (`idea.md`), pero `razas.md` da a cada raza una isla natal distinta (San Borondón, Frislanda, Hy-Brasil, Mayda, Thule, Buss, Antilia, Isla de los Demonios). ¿En la v0.1 las 8 zonas iniciales están en el mismo continente (cada facción en un extremo) y las islas natales llegan en la v0.2? Hay que decidirlo antes de diseñar el generador.
+1. ~~**v0.1 tiene un solo continente**~~ Decidido (C5): las 8 zonas iniciales en un único continente en la v0.1; las islas natales, en la v0.2. Pregunta original: (`idea.md`), pero `razas.md` da a cada raza una isla natal distinta (San Borondón, Frislanda, Hy-Brasil, Mayda, Thule, Buss, Antilia, Isla de los Demonios). ¿En la v0.1 las 8 zonas iniciales están en el mismo continente (cada facción en un extremo) y las islas natales llegan en la v0.2? Hay que decidirlo antes de diseñar el generador.
 2. **Nombres:** «insignia de hogar» (insignia de peregrino), «casas de postas» y «plañidera» (esta última, a decidir junto con `07-muerte-y-resurreccion.md`). ¿Te gustan?
 3. **Monturas por raza:** caballos, carneros, ciervos, mulas, renos, alces, asnos y caballos ahogados. ¿Vale, o prefieres otras? (He evitado lobos, raptores y mecazancudos por ser demasiado de WoW).
 4. **Niveles de montura:** 20 y 30 con nivel máximo 30. ¿O la montura antes (nivel 10) para que el mundo enorme no se haga pesado?
