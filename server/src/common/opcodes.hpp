@@ -149,6 +149,23 @@ enum class StandState : std::uint8_t {
     STAND_STATE_SIT = 1,
 };
 
+// De dónde sale la experiencia de SMSG_XP_GAINED (04, R20). Mismo orden que tf::XpSource del servidor.
+enum class XpGainSource : std::uint8_t {
+    XP_SOURCE_CREATURE = 0,
+    XP_SOURCE_EXPLORATION = 1,
+    XP_SOURCE_GATHERING = 2,
+    XP_SOURCE_CRAFTING = 3,
+    XP_SOURCE_BREACH_BATTLE = 4,
+    XP_SOURCE_QUEST = 5,
+    XP_SOURCE_GM = 6,
+};
+
+// Estado de descanso del personaje (04, Descanso): fuera o dentro de una zona de descanso (posada o capital).
+enum class RestState : std::uint8_t {
+    REST_STATE_NOT_RESTING = 0,
+    REST_STATE_RESTING = 1,
+};
+
 // Resultado de un golpe en SMSG_DAMAGE_LOG (05-combate.md, decisión 13). Los hechizos usan NORMAL o CRIT.
 enum class AttackHitResult : std::uint8_t {
     HIT_MISS = 0,
@@ -302,6 +319,10 @@ enum class Opcode : std::uint16_t {
     CMSG_REQUEST_STATS = 0x0302,  // worldserver · sin campos
     CMSG_STAND_STATE_CHANGE = 0x0303,  // worldserver · state:StandState
     SMSG_STAND_STATE_UPDATE = 0x0304,  // worldserver · guid:u64, state:StandState
+    SMSG_XP_STATE = 0x0400,  // worldserver · level:u8, max_level:u8, xp:u32, xp_to_next:u32, rest_xp:u32, rest_state:RestState
+    SMSG_XP_GAINED = 0x0401,  // worldserver · amount:u32, source:XpGainSource, source_ref:u64, rest_bonus:u32, racial_bonus:u32, group_bonus:u32, xp:u32, rest_xp:u32
+    SMSG_LEVELUP_INFO = 0x0402,  // worldserver · new_level:u8, health_delta:i32, power_delta:i32, stat_deltas:[delta:i32], new_spells_available:u8, talent_points:u8
+    SMSG_LEVELUP_VISUAL = 0x0403,  // worldserver · guid:u64, new_level:u8
     CMSG_SET_SELECTION = 0x0500,  // worldserver · target_guid:u64
     CMSG_ATTACK_START = 0x0501,  // worldserver · target_guid:u64, ranged:u8
     CMSG_ATTACK_STOP = 0x0502,  // worldserver · sin campos
@@ -385,6 +406,10 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::CMSG_REQUEST_STATS: return 2;
         case Opcode::CMSG_STAND_STATE_CHANGE: return 2;
         case Opcode::SMSG_STAND_STATE_UPDATE: return 2;
+        case Opcode::SMSG_XP_STATE: return 2;
+        case Opcode::SMSG_XP_GAINED: return 2;
+        case Opcode::SMSG_LEVELUP_INFO: return 2;
+        case Opcode::SMSG_LEVELUP_VISUAL: return 2;
         case Opcode::CMSG_SET_SELECTION: return 2;
         case Opcode::CMSG_ATTACK_START: return 2;
         case Opcode::CMSG_ATTACK_STOP: return 2;
@@ -468,6 +493,10 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::CMSG_REQUEST_STATS: return "CMSG_REQUEST_STATS";
         case Opcode::CMSG_STAND_STATE_CHANGE: return "CMSG_STAND_STATE_CHANGE";
         case Opcode::SMSG_STAND_STATE_UPDATE: return "SMSG_STAND_STATE_UPDATE";
+        case Opcode::SMSG_XP_STATE: return "SMSG_XP_STATE";
+        case Opcode::SMSG_XP_GAINED: return "SMSG_XP_GAINED";
+        case Opcode::SMSG_LEVELUP_INFO: return "SMSG_LEVELUP_INFO";
+        case Opcode::SMSG_LEVELUP_VISUAL: return "SMSG_LEVELUP_VISUAL";
         case Opcode::CMSG_SET_SELECTION: return "CMSG_SET_SELECTION";
         case Opcode::CMSG_ATTACK_START: return "CMSG_ATTACK_START";
         case Opcode::CMSG_ATTACK_STOP: return "CMSG_ATTACK_STOP";

@@ -1,0 +1,78 @@
+{
+  "system": "04 · Experiencia y niveles (docs/sistemas/04-experiencia-y-niveles.md)",
+  "range": ["0x0400", "0x04FF"],
+  "enums": {
+    "XpGainSource": {
+      "type": "u8",
+      "doc": "De dónde sale la experiencia de SMSG_XP_GAINED (04, R20). Mismo orden que tf::XpSource del servidor.",
+      "values": ["XP_SOURCE_CREATURE", "XP_SOURCE_EXPLORATION", "XP_SOURCE_GATHERING", "XP_SOURCE_CRAFTING", "XP_SOURCE_BREACH_BATTLE", "XP_SOURCE_QUEST", "XP_SOURCE_GM"]
+    },
+    "RestState": {
+      "type": "u8",
+      "doc": "Estado de descanso del personaje (04, Descanso): fuera o dentro de una zona de descanso (posada o capital).",
+      "values": ["REST_STATE_NOT_RESTING", "REST_STATE_RESTING"]
+    }
+  },
+  "opcodes": [
+    {
+      "opcode": "0x0400",
+      "name": "SMSG_XP_STATE",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "level", "type": "u8"},
+        {"name": "max_level", "type": "u8"},
+        {"name": "xp", "type": "u32"},
+        {"name": "xp_to_next", "type": "u32"},
+        {"name": "rest_xp", "type": "u32"},
+        {"name": "rest_state", "type": "u8", "enum": "RestState"}
+      ],
+      "doc": "Estado completo de la barra de experiencia. Al entrar en el mundo, al entrar o salir de una zona de descanso y después de cada subida de nivel. xp_to_next = 0 al nivel máximo."
+    },
+    {
+      "opcode": "0x0401",
+      "name": "SMSG_XP_GAINED",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "amount", "type": "u32"},
+        {"name": "source", "type": "u8", "enum": "XpGainSource"},
+        {"name": "source_ref", "type": "u64"},
+        {"name": "rest_bonus", "type": "u32"},
+        {"name": "racial_bonus", "type": "u32"},
+        {"name": "group_bonus", "type": "u32"},
+        {"name": "xp", "type": "u32"},
+        {"name": "rest_xp", "type": "u32"}
+      ],
+      "doc": "Experiencia concedida (amount es el total, ya con racial_bonus y rest_bonus). source_ref: guid de la criatura, región, receta, batalla... xp y rest_xp: valores de la barra tras la concesión (si sube de nivel, después llegan SMSG_LEVELUP_INFO y SMSG_XP_STATE)."
+    },
+    {
+      "opcode": "0x0402",
+      "name": "SMSG_LEVELUP_INFO",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "new_level", "type": "u8"},
+        {"name": "health_delta", "type": "i32"},
+        {"name": "power_delta", "type": "i32"},
+        {"name": "stat_deltas", "type": "array", "of": [
+          {"name": "delta", "type": "i32"}
+        ]},
+        {"name": "new_spells_available", "type": "u8"},
+        {"name": "talent_points", "type": "u8"}
+      ],
+      "doc": "Subida de nivel (R14): diferencias de salud máxima, recurso máximo y atributos (fuerza, agilidad, aguante, intelecto, espíritu). new_spells_available: niveles pares cruzados (habilidades nuevas en el entrenador); talent_points: niveles 10, 20... cruzados."
+    },
+    {
+      "opcode": "0x0403",
+      "name": "SMSG_LEVELUP_VISUAL",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "guid", "type": "u64"},
+        {"name": "new_level", "type": "u8"}
+      ],
+      "doc": "Efecto visual de subida de nivel para el personaje y los jugadores cercanos (R15)."
+    }
+  ]
+}

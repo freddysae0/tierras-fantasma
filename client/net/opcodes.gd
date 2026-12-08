@@ -54,6 +54,12 @@ enum AccountResult { ACCOUNT_OK = 0, ACCOUNT_INVALID_PASSWORD = 1, ACCOUNT_WEAK_
 ## Postura de un personaje (03, R9-R10): sentado regenera ×1,33 fuera de combate.
 enum StandState { STAND_STATE_STAND = 0, STAND_STATE_SIT = 1 }
 
+## De dónde sale la experiencia de SMSG_XP_GAINED (04, R20). Mismo orden que tf::XpSource del servidor.
+enum XpGainSource { XP_SOURCE_CREATURE = 0, XP_SOURCE_EXPLORATION = 1, XP_SOURCE_GATHERING = 2, XP_SOURCE_CRAFTING = 3, XP_SOURCE_BREACH_BATTLE = 4, XP_SOURCE_QUEST = 5, XP_SOURCE_GM = 6 }
+
+## Estado de descanso del personaje (04, Descanso): fuera o dentro de una zona de descanso (posada o capital).
+enum RestState { REST_STATE_NOT_RESTING = 0, REST_STATE_RESTING = 1 }
+
 ## Resultado de un golpe en SMSG_DAMAGE_LOG (05-combate.md, decisión 13). Los hechizos usan NORMAL o CRIT.
 enum AttackHitResult { HIT_MISS = 0, HIT_DODGE = 1, HIT_PARRY = 2, HIT_BLOCK = 3, HIT_CRIT = 4, HIT_NORMAL = 5 }
 
@@ -125,6 +131,10 @@ const SMSG_UNIT_HEALTH := 0x0301  # worldserver
 const CMSG_REQUEST_STATS := 0x0302  # worldserver
 const CMSG_STAND_STATE_CHANGE := 0x0303  # worldserver
 const SMSG_STAND_STATE_UPDATE := 0x0304  # worldserver
+const SMSG_XP_STATE := 0x0400  # worldserver
+const SMSG_XP_GAINED := 0x0401  # worldserver
+const SMSG_LEVELUP_INFO := 0x0402  # worldserver
+const SMSG_LEVELUP_VISUAL := 0x0403  # worldserver
 const CMSG_SET_SELECTION := 0x0500  # worldserver
 const CMSG_ATTACK_START := 0x0501  # worldserver
 const CMSG_ATTACK_STOP := 0x0502  # worldserver
@@ -205,6 +215,10 @@ const NAMES := {
 	CMSG_REQUEST_STATS: "CMSG_REQUEST_STATS",
 	CMSG_STAND_STATE_CHANGE: "CMSG_STAND_STATE_CHANGE",
 	SMSG_STAND_STATE_UPDATE: "SMSG_STAND_STATE_UPDATE",
+	SMSG_XP_STATE: "SMSG_XP_STATE",
+	SMSG_XP_GAINED: "SMSG_XP_GAINED",
+	SMSG_LEVELUP_INFO: "SMSG_LEVELUP_INFO",
+	SMSG_LEVELUP_VISUAL: "SMSG_LEVELUP_VISUAL",
 	CMSG_SET_SELECTION: "CMSG_SET_SELECTION",
 	CMSG_ATTACK_START: "CMSG_ATTACK_START",
 	CMSG_ATTACK_STOP: "CMSG_ATTACK_STOP",
@@ -286,6 +300,10 @@ const MIN_STATE := {
 	CMSG_REQUEST_STATS: STATE_IN_WORLD,
 	CMSG_STAND_STATE_CHANGE: STATE_IN_WORLD,
 	SMSG_STAND_STATE_UPDATE: STATE_IN_WORLD,
+	SMSG_XP_STATE: STATE_IN_WORLD,
+	SMSG_XP_GAINED: STATE_IN_WORLD,
+	SMSG_LEVELUP_INFO: STATE_IN_WORLD,
+	SMSG_LEVELUP_VISUAL: STATE_IN_WORLD,
 	CMSG_SET_SELECTION: STATE_IN_WORLD,
 	CMSG_ATTACK_START: STATE_IN_WORLD,
 	CMSG_ATTACK_STOP: STATE_IN_WORLD,
@@ -367,6 +385,10 @@ const SERVICE := {
 	CMSG_REQUEST_STATS: "worldserver",
 	CMSG_STAND_STATE_CHANGE: "worldserver",
 	SMSG_STAND_STATE_UPDATE: "worldserver",
+	SMSG_XP_STATE: "worldserver",
+	SMSG_XP_GAINED: "worldserver",
+	SMSG_LEVELUP_INFO: "worldserver",
+	SMSG_LEVELUP_VISUAL: "worldserver",
 	CMSG_SET_SELECTION: "worldserver",
 	CMSG_ATTACK_START: "worldserver",
 	CMSG_ATTACK_STOP: "worldserver",
@@ -448,6 +470,10 @@ const FIELDS := {
 	CMSG_REQUEST_STATS: [],
 	CMSG_STAND_STATE_CHANGE: [["state", "u8"]],
 	SMSG_STAND_STATE_UPDATE: [["guid", "u64"], ["state", "u8"]],
+	SMSG_XP_STATE: [["level", "u8"], ["max_level", "u8"], ["xp", "u32"], ["xp_to_next", "u32"], ["rest_xp", "u32"], ["rest_state", "u8"]],
+	SMSG_XP_GAINED: [["amount", "u32"], ["source", "u8"], ["source_ref", "u64"], ["rest_bonus", "u32"], ["racial_bonus", "u32"], ["group_bonus", "u32"], ["xp", "u32"], ["rest_xp", "u32"]],
+	SMSG_LEVELUP_INFO: [["new_level", "u8"], ["health_delta", "i32"], ["power_delta", "i32"], ["stat_deltas", "array", [["delta", "i32"]]], ["new_spells_available", "u8"], ["talent_points", "u8"]],
+	SMSG_LEVELUP_VISUAL: [["guid", "u64"], ["new_level", "u8"]],
 	CMSG_SET_SELECTION: [["target_guid", "u64"]],
 	CMSG_ATTACK_START: [["target_guid", "u64"], ["ranged", "u8"]],
 	CMSG_ATTACK_STOP: [],

@@ -47,8 +47,14 @@ enum class XpSource : std::uint8_t { creature, exploration, gathering, crafting,
 struct XpGained { ObjectGuid player; std::uint32_t amount; XpSource source; };  // 04
 struct LevelUp { ObjectGuid player; std::uint8_t old_level; std::uint8_t new_level; };  // 04
 struct ProfessionSkillUp { ObjectGuid player; std::uint32_t skill_id; std::uint16_t new_value; };  // 13
-struct ItemCrafted { ObjectGuid player; std::uint32_t recipe_id; std::uint32_t item_id; std::uint32_t count; };  // 13
-struct ResourceGathered { ObjectGuid player; std::uint32_t node_entry; std::uint32_t item_id; std::uint32_t count; };  // 13
+struct ItemCrafted { ObjectGuid player; std::uint32_t recipe_id; std::uint32_t item_id; std::uint32_t count;  // 13
+    std::uint8_t content_level = 0;        // recipe level (04 uses it for crafting XP)
+    std::uint8_t difficulty_color = 0xFF;  // at craft time: 0 gray, 1 green, 2 yellow, 3 orange, 0xFF unknown
+};
+struct ResourceGathered { ObjectGuid player; std::uint32_t node_entry; std::uint32_t item_id; std::uint32_t count;  // 13
+    std::uint8_t content_level = 0;        // resource level (04 uses it for gathering XP)
+    std::uint8_t difficulty_color = 0xFF;  // at gather time: 0 gray, 1 green, 2 yellow, 3 orange, 0xFF unknown
+};
 struct QuestCompleted { ObjectGuid player; std::uint32_t quest_id; };   // 16
 struct ReputationChanged { ObjectGuid player; std::uint32_t faction_id; std::int32_t new_value; };  // 16
 
