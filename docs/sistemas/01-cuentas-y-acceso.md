@@ -1,6 +1,6 @@
 # Cuentas y acceso
 
-> **Estado:** spec, sin implementar. · **Versión del juego:** v0.1 · **Depende de:** esqueleto del servidor (sesiones, tabla de opcodes, logs; ver [`odd/tasks/esqueleto-del-servidor.md`](../../odd/tasks/esqueleto-del-servidor.md)), transporte de red (ENet con DTLS), base de datos `auth`, GM y moderación (`19-gm-y-moderacion.md`), cliente ([`cliente.md`](../arquitectura/cliente.md): pantallas de login, registro y reinos).
+> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 · **Depende de:** esqueleto del servidor (sesiones, tabla de opcodes, logs; ver [`odd/tasks/esqueleto-del-servidor.md`](../../odd/tasks/esqueleto-del-servidor.md)), transporte de red (ENet con DTLS), base de datos `auth`, GM y moderación (`19-gm-y-moderacion.md`), cliente ([`cliente.md`](../arquitectura/cliente.md): pantallas de login, registro y reinos).
 
 ## Qué es
 Todo lo que pasa antes de elegir personaje: crear una cuenta, entrar con usuario y contraseña, recibir la lista de reinos y saltar al reino con un pase de un solo uso. Incluye también la parte que el jugador casi no ve: límite de intentos, baneos y suspensiones, niveles de acceso (jugador, moderador, GM, administrador), un solo personaje conectado por cuenta, recuperación de la cuenta y los derechos del RGPD (edad mínima y borrado de datos).
@@ -322,6 +322,21 @@ Los logs usan el formato del esqueleto (JSON, un objeto por línea, con `ts`, `l
 - Correo de una cuenta baneada y borrada: no puede registrarse mientras dure el baneo.
 - Cola de Argon2 llena: `LOGON_SERVER_BUSY` sin calcular.
 - Revisión automática de los logs de los tests: ninguna línea contiene la contraseña, el correo, el usuario ni el pase usados en el test.
+
+## Implementación v0.1 (2026-12-08)
+
+Detalle y tareas en [`odd/tasks/sistema-01-cuentas.md`](../../odd/tasks/sistema-01-cuentas.md). Código en `server/src/auth/` (authserver) y `server/src/game/systems/s01_accounts/` (worldserver); tablas en `server/sql/auth/01_001_accounts.sql`.
+
+Decisiones tomadas al implementar:
+- **Rutas HTTPS:** las de la tabla de mensajes y además `GET /v1/terms` (edad mínima y versiones vigentes de política y normas, para la pantalla de registro), `POST /v1/account/export` (petición de exportación, R42) y `GET /v1/admin/export?account_id=N` (la genera un administrador con el permiso `account.export`).
+- **Resultados por nombre:** enums `RegisterResult` (con `REGISTER_SERVER_BUSY` si la cola de Argon2 está llena) y `AccountResult` (`ACCOUNT_OK`, `ACCOUNT_INVALID_PASSWORD`, `ACCOUNT_WEAK_PASSWORD`, `ACCOUNT_DELETE_PENDING`, `ACCOUNT_INVALID_CODE`, `ACCOUNT_RATE_LIMITED`, `ACCOUNT_SERVER_BUSY`) en `shared/protocol/opcodes/01-accounts.json`.
+- **Login:** `LOGON_BANNED`/`LOGON_SUSPENDED` llevan `reason` y la suspensión `ends_at`; `LOGON_RATE_LIMITED` lleva `retry_after`; `LOGON_OK` lleva `deletion_cancelled`. Una IP baneada recibe `LOGON_BANNED` sin motivo y, al registrarse, `REGISTER_RATE_LIMITED`.
+- **Correo opcional** en v0.1 (pregunta 2): sin correo no hay recuperación. Sin proveedor de correo, el código de recuperación solo sale en el log de nivel `debug` (evento `auth.recovery_code`), nunca en `info`.
+- **Sanciones:** nadie sanciona una cuenta de su nivel o superior; la consola puede todo. El baneo es siempre permanente; lo temporal es una suspensión. El baneo de IP usa el resumen de la última IP de la cuenta (`account.last_ip_hash`).
+- **Clave de los resúmenes** (IPs, correos, códigos): `Auth.HashKey`, solo en la configuración local.
+- **Borrado:** el authserver borra la cuenta y la apunta en `account_deletion`; los personajes de cada reino los borra el sistema 02.
+
+Queda para más adelante: pase firmado con BLAKE2b (R21; hoy el pase es aleatorio y solo se guarda su resumen), pase de reconexión (R28), descarte y cierre al tercer opcode antes de autenticar (R24), límite de la lista de reinos (1 cada 2 s), la espera de R30 (la coordina el sistema 02 al guardar) y cerrar las sesiones del mundo al cambiar la contraseña (el authserver solo cierra sus tokens y pases).
 
 ## Preguntas abiertas
 1. ~~Edad mínima~~: decidido el 2026-12-08, **como Blizzard**: la edad de consentimiento digital del país del jugador, sin cuentas gestionadas por padres. Como el servicio está en España, se aplica **14 años** a todos (art. 7 de la LOPDGDD), configurable (`Auth.MinimumAge`) por si la ley sube a 16. Se declara con una casilla al registrarse.

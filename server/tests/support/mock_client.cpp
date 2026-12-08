@@ -33,7 +33,25 @@ json MockClient::post(const std::string& path, const json& body) {
 }
 
 json MockClient::register_account(const std::string& username, const std::string& password) {
-    return post("/v1/register", {{"username", username}, {"password", password}, {"client_version", client_version_}});
+    // The declarations of 01 R4 with the default versions (Auth.PrivacyVersion/RulesVersion = 1).
+    return post("/v1/register", {{"username", username},
+                                 {"password", password},
+                                 {"client_version", client_version_},
+                                 {"age_confirmed", true},
+                                 {"privacy_version", "1"},
+                                 {"rules_version", "1"}});
+}
+
+json MockClient::change_password(const std::string& current_password, const std::string& new_password) {
+    return post("/v1/account/password", {{"current_password", current_password}, {"new_password", new_password}});
+}
+
+json MockClient::request_deletion(const std::string& password) { return post("/v1/account/delete", {{"password", password}}); }
+
+json MockClient::recovery_request(const std::string& email) { return post("/v1/account/recovery/request", {{"email", email}}); }
+
+json MockClient::recovery_confirm(const std::string& email, const std::string& code, const std::string& new_password) {
+    return post("/v1/account/recovery/confirm", {{"email", email}, {"code", code}, {"new_password", new_password}});
 }
 
 json MockClient::logon(const std::string& username, const std::string& password) {
