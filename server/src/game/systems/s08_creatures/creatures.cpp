@@ -1,0 +1,460 @@
+// Spawning, spawn points, respawn and corpses (docs/sistemas/08-criaturas-y-pnj.md,
+// decisions 1-9 and 25, R2-R8 and R22).
+#include "game/systems/s08_creatures/creatures.hpp"
+
+#include "common/log.hpp"
+#include "common/metrics.hpp"
+#include "game/core/contracts/s03_stats.hpp"
+#include "game/core/contracts/s05_combat.hpp"
+#include "game/core/contracts/s21_visibility.hpp"
+#include "game/core/contracts/s22_terrain.hpp"
+#include "game/world.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <numbers>
+
+namespace tf::s08 {
+
+std::uint64_t mix_hash(std::uint64_t a, std::uint64_t b) {
+    std::uint64_t z = a ^ (b + 0x9E37'79B9'7F4A'7C15ull + (a << 6) + (a >> 2));
+    z = (z ^ (z >> 30)) * 0xBF58'476D'1CE4'E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D0'49BB'1331'11EBull;
+    return z ^ (z >> 31);
+}
+
+namespace {
+
+Faction player_faction_of(CreatureFactionCode code) {
+    switch (code) {
+        case CreatureFactionCode::seal: return Faction::seal;
+        case CreatureFactionCode::veil: return Faction::veil;
+        default: return Faction::none;
+    }
+}
+
+float centre_distance(float ax, float ay, float bx, float by) { return std::hypot(ax - bx, ay - by); }
+
+}  // namespace
+
+CreaturesService::CreaturesService(World& world, CreatureData data, Settings settings)
+    : world_(world), data_(std::move(data)), settings_(settings), rng_(settings.seed) {}
+
+// ------------------------------------------------------------ ICreatures ---
+
+const CreatureInfo* CreaturesService::info(std::uint32_t entry) const {
+    const auto* tmpl = data_.find(entry);
+    return tmpl ? &tmpl->info : nullptr;
+}
+
+Creature* CreaturesService::spawn(std::uint32_t entry, const Position& position) {
+    const auto* tmpl = data_.find(entry);
+    if (!tmpl) {
+        log::warn("creature.spawn_unknown_entry", {{"entry", entry}});
+        return nullptr;
+    }
+    return spawn_instance(*tmpl, position, roll_level(tmpl->info.min_level, tmpl->info.max_level), nullptr);
+}
+
+void CreaturesService::despawn(ObjectGuid creature) { remove_creature(creature, true); }
+
+bool CreaturesService::has_npc_flag(const Creature& creature, NpcFlag flag) const {
+    const auto* tmpl = data_.find(creature.entry);
+    return tmpl && (tmpl->info.npc_flags & static_cast<std::uint32_t>(flag)) != 0;
+}
+
+// Melee swing: base damage of the level x template x rank, scaled by the
+// attack time (slow hitters hit harder, like creature_classlevelstats).
+CreatureAttack CreaturesService::attack_info(const Creature& creature) const {
+    CreatureAttack attack;
+    const auto* tmpl = data_.find(creature.entry);
+    if (!tmpl) return attack;
+    const auto [low, high] = data_.base_damage(creature.level);
+    const float scale = tmpl->damage_mod * data_.rank(tmpl->info.rank).damage_mult *
+                        static_cast<float>(tmpl->base_attack_ms) / 2000.0f;
+    attack.min_damage = std::max<std::uint32_t>(1, static_cast<std::uint32_t>(std::lround(low * scale)));
+    attack.max_damage = std::max(attack.min_damage, static_cast<std::uint32_t>(std::lround(high * scale)));
+    attack.attack_time_ms = tmpl->base_attack_ms;
+    attack.school = static_cast<std::uint8_t>(tmpl->damage_school);
+    return attack;
+}
+
+bool CreaturesService::is_evading(const Creature& creature) const {
+    const auto* state = state_of(creature);
+    return state && state->state == AiState::evade;
+}
+
+void CreaturesService::corpse_looted(ObjectGuid creature) {
+    Creature* c = world_.find_creature(creature);
+    auto* state = c ? state_of(*c) : nullptr;
+    if (!state || state->state != AiState::dead) return;
+    state->corpse_until_ms = std::min(state->corpse_until_ms, world_.now_ms() + settings_.looted_corpse_ms);
+}
+
+bool CreaturesService::is_corpse(ObjectGuid creature) const {
+    Creature* c = world_.find_creature(creature);
+    const auto* state = c ? state_of(*c) : nullptr;
+    return state && state->state == AiState::dead;
+}
+
+CreatureState* CreaturesService::state_of(const Creature& creature) const {
+    return const_cast<Creature&>(creature).get<CreatureState>();
+}
+
+// -------------------------------------------------------------- spawning ---
+
+std::uint8_t CreaturesService::roll_level(std::uint8_t low, std::uint8_t high) {
+    if (high <= low) return low;
+    return static_cast<std::uint8_t>(std::uniform_int_distribution<int>(low, high)(rng_));
+}
+
+// R5 / S5: in the world, with stats (03), visible (21 listens to EntitySpawned).
+Creature* CreaturesService::spawn_instance(const CreatureTemplate& tmpl, const Position& position, std::uint8_t level,
+                                           SpawnPoint* point) {
+    auto creature = std::make_unique<Creature>(ObjectGuid::make(GuidType::creature, world_.next_counter(GuidType::creature)));
+    creature->entry = tmpl.info.entry;
+    creature->level = level;
+    creature->faction = player_faction_of(tmpl.faction_code());
+    creature->position = position;
+    creature->radius = tmpl.info.combat_radius;
+
+    auto& state = creature->add<CreatureState>();
+    state.tmpl = &tmpl;
+    state.home = position;
+    state.movement = point ? point->movement : tmpl.movement_type;
+    state.wander_radius = point && point->wander_radius > 0 ? point->wander_radius : tmpl.wander_radius;
+    if (state.movement == MovementType::wander && state.wander_radius <= 0) state.movement = MovementType::idle;
+    state.spawn_id = point ? point->spawn_id : 0;
+    state.pack_id = point ? point->pack_id : 0;
+    state.next_wander_ms = world_.now_ms() + std::uniform_int_distribution<std::uint32_t>(1000, 8000)(rng_);
+
+    Creature& added = world_.add_creature(std::move(creature));
+    if (auto* stats = world_.services().get<IUnitStats>()) {
+        stats->init_creature(added, level, tmpl.info.rank,
+                             CreatureStatMods{tmpl.health_mod, tmpl.mana_mod, tmpl.armor_mod, tmpl.regen_health});
+    }
+    managed_.insert(added.guid());
+    if (point) {
+        point->alive = added.guid();
+        point->respawn_at_ms = 0;
+        point->delays = 0;
+    }
+    metrics().increment("creatures.spawned");
+    if (tmpl.info.rank == 2 || tmpl.info.rank == 4) {
+        log::info("creature.rare_spawned", {{"map", position.map_id}, {"spawn_id", state.spawn_id}, {"entry", tmpl.info.entry}});
+    }
+    world_.events().publish(EntitySpawned{added.guid()});
+    return &added;
+}
+
+// Takes a creature (alive or corpse) out of the world. A creature of a spawn
+// point comes back after its timer (counted from now if it had not died).
+void CreaturesService::remove_creature(ObjectGuid guid, bool schedule_respawn) {
+    Creature* creature = world_.find_creature(guid);
+    if (!creature || !managed_.contains(guid)) return;
+    auto* state = state_of(*creature);
+    if (state && state->spawn_id != 0) {
+        if (SpawnPoint* point = point_of(state->spawn_id)) {
+            point->alive = {};
+            if (schedule_respawn && point->respawn_at_ms == 0) {
+                point->respawn_at_ms = world_.now_ms() + 1000ull * respawn_secs_for(*point, *state->tmpl);
+            }
+        }
+    }
+    world_.events().publish(EntityDespawned{guid});
+    managed_.erase(guid);
+    world_.remove_creature(guid);
+}
+
+// ------------------------------------------------------- spawn points ---
+
+namespace {
+
+struct Anchor {
+    std::uint32_t map_id = 0;
+    float x = 0.0f, y = 0.0f;
+    std::uint64_t key = 0;  // poi_id (or 0 for a fixed point)
+};
+
+std::vector<Anchor> resolve_anchors(const SpawnAnchor& anchor, const ITerrain* terrain, std::uint32_t world_map) {
+    std::vector<Anchor> out;
+    if (!anchor.poi) {
+        out.push_back({anchor.map_id, anchor.x, anchor.y, 0});
+        return out;
+    }
+    if (!terrain) return out;
+    for (const auto& poi : terrain->points_of_interest(world_map, *anchor.poi)) {
+        if (anchor.faction && poi.faction != *anchor.faction) continue;
+        out.push_back({poi.map_id, poi.x, poi.y, poi.poi_id});
+        if (anchor.max_anchors != 0 && out.size() >= anchor.max_anchors) break;
+    }
+    return out;
+}
+
+// A walkable place at (x, y) or close to it, or nothing.
+std::optional<Position> land_at(const ITerrain* terrain, std::uint32_t map_id, float x, float y, float search) {
+    if (!terrain || terrain->is_walkable(map_id, x, y)) return Position{map_id, x, y, Facing::south};
+    auto near = terrain->find_walkable_near(map_id, x, y, search);
+    if (near && terrain->is_walkable(map_id, near->x, near->y)) return near;
+    return std::nullopt;
+}
+
+}  // namespace
+
+// R2-R4: the same seed and data give exactly the same points.
+std::vector<SpawnPoint> CreaturesService::generate_spawn_points() const {
+    std::vector<SpawnPoint> out;
+    const ITerrain* terrain = world_.services().get<ITerrain>();
+    const std::uint64_t world_seed = terrain ? terrain->seed(settings_.world_map) : 0;
+
+    // R4: the level of each instance = template range x region range.
+    auto level_range = [&](const CreatureTemplate& tmpl, const Position& at, std::int32_t offset) {
+        std::pair<std::uint8_t, std::uint8_t> range{tmpl.info.min_level, tmpl.info.max_level};
+        if (!terrain) return range;
+        const auto region = terrain->region(at.map_id, terrain->at(at.map_id, at.x, at.y).region_id);
+        if (!region) return range;
+        const int low = std::max<int>(region->level + offset, tmpl.info.min_level);
+        const int high = std::min<int>(region->level + 3 + offset, tmpl.info.max_level);
+        if (low <= high) range = {static_cast<std::uint8_t>(low), static_cast<std::uint8_t>(high)};
+        return range;
+    };
+    // R3: never next to a graveyard (the spirit healer's spot).
+    auto clear_of_graveyards = [&](const Position& at) {
+        if (!terrain) return true;
+        const auto graveyard = terrain->nearest_poi(at.map_id, PoiKind::graveyard, at.x, at.y, Faction::none);
+        return !graveyard || centre_distance(graveyard->x, graveyard->y, at.x, at.y) >= settings_.graveyard_clearance;
+    };
+
+    for (const auto& fixed : data_.fixed_spawns()) {
+        const auto* tmpl = data_.find(fixed.entry);
+        for (const auto& anchor : resolve_anchors(fixed.anchor, terrain, settings_.world_map)) {
+            auto at = land_at(terrain, anchor.map_id, anchor.x + fixed.dx, anchor.y + fixed.dy, 4.0f);
+            if (!at) continue;
+            SpawnPoint point;
+            point.spawn_id = mix_hash(mix_hash(mix_hash(world_seed, anchor.map_id), 0xF1ED'0000ull + fixed.index), anchor.key);
+            point.entry = fixed.entry;
+            point.position = *at;
+            point.level_min = tmpl->info.min_level;
+            point.level_max = tmpl->info.max_level;
+            point.respawn_secs = fixed.respawn_secs;
+            point.movement = tmpl->movement_type;
+            point.wander_radius = tmpl->wander_radius;
+            out.push_back(point);
+        }
+    }
+
+    std::uint32_t next_pack = 1;
+    for (const auto& rule : data_.rules()) {
+        std::uint32_t total_weight = 0;
+        for (const auto& e : rule.entries) total_weight += e.weight;
+        for (const auto& anchor : resolve_anchors(rule.anchor, terrain, settings_.world_map)) {
+            const std::uint64_t base = mix_hash(mix_hash(mix_hash(world_seed, anchor.map_id), rule.rule_id), anchor.key);
+            std::mt19937_64 rng(base);
+            const auto groups = std::uniform_int_distribution<std::uint32_t>(rule.count_min, rule.count_max)(rng);
+            for (std::uint32_t group = 0; group < groups; ++group) {
+                // Centre of the group: a few tries to land on clear, walkable ground.
+                std::optional<Position> centre;
+                for (int attempt = 0; attempt < 6 && !centre; ++attempt) {
+                    const float angle = std::uniform_real_distribution<float>(0.0f, 2.0f * std::numbers::pi_v<float>)(rng);
+                    const float dist = std::uniform_real_distribution<float>(rule.min_distance, rule.radius)(rng);
+                    auto at = land_at(terrain, anchor.map_id, anchor.x + dist * std::cos(angle),
+                                      anchor.y + dist * std::sin(angle), 3.0f);
+                    if (at && clear_of_graveyards(*at)) centre = at;
+                }
+                if (!centre) continue;
+                std::uint32_t pick = std::uniform_int_distribution<std::uint32_t>(1, total_weight)(rng);
+                std::uint32_t entry = rule.entries.front().entry;
+                for (const auto& e : rule.entries) {
+                    if (pick <= e.weight) {
+                        entry = e.entry;
+                        break;
+                    }
+                    pick -= e.weight;
+                }
+                const auto* tmpl = data_.find(entry);
+                const auto members = std::uniform_int_distribution<std::uint32_t>(rule.pack_min, rule.pack_max)(rng);
+                const std::uint32_t pack = members > 1 ? next_pack++ : 0;
+                for (std::uint32_t member = 0; member < members; ++member) {
+                    Position at = *centre;
+                    if (member > 0) {
+                        const float dx = std::uniform_real_distribution<float>(-rule.pack_spread, rule.pack_spread)(rng);
+                        const float dy = std::uniform_real_distribution<float>(-rule.pack_spread, rule.pack_spread)(rng);
+                        if (!terrain || terrain->is_walkable(at.map_id, at.x + dx, at.y + dy)) {
+                            at.x += dx;
+                            at.y += dy;
+                        }
+                    }
+                    SpawnPoint point;
+                    point.spawn_id = mix_hash(mix_hash(base, group), member);
+                    point.entry = entry;
+                    point.position = at;
+                    std::tie(point.level_min, point.level_max) = level_range(*tmpl, at, rule.level_offset);
+                    point.respawn_secs = rule.respawn_secs;
+                    point.movement = rule.movement_type.value_or(tmpl->movement_type);
+                    point.wander_radius = rule.wander_radius.value_or(tmpl->wander_radius);
+                    point.pack_id = pack;
+                    out.push_back(point);
+                }
+            }
+        }
+    }
+    return out;
+}
+
+void CreaturesService::add_spawn_point(SpawnPoint point) {
+    if (point_index_.contains(point.spawn_id)) return;
+    point_index_[point.spawn_id] = points_.size();
+    points_.push_back(point);
+}
+
+SpawnPoint* CreaturesService::point_of(std::uint64_t spawn_id) {
+    auto it = point_index_.find(spawn_id);
+    return it == point_index_.end() ? nullptr : &points_[it->second];
+}
+
+// R7: the saved timers are read first, so a restart does not give rares away.
+void CreaturesService::start_populate() {
+    populate_started_ = true;
+    auto saved = std::make_shared<std::unordered_map<std::uint64_t, std::int64_t>>();
+    world_.characters_db().post(
+        [saved](db::Database& db) {
+            auto stmt = db.prepare("SELECT spawn_id, respawn_at FROM creature_respawn");
+            while (stmt.step()) (*saved)[static_cast<std::uint64_t>(stmt.column_int(0))] = stmt.column_int(1);
+        },
+        [this, saved] { finish_populate(*saved); });
+}
+
+void CreaturesService::finish_populate(const std::unordered_map<std::uint64_t, std::int64_t>& saved_respawns) {
+    for (auto& point : generate_spawn_points()) add_spawn_point(point);
+    const auto now_unix = db::unix_now();
+    for (auto& point : points_) {
+        auto it = saved_respawns.find(point.spawn_id);
+        if (it != saved_respawns.end() && it->second > now_unix) {
+            point.respawn_at_ms = world_.now_ms() + 1000ull * static_cast<std::uint64_t>(it->second - now_unix);
+            point.persisted = true;
+        }
+    }
+    populated_ = true;
+    log::info("creatures.populated", {{"spawn_points", points_.size()}, {"saved_timers", saved_respawns.size()}});
+    respawn_due_points();
+}
+
+std::uint32_t CreaturesService::respawn_secs_for(const SpawnPoint& point, const CreatureTemplate& tmpl) {
+    if (point.respawn_secs > 0) return point.respawn_secs;
+    if (tmpl.respawn_secs_override > 0) return tmpl.respawn_secs_override;
+    const auto& rank = data_.rank(tmpl.info.rank);
+    return std::uniform_int_distribution<std::uint32_t>(rank.respawn_min_secs, rank.respawn_max_secs)(rng_);
+}
+
+// R6, R8: points whose timer is due appear, unless a player stands on them.
+void CreaturesService::respawn_due_points() {
+    const auto now = world_.now_ms();
+    auto* visibility = world_.services().get<IVisibility>();
+    for (auto& point : points_) {
+        if (!point.alive.empty() || point.respawn_at_ms > now) continue;
+        const auto* tmpl = data_.find(point.entry);
+        if (!tmpl) continue;
+        if (point.respawn_at_ms != 0 && visibility && point.delays < settings_.respawn_max_delays &&
+            !visibility->players_near(point.position, settings_.respawn_blocking_radius).empty()) {
+            ++point.delays;
+            point.respawn_at_ms = now + settings_.respawn_retry_ms;
+            metrics().increment("creatures.respawn_delayed");
+            continue;
+        }
+        const bool respawn = point.respawn_at_ms != 0;
+        if (point.persisted) delete_respawn(point);
+        spawn_instance(*tmpl, point.position, roll_level(point.level_min, point.level_max), &point);
+        if (respawn) metrics().increment("creatures.respawned");
+    }
+}
+
+void CreaturesService::save_respawn(SpawnPoint& point, std::uint8_t rank) {
+    point.persisted = true;
+    const auto now = world_.now_ms();
+    const std::int64_t at = db::unix_now() + static_cast<std::int64_t>((point.respawn_at_ms > now ? point.respawn_at_ms - now : 0) / 1000);
+    const auto map = point.position.map_id;
+    const auto id = static_cast<std::int64_t>(point.spawn_id);
+    world_.characters_db().post([map, id, at, rank](db::Database& db) {
+        db.prepare("INSERT OR REPLACE INTO creature_respawn (map, spawn_id, respawn_at, rank) VALUES (?1, ?2, ?3, ?4)")
+            .bind(1, map)
+            .bind(2, id)
+            .bind(3, at)
+            .bind(4, static_cast<int>(rank))
+            .run();
+    });
+}
+
+void CreaturesService::delete_respawn(SpawnPoint& point) {
+    point.persisted = false;
+    const auto id = static_cast<std::int64_t>(point.spawn_id);
+    world_.characters_db().post([id](db::Database& db) {
+        db.prepare("DELETE FROM creature_respawn WHERE spawn_id = ?1").bind(1, id).run();
+    });
+}
+
+// ------------------------------------------------------- death, corpses ---
+
+// S7: the corpse stays for the loot (12), the respawn timer starts now (R6).
+void CreaturesService::on_killed(const CreatureKilled& event) {
+    Creature* creature = world_.find_creature(event.creature);
+    auto* state = creature ? state_of(*creature) : nullptr;
+    if (!state || state->state == AiState::dead) return;
+    const auto now = world_.now_ms();
+    state->state = AiState::dead;
+    state->target = {};
+    state->attacking = false;
+    state->wander_to.reset();
+    const bool no_corpse = has_extra_flag(state->tmpl->info, CreatureFlagExtra::no_corpse);
+    state->corpse_until_ms = now + (no_corpse ? 0 : settings_.corpse_ms);
+    metrics().increment("creatures.killed");
+    if (state->tmpl->info.rank == 3) {
+        log::info("creature.boss_killed", {{"entry", creature->entry}, {"killer", event.killer.raw}});
+    }
+    if (state->spawn_id == 0) return;
+    if (SpawnPoint* point = point_of(state->spawn_id)) {
+        point->respawn_at_ms = now + 1000ull * respawn_secs_for(*point, *state->tmpl);
+        if (state->tmpl->info.rank >= 2) save_respawn(*point, state->tmpl->info.rank);  // R7
+    }
+}
+
+// ----------------------------------------------------------------- tick ---
+
+void CreaturesService::update(std::chrono::milliseconds elapsed) {
+    if (!populate_started_) start_populate();
+    if (!populated_) return;
+    const auto now = world_.now_ms();
+    const float dt = static_cast<float>(elapsed.count()) / 1000.0f;
+
+    // A copy: the AI and the corpses may remove creatures while we walk.
+    const std::vector<ObjectGuid> guids(managed_.begin(), managed_.end());
+    for (const auto guid : guids) {
+        Creature* creature = world_.find_creature(guid);
+        if (!creature) {
+            managed_.erase(guid);  // removed by someone else
+            continue;
+        }
+        auto* state = state_of(*creature);
+        if (state->state == AiState::dead) {
+            if (now >= state->corpse_until_ms) remove_creature(guid, true);
+            continue;
+        }
+        update_ai(*creature, *state, dt);
+    }
+    respawn_due_points();
+    if (now >= next_gossip_check_ms_) {
+        next_gossip_check_ms_ = now + settings_.aggro_check_ms;
+        close_far_gossips();
+    }
+}
+
+// R7: an orderly shutdown keeps every timer of more than 60 s.
+void CreaturesService::shutdown() {
+    const auto now = world_.now_ms();
+    for (auto& point : points_) {
+        if (!point.alive.empty() || point.respawn_at_ms <= now + 1000ull * settings_.persist_on_shutdown_secs) continue;
+        const auto* tmpl = data_.find(point.entry);
+        save_respawn(point, tmpl ? tmpl->info.rank : 0);
+    }
+}
+
+}  // namespace tf::s08
