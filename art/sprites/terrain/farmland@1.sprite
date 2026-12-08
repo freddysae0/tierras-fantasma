@@ -1,0 +1,43 @@
+id: terrain.farmland@1
+size: 32x32
+kind: tile
+tags: seamless
+legend:
+  a = dirt.1
+  b = dirt.2
+  c = dirt.3
+  d = dirt.4
+  e = dirt.5
+---
+dddddddddddddddddddddddddddddddd
+edccccedcccccccccccccccccccccccc
+dbccccdbcccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+dddddddddddddddddddddddddddddddd
+dccccccccccccccccccccccccccccced
+bcccccccccccccccccccccccccccccdb
+cccccccccccccccccccccccccccccccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+dddddddddddddddddddddddddddddddd
+cccccccccccedccccccccccccccccccc
+cccccccccccdbccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+dddddddddddddddddddddddddddddddd
+cccccccccccccccccccedccccccccccc
+cccccccccccccccccccdbccccccccccc
+cccccccccccccccccccccccccccccccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb

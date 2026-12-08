@@ -1,0 +1,44 @@
+id: terrain.breach_ground@1
+size: 32x32
+kind: tile
+tags: seamless
+legend:
+  a = dirt.0
+  b = dirt.1
+  c = dirt.2
+  d = veil.2
+  e = veil.3
+  f = veil.4
+---
+bbaedccccbbbbbbbbbbbbbbbbbbbbbbb
+bbbaedcccbbbbbbbbbbbbbbbbbbbbbbb
+bbbbaedccbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbaedbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbaedbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbaedbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbcccccccbbbbbbb
+bbbbbbbbbbbbbbbbbcccccccccbbbbbb
+bbbbbbbbbbbbbbbbaedccccccccbbbbb
+bbbbbbbbbbbbbbbbbaedccccccbbbbbb
+bbbbbbbbbbbbbbbbbbaedcccbbbbbbbb
+bbbbbbbbbbbbbbbbbbbaedbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbaedbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbafdbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbaedbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbaedbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbcccbbbbbbbbbb
+bbbbbbbbbbbbbbbbbccccccccbbbbbbb
+bbbbbbbbbbbbbbbbcccccccccbbbbbbb
+bbbbbbbbbbbbbbbbcccccccccbbbbbbb
+baedbbbbbbbbbbbbcccccccccbbbbbbb
+bbaedbbbbbbbbbbbcccccccccbbbbbbb
+bbbaedbbbbbbbbbbbbbbcbbbbbbbbbbb
+bbaedbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bafdbccccbbbbbbbbbbbbbbbbbbbbbbb

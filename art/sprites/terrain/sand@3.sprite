@@ -1,0 +1,44 @@
+id: terrain.sand@3
+size: 32x32
+kind: tile
+tags: seamless
+legend:
+  a = rock.3
+  b = rock.4
+  c = sand.1
+  d = sand.2
+  e = sand.3
+  f = sand.4
+---
+ebaeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eaaceeeeeeeeeeeeeeeeeeeeeeeeeeee
+eecceeeeeeeebaeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeaaceeeeeeeeeeeeeeeee
+eeeeeeeeeeeeecceeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeefffeeeeeeeeeeeeeeeeeeeeeeeee
+eeedeeedeeefffeeeeeeeeeeefffeeee
+eeeeeeeeeedeeedeeeeeeeeedeeedeee
+baeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+aaceeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ecceeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeefffeeeeeeeeeeeeeeee
+eeeeeeeeeeeedeeedeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee

@@ -1,0 +1,45 @@
+id: terrain.dirt@3
+size: 32x32
+kind: tile
+tags: seamless
+legend:
+  a = dirt.2
+  b = dirt.3
+  c = dirt.4
+  d = dirt.5
+  e = grass.1
+  f = grass.3
+  g = grass.4
+---
+bbbbbbbbbbbddbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbdccabbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbaabbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbddbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbdccabbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbaabbbbbbbbbbbbb
+bbbbbbbbbcccfcbbfbbbbbbbbbbbbbbb
+bbbbbbbbbccccfcfbbbbbbbbbbbbbbbb
+bbbbbbbbccccccebbbbbbbbbbbbbbbbb
+bbbbbbbbccccccbbbbbbbbbbbbbbbbbb
+bbbbbbbbbcccccbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cccbbbbbbbbbbbbbbbbbbbbbbbbbcccc
+ccccbbbbbbbbbbbbbbbbbbbbbbbccccc
+ccccbbbbbbbbbbddbbbbbbbbbbbccccc
+cccbbbbbbbbbbdccabbbbbbbbbbccccc
+cccbbbbbbbbbbbaabbbbbbbbbbbbcccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbddb
+bgbfbbbbbbbbbbbbbbbbbbbbbbbbdcca
+bbfbbbbbbbbbbbbbbbbbbbbbbbbbbaab
+bbebbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbcccccbbbbbbbbbb
+bbbbbbbbbbbbbbbbcccccccbbbbbbbbb
+bbbbbbbbbbbbbbbbbccccccbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb

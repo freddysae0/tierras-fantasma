@@ -1,0 +1,42 @@
+id: terrain.cobble@1
+size: 32x32
+kind: tile
+tags: seamless
+legend:
+  a = rock.1
+  b = rock.2
+  c = rock.3
+  d = rock.4
+---
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaadddddaaadddddaaaddddddaaadddd
+badcccccbadbbbbbbadccccccbadcccc
+badcccccbadbbbbbbadccccccbadcccc
+badcccccbadbbbbbbadccccccbadcccc
+badcccccbadbbbbbbadccccccbadcccc
+badcccccbadbbbbbbadccccccbadcccc
+aaabbbbbaaaaaaaaaaabbbbbbaaabbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+daaadddddaaaddddaaadddddaaaddddd
+cbadbbbbbbadccccbadcccccbadccccc
+cbadbbbbbbadccccbadcccccbadccccc
+cbadbbbbbbadccccbadcccccbadccccc
+cbadbbbbbbadccccbadcccccbadccccc
+cbadbbbbbbadccccbadcccccbadccccc
+baaaaaaaaaaabbbbaaabbbbbaaabbbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaddddaaaddddddaaaddddddaaadddd
+badccccbadccccccbadccccccbadcccc
+badccccbadccccccbadccccccbadcccc
+badccccbadccccccbadccccccbadcccc
+badccccbadccccccbadccccccbadcccc
+badccccbadccccccbadccccccbadcccc
+aaabbbbaaabbbbbbaaabbbbbbaaabbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+daaadddddaaaddddddaaadddddaaaddd
+cbadcccccbadccccccbadcccccbadccc
+cbadcccccbadccccccbadcccccbadccc
+cbadcccccbadccccccbadcccccbadccc
+cbadcccccbadccccccbadcccccbadccc
+cbadcccccbadccccccbadcccccbadccc
+baaabbbbbaaabbbbbbaaabbbbbaaabbb

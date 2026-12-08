@@ -1,0 +1,42 @@
+id: terrain.grass@1
+size: 32x32
+kind: tile
+tags: seamless
+legend:
+  a = grass.1
+  b = grass.2
+  c = grass.3
+  d = grass.4
+---
+bbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbabbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbdbcbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbcbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbabbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbcbbbcbbbbbcbbbcb
+bbbbbbbbbbbbbbbbbcbcbbbbbbbcbcbb
+bbbbbbbbbbbbbbbbbbabbbbbbbbbabbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbdbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbcbcbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbabcbbbbbbdbbbbbbbbbbbbbbbb
+bbbbbbbbabbbbbcbcbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbabcbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbabbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbd
+cbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+abbbbbbbbbbbbbdbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbcbcbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbabcbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbabbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbdbcbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbcbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbabbbbbbbbbb
+bdbcbbbbbbbbbbbbbbbbbbbbbbbbbbbb
