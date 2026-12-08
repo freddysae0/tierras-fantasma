@@ -27,7 +27,8 @@ func test_drops_packets_from_a_later_state() -> void:
 	assert_eq(events[0][0], "net.packet_dropped")
 	assert_eq(events[0][1]["reason"], "state")
 	dispatcher.state = Opcodes.STATE_AUTHENTICATED
-	assert_eq(dispatcher.dispatch(Opcodes.SMSG_CHAR_ENUM, PackedByteArray()), PacketDispatcher.Result.HANDLED)
+	var empty_list := PacketCodec.write_fields(Opcodes.SMSG_CHAR_ENUM, {"characters": [], "last_guid": 0})
+	assert_eq(dispatcher.dispatch(Opcodes.SMSG_CHAR_ENUM, empty_list), PacketDispatcher.Result.HANDLED)
 
 
 func test_drops_unknown_opcodes() -> void:

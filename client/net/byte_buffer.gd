@@ -72,6 +72,12 @@ func write_bytes(bytes: PackedByteArray) -> void:
 	data.append_array(bytes)
 
 
+## u16 length followed by the raw bytes (tickets, signatures…).
+func write_blob(bytes: PackedByteArray) -> void:
+	write_u16(bytes.size())
+	data.append_array(bytes)
+
+
 # --- Reading ---------------------------------------------------------------
 
 func read_u8() -> int:
@@ -111,6 +117,21 @@ func read_string(max_length: int = DEFAULT_MAX_STRING) -> String:
 	var text := data.slice(read_pos, read_pos + length).get_string_from_utf8()
 	read_pos += length
 	return text
+
+
+## Reads a u16-length blob. Fails (consuming nothing) if it is longer than
+## [param max_length] or than what is left.
+func read_blob(max_length: int = DEFAULT_MAX_STRING) -> PackedByteArray:
+	if not _can_read(2):
+		return PackedByteArray()
+	var length := data.decode_u16(read_pos)
+	if length > max_length or remaining() < 2 + length:
+		failed = true
+		return PackedByteArray()
+	read_pos += 2
+	var bytes := data.slice(read_pos, read_pos + length)
+	read_pos += length
+	return bytes
 
 
 # --- Internals -------------------------------------------------------------

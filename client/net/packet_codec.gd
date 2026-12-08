@@ -36,14 +36,16 @@ static func decode(bytes: PackedByteArray) -> Dictionary:
 	return {"opcode": opcode, "payload": bytes.slice(HEADER_SIZE)}
 
 
+## Arrays carry their element count in a u8.
+const MAX_ARRAY_LENGTH := 255
+
+
 ## Serialises [param values] (field name -> value) in the order Opcodes.FIELDS
-## declares. A missing field is a programming error.
+## declares. A missing field is a programming error. Arrays are Arrays of
+## Dictionaries with the element fields.
 static func write_fields(opcode: int, values: Dictionary) -> PackedByteArray:
 	var buffer := ByteBuffer.new()
-	for field in Opcodes.FIELDS.get(opcode, []):
-		var name: String = field[0]
-		assert(values.has(name), "%s needs the field %s" % [Opcodes.name_of(opcode), name])
-		write_value(buffer, field[1], values[name])
+	_write_struct(buffer, Opcodes.FIELDS.get(opcode, []), values, Opcodes.name_of(opcode))
 	return buffer.data
 
 
@@ -51,11 +53,39 @@ static func write_fields(opcode: int, values: Dictionary) -> PackedByteArray:
 ## malformed or has bytes left over.
 static func read_fields(opcode: int, payload: PackedByteArray) -> Variant:
 	var buffer := ByteBuffer.from_bytes(payload)
-	var values := {}
-	for field in Opcodes.FIELDS.get(opcode, []):
-		values[field[0]] = read_value(buffer, field[1])
+	var values := _read_struct(buffer, Opcodes.FIELDS.get(opcode, []))
 	if buffer.failed or buffer.remaining() != 0:
 		return null
+	return values
+
+
+static func _write_struct(buffer: ByteBuffer, fields: Array, values: Dictionary, context: String) -> void:
+	for field in fields:
+		var name: String = field[0]
+		assert(values.has(name), "%s needs the field %s" % [context, name])
+		if field[1] == "array":
+			var items: Array = values[name]
+			assert(items.size() <= MAX_ARRAY_LENGTH, "%s.%s has too many elements" % [context, name])
+			buffer.write_u8(items.size())
+			for item in items:
+				_write_struct(buffer, field[2], item, "%s.%s" % [context, name])
+		else:
+			write_value(buffer, field[1], values[name])
+
+
+static func _read_struct(buffer: ByteBuffer, fields: Array) -> Dictionary:
+	var values := {}
+	for field in fields:
+		if field[1] == "array":
+			var count := buffer.read_u8()
+			var items: Array[Dictionary] = []
+			for i in count:
+				if buffer.failed:
+					break
+				items.append(_read_struct(buffer, field[2]))
+			values[field[0]] = items
+		else:
+			values[field[0]] = read_value(buffer, field[1])
 	return values
 
 
@@ -68,6 +98,7 @@ static func write_value(buffer: ByteBuffer, type: String, value: Variant) -> voi
 		"i32": buffer.write_i32(value)
 		"f32": buffer.write_f32(value)
 		"string": buffer.write_string(value)
+		"bytes": buffer.write_blob(value)
 		_: assert(false, "Unknown field type %s" % type)
 
 
@@ -80,5 +111,6 @@ static func read_value(buffer: ByteBuffer, type: String) -> Variant:
 		"i32": return buffer.read_i32()
 		"f32": return buffer.read_f32()
 		"string": return buffer.read_string()
+		"bytes": return buffer.read_blob()
 	assert(false, "Unknown field type %s" % type)
 	return null

@@ -9,13 +9,21 @@ const DEBUG_OVERLAY_SCENE := "res://ui/debug_overlay.tscn"
 ## Only loaded with --mock, by path: dev/ is not exported, so the release
 ## build must never reference it by class name.
 const MOCK_TRANSPORT_SCRIPT := "res://dev/transport_mock.gd"
+const MOCK_SERVER_SCRIPT := "res://dev/mock_server.gd"
 
 var args: LaunchArgs
-## The connection in use (authserver for now), or null.
-var transport: Transport
+## Connection to the authserver (login, realm list, ticket), or null.
+var auth: Transport
+## Connection to the worldserver of the chosen realm, or null.
+var world: Transport
+## With --mock, the simulated server shared by both connections.
+var mock_server: RefCounted
+## What the screens share during a session (cleared when going back to login).
+var session := {}
 var debug_overlay: CanvasLayer
 var _started_msec := 0
 var _stopping := false
+var _shots_taken: Array[String] = []
 
 
 func _ready() -> void:
@@ -41,9 +49,11 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	# One place polls the connection; its signals reach the screens from here.
-	if transport != null:
-		transport.poll()
+	# One place polls the connections; their signals reach the screens from here.
+	if auth != null:
+		auth.poll()
+	if world != null:
+		world.poll()
 
 
 func _notification(what: int) -> void:
@@ -57,33 +67,73 @@ func change_screen(scene_path: String) -> void:
 	get_tree().change_scene_to_file.call_deferred(scene_path)
 
 
-## Creates the connection: the simulated one with --mock, ENet + DTLS otherwise.
-## Its connect and disconnect events go to the log.
-func open_transport() -> Transport:
-	close_transport()
+## Opens a new connection to the authserver (closing the old one).
+func open_auth() -> Transport:
+	close_auth()
+	auth = _new_transport("auth")
+	return auth
+
+
+## Opens a new connection to the worldserver (closing the old one).
+func open_world() -> Transport:
+	close_world()
+	world = _new_transport("world")
+	return world
+
+
+func close_auth() -> void:
+	if auth != null:
+		auth.close()
+		auth = null
+
+
+func close_world() -> void:
+	if world != null:
+		world.close()
+		world = null
+
+
+## Back to the login screen: closes everything and forgets the session.
+func logout_to_login() -> void:
+	close_world()
+	close_auth()
+	session = {}
+	change_screen("res://screens/login/login_screen.tscn")
+
+
+## Packets sent and received by both connections (for the F3 panel).
+func packet_counts() -> Vector2i:
+	var counts := Vector2i.ZERO
+	for t in [auth, world]:
+		if t != null:
+			counts += Vector2i(t.packets_sent, t.packets_received)
+	return counts
+
+
+## The simulated transport with --mock, ENet + DTLS otherwise. Connect and
+## disconnect events go to the log with the connection's name.
+func _new_transport(label: String) -> Transport:
+	var t: Transport
 	if args.use_mock:
-		transport = load(MOCK_TRANSPORT_SCRIPT).new()
+		if mock_server == null:
+			mock_server = load(MOCK_SERVER_SCRIPT).new()
+		t = load(MOCK_TRANSPORT_SCRIPT).new(mock_server)
 	else:
 		var enet := TransportEnet.new(TLSOptions.client())
 		enet.log_event = Log.warn
-		transport = enet
-	transport.connected.connect(func() -> void: Log.info("net.connected", {"mock": args.use_mock}))
-	transport.disconnected.connect(func(reason: String) -> void: Log.info("net.disconnected", {"reason": reason}))
-	return transport
-
-
-func close_transport() -> void:
-	if transport != null:
-		transport.close()
-		transport = null
+		t = enet
+	t.connected.connect(func() -> void: Log.info("net.connected", {"server": label, "mock": args.use_mock}))
+	t.disconnected.connect(func(reason: String) -> void: Log.info("net.disconnected", {"server": label, "reason": reason}))
+	return t
 
 
 ## With --shots, saves a capture of the current screen as <name>.png.
 ## Returns false when not in shots mode or when there is nothing to capture
 ## (headless runs have no real viewport texture).
 func take_shot(shot_name: String) -> bool:
-	if args.shots_directory.is_empty():
+	if args.shots_directory.is_empty() or _shots_taken.has(shot_name):
 		return false
+	_shots_taken.append(shot_name)
 	if DisplayServer.get_name() == "headless":
 		Log.warn("client.shot_skipped", {"shot": shot_name, "why": "headless"})
 		return false
@@ -99,7 +149,8 @@ func quit(exit_code: int = 0, reason: String = "") -> void:
 	if _stopping:
 		return
 	_stopping = true
-	close_transport()
+	close_world()
+	close_auth()
 	Log.info("client.stopped", {
 		"exit_code": exit_code,
 		"reason": reason,

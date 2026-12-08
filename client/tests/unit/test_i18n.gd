@@ -9,6 +9,20 @@ var texts: Dictionary
 
 func before_all() -> void:
 	texts = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/es.json"))
+	# Screens expect open connections: use the simulated server.
+	Game.args.use_mock = true
+	Game.open_auth().connect_to("127.0.0.1", 7400)
+	Game.open_world().connect_to("127.0.0.1", 7410)
+	Game.auth.poll()
+	Game.world.poll()
+	Game.session = {"character": {"name": "Peña"}, "position": {"map_id": 1, "x": 1.0, "y": 2.0}}
+
+
+func after_all() -> void:
+	Game.close_world()
+	Game.close_auth()
+	Game.session = {}
+	Game.args.use_mock = false
 
 
 func test_translation_is_installed() -> void:

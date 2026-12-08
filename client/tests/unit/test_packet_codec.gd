@@ -84,3 +84,20 @@ func _load_golden() -> Dictionary:
 		elif parts[0] == "value":
 			result["value"].append([parts[1], parts[2], parts[3]])
 	return result
+
+
+func test_arrays_and_bytes_round_trip() -> void:
+	var fields := {"realms": [
+		{"id": 1, "name": "Brumaria", "status": Opcodes.RealmStatus.REALM_RECOMMENDED, "region": "es", "population": Opcodes.RealmPopulation.POPULATION_LOW, "characters": 2},
+		{"id": 2, "name": "Niebla", "status": Opcodes.RealmStatus.REALM_OFFLINE, "region": "latam", "population": Opcodes.RealmPopulation.POPULATION_HIGH, "characters": 0},
+	]}
+	var payload := PacketCodec.write_fields(Opcodes.SMSG_REALM_LIST, fields)
+	assert_eq(payload[0], 2, "u8 element count first")
+	assert_eq(PacketCodec.read_fields(Opcodes.SMSG_REALM_LIST, payload), fields)
+	var ticket := {"result": Opcodes.TicketResult.TICKET_OK, "ticket": PackedByteArray([1, 2, 3]), "address": "127.0.0.1", "port": 7410}
+	var back: Dictionary = PacketCodec.read_fields(Opcodes.SMSG_REALM_TICKET, PacketCodec.write_fields(Opcodes.SMSG_REALM_TICKET, ticket))
+	assert_eq(back["ticket"], PackedByteArray([1, 2, 3]))
+
+
+func test_array_count_larger_than_the_data_is_rejected() -> void:
+	assert_null(PacketCodec.read_fields(Opcodes.SMSG_REALM_LIST, PackedByteArray([5, 1, 0])))

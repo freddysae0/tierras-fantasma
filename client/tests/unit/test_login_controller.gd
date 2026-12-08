@@ -63,7 +63,7 @@ func test_empty_fields_never_connect() -> void:
 
 
 func test_losing_the_connection_while_waiting() -> void:
-	transport.server.overrides[Opcodes.CMSG_AUTH_LOGON] = func(_fields: Dictionary) -> Array: return []
+	transport.server.overrides[Opcodes.CMSG_AUTH_LOGON] = func(_fields: Dictionary, _conn: Dictionary) -> Array: return []
 	controller.submit("prueba", "prueba")
 	transport.poll()
 	assert_eq(controller.step, LoginController.Step.WAITING)

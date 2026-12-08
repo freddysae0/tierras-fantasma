@@ -29,9 +29,9 @@ func _process(delta: float) -> void:
 	_elapsed += delta
 	if not visible or _elapsed < REFRESH_SECONDS:
 		return
-	var transport: Transport = Game.transport
-	var sent := transport.packets_sent if transport != null else 0
-	var received := transport.packets_received if transport != null else 0
+	var counts := Game.packet_counts()
+	var sent := counts.x
+	var received := counts.y
 	_label.text = "%s %d\n%s —\n%s ↑%.0f ↓%.0f" % [
 		tr("DEBUG_FPS"), Engine.get_frames_per_second(),
 		tr("DEBUG_PING"),

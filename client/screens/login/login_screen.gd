@@ -15,7 +15,7 @@ var _status: Label
 
 func _ready() -> void:
 	_build()
-	controller = LoginController.new(Game.open_transport(), Game.args.server_host, Game.args.server_port)
+	controller = LoginController.new(Game.open_auth(), Game.args.server_host, Game.args.server_port)
 	controller.log_event = Log.info
 	controller.status_changed.connect(_on_status_changed)
 	controller.logged_in.connect(_on_logged_in)
@@ -31,7 +31,13 @@ func _ready() -> void:
 		Game.debug_overlay.visible = true
 		await get_tree().create_timer(2.0).timeout
 		await Game.take_shot("login_f3")
-		Game.quit(0, "shots_done")
+		Game.debug_overlay.visible = false
+		if Game.args.use_mock:
+			# Walk on through the screens with the simulated test account.
+			_account.text = "prueba"
+			controller.submit("prueba", "prueba")
+		else:
+			Game.quit(0, "shots_done")
 
 
 func _on_submit() -> void:
@@ -51,7 +57,8 @@ func _on_logged_in() -> void:
 	Settings.set_value("account", "remember", _remember.button_pressed)
 	Settings.set_value("account", "name", _account.text.strip_edges() if _remember.button_pressed else "")
 	Settings.save()
-	# C2 will go on to the realm list from here.
+	Game.session = {"account": _account.text.strip_edges()}
+	Game.change_screen("res://screens/realm_list/realm_list.tscn")
 
 
 func _build() -> void:

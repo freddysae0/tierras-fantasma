@@ -5,14 +5,22 @@ extends Transport
 
 const MockServer := preload("res://dev/mock_server.gd")
 
-var server := MockServer.new()
+var server: RefCounted
+## State of this connection on the simulated server (account, session state…).
+var conn := {}
 var _open := false
 var _pending_connect := false
 var _pending_disconnect := ""
 var _inbox: Array[PackedByteArray] = []
 
 
+## Several transports can share one [param shared_server] (auth and world).
+func _init(shared_server: RefCounted = null) -> void:
+	server = shared_server if shared_server != null else MockServer.new()
+
+
 func connect_to(_host: String, _port: int) -> Error:
+	conn = {"state": Opcodes.STATE_UNAUTHENTICATED}
 	_pending_connect = true
 	return OK
 
@@ -25,7 +33,7 @@ func send(opcode: int, payload: PackedByteArray, _channel: int = CHANNEL_RELIABL
 	var fields: Variant = PacketCodec.read_fields(packet["opcode"], packet["payload"])
 	if fields == null:
 		return  # a real server would close the connection; the tests check this path elsewhere
-	for reply in server.handle(packet["opcode"], fields):
+	for reply in server.handle(packet["opcode"], fields, conn):
 		_inbox.append(PacketCodec.encode(reply[0], PacketCodec.write_fields(reply[0], reply[1])))
 
 
