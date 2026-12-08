@@ -1,0 +1,45 @@
+###############################################################################
+# s01_accounts.conf.dist · Cuentas y acceso (docs/sistemas/01-cuentas-y-acceso.md)
+#
+# Valores por defecto. Cámbialos en authserver.conf (gana siempre).
+###############################################################################
+
+# --- Clave de los resúmenes de IPs y correos (BLAKE2b con clave) ------------
+# 64 caracteres hexadecimales. NUNCA en el repositorio: ponla solo en el
+# authserver.conf local. Vacía = clave aleatoria en cada arranque (los baneos
+# de IP no sobreviven a un reinicio; solo para desarrollo).
+Auth.HashKey =
+
+# --- Registro (R2-R6) ------------------------------------------------------
+# Edad mínima declarada (edad de consentimiento digital en España: 14).
+Auth.MinimumAge = 14
+# Versiones vigentes de la política de privacidad y de las normas.
+Auth.PrivacyVersion = 1
+Auth.RulesVersion = 1
+Auth.RegistrationsPerIpPerDay = 3
+# Lista de contraseñas comunes. Vacío = la de server/data/s01_accounts/.
+# Auth.CommonPasswordsFile =
+
+# --- Argon2id (R7-R9; mínimos de OWASP) ------------------------------------
+Auth.Argon2MemoryKiB = 19456
+Auth.Argon2Iterations = 2
+Auth.Argon2Parallelism = 1
+# Hashes a la vez y peticiones esperando turno. Con las dos llenas: LOGON_SERVER_BUSY.
+Auth.Argon2MaxConcurrent = 2
+Auth.Argon2MaxWaiting = 16
+
+# --- Límite de intentos (R17-R19), en memoria -------------------------------
+Auth.LoginWindowSeconds = 900
+Auth.MaxAccountFailures = 5
+Auth.MaxIpFailures = 20
+Auth.LoginLockSeconds = 900
+Auth.TicketsPerMinute = 3
+
+# --- RGPD y recuperación (R40-R44) -----------------------------------------
+Auth.DeleteGraceDays = 14
+Auth.RecoveryCodeSeconds = 1800
+Auth.RecoveryRequestsPerHour = 3
+Auth.RecoveryMaxAttempts = 5
+
+# Cada cuánto se desactivan las suspensiones caducadas y se ejecutan los borrados.
+Auth.MaintenanceIntervalSeconds = 60
