@@ -5,4 +5,11 @@
 
 Guía de estilo y reglas en [`docs/arte/guia-de-arte.md`](../docs/arte/guia-de-arte.md).
 
-**Estado:** vacío.
+Estructura:
+- `palettes/lpc.json`: la paleta fija.
+- `sprites/<grupo>/*.sprite`: las piezas como texto (formato en `tools/art/sprite.py`).
+- `build/`: PNG y hojas de revisión generadas por `tools/art/` (no se versiona).
+
+Qué hay que pintar: [`docs/arte/catalogo-de-assets.md`](../docs/arte/catalogo-de-assets.md).
+
+**Estado:** lote 1a (terreno base v0.1, 36 tiles) hecho.

@@ -37,6 +37,23 @@ El pixel art no se dibuja con una herramienta: se **escribe**.
 3. Una **página de revisión** enseña las piezas a escala, junto a personajes LPC y sobre el terreno, antes de darlas por buenas.
 4. En Godot: filtro de textura en "nearest" (sin suavizado), ajuste al píxel y escala de pantalla en múltiplos enteros.
 
+**Qué hay que pintar:** el [catálogo de assets](catalogo-de-assets.md) lista todas las piezas (id, tamaño, variantes y versión). Manda sobre el inventario aproximado de más abajo.
+
+**Cómo está montado (`tools/art/`):**
+
+| Paso | Archivo | Qué hace |
+|---|---|---|
+| Paleta | `art/palettes/lpc.json` | Rampas de color de oscuro a claro; ninguna pieza usa colores de fuera |
+| Pieza | `art/sprites/<grupo>/<id>.sprite` | Cabecera (id, tamaño, tipo, etiquetas, leyenda, variantes de paleta, colisión) y la cuadrícula de caracteres; los fotogramas se separan con `~~~` |
+| Generadores | `tools/art/gen_*.py` | Escriben los `.sprite` de lo repetitivo con semilla fija (mismo resultado siempre) |
+| Render y control | `python tools/art/build.py` | PNG en `art/build/png/` (no se versiona) y control de calidad de cada pieza; falla si una pieza incumple una regla |
+| Revisión | `python tools/art/review.py <grupo>` | Hoja con las piezas a escala, repetidas como en el mundo, junto a referencias LPC y un personaje LPC |
+| Progreso | `python tools/art/catalog.py` | Cuánto del catálogo está pintado y aprobado |
+
+**Control de calidad automático** (las reglas de la tabla de arriba que una máquina puede medir): tamaños múltiplos de 16, solo colores de la paleta, rampas con sombras hacia el morado y luces hacia el amarillo, nada de negro salvo en personajes, la única semitransparencia es la sombra `#322125` al 60 %, pocos colores por pieza, sin ruido ni tramado, tiles sin costuras, centro tranquilo en los tiles base, luz desde arriba, contraste con el suelo y margen transparente en los iconos. Lo que no se puede medir (si "se ve LPC") se decide en la hoja de revisión.
+
+**Colisiones:** el movimiento es libre y las colisiones las calcula el servidor. Todo objeto que bloquea el paso lleva la etiqueta `blocks` y una forma en la cabecera de su sprite, en píxeles desde la esquina superior izquierda: `collision: rect x,y,w,h` o `collision: circle cx,cy,r`. Cubre solo la base (el tronco, no la copa), para que los personajes puedan pasar por detrás de la copa.
+
 **Para que el volumen sea viable:**
 - **Variantes por paleta:** una armadura, una roca o un árbol se dibujan una vez y salen en varios colores intercambiando la paleta (hierro, acero, bronce; árbol de verano, otoño, nevado).
 - **Generadores con semilla para lo repetitivo:** variaciones de hierba, piedra, arbustos y rocas.

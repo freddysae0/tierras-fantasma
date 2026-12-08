@@ -1,0 +1,123 @@
+"""Tests of the art pipeline: sprite format, quality checks and catalog.
+
+    python -m unittest discover -s tools/art/tests -v
+"""
+
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from catalog import count_done, parse_catalog  # noqa: E402
+from checks import (check_collision, check_no_black, check_palette, check_seamless,  # noqa: E402
+                    check_sprite)
+from sprite import Palette, Sprite, from_pixels  # noqa: E402
+
+PALETTE = Palette.load()
+
+ICON = """id: icon.test
+size: 16x16
+kind: icon
+legend:
+  . = clear
+  a = iron.1
+  b = iron.3
+variants:
+  copper = iron>copper
+---
+""" + "\n".join(["." * 16] + ["." + "b" * 14 + "."] * 7 + ["." + "a" * 14 + "."] * 7 + ["." * 16]) + "\n"
+
+
+def tile_from(rows, tags=("seamless",)):
+    return from_pixels("terrain.test", "tile", [rows], tags)
+
+
+class SpriteFormat(unittest.TestCase):
+    def test_parse_and_dump_round_trip(self):
+        sprite = Sprite.parse(ICON)
+        again = Sprite.parse(sprite.dump())
+        self.assertEqual((again.id, again.width, again.kind), ("icon.test", 16, "icon"))
+        self.assertEqual(again.frames, sprite.frames)
+        self.assertEqual(again.variants, {"copper": {"iron": "copper"}})
+
+    def test_variant_swaps_the_ramp(self):
+        sprite = Sprite.parse(ICON)
+        base = sprite.render(PALETTE)[0].getpixel((1, 1))
+        copper = sprite.render(PALETTE, {"iron": "copper"})[0].getpixel((1, 1))
+        self.assertNotEqual(base, copper)
+        self.assertEqual([o for o, _ in sprite.outputs()], ["icon.test", "icon.test@copper"])
+
+    def test_missing_separator_is_an_error(self):
+        with self.assertRaises(ValueError):
+            Sprite.parse("id: x\nsize: 16x16\nkind: icon\n")
+
+
+class QualityChecks(unittest.TestCase):
+    def test_a_correct_icon_passes(self):
+        sprite = Sprite.parse(ICON)
+        self.assertEqual(check_sprite(sprite, sprite.render(PALETTE), PALETTE), [])
+
+    def test_flat_ramp_fails_the_palette_rule(self):
+        flat = Palette({"grey": ["#333366", "#666699", "#9999cc"]}, "#322125", 153)
+        self.assertTrue(check_palette(flat))
+        self.assertEqual(check_palette(PALETTE), [])
+
+    def test_black_outline_fails_except_for_characters(self):
+        rows = [["grass.2"] * 32 for _ in range(32)]
+        sprite = tile_from(rows)
+        black = Palette({"grass": ["#000000", "#111111", "#2f8136"]}, "#322125", 153)
+        frame = sprite.render(black)[0]
+        frame.putpixel((3, 3), (0, 0, 0, 255))
+        self.assertTrue(check_no_black(sprite, frame))
+        sprite.kind = "character"
+        self.assertEqual(check_no_black(sprite, frame), [])
+
+    def test_tile_that_does_not_wrap_fails_seamless(self):
+        ramp = ["grass.0", "grass.1", "grass.2", "grass.3", "grass.4", "grass.5"]
+        gradient = [[ramp[x * 6 // 32] for x in range(32)] for _ in range(32)]
+        sprite = tile_from(gradient)
+        self.assertTrue(check_seamless(sprite, sprite.render(PALETTE)[0]))
+
+    def test_feature_crossing_the_edge_passes_seamless(self):
+        rows = [["grass.2"] * 32 for _ in range(32)]
+        for y in (10, 11, 20):
+            rows[y] = ["grass.4"] * 32  # stripes like a furrow, one touching nothing special
+        rows[31] = ["grass.1"] * 32
+        rows[0] = ["grass.1"] * 32      # a band split across the top and bottom edge
+        sprite = tile_from(rows)
+        self.assertEqual(check_seamless(sprite, sprite.render(PALETTE)[0]), [])
+
+    def test_blocking_object_needs_a_collision_shape_inside_it(self):
+        sprite = Sprite.parse(ICON)
+        sprite.kind, sprite.tags = "object", {"blocks"}
+        self.assertTrue(check_collision(sprite))
+        sprite.collision = "circle 8,12,3"
+        self.assertEqual(check_collision(sprite), [])
+        sprite.collision = "rect 10,10,20,4"
+        self.assertTrue(check_collision(sprite))
+
+
+class Catalog(unittest.TestCase):
+    TABLE = """## 2. Naturaleza
+| id | Qué es | Tamaño | Variantes | Uds | Versión |
+|---|---|---|---|---|---|
+| nature.oak | Roble | 96×128 | summer, autumn, snow | 3 | 0.1 |
+| icon.sword | Espada | 32×32 | 6 | 6 | 0.1 (3) |
+| nature.yew | Tejo | 96×128 | 2 | 2 | 0.3 |
+"""
+
+    def test_rows_units_and_partial_versions(self):
+        rows = parse_catalog(self.TABLE)
+        self.assertEqual([r.id for r in rows], ["nature.oak", "icon.sword", "nature.yew"])
+        self.assertEqual([r.units_v01 for r in rows], [3, 3, 0])
+        self.assertEqual(rows[0].group, "2. Naturaleza")
+
+    def test_count_done_matches_variants_and_frames_only(self):
+        passing = ["nature.oak", "nature.oak@autumn", "nature.oaken", "terrain.water#2"]
+        self.assertEqual(count_done("nature.oak", passing), 2)
+        self.assertEqual(count_done("terrain.water", passing), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

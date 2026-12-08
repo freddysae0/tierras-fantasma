@@ -23,6 +23,7 @@ Se construye en público, con agentes, como hilo conductor de un curso de YouTub
 | Documentos de funcionalidades grandes en curso | [`odd/tasks/`](odd/tasks/) |
 | Los subagentes de ODD (explorador, escritor, verificador): fuente única y generador para cada herramienta | [`tools/agentes/`](tools/agentes/) |
 | Índice de toda la documentación | [`docs/README.md`](docs/README.md) |
+| **Todos los assets que hay que pintar** (id, tamaño, versión) y el pipeline de arte | [`docs/arte/catalogo-de-assets.md`](docs/arte/catalogo-de-assets.md), [`tools/art/`](tools/art/) |
 
 ## Estructura del monorepo
 

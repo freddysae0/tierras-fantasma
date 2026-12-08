@@ -8,5 +8,6 @@
 | `arquitectura/` | [multijugador.md](arquitectura/multijugador.md) | authserver y worldserver, cuentas y personajes, bases de datos, protocolo, movimiento, batallas, stack del servidor |
 | `arquitectura/` | [emuladores-wow.md](arquitectura/emuladores-wow.md) | Lo que aprendemos de TrinityCore, AzerothCore y CMaNGOS |
 | `proceso/` | [odd.md](proceso/odd.md) | Cómo trabajamos: Organic Driven Development (ODD) |
+| `arte/` | [catalogo-de-assets.md](arte/catalogo-de-assets.md) | Todas las piezas de arte que hay que pintar: id, tamaño, variantes, versión y orden de producción |
 
 Cuando se añadan documentos nuevos (protocolo de red, esquema de base de datos, decisiones de arquitectura), van en la carpeta que les toque y se apuntan aquí y en [`AGENTS.md`](../AGENTS.md).
