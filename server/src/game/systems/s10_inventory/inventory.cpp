@@ -215,10 +215,37 @@ std::uint32_t Inventory::fill(Slots& slots, const ItemInfo& item, std::uint32_t 
     return count - left;
 }
 
+// 10 keeps where each item is; 09 keeps each instance (durability, binding,
+// ledger). After every change, new guids become 09 instances, guids that are
+// gone are destroyed there and changed stack sizes are updated.
+void Inventory::sync_instances(Player& player, const Slots& before, const Slots& after) {
+    auto* items = world_.services().get<IItems>();
+    if (!items) return;
+    std::map<std::uint64_t, const ItemStack*> old_by_guid, new_by_guid;
+    for (const auto& [key, stack] : before) {
+        if (stack.guid) old_by_guid[stack.guid] = &stack;
+    }
+    for (const auto& [key, stack] : after) {
+        if (stack.guid) new_by_guid[stack.guid] = &stack;
+    }
+    for (const auto& [guid, stack] : new_by_guid) {
+        auto it = old_by_guid.find(guid);
+        if (it == old_by_guid.end()) {
+            items->adopt_instance(player, guid, stack->item_id, stack->count, ItemSource::inventory);
+        } else if (it->second->count != stack->count) {
+            items->set_instance_count(player, guid, stack->count);
+        }
+    }
+    for (const auto& [guid, stack] : old_by_guid) {
+        if (!new_by_guid.contains(guid)) items->destroy_instance(player, guid, ItemSource::inventory);
+    }
+}
+
 OpResult Inventory::commit(Player& player, Slots next, std::uint32_t request_id) {
     auto& state = player.get_or_add<InventoryState>();
     Slots before = std::exchange(state.slots, std::move(next));
     const Slots& after = state.slots;
+    sync_instances(player, before, after);
 
     std::set<SlotKey> changed;
     for (const auto& [key, stack] : before) {
@@ -441,6 +468,12 @@ std::uint32_t Inventory::equipped_item(const Player& player, std::uint8_t slot) 
     if (slot >= kBagSlotStart + kBagSlotCount) return 0;
     const ItemStack* stack = find(slots_of(player), {0, slot});
     return stack ? stack->item_id : 0;
+}
+
+std::uint64_t Inventory::equipped_item_guid(const Player& player, std::uint8_t slot) const {
+    if (slot >= kBagSlotStart + kBagSlotCount) return 0;
+    const ItemStack* stack = find(slots_of(player), {0, slot});
+    return stack ? stack->guid : 0;
 }
 
 float Inventory::average_item_level(const Player& player) const {

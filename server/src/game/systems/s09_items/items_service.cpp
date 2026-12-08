@@ -31,7 +31,7 @@ const char* source_name(ItemSource source) {
     static const char* names[] = {"LOOT_CREATURE", "LOOT_GATHER",  "LOOT_BATTLE",     "VENDOR_BUY",    "VENDOR_SELL",
                                   "CRAFT_RESULT",  "CRAFT_REAGENT", "CRAFT_FAIL_LOSS", "TRADE",         "MAIL",
                                   "MAIL_EXPIRED",  "AUCTION",      "BATTLE_SUPPLY",   "DESTROY_BY_PLAYER", "QUEST",
-                                  "USE",           "GM",           "STARTING_GEAR"};
+                                  "USE",           "GM",           "STARTING_GEAR", "INVENTORY"};
     const auto index = static_cast<std::size_t>(source);
     return index < std::size(names) ? names[index] : "UNKNOWN";
 }
@@ -123,6 +123,21 @@ std::uint64_t ItemsService::create_instance(Player& player, std::uint32_t item_i
     if (!item || count < 1 || count > item->max_stack) return 0;
     const std::uint64_t guid = next_item_guid();
     if (guid == 0) return 0;
+    return store_instance(player, guid, *item, count, source, creator) ? guid : 0;
+}
+
+bool ItemsService::adopt_instance(Player& player, std::uint64_t guid, std::uint32_t item_id, std::uint32_t count,
+                                  ItemSource source) {
+    const ItemInfo* item = info(item_id);
+    if (!item || guid == 0 || count < 1 || count > std::max<std::uint32_t>(item->max_stack, 1)) return false;
+    if (auto* owned = player.get<ItemInstances>(); owned && owned->items.contains(guid)) return true;
+    return store_instance(player, guid, *item, count, source, {});
+}
+
+bool ItemsService::store_instance(Player& player, std::uint64_t guid, const ItemInfo& item_ref, std::uint32_t count,
+                                  ItemSource source, ObjectGuid creator) {
+    const ItemInfo* item = &item_ref;
+    const std::uint32_t item_id = item->id;
 
     ItemInstance instance;
     instance.guid = guid;
@@ -173,7 +188,7 @@ std::uint64_t ItemsService::create_instance(Player& player, std::uint32_t item_i
     metrics().increment(std::string("items_created_total{reason=") + reason + ",quality=" + quality_name(item->quality) + "}");
     if (instance.bound) log::info("item.bound", {{"guid", guid}, {"entry", item_id}, {"bind_type", item->bonding}});
     send_instance_data(player, instance);
-    return guid;
+    return true;
 }
 
 bool ItemsService::destroy_instance(Player& player, std::uint64_t guid, ItemSource source) {
@@ -252,6 +267,41 @@ bool ItemsService::use_charge(Player& player, std::uint64_t guid) {
         return true;
     }
     return destroy_instance(player, guid, ItemSource::use);
+}
+
+// Bridge between the stat model of 09 (idea.md: attack, defense, energy,
+// health, crit, energy regen) and the WoW-style model of 03 (strength...
+// spirit, ratings). Pending to unify: docs/sistemas/decisiones-pendientes.md C9.
+UnitStatBonuses ItemsService::stat_bonuses(std::uint32_t item_id) const {
+    UnitStatBonuses out;
+    const ItemInfo* item = catalog_.find(item_id);
+    if (!item) return out;
+    out.armor = static_cast<std::int32_t>(item->armor);
+    out.block_value = static_cast<std::int32_t>(item->block);
+    out.weapon_speed_ms = item->weapon_speed_ms;
+    out.shield = item->inventory_type == 16;
+    auto primary = [&](Stat stat, std::int32_t v) { out.primary[static_cast<std::size_t>(stat)] += v; };
+    for (const auto& line : item->stats) {
+        const std::int32_t v = line.value;
+        switch (static_cast<ItemStat>(line.type)) {
+            case ItemStat::attack:
+                out.attack_power += 2 * v;
+                out.ranged_attack_power += 2 * v;
+                out.spell_power += v;
+                break;
+            case ItemStat::defense: out.armor += 10 * v; break;
+            case ItemStat::energy: primary(Stat::intellect, v); break;
+            case ItemStat::health: primary(Stat::stamina, v); break;
+            case ItemStat::crit:
+                for (auto r : {CombatRating::crit_melee, CombatRating::crit_ranged, CombatRating::crit_spell}) {
+                    out.ratings[static_cast<std::size_t>(r)] += v;
+                }
+                break;
+            case ItemStat::energy_regen: primary(Stat::spirit, v); break;
+            default: break;
+        }
+    }
+    return out;
 }
 
 ItemBonuses ItemsService::bonuses(const Player& player, std::uint64_t guid) const {

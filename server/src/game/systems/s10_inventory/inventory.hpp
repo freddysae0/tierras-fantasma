@@ -92,9 +92,11 @@ public:
     std::uint32_t count_item(const Player& player, std::uint32_t item_id) const override;
     std::uint32_t free_slots(const Player& player) const override;
     std::uint32_t equipped_item(const Player& player, std::uint8_t slot) const override;
+    std::uint64_t equipped_item_guid(const Player& player, std::uint8_t slot) const override;
     float average_item_level(const Player& player) const override;
 
 private:
+    void sync_instances(Player& player, const Slots& before, const Slots& after);
     const ItemInfo* info(std::uint32_t item_id) const;
     std::uint8_t container_size(const Slots& slots, std::uint8_t container) const;
     // Backpack, then each equipped bag, in order: where loose items go.

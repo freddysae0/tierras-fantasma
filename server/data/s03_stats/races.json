@@ -1,0 +1,13 @@
+{
+  "notes": "player_race_stat_mods (docs/sistemas/03-atributos-y-recursos.md): se suman a la base de clase. Suman 0 o casi: la raza da personalidad, no decide.",
+  "races": [
+    {"race_id": 1, "code": "human", "strength": 0, "agility": 0, "stamina": 0, "intellect": 0, "spirit": 1},
+    {"race_id": 2, "code": "dwarf", "strength": 2, "agility": -2, "stamina": 2, "intellect": -1, "spirit": -1},
+    {"race_id": 3, "code": "elf", "strength": -2, "agility": 3, "stamina": -1, "intellect": 1, "spirit": -1},
+    {"race_id": 4, "code": "gnome", "strength": -3, "agility": 2, "stamina": -1, "intellect": 3, "spirit": -1},
+    {"race_id": 5, "code": "orc", "strength": 3, "agility": -2, "stamina": 1, "intellect": -3, "spirit": 1},
+    {"race_id": 6, "code": "troll", "strength": 1, "agility": 2, "stamina": 0, "intellect": -3, "spirit": 0},
+    {"race_id": 7, "code": "goblin", "strength": -2, "agility": 2, "stamina": -1, "intellect": 2, "spirit": -1},
+    {"race_id": 8, "code": "undead", "strength": -1, "agility": -1, "stamina": 0, "intellect": -1, "spirit": 3}
+  ]
+}

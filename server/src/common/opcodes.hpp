@@ -119,6 +119,12 @@ enum class ObjectType : std::uint8_t {
     OBJECT_GAMEOBJECT = 3,
 };
 
+// Postura de un personaje (03, R9-R10): sentado regenera ×1,33 fuera de combate.
+enum class StandState : std::uint8_t {
+    STAND_STATE_STAND = 0,
+    STAND_STATE_SIT = 1,
+};
+
 // Motivo de SMSG_INVENTORY_ERROR (10-inventario-y-equipo.md, R25). Los textos para el jugador van en la tabla de textos del cliente.
 enum class InventoryError : std::uint8_t {
     INV_ITEM_NOT_FOUND = 0,
@@ -222,6 +228,11 @@ enum class Opcode : std::uint16_t {
     SMSG_MOVE_UPDATE = 0x0062,  // worldserver · guid:u64, x:f32, y:f32, facing:u8, moving:u8, server_tick:u32
     CMSG_MOVE_INPUT = 0x0070,  // worldserver · sequence:u32, direction:u8
     SMSG_MOVE_ACK = 0x0071,  // worldserver · sequence:u32, x:f32, y:f32, speed:f32
+    SMSG_UNIT_STATS = 0x0300,  // worldserver · power_type:u8, secondary_power_type:u8, stats:[base:u32, total:u32], max_health:u32, max_power:u32, armor:u32, attack_power:u32, ranged_attack_power:u32, spell_power:u32, crit_melee:f32, crit_ranged:f32, crit_spell:f32, dodge:f32, parry:f32, block:f32, block_value:u32, haste:f32, hit_melee:f32, hit_spell:f32, mana_per_5:u32, resistances:[value:i32]
+    SMSG_UNIT_HEALTH = 0x0301,  // worldserver · guid:u64, health:u32, max_health:u32, power_type:u8, power:u32, max_power:u32, secondary_power:u8
+    CMSG_REQUEST_STATS = 0x0302,  // worldserver · sin campos
+    CMSG_STAND_STATE_CHANGE = 0x0303,  // worldserver · state:StandState
+    SMSG_STAND_STATE_UPDATE = 0x0304,  // worldserver · guid:u64, state:StandState
     CMSG_ITEM_QUERY = 0x0900,  // worldserver · entry:u32
     SMSG_ITEM_QUERY_RESPONSE = 0x0901,  // worldserver · entry:u32, found:u8, name:string, description:string, quality:u8, item_class:u8, item_subclass:u8, inventory_type:u8, item_level:u16, required_level:u8, allowed_classes:u32, allowed_races:u32, bonding:u8, max_stack:u32, max_count:u16, unique_equipped:u8, bag_slots:u8, buy_price:u32, sell_price:u32, armor:u32, block:u32, damage_min:u32, damage_max:u32, weapon_speed_ms:u32, max_durability:u32, stats:[type:u8, value:i32], icon_key:string, display_id:u32, flags:u32
     SMSG_ITEM_INSTANCE_DATA = 0x0902,  // worldserver · item_guid:u64, entry:u32, count:u32, durability:u32, max_durability:u32, bound:u8, charges:u16, creator_guid:u64
@@ -281,6 +292,11 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::SMSG_MOVE_UPDATE: return 2;
         case Opcode::CMSG_MOVE_INPUT: return 2;
         case Opcode::SMSG_MOVE_ACK: return 2;
+        case Opcode::SMSG_UNIT_STATS: return 2;
+        case Opcode::SMSG_UNIT_HEALTH: return 2;
+        case Opcode::CMSG_REQUEST_STATS: return 2;
+        case Opcode::CMSG_STAND_STATE_CHANGE: return 2;
+        case Opcode::SMSG_STAND_STATE_UPDATE: return 2;
         case Opcode::CMSG_ITEM_QUERY: return 2;
         case Opcode::SMSG_ITEM_QUERY_RESPONSE: return 2;
         case Opcode::SMSG_ITEM_INSTANCE_DATA: return 2;
@@ -340,6 +356,11 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::SMSG_MOVE_UPDATE: return "SMSG_MOVE_UPDATE";
         case Opcode::CMSG_MOVE_INPUT: return "CMSG_MOVE_INPUT";
         case Opcode::SMSG_MOVE_ACK: return "SMSG_MOVE_ACK";
+        case Opcode::SMSG_UNIT_STATS: return "SMSG_UNIT_STATS";
+        case Opcode::SMSG_UNIT_HEALTH: return "SMSG_UNIT_HEALTH";
+        case Opcode::CMSG_REQUEST_STATS: return "CMSG_REQUEST_STATS";
+        case Opcode::CMSG_STAND_STATE_CHANGE: return "CMSG_STAND_STATE_CHANGE";
+        case Opcode::SMSG_STAND_STATE_UPDATE: return "SMSG_STAND_STATE_UPDATE";
         case Opcode::CMSG_ITEM_QUERY: return "CMSG_ITEM_QUERY";
         case Opcode::SMSG_ITEM_QUERY_RESPONSE: return "SMSG_ITEM_QUERY_RESPONSE";
         case Opcode::SMSG_ITEM_INSTANCE_DATA: return "SMSG_ITEM_INSTANCE_DATA";

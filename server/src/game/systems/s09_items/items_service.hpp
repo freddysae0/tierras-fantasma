@@ -46,11 +46,14 @@ public:
     std::vector<const ItemInstance*> instances(const Player& player) const override;
     std::uint64_t create_instance(Player& player, std::uint32_t item_id, std::uint32_t count, ItemSource source,
                                   ObjectGuid creator = {}) override;
+    bool adopt_instance(Player& player, std::uint64_t guid, std::uint32_t item_id, std::uint32_t count,
+                        ItemSource source) override;
     bool destroy_instance(Player& player, std::uint64_t guid, ItemSource source) override;
     bool set_instance_count(Player& player, std::uint64_t guid, std::uint32_t count) override;
     bool bind(Player& player, std::uint64_t guid) override;
     bool use_charge(Player& player, std::uint64_t guid) override;
     ItemBonuses bonuses(const Player& player, std::uint64_t guid) const override;
+    UnitStatBonuses stat_bonuses(std::uint32_t item_id) const override;
     void apply_death_durability_loss(Player& player, ObjectGuid killer) override;
     void apply_spirit_healer_durability_loss(Player& player) override;
     std::uint64_t repair_cost(const Player& player, std::uint64_t guid) const override;
@@ -62,6 +65,8 @@ public:
     void write_query_response(std::uint32_t entry, Session& session) const;
 
 private:
+    bool store_instance(Player& player, std::uint64_t guid, const ItemInfo& item, std::uint32_t count,
+                        ItemSource source, ObjectGuid creator);
     ItemInstance* find_mut(Player& player, std::uint64_t guid);
     std::uint64_t cost_of(const ItemInstance& item) const;
     // Lowers durability by pct % of the max; returns true if something changed.

@@ -4,6 +4,7 @@
 // changing or removing one breaks other systems: avoid it.
 #pragma once
 
+#include "game/core/contracts/s03_stats.hpp"  // UnitStatBonuses (added by 03)
 #include "game/core/entity.hpp"
 
 #include <cstdint>
@@ -24,7 +25,8 @@ enum ItemFlag : std::uint32_t { item_flag_no_destroy = 1u << 0, item_flag_no_sel
 // Why an item is created or destroyed (item_ledger.reason).
 enum class ItemSource : std::uint8_t {
     loot_creature, loot_gather, loot_battle, vendor_buy, vendor_sell, craft_result, craft_reagent, craft_fail_loss,
-    trade, mail, mail_expired, auction, battle_supply, destroy_by_player, quest, use, gm, starting_gear
+    trade, mail, mail_expired, auction, battle_supply, destroy_by_player, quest, use, gm, starting_gear,
+    inventory  // created or removed by 10 without a more specific reason
 };
 
 // One real item (characters.item_instance). The guid never changes.
@@ -106,6 +108,10 @@ public:
                                           ItemSource /*source*/, ObjectGuid /*creator*/ = {}) { return 0; }
     // Destroys it (logical delete + ledger row). False if the player does not own it.
     virtual bool destroy_instance(Player& /*player*/, std::uint64_t /*guid*/, ItemSource /*source*/) { return false; }
+    // Like create_instance, but with a guid that 10 already took from
+    // next_item_guid() (10 places stacks first and tells 09 afterwards).
+    virtual bool adopt_instance(Player& /*player*/, std::uint64_t /*guid*/, std::uint32_t /*item_id*/,
+                                std::uint32_t /*count*/, ItemSource /*source*/) { return false; }
     // Stack size after a split/merge done by 10. False if out of [1, max_stack].
     virtual bool set_instance_count(Player& /*player*/, std::uint64_t /*guid*/, std::uint32_t /*count*/) { return false; }
     // Soulbinds it (ON_EQUIP after the client confirmed, ON_USE when used).
@@ -123,6 +129,10 @@ public:
     virtual std::uint64_t repair_cost(const Player& /*player*/, std::uint64_t /*guid*/) const { return 0; }
     // Repairs and charges through IMoney; nothing changes if the money is not enough (R22). Called by 11.
     virtual RepairResult repair(Player& /*player*/, std::uint64_t /*guid*/) { return {}; }
+
+    // Added by 03: primary stats, armor, ratings and weapon speed of a template,
+    // summed by 03 over the equipped items. Default: the item gives nothing.
+    virtual UnitStatBonuses stat_bonuses(std::uint32_t /*item_id*/) const { return {}; }
 };
 
 }  // namespace tf
