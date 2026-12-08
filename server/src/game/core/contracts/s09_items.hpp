@@ -4,6 +4,7 @@
 // changing or removing one breaks other systems: avoid it.
 #pragma once
 
+#include "game/core/contracts/s03_stats.hpp"  // UnitStatBonuses (added by 03)
 #include "game/core/entity.hpp"
 
 #include <cstdint>
@@ -37,6 +38,9 @@ public:
     virtual const ItemInfo* info(std::uint32_t item_id) const = 0;
     virtual bool can_use(const Player& player, std::uint32_t item_id) const = 0;  // class, level, proficiency
     virtual std::uint64_t next_item_guid() = 0;  // unique instance id for a new item
+    // Added by 03: primary stats, armor, ratings and weapon speed of a template,
+    // summed by 03 over the equipped items. Default: the item gives nothing.
+    virtual UnitStatBonuses stat_bonuses(std::uint32_t /*item_id*/) const { return {}; }
 };
 
 }  // namespace tf
