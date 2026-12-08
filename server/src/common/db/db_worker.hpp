@@ -9,7 +9,9 @@
 
 #include "common/db/database.hpp"
 
+#include <chrono>
 #include <condition_variable>
+#include <cstdint>
 #include <deque>
 #include <functional>
 #include <memory>
@@ -18,6 +20,17 @@
 #include <thread>
 
 namespace tf::db {
+
+// Health of one worker (docs/sistemas/24-persistencia.md, R5). A "window" is
+// the time since the last take_stats(): the world logs it as db.stats.
+struct DbWorkerStats {
+    std::size_t queued = 0;      // jobs waiting right now
+    std::size_t max_queued = 0;  // deepest queue in this window
+    std::uint64_t jobs = 0;      // jobs finished in this window
+    std::uint64_t errors = 0;    // jobs that threw
+    std::chrono::microseconds total_job_time{0};
+    std::chrono::microseconds max_job_time{0};
+};
 
 class DbWorker {
 public:
@@ -44,12 +57,17 @@ public:
 
     std::size_t queued() const;
 
+    // Metrics of the current window; take_stats() also starts a new one.
+    DbWorkerStats stats() const;
+    DbWorkerStats take_stats();
+
     // Direct access for startup code (migrations, loading content) before the
     // world loop starts. Never use it from the tick.
     Database& startup_connection() { return *db_; }
 
 private:
     void run();
+    void run_job(const Job& job);
 
     std::unique_ptr<Database> db_;
     Mode mode_;
@@ -60,6 +78,7 @@ private:
     std::deque<Callback> finished_;
     bool busy_ = false;
     bool stopping_ = false;
+    DbWorkerStats stats_;
     std::thread thread_;
 };
 

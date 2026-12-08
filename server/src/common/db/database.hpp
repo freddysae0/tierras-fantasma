@@ -71,6 +71,15 @@ public:
     int changes() const;  // rows changed by the last statement
     const std::string& path() const { return path_; }
 
+    // --- SQLite-only maintenance (docs/sistemas/24-persistencia.md) ---
+    // Hot copy of the whole database into the file `dest_path` (created or
+    // overwritten) with the online backup API: other connections may keep
+    // writing meanwhile. Throws DbError. See common/db/backup.hpp for the
+    // safe wrapper (temporary file, naming, retention).
+    void backup_to(const std::string& dest_path);
+    // PRAGMA integrity_check: {"ok"} when healthy, otherwise one line per problem.
+    std::vector<std::string> integrity_check();
+
 private:
     Database(sqlite3* db, std::string path) : db_(db), path_(std::move(path)) {}
     sqlite3* db_;

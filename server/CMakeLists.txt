@@ -37,6 +37,7 @@ add_library(tf_common STATIC
   src/common/shutdown.cpp
   src/common/tick.cpp
   src/common/tls_init.cpp
+  src/common/db/backup.cpp
   src/common/db/database.cpp
   src/common/db/db_worker.cpp
   src/common/db/migrations.cpp
@@ -130,6 +131,12 @@ add_executable(tf_mockclient tools/mockclient/main.cpp tests/support/mock_client
 target_include_directories(tf_mockclient PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(tf_mockclient PRIVATE tf_common)
 tf_strict_warnings(tf_mockclient)
+
+# Database maintenance CLI (docs/sistemas/24-persistencia.md): migrate,
+# status, backup, restore and integrity check of the SQLite files.
+add_executable(tf_dbtool tools/dbtool/main.cpp)
+target_link_libraries(tf_dbtool PRIVATE tf_common)
+tf_strict_warnings(tf_dbtool)
 
 # ---------------------------------------------------------------------------
 # Tests: tests/*.cpp, tests/support/*.cpp and src/game/systems/*/tests/*.cpp

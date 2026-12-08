@@ -15,6 +15,7 @@
 #include "game/core/content.hpp"
 #include "game/core/entity.hpp"
 #include "game/core/events.hpp"
+#include "game/core/guid_generator.hpp"
 #include "game/core/services.hpp"
 #include "game/core/system.hpp"
 
@@ -68,6 +69,8 @@ public:
     ContentStore& content() { return *deps_.content; }
     db::DbWorker& auth_db() { return *deps_.auth_db; }
     db::DbWorker& characters_db() { return *deps_.characters_db; }
+    // Persistent guids per type, seeded from the database (24-persistencia.md R14).
+    GuidGenerator& guids() { return guids_; }
 
     // Milliseconds since the world started (game clock, monotonic).
     std::uint64_t now_ms() const { return now_ms_; }
@@ -107,6 +110,7 @@ private:
     EventBus events_;
     ServiceRegistry services_;
     CharacterStore character_store_;
+    GuidGenerator guids_;
     std::vector<std::unique_ptr<System>> systems_;
 
     std::unordered_map<std::uint64_t, std::unique_ptr<Session>> sessions_;
