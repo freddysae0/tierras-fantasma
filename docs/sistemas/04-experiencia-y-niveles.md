@@ -1,6 +1,6 @@
 # Experiencia y niveles
 
-> **Estado:** spec, sin implementar. · **Versión del juego:** v0.1 (criaturas, exploración, recolección, fabricación, Brechas, descanso, bono humano) / v0.2 (reparto en grupo) / v0.3 (misiones) · **Depende de:** personajes (`02-personajes.md`), [03 · Atributos y recursos](03-atributos-y-recursos.md), [05 · Combate](05-combate.md) (quién mata a quién), [06 · Habilidades, talentos y auras](06-habilidades-talentos-y-auras.md), [08 · Criaturas y PNJ](08-criaturas-y-pnj.md), profesiones (`13-profesiones-y-fabricacion.md`), social y grupos (`15-social-grupos-y-hermandades.md`), mundo y zonas (`17-mundo-zonas-y-viaje.md`), batallas por las Brechas (`18-brechas-y-jcj.md`)
+> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 (criaturas, exploración, recolección, fabricación, Brechas, descanso, bono humano) / v0.2 (reparto en grupo) / v0.3 (misiones) · **Depende de:** personajes (`02-personajes.md`), [03 · Atributos y recursos](03-atributos-y-recursos.md), [05 · Combate](05-combate.md) (quién mata a quién), [06 · Habilidades, talentos y auras](06-habilidades-talentos-y-auras.md), [08 · Criaturas y PNJ](08-criaturas-y-pnj.md), profesiones (`13-profesiones-y-fabricacion.md`), social y grupos (`15-social-grupos-y-hermandades.md`), mundo y zonas (`17-mundo-zonas-y-viaje.md`), batallas por las Brechas (`18-brechas-y-jcj.md`)
 
 ## Qué es
 Los personajes empiezan en el nivel 1 y suben hasta un **nivel máximo** ganando **experiencia** (PX): matando criaturas, descubriendo regiones, recolectando, fabricando, participando en las batallas por las Brechas y, desde la v0.3, completando misiones. Cada nivel da más salud, recurso y atributos, habilidades nuevas en el entrenador y, cada cinco niveles, un talento. El jugador ve una barra de experiencia con una parte "descansada" en otro color y un aviso al subir de nivel.
@@ -21,7 +21,7 @@ Los personajes empiezan en el nivel 1 y suben hasta un **nivel máximo** ganando
 
 ## Decisiones para Tierras Fantasma
 
-1. **Nivel máximo: 60, como WoW clásico** (decidido el 2026-12-08). El tope vive en configuración (`MaxPlayerLevel`), así que se puede subir en expansiones posteriores.
+1. **Nivel máximo: 60, como WoW clásico** (decidido el 2026-12-08). El tope vive en configuración (`Experience.MaxPlayerLevel`, en `server/config/worldserver.d/s04_experience.conf.dist`), así que se puede subir en expansiones posteriores.
 2. **Curva: la de WoW clásico**, calculada con su fórmula. Es un punto de partida; se ajusta con las métricas de "tiempo por nivel".
    - `PX_siguiente(n) = redondeo_a_100((8 × n + D(n)) × MXP(n))`, con `MXP(n) = 45 + 5 × n` y `D(n) = 0` hasta el nivel 28, 1 en el 29, 3 en el 30, 6 en el 31 y `5 × (n − 30)` del 32 al 59.
    - Total del 1 al 60: **4.084.700 PX**. Con el contenido de la v0.1 se podrá subir hasta donde llegue el mundo; las zonas de nivel alto llegan con las versiones.
@@ -117,9 +117,20 @@ Sea `P` el nivel del personaje y `MXP(x) = 45 + 5 × x`.
 | Fin de la protección de novato en JcJ | Nivel 10 | [05 · Combate](05-combate.md) |
 | Debilidad del retorno al resucitar en el camposanto | Desde nivel 11 | [07 · Muerte y resurrección](07-muerte-y-resurreccion.md) |
 
+### Implementación v0.1 (decisiones)
+Código en `server/src/game/systems/s04_experience/`; documento ODD en `odd/tasks/sistema-04-experience.md`.
+- **Datos:** las tablas `player_xp_for_level`, `xp_level_rules` y `xp_source_config` son JSON en `server/data/s04_experience/`. El bono racial vive en `xp_source_config.race_xp_bonus_pct` (`{"1": 5}`) mientras 02 no exponga `race_template.xp_bonus_pct`.
+- **Tablas propias:** `character_experience` (`xp`, `rest_xp`, `rest_state`, `rest_updated_at`) y `character_exploration`, en vez de columnas en `characters`. El nivel sigue en `characters.level` (lo guarda 02).
+- **Grupo:** en la v0.1 la experiencia de una criatura va entera al que tiene el derecho de botín (`tapped_by`; si llega vacío, el que da el golpe final), aunque exista `ISocial`. El reparto de R17 llega en la v0.2.
+- **Recolección y fabricación:** el color y el nivel llegan en los campos `difficulty_color` y `content_level` de `ResourceGathered` e `ItemCrafted`, que rellena 13. Si el color es desconocido (255), no se da experiencia.
+- **Brechas:** 18 calcula `k × PX_siguiente(P)` y llama a `grant_xp(..., BREACH_BATTLE, brecha)`; aquí solo se aplica el bono humano (sin descanso).
+- **Descanso:** el reloj es el de pared del arranque más el reloj del mundo. La zona de descanso se comprueba cada segundo con `IZones::is_rest_area` (sin 17, nadie descansa conectado).
+- **Subida de nivel:** se publica `LevelUp` una vez por concesión (aunque suba varios niveles); 03 recalcula y llena salud y recurso, y 24 guarda. `SMSG_LEVELUP_INFO` lleva las diferencias que deja 03; `new_spells_available` cuenta los niveles pares cruzados y `talent_points` los múltiplos de 10.
+- **Fuera de la v0.1:** `SMSG_REGION_DISCOVERED` (necesita el nombre de la región de 17/22) y el ×6 por descubrir una Brecha (`RegionDiscovered` no dice si la región es una Brecha). R7 y R16 (misma transacción) se cumplen con el guardado de 24, no en la misma transacción que la causa.
+
 ## Requisitos
 
-R1. El nivel máximo se lee de configuración (`MaxPlayerLevel`, 60); `world.player_xp_for_level` debe tener una fila para cada nivel de 1 a `MaxPlayerLevel − 1` o el worldserver no arranca.
+R1. El nivel máximo se lee de configuración (`Experience.MaxPlayerLevel`, 60); `player_xp_for_level` debe tener una fila para cada nivel de 1 a `MaxPlayerLevel − 1` o el worldserver no arranca.
 R2. Toda la experiencia la concede el servidor a través de un único punto de entrada (`GrantXp(character, amount, source, context)`); ningún opcode del cliente puede pedir experiencia.
 R3. La experiencia de una criatura se calcula con las fórmulas de este documento usando el nivel real de la instancia de la criatura (no el de la plantilla) y el nivel del personaje en el momento de la muerte.
 R4. Una criatura de nivel igual o inferior a `gris(P)` da 0 PX al personaje `P`, y la ventana del cliente la muestra en gris.
@@ -177,8 +188,8 @@ En **`characters`** (de `02-personajes.md`) este sistema usa `level` (1 … 60) 
 
 | Opcode | Dirección | Estado de sesión | Contenido | Validación del servidor |
 |---|---|---|---|---|
-| `SMSG_XP_GAINED` | servidor → cliente | `in_world` | `amount`, `source` (`CREATURE`, `EXPLORATION`, `GATHERING`, `CRAFTING`, `BREACH_BATTLE`, `QUEST`), `source_ref` (guid de criatura, región, receta…), `rest_bonus`, `racial_bonus`, `group_bonus` | — |
-| `SMSG_XP_STATE` | servidor → cliente | `in_world` | `level`, `xp`, `xp_to_next`, `rest_xp`, `rest_state` | — (al entrar en el mundo y al cambiar de zona de descanso) |
+| `SMSG_XP_GAINED` | servidor → cliente | `in_world` | `amount`, `source` (`CREATURE`, `EXPLORATION`, `GATHERING`, `CRAFTING`, `BREACH_BATTLE`, `QUEST`), `source_ref` (guid de criatura, región, receta…), `rest_bonus`, `racial_bonus`, `group_bonus`, `xp` y `rest_xp` tras la concesión | — |
+| `SMSG_XP_STATE` | servidor → cliente | `in_world` | `level`, `max_level`, `xp`, `xp_to_next`, `rest_xp`, `rest_state` | — (al entrar en el mundo, al cambiar de zona de descanso y tras subir de nivel) |
 | `SMSG_LEVELUP_INFO` | servidor → cliente | `in_world` | `new_level`, deltas de salud, recurso y cada atributo, `new_spells_available` (cantidad), `talent_point` (bool) | — |
 | `SMSG_REGION_DISCOVERED` | servidor → cliente | `in_world` | `region_id`, `name_key`, `xp` | — |
 | `SMSG_LEVELUP_VISUAL` | servidor → cliente | — | `guid` del que sube | — (a los que lo ven) |
