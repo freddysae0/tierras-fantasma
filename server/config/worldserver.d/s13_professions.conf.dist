@@ -1,0 +1,23 @@
+# System 13 · Professions and crafting (docs/sistemas/13-profesiones-y-fabricacion.md).
+# Professions, recipes, nodes and stations live in server/data/s13_professions/.
+
+# Game version of the realm: professions and recipes with a higher
+# min_game_version cannot be learned (R1). 1 = v0.1, 2 = v0.2, 3 = v0.3.
+Professions.RealmGameVersion = 1
+
+# Vigor (gathering energy, decision C1): maximum and milliseconds per point.
+# 360000 = one point every 6 minutes, full in 10 hours. Regenerates offline too.
+Professions.VigorMax = 100
+Professions.VigorRegenMs = 360000
+
+# Distances in tiles: node (edge to edge), trainer and station (centre to centre).
+Professions.GatherRange = 2
+Professions.TrainerRange = 4
+Professions.StationRange = 3
+
+# Maximum units of one CMSG_CRAFT (R19).
+Professions.MaxCraftRepeat = 20
+
+# Seed of the craft and gather rolls; 0 = random at startup. Every roll's seed
+# is logged (craft.completed, gather.completed), so it can be replayed.
+Professions.RngSeed = 0

@@ -1,0 +1,61 @@
+{
+  "notes": "Recetas (recipe_template + recipe_reagent de docs/sistemas/13-profesiones-y-fabricacion.md). Objetos del catálogo del 09 (server/data/s09_items/). battle_supply = el resultado es un suministro de Brecha que consume el 18 (ids 18001-18006 de server/data/s18_breaches/supplies.json). level = nivel del contenido para la experiencia de fabricar (04). station: FORGE, ANVIL, ALEMBIC.",
+  "recipes": [
+    {
+      "recipe_id": 101, "profession_id": 1, "name_key": "recipe.smelt_copper", "level": 5,
+      "skill_required": 1, "skill_yellow": 25, "skill_green": 47, "skill_grey": 70,
+      "result_item": 402, "cast_ms": 3000, "station": "FORGE", "learned_from": "START",
+      "reagents": [ { "item_id": 400, "count": 2 } ]
+    },
+    {
+      "recipe_id": 401, "profession_id": 4, "name_key": "recipe.rough_sharpening_oil", "level": 6,
+      "skill_required": 1, "skill_yellow": 15, "skill_green": 35, "skill_grey": 55,
+      "result_item": 308, "result_min": 1, "result_max": 2, "cast_ms": 2000, "tool_item": 503, "station": "ANVIL", "learned_from": "START",
+      "reagents": [ { "item_id": 403, "count": 1 } ]
+    },
+    {
+      "recipe_id": 402, "profession_id": 4, "name_key": "recipe.studded_mace", "level": 5,
+      "skill_required": 15, "skill_yellow": 45, "skill_green": 65, "skill_grey": 85,
+      "result_item": 104, "cast_ms": 4000, "tool_item": 503, "station": "ANVIL", "learned_from": "TRAINER", "trainer_cost": 100,
+      "reagents": [ { "item_id": 402, "count": 3 }, { "item_id": 403, "count": 1 } ]
+    },
+    {
+      "recipe_id": 403, "profession_id": 4, "name_key": "recipe.ring_coif", "level": 8,
+      "skill_required": 40, "skill_yellow": 70, "skill_green": 90, "skill_grey": 110,
+      "result_item": 220, "cast_ms": 5000, "tool_item": 503, "station": "ANVIL", "learned_from": "TRAINER", "trainer_cost": 300,
+      "reagents": [ { "item_id": 402, "count": 6 } ]
+    },
+    {
+      "recipe_id": 501, "profession_id": 5, "name_key": "recipe.minor_bleeding_potion", "level": 5,
+      "skill_required": 1, "skill_yellow": 30, "skill_green": 55, "skill_grey": 75,
+      "result_item": 304, "cast_ms": 3000, "station": "ALEMBIC", "learned_from": "START",
+      "reagents": [ { "item_id": 404, "count": 1 }, { "item_id": 405, "count": 1 } ]
+    },
+    {
+      "recipe_id": 502, "profession_id": 5, "name_key": "recipe.minor_vigor_potion", "level": 6,
+      "skill_required": 25, "skill_yellow": 50, "skill_green": 70, "skill_grey": 90,
+      "result_item": 305, "cast_ms": 3000, "station": "ALEMBIC", "learned_from": "TRAINER", "trainer_cost": 50,
+      "reagents": [ { "item_id": 405, "count": 2 } ]
+    },
+    {
+      "recipe_id": 503, "profession_id": 5, "name_key": "recipe.oak_bark_elixir", "level": 12,
+      "skill_required": 60, "skill_yellow": 90, "skill_green": 110, "skill_grey": 130,
+      "result_item": 306, "cast_ms": 3000, "station": "ALEMBIC", "learned_from": "TRAINER", "trainer_cost": 200,
+      "reagents": [ { "item_id": 406, "count": 2 }, { "item_id": 404, "count": 1 } ]
+    },
+    {
+      "recipe_id": 504, "profession_id": 5, "name_key": "recipe.siege_oil", "level": 10,
+      "skill_required": 50, "skill_yellow": 80, "skill_green": 100, "skill_grey": 120,
+      "result_item": 18001, "cast_ms": 4000, "station": "ALEMBIC", "learned_from": "TRAINER", "trainer_cost": 300,
+      "battle_supply": true,
+      "reagents": [ { "item_id": 406, "count": 2 }, { "item_id": 403, "count": 1 } ]
+    },
+    {
+      "recipe_id": 505, "profession_id": 5, "name_key": "recipe.bark_salve", "level": 8,
+      "skill_required": 40, "skill_yellow": 65, "skill_green": 85, "skill_grey": 105,
+      "result_item": 18004, "cast_ms": 3000, "station": "ALEMBIC", "learned_from": "TRAINER", "trainer_cost": 150,
+      "battle_supply": true,
+      "reagents": [ { "item_id": 406, "count": 1 }, { "item_id": 405, "count": 1 } ]
+    }
+  ]
+}

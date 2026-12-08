@@ -1,0 +1,35 @@
+{
+  "notes": "Profesiones, rangos, instructores y modificadores de raza y clase (docs/sistemas/13-profesiones-y-fabricacion.md: profession_template, profession_rank, profession_trainer, profession_modifier). min_game_version: 1 = v0.1, 2 = v0.2, 3 = v0.3. Objetos (tool_item, speed_item) del catálogo del 09. Costes en cornados (cobre). Instructores: entradas de criatura que crea el 08.",
+  "professions": [
+    { "profession_id": 1, "name_key": "profession.mining", "kind": "GATHERING", "min_game_version": 1, "tool_item": 500 },
+    { "profession_id": 2, "name_key": "profession.herbalism", "kind": "GATHERING", "min_game_version": 1, "speed_item": 502 },
+    { "profession_id": 3, "name_key": "profession.skinning", "kind": "GATHERING", "min_game_version": 2, "tool_item": 501 },
+    { "profession_id": 4, "name_key": "profession.blacksmithing", "kind": "CRAFTING", "min_game_version": 1 },
+    { "profession_id": 5, "name_key": "profession.alchemy", "kind": "CRAFTING", "min_game_version": 1 },
+    { "profession_id": 6, "name_key": "profession.leatherworking", "kind": "CRAFTING", "min_game_version": 2 },
+    { "profession_id": 7, "name_key": "profession.tailoring", "kind": "CRAFTING", "min_game_version": 2 },
+    { "profession_id": 8, "name_key": "profession.jewelcrafting", "kind": "CRAFTING", "min_game_version": 3 },
+    { "profession_id": 9, "name_key": "profession.inscription", "kind": "CRAFTING", "min_game_version": 3 },
+    { "profession_id": 10, "name_key": "profession.engineering", "kind": "CRAFTING", "min_game_version": 3 },
+    { "profession_id": 11, "name_key": "profession.cooking", "kind": "SECONDARY", "min_game_version": 2 },
+    { "profession_id": 12, "name_key": "profession.fishing", "kind": "SECONDARY", "min_game_version": 2, "tool_item": 504 },
+    { "profession_id": 13, "name_key": "profession.first_aid", "kind": "SECONDARY", "min_game_version": 2 }
+  ],
+  "ranks": [
+    { "rank": 1, "name_key": "profession_rank.apprentice", "max_skill": 75, "min_level_crafting": 5, "min_level_gathering": 1, "min_skill_to_learn": 0, "cost": 10 },
+    { "rank": 2, "name_key": "profession_rank.journeyman", "max_skill": 150, "min_level_crafting": 10, "min_level_gathering": 10, "min_skill_to_learn": 50, "cost": 500 },
+    { "rank": 3, "name_key": "profession_rank.master", "max_skill": 225, "min_level_crafting": 20, "min_level_gathering": 15, "min_skill_to_learn": 125, "cost": 2500 },
+    { "rank": 4, "name_key": "profession_rank.guild_master", "max_skill": 300, "min_level_crafting": 30, "min_level_gathering": 25, "min_skill_to_learn": 200, "cost": 10000 }
+  ],
+  "trainers": [
+    { "creature_entry": 1301, "profession_id": 1, "max_rank": 4 },
+    { "creature_entry": 1302, "profession_id": 2, "max_rank": 4 },
+    { "creature_entry": 1304, "profession_id": 4, "max_rank": 4 },
+    { "creature_entry": 1305, "profession_id": 5, "max_rank": 4 }
+  ],
+  "modifiers": [
+    { "race_id": 4, "profession_kind": "CRAFTING", "kind": "CRAFT_SUCCESS_PTS", "value": 5, "comment": "gnomos: +5 puntos de éxito al fabricar" },
+    { "race_id": 3, "profession_id": 2, "kind": "EXTRA_YIELD_PCT", "value": 5, "comment": "elfos: +5 % de unidad extra en Herboristería" },
+    { "class_id": 9, "profession_id": 2, "kind": "EXTRA_YIELD_PCT", "value": 10, "comment": "druidas: +10 % de unidad extra en Herboristería" }
+  ]
+}
