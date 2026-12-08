@@ -2,159 +2,600 @@
   "notes": "creature_template de docs/sistemas/08-criaturas-y-pnj.md. Campos que faltan = valores por defecto (ver creature_data.cpp): rank 0, health_mod 1, mana_mod 0, armor_mod 1, damage_mod 1, experience_modifier 1, base_attack_ms 2000, speed_walk 1.5, speed_run 3.6 (casillas/s), combat_radius 0.35, ai_type AGGRESSIVE, assist_radius 3, leash_radius 25, movement_type IDLE, regen_health true. faction: HOSTILE, SEAL, VEIL, NEUTRAL_PASSIVE, NEUTRAL_DEFENSIVE. Nombres del folclore europeo, nunca de WoW.",
   "templates": [
     {
-      "entry": 1, "name": "Lobo gris", "level_min": 2, "level_max": 8,
-      "faction": "HOSTILE", "type": "BEAST", "family": "wolf",
-      "movement_type": "WANDER", "wander_radius": 5, "assist_group": 1,
-      "loot_id": 1, "skinnable": true, "skinning_loot_id": 1, "sprite_key": "creature/wolf_grey"
+      "entry": 1,
+      "name": "Lobo gris",
+      "level_min": 2,
+      "level_max": 8,
+      "faction": "HOSTILE",
+      "type": "BEAST",
+      "family": "wolf",
+      "movement_type": "WANDER",
+      "wander_radius": 5,
+      "assist_group": 1,
+      "loot_id": 1,
+      "skinnable": true,
+      "skinning_loot_id": 1,
+      "sprite_key": "creature/wolf_grey"
     },
     {
-      "entry": 2, "name": "Jabalí de monte", "level_min": 1, "level_max": 6,
-      "faction": "NEUTRAL_DEFENSIVE", "type": "BEAST", "family": "boar", "ai_type": "DEFENSIVE",
-      "movement_type": "WANDER", "wander_radius": 4,
-      "loot_id": 2, "skinnable": true, "skinning_loot_id": 2, "sprite_key": "creature/boar"
+      "entry": 2,
+      "name": "Jabalí de monte",
+      "level_min": 1,
+      "level_max": 6,
+      "faction": "NEUTRAL_DEFENSIVE",
+      "type": "BEAST",
+      "family": "boar",
+      "ai_type": "DEFENSIVE",
+      "movement_type": "WANDER",
+      "wander_radius": 4,
+      "loot_id": 2,
+      "skinnable": true,
+      "skinning_loot_id": 2,
+      "sprite_key": "creature/boar"
     },
     {
-      "entry": 3, "name": "Ciervo", "level_min": 1, "level_max": 10,
-      "faction": "NEUTRAL_PASSIVE", "type": "BEAST", "family": "deer", "ai_type": "PASSIVE",
-      "movement_type": "WANDER", "wander_radius": 6, "speed_run": 4.2,
-      "loot_id": 3, "skinnable": true, "skinning_loot_id": 3, "sprite_key": "creature/deer"
+      "entry": 3,
+      "name": "Ciervo",
+      "level_min": 1,
+      "level_max": 10,
+      "faction": "NEUTRAL_PASSIVE",
+      "type": "BEAST",
+      "family": "deer",
+      "ai_type": "PASSIVE",
+      "movement_type": "WANDER",
+      "wander_radius": 6,
+      "speed_run": 4.2,
+      "loot_id": 3,
+      "skinnable": true,
+      "skinning_loot_id": 3,
+      "sprite_key": "creature/deer"
     },
     {
-      "entry": 4, "name": "Bandido de los caminos", "level_min": 4, "level_max": 14,
-      "faction": "HOSTILE", "type": "HUMANOID", "flee_health_pct": 15, "assist_group": 2,
-      "movement_type": "WANDER", "wander_radius": 3,
-      "loot_id": 4, "money_min": 5, "money_max": 40, "sprite_key": "creature/bandit"
+      "entry": 4,
+      "name": "Bandido de los caminos",
+      "level_min": 4,
+      "level_max": 14,
+      "faction": "HOSTILE",
+      "type": "HUMANOID",
+      "flee_health_pct": 15,
+      "assist_group": 2,
+      "movement_type": "WANDER",
+      "wander_radius": 3,
+      "loot_id": 4,
+      "money_min": 5,
+      "money_max": 40,
+      "sprite_key": "creature/bandit"
     },
     {
-      "entry": 5, "name": "Aparecido de la peste", "level_min": 8, "level_max": 18,
-      "faction": "HOSTILE", "type": "UNDEAD", "speed_run": 3.0, "assist_group": 3,
-      "movement_type": "WANDER", "wander_radius": 3,
-      "loot_id": 5, "money_min": 2, "money_max": 20, "sprite_key": "creature/plague_revenant"
+      "entry": 5,
+      "name": "Aparecido de la peste",
+      "level_min": 8,
+      "level_max": 18,
+      "faction": "HOSTILE",
+      "type": "UNDEAD",
+      "speed_run": 3.0,
+      "assist_group": 3,
+      "movement_type": "WANDER",
+      "wander_radius": 3,
+      "loot_id": 5,
+      "money_min": 2,
+      "money_max": 20,
+      "sprite_key": "creature/plague_revenant"
     },
     {
-      "entry": 6, "name": "Ahogado", "level_min": 6, "level_max": 16,
-      "faction": "HOSTILE", "type": "UNDEAD", "speed_walk": 1.0, "speed_run": 2.6,
-      "loot_id": 6, "money_min": 1, "money_max": 15, "sprite_key": "creature/drowned"
+      "entry": 6,
+      "name": "Ahogado",
+      "level_min": 6,
+      "level_max": 16,
+      "faction": "HOSTILE",
+      "type": "UNDEAD",
+      "speed_walk": 1.0,
+      "speed_run": 2.6,
+      "loot_id": 6,
+      "money_min": 1,
+      "money_max": 15,
+      "sprite_key": "creature/drowned"
     },
     {
-      "entry": 7, "name": "Fuego fatuo", "level_min": 10, "level_max": 22,
-      "faction": "HOSTILE", "type": "SPIRIT", "combat_radius": 0.3, "preferred_range": 6,
-      "damage_school": "ARCANE", "mana_mod": 1.0, "movement_type": "WANDER", "wander_radius": 6,
-      "loot_id": 7, "sprite_key": "creature/will_o_wisp"
+      "entry": 7,
+      "name": "Fuego fatuo",
+      "level_min": 10,
+      "level_max": 22,
+      "faction": "HOSTILE",
+      "type": "SPIRIT",
+      "combat_radius": 0.3,
+      "preferred_range": 6,
+      "damage_school": "ARCANE",
+      "mana_mod": 1.0,
+      "movement_type": "WANDER",
+      "wander_radius": 6,
+      "loot_id": 7,
+      "sprite_key": "creature/will_o_wisp"
     },
     {
-      "entry": 8, "name": "Trasgo de la Brecha", "level_min": 12, "level_max": 30,
-      "faction": "HOSTILE", "type": "SPIRIT", "assist_group": 4,
-      "movement_type": "WANDER", "wander_radius": 4,
-      "loot_id": 8, "money_min": 3, "money_max": 30, "sprite_key": "creature/breach_goblin"
+      "entry": 8,
+      "name": "Trasgo de la Brecha",
+      "level_min": 12,
+      "level_max": 30,
+      "faction": "HOSTILE",
+      "type": "SPIRIT",
+      "assist_group": 4,
+      "movement_type": "WANDER",
+      "wander_radius": 4,
+      "loot_id": 8,
+      "money_min": 3,
+      "money_max": 30,
+      "sprite_key": "creature/breach_goblin"
     },
     {
-      "entry": 9, "name": "Trasgo de la Brecha", "subname": "Caudillo", "level_min": 18, "level_max": 30, "rank": 1,
-      "faction": "HOSTILE", "type": "SPIRIT", "assist_group": 4,
-      "loot_id": 9, "money_min": 20, "money_max": 120, "sprite_key": "creature/breach_goblin_chief"
+      "entry": 9,
+      "name": "Trasgo de la Brecha",
+      "subname": "Caudillo",
+      "level_min": 18,
+      "level_max": 30,
+      "rank": 1,
+      "faction": "HOSTILE",
+      "type": "SPIRIT",
+      "assist_group": 4,
+      "loot_id": 9,
+      "money_min": 20,
+      "money_max": 120,
+      "sprite_key": "creature/breach_goblin_chief"
     },
     {
-      "entry": 10, "name": "Gigante de piedra", "level_min": 18, "level_max": 26, "rank": 1,
-      "faction": "HOSTILE", "type": "GIANT", "combat_radius": 0.8, "base_attack_ms": 3000, "speed_run": 3.0,
-      "armor_mod": 1.5, "loot_id": 10, "money_min": 30, "money_max": 150, "sprite_key": "creature/stone_giant"
+      "entry": 10,
+      "name": "Gigante de piedra",
+      "level_min": 18,
+      "level_max": 26,
+      "rank": 1,
+      "faction": "HOSTILE",
+      "type": "GIANT",
+      "combat_radius": 0.8,
+      "base_attack_ms": 3000,
+      "speed_run": 3.0,
+      "armor_mod": 1.5,
+      "loot_id": 10,
+      "money_min": 30,
+      "money_max": 150,
+      "sprite_key": "creature/stone_giant"
     },
     {
-      "entry": 11, "name": "La Santa Compaña", "subname": "Procesión de ánimas", "level_min": 20, "level_max": 20, "rank": 2,
-      "faction": "HOSTILE", "type": "SPIRIT", "movement_type": "WANDER", "wander_radius": 8, "speed_walk": 1.0,
-      "mana_mod": 1.0, "loot_id": 11, "money_min": 200, "money_max": 600, "sprite_key": "creature/santa_compana"
+      "entry": 11,
+      "name": "La Santa Compaña",
+      "subname": "Procesión de ánimas",
+      "level_min": 20,
+      "level_max": 20,
+      "rank": 2,
+      "faction": "HOSTILE",
+      "type": "SPIRIT",
+      "movement_type": "WANDER",
+      "wander_radius": 8,
+      "speed_walk": 1.0,
+      "mana_mod": 1.0,
+      "loot_id": 11,
+      "money_min": 200,
+      "money_max": 600,
+      "sprite_key": "creature/santa_compana"
     },
     {
-      "entry": 12, "name": "El Cuélebre", "subname": "Serpiente alada", "level_min": 28, "level_max": 28, "rank": 3,
-      "faction": "HOSTILE", "type": "GIANT", "combat_radius": 1.2, "base_attack_ms": 2500, "leash_radius": 30,
-      "regen_health": true, "loot_id": 12, "money_min": 1000, "money_max": 3000, "sprite_key": "creature/cuelebre"
+      "entry": 12,
+      "name": "El Cuélebre",
+      "subname": "Serpiente alada",
+      "level_min": 28,
+      "level_max": 28,
+      "rank": 3,
+      "faction": "HOSTILE",
+      "type": "GIANT",
+      "combat_radius": 1.2,
+      "base_attack_ms": 2500,
+      "leash_radius": 30,
+      "regen_health": true,
+      "loot_id": 12,
+      "money_min": 1000,
+      "money_max": 3000,
+      "sprite_key": "creature/cuelebre"
     },
     {
-      "entry": 13, "name": "Liebre", "level_min": 1, "level_max": 1,
-      "faction": "NEUTRAL_PASSIVE", "type": "CRITTER", "ai_type": "PASSIVE", "combat_radius": 0.3,
-      "flags_extra": ["CRITTER", "NO_XP", "NO_LOOT"], "movement_type": "WANDER", "wander_radius": 5, "speed_run": 4.5,
+      "entry": 13,
+      "name": "Liebre",
+      "level_min": 1,
+      "level_max": 1,
+      "faction": "NEUTRAL_PASSIVE",
+      "type": "CRITTER",
+      "ai_type": "PASSIVE",
+      "combat_radius": 0.3,
+      "flags_extra": [
+        "CRITTER",
+        "NO_XP",
+        "NO_LOOT"
+      ],
+      "movement_type": "WANDER",
+      "wander_radius": 5,
+      "speed_run": 4.5,
       "sprite_key": "creature/hare"
     },
     {
-      "entry": 14, "name": "Rata", "level_min": 1, "level_max": 1,
-      "faction": "NEUTRAL_PASSIVE", "type": "CRITTER", "ai_type": "PASSIVE", "combat_radius": 0.3,
-      "flags_extra": ["CRITTER", "NO_XP", "NO_LOOT"], "movement_type": "WANDER", "wander_radius": 3,
+      "entry": 14,
+      "name": "Rata",
+      "level_min": 1,
+      "level_max": 1,
+      "faction": "NEUTRAL_PASSIVE",
+      "type": "CRITTER",
+      "ai_type": "PASSIVE",
+      "combat_radius": 0.3,
+      "flags_extra": [
+        "CRITTER",
+        "NO_XP",
+        "NO_LOOT"
+      ],
+      "movement_type": "WANDER",
+      "wander_radius": 3,
       "sprite_key": "creature/rat"
     },
     {
-      "entry": 15, "name": "Cuervo", "level_min": 1, "level_max": 1,
-      "faction": "NEUTRAL_PASSIVE", "type": "CRITTER", "ai_type": "PASSIVE", "combat_radius": 0.3,
-      "flags_extra": ["CRITTER", "NO_XP", "NO_LOOT"], "movement_type": "WANDER", "wander_radius": 4,
+      "entry": 15,
+      "name": "Cuervo",
+      "level_min": 1,
+      "level_max": 1,
+      "faction": "NEUTRAL_PASSIVE",
+      "type": "CRITTER",
+      "ai_type": "PASSIVE",
+      "combat_radius": 0.3,
+      "flags_extra": [
+        "CRITTER",
+        "NO_XP",
+        "NO_LOOT"
+      ],
+      "movement_type": "WANDER",
+      "wander_radius": 4,
       "sprite_key": "creature/raven"
     },
-
     {
-      "entry": 101, "name": "Guardia del Sello", "subname": "Guardia", "level_min": 60, "level_max": 60, "rank": 1,
-      "faction": "SEAL", "type": "HUMANOID", "npc_flags": ["GUARD"], "flags_extra": ["GUARD", "NO_XP", "NO_LOOT"],
-      "assist_group": 101, "assist_radius": 8, "leash_radius": 15, "aggro_radius_override": 10,
-      "regen_health": true, "sprite_key": "npc/guard_seal"
+      "entry": 101,
+      "name": "Guardia del Sello",
+      "subname": "Guardia",
+      "level_min": 60,
+      "level_max": 60,
+      "rank": 1,
+      "faction": "SEAL",
+      "type": "HUMANOID",
+      "npc_flags": [
+        "GUARD"
+      ],
+      "flags_extra": [
+        "GUARD",
+        "NO_XP",
+        "NO_LOOT"
+      ],
+      "assist_group": 101,
+      "assist_radius": 8,
+      "leash_radius": 15,
+      "aggro_radius_override": 10,
+      "regen_health": true,
+      "sprite_key": "npc/guard_seal"
     },
     {
-      "entry": 102, "name": "Marta la Cerera", "subname": "Suministros", "level_min": 30, "level_max": 30,
-      "faction": "SEAL", "type": "HUMANOID", "ai_type": "DEFENSIVE", "npc_flags": ["VENDOR", "REPAIR"],
-      "flags_extra": ["CIVILIAN", "NO_XP", "NO_LOOT"], "vendor_entry": 102, "sprite_key": "npc/vendor_seal"
+      "entry": 102,
+      "name": "Marta la Cerera",
+      "subname": "Suministros",
+      "level_min": 30,
+      "level_max": 30,
+      "faction": "SEAL",
+      "type": "HUMANOID",
+      "ai_type": "DEFENSIVE",
+      "npc_flags": [
+        "VENDOR",
+        "REPAIR"
+      ],
+      "flags_extra": [
+        "CIVILIAN",
+        "NO_XP",
+        "NO_LOOT"
+      ],
+      "vendor_entry": 102,
+      "sprite_key": "npc/vendor_seal"
     },
     {
-      "entry": 103, "name": "Tomás el Mesonero", "subname": "Posadero", "level_min": 30, "level_max": 30,
-      "faction": "SEAL", "type": "HUMANOID", "ai_type": "DEFENSIVE", "npc_flags": ["INNKEEPER", "VENDOR"],
-      "flags_extra": ["CIVILIAN", "NO_XP", "NO_LOOT"], "vendor_entry": 103, "gossip_menu_id": 2, "sprite_key": "npc/innkeeper_seal"
+      "entry": 103,
+      "name": "Tomás el Mesonero",
+      "subname": "Posadero",
+      "level_min": 30,
+      "level_max": 30,
+      "faction": "SEAL",
+      "type": "HUMANOID",
+      "ai_type": "DEFENSIVE",
+      "npc_flags": [
+        "INNKEEPER",
+        "VENDOR"
+      ],
+      "flags_extra": [
+        "CIVILIAN",
+        "NO_XP",
+        "NO_LOOT"
+      ],
+      "vendor_entry": 103,
+      "gossip_menu_id": 2,
+      "sprite_key": "npc/innkeeper_seal"
     },
     {
-      "entry": 104, "name": "Hermano Anselmo", "subname": "Instructor de armas", "level_min": 50, "level_max": 50,
-      "faction": "SEAL", "type": "HUMANOID", "ai_type": "DEFENSIVE", "npc_flags": ["TRAINER"],
-      "flags_extra": ["CIVILIAN", "NO_XP", "NO_LOOT"], "trainer_id": 104, "sprite_key": "npc/trainer_seal"
+      "entry": 104,
+      "name": "Hermano Anselmo",
+      "subname": "Instructor de armas",
+      "level_min": 50,
+      "level_max": 50,
+      "faction": "SEAL",
+      "type": "HUMANOID",
+      "ai_type": "DEFENSIVE",
+      "npc_flags": [
+        "TRAINER"
+      ],
+      "flags_extra": [
+        "CIVILIAN",
+        "NO_XP",
+        "NO_LOOT"
+      ],
+      "trainer_id": 104,
+      "sprite_key": "npc/trainer_seal"
     },
     {
-      "entry": 105, "name": "Benedetto el Cambista", "subname": "Banquero", "level_min": 30, "level_max": 30,
-      "faction": "SEAL", "type": "HUMANOID", "ai_type": "DEFENSIVE", "npc_flags": ["BANKER"],
-      "flags_extra": ["CIVILIAN", "NO_XP", "NO_LOOT"], "sprite_key": "npc/banker_seal"
+      "entry": 105,
+      "name": "Benedetto el Cambista",
+      "subname": "Banquero",
+      "level_min": 30,
+      "level_max": 30,
+      "faction": "SEAL",
+      "type": "HUMANOID",
+      "ai_type": "DEFENSIVE",
+      "npc_flags": [
+        "BANKER"
+      ],
+      "flags_extra": [
+        "CIVILIAN",
+        "NO_XP",
+        "NO_LOOT"
+      ],
+      "sprite_key": "npc/banker_seal"
     },
     {
-      "entry": 106, "name": "Inés la Herbolaria", "subname": "Maestra de oficios", "level_min": 35, "level_max": 35,
-      "faction": "SEAL", "type": "HUMANOID", "ai_type": "DEFENSIVE", "npc_flags": ["PROFESSION_TRAINER"],
-      "flags_extra": ["CIVILIAN", "NO_XP", "NO_LOOT"], "sprite_key": "npc/profession_trainer_seal"
-    },
-
-    {
-      "entry": 111, "name": "Centinela del Velo", "subname": "Guardia", "level_min": 60, "level_max": 60, "rank": 1,
-      "faction": "VEIL", "type": "HUMANOID", "npc_flags": ["GUARD"], "flags_extra": ["GUARD", "NO_XP", "NO_LOOT"],
-      "assist_group": 111, "assist_radius": 8, "leash_radius": 15, "aggro_radius_override": 10,
-      "regen_health": true, "sprite_key": "npc/guard_veil"
-    },
-    {
-      "entry": 112, "name": "Brígida de los Fardos", "subname": "Suministros", "level_min": 30, "level_max": 30,
-      "faction": "VEIL", "type": "HUMANOID", "ai_type": "DEFENSIVE", "npc_flags": ["VENDOR", "REPAIR"],
-      "flags_extra": ["CIVILIAN", "NO_XP", "NO_LOOT"], "vendor_entry": 112, "sprite_key": "npc/vendor_veil"
-    },
-    {
-      "entry": 113, "name": "Oisín el del Hogar", "subname": "Posadero", "level_min": 30, "level_max": 30,
-      "faction": "VEIL", "type": "HUMANOID", "ai_type": "DEFENSIVE", "npc_flags": ["INNKEEPER", "VENDOR"],
-      "flags_extra": ["CIVILIAN", "NO_XP", "NO_LOOT"], "vendor_entry": 113, "gossip_menu_id": 2, "sprite_key": "npc/innkeeper_veil"
+      "entry": 106,
+      "name": "Inés la Herbolaria",
+      "subname": "Maestra de oficios",
+      "level_min": 35,
+      "level_max": 35,
+      "faction": "SEAL",
+      "type": "HUMANOID",
+      "ai_type": "DEFENSIVE",
+      "npc_flags": [
+        "PROFESSION_TRAINER"
+      ],
+      "flags_extra": [
+        "CIVILIAN",
+        "NO_XP",
+        "NO_LOOT"
+      ],
+      "sprite_key": "npc/profession_trainer_seal"
     },
     {
-      "entry": 114, "name": "Morgana de la Niebla", "subname": "Instructora de armas", "level_min": 50, "level_max": 50,
-      "faction": "VEIL", "type": "HUMANOID", "ai_type": "DEFENSIVE", "npc_flags": ["TRAINER"],
-      "flags_extra": ["CIVILIAN", "NO_XP", "NO_LOOT"], "trainer_id": 114, "sprite_key": "npc/trainer_veil"
+      "entry": 111,
+      "name": "Centinela del Velo",
+      "subname": "Guardia",
+      "level_min": 60,
+      "level_max": 60,
+      "rank": 1,
+      "faction": "VEIL",
+      "type": "HUMANOID",
+      "npc_flags": [
+        "GUARD"
+      ],
+      "flags_extra": [
+        "GUARD",
+        "NO_XP",
+        "NO_LOOT"
+      ],
+      "assist_group": 111,
+      "assist_radius": 8,
+      "leash_radius": 15,
+      "aggro_radius_override": 10,
+      "regen_health": true,
+      "sprite_key": "npc/guard_veil"
     },
     {
-      "entry": 115, "name": "Ragnhild Cuentaplata", "subname": "Banquera", "level_min": 30, "level_max": 30,
-      "faction": "VEIL", "type": "HUMANOID", "ai_type": "DEFENSIVE", "npc_flags": ["BANKER"],
-      "flags_extra": ["CIVILIAN", "NO_XP", "NO_LOOT"], "sprite_key": "npc/banker_veil"
+      "entry": 112,
+      "name": "Brígida de los Fardos",
+      "subname": "Suministros",
+      "level_min": 30,
+      "level_max": 30,
+      "faction": "VEIL",
+      "type": "HUMANOID",
+      "ai_type": "DEFENSIVE",
+      "npc_flags": [
+        "VENDOR",
+        "REPAIR"
+      ],
+      "flags_extra": [
+        "CIVILIAN",
+        "NO_XP",
+        "NO_LOOT"
+      ],
+      "vendor_entry": 112,
+      "sprite_key": "npc/vendor_veil"
     },
     {
-      "entry": 116, "name": "Cormac el Curtidor", "subname": "Maestro de oficios", "level_min": 35, "level_max": 35,
-      "faction": "VEIL", "type": "HUMANOID", "ai_type": "DEFENSIVE", "npc_flags": ["PROFESSION_TRAINER"],
-      "flags_extra": ["CIVILIAN", "NO_XP", "NO_LOOT"], "sprite_key": "npc/profession_trainer_veil"
+      "entry": 113,
+      "name": "Oisín el del Hogar",
+      "subname": "Posadero",
+      "level_min": 30,
+      "level_max": 30,
+      "faction": "VEIL",
+      "type": "HUMANOID",
+      "ai_type": "DEFENSIVE",
+      "npc_flags": [
+        "INNKEEPER",
+        "VENDOR"
+      ],
+      "flags_extra": [
+        "CIVILIAN",
+        "NO_XP",
+        "NO_LOOT"
+      ],
+      "vendor_entry": 113,
+      "gossip_menu_id": 2,
+      "sprite_key": "npc/innkeeper_veil"
     },
-
     {
-      "entry": 120, "name": "Plañidera", "subname": "Guía de ánimas", "level_min": 60, "level_max": 60,
-      "faction": "NEUTRAL_PASSIVE", "type": "SPIRIT", "ai_type": "PASSIVE", "npc_flags": ["SPIRIT_HEALER"],
-      "flags_extra": ["CIVILIAN", "NO_XP", "NO_LOOT", "NO_CORPSE"], "gossip_menu_id": 1, "sprite_key": "npc/spirit_healer"
+      "entry": 114,
+      "name": "Morgana de la Niebla",
+      "subname": "Instructora de armas",
+      "level_min": 50,
+      "level_max": 50,
+      "faction": "VEIL",
+      "type": "HUMANOID",
+      "ai_type": "DEFENSIVE",
+      "npc_flags": [
+        "TRAINER"
+      ],
+      "flags_extra": [
+        "CIVILIAN",
+        "NO_XP",
+        "NO_LOOT"
+      ],
+      "trainer_id": 114,
+      "sprite_key": "npc/trainer_veil"
+    },
+    {
+      "entry": 115,
+      "name": "Ragnhild Cuentaplata",
+      "subname": "Banquera",
+      "level_min": 30,
+      "level_max": 30,
+      "faction": "VEIL",
+      "type": "HUMANOID",
+      "ai_type": "DEFENSIVE",
+      "npc_flags": [
+        "BANKER"
+      ],
+      "flags_extra": [
+        "CIVILIAN",
+        "NO_XP",
+        "NO_LOOT"
+      ],
+      "sprite_key": "npc/banker_veil"
+    },
+    {
+      "entry": 116,
+      "name": "Cormac el Curtidor",
+      "subname": "Maestro de oficios",
+      "level_min": 35,
+      "level_max": 35,
+      "faction": "VEIL",
+      "type": "HUMANOID",
+      "ai_type": "DEFENSIVE",
+      "npc_flags": [
+        "PROFESSION_TRAINER"
+      ],
+      "flags_extra": [
+        "CIVILIAN",
+        "NO_XP",
+        "NO_LOOT"
+      ],
+      "sprite_key": "npc/profession_trainer_veil"
+    },
+    {
+      "entry": 120,
+      "name": "Plañidera",
+      "subname": "Guía de ánimas",
+      "level_min": 60,
+      "level_max": 60,
+      "faction": "NEUTRAL_PASSIVE",
+      "type": "SPIRIT",
+      "ai_type": "PASSIVE",
+      "npc_flags": [
+        "SPIRIT_HEALER"
+      ],
+      "flags_extra": [
+        "CIVILIAN",
+        "NO_XP",
+        "NO_LOOT",
+        "NO_CORPSE"
+      ],
+      "gossip_menu_id": 1,
+      "sprite_key": "npc/spirit_healer"
+    },
+    {
+      "entry": 1301,
+      "name": "Rodrigo el Picador",
+      "subname": "Instructor de minería",
+      "level_min": 35,
+      "level_max": 35,
+      "faction": "NEUTRAL_PASSIVE",
+      "type": "HUMANOID",
+      "ai_type": "DEFENSIVE",
+      "npc_flags": [
+        "PROFESSION_TRAINER"
+      ],
+      "flags_extra": [
+        "CIVILIAN",
+        "NO_XP",
+        "NO_LOOT"
+      ],
+      "sprite_key": "npc/profession_trainer_neutral"
+    },
+    {
+      "entry": 1302,
+      "name": "Leonor la Yerbera",
+      "subname": "Instructora de herboristería",
+      "level_min": 35,
+      "level_max": 35,
+      "faction": "NEUTRAL_PASSIVE",
+      "type": "HUMANOID",
+      "ai_type": "DEFENSIVE",
+      "npc_flags": [
+        "PROFESSION_TRAINER"
+      ],
+      "flags_extra": [
+        "CIVILIAN",
+        "NO_XP",
+        "NO_LOOT"
+      ],
+      "sprite_key": "npc/profession_trainer_neutral"
+    },
+    {
+      "entry": 1304,
+      "name": "Martín el Herrero",
+      "subname": "Instructor de herrería",
+      "level_min": 35,
+      "level_max": 35,
+      "faction": "NEUTRAL_PASSIVE",
+      "type": "HUMANOID",
+      "ai_type": "DEFENSIVE",
+      "npc_flags": [
+        "PROFESSION_TRAINER"
+      ],
+      "flags_extra": [
+        "CIVILIAN",
+        "NO_XP",
+        "NO_LOOT"
+      ],
+      "sprite_key": "npc/profession_trainer_neutral"
+    },
+    {
+      "entry": 1305,
+      "name": "Sancha la Alquimista",
+      "subname": "Instructora de alquimia",
+      "level_min": 35,
+      "level_max": 35,
+      "faction": "NEUTRAL_PASSIVE",
+      "type": "HUMANOID",
+      "ai_type": "DEFENSIVE",
+      "npc_flags": [
+        "PROFESSION_TRAINER"
+      ],
+      "flags_extra": [
+        "CIVILIAN",
+        "NO_XP",
+        "NO_LOOT"
+      ],
+      "sprite_key": "npc/profession_trainer_neutral"
     }
   ]
 }
