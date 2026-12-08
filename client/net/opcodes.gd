@@ -48,6 +48,12 @@ enum ObjectType { OBJECT_PLAYER = 0, OBJECT_NPC = 1, OBJECT_CREATURE = 2, OBJECT
 ## Postura de un personaje (03, R9-R10): sentado regenera ×1,33 fuera de combate.
 enum StandState { STAND_STATE_STAND = 0, STAND_STATE_SIT = 1 }
 
+## Resultado de un golpe en SMSG_DAMAGE_LOG (05-combate.md, decisión 13). Los hechizos usan NORMAL o CRIT.
+enum AttackHitResult { HIT_MISS = 0, HIT_DODGE = 1, HIT_PARRY = 2, HIT_BLOCK = 3, HIT_CRIT = 4, HIT_NORMAL = 5 }
+
+## Motivo de SMSG_ATTACK_SWING_ERROR (05-combate.md). NOT_IN_RANGE se envía como mucho una vez por segundo.
+enum AttackSwingError { SWING_NOT_IN_RANGE = 0, SWING_DEAD_TARGET = 1, SWING_CANT_ATTACK = 2, SWING_NO_RANGED_WEAPON = 3 }
+
 ## Motivo de SMSG_INVENTORY_ERROR (10-inventario-y-equipo.md, R25). Los textos para el jugador van en la tabla de textos del cliente.
 enum InventoryError { INV_ITEM_NOT_FOUND = 0, INV_INVALID_SLOT = 1, INV_WRONG_SLOT = 2, INV_NOT_EQUIPPABLE = 3, INV_CANT_EQUIP_LEVEL = 4, INV_CANT_EQUIP_PROFICIENCY = 5, INV_CANT_EQUIP_IN_COMBAT = 6, INV_CANT_DUAL_WIELD = 7, INV_FULL = 8, INV_BAG_NOT_EMPTY = 9, INV_NOT_A_BAG = 10, INV_INVALID_COUNT = 11, INV_CANT_STACK = 12, INV_CONFIRM_REQUIRED = 13, INV_DEAD = 14, INV_INTERNAL_ERROR = 15 }
 
@@ -104,6 +110,14 @@ const SMSG_UNIT_HEALTH := 0x0301  # worldserver
 const CMSG_REQUEST_STATS := 0x0302  # worldserver
 const CMSG_STAND_STATE_CHANGE := 0x0303  # worldserver
 const SMSG_STAND_STATE_UPDATE := 0x0304  # worldserver
+const CMSG_SET_SELECTION := 0x0500  # worldserver
+const CMSG_ATTACK_START := 0x0501  # worldserver
+const CMSG_ATTACK_STOP := 0x0502  # worldserver
+const SMSG_ATTACK_START := 0x0503  # worldserver
+const SMSG_ATTACK_STOP := 0x0504  # worldserver
+const SMSG_DAMAGE_LOG := 0x0505  # worldserver
+const SMSG_ATTACK_SWING_ERROR := 0x0506  # worldserver
+const SMSG_COMBAT_STATE := 0x0507  # worldserver
 const CMSG_ITEM_QUERY := 0x0900  # worldserver
 const SMSG_ITEM_QUERY_RESPONSE := 0x0901  # worldserver
 const SMSG_ITEM_INSTANCE_DATA := 0x0902  # worldserver
@@ -165,6 +179,14 @@ const NAMES := {
 	CMSG_REQUEST_STATS: "CMSG_REQUEST_STATS",
 	CMSG_STAND_STATE_CHANGE: "CMSG_STAND_STATE_CHANGE",
 	SMSG_STAND_STATE_UPDATE: "SMSG_STAND_STATE_UPDATE",
+	CMSG_SET_SELECTION: "CMSG_SET_SELECTION",
+	CMSG_ATTACK_START: "CMSG_ATTACK_START",
+	CMSG_ATTACK_STOP: "CMSG_ATTACK_STOP",
+	SMSG_ATTACK_START: "SMSG_ATTACK_START",
+	SMSG_ATTACK_STOP: "SMSG_ATTACK_STOP",
+	SMSG_DAMAGE_LOG: "SMSG_DAMAGE_LOG",
+	SMSG_ATTACK_SWING_ERROR: "SMSG_ATTACK_SWING_ERROR",
+	SMSG_COMBAT_STATE: "SMSG_COMBAT_STATE",
 	CMSG_ITEM_QUERY: "CMSG_ITEM_QUERY",
 	SMSG_ITEM_QUERY_RESPONSE: "SMSG_ITEM_QUERY_RESPONSE",
 	SMSG_ITEM_INSTANCE_DATA: "SMSG_ITEM_INSTANCE_DATA",
@@ -227,6 +249,14 @@ const MIN_STATE := {
 	CMSG_REQUEST_STATS: STATE_IN_WORLD,
 	CMSG_STAND_STATE_CHANGE: STATE_IN_WORLD,
 	SMSG_STAND_STATE_UPDATE: STATE_IN_WORLD,
+	CMSG_SET_SELECTION: STATE_IN_WORLD,
+	CMSG_ATTACK_START: STATE_IN_WORLD,
+	CMSG_ATTACK_STOP: STATE_IN_WORLD,
+	SMSG_ATTACK_START: STATE_IN_WORLD,
+	SMSG_ATTACK_STOP: STATE_IN_WORLD,
+	SMSG_DAMAGE_LOG: STATE_IN_WORLD,
+	SMSG_ATTACK_SWING_ERROR: STATE_IN_WORLD,
+	SMSG_COMBAT_STATE: STATE_IN_WORLD,
 	CMSG_ITEM_QUERY: STATE_IN_WORLD,
 	SMSG_ITEM_QUERY_RESPONSE: STATE_IN_WORLD,
 	SMSG_ITEM_INSTANCE_DATA: STATE_IN_WORLD,
@@ -289,6 +319,14 @@ const SERVICE := {
 	CMSG_REQUEST_STATS: "worldserver",
 	CMSG_STAND_STATE_CHANGE: "worldserver",
 	SMSG_STAND_STATE_UPDATE: "worldserver",
+	CMSG_SET_SELECTION: "worldserver",
+	CMSG_ATTACK_START: "worldserver",
+	CMSG_ATTACK_STOP: "worldserver",
+	SMSG_ATTACK_START: "worldserver",
+	SMSG_ATTACK_STOP: "worldserver",
+	SMSG_DAMAGE_LOG: "worldserver",
+	SMSG_ATTACK_SWING_ERROR: "worldserver",
+	SMSG_COMBAT_STATE: "worldserver",
 	CMSG_ITEM_QUERY: "worldserver",
 	SMSG_ITEM_QUERY_RESPONSE: "worldserver",
 	SMSG_ITEM_INSTANCE_DATA: "worldserver",
@@ -351,6 +389,14 @@ const FIELDS := {
 	CMSG_REQUEST_STATS: [],
 	CMSG_STAND_STATE_CHANGE: [["state", "u8"]],
 	SMSG_STAND_STATE_UPDATE: [["guid", "u64"], ["state", "u8"]],
+	CMSG_SET_SELECTION: [["target_guid", "u64"]],
+	CMSG_ATTACK_START: [["target_guid", "u64"], ["ranged", "u8"]],
+	CMSG_ATTACK_STOP: [],
+	SMSG_ATTACK_START: [["attacker_guid", "u64"], ["victim_guid", "u64"]],
+	SMSG_ATTACK_STOP: [["attacker_guid", "u64"], ["victim_guid", "u64"]],
+	SMSG_DAMAGE_LOG: [["attacker_guid", "u64"], ["victim_guid", "u64"], ["spell_id", "u32"], ["amount", "u32"], ["school", "u8"], ["hit_result", "u8"], ["critical", "u8"], ["blocked", "u32"], ["overkill", "u32"]],
+	SMSG_ATTACK_SWING_ERROR: [["reason", "u8"]],
+	SMSG_COMBAT_STATE: [["in_combat", "u8"]],
 	CMSG_ITEM_QUERY: [["entry", "u32"]],
 	SMSG_ITEM_QUERY_RESPONSE: [["entry", "u32"], ["found", "u8"], ["name", "string"], ["description", "string"], ["quality", "u8"], ["item_class", "u8"], ["item_subclass", "u8"], ["inventory_type", "u8"], ["item_level", "u16"], ["required_level", "u8"], ["allowed_classes", "u32"], ["allowed_races", "u32"], ["bonding", "u8"], ["max_stack", "u32"], ["max_count", "u16"], ["unique_equipped", "u8"], ["bag_slots", "u8"], ["buy_price", "u32"], ["sell_price", "u32"], ["armor", "u32"], ["block", "u32"], ["damage_min", "u32"], ["damage_max", "u32"], ["weapon_speed_ms", "u32"], ["max_durability", "u32"], ["stats", "array", [["type", "u8"], ["value", "i32"]]], ["icon_key", "string"], ["display_id", "u32"], ["flags", "u32"]],
 	SMSG_ITEM_INSTANCE_DATA: [["item_guid", "u64"], ["entry", "u32"], ["count", "u32"], ["durability", "u32"], ["max_durability", "u32"], ["bound", "u8"], ["charges", "u16"], ["creator_guid", "u64"]],

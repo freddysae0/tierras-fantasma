@@ -83,6 +83,8 @@ struct ItemInfo {  // read-only view of item_template
     std::uint32_t display_id = 0;
     std::string icon_key;
     std::uint32_t flags = 0;      // ItemFlag bits
+    // --- Added by system 05 (combat): shields ---
+    std::uint32_t block_value = 0;
 };
 
 class IItems {

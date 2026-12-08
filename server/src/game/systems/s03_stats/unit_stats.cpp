@@ -655,4 +655,20 @@ Packet UnitStatsService::stand_state_packet(const Entity& unit, const StatsState
     return {Opcode::SMSG_STAND_STATE_UPDATE, std::move(b)};
 }
 
+// The view of the derived values that 05 (combat) uses for its attack table.
+UnitCombatChances UnitStatsService::combat_chances(const Entity& unit) const {
+    const DerivedStats d = derived(unit);
+    UnitCombatChances c;
+    c.attack_power = static_cast<float>(d.attack_power);
+    c.ranged_attack_power = static_cast<float>(d.ranged_attack_power);
+    c.crit_pct = d.crit_melee;
+    c.hit_pct = d.hit_melee;
+    c.dodge_pct = d.dodge;
+    c.parry_pct = d.parry;
+    c.block_pct = d.block;
+    c.block_value = static_cast<float>(d.block_value);
+    c.haste_pct = d.haste;
+    return c;
+}
+
 }  // namespace tf::s03

@@ -105,6 +105,7 @@ public:
     std::uint32_t secondary_power(const Entity& unit) const override;
     std::int32_t modify_secondary_power(Entity& unit, std::int32_t delta) override;
     DerivedStats derived(const Entity& unit) const override;
+    UnitCombatChances combat_chances(const Entity& unit) const override;
     float rating_to_percent(const Entity& unit, CombatRating rating, std::int32_t points) const override;
     void init_creature(Creature& creature, std::uint8_t level, std::uint8_t rank, const CreatureStatMods& mods = {}) override;
     bool is_sitting(const Entity& unit) const override;

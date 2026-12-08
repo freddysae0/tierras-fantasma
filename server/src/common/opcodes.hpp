@@ -125,6 +125,24 @@ enum class StandState : std::uint8_t {
     STAND_STATE_SIT = 1,
 };
 
+// Resultado de un golpe en SMSG_DAMAGE_LOG (05-combate.md, decisión 13). Los hechizos usan NORMAL o CRIT.
+enum class AttackHitResult : std::uint8_t {
+    HIT_MISS = 0,
+    HIT_DODGE = 1,
+    HIT_PARRY = 2,
+    HIT_BLOCK = 3,
+    HIT_CRIT = 4,
+    HIT_NORMAL = 5,
+};
+
+// Motivo de SMSG_ATTACK_SWING_ERROR (05-combate.md). NOT_IN_RANGE se envía como mucho una vez por segundo.
+enum class AttackSwingError : std::uint8_t {
+    SWING_NOT_IN_RANGE = 0,
+    SWING_DEAD_TARGET = 1,
+    SWING_CANT_ATTACK = 2,
+    SWING_NO_RANGED_WEAPON = 3,
+};
+
 // Motivo de SMSG_INVENTORY_ERROR (10-inventario-y-equipo.md, R25). Los textos para el jugador van en la tabla de textos del cliente.
 enum class InventoryError : std::uint8_t {
     INV_ITEM_NOT_FOUND = 0,
@@ -233,6 +251,14 @@ enum class Opcode : std::uint16_t {
     CMSG_REQUEST_STATS = 0x0302,  // worldserver · sin campos
     CMSG_STAND_STATE_CHANGE = 0x0303,  // worldserver · state:StandState
     SMSG_STAND_STATE_UPDATE = 0x0304,  // worldserver · guid:u64, state:StandState
+    CMSG_SET_SELECTION = 0x0500,  // worldserver · target_guid:u64
+    CMSG_ATTACK_START = 0x0501,  // worldserver · target_guid:u64, ranged:u8
+    CMSG_ATTACK_STOP = 0x0502,  // worldserver · sin campos
+    SMSG_ATTACK_START = 0x0503,  // worldserver · attacker_guid:u64, victim_guid:u64
+    SMSG_ATTACK_STOP = 0x0504,  // worldserver · attacker_guid:u64, victim_guid:u64
+    SMSG_DAMAGE_LOG = 0x0505,  // worldserver · attacker_guid:u64, victim_guid:u64, spell_id:u32, amount:u32, school:u8, hit_result:AttackHitResult, critical:u8, blocked:u32, overkill:u32
+    SMSG_ATTACK_SWING_ERROR = 0x0506,  // worldserver · reason:AttackSwingError
+    SMSG_COMBAT_STATE = 0x0507,  // worldserver · in_combat:u8
     CMSG_ITEM_QUERY = 0x0900,  // worldserver · entry:u32
     SMSG_ITEM_QUERY_RESPONSE = 0x0901,  // worldserver · entry:u32, found:u8, name:string, description:string, quality:u8, item_class:u8, item_subclass:u8, inventory_type:u8, item_level:u16, required_level:u8, allowed_classes:u32, allowed_races:u32, bonding:u8, max_stack:u32, max_count:u16, unique_equipped:u8, bag_slots:u8, buy_price:u32, sell_price:u32, armor:u32, block:u32, damage_min:u32, damage_max:u32, weapon_speed_ms:u32, max_durability:u32, stats:[type:u8, value:i32], icon_key:string, display_id:u32, flags:u32
     SMSG_ITEM_INSTANCE_DATA = 0x0902,  // worldserver · item_guid:u64, entry:u32, count:u32, durability:u32, max_durability:u32, bound:u8, charges:u16, creator_guid:u64
@@ -297,6 +323,14 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::CMSG_REQUEST_STATS: return 2;
         case Opcode::CMSG_STAND_STATE_CHANGE: return 2;
         case Opcode::SMSG_STAND_STATE_UPDATE: return 2;
+        case Opcode::CMSG_SET_SELECTION: return 2;
+        case Opcode::CMSG_ATTACK_START: return 2;
+        case Opcode::CMSG_ATTACK_STOP: return 2;
+        case Opcode::SMSG_ATTACK_START: return 2;
+        case Opcode::SMSG_ATTACK_STOP: return 2;
+        case Opcode::SMSG_DAMAGE_LOG: return 2;
+        case Opcode::SMSG_ATTACK_SWING_ERROR: return 2;
+        case Opcode::SMSG_COMBAT_STATE: return 2;
         case Opcode::CMSG_ITEM_QUERY: return 2;
         case Opcode::SMSG_ITEM_QUERY_RESPONSE: return 2;
         case Opcode::SMSG_ITEM_INSTANCE_DATA: return 2;
@@ -361,6 +395,14 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::CMSG_REQUEST_STATS: return "CMSG_REQUEST_STATS";
         case Opcode::CMSG_STAND_STATE_CHANGE: return "CMSG_STAND_STATE_CHANGE";
         case Opcode::SMSG_STAND_STATE_UPDATE: return "SMSG_STAND_STATE_UPDATE";
+        case Opcode::CMSG_SET_SELECTION: return "CMSG_SET_SELECTION";
+        case Opcode::CMSG_ATTACK_START: return "CMSG_ATTACK_START";
+        case Opcode::CMSG_ATTACK_STOP: return "CMSG_ATTACK_STOP";
+        case Opcode::SMSG_ATTACK_START: return "SMSG_ATTACK_START";
+        case Opcode::SMSG_ATTACK_STOP: return "SMSG_ATTACK_STOP";
+        case Opcode::SMSG_DAMAGE_LOG: return "SMSG_DAMAGE_LOG";
+        case Opcode::SMSG_ATTACK_SWING_ERROR: return "SMSG_ATTACK_SWING_ERROR";
+        case Opcode::SMSG_COMBAT_STATE: return "SMSG_COMBAT_STATE";
         case Opcode::CMSG_ITEM_QUERY: return "CMSG_ITEM_QUERY";
         case Opcode::SMSG_ITEM_QUERY_RESPONSE: return "SMSG_ITEM_QUERY_RESPONSE";
         case Opcode::SMSG_ITEM_INSTANCE_DATA: return "SMSG_ITEM_INSTANCE_DATA";

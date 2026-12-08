@@ -30,6 +30,16 @@ struct CreatureInfo {  // read-only view of creature_template
     float experience_modifier = 1.0f;
 };
 
+// --- Added by system 05 (combat) -----------------------------------------
+// Melee auto attack of a creature instance (08 computes it from
+// creature_class_level_stats x template and rank modifiers).
+struct CreatureAttack {
+    std::uint32_t min_damage = 1;
+    std::uint32_t max_damage = 2;
+    std::uint32_t attack_time_ms = 2000;
+    std::uint8_t school = 0;  // DamageSchool
+};
+
 class ICreatures {
 public:
     virtual ~ICreatures() = default;
@@ -37,6 +47,9 @@ public:
     virtual Creature* spawn(std::uint32_t entry, const Position& position) = 0;
     virtual void despawn(ObjectGuid creature) = 0;
     virtual bool has_npc_flag(const Creature& creature, NpcFlag flag) const = 0;
+
+    // --- Added by system 05 (default: 1-2 damage every 2 s) ---------------
+    virtual CreatureAttack attack_info(const Creature& /*creature*/) const { return {}; }
 };
 
 }  // namespace tf

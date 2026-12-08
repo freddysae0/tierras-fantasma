@@ -1,6 +1,6 @@
 # Combate
 
-> **Estado:** spec, sin implementar. · **Versión del juego:** v0.1 (combate contra criaturas, ataque automático, habilidades, tabla de ataque, armadura, amenaza, JcJ por zonas) / v0.2 (duelos). Los rendimientos decrecientes de control en JcJ van en la v0.1 ([06](06-habilidades-talentos-y-auras.md)) · **Depende de:** movimiento libre y mundo (`17-mundo-zonas-y-viaje.md`, [`multijugador.md`](../arquitectura/multijugador.md), [`cliente.md`](../arquitectura/cliente.md)), [03 · Atributos y recursos](03-atributos-y-recursos.md), [06 · Habilidades, talentos y auras](06-habilidades-talentos-y-auras.md), [07 · Muerte y resurrección](07-muerte-y-resurreccion.md), [08 · Criaturas y PNJ](08-criaturas-y-pnj.md), objetos ([09](09-objetos.md)) e inventario y equipo (`10-inventario-y-equipo.md`), social y grupos (`15-social-grupos-y-hermandades.md`)
+> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 (combate contra criaturas, ataque automático, habilidades, tabla de ataque, armadura, amenaza, JcJ por zonas) / v0.2 (duelos). Los rendimientos decrecientes de control en JcJ van en la v0.1 ([06](06-habilidades-talentos-y-auras.md)) · **Depende de:** movimiento libre y mundo (`17-mundo-zonas-y-viaje.md`, [`multijugador.md`](../arquitectura/multijugador.md), [`cliente.md`](../arquitectura/cliente.md)), [03 · Atributos y recursos](03-atributos-y-recursos.md), [06 · Habilidades, talentos y auras](06-habilidades-talentos-y-auras.md), [07 · Muerte y resurrección](07-muerte-y-resurreccion.md), [08 · Criaturas y PNJ](08-criaturas-y-pnj.md), objetos ([09](09-objetos.md)) e inventario y equipo (`10-inventario-y-equipo.md`), social y grupos (`15-social-grupos-y-hermandades.md`)
 
 ## Qué es
 El combate en tiempo real del mundo abierto: contra criaturas y, en las zonas que lo permiten, contra jugadores del otro bando. Los personajes se mueven **libremente** (8 direcciones, posición continua) sobre un terreno de casillas; las distancias se miden en casillas como unidad. El jugador selecciona un objetivo, activa el ataque automático y usa habilidades desde su barra. El servidor decide si llega, si acierta, cuánto daño hace y quién tiene la atención de cada criatura. No tiene nada que ver con las **batallas por las Brechas** cada 6 horas, que se resuelven por lotes en un job aparte.
@@ -64,7 +64,7 @@ El movimiento es libre (decisión de 2026-12-08): las unidades tienen una **posi
 23. **Interrupción:** las habilidades de interrumpir cortan el lanzamiento y **bloquean la escuela** de lo que se lanzaba durante 4 s (3 s contra jugadores en JcJ). El silencio (aura, 06) impide cualquier hechizo, pero no las habilidades físicas.
 
 ### Combate, amenaza y derecho de botín
-24. **En combate:** una unidad entra en combate al hacer o recibir daño, una acción hostil, o al entrar en la tabla de amenaza de una criatura. Un jugador sale de combate cuando no está en ninguna tabla de amenaza **y** no ha hecho ni recibido una acción hostil de otro jugador en los últimos 6 s. Curar o beneficiar a alguien en combate te mete en las tablas de las criaturas que lo combaten.
+24. **En combate:** una unidad entra en combate al hacer o recibir daño, una acción hostil, o al entrar en la tabla de amenaza de una criatura. Un jugador sale de combate cuando no está en ninguna tabla de amenaza **y** no ha hecho ni recibido una acción hostil en los últimos **5 s** (`out_of_combat_ms`; decisión de la implementación v0.1, antes 6 s). Curar o beneficiar a alguien en combate te mete en las tablas de las criaturas que lo combaten.
 25. **Amenaza como WoW:** 1 por punto de daño; 0,5 por punto de curación efectiva, repartida entre las criaturas en combate con el curado; las auras beneficiosas y algunas habilidades dan una amenaza fija repartida igual. Posturas o formas de defensa: ×1,5. Entrar en el radio de agresión añade al jugador con amenaza 0 (la criatura lo ataca porque es el único). Cambio de objetivo: hay que superar al actual un **10 %** a alcance `MELEE` o un **30 %** más lejos. **Provocar:** iguala tu amenaza con la más alta y obliga a la criatura a atacarte 3 s. Las habilidades de reducir amenaza la multiplican por su factor; las de "desvanecerse" sacan al jugador de la tabla.
 26. **Radio de agresión** (distancia continua de combate, en casillas): `clamp(6 + (nivel_criatura − nivel_jugador) / 2, 2, 12)`, solo con línea de visión. El servidor lo comprueba como mucho cada 250 ms por criatura, con la rejilla de celdas del mapa. Las criaturas grises para el jugador no lo atacan por proximidad (como en WoW, pierden interés).
 27. **Derecho de botín ("tag"):** el primer jugador (o su grupo) que hace daño o una acción hostil a una criatura se lo queda. Solo él recibe experiencia (04) y botín (`12-botin.md`). Si la criatura evade y vuelve a su sitio (08), el derecho se borra.
@@ -79,6 +79,13 @@ El movimiento es libre (decisión de 2026-12-08): las unidades tienen una **posi
     - **Guardias** de capitales y aldeas atacan a los jugadores marcados del otro bando (08).
     - Matar a un jugador **no da experiencia ni botín** (04), y morir a manos de un jugador **no gasta durabilidad** ([09](09-objetos.md), [07](07-muerte-y-resurreccion.md)). El **honor** por muertes JcJ lo define `18-brechas-y-jcj.md`.
     - Sin fuego amigo. Sin JcJ dentro de la propia facción salvo **duelos** (v0.2, con aceptación).
+
+### Implementación v0.1 (decisiones)
+- Opcodes en `shared/protocol/opcodes/05-combat.json` (0x0500-0x0507). Los nombres siguen la tabla de mensajes de abajo: `CMSG_ATTACK_START` sustituye a `CMSG_ATTACK_SWING` y `SMSG_DAMAGE_LOG` a `SMSG_ATTACKER_STATE_UPDATE`.
+- Constantes en `server/data/s05_combat/combat_config.json`; semilla del generador en `Combat.RandomSeed` (`server/config/worldserver.d/s05_combat.conf.dist`).
+- Hechos en v0.1: selección, ataque automático (cuerpo a cuerpo y disparo con arma a distancia), alcance de borde a borde con margen si el objetivo se mueve, tabla de ataque de una tirada, armadura, estado de combate (5 s), amenaza (daño, curación, 10 %/30 %), tap y JcJ por zona con protección de novato (ambos de nivel ≥ 10, facciones distintas e `IZones::pvp_allowed`).
+- Pendiente: habilidades, GCD, cola, lanzamientos e interrupciones (06), resistencias, línea de visión, bandera JcJ voluntaria (`CMSG_TOGGLE_PVP`), dos armas, `SMSG_THREAT_UPDATE`, desconexión en combate (20 s) y los eventos `combat.encounter_end`.
+- Criaturas contra jugadores: sin facción (monstruos) son atacables por todos; con facción, solo por la contraria.
 
 ## Requisitos
 
@@ -100,7 +107,7 @@ R15. Una interrupción cancela el lanzamiento y bloquea la escuela del hechizo i
 R16. Cada criatura mantiene una tabla de amenaza con las reglas de la decisión 25; cambia de objetivo solo si alguien supera al actual en un 10 % (a `MELEE`) o un 30 % (más lejos), o por provocación.
 R17. Una criatura agresiva ataca al jugador que entra en su radio de agresión (decisión 26) con línea de visión, salvo que la criatura sea gris para ese jugador.
 R18. El derecho de botín se asigna al primer jugador o grupo que hace daño o una acción hostil a la criatura, y se borra si la criatura evade.
-R19. Un jugador sale de combate cuando no está en ninguna tabla de amenaza y lleva 6 s sin acciones hostiles con otros jugadores; el servidor avisa con `SMSG_COMBAT_STATE`.
+R19. Un jugador sale de combate cuando no está en ninguna tabla de amenaza y lleva 5 s sin acciones hostiles; el servidor avisa con `SMSG_COMBAT_STATE`.
 R20. Un jugador solo puede dañar a otro si ambos son de facciones distintas, el defensor está marcado para JcJ (zona o bandera) y ninguno está en una zona segura; o si están en un duelo aceptado (v0.2).
 R21. La zona marca automáticamente a los personajes de nivel 10 o más en territorio en disputa y a cualquiera en territorio enemigo; la marca dura 5 minutos tras salir o tras la última acción JcJ.
 R22. Matar a un jugador no da experiencia ni botín, y la muerte por un jugador no gasta durabilidad.
@@ -134,11 +141,11 @@ Las tablas de amenaza, los temporizadores de golpe, el GCD y la cola de acciones
 | Opcode | Dirección | Estado de sesión | Contenido | Validación del servidor |
 |---|---|---|---|---|
 | `CMSG_SET_SELECTION` | cliente → servidor | `in_world` | `target_guid` (o 0) | La unidad existe y el jugador la ve; límite 4 por segundo. Solo cambia la selección (no ataca) |
-| `CMSG_ATTACK_SWING` | cliente → servidor | `in_world` | `target_guid` | Vivo, no controlado (aturdido, miedo, pacificado); objetivo visible, vivo y atacable (facción, JcJ de R20); tiene arma o lucha desarmado. No comprueba alcance al empezar (el golpe espera, R4) |
+| `CMSG_ATTACK_START` | cliente → servidor | `in_world` | `target_guid`, `ranged` (1 = disparo automático) | Vivo, no controlado (aturdido, miedo, pacificado); objetivo visible, vivo y atacable (facción, JcJ de R20); tiene arma o lucha desarmado. No comprueba alcance al empezar (el golpe espera, R4) |
 | `CMSG_ATTACK_STOP` | cliente → servidor | `in_world` | — | Siempre aceptado |
 | `SMSG_ATTACK_START` / `SMSG_ATTACK_STOP` | servidor → cliente | — | `attacker_guid`, `victim_guid` | — (a los que ven al atacante) |
-| `SMSG_ATTACKER_STATE_UPDATE` | servidor → cliente | — | `attacker_guid`, `victim_guid`, `hit_result` (MISS, DODGE, PARRY, BLOCK, CRIT, NORMAL), `school`, `damage`, `blocked`, `absorbed`, `resisted`, `overkill`, `hand` | — |
-| `SMSG_ATTACK_SWING_ERROR` | servidor → cliente | — | `reason` (`NOT_IN_RANGE`, `DEAD_TARGET`, `CANT_ATTACK`, `NO_LOS`) | — (1 por segundo como mucho) |
+| `SMSG_DAMAGE_LOG` | servidor → cliente | — | `attacker_guid`, `victim_guid`, `spell_id` (0 = ataque automático), `amount`, `school`, `hit_result` (MISS, DODGE, PARRY, BLOCK, CRIT, NORMAL), `critical`, `blocked`, `overkill` | — (a los que ven al atacante; también para el daño que el 06 aplica con `ICombat::deal_damage`) |
+| `SMSG_ATTACK_SWING_ERROR` | servidor → cliente | — | `reason` (`NOT_IN_RANGE`, `DEAD_TARGET`, `CANT_ATTACK`, `NO_RANGED_WEAPON`; `NO_LOS` cuando haya línea de visión) | — (1 por segundo como mucho) |
 | `CMSG_CAST_SPELL` | cliente → servidor | `in_world` | `cast_id` (contador del cliente), `spell_id`, `target_guid` o `target_point` (x, y continuos) | Ver la lista "Validación de un lanzamiento" |
 | `SMSG_CAST_RESULT` | servidor → cliente | — | `cast_id`, `result` (OK o motivo: `NOT_KNOWN`, `GCD_ACTIVE`, `ON_COOLDOWN`, `NO_POWER`, `OUT_OF_RANGE`, `NO_LOS`, `BAD_TARGET`, `MOVING`, `CONTROLLED`, `SILENCED`, `SCHOOL_LOCKED`, `WRONG_FORM`, `QUEUED`) | — |
 | `SMSG_SPELL_START` | servidor → cliente | — | `caster_guid`, `spell_id`, `target`, `cast_time_ms` | — (a los que ven al lanzador) |

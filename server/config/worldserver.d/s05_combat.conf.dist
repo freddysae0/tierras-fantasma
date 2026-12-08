@@ -1,0 +1,5 @@
+# --- Combate (docs/sistemas/05-combate.md) -----------------------------------
+# Semilla del generador aleatorio del combate (tiradas de la tabla de ataque y
+# del daño). 0 = una semilla distinta en cada arranque. Fijarla solo sirve para
+# reproducir un problema o en los tests.
+Combat.RandomSeed = 0

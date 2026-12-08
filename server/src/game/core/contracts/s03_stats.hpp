@@ -74,6 +74,22 @@ struct CreatureStatMods {
     bool regen_health = true;  // out of combat: full health in 10 s (08, R15)
 };
 
+// --- Added by system 05 (combat) -----------------------------------------
+// Derived combat values of a unit (03's table of derived stats), in percent
+// where it says _pct. combat_chances() has a default so older fakes compile;
+// system 03 overrides it.
+struct UnitCombatChances {
+    float attack_power = 0.0f;         // melee AP
+    float ranged_attack_power = 0.0f;
+    float crit_pct = 5.0f;             // physical
+    float hit_pct = 0.0f;              // reduces the miss chance
+    float dodge_pct = 5.0f;
+    float parry_pct = 5.0f;            // 0 if the unit cannot parry
+    float block_pct = 0.0f;            // 0 without a shield
+    float block_value = 0.0f;
+    float haste_pct = 0.0f;
+};
+
 class IUnitStats {
 public:
     virtual ~IUnitStats() = default;
@@ -116,6 +132,9 @@ public:
     // unit (moving, casting, attacking, being hit) should stand it up.
     virtual bool is_sitting(const Entity& /*unit*/) const { return false; }
     virtual void stand_up(Entity& /*unit*/) {}
+
+    // --- Added by system 05 (default: the base values of UnitCombatChances) ---
+    virtual UnitCombatChances combat_chances(const Entity& /*unit*/) const { return {}; }
 };
 
 }  // namespace tf
