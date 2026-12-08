@@ -130,6 +130,46 @@ Statement Database::prepare(std::string_view sql) {
 std::int64_t Database::last_insert_id() const { return sqlite3_last_insert_rowid(db_); }
 int Database::changes() const { return sqlite3_changes(db_); }
 
+void Database::backup_to(const std::string& dest_path) {
+    sqlite3* dest = nullptr;
+    int rc = sqlite3_open_v2(dest_path.c_str(), &dest, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, nullptr);
+    if (rc != SQLITE_OK) {
+        std::string message = dest ? sqlite3_errmsg(dest) : sqlite3_errstr(rc);
+        sqlite3_close(dest);
+        DbError error("backup open " + dest_path + ": " + message);
+        error.code = rc;
+        throw error;
+    }
+    sqlite3_backup* backup = sqlite3_backup_init(dest, "main", db_, "main");
+    if (!backup) {
+        DbError error("backup init: " + std::string(sqlite3_errmsg(dest)));
+        error.code = sqlite3_errcode(dest);
+        sqlite3_close(dest);
+        throw error;
+    }
+    // -1 = every page in one step. If another connection writes meanwhile,
+    // SQLite restarts the copy by itself, so the result is always consistent.
+    do {
+        rc = sqlite3_backup_step(backup, -1);
+        if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED) sqlite3_sleep(10);
+    } while (rc == SQLITE_OK || rc == SQLITE_BUSY || rc == SQLITE_LOCKED);
+    sqlite3_backup_finish(backup);
+    const int final_rc = sqlite3_errcode(dest);
+    sqlite3_close(dest);
+    if (rc != SQLITE_DONE) {
+        DbError error("backup step: " + std::string(sqlite3_errstr(rc != SQLITE_DONE ? rc : final_rc)));
+        error.code = rc;
+        throw error;
+    }
+}
+
+std::vector<std::string> Database::integrity_check() {
+    std::vector<std::string> lines;
+    auto check = prepare("PRAGMA integrity_check");
+    while (check.step()) lines.push_back(check.column_text(0));
+    return lines;
+}
+
 Transaction::Transaction(Database& db) : db_(db) { db_.exec("BEGIN IMMEDIATE"); }
 
 Transaction::~Transaction() {

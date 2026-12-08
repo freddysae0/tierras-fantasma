@@ -27,4 +27,15 @@ struct MigrationResult {
 
 MigrationResult apply_migrations(Database& db, const std::filesystem::path& folder);
 
+// What apply_migrations would do, without changing anything (tf_dbtool status).
+struct MigrationStatus {
+    std::vector<std::string> applied;  // in the folder and applied with the same hash
+    std::vector<std::string> pending;  // in the folder, not applied yet
+    std::vector<std::string> changed;  // applied, but the file has changed since (startup would fail)
+    std::vector<std::string> missing;  // applied, but the file is no longer in the folder
+    std::string error;
+};
+
+MigrationStatus migration_status(Database& db, const std::filesystem::path& folder);
+
 }  // namespace tf::db

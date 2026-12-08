@@ -37,6 +37,7 @@ add_library(tf_common STATIC
   src/common/shutdown.cpp
   src/common/tick.cpp
   src/common/tls_init.cpp
+  src/common/db/backup.cpp
   src/common/db/database.cpp
   src/common/db/db_worker.cpp
   src/common/db/migrations.cpp
