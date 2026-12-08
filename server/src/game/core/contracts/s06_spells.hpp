@@ -5,6 +5,7 @@
 #pragma once
 
 #include "game/core/entity.hpp"
+#include "game/core/game_events.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -29,6 +30,38 @@ public:
     // Added by 07 (death): removes every aura except PERSISTS_THROUGH_DEATH ones.
     // Default no-op so older fakes keep compiling; 06 overrides it.
     virtual void remove_auras_on_death(Entity& /*unit*/) {}
+
+    // --- Added by system 06 (v0.1). Every new method has a neutral default so
+    // fakes written against the first version of this contract still compile.
+
+    // Bits of control_flags(): what the unit's auras stop it from doing (R16).
+    // 21 ignores movement while stunned/rooted/feared/asleep/incapacitated;
+    // 05 does not auto-attack while stunned/feared/asleep/incapacitated/pacified.
+    enum ControlFlag : std::uint32_t {
+        control_stunned = 1u << 0, control_rooted = 1u << 1, control_silenced = 1u << 2, control_feared = 1u << 3,
+        control_asleep = 1u << 4, control_incapacitated = 1u << 5, control_pacified = 1u << 6,
+        control_stealthed = 1u << 7, control_invisible = 1u << 8,
+    };
+    virtual std::uint32_t control_flags(const Entity& /*unit*/) const { return 0; }
+
+    // Sum of the percentage modifiers of the unit's auras (e.g. -50 = slowed by half).
+    enum class AuraModifier : std::uint8_t {
+        speed_pct = 0, damage_done_pct, damage_taken_pct, healing_done_pct, armor_pct,
+        power_regen_pct, power_cost_pct, crit_pct, haste_pct, threat_pct,
+    };
+    virtual std::int32_t aura_modifier(const Entity& /*unit*/, AuraModifier /*kind*/) const { return 0; }
+
+    // Shields (ABSORB) and immunities. ICombat::deal_damage calls it after
+    // armor and resistances; returns the damage that is left to apply.
+    virtual std::uint32_t absorb_damage(Entity& /*victim*/, std::uint32_t amount, DamageSchool /*school*/) { return amount; }
+
+    // Sends every visible aura of `unit` to `viewer` (21 calls it when `unit`
+    // enters the viewer's visibility, like SMSG_AURA_UPDATE_ALL).
+    virtual void send_auras_to(Player& /*viewer*/, const Entity& /*unit*/) {}
+
+    virtual bool is_casting(const Entity& /*unit*/) const { return false; }
+    // Stops the unit's cast in progress (pushback, death, 05's interrupts).
+    virtual void interrupt_cast(Entity& /*unit*/) {}
 };
 
 }  // namespace tf

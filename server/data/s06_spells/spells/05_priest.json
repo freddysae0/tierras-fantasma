@@ -1,0 +1,411 @@
+{
+ "spells": [
+  {
+   "spell_id": 5001,
+   "class_id": 5,
+   "spell_level": 1,
+   "target_type": "ALLY",
+   "range": 8,
+   "cast_time_ms": 2500,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "HEAL",
+     "base_points": 20,
+     "die_sides": 6,
+     "points_per_level": 3.0,
+     "sp_coef": 0.6
+    }
+   ],
+   "power_type": "MANA",
+   "power_cost_pct": 18,
+   "school": "HOLY",
+   "learn_on_create": true
+  },
+  {
+   "spell_id": 5002,
+   "class_id": 5,
+   "spell_level": 1,
+   "target_type": "ENEMY",
+   "range": 8,
+   "cast_time_ms": 2000,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "SCHOOL_DAMAGE",
+     "base_points": 12,
+     "die_sides": 4,
+     "points_per_level": 2.0,
+     "sp_coef": 0.5
+    }
+   ],
+   "power_type": "MANA",
+   "power_cost_pct": 9,
+   "school": "HOLY",
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "learn_on_create": true
+  },
+  {
+   "spell_id": 5003,
+   "class_id": 5,
+   "spell_level": 3,
+   "target_type": "ALLY",
+   "range": 8,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "ABSORB",
+     "base_points": 25,
+     "points_per_level": 4.0,
+     "sp_coef": 0.5
+    },
+    {
+     "type": "TRIGGER_SPELL",
+     "trigger_spell_id": 5901
+    }
+   ],
+   "cooldown_ms": 4000,
+   "power_type": "MANA",
+   "power_cost_pct": 20,
+   "duration_ms": 30000,
+   "excluded_target_aura": 5901,
+   "dispel_type": "MAGIC",
+   "school": "HOLY"
+  },
+  {
+   "spell_id": 5901,
+   "class_id": 5,
+   "spell_level": 3,
+   "target_type": "ALLY",
+   "range": 8,
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "DUMMY"
+    }
+   ],
+   "duration_ms": 15000,
+   "school": "HOLY"
+  },
+  {
+   "spell_id": 5004,
+   "class_id": 5,
+   "spell_level": 5,
+   "target_type": "ALLY",
+   "range": 8,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_HEAL",
+     "base_points": 6,
+     "period_ms": 3000,
+     "points_per_level": 1.0,
+     "sp_coef": 0.15
+    }
+   ],
+   "power_type": "MANA",
+   "power_cost_pct": 15,
+   "duration_ms": 15000,
+   "dispel_type": "MAGIC",
+   "school": "HOLY"
+  },
+  {
+   "spell_id": 5005,
+   "class_id": 5,
+   "spell_level": 7,
+   "target_type": "ENEMY",
+   "range": 8,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_DAMAGE",
+     "base_points": 5,
+     "period_ms": 3000,
+     "points_per_level": 1.0,
+     "sp_coef": 0.15
+    }
+   ],
+   "power_type": "MANA",
+   "power_cost_pct": 12,
+   "duration_ms": 18000,
+   "dispel_type": "MAGIC",
+   "school": "SHADOW",
+   "attributes": [
+    "NEGATIVE"
+   ]
+  },
+  {
+   "spell_id": 5006,
+   "class_id": 5,
+   "spell_level": 9,
+   "target_type": "ANY_UNIT",
+   "range": 8,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "DISPEL",
+     "base_points": 1,
+     "dispel": [
+      "MAGIC",
+      "PLAGUE"
+     ]
+    }
+   ],
+   "power_type": "MANA",
+   "power_cost_pct": 10,
+   "school": "HOLY"
+  },
+  {
+   "spell_id": 5007,
+   "class_id": 5,
+   "spell_level": 13,
+   "target_type": "DEAD_ALLY",
+   "range": 8,
+   "cast_time_ms": 10000,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "RESURRECT",
+     "base_points": 35
+    }
+   ],
+   "power_type": "MANA",
+   "power_cost_pct": 60,
+   "school": "HOLY",
+   "attributes": [
+    "NOT_IN_COMBAT"
+   ]
+  },
+  {
+   "spell_id": 5008,
+   "class_id": 5,
+   "spell_level": 15,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "FEAR",
+     "target": "AREA_AROUND_CASTER",
+     "radius": 2
+    }
+   ],
+   "cooldown_ms": 30000,
+   "power_type": "MANA",
+   "power_cost_pct": 15,
+   "duration_ms": 4000,
+   "mechanic": "FEAR",
+   "dispel_type": "MAGIC",
+   "school": "SHADOW",
+   "attributes": [
+    "NEGATIVE"
+   ]
+  },
+  {
+   "spell_id": 5009,
+   "class_id": 5,
+   "spell_level": 19,
+   "target_type": "SELF",
+   "cast_time_ms": 3000,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "HEAL",
+     "base_points": 16,
+     "die_sides": 6,
+     "points_per_level": 2.0,
+     "sp_coef": 0.3,
+     "target": "PARTY_IN_RADIUS",
+     "radius": 8
+    }
+   ],
+   "power_type": "MANA",
+   "power_cost_pct": 40,
+   "school": "HOLY"
+  },
+  {
+   "spell_id": 5500,
+   "class_id": 5,
+   "spell_level": 10,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_POWER_REGEN_PCT",
+     "base_points": 15,
+     "target": "CASTER"
+    }
+   ],
+   "attributes": [
+    "PASSIVE",
+    "HIDDEN"
+   ]
+  },
+  {
+   "spell_id": 5501,
+   "class_id": 5,
+   "spell_level": 10,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_STAT",
+     "base_points": 3,
+     "target": "CASTER",
+     "stat": "SPIRIT"
+    }
+   ],
+   "attributes": [
+    "PASSIVE",
+    "HIDDEN"
+   ]
+  },
+  {
+   "spell_id": 5502,
+   "class_id": 5,
+   "spell_level": 10,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_POWER_COST_PCT",
+     "base_points": -10,
+     "target": "CASTER"
+    }
+   ],
+   "attributes": [
+    "PASSIVE",
+    "HIDDEN"
+   ]
+  },
+  {
+   "spell_id": 5510,
+   "class_id": 5,
+   "spell_level": 20,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "FEAR",
+     "target": "AREA_AROUND_CASTER",
+     "radius": 3
+    }
+   ],
+   "cooldown_ms": 30000,
+   "power_type": "MANA",
+   "power_cost_pct": 8,
+   "mechanic": "FEAR",
+   "duration_ms": 4000,
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "dispel_type": "MAGIC"
+  },
+  {
+   "spell_id": 5511,
+   "class_id": 5,
+   "spell_level": 20,
+   "target_type": "ENEMY",
+   "range": 8,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "SILENCE"
+    }
+   ],
+   "cooldown_ms": 30000,
+   "power_type": "MANA",
+   "power_cost_pct": 8,
+   "mechanic": "SILENCE",
+   "duration_ms": 4000,
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "dispel_type": "MAGIC"
+  },
+  {
+   "spell_id": 5512,
+   "class_id": 5,
+   "spell_level": 20,
+   "target_type": "ENEMY",
+   "range": 8,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "ROOT"
+    }
+   ],
+   "cooldown_ms": 30000,
+   "power_type": "MANA",
+   "power_cost_pct": 8,
+   "mechanic": "ROOT",
+   "duration_ms": 5000,
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "dispel_type": "MAGIC"
+  }
+ ],
+ "talents": [
+  {
+   "class_id": 5,
+   "row": 0,
+   "column": 0,
+   "spell_id": 5500
+  },
+  {
+   "class_id": 5,
+   "row": 0,
+   "column": 1,
+   "spell_id": 5501
+  },
+  {
+   "class_id": 5,
+   "row": 0,
+   "column": 2,
+   "spell_id": 5502
+  },
+  {
+   "class_id": 5,
+   "row": 1,
+   "column": 0,
+   "spell_id": 5510
+  },
+  {
+   "class_id": 5,
+   "row": 1,
+   "column": 1,
+   "spell_id": 5511
+  },
+  {
+   "class_id": 5,
+   "row": 1,
+   "column": 2,
+   "spell_id": 5512
+  }
+ ]
+}

@@ -1,0 +1,195 @@
+{
+ "spells": [
+  {
+   "spell_id": 20001,
+   "race_id": 1,
+   "spell_level": 1,
+   "target_type": "SELF",
+   "gcd_ms": 0,
+   "cooldown_ms": 120000,
+   "learn_on_create": true,
+   "effects": [
+    {
+     "type": "DISPEL_MECHANIC",
+     "target": "CASTER",
+     "mechanics": [
+      "STUN",
+      "FEAR",
+      "SLEEP",
+      "INCAPACITATE"
+     ]
+    }
+   ],
+   "attributes": [
+    "USABLE_WHILE_CONTROLLED",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 20002,
+   "race_id": 2,
+   "spell_level": 1,
+   "target_type": "SELF",
+   "gcd_ms": 0,
+   "cooldown_ms": 120000,
+   "learn_on_create": true,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_DAMAGE_TAKEN_PCT",
+     "base_points": -30,
+     "target": "CASTER"
+    }
+   ],
+   "duration_ms": 8000,
+   "attributes": [
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 20003,
+   "race_id": 3,
+   "spell_level": 1,
+   "target_type": "SELF",
+   "gcd_ms": 0,
+   "cooldown_ms": 120000,
+   "learn_on_create": true,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "INVISIBILITY",
+     "target": "CASTER"
+    }
+   ],
+   "duration_ms": 10000,
+   "aura_interrupt_flags": [
+    "ON_ATTACK",
+    "ON_CAST",
+    "ON_DAMAGE"
+   ],
+   "attributes": [
+    "NOT_IN_COMBAT",
+    "CANCELLABLE",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 20004,
+   "race_id": 4,
+   "spell_level": 1,
+   "target_type": "SELF",
+   "gcd_ms": 0,
+   "cooldown_ms": 120000,
+   "learn_on_create": true,
+   "effects": [
+    {
+     "type": "DISPEL_MECHANIC",
+     "target": "CASTER",
+     "mechanics": [
+      "ROOT",
+      "SLOW"
+     ]
+    },
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_SPEED_PCT",
+     "base_points": 30,
+     "target": "CASTER"
+    }
+   ],
+   "duration_ms": 4000,
+   "attributes": [
+    "USABLE_WHILE_CONTROLLED",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 20005,
+   "race_id": 5,
+   "spell_level": 1,
+   "target_type": "SELF",
+   "gcd_ms": 0,
+   "cooldown_ms": 120000,
+   "learn_on_create": true,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_DAMAGE_DONE_PCT",
+     "base_points": 10,
+     "target": "CASTER"
+    }
+   ],
+   "duration_ms": 12000,
+   "attributes": [
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 20006,
+   "race_id": 6,
+   "spell_level": 1,
+   "target_type": "SELF",
+   "gcd_ms": 0,
+   "cooldown_ms": 180000,
+   "learn_on_create": true,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_HEAL",
+     "base_points": 3,
+     "target": "CASTER",
+     "period_ms": 1000,
+     "pct_of_max_health": true
+    }
+   ],
+   "duration_ms": 10000,
+   "attributes": [
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 20007,
+   "race_id": 7,
+   "spell_level": 1,
+   "target_type": "SELF",
+   "gcd_ms": 0,
+   "cooldown_ms": 3600000,
+   "learn_on_create": true,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "DUMMY",
+     "target": "CASTER"
+    }
+   ],
+   "duration_ms": 600000,
+   "attributes": [
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 20008,
+   "race_id": 8,
+   "spell_level": 1,
+   "target_type": "SELF",
+   "gcd_ms": 0,
+   "cooldown_ms": 120000,
+   "learn_on_create": true,
+   "effects": [
+    {
+     "type": "DISPEL_MECHANIC",
+     "target": "CASTER",
+     "mechanics": [
+      "FEAR",
+      "SLEEP"
+     ]
+    }
+   ],
+   "attributes": [
+    "USABLE_WHILE_CONTROLLED",
+    "PHYSICAL"
+   ]
+  }
+ ],
+ "talents": []
+}

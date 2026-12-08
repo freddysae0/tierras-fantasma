@@ -1,0 +1,25 @@
+{
+ "trainers": [
+  {
+   "trainer_id": 7,
+   "class_id": 7,
+   "spells": [
+    {
+     "spell_id": 121,
+     "cost_copper": 500,
+     "required_level": 11
+    },
+    {
+     "spell_id": 122,
+     "cost_copper": 90,
+     "required_level": 3
+    },
+    {
+     "spell_id": 102,
+     "cost_copper": 50,
+     "required_level": 1
+    }
+   ]
+  }
+ ]
+}

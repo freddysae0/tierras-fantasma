@@ -66,6 +66,18 @@ enum AttackHitResult { HIT_MISS = 0, HIT_DODGE = 1, HIT_PARRY = 2, HIT_BLOCK = 3
 ## Motivo de SMSG_ATTACK_SWING_ERROR (05-combate.md). NOT_IN_RANGE se envía como mucho una vez por segundo.
 enum AttackSwingError { SWING_NOT_IN_RANGE = 0, SWING_DEAD_TARGET = 1, SWING_CANT_ATTACK = 2, SWING_NO_RANGED_WEAPON = 3 }
 
+## Motivo de SMSG_SPELL_FAILED: validación de CMSG_CAST_SPELL (05, "Validación de un lanzamiento") o interrupción de un lanzamiento en curso.
+enum SpellFailReason { SPELL_FAILED_NOT_KNOWN = 0, SPELL_FAILED_GCD_ACTIVE = 1, SPELL_FAILED_ON_COOLDOWN = 2, SPELL_FAILED_NO_POWER = 3, SPELL_FAILED_OUT_OF_RANGE = 4, SPELL_FAILED_BAD_TARGET = 5, SPELL_FAILED_MOVING = 6, SPELL_FAILED_CONTROLLED = 7, SPELL_FAILED_SILENCED = 8, SPELL_FAILED_SCHOOL_LOCKED = 9, SPELL_FAILED_CASTER_DEAD = 10, SPELL_FAILED_TARGET_DEAD = 11, SPELL_FAILED_IN_COMBAT = 12, SPELL_FAILED_ALREADY_CASTING = 13, SPELL_FAILED_REQUIREMENTS = 14, SPELL_FAILED_NO_SECONDARY = 15, SPELL_FAILED_IMMUNE = 16, SPELL_FAILED_INTERRUPTED = 17, SPELL_FAILED_CANCELLED = 18, SPELL_FAILED_MOVED = 19, SPELL_FAILED_PASSIVE = 20, SPELL_FAILED_RATE_LIMITED = 21 }
+
+## Resultado de CMSG_LEARN_TALENT en SMSG_TALENTS (06, R7 y R8). TALENT_INFO = solo información (al entrar o al subir de nivel).
+enum TalentResult { TALENT_INFO = 0, TALENT_OK = 1, TALENT_ROW_LOCKED = 2, TALENT_INVALID = 3, TALENT_IN_COMBAT = 4, TALENT_NOT_RESTING = 5, TALENT_TOO_SOON = 6 }
+
+## Estado de cada hechizo en SMSG_TRAINER_LIST.
+enum TrainerSpellState { TRAINER_SPELL_AVAILABLE = 0, TRAINER_SPELL_LEVEL_TOO_LOW = 1, TRAINER_SPELL_KNOWN = 2 }
+
+## Resultado de CMSG_TRAINER_BUY_SPELL (06, R5).
+enum TrainerBuyResult { TRAINER_BUY_OK = 0, TRAINER_BUY_NOT_ENOUGH_MONEY = 1, TRAINER_BUY_LEVEL_TOO_LOW = 2, TRAINER_BUY_ALREADY_KNOWN = 3, TRAINER_BUY_NOT_AVAILABLE = 4 }
+
 ## Quién mató al personaje (07, R2): de él depende la durabilidad y el retraso JcJ.
 enum KillerType { KILLER_CREATURE = 0, KILLER_PLAYER = 1, KILLER_ENVIRONMENT = 2 }
 
@@ -143,6 +155,21 @@ const SMSG_ATTACK_STOP := 0x0504  # worldserver
 const SMSG_DAMAGE_LOG := 0x0505  # worldserver
 const SMSG_ATTACK_SWING_ERROR := 0x0506  # worldserver
 const SMSG_COMBAT_STATE := 0x0507  # worldserver
+const CMSG_CAST_SPELL := 0x0600  # worldserver
+const SMSG_SPELL_START := 0x0601  # worldserver
+const SMSG_SPELL_GO := 0x0602  # worldserver
+const SMSG_SPELL_FAILED := 0x0603  # worldserver
+const CMSG_CANCEL_CAST := 0x0604  # worldserver
+const SMSG_AURA_UPDATE := 0x0605  # worldserver
+const SMSG_SPELLBOOK := 0x0606  # worldserver
+const CMSG_LEARN_TALENT := 0x0607  # worldserver
+const SMSG_TALENTS := 0x0608  # worldserver
+const SMSG_COOLDOWN := 0x0609  # worldserver
+const CMSG_CANCEL_AURA := 0x060A  # worldserver
+const CMSG_TRAINER_LIST := 0x060B  # worldserver
+const SMSG_TRAINER_LIST := 0x060C  # worldserver
+const CMSG_TRAINER_BUY_SPELL := 0x060D  # worldserver
+const SMSG_TRAINER_BUY_RESULT := 0x060E  # worldserver
 const SMSG_PLAYER_DIED := 0x0700  # worldserver
 const SMSG_UNIT_DIED := 0x0701  # worldserver
 const CMSG_REPOP_REQUEST := 0x0702  # worldserver
@@ -227,6 +254,21 @@ const NAMES := {
 	SMSG_DAMAGE_LOG: "SMSG_DAMAGE_LOG",
 	SMSG_ATTACK_SWING_ERROR: "SMSG_ATTACK_SWING_ERROR",
 	SMSG_COMBAT_STATE: "SMSG_COMBAT_STATE",
+	CMSG_CAST_SPELL: "CMSG_CAST_SPELL",
+	SMSG_SPELL_START: "SMSG_SPELL_START",
+	SMSG_SPELL_GO: "SMSG_SPELL_GO",
+	SMSG_SPELL_FAILED: "SMSG_SPELL_FAILED",
+	CMSG_CANCEL_CAST: "CMSG_CANCEL_CAST",
+	SMSG_AURA_UPDATE: "SMSG_AURA_UPDATE",
+	SMSG_SPELLBOOK: "SMSG_SPELLBOOK",
+	CMSG_LEARN_TALENT: "CMSG_LEARN_TALENT",
+	SMSG_TALENTS: "SMSG_TALENTS",
+	SMSG_COOLDOWN: "SMSG_COOLDOWN",
+	CMSG_CANCEL_AURA: "CMSG_CANCEL_AURA",
+	CMSG_TRAINER_LIST: "CMSG_TRAINER_LIST",
+	SMSG_TRAINER_LIST: "SMSG_TRAINER_LIST",
+	CMSG_TRAINER_BUY_SPELL: "CMSG_TRAINER_BUY_SPELL",
+	SMSG_TRAINER_BUY_RESULT: "SMSG_TRAINER_BUY_RESULT",
 	SMSG_PLAYER_DIED: "SMSG_PLAYER_DIED",
 	SMSG_UNIT_DIED: "SMSG_UNIT_DIED",
 	CMSG_REPOP_REQUEST: "CMSG_REPOP_REQUEST",
@@ -312,6 +354,21 @@ const MIN_STATE := {
 	SMSG_DAMAGE_LOG: STATE_IN_WORLD,
 	SMSG_ATTACK_SWING_ERROR: STATE_IN_WORLD,
 	SMSG_COMBAT_STATE: STATE_IN_WORLD,
+	CMSG_CAST_SPELL: STATE_IN_WORLD,
+	SMSG_SPELL_START: STATE_IN_WORLD,
+	SMSG_SPELL_GO: STATE_IN_WORLD,
+	SMSG_SPELL_FAILED: STATE_IN_WORLD,
+	CMSG_CANCEL_CAST: STATE_IN_WORLD,
+	SMSG_AURA_UPDATE: STATE_IN_WORLD,
+	SMSG_SPELLBOOK: STATE_IN_WORLD,
+	CMSG_LEARN_TALENT: STATE_IN_WORLD,
+	SMSG_TALENTS: STATE_IN_WORLD,
+	SMSG_COOLDOWN: STATE_IN_WORLD,
+	CMSG_CANCEL_AURA: STATE_IN_WORLD,
+	CMSG_TRAINER_LIST: STATE_IN_WORLD,
+	SMSG_TRAINER_LIST: STATE_IN_WORLD,
+	CMSG_TRAINER_BUY_SPELL: STATE_IN_WORLD,
+	SMSG_TRAINER_BUY_RESULT: STATE_IN_WORLD,
 	SMSG_PLAYER_DIED: STATE_IN_WORLD,
 	SMSG_UNIT_DIED: STATE_IN_WORLD,
 	CMSG_REPOP_REQUEST: STATE_IN_WORLD,
@@ -397,6 +454,21 @@ const SERVICE := {
 	SMSG_DAMAGE_LOG: "worldserver",
 	SMSG_ATTACK_SWING_ERROR: "worldserver",
 	SMSG_COMBAT_STATE: "worldserver",
+	CMSG_CAST_SPELL: "worldserver",
+	SMSG_SPELL_START: "worldserver",
+	SMSG_SPELL_GO: "worldserver",
+	SMSG_SPELL_FAILED: "worldserver",
+	CMSG_CANCEL_CAST: "worldserver",
+	SMSG_AURA_UPDATE: "worldserver",
+	SMSG_SPELLBOOK: "worldserver",
+	CMSG_LEARN_TALENT: "worldserver",
+	SMSG_TALENTS: "worldserver",
+	SMSG_COOLDOWN: "worldserver",
+	CMSG_CANCEL_AURA: "worldserver",
+	CMSG_TRAINER_LIST: "worldserver",
+	SMSG_TRAINER_LIST: "worldserver",
+	CMSG_TRAINER_BUY_SPELL: "worldserver",
+	SMSG_TRAINER_BUY_RESULT: "worldserver",
 	SMSG_PLAYER_DIED: "worldserver",
 	SMSG_UNIT_DIED: "worldserver",
 	CMSG_REPOP_REQUEST: "worldserver",
@@ -482,6 +554,21 @@ const FIELDS := {
 	SMSG_DAMAGE_LOG: [["attacker_guid", "u64"], ["victim_guid", "u64"], ["spell_id", "u32"], ["amount", "u32"], ["school", "u8"], ["hit_result", "u8"], ["critical", "u8"], ["blocked", "u32"], ["overkill", "u32"]],
 	SMSG_ATTACK_SWING_ERROR: [["reason", "u8"]],
 	SMSG_COMBAT_STATE: [["in_combat", "u8"]],
+	CMSG_CAST_SPELL: [["cast_id", "u32"], ["spell_id", "u32"], ["target_guid", "u64"], ["target_x", "f32"], ["target_y", "f32"]],
+	SMSG_SPELL_START: [["caster_guid", "u64"], ["cast_id", "u32"], ["spell_id", "u32"], ["target_guid", "u64"], ["cast_time_ms", "u32"]],
+	SMSG_SPELL_GO: [["caster_guid", "u64"], ["cast_id", "u32"], ["spell_id", "u32"], ["targets", "array", [["guid", "u64"]]]],
+	SMSG_SPELL_FAILED: [["caster_guid", "u64"], ["cast_id", "u32"], ["spell_id", "u32"], ["reason", "u8"]],
+	CMSG_CANCEL_CAST: [["spell_id", "u32"]],
+	SMSG_AURA_UPDATE: [["unit_guid", "u64"], ["slot", "u8"], ["spell_id", "u32"], ["caster_guid", "u64"], ["stacks", "u8"], ["duration_ms", "u32"], ["remaining_ms", "u32"], ["flags", "u8"]],
+	SMSG_SPELLBOOK: [["spells", "array", [["spell_id", "u32"]]], ["cooldowns", "array", [["spell_id", "u32"], ["remaining_ms", "u32"]]], ["secondary_power", "u8"]],
+	CMSG_LEARN_TALENT: [["row", "u8"], ["column", "u8"]],
+	SMSG_TALENTS: [["result", "u8"], ["unlocked_rows", "u8"], ["choices", "array", [["row", "u8"], ["column", "u8"], ["spell_id", "u32"]]], ["next_change_ms", "u32"]],
+	SMSG_COOLDOWN: [["spell_id", "u32"], ["duration_ms", "u32"], ["category_id", "u32"], ["gcd_ms", "u32"]],
+	CMSG_CANCEL_AURA: [["spell_id", "u32"]],
+	CMSG_TRAINER_LIST: [["npc_guid", "u64"]],
+	SMSG_TRAINER_LIST: [["npc_guid", "u64"], ["spells", "array", [["spell_id", "u32"], ["cost_copper", "u32"], ["required_level", "u8"], ["state", "u8"]]]],
+	CMSG_TRAINER_BUY_SPELL: [["npc_guid", "u64"], ["spell_id", "u32"]],
+	SMSG_TRAINER_BUY_RESULT: [["spell_id", "u32"], ["result", "u8"]],
 	SMSG_PLAYER_DIED: [["killer_guid", "u64"], ["killer_type", "u8"], ["durability_lost_pct", "u8"], ["auto_release_in_ms", "u32"]],
 	SMSG_UNIT_DIED: [["guid", "u64"], ["killer_guid", "u64"]],
 	CMSG_REPOP_REQUEST: [],

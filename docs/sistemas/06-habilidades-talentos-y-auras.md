@@ -1,6 +1,6 @@
 # Habilidades, talentos y auras
 
-> **Estado:** spec, sin implementar. · **Versión del juego:** v0.1 (libro de habilidades, entrenadores, auras, rendimientos decrecientes en JcJ, habilidades raciales, talentos) / v0.2 (mascotas y ayudantes, formas del druida) · **Depende de:** [03 · Atributos y recursos](03-atributos-y-recursos.md), [04 · Experiencia y niveles](04-experiencia-y-niveles.md), [05 · Combate](05-combate.md), [07 · Muerte y resurrección](07-muerte-y-resurreccion.md), [08 · Criaturas y PNJ](08-criaturas-y-pnj.md) (entrenadores), objetos ([09](09-objetos.md)), moneda y vendedores (`11-moneda-vendedores-y-comercio.md`), [`razas.md`](../lore/razas.md) (habilidades raciales)
+> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 (libro de habilidades, entrenadores, auras, rendimientos decrecientes en JcJ, habilidades raciales, talentos) / v0.2 (mascotas y ayudantes, formas del druida) · **Depende de:** [03 · Atributos y recursos](03-atributos-y-recursos.md), [04 · Experiencia y niveles](04-experiencia-y-niveles.md), [05 · Combate](05-combate.md), [07 · Muerte y resurrección](07-muerte-y-resurreccion.md), [08 · Criaturas y PNJ](08-criaturas-y-pnj.md) (entrenadores), objetos ([09](09-objetos.md)), moneda y vendedores (`11-moneda-vendedores-y-comercio.md`), [`razas.md`](../lore/razas.md) (habilidades raciales)
 
 ## Qué es
 Todo lo que un personaje puede hacer además de dar golpes con el arma: las **habilidades** de su clase (que aprende en el entrenador al subir de nivel y coloca en su barra de acciones), su **habilidad racial**, los **talentos** que elige cada diez niveles y las **auras** que dejan las habilidades: bufos, perjuicios, daño y curación en el tiempo, controles (aturdir, inmovilizar, silenciar, miedo, sueño) y escudos. El jugador ve el libro de habilidades, la ventana de talentos y los iconos de aura sobre los marcos del jugador y del objetivo.
@@ -217,12 +217,14 @@ Se tienen desde el nivel 1, no se pagan al entrenador y no comparten enfriamient
 Las **pasivas** del 5 % las aplica cada sistema: experiencia (04), recolección y fabricación (13), mercado (11), energía de recolección (03) y Brechas.
 
 ### Talentos (sistema)
-- **Seis filas** que se desbloquean en los niveles 5, 10, 15, 20, 25 y 30. Tres opciones por fila. Una elegida por fila.
+- **Seis filas** que se desbloquean en los niveles 10, 20, 30, 40, 50 y 60 (decisión 5 y R7). Tres opciones por fila. Una elegida por fila.
 - Cada opción es un hechizo de `spell_template` (pasivo o activo). Si es activo, aparece en el libro.
 - **Cambiar:** solo en zona de descanso, fuera de combate, con 30 s entre cambios y gratis. Al cambiar, se quitan las auras y enfriamientos del talento anterior.
-- **Tipos de fila recomendados** (para que las tres opciones de cada fila compitan entre sí): 5 movilidad, 10 recurso, 15 supervivencia, 20 control, 25 daño o curación, 30 gran habilidad.
+- **Tipos de fila** (para que las tres opciones de cada fila compitan entre sí): 10 recurso, 20 control, 30 supervivencia, 40 movilidad, 50 daño o curación, 60 gran habilidad. La v0.1 trae datos de las filas 10 y 20 de las 10 clases.
 
 Ejemplo (Guerrero):
+(Ejemplos de la propuesta inicial, con los niveles antiguos; los datos reales están en `server/data/s06_spells/spells/`.)
+
 | Fila (nivel) | Opción A | Opción B | Opción C |
 |---|---|---|---|
 | 5 · movilidad | Carga en combate (Carga se puede usar en combate, enfriamiento 20 s) | Paso firme (inmune a ralentizaciones 6 s, enfr. 30 s) | Zancada de mesnada (+10 % velocidad permanente) |
@@ -394,6 +396,21 @@ El lanzamiento usa `CMSG_CAST_SPELL` de [05](05-combate.md).
 21. Racial humana durante un aturdimiento: se puede usar (`USABLE_WHILE_CONTROLLED`) y quita el aturdimiento.
 22. Hechizo con `TRIGGER_SPELL` en ciclo (A dispara B, B dispara A): el servidor no arranca (R2).
 23. Botón de la barra con un hechizo desconocido: rechazado.
+
+## Implementación v0.1 (decisiones)
+
+Código en `server/src/game/systems/s06_spells/`; documento ODD en [`odd/tasks/sistema-06-spells.md`](../../odd/tasks/sistema-06-spells.md).
+
+- **Datos en JSON, no en tablas de `world`:** `server/data/s06_spells/spells/*.json` (un archivo por clase y otro de raciales; cada hechizo con sus efectos dentro y los talentos de la clase), `trainers.json` (`npc_trainer_spell`) y `texts_es.json` (`spell_template_locale`). Los nombres de efectos, auras, escuelas y atributos van en texto (`"SCHOOL_DAMAGE"`, `"VEIL"`…). `learn_on_create` sustituye a la tabla `spell_learn_on_create`. Al arrancar se valida todo (R2) y cualquier problema impide arrancar.
+- **Identificadores:** clase × 1000 + n (Guerrero 1001…, Monje 10001…); talentos clase × 1000 + 500 + fila × 10 + columna; hechizos auxiliares clase × 1000 + 900 + n; raciales 20000 + raza. Clases 1-10 y razas 1-8 en el orden de `02-personajes.md`.
+- **Efecto y aura nuevos:** `DISPEL_MECHANIC` (quita auras por mecánica: raciales de librarse) y `DUMMY` (aura marcador sin efecto propio: Alma agotada, Buen precio). Atributo nuevo `PHYSICAL` (el silencio no la bloquea).
+- **El entrenador** es el `trainer_id` de `CreatureInfo` (08); el alcance de interacción es de 5 casillas. Moneda y hechizo cambian juntos en memoria y llegan a la base de datos en el mismo guardado (una transacción del `CharacterStore`).
+- **Coeficientes:** mientras 05 no exponga PA y PH, `ap_coef` multiplica la Fuerza y `sp_coef` el Intelecto del lanzador. La Ventaja y el Temple se guardan en 06 hasta que 03 los exponga en `IUnitStats` (tras la mezcla, pasar a `modify_secondary_power`).
+- **Escudos y daño:** `ICombat::deal_damage` debe llamar a `ISpells::absorb_damage` tras la mitigación; sin 05, 06 aplica escudos y salud él mismo. El daño rompe sueño e incapacitación, y miedo y raíz al llegar al 10 % de la salud máxima, escuchando `DamageDealt`.
+- **Rendimientos decrecientes:** solo si lanzador y objetivo son jugadores; el tope de 8 s se aplica a cualquier control sobre un jugador.
+- **Talentos:** la espera de 30 s cuenta desde el último cambio o elección y no se guarda al desconectar (`talent_changed_at` vive en memoria). Las opciones pasivas se aplican como auras permanentes; las activas aparecen en el libro.
+- **Opcodes:** `SMSG_SPELLBOOK` hace de `SMSG_INITIAL_SPELLS` y de `SMSG_LEARNED_SPELL` (se reenvía entero); `SMSG_TALENTS` hace de `SMSG_TALENTS_INFO` con un `result`; `SMSG_SPELL_FAILED` sustituye a `SMSG_CAST_RESULT` e `SMSG_SPELL_INTERRUPTED` de 05; `SMSG_COOLDOWN` a `SMSG_COOLDOWN_START`.
+- **Fuera de la v0.1:** canalizaciones (Drenar vida es un aura de 5 s), retroceso del lanzamiento, cola de 400 ms, trampas, tótems como unidades (son auras de grupo), posturas y formas, sigilo filtrado en la red (lo hace 21 con `control_flags`), enfriamientos guardados al desconectar, barra de acciones (`character_action`, `CMSG_SET_ACTION_BUTTON`), `SMSG_PERIODIC_AURA_LOG`, `SMSG_DISPEL_LOG` y las habilidades de nivel 21 o más.
 
 ## Preguntas abiertas
 1. **Talentos al estilo Mists of Pandaria (6 filas × 3 opciones)** en lugar del árbol de puntos de la WoW clásica que imitan los emuladores. ¿Se acepta? Es la decisión que más se aparta de "imitar Wrath".

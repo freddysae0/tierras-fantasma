@@ -29,6 +29,7 @@ struct CreatureInfo {  // read-only view of creature_template
     std::uint32_t loot_id = 0;
     float experience_modifier = 1.0f;
     bool no_xp = false;  // flags_extra & NO_XP: summons, event creatures (04 R6)
+    std::uint32_t trainer_id = 0;  // added by 06: class trainer (s06_spells/trainers.json), 0 = none
 };
 
 // --- Added by system 05 (combat) -----------------------------------------
