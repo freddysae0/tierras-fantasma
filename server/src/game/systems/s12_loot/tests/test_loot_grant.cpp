@@ -24,18 +24,24 @@ TF_TEST(loot_grant_stores_items_and_money_and_publishes_item_looted) {
 
 TF_TEST(loot_grant_with_full_bags_uses_system_mail_when_11_has_it) {
     Fixture f;
-    f.money->mail_available = true;
+    auto mail = std::make_shared<FakeMail>();
+    f.tw.world().services().provide<IMail>(mail);
     auto client = f.tw.connect();
     auto& player = f.tw.spawn_player(client, {.name = "Aldara"});
     f.inventory->capacity[player.guid().raw] = 2;
-    f.service().grant(player, {{417, 5}}, 0);
+    std::vector<LootItem> many{{417, 5}};
+    for (std::uint32_t item = 600; item < 613; ++item) many.push_back({item, 1});  // 13 more: two letters
+    f.service().grant(player, many, 0);
     TF_CHECK_EQ(f.inventory->count_item(player, 417), 2u);
-    TF_CHECK_EQ(f.money->mails.size(), std::size_t(1));
-    if (!f.money->mails.empty()) {
-        TF_CHECK_EQ(f.money->mails[0].item, 417u);
-        TF_CHECK_EQ(f.money->mails[0].count, 3u);
+    TF_CHECK_EQ(mail->letters.size(), std::size_t(2));
+    if (!mail->letters.empty()) {
+        TF_CHECK(mail->letters[0].receiver == player.guid());
+        TF_CHECK_EQ(mail->letters[0].items.size(), std::size_t(12));
+        TF_CHECK_EQ(mail->letters[0].items[0].item_entry, 417u);
+        TF_CHECK_EQ(mail->letters[0].items[0].count, 3u);
     }
     TF_CHECK_EQ(f.service().pending_count(player), std::size_t(0));
+    TF_CHECK_EQ(client.count(Opcode::SMSG_LOOT_PENDING), std::size_t(0));
 }
 
 TF_TEST(loot_grant_without_mail_keeps_a_pending_box_delivered_when_there_is_room) {

@@ -5,6 +5,7 @@
 #include "game/core/contracts/s07_death.hpp"
 #include "game/core/contracts/s08_creatures.hpp"
 #include "game/core/contracts/s10_inventory.hpp"
+#include "game/core/contracts/s11_mail.hpp"
 #include "game/core/contracts/s11_money.hpp"
 #include "game/core/contracts/s15_social.hpp"
 #include "game/core/contracts/s16_quests.hpp"
@@ -451,31 +452,51 @@ std::uint32_t LootService::store_item(Player& player, std::uint32_t item_id, std
     std::uint32_t added = 0;
     if (auto* inventory = world_.services().get<IInventory>()) added = inventory->add_item(player, item_id, count, true).added;
     if (added > 0) world_.events().publish(ItemLooted{player.guid(), item_id, added, source});
-    std::uint32_t left = count - std::min(added, count);
-    if (left > 0) {
-        auto* money = world_.services().get<IMoney>();
-        if (money && money->send_system_mail(player.guid(), item_id, left, 0)) {
-            log::info("loot.mailed_overflow", {{"character_guid", player.guid().raw}, {"entry", item_id}, {"count", left}});
-            left = 0;
+    return count - std::min(added, count);
+}
+
+// System mail of 11 (12 attachments per letter); what cannot be mailed stays in `items`/`money`.
+void LootService::mail_leftovers(Player& player, std::vector<LootItem>& items, std::uint64_t& money) {
+    auto* mail = world_.services().get<IMail>();
+    if (!mail || (items.empty() && money == 0)) return;
+    std::vector<LootItem> unsent;
+    std::size_t next = 0;
+    do {
+        SystemMail letter;
+        letter.receiver = player.guid();
+        letter.kind = MailKind::system;
+        letter.subject = "mail.loot_overflow";
+        letter.money = money;
+        const std::size_t end = std::min(items.size(), next + kMaxMailAttachments);
+        for (std::size_t i = next; i < end; ++i) letter.items.push_back({items[i].item_id, items[i].count});
+        if (mail->send_system_mail(letter)) {
+            money = 0;
+            log::info("loot.mailed_overflow", {{"character_guid", player.guid().raw}, {"items", letter.items.size()}, {"money", letter.money}});
+        } else {
+            unsent.insert(unsent.end(), items.begin() + static_cast<std::ptrdiff_t>(next), items.begin() + static_cast<std::ptrdiff_t>(end));
         }
-    }
-    return left;
+        next = end;
+    } while (next < items.size());
+    items = std::move(unsent);
 }
 
 void LootService::grant(Player& player, const std::vector<LootItem>& items, std::uint64_t money) {
-    auto& pending = player.get_or_add<PendingRewards>();
+    std::vector<LootItem> left_items;
+    std::uint64_t left_money = 0;
     for (const auto& item : items) {
         if (item.item_id == 0 || item.count == 0) continue;
-        if (const auto left = store_item(player, item.item_id, item.count, {}); left > 0) pending.items.push_back({item.item_id, left});
+        if (const auto left = store_item(player, item.item_id, item.count, {}); left > 0) left_items.push_back({item.item_id, left});
     }
     if (money > 0) {
         auto* wallet = world_.services().get<IMoney>();
-        const bool given = wallet && (wallet->modify_money(player, static_cast<std::int64_t>(money), MoneyReason::loot) ||
-                                      wallet->send_system_mail(player.guid(), 0, 0, money));
-        if (!given) pending.money += money;
+        if (!wallet || !wallet->modify_money(player, static_cast<std::int64_t>(money), MoneyReason::loot)) left_money = money;
     }
-    if (pending.empty()) return;
+    mail_leftovers(player, left_items, left_money);
+    if (left_items.empty() && left_money == 0) return;
 
+    auto& pending = player.get_or_add<PendingRewards>();  // no mail: our own box
+    pending.items.insert(pending.items.end(), left_items.begin(), left_items.end());
+    pending.money += left_money;
     pending.next_try_ms = world_.now_ms() + config_.pending_retry_ms;
     metrics().increment("loot.pending_stored");
     log::info("loot.grant_pending", {{"character_guid", player.guid().raw}, {"items", pending.items.size()}, {"money", pending.money}});
@@ -496,6 +517,7 @@ void LootService::deliver_pending(Player& player) {
         auto* wallet = world_.services().get<IMoney>();
         if (wallet && wallet->modify_money(player, static_cast<std::int64_t>(pending.money), MoneyReason::loot)) pending.money = 0;
     }
+    mail_leftovers(player, pending.items, pending.money);
     pending.next_try_ms = world_.now_ms() + config_.pending_retry_ms;
     if (pending.empty()) log::info("loot.pending_delivered", {{"character_guid", player.guid().raw}});
 }

@@ -176,7 +176,7 @@ R38. Los pícaros del bando ganador que participaron hacen una tirada extra con 
 - **Moneda:** `money_min`/`money_max` de `creature_template` (08) si los da; si no, `money_per_level` de la tabla × nivel de la criatura.
 - **Derecho:** exclusivo del que tiene el tap (y de los miembros de su grupo en el momento de la muerte, si existe 15) hasta que expira a los 5 minutos. `Loot.FreeForAllSeconds` (0 por defecto) permite liberarlo para la facción del dueño pasado un tiempo (pregunta abierta).
 - **Fin del botín:** al vaciarse y cerrarse todas las ventanas, o al expirar, se publica `LootCleared` y, si se vació, se llama a `ICreatures::corpse_looted` (08 lo hace desaparecer al minuto). `SMSG_LOOT_AVAILABLE` marca el cadáver como saqueable para el dueño (1) y lo apaga (0).
-- **`grant`:** guarda lo que cabe; el resto va por `IMoney::send_system_mail` (correo de 11) y, si no hay correo, a un buzón pendiente propio (`character_loot_pending`) que se entrega al entrar al mundo y cada `Loot.PendingRetrySeconds`. `roll` no da objetos de misión (no conoce al jugador).
+- **`grant`:** guarda lo que cabe; el resto va por correo del sistema (`IMail` de 11, cartas de 12 adjuntos) y, si no hay correo, a un buzón pendiente propio (`character_loot_pending`) que se entrega al entrar al mundo y cada `Loot.PendingRetrySeconds`. `roll` no da objetos de misión (no conoce al jugador).
 - **Fuera de la v0.1 de este sistema:** reparto en grupo y tiradas (v0.2), recolección (13), recompensas de batalla en la transacción de 18 (las entrega 18 con `roll` + `grant`).
 
 ## Preguntas abiertas

@@ -5,6 +5,7 @@
 #include "game/core/contracts/s07_death.hpp"
 #include "game/core/contracts/s08_creatures.hpp"
 #include "game/core/contracts/s10_inventory.hpp"
+#include "game/core/contracts/s11_mail.hpp"
 #include "game/core/contracts/s11_money.hpp"
 #include "game/core/contracts/s15_social.hpp"
 #include "game/core/contracts/s16_quests.hpp"
@@ -73,9 +74,6 @@ public:
 class FakeMoney final : public IMoney {
 public:
     std::map<std::uint64_t, std::uint64_t> wallet;
-    bool mail_available = false;
-    struct Mail { ObjectGuid to; std::uint32_t item; std::uint32_t count; std::uint64_t money; };
-    std::vector<Mail> mails;
 
     std::uint64_t money(const Player& p) const override {
         auto it = wallet.find(p.guid().raw);
@@ -85,9 +83,13 @@ public:
         wallet[p.guid().raw] = static_cast<std::uint64_t>(static_cast<std::int64_t>(money(p)) + delta);
         return true;
     }
-    bool send_system_mail(ObjectGuid to, std::uint32_t item, std::uint32_t count, std::uint64_t money) override {
-        if (!mail_available) return false;
-        mails.push_back({to, item, count, money});
+};
+
+class FakeMail final : public IMail {
+public:
+    std::vector<SystemMail> letters;
+    bool send_system_mail(const SystemMail& mail) override {
+        letters.push_back(mail);
         return true;
     }
 };

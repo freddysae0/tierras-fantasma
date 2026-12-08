@@ -8,7 +8,7 @@
 //   CMSG_LOOT_RELEASE, walking away, expiry -> close; empty or expired -> LootCleared
 //
 // grant() gives items and money straight to a player (quests, breaches): what
-// does not fit goes by system mail (IMoney::send_system_mail) or, without
+// does not fit goes by system mail (IMail of 11) or, without
 // mail, to a pending box saved with the character and retried later.
 #pragma once
 
@@ -47,6 +47,7 @@ LootConfig config_from(const Config& config);
 
 constexpr std::uint8_t kMoneySlot = 255;  // loot_slot of the money in SMSG_LOOT_ACTION_FAILED
 constexpr std::size_t kMaxLootEntries = 16;  // R6, money included
+constexpr std::size_t kMaxMailAttachments = 12;  // per system letter (11)
 
 struct LootSlot {
     std::uint32_t item_id = 0;
@@ -135,8 +136,9 @@ private:
     void send_failed(Player& player, std::uint32_t request_id, std::uint32_t loot_id, std::uint8_t slot, LootResult result);
 
     void deliver_pending(Player& player);
-    // Gives what fits; returns what is left (mail first, then the caller keeps it).
+    // Puts what fits in the bags; returns how many are left.
     std::uint32_t store_item(Player& player, std::uint32_t item_id, std::uint32_t count, ObjectGuid source);
+    void mail_leftovers(Player& player, std::vector<LootItem>& items, std::uint64_t& money);
 
     World& world_;
     LootConfig config_;

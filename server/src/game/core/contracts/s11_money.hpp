@@ -24,12 +24,6 @@ public:
     virtual std::uint64_t money(const Player& player) const = 0;  // in copper
     // False (and no change) if it would go below 0 or above the cap. Publishes MoneyChanged.
     virtual bool modify_money(Player& player, std::int64_t delta, MoneyReason reason) = 0;
-    // System mail with an item (item_id 0 = none) and/or money, e.g. loot that did not fit in the bags (12).
-    // False if mail is not available: the caller keeps the reward. Default until 11 implements mail.
-    virtual bool send_system_mail(ObjectGuid /*recipient*/, std::uint32_t /*item_id*/, std::uint32_t /*count*/,
-                                  std::uint64_t /*money*/) {
-        return false;
-    }
 };
 
 }  // namespace tf
