@@ -1,0 +1,29 @@
+###############################################################################
+# s24_persistence.conf.dist · Persistencia (docs/sistemas/24-persistencia.md)
+###############################################################################
+
+# Cada cuántos segundos se guarda cada jugador. El intervalo real de cada
+# guardado se sortea entre 0,5 y 1,5 veces este valor para que no se guarden
+# todos a la vez (como TrinityCore, 90 s).
+Persistence.PlayerSaveIntervalSeconds = 90
+
+# 1 = guardar también justo después de eventos importantes: subir de nivel,
+# objeto poco común o mejor, misión completada y final de una Brecha.
+Persistence.AdditionalSaves = 1
+
+# Días que un personaje borrado se puede recuperar antes de purgarlo del todo.
+# Lo usa también el sistema 02 (personajes): defínelo solo aquí.
+CharDelete.KeepDays = 30
+
+# Cada cuántos segundos se buscan personajes que purgar (también al arrancar).
+Persistence.PurgeIntervalSeconds = 86400
+
+# Copias de seguridad en caliente de auth y characters. 0 = desactivadas.
+Persistence.BackupIntervalMinutes = 360
+# Carpeta de las copias (relativa a la carpeta de cada base de datos).
+Persistence.BackupDir = backups
+# Cuántas copias se conservan de cada base.
+Persistence.BackupKeep = 24
+
+# Cada cuántos segundos se escriben en el log las métricas de las bases (db.stats).
+Persistence.StatsIntervalSeconds = 60
