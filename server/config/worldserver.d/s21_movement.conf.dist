@@ -8,7 +8,7 @@ Movement.PlayerSpeed = 4.0
 Movement.CreatureSpeed = 2.0
 
 # Entradas (CMSG_MOVE_INPUT) aceptadas por jugador y tic; las demás se tiran.
-Movement.MaxInputsPerTick = 4
+Movement.MaxInputsPerSecond = 30
 # Tamaño de la cola de entradas por jugador (10 = medio segundo); si se llena,
 # se tira la más vieja.
 Movement.MaxQueuedInputs = 10

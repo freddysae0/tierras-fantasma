@@ -326,8 +326,8 @@
       "anchor": {
         "poi": "START_LOCATION"
       },
-      "min_distance": 30,
-      "radius": 60,
+      "min_distance": 40,
+      "radius": 75,
       "count_min": 2,
       "count_max": 3,
       "pack_min": 2,
@@ -345,8 +345,8 @@
       "anchor": {
         "poi": "START_LOCATION"
       },
-      "min_distance": 45,
-      "radius": 80,
+      "min_distance": 70,
+      "radius": 110,
       "count_min": 2,
       "count_max": 3,
       "pack_min": 2,

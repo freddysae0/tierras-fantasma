@@ -87,8 +87,8 @@ TF_TEST(movement_rejects_invalid_directions_and_truncated_inputs) {
     TF_CHECK(close_to(player.position.x, 10.5f));
 }
 
-TF_TEST(movement_caps_the_inputs_accepted_per_tick) {
-    test::TestWorld tw({"s21_movement"});
+TF_TEST(movement_caps_the_inputs_accepted_per_second) {
+    test::TestWorld tw({"s21_movement"}, "Movement.MaxInputsPerSecond = 5\n");
     auto client = tw.connect();
     Player& player = enter(tw, client, "Aldara", 10.5f, 10.5f);
     client.take_received();
@@ -96,13 +96,25 @@ TF_TEST(movement_caps_the_inputs_accepted_per_tick) {
 
     for (std::uint32_t seq = 1; seq <= 10; ++seq) send_input(client, seq, 3);
     tw.advance(std::chrono::milliseconds(500));
-    TF_CHECK_EQ(client.count(Opcode::SMSG_MOVE_ACK), 4u);
-    TF_CHECK_EQ(metrics().counter("movement.inputs_rate_limited") - before, 6u);
-    TF_CHECK(close_to(player.position.x, 10.5f + 4 * 0.2f));  // a speed hack gains nothing
+    TF_CHECK_EQ(client.count(Opcode::SMSG_MOVE_ACK), 5u);
+    TF_CHECK_EQ(metrics().counter("movement.inputs_rate_limited") - before, 5u);
+    TF_CHECK(close_to(player.position.x, 10.5f + 5 * 0.2f));  // a speed hack gains nothing
+}
+
+TF_TEST(movement_accepts_a_short_burst_after_a_slow_tick) {
+    test::TestWorld tw({"s21_movement"});
+    auto client = tw.connect();
+    enter(tw, client, "Aldara", 10.5f, 10.5f);
+    client.take_received();
+    const auto before = metrics().counter("movement.inputs_rate_limited");
+    for (std::uint32_t seq = 1; seq <= 6; ++seq) send_input(client, seq, 3);  // two client frames at once
+    tw.advance(std::chrono::milliseconds(400));
+    TF_CHECK_EQ(metrics().counter("movement.inputs_rate_limited") - before, 0u);
+    TF_CHECK_EQ(client.count(Opcode::SMSG_MOVE_ACK), 6u);
 }
 
 TF_TEST(movement_queue_drops_the_oldest_when_full) {
-    test::TestWorld tw({"s21_movement"}, "Movement.MaxInputsPerTick = 20\nMovement.MaxQueuedInputs = 3\n");
+    test::TestWorld tw({"s21_movement"}, "Movement.MaxInputsPerSecond = 20\nMovement.MaxQueuedInputs = 3\n");
     auto client = tw.connect();
     enter(tw, client, "Aldara", 10.5f, 10.5f);
     client.take_received();

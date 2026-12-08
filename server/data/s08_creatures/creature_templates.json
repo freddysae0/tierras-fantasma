@@ -15,7 +15,7 @@
       "loot_id": 1,
       "skinnable": true,
       "skinning_loot_id": 1,
-      "sprite_key": "creature/wolf_grey"
+      "sprite_key": "mob.wolf"
     },
     {
       "entry": 2,
@@ -31,7 +31,7 @@
       "loot_id": 2,
       "skinnable": true,
       "skinning_loot_id": 2,
-      "sprite_key": "creature/boar"
+      "sprite_key": "mob.boar"
     },
     {
       "entry": 3,
@@ -48,7 +48,7 @@
       "loot_id": 3,
       "skinnable": true,
       "skinning_loot_id": 3,
-      "sprite_key": "creature/deer"
+      "sprite_key": "mob.deer"
     },
     {
       "entry": 4,
@@ -64,7 +64,7 @@
       "loot_id": 4,
       "money_min": 5,
       "money_max": 40,
-      "sprite_key": "creature/bandit"
+      "sprite_key": "mob.highwayman"
     },
     {
       "entry": 5,
@@ -80,7 +80,7 @@
       "loot_id": 5,
       "money_min": 2,
       "money_max": 20,
-      "sprite_key": "creature/plague_revenant"
+      "sprite_key": "mob.wraith"
     },
     {
       "entry": 6,
@@ -94,7 +94,7 @@
       "loot_id": 6,
       "money_min": 1,
       "money_max": 15,
-      "sprite_key": "creature/drowned"
+      "sprite_key": "mob.draugr"
     },
     {
       "entry": 7,
@@ -110,7 +110,7 @@
       "movement_type": "WANDER",
       "wander_radius": 6,
       "loot_id": 7,
-      "sprite_key": "creature/will_o_wisp"
+      "sprite_key": "mob.will_o_wisp"
     },
     {
       "entry": 8,
@@ -125,7 +125,7 @@
       "loot_id": 8,
       "money_min": 3,
       "money_max": 30,
-      "sprite_key": "creature/breach_goblin"
+      "sprite_key": "mob.kobold"
     },
     {
       "entry": 9,
@@ -140,7 +140,7 @@
       "loot_id": 9,
       "money_min": 20,
       "money_max": 120,
-      "sprite_key": "creature/breach_goblin_chief"
+      "sprite_key": "mob.kobold"
     },
     {
       "entry": 10,
@@ -157,7 +157,7 @@
       "loot_id": 10,
       "money_min": 30,
       "money_max": 150,
-      "sprite_key": "creature/stone_giant"
+      "sprite_key": "mob.giant"
     },
     {
       "entry": 11,
@@ -175,7 +175,7 @@
       "loot_id": 11,
       "money_min": 200,
       "money_max": 600,
-      "sprite_key": "creature/santa_compana"
+      "sprite_key": "mob.wraith"
     },
     {
       "entry": 12,
@@ -193,7 +193,7 @@
       "loot_id": 12,
       "money_min": 1000,
       "money_max": 3000,
-      "sprite_key": "creature/cuelebre"
+      "sprite_key": "mob.lindworm"
     },
     {
       "entry": 13,
@@ -212,7 +212,7 @@
       "movement_type": "WANDER",
       "wander_radius": 5,
       "speed_run": 4.5,
-      "sprite_key": "creature/hare"
+      "sprite_key": "mob.hare"
     },
     {
       "entry": 14,
@@ -230,7 +230,7 @@
       ],
       "movement_type": "WANDER",
       "wander_radius": 3,
-      "sprite_key": "creature/rat"
+      "sprite_key": "mob.plague_rat"
     },
     {
       "entry": 15,
@@ -248,7 +248,7 @@
       ],
       "movement_type": "WANDER",
       "wander_radius": 4,
-      "sprite_key": "creature/raven"
+      "sprite_key": "mob.crow"
     },
     {
       "entry": 101,
