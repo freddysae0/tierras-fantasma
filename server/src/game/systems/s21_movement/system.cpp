@@ -8,6 +8,7 @@
 //      ticks, recalculates who sees what (SMSG_OBJECT_CREATE / DESTROY).
 #include "common/config.hpp"
 #include "common/metrics.hpp"
+#include "game/core/contracts/s07_death.hpp"
 #include "game/core/contracts/s19_moderation.hpp"
 #include "game/core/contracts/s22_terrain.hpp"
 #include "game/core/game_events.hpp"
@@ -96,6 +97,12 @@ private:
         const auto direction = packet.payload.read_u8();
         if (!player || !sequence || !direction || *direction > movement::kMaxDirection) {
             metrics().increment("movement.inputs_rejected");
+            return;
+        }
+        // A corpse (07: dead and not released yet) does not move; the ánima does.
+        if (const auto* death = world.services().get<IDeath>();
+            death && death->death_state(*player) == IDeath::State::corpse) {
+            metrics().increment("movement.inputs_dead");
             return;
         }
         // A player frozen by a GM (19) does not move.

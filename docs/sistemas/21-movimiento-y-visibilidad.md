@@ -20,7 +20,7 @@ Resumen de [`referencia-azerothcore-trinitycore.md`](../arquitectura/referencia-
 3. **Rejilla de celdas** de 16 × 16 casillas (4 × 4 celdas por trozo de 64 × 64 del sistema 22) para las consultas de "quién está cerca". El trozo sigue siendo la unidad de carga del terreno (22).
 4. **Radio de visión de 40 casillas** con un margen de salida de 2: algo entra al estar a 40 o menos y sale al pasar de 42. El margen evita que una entidad parpadee en el borde. 40 casillas cubren de sobra la pantalla más grande (1280 × 720 lógicos = 40 × 22,5 casillas).
 5. **Visibilidad por lotes cada 250 ms**, configurable. Al entrar al mundo, al aparecer o desaparecer algo y tras un teletransporte se recalcula al momento para esa entidad.
-6. **Creación y destrucción por el canal fiable; posiciones (`SMSG_MOVE_UPDATE`) y confirmaciones normales (`SMSG_MOVE_ACK`) por el no fiable**, que descarta lo viejo. La confirmación tras un teletransporte va por el fiable: si se perdiera, el cliente se quedaría en el sitio viejo.
+6. **Las entradas del cliente (`CMSG_MOVE_INPUT`) van por el canal fiable**: una entrada perdida es una corrección segura, y ENet descarta paquetes no fiables cuando detecta congestión (justo en combate, con más tráfico y tics lentos). **Creación y destrucción por el canal fiable; posiciones (`SMSG_MOVE_UPDATE`) y confirmaciones normales (`SMSG_MOVE_ACK`) por el no fiable**, que descarta lo viejo. La confirmación tras un teletransporte va por el fiable: si se perdiera, el cliente se quedaría en el sitio viejo.
 7. **La velocidad la pone el servidor:** 4 casillas/s los jugadores y 2 las criaturas por defecto (configurable). Otros sistemas la cambian con `IMovement::set_speed`; el cliente la recibe en cada `SMSG_MOVE_ACK` y en `SMSG_OBJECT_CREATE`.
 8. **Movimientos del servidor** (teletransportes del 17, criaturas del 08) con `IVisibility::relocate`, que actualiza la rejilla, publica `EntityMoved` y avisa a los que lo ven.
 9. **Un solo hilo:** todo corre en el hilo del mundo, en su tic de 50 ms (decisión 5 de la referencia).
@@ -86,7 +86,7 @@ Acordados con el cliente Godot (`shared/protocol/opcodes.json`).
 
 | Opcode | Dirección | Estado de sesión | Contenido | Validación del servidor |
 |---|---|---|---|---|
-| `CMSG_MOVE_INPUT` 0x0070 | cliente → servidor (canal 1) | `in_world` | `sequence` u32, `direction` u8 | Personaje en el mundo, dirección 0-8, secuencia mayor que la última, máximo 4 por tic (R5-R8) |
+| `CMSG_MOVE_INPUT` 0x0070 | cliente → servidor (**canal 0, fiable**; el servidor acepta los dos) | `in_world` | `sequence` u32, `direction` u8 | Personaje en el mundo y no cadáver, dirección 0-8, secuencia mayor que la última, máximo 30 por segundo (R5-R8) |
 | `SMSG_MOVE_ACK` 0x0071 | servidor → cliente (canal 1; canal 0 tras un teletransporte) | — | `sequence`, `x`, `y`, `speed` | — |
 | `SMSG_OBJECT_CREATE` 0x0060 | servidor → cliente (canal 0) | — | `guid`, `type` (`ObjectType`), `template_id`, `name`, `level`, `faction`, `race_id`, `class_id`, `body_type`, `skin_tone`, `head`, `hair_style`, `hair_color`, `beard`, `x`, `y`, `facing`, `speed` | — |
 | `SMSG_OBJECT_DESTROY` 0x0061 | servidor → cliente (canal 0) | — | `guid` | — |

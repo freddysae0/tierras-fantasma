@@ -2,6 +2,7 @@
  "spells": [
   {
    "spell_id": 1001,
+   "icon_key": "icon.skill.warrior@cleave",
    "class_id": 1,
    "spell_level": 1,
    "target_type": "ENEMY",
@@ -27,6 +28,7 @@
   },
   {
    "spell_id": 1002,
+   "icon_key": "icon.skill.warrior@war_cry",
    "class_id": 1,
    "spell_level": 3,
    "target_type": "SELF",
@@ -55,6 +57,7 @@
   },
   {
    "spell_id": 1003,
+   "icon_key": "icon.skill.warrior@charge",
    "class_id": 1,
    "spell_level": 5,
    "target_type": "ENEMY",
@@ -86,6 +89,7 @@
   },
   {
    "spell_id": 1901,
+   "icon_key": "icon.buff@stun",
    "class_id": 1,
    "spell_level": 5,
    "target_type": "ENEMY",
@@ -108,6 +112,7 @@
   },
   {
    "spell_id": 1004,
+   "icon_key": "icon.skill.warrior@sunder",
    "class_id": 1,
    "spell_level": 7,
    "target_type": "ENEMY",
@@ -137,6 +142,7 @@
   },
   {
    "spell_id": 1005,
+   "icon_key": "icon.mace@iron",
    "class_id": 1,
    "spell_level": 9,
    "target_type": "ENEMY",
@@ -159,6 +165,7 @@
   },
   {
    "spell_id": 1006,
+   "icon_key": "icon.skill.warrior@endurance",
    "class_id": 1,
    "spell_level": 11,
    "target_type": "SELF",
@@ -192,6 +199,7 @@
   },
   {
    "spell_id": 1007,
+   "icon_key": "icon.skill.warrior@bloodrage",
    "class_id": 1,
    "spell_level": 13,
    "target_type": "ENEMY",
@@ -212,6 +220,7 @@
   },
   {
    "spell_id": 1008,
+   "icon_key": "icon.skill.warrior@heavy_strike",
    "class_id": 1,
    "spell_level": 19,
    "target_type": "ENEMY",
@@ -237,6 +246,7 @@
   },
   {
    "spell_id": 1500,
+   "icon_key": "icon.stat@attack",
    "class_id": 1,
    "spell_level": 10,
    "target_type": "SELF",
@@ -257,6 +267,7 @@
   },
   {
    "spell_id": 1501,
+   "icon_key": "icon.skill.warrior@bloodrage",
    "class_id": 1,
    "spell_level": 10,
    "target_type": "SELF",
@@ -278,6 +289,7 @@
   },
   {
    "spell_id": 1502,
+   "icon_key": "icon.stat@energy",
    "class_id": 1,
    "spell_level": 10,
    "target_type": "SELF",
@@ -298,6 +310,7 @@
   },
   {
    "spell_id": 1510,
+   "icon_key": "icon.buff@fear",
    "class_id": 1,
    "spell_level": 20,
    "target_type": "SELF",
@@ -323,6 +336,7 @@
   },
   {
    "spell_id": 1511,
+   "icon_key": "icon.skill.warrior@whirlwind",
    "class_id": 1,
    "spell_level": 20,
    "target_type": "SELF",
@@ -349,6 +363,7 @@
   },
   {
    "spell_id": 1512,
+   "icon_key": "icon.warhammer@iron",
    "class_id": 1,
    "spell_level": 20,
    "target_type": "ENEMY",

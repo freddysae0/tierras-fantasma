@@ -2,6 +2,7 @@
  "spells": [
   {
    "spell_id": 5001,
+   "icon_key": "icon.skill.priest@heal",
    "class_id": 5,
    "spell_level": 1,
    "target_type": "ALLY",
@@ -24,6 +25,7 @@
   },
   {
    "spell_id": 5002,
+   "icon_key": "icon.skill.priest@candle",
    "class_id": 5,
    "spell_level": 1,
    "target_type": "ENEMY",
@@ -49,6 +51,7 @@
   },
   {
    "spell_id": 5003,
+   "icon_key": "icon.skill.priest@ward",
    "class_id": 5,
    "spell_level": 3,
    "target_type": "ALLY",
@@ -78,6 +81,7 @@
   },
   {
    "spell_id": 5901,
+   "icon_key": "icon.buff@shield",
    "class_id": 5,
    "spell_level": 3,
    "target_type": "ALLY",
@@ -95,6 +99,7 @@
   },
   {
    "spell_id": 5004,
+   "icon_key": "icon.skill.priest@renew",
    "class_id": 5,
    "spell_level": 5,
    "target_type": "ALLY",
@@ -119,6 +124,7 @@
   },
   {
    "spell_id": 5005,
+   "icon_key": "icon.scroll@shadow",
    "class_id": 5,
    "spell_level": 7,
    "target_type": "ENEMY",
@@ -146,6 +152,7 @@
   },
   {
    "spell_id": 5006,
+   "icon_key": "icon.skill.priest@remedy",
    "class_id": 5,
    "spell_level": 9,
    "target_type": "ANY_UNIT",
@@ -168,6 +175,7 @@
   },
   {
    "spell_id": 5007,
+   "icon_key": "icon.skill.priest@resurrect",
    "class_id": 5,
    "spell_level": 13,
    "target_type": "DEAD_ALLY",
@@ -189,6 +197,7 @@
   },
   {
    "spell_id": 5008,
+   "icon_key": "icon.buff@fear",
    "class_id": 5,
    "spell_level": 15,
    "target_type": "SELF",
@@ -215,6 +224,7 @@
   },
   {
    "spell_id": 5009,
+   "icon_key": "icon.skill.priest@prayer",
    "class_id": 5,
    "spell_level": 19,
    "target_type": "SELF",
@@ -237,6 +247,7 @@
   },
   {
    "spell_id": 5500,
+   "icon_key": "icon.glyph@priest",
    "class_id": 5,
    "spell_level": 10,
    "target_type": "SELF",
@@ -257,6 +268,7 @@
   },
   {
    "spell_id": 5501,
+   "icon_key": "icon.skill.priest@wisdom",
    "class_id": 5,
    "spell_level": 10,
    "target_type": "SELF",
@@ -278,6 +290,7 @@
   },
   {
    "spell_id": 5502,
+   "icon_key": "icon.food@bread",
    "class_id": 5,
    "spell_level": 10,
    "target_type": "SELF",
@@ -298,6 +311,7 @@
   },
   {
    "spell_id": 5510,
+   "icon_key": "icon.buff@fear",
    "class_id": 5,
    "spell_level": 20,
    "target_type": "SELF",
@@ -323,6 +337,7 @@
   },
   {
    "spell_id": 5511,
+   "icon_key": "icon.scroll@holy",
    "class_id": 5,
    "spell_level": 20,
    "target_type": "ENEMY",
@@ -347,6 +362,7 @@
   },
   {
    "spell_id": 5512,
+   "icon_key": "icon.trap@padlock",
    "class_id": 5,
    "spell_level": 20,
    "target_type": "ENEMY",

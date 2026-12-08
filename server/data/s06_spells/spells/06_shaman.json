@@ -2,6 +2,7 @@
  "spells": [
   {
    "spell_id": 6001,
+   "icon_key": "icon.skill.shaman@earth_shock",
    "class_id": 6,
    "spell_level": 1,
    "target_type": "ENEMY",
@@ -27,6 +28,7 @@
   },
   {
    "spell_id": 6002,
+   "icon_key": "icon.skill.shaman@healing_rain",
    "class_id": 6,
    "spell_level": 1,
    "target_type": "ALLY",
@@ -49,6 +51,7 @@
   },
   {
    "spell_id": 6003,
+   "icon_key": "icon.skill.shaman@lightning",
    "class_id": 6,
    "spell_level": 3,
    "target_type": "ENEMY",
@@ -81,6 +84,7 @@
   },
   {
    "spell_id": 6004,
+   "icon_key": "icon.skill.shaman@stone_totem",
    "class_id": 6,
    "spell_level": 5,
    "target_type": "SELF",
@@ -103,6 +107,7 @@
   },
   {
    "spell_id": 6005,
+   "icon_key": "icon.scroll@frost",
    "class_id": 6,
    "spell_level": 7,
    "target_type": "ENEMY",
@@ -136,6 +141,7 @@
   },
   {
    "spell_id": 6006,
+   "icon_key": "icon.totem@bone",
    "class_id": 6,
    "spell_level": 9,
    "target_type": "ENEMY",
@@ -158,6 +164,7 @@
   },
   {
    "spell_id": 6007,
+   "icon_key": "icon.skill.shaman@ancestor",
    "class_id": 6,
    "spell_level": 13,
    "target_type": "DEAD_ALLY",
@@ -179,6 +186,7 @@
   },
   {
    "spell_id": 6008,
+   "icon_key": "icon.skill.shaman@storm_totem",
    "class_id": 6,
    "spell_level": 19,
    "target_type": "SELF",
@@ -205,6 +213,7 @@
   },
   {
    "spell_id": 6500,
+   "icon_key": "icon.skill.shaman@nature_energy",
    "class_id": 6,
    "spell_level": 10,
    "target_type": "SELF",
@@ -225,6 +234,7 @@
   },
   {
    "spell_id": 6501,
+   "icon_key": "icon.glyph@shaman",
    "class_id": 6,
    "spell_level": 10,
    "target_type": "SELF",
@@ -246,6 +256,7 @@
   },
   {
    "spell_id": 6502,
+   "icon_key": "icon.totem@wood",
    "class_id": 6,
    "spell_level": 10,
    "target_type": "SELF",
@@ -266,6 +277,7 @@
   },
   {
    "spell_id": 6510,
+   "icon_key": "icon.stone@rough",
    "class_id": 6,
    "spell_level": 20,
    "target_type": "SELF",
@@ -291,6 +303,7 @@
   },
   {
    "spell_id": 6511,
+   "icon_key": "icon.stone@block",
    "class_id": 6,
    "spell_level": 20,
    "target_type": "ENEMY",
@@ -315,6 +328,7 @@
   },
   {
    "spell_id": 6512,
+   "icon_key": "icon.skill.shaman@wind",
    "class_id": 6,
    "spell_level": 20,
    "target_type": "SELF",

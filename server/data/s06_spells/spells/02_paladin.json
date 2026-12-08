@@ -2,6 +2,7 @@
  "spells": [
   {
    "spell_id": 2001,
+   "icon_key": "icon.skill.paladin@consecration",
    "class_id": 2,
    "spell_level": 1,
    "target_type": "ENEMY",
@@ -35,6 +36,7 @@
   },
   {
    "spell_id": 2002,
+   "icon_key": "icon.skill.paladin@healing_light",
    "class_id": 2,
    "spell_level": 1,
    "target_type": "ALLY",
@@ -57,6 +59,7 @@
   },
   {
    "spell_id": 2003,
+   "icon_key": "icon.skill.paladin@aegis",
    "class_id": 2,
    "spell_level": 3,
    "target_type": "SELF",
@@ -80,6 +83,7 @@
   },
   {
    "spell_id": 2004,
+   "icon_key": "icon.skill.paladin@judgement_hammer",
    "class_id": 2,
    "spell_level": 5,
    "target_type": "ENEMY",
@@ -105,6 +109,7 @@
   },
   {
    "spell_id": 2005,
+   "icon_key": "icon.warhammer@steel",
    "class_id": 2,
    "spell_level": 9,
    "target_type": "ENEMY",
@@ -130,6 +135,7 @@
   },
   {
    "spell_id": 2006,
+   "icon_key": "icon.skill.paladin@bless_gear",
    "class_id": 2,
    "spell_level": 11,
    "target_type": "ALLY",
@@ -157,6 +163,7 @@
   },
   {
    "spell_id": 2007,
+   "icon_key": "icon.skill.paladin@guiding_lantern",
    "class_id": 2,
    "spell_level": 13,
    "target_type": "DEAD_ALLY",
@@ -178,6 +185,7 @@
   },
   {
    "spell_id": 2008,
+   "icon_key": "icon.skill.paladin@holy_shield",
    "class_id": 2,
    "spell_level": 17,
    "target_type": "SELF",
@@ -201,6 +209,7 @@
   },
   {
    "spell_id": 2500,
+   "icon_key": "icon.buff@blessing",
    "class_id": 2,
    "spell_level": 10,
    "target_type": "SELF",
@@ -221,6 +230,7 @@
   },
   {
    "spell_id": 2501,
+   "icon_key": "icon.glyph@paladin",
    "class_id": 2,
    "spell_level": 10,
    "target_type": "SELF",
@@ -242,6 +252,7 @@
   },
   {
    "spell_id": 2502,
+   "icon_key": "icon.skill.paladin@sacrifice",
    "class_id": 2,
    "spell_level": 10,
    "target_type": "SELF",
@@ -262,6 +273,7 @@
   },
   {
    "spell_id": 2510,
+   "icon_key": "icon.scroll@holy",
    "class_id": 2,
    "spell_level": 20,
    "target_type": "SELF",
@@ -287,6 +299,7 @@
   },
   {
    "spell_id": 2511,
+   "icon_key": "icon.trap@padlock",
    "class_id": 2,
    "spell_level": 20,
    "target_type": "ENEMY",
@@ -311,6 +324,7 @@
   },
   {
    "spell_id": 2512,
+   "icon_key": "icon.buff@sleep",
    "class_id": 2,
    "spell_level": 20,
    "target_type": "ENEMY",

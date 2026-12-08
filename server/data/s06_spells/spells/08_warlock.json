@@ -2,6 +2,7 @@
  "spells": [
   {
    "spell_id": 8001,
+   "icon_key": "icon.skill.warlock@shadow_bolt",
    "class_id": 8,
    "spell_level": 1,
    "target_type": "ENEMY",
@@ -27,6 +28,7 @@
   },
   {
    "spell_id": 8002,
+   "icon_key": "icon.skill.warlock@corruption",
    "class_id": 8,
    "spell_level": 1,
    "target_type": "ENEMY",
@@ -55,6 +57,7 @@
   },
   {
    "spell_id": 8003,
+   "icon_key": "icon.skill.warlock@dark_pact",
    "class_id": 8,
    "spell_level": 3,
    "target_type": "SELF",
@@ -74,6 +77,7 @@
   },
   {
    "spell_id": 8004,
+   "icon_key": "icon.skill.warlock@curse",
    "class_id": 8,
    "spell_level": 5,
    "target_type": "ENEMY",
@@ -99,6 +103,7 @@
   },
   {
    "spell_id": 8005,
+   "icon_key": "icon.skill.warlock@fear",
    "class_id": 8,
    "spell_level": 7,
    "target_type": "ENEMY",
@@ -123,6 +128,7 @@
   },
   {
    "spell_id": 8006,
+   "icon_key": "icon.skill.warlock@drain",
    "class_id": 8,
    "spell_level": 9,
    "target_type": "ENEMY",
@@ -150,6 +156,7 @@
   },
   {
    "spell_id": 8007,
+   "icon_key": "icon.skill.warlock@hex_breach",
    "class_id": 8,
    "spell_level": 19,
    "target_type": "ENEMY",
@@ -175,6 +182,7 @@
   },
   {
    "spell_id": 8500,
+   "icon_key": "icon.glyph@warlock",
    "class_id": 8,
    "spell_level": 10,
    "target_type": "SELF",
@@ -195,6 +203,7 @@
   },
   {
    "spell_id": 8501,
+   "icon_key": "icon.stat@health",
    "class_id": 8,
    "spell_level": 10,
    "target_type": "SELF",
@@ -216,6 +225,7 @@
   },
   {
    "spell_id": 8502,
+   "icon_key": "icon.skill.warlock@summon_helper",
    "class_id": 8,
    "spell_level": 10,
    "target_type": "SELF",
@@ -236,6 +246,7 @@
   },
   {
    "spell_id": 8510,
+   "icon_key": "icon.buff@fear",
    "class_id": 8,
    "spell_level": 20,
    "target_type": "SELF",
@@ -261,6 +272,7 @@
   },
   {
    "spell_id": 8511,
+   "icon_key": "icon.buff@fear",
    "class_id": 8,
    "spell_level": 20,
    "target_type": "ENEMY",
@@ -285,6 +297,7 @@
   },
   {
    "spell_id": 8512,
+   "icon_key": "icon.scroll@shadow",
    "class_id": 8,
    "spell_level": 20,
    "target_type": "ENEMY",
