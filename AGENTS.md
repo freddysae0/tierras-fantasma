@@ -8,7 +8,7 @@ Instrucciones para cualquier agente de IA (Claude Code, OpenCode…) que trabaje
 
 Se construye en público, con agentes, como hilo conductor de un curso de YouTube sobre ingeniería de software ("Software Engineer Senior en 2027"), y lo juega la comunidad del canal. El código tiene que ser **legible**: es material del curso.
 
-**Estado actual:** esqueletos. El servidor (`server/`, `tools/server.ps1`) y el cliente (`client/`, `tools/client.ps1`) arrancan, tienen tests y comparten el protocolo (`shared/protocol/`). Todavía no hay juego: ni cuentas reales, ni mundo, ni arte.
+**Estado actual:** en construcción. El servidor (`server/`, `tools/server.ps1`) tiene authserver HTTPS y worldserver ENet. El cliente (`client/`, `tools/client.ps1`) recorre login, reinos, personajes, mundo por trozos, movimiento libre e interfaz v0.1: contra el servidor real hasta entrar en el reino y, para lo demás, contra un servidor simulado (`--mock`). Comparten protocolo y datos en `shared/`.
 
 ## Dónde está cada cosa
 
