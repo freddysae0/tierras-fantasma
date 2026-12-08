@@ -26,7 +26,7 @@ S7. Producción por lotes, en el orden del catálogo ("Orden de producción"): c
 - T3 | S4 | principal: hoja de revisión (`review.py`) | hecho | commit: 7ca214a
 - T4 | S7 | principal: lote 1a · terreno base v0.1 (36 tiles: hierba, tierra, arena, roca, adoquín, campo, suelo de Brecha, agua somera y profunda animadas) con `gen_terrain.py` | hecho | commit: f47e642
 - T5 | S7 | principal: lote 1b · transiciones v0.1 (9 parejas × 16, esquinas de Godot) con `gen_transitions.py` | hecho | commit: 8e919b9
-- T6 | S7 | principal: lote 1c · acantilado de tierra, espuma, huellas y puente de madera (`gen_terrain_props.py`, espuma en `gen_transitions.py`) | hecho | commit: ver Log L17
+- T6 | S7 | principal: lote 1c · acantilado de tierra, espuma, huellas y puente de madera (`gen_terrain_props.py`, espuma en `gen_transitions.py`) | hecho | commit: ee1aafe
 - T7 | S7, S5 | principal: lote 2 · naturaleza v0.1 (árboles con variantes de estación, arbustos, rocas, vetas, hierbas) | pendiente | commit: —
 - T8 | S7, S5 | principal: lote 3 · pueblo humano y objetos de oficio v0.1 | pendiente | commit: —
 - T9 | S7, S5 | principal: lote 4 · las Brechas | pendiente | commit: —
