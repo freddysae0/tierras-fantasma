@@ -183,6 +183,15 @@ enum QuestFailReason { QUEST_FAIL_TIMEOUT = 0, QUEST_FAIL_ESCORT_DIED = 1, QUEST
 ## Tipo de objetivo de misión (16, quest_objective.type). En la v0.1: matar, recoger, explorar una región y hablar con un PNJ.
 enum QuestObjectiveType { OBJECTIVE_KILL = 0, OBJECTIVE_COLLECT = 1, OBJECTIVE_EXPLORE = 2, OBJECTIVE_TALK = 3 }
 
+## Resultado de CMSG_USE_HEARTHSTONE (17, R18-R20). seconds: canalización (CASTING) o reutilización restante (COOLDOWN).
+enum HearthstoneResult { HEARTH_CASTING = 0, HEARTH_INTERRUPTED = 1, HEARTH_COOLDOWN = 2, HEARTH_NOT_ALLOWED = 3, HEARTH_DONE = 4 }
+
+## Por qué el servidor recoloca al personaje en SMSG_TELEPORT.
+enum TeleportCause { TELEPORT_HEARTHSTONE = 0, TELEPORT_TAXI_ARRIVAL = 1, TELEPORT_SERVER = 2 }
+
+## Resultado de CMSG_ACTIVATE_TAXI (17, casas de postas). Ningún rechazo cobra.
+enum TaxiResult { TAXI_OK = 0, TAXI_TOO_FAR = 1, TAXI_NOT_A_MASTER = 2, TAXI_UNKNOWN_NODE = 3, TAXI_NO_ROUTE = 4, TAXI_NOT_ENOUGH_MONEY = 5, TAXI_NOT_ALLOWED = 6 }
+
 ## Estado del ciclo de batalla (R3).
 enum BattleStatus { BATTLE_OPEN = 0, BATTLE_LOCKED = 1, BATTLE_RESOLVING = 2, BATTLE_PUBLISHED = 3 }
 
@@ -407,6 +416,18 @@ const SMSG_QUEST_LOG := 0x1011  # worldserver
 const SMSG_REPUTATION_LIST := 0x1020  # worldserver
 const SMSG_REPUTATION_UPDATE := 0x1021  # worldserver
 const CMSG_SET_WATCHED_FACTION := 0x1022  # worldserver
+const SMSG_ZONE_CHANGED := 0x1101  # worldserver
+const SMSG_EXPLORATION := 0x1102  # worldserver
+const CMSG_BINDER_ACTIVATE := 0x1103  # worldserver
+const SMSG_BIND_POINT := 0x1104  # worldserver
+const CMSG_USE_HEARTHSTONE := 0x1105  # worldserver
+const SMSG_HEARTHSTONE_RESULT := 0x1106  # worldserver
+const SMSG_TELEPORT := 0x1107  # worldserver
+const CMSG_TAXI_NODES := 0x1108  # worldserver
+const SMSG_TAXI_NODES := 0x1109  # worldserver
+const CMSG_ACTIVATE_TAXI := 0x110A  # worldserver
+const SMSG_TAXI_RESULT := 0x110B  # worldserver
+const SMSG_TAXI_NODE_DISCOVERED := 0x110C  # worldserver
 const CMSG_BATTLE_STATE_QUERY := 0x1201  # worldserver
 const SMSG_BATTLE_STATE := 0x1202  # worldserver
 const CMSG_BATTLE_CHOOSE := 0x1203  # worldserver
@@ -627,6 +648,18 @@ const NAMES := {
 	SMSG_REPUTATION_LIST: "SMSG_REPUTATION_LIST",
 	SMSG_REPUTATION_UPDATE: "SMSG_REPUTATION_UPDATE",
 	CMSG_SET_WATCHED_FACTION: "CMSG_SET_WATCHED_FACTION",
+	SMSG_ZONE_CHANGED: "SMSG_ZONE_CHANGED",
+	SMSG_EXPLORATION: "SMSG_EXPLORATION",
+	CMSG_BINDER_ACTIVATE: "CMSG_BINDER_ACTIVATE",
+	SMSG_BIND_POINT: "SMSG_BIND_POINT",
+	CMSG_USE_HEARTHSTONE: "CMSG_USE_HEARTHSTONE",
+	SMSG_HEARTHSTONE_RESULT: "SMSG_HEARTHSTONE_RESULT",
+	SMSG_TELEPORT: "SMSG_TELEPORT",
+	CMSG_TAXI_NODES: "CMSG_TAXI_NODES",
+	SMSG_TAXI_NODES: "SMSG_TAXI_NODES",
+	CMSG_ACTIVATE_TAXI: "CMSG_ACTIVATE_TAXI",
+	SMSG_TAXI_RESULT: "SMSG_TAXI_RESULT",
+	SMSG_TAXI_NODE_DISCOVERED: "SMSG_TAXI_NODE_DISCOVERED",
 	CMSG_BATTLE_STATE_QUERY: "CMSG_BATTLE_STATE_QUERY",
 	SMSG_BATTLE_STATE: "SMSG_BATTLE_STATE",
 	CMSG_BATTLE_CHOOSE: "CMSG_BATTLE_CHOOSE",
@@ -848,6 +881,18 @@ const MIN_STATE := {
 	SMSG_REPUTATION_LIST: STATE_IN_WORLD,
 	SMSG_REPUTATION_UPDATE: STATE_IN_WORLD,
 	CMSG_SET_WATCHED_FACTION: STATE_IN_WORLD,
+	SMSG_ZONE_CHANGED: STATE_IN_WORLD,
+	SMSG_EXPLORATION: STATE_IN_WORLD,
+	CMSG_BINDER_ACTIVATE: STATE_IN_WORLD,
+	SMSG_BIND_POINT: STATE_IN_WORLD,
+	CMSG_USE_HEARTHSTONE: STATE_IN_WORLD,
+	SMSG_HEARTHSTONE_RESULT: STATE_IN_WORLD,
+	SMSG_TELEPORT: STATE_IN_WORLD,
+	CMSG_TAXI_NODES: STATE_IN_WORLD,
+	SMSG_TAXI_NODES: STATE_IN_WORLD,
+	CMSG_ACTIVATE_TAXI: STATE_IN_WORLD,
+	SMSG_TAXI_RESULT: STATE_IN_WORLD,
+	SMSG_TAXI_NODE_DISCOVERED: STATE_IN_WORLD,
 	CMSG_BATTLE_STATE_QUERY: STATE_IN_WORLD,
 	SMSG_BATTLE_STATE: STATE_IN_WORLD,
 	CMSG_BATTLE_CHOOSE: STATE_IN_WORLD,
@@ -1069,6 +1114,18 @@ const SERVICE := {
 	SMSG_REPUTATION_LIST: "worldserver",
 	SMSG_REPUTATION_UPDATE: "worldserver",
 	CMSG_SET_WATCHED_FACTION: "worldserver",
+	SMSG_ZONE_CHANGED: "worldserver",
+	SMSG_EXPLORATION: "worldserver",
+	CMSG_BINDER_ACTIVATE: "worldserver",
+	SMSG_BIND_POINT: "worldserver",
+	CMSG_USE_HEARTHSTONE: "worldserver",
+	SMSG_HEARTHSTONE_RESULT: "worldserver",
+	SMSG_TELEPORT: "worldserver",
+	CMSG_TAXI_NODES: "worldserver",
+	SMSG_TAXI_NODES: "worldserver",
+	CMSG_ACTIVATE_TAXI: "worldserver",
+	SMSG_TAXI_RESULT: "worldserver",
+	SMSG_TAXI_NODE_DISCOVERED: "worldserver",
 	CMSG_BATTLE_STATE_QUERY: "worldserver",
 	SMSG_BATTLE_STATE: "worldserver",
 	CMSG_BATTLE_CHOOSE: "worldserver",
@@ -1290,6 +1347,18 @@ const FIELDS := {
 	SMSG_REPUTATION_LIST: [["watched_faction_id", "u32"], ["factions", "array", [["faction_id", "u32"], ["standing", "i32"], ["flags", "u8"]]]],
 	SMSG_REPUTATION_UPDATE: [["faction_id", "u32"], ["standing", "i32"], ["delta", "i32"]],
 	CMSG_SET_WATCHED_FACTION: [["faction_id", "u32"]],
+	SMSG_ZONE_CHANGED: [["zone_id", "u32"], ["name", "string"], ["min_level", "u8"], ["max_level", "u8"], ["owner", "u8"], ["sanctuary", "u8"], ["rest_area", "u8"], ["pvp", "u8"]],
+	SMSG_EXPLORATION: [["region_id", "u32"], ["zone_id", "u32"], ["name", "string"]],
+	CMSG_BINDER_ACTIVATE: [["npc_guid", "u64"]],
+	SMSG_BIND_POINT: [["zone_id", "u32"], ["name", "string"], ["map_id", "u32"], ["x", "f32"], ["y", "f32"]],
+	CMSG_USE_HEARTHSTONE: [],
+	SMSG_HEARTHSTONE_RESULT: [["result", "u8"], ["seconds", "u32"]],
+	SMSG_TELEPORT: [["map_id", "u32"], ["x", "f32"], ["y", "f32"], ["facing", "u8"], ["cause", "u8"]],
+	CMSG_TAXI_NODES: [["npc_guid", "u64"]],
+	SMSG_TAXI_NODES: [["current_node", "u32"], ["destinations", "array", [["node_id", "u32"], ["name", "string"], ["price", "u32"], ["duration_s", "u32"]]]],
+	CMSG_ACTIVATE_TAXI: [["npc_guid", "u64"], ["dest_node", "u32"]],
+	SMSG_TAXI_RESULT: [["result", "u8"], ["dest_node", "u32"], ["duration_s", "u32"]],
+	SMSG_TAXI_NODE_DISCOVERED: [["node_id", "u32"], ["name", "string"]],
 	CMSG_BATTLE_STATE_QUERY: [],
 	SMSG_BATTLE_STATE: [["battle_id", "u32"], ["status", "u8"], ["bell_at_utc", "u64"], ["seconds_left", "u32"], ["brechas", "array", [["brecha_id", "u32"], ["region_id", "u32"], ["owner", "u8"], ["category_id", "u16"], ["in_grace", "u8"], ["can_attack", "u8"], ["can_defend", "u8"], ["own_estimate", "u8"]]], ["choice_brecha_id", "u32"], ["choice_side", "u8"], ["choice_mode", "u8"], ["choice_supplies", "array", [["item_id", "u32"]]]],
 	CMSG_BATTLE_CHOOSE: [["brecha_id", "u32"], ["side", "u8"], ["druid_mode", "u8"], ["supplies", "array", [["item_id", "u32"]]]],

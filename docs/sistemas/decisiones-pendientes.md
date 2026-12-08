@@ -10,7 +10,6 @@ Lo que las specs de `docs/sistemas/` no pueden cerrar solas. Cada spec tiene su 
 | C2 | idea.md dice que al subir de nivel se reparten puntos en ataque, defensa y energía; las specs hacen crecer los atributos solos por tablas, como WoW | `idea.md`, `03`, `04` | Quitar el reparto; la personalización viene de los talentos |
 | C3 | Bonus goblin: idea.md da "+5 % al vender en el mercado"; razas.md da esa pasiva y además una activa "Buen precio" | `idea.md`, `razas.md`, `11` | Pasiva: pagan la mitad de comisión en el mercado (un +5 % crearía moneda de la nada). Activa: 10 minutos de precios un 10 % mejores con vendedores, enfriamiento de 1 hora |
 | C4 | Calidades de objeto: idea.md dice "común, raro, épico"; las specs usan cinco (chatarra, común, poco común, raro, épico) | `idea.md`, `09` | Las cinco; chatarra, común y poco común en v0.1, raro y épico en v0.2 |
-| C5 | La v0.1 tiene un solo continente, pero cada raza tiene su isla natal y su zona inicial | `idea.md`, `razas.md`, `17` | Decidir: 8 zonas iniciales en un único continente en v0.1, o 2 continentes (uno por facción) |
 | C6 | Nombre de los gremios: "órdenes" (idea.md), "orden (hermandad)" (02), "hermandad" (15, 19) | varios | Elegir uno y unificar |
 | C7 | Alcance para hablar con PNJ: 4 casillas (10, 11) y 3 casillas (16, 17) | `10`, `11`, `16`, `17` | 4 en todas |
 | C9 | Atributos de los objetos: 09 usa los de `idea.md` (ataque, defensa, energía, vida, crítico, recuperación) y 03 los de WoW (fuerza, agilidad, aguante, intelecto, espíritu, puntuaciones). Hoy hay un puente en `ItemsService::stat_bonuses` | `09`, `03` | Pasar el catálogo de 09 a los atributos de 03, como WoW |
@@ -53,6 +52,7 @@ Lo que las specs de `docs/sistemas/` no pueden cerrar solas. Cada spec tiene su 
 - **Mascotas y ayudantes** (cazador y brujo), para la v0.2.
 
 ## Decididas (2026-12-08)
+- **C5 · Zonas iniciales:** las 8 en un único continente en la v0.1; las islas natales, en la v0.2 (17).
 - **Nivel máximo 60**, con la curva de experiencia de WoW clásico (04). Armadura de mejora a nivel 40 (09), talentos cada 10 niveles (06).
 - **Las 10 clases desde la v0.1** (02).
 - **Edad mínima como Blizzard:** la de consentimiento digital; 14 en España, para todos, configurable (01).
