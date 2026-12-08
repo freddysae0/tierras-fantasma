@@ -105,7 +105,7 @@ def write_rows(path, header, key, rows):
     lines.append(",\n".join("    " + json.dumps(r) for r in rows))
     lines.append("  ]")
     lines.append("}")
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def main():
@@ -120,7 +120,7 @@ def main():
              '  "points_per_percent": {']
     lines.append(",\n".join(f"    {json.dumps(k)}: {json.dumps(v)}" for k, v in ratings.items()))
     lines += ["  }", "}"]
-    (OUT / "combat_ratings.json").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (OUT / "combat_ratings.json").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     write_rows(OUT / "creature_level_stats.json", {"notes": note + " Base de las criaturas por nivel (08 la multiplica por plantilla y rango)."},
                "rows", creature_rows())
 
