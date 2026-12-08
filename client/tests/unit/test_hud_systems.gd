@@ -1,0 +1,161 @@
+extends GutTest
+## C5: chat, Breach cycle, health/power/experience, against the simulated server.
+
+const MockServer := preload("res://dev/mock_server.gd")
+const TransportMock := preload("res://dev/transport_mock.gd")
+
+var server: RefCounted
+var world: Transport
+
+
+func before_each() -> void:
+	server = MockServer.new()
+	world = TransportMock.new(server)
+	world.connect_to("127.0.0.1", 7410)
+	world.poll()
+	world.conn["account"] = "prueba"
+	world.conn["state"] = Opcodes.STATE_AUTHENTICATED
+
+
+func _login(guid: int = 1) -> void:
+	world.send_fields(Opcodes.CMSG_PLAYER_LOGIN, {"guid": guid})
+	world.poll()
+
+
+# --- Chat -------------------------------------------------------------------
+
+func test_chat_commands() -> void:
+	var chat := ChatController.new(world)
+	assert_eq(chat.parse("hola")["chat_type"], Opcodes.ChatType.CHAT_SAY)
+	assert_eq(chat.parse("/y ¡a la Brecha!")["chat_type"], Opcodes.ChatType.CHAT_YELL)
+	var w := chat.parse("/w Bruma ¿vienes?")
+	assert_eq([w["chat_type"], w["target_name"], w["text"]], [Opcodes.ChatType.CHAT_WHISPER, "Bruma", "¿vienes?"])
+	var f := chat.parse("/f reunión en la plaza")
+	assert_eq([f["chat_type"], f["channel_id"]], [Opcodes.ChatType.CHAT_CHANNEL, ChatController.CHANNEL_FACTION])
+	assert_eq(chat.parse("sigo en facción")["channel_id"], ChatController.CHANNEL_FACTION, "the last type sticks")
+	assert_eq(chat.parse("/nada"), {"error": "CHAT_UNKNOWN_COMMAND"})
+	assert_eq(chat.parse("/w Bruma"), {"error": "CHAT_WHISPER_USAGE"})
+	assert_eq(chat.parse("/r hola"), {"error": "CHAT_RESTRICTED_CHAT_NO_REPLY_TARGET"})
+	assert_eq(chat.parse("x".repeat(256)), {"error": "CHAT_RESTRICTED_CHAT_TOO_LONG"})
+	assert_eq(chat.parse("   "), {})
+
+
+func test_say_whisper_and_reply_round_trip() -> void:
+	_login()
+	var chat := ChatController.new(world)
+	var lines: Array = []
+	var errors: Array = []
+	chat.line_added.connect(func(l: Dictionary) -> void: lines.append(l))
+	chat.error.connect(func(k: String) -> void: errors.append(k))
+	chat.submit("¿Alguien para la Brecha?")
+	world.poll()
+	assert_eq(lines.size(), 2, "my line and Bruma's answer")
+	assert_true(lines[0]["text"].contains("Peña"))
+	chat.submit("/w Bruma ¿vienes?")
+	world.poll()
+	assert_eq(lines.back()["chat_type"], Opcodes.ChatType.CHAT_WHISPER)
+	assert_eq(chat.last_whisper_from, "Bruma")
+	assert_eq(chat.parse("/r vale")["target_name"], "Bruma")
+	chat.submit("/w Nadie hola")
+	world.poll()
+	assert_true(lines.back()["text"].contains("Nadie"))
+	chat.submit("qué mierda")
+	world.poll()
+	assert_eq(errors, ["CHAT_RESTRICTED_CHAT_FILTERED"])
+
+
+func test_faction_lines_also_go_to_the_faction_tab() -> void:
+	var line := {"chat_type": Opcodes.ChatType.CHAT_CHANNEL, "channel_id": ChatController.CHANNEL_FACTION}
+	assert_eq(ChatController.tabs_for(line), ["general", "faction"] as Array[String])
+	assert_eq(ChatController.tabs_for({"chat_type": Opcodes.ChatType.CHAT_SAY, "channel_id": 0}), ["general"] as Array[String])
+
+
+func test_report_a_message() -> void:
+	_login()
+	var chat := ChatController.new(world)
+	var lines: Array = []
+	chat.line_added.connect(func(l: Dictionary) -> void: lines.append(l))
+	chat.report(42)
+	world.poll()
+	assert_eq(lines.back()["chat_type"], Opcodes.ChatType.CHAT_SYSTEM)
+
+
+# --- Breach -----------------------------------------------------------------
+
+func test_battle_state_and_choice() -> void:
+	_login()  # Peña, level 12, human (Seal)
+	var battle := BattleController.new(world)
+	var results: Array = []
+	battle.choice_result.connect(func(k: String, e: bool) -> void: results.append([k, e]))
+	battle.refresh()
+	world.poll()
+	assert_eq(battle.state["brechas"].size(), 3)
+	assert_gt(battle.seconds_left(), 0)
+	assert_true(battle.seconds_left() <= 6 * 3600)
+	var veil: Dictionary = battle.state["brechas"][0]  # owned by the Veil
+	assert_eq(veil["can_attack"], 1)
+	assert_eq(veil["can_defend"], 0)
+	battle.choose(veil["brecha_id"], Opcodes.BattleSide.SIDE_DEFEND)
+	world.poll()
+	assert_eq(results.back(), ["BATTLE_CHOICE_INVALID_BRECHA", true])
+	battle.choose(veil["brecha_id"], Opcodes.BattleSide.SIDE_ATTACK)
+	world.poll()
+	assert_eq(results.back(), ["BATTLE_CHOICE_SAVED", false])
+	assert_eq(battle.state["choice_side"], Opcodes.BattleSide.SIDE_ATTACK)
+	battle.cancel()
+	world.poll()
+	assert_eq(results.back(), ["BATTLE_CHOICE_CANCELLED", false])
+
+
+func test_low_level_cannot_choose() -> void:
+	_login(2)  # Gorza, level 3
+	var battle := BattleController.new(world)
+	var results: Array = []
+	battle.choice_result.connect(func(k: String, e: bool) -> void: results.append(k))
+	battle.refresh()
+	world.poll()
+	battle.choose(battle.state["brechas"][1]["brecha_id"], Opcodes.BattleSide.SIDE_ATTACK)
+	world.poll()
+	assert_eq(results.back(), "BATTLE_CHOICE_LEVEL_TOO_LOW")
+
+
+func test_countdown_format() -> void:
+	assert_eq(BattleController.format_countdown(3 * 3600 + 5 * 60 + 9), "3:05:09")
+
+
+# --- Units and experience ----------------------------------------------------
+
+func test_health_power_xp_and_stats_on_login() -> void:
+	var units := UnitState.new(world)
+	var world_ctl := WorldController.new(world, ChunkCache.new("user://test_chunk_cache_hud"))
+	world_ctl.object_created.connect(units.add_unit)
+	_login()
+	world.poll()
+	var me := units.unit(1)
+	assert_eq(me["health"], me["health_max"])
+	assert_eq(me["power_type"], Opcodes.PowerType.POWER_RAGE, "warriors use rage")
+	assert_eq(me["power"], 0, "rage starts empty")
+	assert_eq(units.level, 12)
+	assert_eq(units.stats["stats"].size(), 5)
+	ChunkCache.new("user://test_chunk_cache_hud").clear()
+
+
+func test_exploring_a_new_chunk_gives_xp_and_can_level_up() -> void:
+	var units := UnitState.new(world)
+	var gained: Array = []
+	var levels: Array = []
+	units.xp_gained.connect(func(a: int, s: int) -> void: gained.append([a, s]))
+	units.leveled_up.connect(func(l: int) -> void: levels.append(l))
+	world.send_fields(Opcodes.CMSG_PLAYER_LOGIN, {"guid": 2})  # Gorza, level 3: 1200 xp to level 4
+	world.poll()
+	var c: Dictionary = world.conn["character"]
+	c["xp"] = 1180
+	c["x"] += 64.0  # walk into the next chunk
+	world.conn["last_tick_msec"] = -1  # drive the ticks by hand from here
+	server.update(world.conn, 0)
+	for reply in server.update(world.conn, 100):
+		units.dispatch(reply[0], PacketCodec.write_fields(reply[0], reply[1]))
+	assert_eq(gained, [[60, Opcodes.XpSource.XP_EXPLORATION]])
+	assert_eq(levels, [4])
+	assert_eq(units.level, 4)
+	assert_eq(units.xp, 40)

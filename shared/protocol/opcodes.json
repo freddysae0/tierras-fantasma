@@ -137,6 +137,141 @@
         "OBJECT_CREATURE",
         "OBJECT_GAMEOBJECT"
       ]
+    },
+    "PowerType": {
+      "type": "u8",
+      "doc": "Recurso de clase (03-atributos-y-recursos.md): maná, ira, foco, energía.",
+      "values": [
+        "POWER_MANA",
+        "POWER_RAGE",
+        "POWER_FOCUS",
+        "POWER_ENERGY"
+      ]
+    },
+    "StatType": {
+      "type": "u8",
+      "doc": "Atributos primarios (03-atributos-y-recursos.md).",
+      "values": [
+        "STAT_STRENGTH",
+        "STAT_AGILITY",
+        "STAT_STAMINA",
+        "STAT_INTELLECT",
+        "STAT_SPIRIT"
+      ]
+    },
+    "XpSource": {
+      "type": "u8",
+      "doc": "Origen de la experiencia (04-experiencia-y-niveles.md).",
+      "values": [
+        "XP_CREATURE",
+        "XP_EXPLORATION",
+        "XP_GATHERING",
+        "XP_CRAFTING",
+        "XP_BREACH_BATTLE",
+        "XP_QUEST"
+      ]
+    },
+    "RestState": {
+      "type": "u8",
+      "doc": "Estado de descanso (04-experiencia-y-niveles.md).",
+      "values": [
+        "REST_NONE",
+        "REST_RESTED"
+      ]
+    },
+    "ChatType": {
+      "type": "u8",
+      "doc": "Tipo de mensaje de chat (14-chat.md).",
+      "values": [
+        "CHAT_SAY",
+        "CHAT_YELL",
+        "CHAT_EMOTE",
+        "CHAT_WHISPER",
+        "CHAT_PARTY",
+        "CHAT_RAID",
+        "CHAT_GUILD",
+        "CHAT_OFFICER",
+        "CHAT_CHANNEL",
+        "CHAT_WHISPER_INFORM",
+        "CHAT_SYSTEM"
+      ]
+    },
+    "ChatRestriction": {
+      "type": "u8",
+      "doc": "Motivo de SMSG_CHAT_RESTRICTED (14-chat.md).",
+      "values": [
+        "CHAT_MUTED",
+        "CHAT_THROTTLED",
+        "CHAT_DUPLICATE",
+        "CHAT_FILTERED",
+        "CHAT_TOO_LONG",
+        "CHAT_NEW_CHARACTER",
+        "CHAT_NOT_IN_TRADE_AREA",
+        "CHAT_READ_ONLY_CHANNEL",
+        "CHAT_INVALID_LINK",
+        "CHAT_NO_REPLY_TARGET"
+      ]
+    },
+    "ServerMessageKind": {
+      "type": "u8",
+      "doc": "Tipo de SMSG_SERVER_MESSAGE (14-chat.md).",
+      "values": [
+        "SERVER_ANNOUNCE",
+        "SERVER_SHUTDOWN",
+        "SERVER_BELL_WARNING"
+      ]
+    },
+    "ChatReportResult": {
+      "type": "u8",
+      "doc": "Resultado de CMSG_CHAT_REPORT (14-chat.md).",
+      "values": [
+        "REPORT_RECEIVED",
+        "REPORT_INVALID_MESSAGE",
+        "REPORT_ALREADY_REPORTED",
+        "REPORT_THROTTLED"
+      ]
+    },
+    "BattleStatus": {
+      "type": "u8",
+      "doc": "Estado del ciclo de batalla (18-brechas-y-jcj.md, R3).",
+      "values": [
+        "BATTLE_OPEN",
+        "BATTLE_LOCKED",
+        "BATTLE_RESOLVING",
+        "BATTLE_PUBLISHED",
+        "BATTLE_FAILED"
+      ]
+    },
+    "BattleSide": {
+      "type": "u8",
+      "doc": "Lado elegido en una Brecha (18-brechas-y-jcj.md).",
+      "values": [
+        "SIDE_NONE",
+        "SIDE_ATTACK",
+        "SIDE_DEFEND"
+      ]
+    },
+    "BattleEstimate": {
+      "type": "u8",
+      "doc": "Estimación cualitativa del propio bando (R12).",
+      "values": [
+        "ESTIMATE_FEW",
+        "ESTIMATE_SOME",
+        "ESTIMATE_MANY"
+      ]
+    },
+    "BattleChoiceResult": {
+      "type": "u8",
+      "doc": "Resultado de CMSG_BATTLE_CHOOSE / CANCEL (18-brechas-y-jcj.md).",
+      "values": [
+        "CHOICE_OK",
+        "CHOICE_LOCKED",
+        "CHOICE_LEVEL_TOO_LOW",
+        "CHOICE_INVALID_BRECHA",
+        "CHOICE_NOT_DISCOVERED",
+        "CHOICE_INVALID_SUPPLY",
+        "CHOICE_THROTTLED"
+      ]
     }
   },
   "opcodes": [
@@ -868,6 +1003,620 @@
         }
       ],
       "doc": "Propuesta del cliente para la spec 21 (movimiento y visibilidad): la posición buena del propio personaje tras simular hasta la entrada sequence. El cliente reaplica las entradas posteriores (reconciliación)."
+    },
+    {
+      "opcode": "0x0080",
+      "name": "SMSG_HEALTH_UPDATE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "guid",
+          "type": "u64"
+        },
+        {
+          "name": "current",
+          "type": "u32"
+        },
+        {
+          "name": "max",
+          "type": "u32"
+        }
+      ],
+      "doc": "Salud de una entidad visible (03)."
+    },
+    {
+      "opcode": "0x0081",
+      "name": "SMSG_POWER_UPDATE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "guid",
+          "type": "u64"
+        },
+        {
+          "name": "power_type",
+          "type": "u8",
+          "enum": "PowerType"
+        },
+        {
+          "name": "current",
+          "type": "u32"
+        },
+        {
+          "name": "max",
+          "type": "u32"
+        }
+      ],
+      "doc": "Recurso de clase (03). Al propio jugador siempre."
+    },
+    {
+      "opcode": "0x0082",
+      "name": "SMSG_STATS_UPDATE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "stats",
+          "type": "array",
+          "of": [
+            {
+              "name": "stat",
+              "type": "u8",
+              "enum": "StatType"
+            },
+            {
+              "name": "base",
+              "type": "i32"
+            },
+            {
+              "name": "total",
+              "type": "i32"
+            }
+          ]
+        },
+        {
+          "name": "attack_power",
+          "type": "i32"
+        },
+        {
+          "name": "spell_power",
+          "type": "i32"
+        },
+        {
+          "name": "armor",
+          "type": "i32"
+        },
+        {
+          "name": "crit_milli",
+          "type": "i32"
+        },
+        {
+          "name": "dodge_milli",
+          "type": "i32"
+        }
+      ],
+      "doc": "Hoja de personaje (03): primarios con base y total, y los derivados principales (porcentajes en milésimas)."
+    },
+    {
+      "opcode": "0x0083",
+      "name": "CMSG_REQUEST_STATS",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [],
+      "doc": "Pide SMSG_STATS_UPDATE (03); como mucho 1 por segundo."
+    },
+    {
+      "opcode": "0x0084",
+      "name": "SMSG_XP_STATE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "level",
+          "type": "u8"
+        },
+        {
+          "name": "xp",
+          "type": "u32"
+        },
+        {
+          "name": "xp_to_next",
+          "type": "u32"
+        },
+        {
+          "name": "rest_xp",
+          "type": "u32"
+        },
+        {
+          "name": "rest_state",
+          "type": "u8",
+          "enum": "RestState"
+        }
+      ],
+      "doc": "Nivel y experiencia (04)."
+    },
+    {
+      "opcode": "0x0085",
+      "name": "SMSG_XP_GAINED",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "amount",
+          "type": "u32"
+        },
+        {
+          "name": "source",
+          "type": "u8",
+          "enum": "XpSource"
+        },
+        {
+          "name": "source_ref",
+          "type": "u64"
+        },
+        {
+          "name": "rest_bonus",
+          "type": "u32"
+        },
+        {
+          "name": "racial_bonus",
+          "type": "u32"
+        },
+        {
+          "name": "group_bonus",
+          "type": "u32"
+        }
+      ],
+      "doc": "Experiencia ganada (04)."
+    },
+    {
+      "opcode": "0x0086",
+      "name": "SMSG_LEVELUP_INFO",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "new_level",
+          "type": "u8"
+        },
+        {
+          "name": "health_delta",
+          "type": "u32"
+        },
+        {
+          "name": "power_delta",
+          "type": "u32"
+        },
+        {
+          "name": "new_spells_available",
+          "type": "u8"
+        },
+        {
+          "name": "talent_point",
+          "type": "u8"
+        }
+      ],
+      "doc": "Subida de nivel (04). Los cambios de cada atributo llegan con SMSG_STATS_UPDATE."
+    },
+    {
+      "opcode": "0x0090",
+      "name": "CMSG_MESSAGECHAT",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "chat_type",
+          "type": "u8",
+          "enum": "ChatType"
+        },
+        {
+          "name": "target_name",
+          "type": "string"
+        },
+        {
+          "name": "channel_id",
+          "type": "u32"
+        },
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "doc": "Mensaje de chat (14)."
+    },
+    {
+      "opcode": "0x0091",
+      "name": "SMSG_MESSAGECHAT",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "message_id",
+          "type": "u64"
+        },
+        {
+          "name": "chat_type",
+          "type": "u8",
+          "enum": "ChatType"
+        },
+        {
+          "name": "channel_id",
+          "type": "u32"
+        },
+        {
+          "name": "sender_guid",
+          "type": "u64"
+        },
+        {
+          "name": "sender_name",
+          "type": "string"
+        },
+        {
+          "name": "sender_flags",
+          "type": "u8"
+        },
+        {
+          "name": "language_garbled",
+          "type": "u8"
+        },
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "doc": "Mensaje de chat recibido (14). sender_flags: 1 GM, 2 ausente, 4 ocupado."
+    },
+    {
+      "opcode": "0x0092",
+      "name": "SMSG_CHAT_PLAYER_NOT_AVAILABLE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "target_name",
+          "type": "string"
+        }
+      ],
+      "doc": "El destinatario del susurro no está (14)."
+    },
+    {
+      "opcode": "0x0093",
+      "name": "SMSG_CHAT_RESTRICTED",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "reason",
+          "type": "u8",
+          "enum": "ChatRestriction"
+        },
+        {
+          "name": "seconds_left",
+          "type": "u32"
+        }
+      ],
+      "doc": "El mensaje no se ha enviado y por qué (14)."
+    },
+    {
+      "opcode": "0x0094",
+      "name": "CMSG_CHAT_REPORT",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "message_id",
+          "type": "u64"
+        },
+        {
+          "name": "category",
+          "type": "u8"
+        },
+        {
+          "name": "comment",
+          "type": "string"
+        }
+      ],
+      "doc": "Reporta un mensaje recibido (14)."
+    },
+    {
+      "opcode": "0x0095",
+      "name": "SMSG_CHAT_REPORT_RESULT",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "result",
+          "type": "u8",
+          "enum": "ChatReportResult"
+        }
+      ],
+      "doc": "Resultado del reporte (14)."
+    },
+    {
+      "opcode": "0x0096",
+      "name": "SMSG_SERVER_MESSAGE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "kind",
+          "type": "u8",
+          "enum": "ServerMessageKind"
+        },
+        {
+          "name": "text_key",
+          "type": "string"
+        },
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "doc": "Aviso del servidor (14)."
+    },
+    {
+      "opcode": "0x00A0",
+      "name": "CMSG_BATTLE_STATE_QUERY",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [],
+      "doc": "Pide el estado del ciclo de batalla (18); 1 cada 5 s."
+    },
+    {
+      "opcode": "0x00A1",
+      "name": "SMSG_BATTLE_STATE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "battle_id",
+          "type": "u32"
+        },
+        {
+          "name": "status",
+          "type": "u8",
+          "enum": "BattleStatus"
+        },
+        {
+          "name": "bell_at_utc",
+          "type": "u64"
+        },
+        {
+          "name": "seconds_left",
+          "type": "u32"
+        },
+        {
+          "name": "brechas",
+          "type": "array",
+          "of": [
+            {
+              "name": "brecha_id",
+              "type": "u32"
+            },
+            {
+              "name": "region_name",
+              "type": "string"
+            },
+            {
+              "name": "owner",
+              "type": "u8"
+            },
+            {
+              "name": "category_id",
+              "type": "u16"
+            },
+            {
+              "name": "grace",
+              "type": "u8"
+            },
+            {
+              "name": "estimate",
+              "type": "u8",
+              "enum": "BattleEstimate"
+            },
+            {
+              "name": "can_attack",
+              "type": "u8"
+            },
+            {
+              "name": "can_defend",
+              "type": "u8"
+            }
+          ]
+        },
+        {
+          "name": "choice_brecha_id",
+          "type": "u32"
+        },
+        {
+          "name": "choice_side",
+          "type": "u8",
+          "enum": "BattleSide"
+        }
+      ],
+      "doc": "Ciclo de batalla (18): campana en UTC, cuenta atrás, Brechas del frente (owner: facción 1 o 2) y elección actual. can_attack y can_defend aplican R6-R7 para este personaje."
+    },
+    {
+      "opcode": "0x00A2",
+      "name": "CMSG_BATTLE_CHOOSE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "brecha_id",
+          "type": "u32"
+        },
+        {
+          "name": "side",
+          "type": "u8",
+          "enum": "BattleSide"
+        },
+        {
+          "name": "druid_mode",
+          "type": "u8"
+        },
+        {
+          "name": "supplies",
+          "type": "array",
+          "of": [
+            {
+              "name": "item_guid",
+              "type": "u64"
+            }
+          ]
+        }
+      ],
+      "doc": "Elige Brecha y lado (18, R5-R9)."
+    },
+    {
+      "opcode": "0x00A3",
+      "name": "CMSG_BATTLE_CANCEL",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [],
+      "doc": "Anula la elección (18)."
+    },
+    {
+      "opcode": "0x00A4",
+      "name": "SMSG_BATTLE_CHOICE_RESULT",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "result",
+          "type": "u8",
+          "enum": "BattleChoiceResult"
+        },
+        {
+          "name": "brecha_id",
+          "type": "u32"
+        },
+        {
+          "name": "side",
+          "type": "u8",
+          "enum": "BattleSide"
+        }
+      ],
+      "doc": "Resultado de elegir o anular (18)."
+    },
+    {
+      "opcode": "0x00A5",
+      "name": "SMSG_BATTLE_BELL_WARNING",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "minutes_left",
+          "type": "u8"
+        }
+      ],
+      "doc": "Aviso a 30, 15 y 5 minutos (18, R4)."
+    },
+    {
+      "opcode": "0x00A6",
+      "name": "SMSG_BATTLE_RESULT",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "battle_id",
+          "type": "u32"
+        },
+        {
+          "name": "brechas",
+          "type": "array",
+          "of": [
+            {
+              "name": "brecha_id",
+              "type": "u32"
+            },
+            {
+              "name": "region_name",
+              "type": "string"
+            },
+            {
+              "name": "old_owner",
+              "type": "u8"
+            },
+            {
+              "name": "new_owner",
+              "type": "u8"
+            }
+          ]
+        },
+        {
+          "name": "participated",
+          "type": "u8"
+        },
+        {
+          "name": "fell",
+          "type": "u8"
+        },
+        {
+          "name": "xp",
+          "type": "u32"
+        },
+        {
+          "name": "honor",
+          "type": "u32"
+        }
+      ],
+      "doc": "Resultado de la batalla (18)."
+    },
+    {
+      "opcode": "0x00A7",
+      "name": "CMSG_BATTLE_CHRONICLE_QUERY",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "battle_id",
+          "type": "u32"
+        }
+      ],
+      "doc": "Pide la crónica de una batalla (18)."
+    },
+    {
+      "opcode": "0x00A8",
+      "name": "SMSG_BATTLE_CHRONICLE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "battle_id",
+          "type": "u32"
+        },
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "doc": "Crónica de la batalla (18)."
     },
     {
       "opcode": "0x0100",

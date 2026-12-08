@@ -1,24 +1,26 @@
 extends Node2D
 ## In the world: the terrain and entities (WorldView), our character with
-## prediction (LocalPlayer), a minimal HUD and the Esc menu. The full v0.1
-## interface arrives in C5.
+## prediction (LocalPlayer), and the interface (Hud) with chat, frames,
+## minimap, Breach window and menus. Each system has its own controller
+## listening to the world connection.
 
 const SELECT := "res://screens/character_select/character_select.tscn"
+const TARGET_RANGE := 30.0  # tiles, for Tab
+const CLICK_RADIUS := 0.8  # tiles around an entity that select it
 
 var controller: WorldController
 var view := WorldView.new()
 var player: LocalPlayer
 var player_view: EntityView
 var my_guid := 0
+var units: UnitState
+var chat: ChatController
+var battle: BattleController
+var hud := Hud.new()
 
 var _dispatcher := PacketDispatcher.new()
 var _tick_accumulator := 0.0
 var _click_target: Variant = null
-var _hud := CanvasLayer.new()
-var _info: Label
-var _status: Label
-var _loading: Label
-var _menu: VBoxContainer
 var _ready_logged := false
 
 
@@ -26,13 +28,19 @@ func _ready() -> void:
 	my_guid = int(Game.session.get("character", {}).get("guid", 0))
 	view.name = "WorldView"
 	add_child(view)
-	_build_hud()
 	controller = WorldController.new(Game.world)
 	controller.log_event = Log.info
+	units = UnitState.new(Game.world)
+	chat = ChatController.new(Game.world)
+	battle = BattleController.new(Game.world)
+	add_child(hud)
+	hud.setup(units, chat, battle, view, my_guid)
+	hud.logout_requested.connect(func() -> void: Game.world.send_fields(Opcodes.CMSG_LOGOUT_REQUEST, {}))
+	hud.quit_requested.connect(func() -> void: Game.quit(0, "menu_quit"))
 	controller.chunks_announced.connect(view.keep_only)
 	controller.chunk_ready.connect(view.add_chunk)
 	controller.object_created.connect(_on_object_created)
-	controller.object_destroyed.connect(view.destroy_entity)
+	controller.object_destroyed.connect(_on_object_destroyed)
 	controller.object_moved.connect(view.move_entity)
 	controller.move_acknowledged.connect(_on_move_ack)
 	_dispatcher.state = Opcodes.STATE_IN_WORLD
@@ -44,17 +52,34 @@ func _ready() -> void:
 	Game.world.disconnected.connect(func(reason: String) -> void:
 		if reason != Transport.LOCAL_CLOSE:
 			Game.logout_to_login())
-	controller.replay(Game.take_world_backlog())
+	# Packets that arrived while the screen was changing: every system sees them.
+	for p in Game.take_world_backlog():
+		controller.replay([p])
+		units.dispatch(p[0], p[1])
+	battle.refresh()
+	var intro: Dictionary = Game.session.get("intro", {})
+	if not intro.is_empty():
+		hud.system_line(tr("INTRO_%s" % GameData.race(intro["race_id"]).get("code", "human").to_upper()))
+		Game.session.erase("intro")
 
 
 func _on_object_created(fields: Dictionary) -> void:
 	var local: bool = fields["guid"] == my_guid
 	var entity := view.create_entity(fields, local)
+	units.add_unit(fields)
 	if local:
 		player_view = entity
 		player = LocalPlayer.new(Vector2(fields["x"], fields["y"]), fields["speed"], fields["facing"])
 		player.is_walkable = view.is_walkable
 		player.send = func(opcode: int, f: Dictionary, channel: int) -> void: Game.world.send_fields(opcode, f, channel)
+		hud.player_frame.setup(units, my_guid)
+
+
+func _on_object_destroyed(guid: int) -> void:
+	view.destroy_entity(guid)
+	units.remove_unit(guid)
+	if hud.target_frame.guid == guid:
+		hud.set_target(0)
 
 
 func _on_move_ack(fields: Dictionary) -> void:
@@ -73,15 +98,19 @@ func _process(delta: float) -> void:
 		_tick_accumulator -= Movement.TICK_SECONDS
 		player.tick(_input_direction())
 	player_view.set_local_position(player.position, player.facing)
-	_update_hud()
+	hud.minimap.player_position = player.position
+	_update_status()
 
 
 ## Keyboard first; otherwise walk towards the clicked point until close.
 func _input_direction() -> int:
-	var v := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	if v != Vector2.ZERO or _menu.visible:
+	if hud.blocks_movement():
 		_click_target = null
-		return 0 if _menu.visible else Movement.direction_from_vector(v)
+		return 0
+	var v := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if v != Vector2.ZERO:
+		_click_target = null
+		return Movement.direction_from_vector(v)
 	if _click_target != null:
 		var to: Vector2 = _click_target - player.position
 		if to.length() < 0.25:
@@ -92,19 +121,58 @@ func _input_direction() -> int:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		_menu.visible = not _menu.visible
+	if hud.handle_key(event):
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("target_next"):
+		_target_next()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and player != null:
-		_click_target = view.get_global_mouse_position() / TerrainData.TILE_PIXELS
+		var at := view.get_global_mouse_position() / TerrainData.TILE_PIXELS
+		var clicked := _entity_at(at)
+		if clicked != 0:
+			hud.set_target(clicked)
+		else:
+			_click_target = at
 
 
-func _update_hud() -> void:
-	var c: Dictionary = Game.session.get("character", {})
-	_info.text = "%s · %s" % [c.get("name", "?"), tr("CHAR_ROW").format({"level": c.get("level", 1),
-		"race": GameData.race(c.get("race_id", 1)).get("name", ""), "class": GameData.klass(c.get("class_id", 1)).get("name", "")})]
+## The entity under the mouse (its body is drawn above its feet).
+func _entity_at(tiles: Vector2) -> int:
+	var best := 0
+	var best_distance := CLICK_RADIUS
+	for guid in view.views:
+		if guid == my_guid:
+			continue
+		var feet: Vector2 = view.views[guid].tile_position()
+		var d := tiles.distance_to(feet + Vector2(0, -0.5))
+		if d < best_distance:
+			best = guid
+			best_distance = d
+	return best
+
+
+## Tab: the nearest unit that is not the current target (WoW cycles by distance).
+func _target_next() -> void:
+	var candidates := []
+	for guid in view.views:
+		if guid == my_guid:
+			continue
+		var d: float = player.position.distance_to(view.views[guid].tile_position())
+		if d <= TARGET_RANGE:
+			candidates.append([d, guid])
+	if candidates.is_empty():
+		return
+	candidates.sort()
+	var current := hud.target_frame.guid
+	var index := 0
+	for i in candidates.size():
+		if candidates[i][1] == current:
+			index = (i + 1) % candidates.size()
+	hud.set_target(candidates[index][1])
+
+
+func _update_status() -> void:
 	var loading := not view.chunk_built_at(player.position)
-	_loading.visible = loading
+	hud.loading.visible = loading
 	var size := TerrainData.CHUNK_SIZE
 	Game.debug_info = {
 		"pos": "%.2f, %.2f" % [player.position.x, player.position.y],
@@ -122,39 +190,17 @@ func _update_hud() -> void:
 
 
 func _after_ready() -> void:
+	if not Game.args.shots_directory.is_empty():
+		await get_tree().create_timer(0.5).timeout
+		chat.submit("Hola, ¿alguien para ir a la Brecha?")
+		hud.battle_window.open()
+		await get_tree().create_timer(0.5).timeout
 	if await Game.take_shot("world"):
 		Game.quit(0, "shots_done")
 
 
-func _logout() -> void:
-	Game.world.send_fields(Opcodes.CMSG_LOGOUT_REQUEST, {})
-
-
 func _on_logout_response(fields: Dictionary) -> void:
 	if fields["result"] != Opcodes.LogoutResult.LOGOUT_OK:
-		UiKit.show_status(_status, "WORLD_LOGOUT_%s" % Opcodes.LogoutResult.find_key(fields["result"]), true)
+		hud.errors.show_message("WORLD_LOGOUT_%s" % Opcodes.LogoutResult.find_key(fields["result"]))
 	elif fields["instant"] == 0:
-		UiKit.show_status(_status, "WORLD_LOGOUT_WAIT", false)
-
-
-func _build_hud() -> void:
-	_hud.name = "Hud"
-	add_child(_hud)
-	_info = UiKit.dynamic_label("Info")
-	_info.position = Vector2(8, 6)
-	_hud.add_child(_info)
-	_status = UiKit.label("", "Status")
-	_status.position = Vector2(8, 24)
-	_hud.add_child(_status)
-	_loading = UiKit.label("WORLD_LOADING", "Loading")
-	_loading.set_anchors_preset(Control.PRESET_CENTER)
-	_loading.position = Vector2(440, 260)
-	_hud.add_child(_loading)
-	_menu = UiKit.vbox(6)
-	_menu.name = "Menu"
-	_menu.visible = false
-	_menu.position = Vector2(400, 200)
-	_menu.add_child(UiKit.button("WORLD_LOGOUT", _logout, "Logout"))
-	_menu.add_child(UiKit.button("WORLD_QUIT", func() -> void: Game.quit(0, "menu_quit"), "Quit"))
-	_menu.add_child(UiKit.button("WORLD_RESUME", func() -> void: _menu.visible = false, "Resume"))
-	_hud.add_child(_menu)
+		hud.errors.show_message("WORLD_LOGOUT_WAIT", "gold")

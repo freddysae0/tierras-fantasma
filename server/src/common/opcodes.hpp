@@ -119,6 +119,117 @@ enum class ObjectType : std::uint8_t {
     OBJECT_GAMEOBJECT = 3,
 };
 
+// Recurso de clase (03-atributos-y-recursos.md): maná, ira, foco, energía.
+enum class PowerType : std::uint8_t {
+    POWER_MANA = 0,
+    POWER_RAGE = 1,
+    POWER_FOCUS = 2,
+    POWER_ENERGY = 3,
+};
+
+// Atributos primarios (03-atributos-y-recursos.md).
+enum class StatType : std::uint8_t {
+    STAT_STRENGTH = 0,
+    STAT_AGILITY = 1,
+    STAT_STAMINA = 2,
+    STAT_INTELLECT = 3,
+    STAT_SPIRIT = 4,
+};
+
+// Origen de la experiencia (04-experiencia-y-niveles.md).
+enum class XpSource : std::uint8_t {
+    XP_CREATURE = 0,
+    XP_EXPLORATION = 1,
+    XP_GATHERING = 2,
+    XP_CRAFTING = 3,
+    XP_BREACH_BATTLE = 4,
+    XP_QUEST = 5,
+};
+
+// Estado de descanso (04-experiencia-y-niveles.md).
+enum class RestState : std::uint8_t {
+    REST_NONE = 0,
+    REST_RESTED = 1,
+};
+
+// Tipo de mensaje de chat (14-chat.md).
+enum class ChatType : std::uint8_t {
+    CHAT_SAY = 0,
+    CHAT_YELL = 1,
+    CHAT_EMOTE = 2,
+    CHAT_WHISPER = 3,
+    CHAT_PARTY = 4,
+    CHAT_RAID = 5,
+    CHAT_GUILD = 6,
+    CHAT_OFFICER = 7,
+    CHAT_CHANNEL = 8,
+    CHAT_WHISPER_INFORM = 9,
+    CHAT_SYSTEM = 10,
+};
+
+// Motivo de SMSG_CHAT_RESTRICTED (14-chat.md).
+enum class ChatRestriction : std::uint8_t {
+    CHAT_MUTED = 0,
+    CHAT_THROTTLED = 1,
+    CHAT_DUPLICATE = 2,
+    CHAT_FILTERED = 3,
+    CHAT_TOO_LONG = 4,
+    CHAT_NEW_CHARACTER = 5,
+    CHAT_NOT_IN_TRADE_AREA = 6,
+    CHAT_READ_ONLY_CHANNEL = 7,
+    CHAT_INVALID_LINK = 8,
+    CHAT_NO_REPLY_TARGET = 9,
+};
+
+// Tipo de SMSG_SERVER_MESSAGE (14-chat.md).
+enum class ServerMessageKind : std::uint8_t {
+    SERVER_ANNOUNCE = 0,
+    SERVER_SHUTDOWN = 1,
+    SERVER_BELL_WARNING = 2,
+};
+
+// Resultado de CMSG_CHAT_REPORT (14-chat.md).
+enum class ChatReportResult : std::uint8_t {
+    REPORT_RECEIVED = 0,
+    REPORT_INVALID_MESSAGE = 1,
+    REPORT_ALREADY_REPORTED = 2,
+    REPORT_THROTTLED = 3,
+};
+
+// Estado del ciclo de batalla (18-brechas-y-jcj.md, R3).
+enum class BattleStatus : std::uint8_t {
+    BATTLE_OPEN = 0,
+    BATTLE_LOCKED = 1,
+    BATTLE_RESOLVING = 2,
+    BATTLE_PUBLISHED = 3,
+    BATTLE_FAILED = 4,
+};
+
+// Lado elegido en una Brecha (18-brechas-y-jcj.md).
+enum class BattleSide : std::uint8_t {
+    SIDE_NONE = 0,
+    SIDE_ATTACK = 1,
+    SIDE_DEFEND = 2,
+};
+
+// Estimación cualitativa del propio bando (R12).
+enum class BattleEstimate : std::uint8_t {
+    ESTIMATE_FEW = 0,
+    ESTIMATE_SOME = 1,
+    ESTIMATE_MANY = 2,
+};
+
+// Resultado de CMSG_BATTLE_CHOOSE / CANCEL (18-brechas-y-jcj.md).
+enum class BattleChoiceResult : std::uint8_t {
+    CHOICE_OK = 0,
+    CHOICE_LOCKED = 1,
+    CHOICE_LEVEL_TOO_LOW = 2,
+    CHOICE_INVALID_BRECHA = 3,
+    CHOICE_NOT_DISCOVERED = 4,
+    CHOICE_INVALID_SUPPLY = 5,
+    CHOICE_THROTTLED = 6,
+};
+
 enum class Opcode : std::uint16_t {
     CMSG_PING = 0x0001,  // worldserver · sequence:u32
     SMSG_PONG = 0x0002,  // worldserver · sequence:u32
@@ -150,6 +261,29 @@ enum class Opcode : std::uint16_t {
     SMSG_MOVE_UPDATE = 0x0062,  // worldserver · guid:u64, x:f32, y:f32, facing:u8, moving:u8, server_tick:u32
     CMSG_MOVE_INPUT = 0x0070,  // worldserver · sequence:u32, direction:u8
     SMSG_MOVE_ACK = 0x0071,  // worldserver · sequence:u32, x:f32, y:f32, speed:f32
+    SMSG_HEALTH_UPDATE = 0x0080,  // worldserver · guid:u64, current:u32, max:u32
+    SMSG_POWER_UPDATE = 0x0081,  // worldserver · guid:u64, power_type:PowerType, current:u32, max:u32
+    SMSG_STATS_UPDATE = 0x0082,  // worldserver · stats:[stat:StatType, base:i32, total:i32], attack_power:i32, spell_power:i32, armor:i32, crit_milli:i32, dodge_milli:i32
+    CMSG_REQUEST_STATS = 0x0083,  // worldserver · sin campos
+    SMSG_XP_STATE = 0x0084,  // worldserver · level:u8, xp:u32, xp_to_next:u32, rest_xp:u32, rest_state:RestState
+    SMSG_XP_GAINED = 0x0085,  // worldserver · amount:u32, source:XpSource, source_ref:u64, rest_bonus:u32, racial_bonus:u32, group_bonus:u32
+    SMSG_LEVELUP_INFO = 0x0086,  // worldserver · new_level:u8, health_delta:u32, power_delta:u32, new_spells_available:u8, talent_point:u8
+    CMSG_MESSAGECHAT = 0x0090,  // worldserver · chat_type:ChatType, target_name:string, channel_id:u32, text:string
+    SMSG_MESSAGECHAT = 0x0091,  // worldserver · message_id:u64, chat_type:ChatType, channel_id:u32, sender_guid:u64, sender_name:string, sender_flags:u8, language_garbled:u8, text:string
+    SMSG_CHAT_PLAYER_NOT_AVAILABLE = 0x0092,  // worldserver · target_name:string
+    SMSG_CHAT_RESTRICTED = 0x0093,  // worldserver · reason:ChatRestriction, seconds_left:u32
+    CMSG_CHAT_REPORT = 0x0094,  // worldserver · message_id:u64, category:u8, comment:string
+    SMSG_CHAT_REPORT_RESULT = 0x0095,  // worldserver · result:ChatReportResult
+    SMSG_SERVER_MESSAGE = 0x0096,  // worldserver · kind:ServerMessageKind, text_key:string, text:string
+    CMSG_BATTLE_STATE_QUERY = 0x00A0,  // worldserver · sin campos
+    SMSG_BATTLE_STATE = 0x00A1,  // worldserver · battle_id:u32, status:BattleStatus, bell_at_utc:u64, seconds_left:u32, brechas:[brecha_id:u32, region_name:string, owner:u8, category_id:u16, grace:u8, estimate:BattleEstimate, can_attack:u8, can_defend:u8], choice_brecha_id:u32, choice_side:BattleSide
+    CMSG_BATTLE_CHOOSE = 0x00A2,  // worldserver · brecha_id:u32, side:BattleSide, druid_mode:u8, supplies:[item_guid:u64]
+    CMSG_BATTLE_CANCEL = 0x00A3,  // worldserver · sin campos
+    SMSG_BATTLE_CHOICE_RESULT = 0x00A4,  // worldserver · result:BattleChoiceResult, brecha_id:u32, side:BattleSide
+    SMSG_BATTLE_BELL_WARNING = 0x00A5,  // worldserver · minutes_left:u8
+    SMSG_BATTLE_RESULT = 0x00A6,  // worldserver · battle_id:u32, brechas:[brecha_id:u32, region_name:string, old_owner:u8, new_owner:u8], participated:u8, fell:u8, xp:u32, honor:u32
+    CMSG_BATTLE_CHRONICLE_QUERY = 0x00A7,  // worldserver · battle_id:u32
+    SMSG_BATTLE_CHRONICLE = 0x00A8,  // worldserver · battle_id:u32, text:string
     CMSG_AUTH_LOGON = 0x0100,  // authserver · username:string, password:string, client_version:u32, locale:string
     SMSG_AUTH_LOGON_RESULT = 0x0101,  // authserver · result:LogonResult, wait_seconds:u32, suspended_until:u64, reason:string, deletion_cancelled:u8
     CMSG_REALM_LIST = 0x0102,  // authserver · sin campos
@@ -192,6 +326,29 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::SMSG_MOVE_UPDATE: return 2;
         case Opcode::CMSG_MOVE_INPUT: return 2;
         case Opcode::SMSG_MOVE_ACK: return 2;
+        case Opcode::SMSG_HEALTH_UPDATE: return 2;
+        case Opcode::SMSG_POWER_UPDATE: return 2;
+        case Opcode::SMSG_STATS_UPDATE: return 2;
+        case Opcode::CMSG_REQUEST_STATS: return 2;
+        case Opcode::SMSG_XP_STATE: return 2;
+        case Opcode::SMSG_XP_GAINED: return 2;
+        case Opcode::SMSG_LEVELUP_INFO: return 2;
+        case Opcode::CMSG_MESSAGECHAT: return 2;
+        case Opcode::SMSG_MESSAGECHAT: return 2;
+        case Opcode::SMSG_CHAT_PLAYER_NOT_AVAILABLE: return 2;
+        case Opcode::SMSG_CHAT_RESTRICTED: return 2;
+        case Opcode::CMSG_CHAT_REPORT: return 2;
+        case Opcode::SMSG_CHAT_REPORT_RESULT: return 2;
+        case Opcode::SMSG_SERVER_MESSAGE: return 2;
+        case Opcode::CMSG_BATTLE_STATE_QUERY: return 2;
+        case Opcode::SMSG_BATTLE_STATE: return 2;
+        case Opcode::CMSG_BATTLE_CHOOSE: return 2;
+        case Opcode::CMSG_BATTLE_CANCEL: return 2;
+        case Opcode::SMSG_BATTLE_CHOICE_RESULT: return 2;
+        case Opcode::SMSG_BATTLE_BELL_WARNING: return 2;
+        case Opcode::SMSG_BATTLE_RESULT: return 2;
+        case Opcode::CMSG_BATTLE_CHRONICLE_QUERY: return 2;
+        case Opcode::SMSG_BATTLE_CHRONICLE: return 2;
         case Opcode::CMSG_AUTH_LOGON: return 0;
         case Opcode::SMSG_AUTH_LOGON_RESULT: return 0;
         case Opcode::CMSG_REALM_LIST: return 1;
@@ -234,6 +391,29 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::SMSG_MOVE_UPDATE: return "SMSG_MOVE_UPDATE";
         case Opcode::CMSG_MOVE_INPUT: return "CMSG_MOVE_INPUT";
         case Opcode::SMSG_MOVE_ACK: return "SMSG_MOVE_ACK";
+        case Opcode::SMSG_HEALTH_UPDATE: return "SMSG_HEALTH_UPDATE";
+        case Opcode::SMSG_POWER_UPDATE: return "SMSG_POWER_UPDATE";
+        case Opcode::SMSG_STATS_UPDATE: return "SMSG_STATS_UPDATE";
+        case Opcode::CMSG_REQUEST_STATS: return "CMSG_REQUEST_STATS";
+        case Opcode::SMSG_XP_STATE: return "SMSG_XP_STATE";
+        case Opcode::SMSG_XP_GAINED: return "SMSG_XP_GAINED";
+        case Opcode::SMSG_LEVELUP_INFO: return "SMSG_LEVELUP_INFO";
+        case Opcode::CMSG_MESSAGECHAT: return "CMSG_MESSAGECHAT";
+        case Opcode::SMSG_MESSAGECHAT: return "SMSG_MESSAGECHAT";
+        case Opcode::SMSG_CHAT_PLAYER_NOT_AVAILABLE: return "SMSG_CHAT_PLAYER_NOT_AVAILABLE";
+        case Opcode::SMSG_CHAT_RESTRICTED: return "SMSG_CHAT_RESTRICTED";
+        case Opcode::CMSG_CHAT_REPORT: return "CMSG_CHAT_REPORT";
+        case Opcode::SMSG_CHAT_REPORT_RESULT: return "SMSG_CHAT_REPORT_RESULT";
+        case Opcode::SMSG_SERVER_MESSAGE: return "SMSG_SERVER_MESSAGE";
+        case Opcode::CMSG_BATTLE_STATE_QUERY: return "CMSG_BATTLE_STATE_QUERY";
+        case Opcode::SMSG_BATTLE_STATE: return "SMSG_BATTLE_STATE";
+        case Opcode::CMSG_BATTLE_CHOOSE: return "CMSG_BATTLE_CHOOSE";
+        case Opcode::CMSG_BATTLE_CANCEL: return "CMSG_BATTLE_CANCEL";
+        case Opcode::SMSG_BATTLE_CHOICE_RESULT: return "SMSG_BATTLE_CHOICE_RESULT";
+        case Opcode::SMSG_BATTLE_BELL_WARNING: return "SMSG_BATTLE_BELL_WARNING";
+        case Opcode::SMSG_BATTLE_RESULT: return "SMSG_BATTLE_RESULT";
+        case Opcode::CMSG_BATTLE_CHRONICLE_QUERY: return "CMSG_BATTLE_CHRONICLE_QUERY";
+        case Opcode::SMSG_BATTLE_CHRONICLE: return "SMSG_BATTLE_CHRONICLE";
         case Opcode::CMSG_AUTH_LOGON: return "CMSG_AUTH_LOGON";
         case Opcode::SMSG_AUTH_LOGON_RESULT: return "SMSG_AUTH_LOGON_RESULT";
         case Opcode::CMSG_REALM_LIST: return "CMSG_REALM_LIST";

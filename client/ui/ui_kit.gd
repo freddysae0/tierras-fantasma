@@ -3,8 +3,7 @@ extends RefCounted
 ## Small helpers to build the provisional screens in code until the design
 ## system (C5) exists. Texts are i18n keys; Godot translates them.
 
-const ERROR_COLOR := Color(1.0, 0.45, 0.4)
-const FACTION_COLORS := {1: Color(0.55, 0.75, 1.0), 2: Color(1.0, 0.55, 0.45)}
+const FACTION_COLORS := {1: Color("8cc0ff"), 2: Color("ff8c72")}  # same as tokens faction_seal / faction_veil
 
 
 static func label(text_key: String, node_name: String = "") -> Label:
@@ -57,7 +56,7 @@ static func hbox(separation: int = 6) -> HBoxContainer:
 ## Shows a status message (an i18n key) in white or in the error colour.
 static func show_status(status: Label, text_key: String, is_error: bool) -> void:
 	status.text = text_key
-	status.modulate = ERROR_COLOR if is_error else Color.WHITE
+	status.modulate = UiTheme.color("error") if is_error else Color.WHITE
 
 
 static func full_rect(control: Control) -> Control:

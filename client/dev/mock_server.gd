@@ -50,6 +50,14 @@ const VIEW_RADIUS := 40.0  # tiles: entities closer than this are visible
 ## Wandering creatures and a fake player, so the world is not empty.
 var npcs: Array[Dictionary] = []
 var next_npc_guid := 1000000
+var next_message_id := 1
+## The battle cycle of the mock: three Breaches on the front.
+var battle := {}
+const CLASS_POWER := {1: 1, 2: 0, 3: 2, 4: 3, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 3}  # class_id -> PowerType
+const XP_PER_LEVEL := 400
+const EXPLORATION_XP := 60
+const BATTLE_MIN_LEVEL := 10
+const FILTER := ["mierda", "puta", "joder"]
 
 
 func _init() -> void:
@@ -86,6 +94,21 @@ func handle(opcode: int, fields: Dictionary, conn: Dictionary) -> Array:
 			return _player_login(fields, conn)
 		Opcodes.CMSG_CHUNK_REQUEST:
 			return _chunk_request(fields, conn)
+		Opcodes.CMSG_REQUEST_STATS:
+			return [[Opcodes.SMSG_STATS_UPDATE, _stats(conn["character"])]] if conn.has("character") else []
+		Opcodes.CMSG_MESSAGECHAT:
+			return _chat(fields, conn)
+		Opcodes.CMSG_CHAT_REPORT:
+			return [[Opcodes.SMSG_CHAT_REPORT_RESULT, {"result": Opcodes.ChatReportResult.REPORT_RECEIVED}]]
+		Opcodes.CMSG_BATTLE_STATE_QUERY:
+			return [[Opcodes.SMSG_BATTLE_STATE, _battle_state(conn)]]
+		Opcodes.CMSG_BATTLE_CHOOSE:
+			return [[Opcodes.SMSG_BATTLE_CHOICE_RESULT, _battle_choose(fields, conn)]]
+		Opcodes.CMSG_BATTLE_CANCEL:
+			conn["character"]["battle_choice"] = [0, Opcodes.BattleSide.SIDE_NONE]
+			return [[Opcodes.SMSG_BATTLE_CHOICE_RESULT, {"result": Opcodes.BattleChoiceResult.CHOICE_OK, "brecha_id": 0, "side": Opcodes.BattleSide.SIDE_NONE}]]
+		Opcodes.CMSG_BATTLE_CHRONICLE_QUERY:
+			return [[Opcodes.SMSG_BATTLE_CHRONICLE, {"battle_id": fields["battle_id"], "text": "Año de 1353. Al tocar la campana, las huestes del Sello cruzaron la niebla de la Brecha de las Brumas y el Velo no pudo sostenerla."}]]
 		Opcodes.CMSG_MOVE_INPUT:
 			if conn.get("state", 0) == Opcodes.STATE_IN_WORLD:
 				conn["inputs"].append([fields["sequence"], fields["direction"]])
@@ -241,6 +264,9 @@ func _player_login(fields: Dictionary, conn: Dictionary) -> Array:
 		c["first_login"] = false
 		replies.append([Opcodes.SMSG_FIRST_LOGIN_INTRO, {"race_id": c["race_id"], "intro_text_id": c["race_id"]}])
 	replies.append([Opcodes.SMSG_OBJECT_CREATE, _create_fields(c, Opcodes.ObjectType.OBJECT_PLAYER)])
+	replies.append_array(_unit_status(c))
+	replies.append([Opcodes.SMSG_XP_STATE, _xp_state(c)])
+	replies.append([Opcodes.SMSG_STATS_UPDATE, _stats(c)])
 	if npcs.is_empty():
 		_spawn_npcs(c["map_id"], Vector2(c["x"], c["y"]))
 	replies.append_array(_world_updates(conn))
@@ -292,7 +318,13 @@ func _world_updates(conn: Dictionary) -> Array:
 	var replies := []
 	var here := Vector2i(floori(c["x"] / MockWorld.CHUNK), floori(c["y"] / MockWorld.CHUNK))
 	if here != conn["chunk"]:
+		var first: bool = conn["chunk"].x == -99999
 		conn["chunk"] = here
+		var seen: Dictionary = c.get("seen_chunks", {})
+		c["seen_chunks"] = seen
+		if not seen.has(here) and not first:
+			replies.append_array(_give_xp(c, EXPLORATION_XP, Opcodes.XpSource.XP_EXPLORATION))
+		seen[here] = true
 		var list := []
 		for dy in range(-VIEW_CHUNKS, VIEW_CHUNKS + 1):
 			for dx in range(-VIEW_CHUNKS, VIEW_CHUNKS + 1):
@@ -304,6 +336,7 @@ func _world_updates(conn: Dictionary) -> Array:
 		if near and not conn["visible"].has(npc["guid"]):
 			conn["visible"][npc["guid"]] = true
 			replies.append([Opcodes.SMSG_OBJECT_CREATE, _create_fields(npc, npc["type"])])
+			replies.append_array(_unit_status(npc))
 		elif not near and conn["visible"].has(npc["guid"]):
 			conn["visible"].erase(npc["guid"])
 			replies.append([Opcodes.SMSG_OBJECT_DESTROY, {"guid": npc["guid"]}])
@@ -387,3 +420,136 @@ func _enum_entry(c: Dictionary) -> Dictionary:
 	for field in Opcodes.FIELDS[Opcodes.SMSG_CHAR_ENUM][0][2]:
 		entry[field[0]] = c[field[0]]
 	return entry
+
+
+# --- Health, power, experience and stats (03, 04) ---------------------------
+
+func _unit_status(o: Dictionary) -> Array:
+	var level: int = o["level"]
+	var max_health := 40 + level * 18
+	o["health_max"] = max_health
+	o["health"] = o.get("health", max_health)
+	var replies := [[Opcodes.SMSG_HEALTH_UPDATE, {"guid": o["guid"], "current": o["health"], "max": max_health}]]
+	if o.get("class_id", 0) > 0:
+		var power_type: int = CLASS_POWER.get(o["class_id"], 0)
+		var power_max := 100 if power_type != Opcodes.PowerType.POWER_MANA else 60 + level * 20
+		var start := 0 if power_type == Opcodes.PowerType.POWER_RAGE else power_max
+		replies.append([Opcodes.SMSG_POWER_UPDATE, {"guid": o["guid"], "power_type": power_type, "current": start, "max": power_max}])
+	return replies
+
+
+func _xp_state(c: Dictionary) -> Dictionary:
+	return {"level": c["level"], "xp": c.get("xp", 0), "xp_to_next": XP_PER_LEVEL * c["level"], "rest_xp": 150, "rest_state": Opcodes.RestState.REST_RESTED}
+
+
+func _give_xp(c: Dictionary, amount: int, source: int) -> Array:
+	var replies := [[Opcodes.SMSG_XP_GAINED, {"amount": amount, "source": source, "source_ref": 0, "rest_bonus": 0, "racial_bonus": 0, "group_bonus": 0}]]
+	c["xp"] = c.get("xp", 0) + amount
+	while c["xp"] >= XP_PER_LEVEL * c["level"]:
+		c["xp"] -= XP_PER_LEVEL * c["level"]
+		c["level"] += 1
+		c.erase("health")
+		replies.append([Opcodes.SMSG_LEVELUP_INFO, {"new_level": c["level"], "health_delta": 18, "power_delta": 20, "new_spells_available": 1, "talent_point": 1}])
+		replies.append_array(_unit_status(c))
+		replies.append([Opcodes.SMSG_STATS_UPDATE, _stats(c)])
+	replies.append([Opcodes.SMSG_XP_STATE, _xp_state(c)])
+	return replies
+
+
+func _stats(c: Dictionary) -> Dictionary:
+	var level: int = c["level"]
+	var list := []
+	for stat in 5:
+		var base: int = 18 + level * 2 + (stat * 3 + int(c["class_id"])) % 7
+		list.append({"stat": stat, "base": base, "total": base + (2 if stat == c["class_id"] % 5 else 0)})
+	return {"stats": list, "attack_power": 20 + level * 4, "spell_power": level * 3, "armor": 30 + level * 12,
+		"crit_milli": 5000 + level * 100, "dodge_milli": 3000 + level * 50}
+
+
+# --- Chat (14) ----------------------------------------------------------------
+
+func _chat(fields: Dictionary, conn: Dictionary) -> Array:
+	if not conn.has("character"):
+		return []
+	var c: Dictionary = conn["character"]
+	var text: String = fields["text"].strip_edges()
+	var restricted := -1
+	if text.length() > 255:
+		restricted = Opcodes.ChatRestriction.CHAT_TOO_LONG
+	elif text == conn.get("last_text", "") and conn.get("repeat", 0) >= 2:
+		restricted = Opcodes.ChatRestriction.CHAT_DUPLICATE
+	else:
+		for word in FILTER:
+			if NameRules.key(text).contains(word):
+				restricted = Opcodes.ChatRestriction.CHAT_FILTERED
+	conn["repeat"] = conn.get("repeat", 0) + 1 if text == conn.get("last_text", "") else 0
+	conn["last_text"] = text
+	if restricted >= 0:
+		return [[Opcodes.SMSG_CHAT_RESTRICTED, {"reason": restricted, "seconds_left": 0}]]
+	var type: int = fields["chat_type"]
+	if type == Opcodes.ChatType.CHAT_WHISPER:
+		var target: String = fields["target_name"]
+		var npc_player := npcs.filter(func(n: Dictionary) -> bool:
+			return n["type"] == Opcodes.ObjectType.OBJECT_PLAYER and NameRules.key(n["name"]) == NameRules.key(target))
+		if npc_player.is_empty():
+			return [[Opcodes.SMSG_CHAT_PLAYER_NOT_AVAILABLE, {"target_name": target}]]
+		var n: Dictionary = npc_player[0]
+		return [[Opcodes.SMSG_MESSAGECHAT, _message(Opcodes.ChatType.CHAT_WHISPER_INFORM, 0, 0, n["name"], text)],
+			[Opcodes.SMSG_MESSAGECHAT, _message(Opcodes.ChatType.CHAT_WHISPER, 0, n["guid"], n["name"], "Ahora no puedo, estoy recogiendo hierbas.")]]
+	var replies := [[Opcodes.SMSG_MESSAGECHAT, _message(type, fields["channel_id"], c["guid"], c["name"], text)]]
+	if type == Opcodes.ChatType.CHAT_SAY and text.ends_with("?"):
+		replies.append([Opcodes.SMSG_MESSAGECHAT, _message(Opcodes.ChatType.CHAT_SAY, 0, next_npc_guid - 4, "Bruma", "¡Yo voy! Nos vemos en la campana.")])
+	return replies
+
+
+func _message(type: int, channel_id: int, sender_guid: int, sender_name: String, text: String) -> Dictionary:
+	next_message_id += 1
+	return {"message_id": next_message_id, "chat_type": type, "channel_id": channel_id, "sender_guid": sender_guid,
+		"sender_name": sender_name, "sender_flags": 0, "language_garbled": 0, "text": text}
+
+
+# --- Breaches (18) --------------------------------------------------------------
+
+func _battle_state(conn: Dictionary) -> Dictionary:
+	if battle.is_empty():
+		# Next bell at 00, 06, 12 or 18 UTC (the real server uses Europe/Madrid).
+		var now := int(Time.get_unix_time_from_system())
+		var bell := (now / 21600 + 1) * 21600
+		battle = {"battle_id": 1, "bell_at_utc": bell, "brechas": [
+			{"brecha_id": 1, "region_name": "Brecha de las Brumas", "owner": 2, "category_id": 1, "grace": 0, "estimate": Opcodes.BattleEstimate.ESTIMATE_SOME},
+			{"brecha_id": 2, "region_name": "Brecha del Cementerio Viejo", "owner": 1, "category_id": 2, "grace": 1, "estimate": Opcodes.BattleEstimate.ESTIMATE_FEW},
+			{"brecha_id": 3, "region_name": "Brecha de la Torre Hundida", "owner": 2, "category_id": 1, "grace": 0, "estimate": Opcodes.BattleEstimate.ESTIMATE_MANY},
+		]}
+	var c: Dictionary = conn.get("character", {})
+	var faction := GameData.faction_of(c.get("race_id", 1))
+	var choice: Array = c.get("battle_choice", [0, Opcodes.BattleSide.SIDE_NONE])
+	var list := []
+	for b in battle["brechas"]:
+		var entry: Dictionary = b.duplicate()
+		entry["can_attack"] = int(b["owner"] != faction)
+		entry["can_defend"] = int(b["owner"] == faction)
+		list.append(entry)
+	var left := maxi(0, battle["bell_at_utc"] - int(Time.get_unix_time_from_system()))
+	return {"battle_id": battle["battle_id"], "status": Opcodes.BattleStatus.BATTLE_OPEN if left > 300 else Opcodes.BattleStatus.BATTLE_LOCKED,
+		"bell_at_utc": battle["bell_at_utc"], "seconds_left": left, "brechas": list,
+		"choice_brecha_id": choice[0], "choice_side": choice[1]}
+
+
+func _battle_choose(fields: Dictionary, conn: Dictionary) -> Dictionary:
+	var reply := {"result": Opcodes.BattleChoiceResult.CHOICE_OK, "brecha_id": fields["brecha_id"], "side": fields["side"]}
+	var state := _battle_state(conn)
+	var c: Dictionary = conn["character"]
+	var target := {}
+	for b in state["brechas"]:
+		if b["brecha_id"] == fields["brecha_id"]:
+			target = b
+	if state["status"] != Opcodes.BattleStatus.BATTLE_OPEN:
+		reply["result"] = Opcodes.BattleChoiceResult.CHOICE_LOCKED
+	elif c["level"] < BATTLE_MIN_LEVEL:
+		reply["result"] = Opcodes.BattleChoiceResult.CHOICE_LEVEL_TOO_LOW
+	elif target.is_empty() or (fields["side"] == Opcodes.BattleSide.SIDE_ATTACK and target["can_attack"] == 0) \
+			or (fields["side"] == Opcodes.BattleSide.SIDE_DEFEND and target["can_defend"] == 0):
+		reply["result"] = Opcodes.BattleChoiceResult.CHOICE_INVALID_BRECHA
+	else:
+		c["battle_choice"] = [fields["brecha_id"], fields["side"]]
+	return reply

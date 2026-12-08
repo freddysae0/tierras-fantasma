@@ -43,7 +43,9 @@ func _ready() -> void:
 	})
 	for problem in args.errors:
 		Log.warn("client.bad_argument", {"problem": problem})
-	_add_default_keys()
+	get_tree().root.theme = UiTheme.build()  # the design tokens, for every screen
+	apply_key_bindings()
+	apply_video_audio()
 	_apply_window_options()
 	if args.quit_after_seconds > 0.0:
 		get_tree().create_timer(args.quit_after_seconds).timeout.connect(quit.bind(0, "quit_after"))
@@ -191,17 +193,31 @@ func _apply_window_options() -> void:
 		DisplayServer.window_set_position(args.window_position)
 
 
-## Default keys (WoW-like). Players will change them in Options (C5).
-func _add_default_keys() -> void:
-	var keys := {
-		"move_up": [KEY_W, KEY_UP], "move_down": [KEY_S, KEY_DOWN],
-		"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
-	}
-	for action in keys:
-		if InputMap.has_action(action):
-			continue
-		InputMap.add_action(action)
-		for key in keys[action]:
-			var event := InputEventKey.new()
-			event.physical_keycode = key
-			InputMap.action_add_event(action, event)
+## Keys from the player's options (defaults are WoW-like). The arrows always
+## move too. Called again when the player rebinds a key.
+func apply_key_bindings() -> void:
+	var extra := {"move_up": KEY_UP, "move_down": KEY_DOWN, "move_left": KEY_LEFT, "move_right": KEY_RIGHT}
+	for action in SettingsStore.DEFAULTS["keys"]:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
+		InputMap.action_erase_events(action)
+		for key in [Settings.get_value("keys", action), extra.get(action, 0)]:
+			if key != 0:
+				var event := InputEventKey.new()
+				event.physical_keycode = key
+				InputMap.action_add_event(action, event)
+
+
+## Fullscreen and volumes from the player's options.
+func apply_video_audio() -> void:
+	if DisplayServer.get_name() != "headless":
+		var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if Settings.get_value("video", "fullscreen") else DisplayServer.WINDOW_MODE_WINDOWED
+		if DisplayServer.window_get_mode() != mode:
+			DisplayServer.window_set_mode(mode)
+	for bus_name in ["Music", "SFX"]:
+		if AudioServer.get_bus_index(bus_name) == -1:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus_name)
+	for pair in [["Master", "master"], ["Music", "music"], ["SFX", "sfx"]]:
+		var volume: float = Settings.get_value("audio", pair[1])
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(pair[0]), linear_to_db(maxf(volume, 0.0001)))

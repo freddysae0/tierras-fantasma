@@ -1,0 +1,193 @@
+class_name Hud
+extends CanvasLayer
+## The v0.1 interface, laid out like WoW with our own art (cliente.md, "La
+## interfaz (HUD) de la v0.1"): player and target frames top left, minimap
+## and bell countdown top right, red errors top centre, chat bottom left,
+## action bar and experience bar at the bottom, bag button bottom right, and
+## the windows (Breach, character, options) and the Esc menu.
+
+signal logout_requested
+signal quit_requested
+
+var state: UnitState
+var chat: ChatController
+var battle: BattleController
+var player_frame := UnitFrame.new()
+var target_frame := UnitFrame.new()
+var minimap := Minimap.new()
+var errors := ErrorText.new()
+var chat_frame := ChatFrame.new()
+var xp_bar := XpBar.new()
+var battle_window := BattleWindow.new()
+var character_window := CharacterWindow.new()
+var options_window := OptionsWindow.new()
+var menu := PanelContainer.new()
+var loading := UiKit.label("WORLD_LOADING", "Loading")
+var _bell := UiKit.dynamic_label("Bell")
+
+
+func setup(unit_state: UnitState, chat_controller: ChatController, battle_controller: BattleController, view: WorldView, my_guid: int) -> void:
+	state = unit_state
+	chat = chat_controller
+	battle = battle_controller
+	player_frame.setup(state, my_guid)
+	target_frame.setup(state, 0)
+	minimap.view = view
+	minimap.my_guid = my_guid
+	chat_frame.setup(chat)
+	xp_bar.setup(state)
+	battle_window.setup(battle)
+	character_window.setup(state)
+	chat.error.connect(errors.show_message)
+	state.leveled_up.connect(func(level: int) -> void:
+		errors.show_message(tr("HUD_LEVEL_UP").format({"level": level}), "gold"))
+	state.xp_gained.connect(func(amount: int, source: int) -> void:
+		system_line(tr("HUD_XP_GAINED").format({"amount": amount, "source": tr("XP_SOURCE_%s" % Opcodes.XpSource.find_key(source))})))
+	battle.bell_warning.connect(func(minutes: int) -> void:
+		errors.show_message(tr("BATTLE_BELL_WARNING").format({"minutes": minutes}), "gold"))
+	battle.result_received.connect(_on_battle_result)
+	battle.chronicle_received.connect(func(_id: int, text: String) -> void: system_line(tr("BATTLE_CHRONICLE") + "\n" + text))
+
+
+func _ready() -> void:
+	name = "Hud"
+	player_frame.name = "PlayerFrame"
+	player_frame.position = Vector2(6, 4)
+	add_child(player_frame)
+	target_frame.name = "TargetFrame"
+	target_frame.position = Vector2(184, 4)
+	add_child(target_frame)
+
+	var top_right := Control.new()
+	top_right.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	add_child(top_right)
+	minimap.name = "Minimap"
+	var mm := UiTheme.size("minimap")
+	minimap.size = Vector2(mm, mm)
+	minimap.position = Vector2(-mm - 8, 6)
+	top_right.add_child(minimap)
+	_bell.position = Vector2(-mm - 8, mm + 10)
+	_bell.size = Vector2(mm, 12)
+	_bell.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bell.add_theme_font_size_override("font_size", UiTheme.size("font_small"))
+	top_right.add_child(_bell)
+
+	var top := Control.new()
+	top.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	add_child(top)
+	errors.name = "Errors"
+	errors.position = Vector2(-200, 70)
+	errors.custom_minimum_size = Vector2(400, 0)
+	errors.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(errors)
+
+	var bottom_left := Control.new()
+	bottom_left.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	add_child(bottom_left)
+	chat_frame.position = Vector2(6, -150)
+	bottom_left.add_child(chat_frame)
+
+	var bottom := Control.new()
+	bottom.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bottom)
+	xp_bar.name = "XpBar"
+	xp_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	xp_bar.offset_top = -10
+	xp_bar.offset_bottom = -2
+	xp_bar.offset_left = 320
+	xp_bar.offset_right = -180
+	bottom.add_child(xp_bar)
+	var actions := UiKit.hbox(2)
+	actions.name = "ActionBar"
+	actions.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	actions.position = Vector2(-60, -44)
+	for i in 6:  # slots filled by abilities (spec 06) later
+		var slot := Panel.new()
+		slot.custom_minimum_size = Vector2(28, 28)
+		actions.add_child(slot)
+	bottom.add_child(actions)
+
+	var bottom_right := UiKit.hbox(2)
+	bottom_right.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	bottom_right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	bottom_right.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bottom_right.offset_right = -6
+	bottom_right.offset_bottom = -14
+	bottom_right.add_child(UiKit.button("HUD_CHARACTER", func() -> void: character_window.toggle(), "CharacterButton"))
+	bottom_right.add_child(UiKit.button("HUD_BATTLE", func() -> void: battle_window.toggle(), "BattleButton"))
+	add_child(bottom_right)
+
+	for w in [battle_window, character_window, options_window]:
+		add_child(w)
+
+	loading.set_anchors_preset(Control.PRESET_CENTER)
+	add_child(loading)
+
+	menu.name = "Menu"
+	menu.visible = false
+	menu.set_anchors_preset(Control.PRESET_CENTER)
+	var menu_box := UiKit.vbox(UiTheme.size("gap"))
+	menu.add_child(menu_box)
+	menu_box.add_child(UiKit.button("OPTIONS_TITLE", _open_options, "Options"))
+	menu_box.add_child(UiKit.button("WORLD_LOGOUT", func() -> void: logout_requested.emit(), "Logout"))
+	menu_box.add_child(UiKit.button("WORLD_QUIT", func() -> void: quit_requested.emit(), "Quit"))
+	menu_box.add_child(UiKit.button("WORLD_RESUME", func() -> void: menu.visible = false, "Resume"))
+	add_child(menu)
+
+
+func _open_options() -> void:
+	menu.visible = false
+	options_window.open()
+
+
+## A line in the chat's System tab (and General).
+func system_line(text: String) -> void:
+	chat_frame._on_line({"message_id": 0, "chat_type": Opcodes.ChatType.CHAT_SYSTEM, "channel_id": 0, "sender": "", "text": text})
+
+
+func _process(_delta: float) -> void:
+	if battle != null and not battle.state.is_empty():
+		_bell.text = "%s %s" % [tr("BATTLE_BELL_SHORT"), BattleController.format_countdown(battle.seconds_left())]
+
+
+## Whether the world should ignore movement keys (typing, menu open).
+func blocks_movement() -> bool:
+	return chat_frame.is_typing() or menu.visible or options_window.visible
+
+
+func set_target(guid: int) -> void:
+	target_frame.setup(state, guid)
+
+
+func handle_key(event: InputEvent) -> bool:
+	if event.is_action_pressed("ui_cancel"):
+		for w in [options_window, battle_window, character_window]:
+			if w.visible:
+				w.close()
+				return true
+		if target_frame.guid != 0:
+			set_target(0)
+			return true
+		menu.visible = not menu.visible
+		return true
+	if chat_frame.is_typing():
+		return false
+	if event.is_action_pressed("open_battle"):
+		battle_window.toggle()
+		return true
+	if event.is_action_pressed("open_character"):
+		character_window.toggle()
+		return true
+	return false
+
+
+func _on_battle_result(f: Dictionary) -> void:
+	var text := tr("BATTLE_RESULT_HEADER")
+	for b in f["brechas"]:
+		var key := "BATTLE_RESULT_CHANGED" if b["old_owner"] != b["new_owner"] else "BATTLE_RESULT_HELD"
+		text += "\n" + tr(key).format({"region": b["region_name"], "faction": GameData.faction_name(b["new_owner"])})
+	if f["participated"]:
+		text += "\n" + tr("BATTLE_RESULT_PERSONAL").format({"xp": f["xp"], "honor": f["honor"]})
+	system_line(text)
+	battle.ask_chronicle(f["battle_id"])
