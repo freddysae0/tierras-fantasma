@@ -202,3 +202,26 @@ func test_server_moves_us_with_the_same_rule() -> void:
 	assert_eq(acks.size(), 6)
 	p.acknowledge(acks.back()["sequence"], Vector2(acks.back()["x"], acks.back()["y"]), acks.back()["speed"])
 	assert_eq(p.corrections, 0, "prediction and server agree")
+
+
+# --- Click-to-move routes -----------------------------------------------------
+
+func test_route_goes_around_a_wall() -> void:
+	# A wall at x = 5 from far above down to y = 8: the only way is below.
+	var walkable := func(tx: int, ty: int) -> bool: return not (tx == 5 and ty <= 8)
+	var route := Pathfinder.find_path(Vector2(2.5, 2.5), Vector2(8.5, 2.5), walkable)
+	assert_false(route.is_empty())
+	assert_eq(route.back(), Vector2(8.5, 2.5), "ends where the player clicked")
+	for p in route:
+		assert_true(walkable.call(floori(p.x), floori(p.y)), "every waypoint is walkable")
+	assert_true(route.any(func(p: Vector2) -> bool: return p.y > 8.0), "it goes below the wall")
+
+
+func test_no_route_to_an_unwalkable_tile() -> void:
+	var walkable := func(tx: int, ty: int) -> bool: return tx != 9
+	assert_true(Pathfinder.find_path(Vector2(1.5, 1.5), Vector2(9.5, 1.5), walkable).is_empty())
+
+
+func test_same_tile_goes_straight_to_the_point() -> void:
+	var route := Pathfinder.find_path(Vector2(1.2, 1.2), Vector2(1.8, 1.7), func(_x: int, _y: int) -> bool: return true)
+	assert_eq(route, [Vector2(1.8, 1.7)] as Array[Vector2])

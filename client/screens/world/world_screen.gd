@@ -21,7 +21,8 @@ var hud := Hud.new()
 
 var _dispatcher := PacketDispatcher.new()
 var _tick_accumulator := 0.0
-var _click_target: Variant = null
+## Waypoints of the click-to-move route (tiles); empty when not walking to a click.
+var _route: Array[Vector2] = []
 var _ready_logged := false
 
 
@@ -106,21 +107,20 @@ func _process(delta: float) -> void:
 	_update_status()
 
 
-## Keyboard first; otherwise walk towards the clicked point until close.
+## Keyboard first; otherwise follow the route to the clicked point.
 func _input_direction() -> int:
 	if hud.blocks_movement():
-		_click_target = null
+		_route.clear()
 		return 0
 	var v := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if v != Vector2.ZERO:
-		_click_target = null
+		_route.clear()
 		return Movement.direction_from_vector(v)
-	if _click_target != null:
-		var to: Vector2 = _click_target - player.position
-		if to.length() < 0.25:
-			_click_target = null
-			return 0
-		return Movement.direction_from_vector(to)
+	while not _route.is_empty():
+		var to: Vector2 = _route[0] - player.position
+		if to.length() > 0.2:
+			return Movement.direction_from_vector(to)
+		_route.pop_front()
 	return 0
 
 
@@ -136,7 +136,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if clicked != 0:
 			hud.set_target(clicked)
 		else:
-			_click_target = at
+			_route = Pathfinder.find_path(player.position, at, view.is_walkable)
+			if _route.is_empty():
+				hud.errors.show_message("WORLD_NO_PATH")
 
 
 ## The entity under the mouse (its body is drawn above its feet).
