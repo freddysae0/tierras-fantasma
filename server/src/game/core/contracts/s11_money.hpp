@@ -14,7 +14,9 @@
 
 namespace tf {
 
-enum class MoneyReason : std::uint8_t { loot, vendor_buy, vendor_sell, repair, trade, mail, auction, quest, training, breach, gm, other };
+enum class MoneyReason : std::uint8_t { loot, vendor_buy, vendor_sell, repair, trade, mail, auction, quest, training, breach, gm, other,
+                                       vendor_buyback  // added by 11 (keep the order: SMSG_MONEY_UPDATE sends it as u8)
+};
 
 class IMoney {
 public:
