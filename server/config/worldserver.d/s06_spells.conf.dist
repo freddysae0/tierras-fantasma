@@ -1,0 +1,26 @@
+###############################################################################
+# s06_spells.conf.dist · Habilidades, talentos y auras
+# (docs/sistemas/06-habilidades-talentos-y-auras.md)
+###############################################################################
+
+# Espera entre cambios de talento, en milisegundos (R8).
+Spells.TalentChangeCooldownMs = 30000
+
+# Rendimientos decrecientes en JcJ: se reinician tras este tiempo sin recibir
+# otro control de la misma categoría (R14).
+Spells.DiminishingResetMs = 18000
+
+# Duración máxima de un control sobre un jugador (R14).
+Spells.PvpMaxControlMs = 8000
+
+# Distancia máxima (casillas) para hablar con el entrenador.
+Spells.TrainerRange = 5
+
+# Límite de CMSG_CAST_SPELL por segundo y sesión (05, R25).
+Spells.CastsPerSecond = 10
+
+# Las auras con más de este tiempo restante se guardan al desconectar (R19).
+Spells.SaveAuraMinRemainingMs = 30000
+
+# Semilla del generador aleatorio de los hechizos (0 = aleatoria). Solo pruebas.
+Spells.RandomSeed = 0
