@@ -1,0 +1,13 @@
+{
+  "notes": "Títulos (world.title de docs/sistemas/20-progresion-extra.md). position: prefix («Escudero Aldara») o suffix («Aldara, la Trazamapas»: el cliente pone la coma). Forma masculina y femenina. source: achievement, pvp_rank, event, reputation, season o gm. Los ids 100-199 quedan para los rangos de JcJ del 18 y 200-299 para las temporadas.",
+  "titles": [
+    {"id": 1, "text_male": "Veterano", "text_female": "Veterana", "position": "prefix", "source": "achievement"},
+    {"id": 2, "text_male": "el Trazamapas", "text_female": "la Trazamapas", "position": "suffix", "source": "achievement"},
+    {"id": 3, "text_male": "Rasgavelos", "text_female": "Rasgavelos", "position": "prefix", "source": "achievement"},
+    {"id": 4, "text_male": "Escudero", "text_female": "Escudera", "position": "prefix", "source": "gm"},
+    {"id": 201, "text_male": "Heraldo de la Campana", "text_female": "Heralda de la Campana", "position": "prefix", "source": "season"},
+    {"id": 202, "text_male": "el Estratega de la Frontera", "text_female": "la Estratega de la Frontera", "position": "suffix", "source": "season"},
+    {"id": 203, "text_male": "el Memorable", "text_female": "la Memorable", "position": "suffix", "source": "season"},
+    {"id": 204, "text_male": "el Andariego", "text_female": "la Andariega", "position": "suffix", "source": "season"}
+  ]
+}

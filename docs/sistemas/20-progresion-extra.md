@@ -1,6 +1,6 @@
 # Progresión extra: logros, títulos, temporadas, instancias y eventos
 
-> **Estado:** spec, sin implementar. · **Versión del juego:** más adelante (logros, títulos y clasificaciones por temporada primero; eventos de mundo después; mazmorras e instancias al final) · **Depende de:** personajes (`02-personajes.md`), experiencia (`04-experiencia-y-niveles.md`), combate (`05-combate.md`), criaturas (`08-criaturas-y-pnj.md`), botín (`12-botin.md`), profesiones (`13-profesiones-y-fabricacion.md`), chat (`14-chat.md`), social (`15-social-grupos-y-hermandades.md`), misiones y reputación (`16-misiones-y-reputacion.md`), mundo (`17-mundo-zonas-y-viaje.md`), Brechas y JcJ (`18-brechas-y-jcj.md`), GM y moderación (`19-gm-y-moderacion.md`)
+> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 (logros, títulos, estadísticas y clasificaciones por temporada); más adelante ( eventos de mundo después; mazmorras e instancias al final) · **Depende de:** personajes (`02-personajes.md`), experiencia (`04-experiencia-y-niveles.md`), combate (`05-combate.md`), criaturas (`08-criaturas-y-pnj.md`), botín (`12-botin.md`), profesiones (`13-profesiones-y-fabricacion.md`), chat (`14-chat.md`), social (`15-social-grupos-y-hermandades.md`), misiones y reputación (`16-misiones-y-reputacion.md`), mundo (`17-mundo-zonas-y-viaje.md`), Brechas y JcJ (`18-brechas-y-jcj.md`), GM y moderación (`19-gm-y-moderacion.md`)
 
 ## Qué es
 Lo que da metas a largo plazo además de subir de nivel: **logros** (hazañas que se apuntan y dan puntos), **títulos** que se muestran junto al nombre, **clasificaciones por temporada** (por facción y general, como dice `idea.md`), **mazmorras e instancias** (copias privadas de un lugar para un grupo, para más adelante) y **eventos de mundo** (fiestas del calendario y sucesos ligados a las Brechas). Nada de esto da poder de combate importante: da reconocimiento, aspecto y motivos para volver.
@@ -26,6 +26,18 @@ Lo que da metas a largo plazo además de subir de nivel: **logros** (hazañas qu
 7. **Mazmorras generadas por semilla (más adelante):** cada mazmorra es un mapa instanciado cuya planta sale de `H(semilla_del_mundo, mazmorra, semana)`. La misma semana, el mismo trazado para todos (se puede compartir y comparar), y cambia cada semana.
 8. **Eventos de mundo por datos,** con fiestas reales del calendario medieval y del folclore que encaja con el lore del Velo: **Samhain / Noche de Difuntos** (31 de octubre, cuando el Velo es más fino según la tradición celta), **Noche de San Juan** (hogueras del solsticio), **Carnaval** y **ferias de mercaderes**. Más **eventos de Brecha**: si una facción controla una Brecha muchos ciclos seguidos, ocurre algo en su región (una **Marea del Velo** de criaturas o una **Procesión del Sello**).
 9. **Fuera:** bandas grandes, buscador de grupo automático entre reinos, logros que se compran, recompensas de temporada con poder.
+
+## Decisiones de la implementación (v0.1)
+Tomadas al implementar (`odd/tasks/sistema-20-progresion.md`, carpeta `server/src/game/systems/s20_progression/`):
+- **Datos** en `server/data/s20_progression/`: `achievements.json` (categorías, logros y sus criterios), `titles.json` y `seasons.json` (temporadas y sus recompensas). Textos en español directamente en los datos.
+- **Criterios:** los de R2 más `deaths`. `target_id` 0 = cualquiera. `reputation_tier` compara con el valor de reputación (9000 = Honorable). `event_participate` se acepta en datos pero nada lo alimenta hasta la v0.2.
+- **Estadísticas por personaje** (`character_stat`, `CMSG_STATISTICS_QUERY` / `SMSG_STATISTICS`): criaturas muertas, muertes, misiones, regiones, fabricación, recolección, batallas, victorias, Brechas arrebatadas, muertes honorables, puntos de logro y honor ganado. Sirven también para R7.
+- **Batallas:** al publicarse `BreachBattleResolved`, el 20 lee en lote `battle_participant_result` del 18 (solo `eligible = 1`). Los participantes desconectados suman en sus estadísticas y sus criterios se recuperan al entrar (R7).
+- **Clasificaciones:** el 20 lleva sus propios contadores de temporada (`character_season_stat`) a partir de eventos: honor (`HonorableKill` y honor de batalla), victorias, puntos de logro y regiones. El lote quita las cuentas con nivel de acceso ≥ 1 y las baneadas o suspendidas (tablas del 01) y guarda la foto en `leaderboard_snapshot`; páginas de 25 filas. Un personaje oculto conserva el puesto que tendría, sin desplazar a nadie, y solo él lo ve.
+- **Cierre de temporada:** clasificación final en `season_final`, recompensas por puesto de la clasificación general con `season_reward_delivery` como llave de idempotencia; los objetos van por el correo del sistema del 11.
+- **Opcodes** (`shared/protocol/opcodes/20-progression.json`): `CMSG_SET_TITLE` sustituye a `CMSG_SET_ACTIVE_TITLE`; `SMSG_ALL_ACHIEVEMENTS` es la lista al entrar y la respuesta a `CMSG_ACHIEVEMENT_LIST_QUERY` (sustituye a `SMSG_ACHIEVEMENT_LIST`); además `SMSG_SET_TITLE_RESULT`, `SMSG_TITLE_CHANGED`, `SMSG_KNOWN_TITLES`, `SMSG_TITLE_LOST` y `SMSG_PRIVACY`.
+- **Privacidad:** `hide_public` empieza a 1 para todos y nadie puede quitárselo hasta que el mundo sepa qué cuentas son protegidas (01).
+- **GM:** `.title grant|revoke <personaje> <id> [motivo]` (permiso `title.manage`, nivel 2); retirar exige motivo y queda en la auditoría del 01.
 
 ## Requisitos
 

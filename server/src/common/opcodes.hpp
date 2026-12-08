@@ -772,6 +772,46 @@ enum class HonorSource : std::uint8_t {
     HONOR_SOURCE_OTHER = 4,
 };
 
+// Resultado de CMSG_SET_TITLE (20-progresion-extra.md, R11).
+enum class TitleResult : std::uint8_t {
+    TITLE_OK = 0,
+    TITLE_NOT_OWNED = 1,
+    TITLE_RATE_LIMITED = 2,
+};
+
+// Clasificaciones de la temporada (20-progresion-extra.md, R16).
+enum class LeaderboardBoard : std::uint8_t {
+    BOARD_SEASON_HONOR = 0,
+    BOARD_BATTLES_WON = 1,
+    BOARD_ACHIEVEMENT_POINTS = 2,
+    BOARD_REGIONS_DISCOVERED = 3,
+};
+
+// Resultado de CMSG_LEADERBOARD_QUERY.
+enum class LeaderboardResult : std::uint8_t {
+    LEADERBOARD_OK = 0,
+    LEADERBOARD_UNKNOWN_BOARD = 1,
+    LEADERBOARD_BAD_PAGE = 2,
+    LEADERBOARD_RATE_LIMITED = 3,
+    LEADERBOARD_NO_SEASON = 4,
+};
+
+// Estadísticas por personaje que cuenta el servidor (SMSG_STATISTICS).
+enum class StatisticId : std::uint8_t {
+    STAT_CREATURES_KILLED = 0,
+    STAT_DEATHS = 1,
+    STAT_QUESTS_COMPLETED = 2,
+    STAT_REGIONS_DISCOVERED = 3,
+    STAT_ITEMS_CRAFTED = 4,
+    STAT_RESOURCES_GATHERED = 5,
+    STAT_BATTLES_PARTICIPATED = 6,
+    STAT_BATTLES_WON = 7,
+    STAT_BRECHAS_FLIPPED = 8,
+    STAT_HONORABLE_KILLS = 9,
+    STAT_ACHIEVEMENT_POINTS = 10,
+    STAT_HONOR_EARNED = 11,
+};
+
 enum class Opcode : std::uint16_t {
     CMSG_PING = 0x0001,  // worldserver · sequence:u32
     SMSG_PONG = 0x0002,  // worldserver · sequence:u32
@@ -1002,6 +1042,22 @@ enum class Opcode : std::uint16_t {
     SMSG_HONOR_UPDATE = 0x1209,  // worldserver · honor_total:u32, honor_season:u32, honorable_kills_total:u32, honorable_kills_today:u32, delta:i32, source:HonorSource, victim_name:string, dr_percent:u8
     SMSG_BATTLE_BELL_WARNING = 0x120A,  // worldserver · minutes_left:u8
     CMSG_SET_CHRONICLE_OPT_IN = 0x120B,  // worldserver · enabled:u8
+    CMSG_ACHIEVEMENT_LIST_QUERY = 0x1401,  // worldserver · character_guid:u64
+    SMSG_ALL_ACHIEVEMENTS = 0x1402,  // worldserver · character_guid:u64, total_points:u32, final:u8, achievements:[achievement_id:u32, earned_at:u64]
+    SMSG_CRITERIA_UPDATE = 0x1403,  // worldserver · criteria:[criteria_id:u32, counter:u32]
+    SMSG_ACHIEVEMENT_EARNED = 0x1404,  // worldserver · character_guid:u64, name:string, achievement_id:u32, earned_at:u64
+    CMSG_SET_TITLE = 0x1405,  // worldserver · title_id:u32, show_in_chat:u8
+    SMSG_SET_TITLE_RESULT = 0x1406,  // worldserver · result:TitleResult, title_id:u32
+    SMSG_TITLE_CHANGED = 0x1407,  // worldserver · character_guid:u64, title_id:u32, show_in_chat:u8
+    SMSG_KNOWN_TITLES = 0x1408,  // worldserver · active_title:u32, show_in_chat:u8, titles:[title_id:u32]
+    SMSG_TITLE_EARNED = 0x1409,  // worldserver · title_id:u32
+    SMSG_TITLE_LOST = 0x140A,  // worldserver · title_id:u32
+    CMSG_LEADERBOARD_QUERY = 0x140B,  // worldserver · board:LeaderboardBoard, faction_side:u8, page:u8
+    SMSG_LEADERBOARD = 0x140C,  // worldserver · result:LeaderboardResult, board:LeaderboardBoard, faction_side:u8, page:u8, season_id:u32, computed_at:u64, own_rank:u32, own_value:u32, rows:[rank:u32, name:string, faction_side:u8, race_id:u8, class_id:u8, value:u32]
+    CMSG_SET_PRIVACY = 0x140D,  // worldserver · hide_public:u8, hide_ingame:u8
+    SMSG_PRIVACY = 0x140E,  // worldserver · hide_public:u8, hide_ingame:u8
+    CMSG_STATISTICS_QUERY = 0x140F,  // worldserver · sin campos
+    SMSG_STATISTICS = 0x1410,  // worldserver · stats:[stat:StatisticId, value:u32]
 };
 
 // Minimum session state, as declared in opcodes.json:
@@ -1237,6 +1293,22 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::SMSG_HONOR_UPDATE: return 2;
         case Opcode::SMSG_BATTLE_BELL_WARNING: return 2;
         case Opcode::CMSG_SET_CHRONICLE_OPT_IN: return 2;
+        case Opcode::CMSG_ACHIEVEMENT_LIST_QUERY: return 2;
+        case Opcode::SMSG_ALL_ACHIEVEMENTS: return 2;
+        case Opcode::SMSG_CRITERIA_UPDATE: return 2;
+        case Opcode::SMSG_ACHIEVEMENT_EARNED: return 2;
+        case Opcode::CMSG_SET_TITLE: return 2;
+        case Opcode::SMSG_SET_TITLE_RESULT: return 2;
+        case Opcode::SMSG_TITLE_CHANGED: return 2;
+        case Opcode::SMSG_KNOWN_TITLES: return 2;
+        case Opcode::SMSG_TITLE_EARNED: return 2;
+        case Opcode::SMSG_TITLE_LOST: return 2;
+        case Opcode::CMSG_LEADERBOARD_QUERY: return 2;
+        case Opcode::SMSG_LEADERBOARD: return 2;
+        case Opcode::CMSG_SET_PRIVACY: return 2;
+        case Opcode::SMSG_PRIVACY: return 2;
+        case Opcode::CMSG_STATISTICS_QUERY: return 2;
+        case Opcode::SMSG_STATISTICS: return 2;
     }
     return 0xFF;
 }
@@ -1472,6 +1544,22 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::SMSG_HONOR_UPDATE: return "SMSG_HONOR_UPDATE";
         case Opcode::SMSG_BATTLE_BELL_WARNING: return "SMSG_BATTLE_BELL_WARNING";
         case Opcode::CMSG_SET_CHRONICLE_OPT_IN: return "CMSG_SET_CHRONICLE_OPT_IN";
+        case Opcode::CMSG_ACHIEVEMENT_LIST_QUERY: return "CMSG_ACHIEVEMENT_LIST_QUERY";
+        case Opcode::SMSG_ALL_ACHIEVEMENTS: return "SMSG_ALL_ACHIEVEMENTS";
+        case Opcode::SMSG_CRITERIA_UPDATE: return "SMSG_CRITERIA_UPDATE";
+        case Opcode::SMSG_ACHIEVEMENT_EARNED: return "SMSG_ACHIEVEMENT_EARNED";
+        case Opcode::CMSG_SET_TITLE: return "CMSG_SET_TITLE";
+        case Opcode::SMSG_SET_TITLE_RESULT: return "SMSG_SET_TITLE_RESULT";
+        case Opcode::SMSG_TITLE_CHANGED: return "SMSG_TITLE_CHANGED";
+        case Opcode::SMSG_KNOWN_TITLES: return "SMSG_KNOWN_TITLES";
+        case Opcode::SMSG_TITLE_EARNED: return "SMSG_TITLE_EARNED";
+        case Opcode::SMSG_TITLE_LOST: return "SMSG_TITLE_LOST";
+        case Opcode::CMSG_LEADERBOARD_QUERY: return "CMSG_LEADERBOARD_QUERY";
+        case Opcode::SMSG_LEADERBOARD: return "SMSG_LEADERBOARD";
+        case Opcode::CMSG_SET_PRIVACY: return "CMSG_SET_PRIVACY";
+        case Opcode::SMSG_PRIVACY: return "SMSG_PRIVACY";
+        case Opcode::CMSG_STATISTICS_QUERY: return "CMSG_STATISTICS_QUERY";
+        case Opcode::SMSG_STATISTICS: return "SMSG_STATISTICS";
     }
     return "UNKNOWN";
 }

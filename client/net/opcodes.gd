@@ -210,6 +210,18 @@ enum BattleChoiceResult { BATTLE_CHOICE_OK = 0, BATTLE_CHOICE_LOCKED = 1, BATTLE
 ## Motivo de un cambio de honor en SMSG_HONOR_UPDATE.
 enum HonorSource { HONOR_SOURCE_NONE = 0, HONOR_SOURCE_BATTLE = 1, HONOR_SOURCE_KILL = 2, HONOR_SOURCE_DISHONOR = 3, HONOR_SOURCE_OTHER = 4 }
 
+## Resultado de CMSG_SET_TITLE (20-progresion-extra.md, R11).
+enum TitleResult { TITLE_OK = 0, TITLE_NOT_OWNED = 1, TITLE_RATE_LIMITED = 2 }
+
+## Clasificaciones de la temporada (20-progresion-extra.md, R16).
+enum LeaderboardBoard { BOARD_SEASON_HONOR = 0, BOARD_BATTLES_WON = 1, BOARD_ACHIEVEMENT_POINTS = 2, BOARD_REGIONS_DISCOVERED = 3 }
+
+## Resultado de CMSG_LEADERBOARD_QUERY.
+enum LeaderboardResult { LEADERBOARD_OK = 0, LEADERBOARD_UNKNOWN_BOARD = 1, LEADERBOARD_BAD_PAGE = 2, LEADERBOARD_RATE_LIMITED = 3, LEADERBOARD_NO_SEASON = 4 }
+
+## Estadísticas por personaje que cuenta el servidor (SMSG_STATISTICS).
+enum StatisticId { STAT_CREATURES_KILLED = 0, STAT_DEATHS = 1, STAT_QUESTS_COMPLETED = 2, STAT_REGIONS_DISCOVERED = 3, STAT_ITEMS_CRAFTED = 4, STAT_RESOURCES_GATHERED = 5, STAT_BATTLES_PARTICIPATED = 6, STAT_BATTLES_WON = 7, STAT_BRECHAS_FLIPPED = 8, STAT_HONORABLE_KILLS = 9, STAT_ACHIEVEMENT_POINTS = 10, STAT_HONOR_EARNED = 11 }
+
 const CMSG_PING := 0x0001  # worldserver
 const SMSG_PONG := 0x0002  # worldserver
 const CMSG_AUTH_SESSION := 0x0010  # worldserver
@@ -439,6 +451,22 @@ const SMSG_BATTLE_CHRONICLE := 0x1208  # worldserver
 const SMSG_HONOR_UPDATE := 0x1209  # worldserver
 const SMSG_BATTLE_BELL_WARNING := 0x120A  # worldserver
 const CMSG_SET_CHRONICLE_OPT_IN := 0x120B  # worldserver
+const CMSG_ACHIEVEMENT_LIST_QUERY := 0x1401  # worldserver
+const SMSG_ALL_ACHIEVEMENTS := 0x1402  # worldserver
+const SMSG_CRITERIA_UPDATE := 0x1403  # worldserver
+const SMSG_ACHIEVEMENT_EARNED := 0x1404  # worldserver
+const CMSG_SET_TITLE := 0x1405  # worldserver
+const SMSG_SET_TITLE_RESULT := 0x1406  # worldserver
+const SMSG_TITLE_CHANGED := 0x1407  # worldserver
+const SMSG_KNOWN_TITLES := 0x1408  # worldserver
+const SMSG_TITLE_EARNED := 0x1409  # worldserver
+const SMSG_TITLE_LOST := 0x140A  # worldserver
+const CMSG_LEADERBOARD_QUERY := 0x140B  # worldserver
+const SMSG_LEADERBOARD := 0x140C  # worldserver
+const CMSG_SET_PRIVACY := 0x140D  # worldserver
+const SMSG_PRIVACY := 0x140E  # worldserver
+const CMSG_STATISTICS_QUERY := 0x140F  # worldserver
+const SMSG_STATISTICS := 0x1410  # worldserver
 
 ## Opcode -> name.
 const NAMES := {
@@ -671,6 +699,22 @@ const NAMES := {
 	SMSG_HONOR_UPDATE: "SMSG_HONOR_UPDATE",
 	SMSG_BATTLE_BELL_WARNING: "SMSG_BATTLE_BELL_WARNING",
 	CMSG_SET_CHRONICLE_OPT_IN: "CMSG_SET_CHRONICLE_OPT_IN",
+	CMSG_ACHIEVEMENT_LIST_QUERY: "CMSG_ACHIEVEMENT_LIST_QUERY",
+	SMSG_ALL_ACHIEVEMENTS: "SMSG_ALL_ACHIEVEMENTS",
+	SMSG_CRITERIA_UPDATE: "SMSG_CRITERIA_UPDATE",
+	SMSG_ACHIEVEMENT_EARNED: "SMSG_ACHIEVEMENT_EARNED",
+	CMSG_SET_TITLE: "CMSG_SET_TITLE",
+	SMSG_SET_TITLE_RESULT: "SMSG_SET_TITLE_RESULT",
+	SMSG_TITLE_CHANGED: "SMSG_TITLE_CHANGED",
+	SMSG_KNOWN_TITLES: "SMSG_KNOWN_TITLES",
+	SMSG_TITLE_EARNED: "SMSG_TITLE_EARNED",
+	SMSG_TITLE_LOST: "SMSG_TITLE_LOST",
+	CMSG_LEADERBOARD_QUERY: "CMSG_LEADERBOARD_QUERY",
+	SMSG_LEADERBOARD: "SMSG_LEADERBOARD",
+	CMSG_SET_PRIVACY: "CMSG_SET_PRIVACY",
+	SMSG_PRIVACY: "SMSG_PRIVACY",
+	CMSG_STATISTICS_QUERY: "CMSG_STATISTICS_QUERY",
+	SMSG_STATISTICS: "SMSG_STATISTICS",
 }
 
 ## Opcode -> minimum session state in which it is accepted.
@@ -904,6 +948,22 @@ const MIN_STATE := {
 	SMSG_HONOR_UPDATE: STATE_IN_WORLD,
 	SMSG_BATTLE_BELL_WARNING: STATE_IN_WORLD,
 	CMSG_SET_CHRONICLE_OPT_IN: STATE_IN_WORLD,
+	CMSG_ACHIEVEMENT_LIST_QUERY: STATE_IN_WORLD,
+	SMSG_ALL_ACHIEVEMENTS: STATE_IN_WORLD,
+	SMSG_CRITERIA_UPDATE: STATE_IN_WORLD,
+	SMSG_ACHIEVEMENT_EARNED: STATE_IN_WORLD,
+	CMSG_SET_TITLE: STATE_IN_WORLD,
+	SMSG_SET_TITLE_RESULT: STATE_IN_WORLD,
+	SMSG_TITLE_CHANGED: STATE_IN_WORLD,
+	SMSG_KNOWN_TITLES: STATE_IN_WORLD,
+	SMSG_TITLE_EARNED: STATE_IN_WORLD,
+	SMSG_TITLE_LOST: STATE_IN_WORLD,
+	CMSG_LEADERBOARD_QUERY: STATE_IN_WORLD,
+	SMSG_LEADERBOARD: STATE_IN_WORLD,
+	CMSG_SET_PRIVACY: STATE_IN_WORLD,
+	SMSG_PRIVACY: STATE_IN_WORLD,
+	CMSG_STATISTICS_QUERY: STATE_IN_WORLD,
+	SMSG_STATISTICS: STATE_IN_WORLD,
 }
 
 ## Opcode -> service that handles it.
@@ -1137,6 +1197,22 @@ const SERVICE := {
 	SMSG_HONOR_UPDATE: "worldserver",
 	SMSG_BATTLE_BELL_WARNING: "worldserver",
 	CMSG_SET_CHRONICLE_OPT_IN: "worldserver",
+	CMSG_ACHIEVEMENT_LIST_QUERY: "worldserver",
+	SMSG_ALL_ACHIEVEMENTS: "worldserver",
+	SMSG_CRITERIA_UPDATE: "worldserver",
+	SMSG_ACHIEVEMENT_EARNED: "worldserver",
+	CMSG_SET_TITLE: "worldserver",
+	SMSG_SET_TITLE_RESULT: "worldserver",
+	SMSG_TITLE_CHANGED: "worldserver",
+	SMSG_KNOWN_TITLES: "worldserver",
+	SMSG_TITLE_EARNED: "worldserver",
+	SMSG_TITLE_LOST: "worldserver",
+	CMSG_LEADERBOARD_QUERY: "worldserver",
+	SMSG_LEADERBOARD: "worldserver",
+	CMSG_SET_PRIVACY: "worldserver",
+	SMSG_PRIVACY: "worldserver",
+	CMSG_STATISTICS_QUERY: "worldserver",
+	SMSG_STATISTICS: "worldserver",
 }
 
 ## Opcode -> fields in wire order: [name, type] or [name, "array", [element fields]].
@@ -1370,6 +1446,22 @@ const FIELDS := {
 	SMSG_HONOR_UPDATE: [["honor_total", "u32"], ["honor_season", "u32"], ["honorable_kills_total", "u32"], ["honorable_kills_today", "u32"], ["delta", "i32"], ["source", "u8"], ["victim_name", "string"], ["dr_percent", "u8"]],
 	SMSG_BATTLE_BELL_WARNING: [["minutes_left", "u8"]],
 	CMSG_SET_CHRONICLE_OPT_IN: [["enabled", "u8"]],
+	CMSG_ACHIEVEMENT_LIST_QUERY: [["character_guid", "u64"]],
+	SMSG_ALL_ACHIEVEMENTS: [["character_guid", "u64"], ["total_points", "u32"], ["final", "u8"], ["achievements", "array", [["achievement_id", "u32"], ["earned_at", "u64"]]]],
+	SMSG_CRITERIA_UPDATE: [["criteria", "array", [["criteria_id", "u32"], ["counter", "u32"]]]],
+	SMSG_ACHIEVEMENT_EARNED: [["character_guid", "u64"], ["name", "string"], ["achievement_id", "u32"], ["earned_at", "u64"]],
+	CMSG_SET_TITLE: [["title_id", "u32"], ["show_in_chat", "u8"]],
+	SMSG_SET_TITLE_RESULT: [["result", "u8"], ["title_id", "u32"]],
+	SMSG_TITLE_CHANGED: [["character_guid", "u64"], ["title_id", "u32"], ["show_in_chat", "u8"]],
+	SMSG_KNOWN_TITLES: [["active_title", "u32"], ["show_in_chat", "u8"], ["titles", "array", [["title_id", "u32"]]]],
+	SMSG_TITLE_EARNED: [["title_id", "u32"]],
+	SMSG_TITLE_LOST: [["title_id", "u32"]],
+	CMSG_LEADERBOARD_QUERY: [["board", "u8"], ["faction_side", "u8"], ["page", "u8"]],
+	SMSG_LEADERBOARD: [["result", "u8"], ["board", "u8"], ["faction_side", "u8"], ["page", "u8"], ["season_id", "u32"], ["computed_at", "u64"], ["own_rank", "u32"], ["own_value", "u32"], ["rows", "array", [["rank", "u32"], ["name", "string"], ["faction_side", "u8"], ["race_id", "u8"], ["class_id", "u8"], ["value", "u32"]]]],
+	CMSG_SET_PRIVACY: [["hide_public", "u8"], ["hide_ingame", "u8"]],
+	SMSG_PRIVACY: [["hide_public", "u8"], ["hide_ingame", "u8"]],
+	CMSG_STATISTICS_QUERY: [],
+	SMSG_STATISTICS: [["stats", "array", [["stat", "u8"], ["value", "u32"]]]],
 }
 
 

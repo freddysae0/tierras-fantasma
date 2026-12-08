@@ -1,0 +1,19 @@
+# System 20 · Extra progression: achievements, titles, statistics and season
+# leaderboards (docs/sistemas/20-progresion-extra.md).
+# Achievements, titles and seasons live in server/data/s20_progression/.
+
+# Seconds between two leaderboard computations (R17). Runs on the
+# characters DB worker, never on the tick.
+Progression.LeaderboardIntervalSeconds = 3600
+
+# Rows per page of SMSG_LEADERBOARD (at most 10 pages are served).
+Progression.LeaderboardPageSize = 25
+
+# Tiles around a character that hear an announced achievement (R6).
+Progression.AnnounceRadius = 20
+
+# Milliseconds between two SMSG_CRITERIA_UPDATE batches to the same player.
+Progression.CriteriaFlushMs = 1000
+
+# 1 = ask 24 (persistence) for an extra save right after an achievement (R4).
+Progression.SaveOnAchievement = 1
