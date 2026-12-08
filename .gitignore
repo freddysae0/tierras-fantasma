@@ -25,3 +25,6 @@ Thumbs.db
 .vscode/
 .idea/
 .vs/
+
+# Claude Code (configuración personal)
+.claude/settings.local.json

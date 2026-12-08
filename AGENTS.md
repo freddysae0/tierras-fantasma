@@ -19,6 +19,9 @@ Se construye en público, con agentes, como hilo conductor de un curso de YouTub
 | El arte: qué se usa, la guía de estilo LPC, cómo se genera el pixel art y las licencias | [`docs/arte/guia-de-arte.md`](docs/arte/guia-de-arte.md) |
 | La arquitectura multijugador: authserver, worldserver, cuentas y personajes, bases de datos, protocolo, movimiento, batallas, stack del servidor | [`docs/arquitectura/multijugador.md`](docs/arquitectura/multijugador.md) |
 | Lo que aprendemos de los emuladores de WoW (TrinityCore, AzerothCore, CMaNGOS) | [`docs/arquitectura/emuladores-wow.md`](docs/arquitectura/emuladores-wow.md) |
+| **Cómo trabajamos (ODD): el protocolo que sigues en cada petición** | [`docs/proceso/odd.md`](docs/proceso/odd.md) |
+| Documentos de funcionalidades grandes en curso | [`odd/tasks/`](odd/tasks/) |
+| Los subagentes de ODD (explorador, escritor, verificador): fuente única y generador para cada herramienta | [`tools/agentes/`](tools/agentes/) |
 | Índice de toda la documentación | [`docs/README.md`](docs/README.md) |
 
 ## Estructura del monorepo
@@ -27,7 +30,9 @@ Se construye en público, con agentes, como hilo conductor de un curso de YouTub
 tierras-fantasma/
 ├── AGENTS.md        este archivo
 ├── CLAUDE.md        remite aquí
-├── docs/            diseño, lore, arte y arquitectura (la fuente de verdad)
+├── .claude/ .opencode/ .gemini/ .codex/   subagentes de ODD generados (no se editan a mano)
+├── docs/            diseño, lore, arte, arquitectura y proceso (la fuente de verdad)
+├── odd/tasks/       documentos de funcionalidad (ODD) de los trabajos grandes
 ├── client/          el juego: proyecto Godot (GDScript)
 ├── server/          authserver y worldserver en C++ (CMake)
 ├── art/             fuentes del pixel art propio (sprites como datos) y piezas LPC exportadas
@@ -45,9 +50,10 @@ tierras-fantasma/
 7. **Arte:** personajes del **generador LPC** con el filtro de licencias en CC0 + CC-BY + OGA-BY; **todo lo demás lo genera Claude**, pixel a pixel, siguiendo la guía de estilo LPC (tiles de 32 × 32). No se usan otras librerías de arte.
 8. **Licencias de cualquier recurso externo:** solo **CC0, CC-BY u OGA-BY**. Nada de CC-BY-SA, GPL ni packs de pago. Cada recurso externo se apunta en un archivo de créditos.
 9. **Mundo por semilla generado en el servidor** y enviado al cliente por trozos de 64 × 64 casillas.
-10. **Observabilidad desde el día 1 (ODD):** logs estructurados, métricas y trazas en los servidores. Las funcionalidades nuevas se diseñan con una spec antes de programar (Spec-Driven Development).
-11. **Seguridad:** contraseñas con Argon2, TLS en todas las conexiones, límite de intentos de login, nunca datos sensibles en los logs.
-12. **Sin dinero real** en el juego.
+10. **Proceso de trabajo: ODD (Organic Driven Development)**, el protocolo de Gentle AI. Lo pequeño se hace directamente; lo grande tiene un documento de funcionalidad en `odd/tasks/`. Léelo en [`docs/proceso/odd.md`](docs/proceso/odd.md) y síguelo en cada petición.
+11. **Observabilidad desde el día 1:** logs estructurados, métricas y trazas en los servidores.
+12. **Seguridad:** contraseñas con Argon2, TLS en todas las conexiones, límite de intentos de login, nunca datos sensibles en los logs.
+13. **Sin dinero real** en el juego.
 
 ## Pendiente de decidir
 - ENet o WebSocket (¿tendrá versión para navegador?).
@@ -64,6 +70,7 @@ Si una tarea depende de algo de esta lista, **pregunta antes de decidir**.
 - **Código en inglés** (nombres de variables, funciones, clases, opcodes y comentarios). Los textos que ve el jugador, en español y fuera del código (archivos de textos o contenido en la base de datos).
 - **`docs/` es la fuente de verdad.** Si cambias algo del diseño, actualiza el documento correspondiente en el mismo cambio. Si encuentras una contradicción entre documentos, avisa en vez de elegir tú.
 - **Contenido por datos, no por código:** objetos, recetas, criaturas, clases y razas viven en datos (JSON o tablas), no escritos a mano en el código.
-- **Commits pequeños** y con mensajes que digan qué y por qué.
+- **Commits pequeños** por unidad de trabajo, en formato Conventional Commits, en una rama de la funcionalidad. **Push y PR solo cuando la persona lo pida.**
+- **Subagentes:** se editan en `tools/agentes/<nombre>.md` y se regeneran con `python tools/agentes/sync.py`. Nunca edites a mano los de `.claude/agents/`, `.opencode/agents/`, `.gemini/agents/` ni `.codex/agents/`.
 - **Nada de datos personales** ni secretos en el repositorio (tokens, contraseñas, claves).
 - Antes de abrir el juego en una ventana, pregunta: el autor puede estar usando el ordenador para otra cosa.

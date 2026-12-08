@@ -94,7 +94,7 @@ No son tiempo real: son un **job programado** en el worldserver. A la hora de la
 | Tests | doctest | MIT |
 | Compilación | CMake + Build Tools de MSVC | — |
 
-Observabilidad (ODD): logs estructurados, métricas y trazas desde el primer día.
+Observabilidad: logs estructurados, métricas y trazas desde el primer día.
 
 ## Escalado
 - Al principio, un reino en un solo proceso, con un hilo por continente.

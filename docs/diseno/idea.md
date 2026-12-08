@@ -150,7 +150,7 @@ Pesca ──► Cocina
 - **v0.2:** Desuello, Marroquinería, Sastrería y las 3 secundarias.
 - **v0.3:** Joyería, Escribanía e Ingeniería.
 
-Cada profesión nueva puede ser un momento del curso: se diseña con el agente usando Spec-Driven Development.
+Cada profesión nueva puede ser un momento del curso: se construye con el agente siguiendo ODD (`docs/proceso/odd.md`).
 
 ## El ciclo de juego
 
@@ -189,12 +189,12 @@ Cada profesión nueva puede ser un momento del curso: se diseña con el agente u
 | Lanzamiento a la comunidad | Observabilidad, picos al publicar un vídeo | 6 |
 | Una batalla que sale mal | Primer incidente y post-mortem | 7 |
 | La batalla de las 18:00 con todos conectados | Escalar con estado, jobs programados | 8 |
-| Misiones nuevas | Spec-Driven Development y TDD con agentes | 9 |
+| Misiones nuevas | ODD (Organic Driven Development) y tests primero con agentes | 9 |
 | La interfaz | Design system y tokens | 10 |
 | Actualizar entre batallas | Despliegue sin echar a nadie | 11 |
 | Un cronista con IA que escribe la crónica de cada batalla | Productos con LLMs y prompt injection | 12 |
 
-## Qué vamos a medir desde el día 1 (ODD)
+## Qué vamos a medir desde el día 1 (observabilidad)
 - Jugadores activos al día y vuelta al día siguiente y a la semana.
 - Participación en cada batalla, equilibrio entre facciones y qué clases ganan más.
 - Economía: cuánta moneda se crea y se gasta (inflación o exploits).
