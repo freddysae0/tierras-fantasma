@@ -319,6 +319,115 @@ enum class InventoryError : std::uint8_t {
     INV_INTERNAL_ERROR = 15,
 };
 
+// Acción de SMSG_VENDOR_RESULT (11).
+enum class VendorAction : std::uint8_t {
+    VENDOR_ACTION_LIST = 0,
+    VENDOR_ACTION_BUY = 1,
+    VENDOR_ACTION_SELL = 2,
+    VENDOR_ACTION_BUYBACK = 3,
+    VENDOR_ACTION_REPAIR = 4,
+};
+
+// Resultado de una operación con un vendedor (11, R5-R14).
+enum class VendorResult : std::uint8_t {
+    VENDOR_OK = 0,
+    VENDOR_NOT_ENOUGH_MONEY = 1,
+    VENDOR_OUT_OF_STOCK = 2,
+    VENDOR_INV_FULL = 3,
+    VENDOR_PRICE_CHANGED = 4,
+    VENDOR_MONEY_CAP = 5,
+    VENDOR_CANT_SELL = 6,
+    VENDOR_TOO_FAR = 7,
+    VENDOR_NOT_A_VENDOR = 8,
+    VENDOR_NOT_SOLD_HERE = 9,
+    VENDOR_ITEM_LOCKED = 10,
+    VENDOR_BAD_COUNT = 11,
+    VENDOR_BUYBACK_EMPTY = 12,
+    VENDOR_NOTHING_TO_REPAIR = 13,
+    VENDOR_ITEM_NOT_FOUND = 14,
+};
+
+// Motivo de un cambio de moneda (11); mismo orden que tf::MoneyReason.
+enum class MoneyReasonCode : std::uint8_t {
+    MONEY_LOOT = 0,
+    MONEY_VENDOR_BUY = 1,
+    MONEY_VENDOR_SELL = 2,
+    MONEY_REPAIR = 3,
+    MONEY_TRADE = 4,
+    MONEY_MAIL = 5,
+    MONEY_AUCTION = 6,
+    MONEY_QUEST = 7,
+    MONEY_TRAINING = 8,
+    MONEY_BREACH = 9,
+    MONEY_GM = 10,
+    MONEY_OTHER = 11,
+    MONEY_VENDOR_BUYBACK = 12,
+};
+
+// Estado de la ventana de comercio (11).
+enum class TradeStatus : std::uint8_t {
+    TRADE_PROPOSED = 0,
+    TRADE_OPEN = 1,
+    TRADE_ACCEPTED_BY_OTHER = 2,
+    TRADE_COMPLETE = 3,
+    TRADE_CANCELLED = 4,
+};
+
+// Motivo de un rechazo o una cancelación del comercio (11, R15-R24).
+enum class TradeReason : std::uint8_t {
+    TRADE_REASON_NONE = 0,
+    TRADE_REASON_TARGET_NOT_FOUND = 1,
+    TRADE_REASON_TOO_FAR = 2,
+    TRADE_REASON_OTHER_FACTION = 3,
+    TRADE_REASON_BUSY = 4,
+    TRADE_REASON_IGNORED = 5,
+    TRADE_REASON_DEAD = 6,
+    TRADE_REASON_IN_COMBAT = 7,
+    TRADE_REASON_RATE_LIMITED = 8,
+    TRADE_REASON_SELF = 9,
+    TRADE_REASON_BAD_TRADE = 10,
+    TRADE_REASON_ITEM_BOUND = 11,
+    TRADE_REASON_ITEM_NOT_FOUND = 12,
+    TRADE_REASON_NOT_ENOUGH_MONEY = 13,
+    TRADE_REASON_ACCEPT_LOCKED = 14,
+    TRADE_REASON_CANCELLED = 15,
+    TRADE_REASON_DECLINED = 16,
+    TRADE_REASON_LOGGED_OUT = 17,
+    TRADE_REASON_TIMEOUT = 18,
+    TRADE_REASON_INV_FULL = 19,
+    TRADE_REASON_MONEY_CAP = 20,
+    TRADE_REASON_COMMIT_FAILED = 21,
+    TRADE_REASON_OPENED_VENDOR = 22,
+    TRADE_REASON_INVENTORY_CHANGED = 23,
+    TRADE_REASON_BAD_SLOT = 24,
+};
+
+// Tipo de carta (11).
+enum class MailType : std::uint8_t {
+    MAIL_PLAYER = 0,
+    MAIL_SYSTEM = 1,
+    MAIL_AUCTION = 2,
+    MAIL_BATTLE = 3,
+};
+
+// Acción de SMSG_MAIL_RESULT (11).
+enum class MailAction : std::uint8_t {
+    MAIL_ACTION_TAKE_ITEM = 0,
+    MAIL_ACTION_TAKE_MONEY = 1,
+    MAIL_ACTION_DELETE = 2,
+};
+
+// Resultado de una acción del correo (11, R30-R31).
+enum class MailResult : std::uint8_t {
+    MAIL_OK = 0,
+    MAIL_NOT_FOUND = 1,
+    MAIL_INV_FULL = 2,
+    MAIL_MONEY_CAP = 3,
+    MAIL_NOT_EMPTY = 4,
+    MAIL_TOO_FAR = 5,
+    MAIL_BUSY = 6,
+};
+
 // Estado del ciclo de batalla (R3).
 enum class BattleStatus : std::uint8_t {
     BATTLE_OPEN = 0,
@@ -465,6 +574,32 @@ enum class Opcode : std::uint16_t {
     CMSG_EQUIP_ITEM = 0x0A12,  // worldserver · request_id:u32, src_container:u8, src_slot:u8, src_item_guid:u64
     CMSG_AUTOSTORE_ITEM = 0x0A13,  // worldserver · request_id:u32, src_container:u8, src_slot:u8, src_item_guid:u64
     CMSG_DESTROY_ITEM = 0x0A14,  // worldserver · request_id:u32, container:u8, slot:u8, item_guid:u64, count:u32, confirm:u8
+    CMSG_LIST_INVENTORY = 0x0B01,  // worldserver · vendor_guid:u64
+    SMSG_LIST_INVENTORY = 0x0B02,  // worldserver · vendor_guid:u64, can_repair:u8, items:[item_entry:u32, price:u32, stock:i32, batch:u32]
+    CMSG_BUY_ITEM = 0x0B03,  // worldserver · request_id:u32, vendor_guid:u64, item_entry:u32, count:u32, expected_total:u64
+    CMSG_SELL_ITEM = 0x0B04,  // worldserver · request_id:u32, vendor_guid:u64, item_entry:u32, count:u32
+    CMSG_BUYBACK_ITEM = 0x0B05,  // worldserver · request_id:u32, vendor_guid:u64, buyback_slot:u8
+    CMSG_REPAIR_ITEM = 0x0B06,  // worldserver · request_id:u32, vendor_guid:u64, item_guid:u64
+    SMSG_VENDOR_RESULT = 0x0B07,  // worldserver · request_id:u32, action:VendorAction, result:VendorResult, item_entry:u32, count:u32, money:u64
+    SMSG_BUYBACK_LIST = 0x0B08,  // worldserver · items:[buyback_slot:u8, item_entry:u32, count:u32, price:u32]
+    SMSG_MONEY_UPDATE = 0x0B09,  // worldserver · money:u64, delta:u64, delta_negative:u8, reason:MoneyReasonCode
+    CMSG_INITIATE_TRADE = 0x0B20,  // worldserver · target_guid:u64
+    CMSG_BEGIN_TRADE = 0x0B21,  // worldserver · trade_id:u64
+    CMSG_SET_TRADE_ITEM = 0x0B22,  // worldserver · trade_id:u64, trade_slot:u8, item_entry:u32, count:u32
+    CMSG_CLEAR_TRADE_ITEM = 0x0B23,  // worldserver · trade_id:u64, trade_slot:u8
+    CMSG_SET_TRADE_MONEY = 0x0B24,  // worldserver · trade_id:u64, amount:u64
+    CMSG_ACCEPT_TRADE = 0x0B25,  // worldserver · trade_id:u64, revision:u32
+    CMSG_UNACCEPT_TRADE = 0x0B26,  // worldserver · trade_id:u64
+    CMSG_CANCEL_TRADE = 0x0B27,  // worldserver · trade_id:u64
+    SMSG_TRADE_STATUS = 0x0B28,  // worldserver · trade_id:u64, status:TradeStatus, reason:TradeReason, other_guid:u64
+    SMSG_TRADE_UPDATE = 0x0B29,  // worldserver · trade_id:u64, revision:u32, accept_unlock_in_ms:u32, my_money:u64, my_accepted:u8, my_items:[trade_slot:u8, item_entry:u32, count:u32], their_money:u64, their_accepted:u8, their_items:[trade_slot:u8, item_entry:u32, count:u32]
+    CMSG_GET_MAIL_LIST = 0x0B40,  // worldserver · mailbox_guid:u64
+    SMSG_MAIL_LIST = 0x0B41,  // worldserver · mails:[mail_id:u64, type:MailType, sender_guid:u64, subject:string, body:string, money:u64, expires_in_s:u32, read:u8], attachments:[mail_id:u64, attachment_id:u64, item_entry:u32, count:u32]
+    CMSG_MAIL_TAKE_ITEM = 0x0B42,  // worldserver · request_id:u32, mailbox_guid:u64, mail_id:u64, attachment_id:u64
+    CMSG_MAIL_TAKE_MONEY = 0x0B43,  // worldserver · request_id:u32, mailbox_guid:u64, mail_id:u64
+    CMSG_MAIL_DELETE = 0x0B44,  // worldserver · request_id:u32, mailbox_guid:u64, mail_id:u64
+    SMSG_MAIL_RESULT = 0x0B45,  // worldserver · request_id:u32, action:MailAction, result:MailResult, mail_id:u64
+    SMSG_NEW_MAIL = 0x0B46,  // worldserver · unread:u32
     CMSG_BATTLE_STATE_QUERY = 0x1201,  // worldserver · sin campos
     SMSG_BATTLE_STATE = 0x1202,  // worldserver · battle_id:u32, status:BattleStatus, bell_at_utc:u64, seconds_left:u32, brechas:[brecha_id:u32, region_id:u32, owner:u8, category_id:u16, in_grace:u8, can_attack:u8, can_defend:u8, own_estimate:BattleEstimate], choice_brecha_id:u32, choice_side:BattleSide, choice_mode:BattleDruidMode, choice_supplies:[item_id:u32]
     CMSG_BATTLE_CHOOSE = 0x1203,  // worldserver · brecha_id:u32, side:BattleSide, druid_mode:BattleDruidMode, supplies:[item_id:u32]
@@ -575,6 +710,32 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::CMSG_EQUIP_ITEM: return 2;
         case Opcode::CMSG_AUTOSTORE_ITEM: return 2;
         case Opcode::CMSG_DESTROY_ITEM: return 2;
+        case Opcode::CMSG_LIST_INVENTORY: return 2;
+        case Opcode::SMSG_LIST_INVENTORY: return 2;
+        case Opcode::CMSG_BUY_ITEM: return 2;
+        case Opcode::CMSG_SELL_ITEM: return 2;
+        case Opcode::CMSG_BUYBACK_ITEM: return 2;
+        case Opcode::CMSG_REPAIR_ITEM: return 2;
+        case Opcode::SMSG_VENDOR_RESULT: return 2;
+        case Opcode::SMSG_BUYBACK_LIST: return 2;
+        case Opcode::SMSG_MONEY_UPDATE: return 2;
+        case Opcode::CMSG_INITIATE_TRADE: return 2;
+        case Opcode::CMSG_BEGIN_TRADE: return 2;
+        case Opcode::CMSG_SET_TRADE_ITEM: return 2;
+        case Opcode::CMSG_CLEAR_TRADE_ITEM: return 2;
+        case Opcode::CMSG_SET_TRADE_MONEY: return 2;
+        case Opcode::CMSG_ACCEPT_TRADE: return 2;
+        case Opcode::CMSG_UNACCEPT_TRADE: return 2;
+        case Opcode::CMSG_CANCEL_TRADE: return 2;
+        case Opcode::SMSG_TRADE_STATUS: return 2;
+        case Opcode::SMSG_TRADE_UPDATE: return 2;
+        case Opcode::CMSG_GET_MAIL_LIST: return 2;
+        case Opcode::SMSG_MAIL_LIST: return 2;
+        case Opcode::CMSG_MAIL_TAKE_ITEM: return 2;
+        case Opcode::CMSG_MAIL_TAKE_MONEY: return 2;
+        case Opcode::CMSG_MAIL_DELETE: return 2;
+        case Opcode::SMSG_MAIL_RESULT: return 2;
+        case Opcode::SMSG_NEW_MAIL: return 2;
         case Opcode::CMSG_BATTLE_STATE_QUERY: return 2;
         case Opcode::SMSG_BATTLE_STATE: return 2;
         case Opcode::CMSG_BATTLE_CHOOSE: return 2;
@@ -685,6 +846,32 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::CMSG_EQUIP_ITEM: return "CMSG_EQUIP_ITEM";
         case Opcode::CMSG_AUTOSTORE_ITEM: return "CMSG_AUTOSTORE_ITEM";
         case Opcode::CMSG_DESTROY_ITEM: return "CMSG_DESTROY_ITEM";
+        case Opcode::CMSG_LIST_INVENTORY: return "CMSG_LIST_INVENTORY";
+        case Opcode::SMSG_LIST_INVENTORY: return "SMSG_LIST_INVENTORY";
+        case Opcode::CMSG_BUY_ITEM: return "CMSG_BUY_ITEM";
+        case Opcode::CMSG_SELL_ITEM: return "CMSG_SELL_ITEM";
+        case Opcode::CMSG_BUYBACK_ITEM: return "CMSG_BUYBACK_ITEM";
+        case Opcode::CMSG_REPAIR_ITEM: return "CMSG_REPAIR_ITEM";
+        case Opcode::SMSG_VENDOR_RESULT: return "SMSG_VENDOR_RESULT";
+        case Opcode::SMSG_BUYBACK_LIST: return "SMSG_BUYBACK_LIST";
+        case Opcode::SMSG_MONEY_UPDATE: return "SMSG_MONEY_UPDATE";
+        case Opcode::CMSG_INITIATE_TRADE: return "CMSG_INITIATE_TRADE";
+        case Opcode::CMSG_BEGIN_TRADE: return "CMSG_BEGIN_TRADE";
+        case Opcode::CMSG_SET_TRADE_ITEM: return "CMSG_SET_TRADE_ITEM";
+        case Opcode::CMSG_CLEAR_TRADE_ITEM: return "CMSG_CLEAR_TRADE_ITEM";
+        case Opcode::CMSG_SET_TRADE_MONEY: return "CMSG_SET_TRADE_MONEY";
+        case Opcode::CMSG_ACCEPT_TRADE: return "CMSG_ACCEPT_TRADE";
+        case Opcode::CMSG_UNACCEPT_TRADE: return "CMSG_UNACCEPT_TRADE";
+        case Opcode::CMSG_CANCEL_TRADE: return "CMSG_CANCEL_TRADE";
+        case Opcode::SMSG_TRADE_STATUS: return "SMSG_TRADE_STATUS";
+        case Opcode::SMSG_TRADE_UPDATE: return "SMSG_TRADE_UPDATE";
+        case Opcode::CMSG_GET_MAIL_LIST: return "CMSG_GET_MAIL_LIST";
+        case Opcode::SMSG_MAIL_LIST: return "SMSG_MAIL_LIST";
+        case Opcode::CMSG_MAIL_TAKE_ITEM: return "CMSG_MAIL_TAKE_ITEM";
+        case Opcode::CMSG_MAIL_TAKE_MONEY: return "CMSG_MAIL_TAKE_MONEY";
+        case Opcode::CMSG_MAIL_DELETE: return "CMSG_MAIL_DELETE";
+        case Opcode::SMSG_MAIL_RESULT: return "SMSG_MAIL_RESULT";
+        case Opcode::SMSG_NEW_MAIL: return "SMSG_NEW_MAIL";
         case Opcode::CMSG_BATTLE_STATE_QUERY: return "CMSG_BATTLE_STATE_QUERY";
         case Opcode::SMSG_BATTLE_STATE: return "SMSG_BATTLE_STATE";
         case Opcode::CMSG_BATTLE_CHOOSE: return "CMSG_BATTLE_CHOOSE";

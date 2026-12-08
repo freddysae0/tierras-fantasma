@@ -99,6 +99,30 @@ enum AiReaction { AI_REACTION_AGGRO = 0, AI_REACTION_FLEE = 1, AI_REACTION_EVADE
 ## Motivo de SMSG_INVENTORY_ERROR (10-inventario-y-equipo.md, R25). Los textos para el jugador van en la tabla de textos del cliente.
 enum InventoryError { INV_ITEM_NOT_FOUND = 0, INV_INVALID_SLOT = 1, INV_WRONG_SLOT = 2, INV_NOT_EQUIPPABLE = 3, INV_CANT_EQUIP_LEVEL = 4, INV_CANT_EQUIP_PROFICIENCY = 5, INV_CANT_EQUIP_IN_COMBAT = 6, INV_CANT_DUAL_WIELD = 7, INV_FULL = 8, INV_BAG_NOT_EMPTY = 9, INV_NOT_A_BAG = 10, INV_INVALID_COUNT = 11, INV_CANT_STACK = 12, INV_CONFIRM_REQUIRED = 13, INV_DEAD = 14, INV_INTERNAL_ERROR = 15 }
 
+## Acción de SMSG_VENDOR_RESULT (11).
+enum VendorAction { VENDOR_ACTION_LIST = 0, VENDOR_ACTION_BUY = 1, VENDOR_ACTION_SELL = 2, VENDOR_ACTION_BUYBACK = 3, VENDOR_ACTION_REPAIR = 4 }
+
+## Resultado de una operación con un vendedor (11, R5-R14).
+enum VendorResult { VENDOR_OK = 0, VENDOR_NOT_ENOUGH_MONEY = 1, VENDOR_OUT_OF_STOCK = 2, VENDOR_INV_FULL = 3, VENDOR_PRICE_CHANGED = 4, VENDOR_MONEY_CAP = 5, VENDOR_CANT_SELL = 6, VENDOR_TOO_FAR = 7, VENDOR_NOT_A_VENDOR = 8, VENDOR_NOT_SOLD_HERE = 9, VENDOR_ITEM_LOCKED = 10, VENDOR_BAD_COUNT = 11, VENDOR_BUYBACK_EMPTY = 12, VENDOR_NOTHING_TO_REPAIR = 13, VENDOR_ITEM_NOT_FOUND = 14 }
+
+## Motivo de un cambio de moneda (11); mismo orden que tf::MoneyReason.
+enum MoneyReasonCode { MONEY_LOOT = 0, MONEY_VENDOR_BUY = 1, MONEY_VENDOR_SELL = 2, MONEY_REPAIR = 3, MONEY_TRADE = 4, MONEY_MAIL = 5, MONEY_AUCTION = 6, MONEY_QUEST = 7, MONEY_TRAINING = 8, MONEY_BREACH = 9, MONEY_GM = 10, MONEY_OTHER = 11, MONEY_VENDOR_BUYBACK = 12 }
+
+## Estado de la ventana de comercio (11).
+enum TradeStatus { TRADE_PROPOSED = 0, TRADE_OPEN = 1, TRADE_ACCEPTED_BY_OTHER = 2, TRADE_COMPLETE = 3, TRADE_CANCELLED = 4 }
+
+## Motivo de un rechazo o una cancelación del comercio (11, R15-R24).
+enum TradeReason { TRADE_REASON_NONE = 0, TRADE_REASON_TARGET_NOT_FOUND = 1, TRADE_REASON_TOO_FAR = 2, TRADE_REASON_OTHER_FACTION = 3, TRADE_REASON_BUSY = 4, TRADE_REASON_IGNORED = 5, TRADE_REASON_DEAD = 6, TRADE_REASON_IN_COMBAT = 7, TRADE_REASON_RATE_LIMITED = 8, TRADE_REASON_SELF = 9, TRADE_REASON_BAD_TRADE = 10, TRADE_REASON_ITEM_BOUND = 11, TRADE_REASON_ITEM_NOT_FOUND = 12, TRADE_REASON_NOT_ENOUGH_MONEY = 13, TRADE_REASON_ACCEPT_LOCKED = 14, TRADE_REASON_CANCELLED = 15, TRADE_REASON_DECLINED = 16, TRADE_REASON_LOGGED_OUT = 17, TRADE_REASON_TIMEOUT = 18, TRADE_REASON_INV_FULL = 19, TRADE_REASON_MONEY_CAP = 20, TRADE_REASON_COMMIT_FAILED = 21, TRADE_REASON_OPENED_VENDOR = 22, TRADE_REASON_INVENTORY_CHANGED = 23, TRADE_REASON_BAD_SLOT = 24 }
+
+## Tipo de carta (11).
+enum MailType { MAIL_PLAYER = 0, MAIL_SYSTEM = 1, MAIL_AUCTION = 2, MAIL_BATTLE = 3 }
+
+## Acción de SMSG_MAIL_RESULT (11).
+enum MailAction { MAIL_ACTION_TAKE_ITEM = 0, MAIL_ACTION_TAKE_MONEY = 1, MAIL_ACTION_DELETE = 2 }
+
+## Resultado de una acción del correo (11, R30-R31).
+enum MailResult { MAIL_OK = 0, MAIL_NOT_FOUND = 1, MAIL_INV_FULL = 2, MAIL_MONEY_CAP = 3, MAIL_NOT_EMPTY = 4, MAIL_TOO_FAR = 5, MAIL_BUSY = 6 }
+
 ## Estado del ciclo de batalla (R3).
 enum BattleStatus { BATTLE_OPEN = 0, BATTLE_LOCKED = 1, BATTLE_RESOLVING = 2, BATTLE_PUBLISHED = 3 }
 
@@ -210,6 +234,32 @@ const CMSG_SPLIT_ITEM := 0x0A11  # worldserver
 const CMSG_EQUIP_ITEM := 0x0A12  # worldserver
 const CMSG_AUTOSTORE_ITEM := 0x0A13  # worldserver
 const CMSG_DESTROY_ITEM := 0x0A14  # worldserver
+const CMSG_LIST_INVENTORY := 0x0B01  # worldserver
+const SMSG_LIST_INVENTORY := 0x0B02  # worldserver
+const CMSG_BUY_ITEM := 0x0B03  # worldserver
+const CMSG_SELL_ITEM := 0x0B04  # worldserver
+const CMSG_BUYBACK_ITEM := 0x0B05  # worldserver
+const CMSG_REPAIR_ITEM := 0x0B06  # worldserver
+const SMSG_VENDOR_RESULT := 0x0B07  # worldserver
+const SMSG_BUYBACK_LIST := 0x0B08  # worldserver
+const SMSG_MONEY_UPDATE := 0x0B09  # worldserver
+const CMSG_INITIATE_TRADE := 0x0B20  # worldserver
+const CMSG_BEGIN_TRADE := 0x0B21  # worldserver
+const CMSG_SET_TRADE_ITEM := 0x0B22  # worldserver
+const CMSG_CLEAR_TRADE_ITEM := 0x0B23  # worldserver
+const CMSG_SET_TRADE_MONEY := 0x0B24  # worldserver
+const CMSG_ACCEPT_TRADE := 0x0B25  # worldserver
+const CMSG_UNACCEPT_TRADE := 0x0B26  # worldserver
+const CMSG_CANCEL_TRADE := 0x0B27  # worldserver
+const SMSG_TRADE_STATUS := 0x0B28  # worldserver
+const SMSG_TRADE_UPDATE := 0x0B29  # worldserver
+const CMSG_GET_MAIL_LIST := 0x0B40  # worldserver
+const SMSG_MAIL_LIST := 0x0B41  # worldserver
+const CMSG_MAIL_TAKE_ITEM := 0x0B42  # worldserver
+const CMSG_MAIL_TAKE_MONEY := 0x0B43  # worldserver
+const CMSG_MAIL_DELETE := 0x0B44  # worldserver
+const SMSG_MAIL_RESULT := 0x0B45  # worldserver
+const SMSG_NEW_MAIL := 0x0B46  # worldserver
 const CMSG_BATTLE_STATE_QUERY := 0x1201  # worldserver
 const SMSG_BATTLE_STATE := 0x1202  # worldserver
 const CMSG_BATTLE_CHOOSE := 0x1203  # worldserver
@@ -317,6 +367,32 @@ const NAMES := {
 	CMSG_EQUIP_ITEM: "CMSG_EQUIP_ITEM",
 	CMSG_AUTOSTORE_ITEM: "CMSG_AUTOSTORE_ITEM",
 	CMSG_DESTROY_ITEM: "CMSG_DESTROY_ITEM",
+	CMSG_LIST_INVENTORY: "CMSG_LIST_INVENTORY",
+	SMSG_LIST_INVENTORY: "SMSG_LIST_INVENTORY",
+	CMSG_BUY_ITEM: "CMSG_BUY_ITEM",
+	CMSG_SELL_ITEM: "CMSG_SELL_ITEM",
+	CMSG_BUYBACK_ITEM: "CMSG_BUYBACK_ITEM",
+	CMSG_REPAIR_ITEM: "CMSG_REPAIR_ITEM",
+	SMSG_VENDOR_RESULT: "SMSG_VENDOR_RESULT",
+	SMSG_BUYBACK_LIST: "SMSG_BUYBACK_LIST",
+	SMSG_MONEY_UPDATE: "SMSG_MONEY_UPDATE",
+	CMSG_INITIATE_TRADE: "CMSG_INITIATE_TRADE",
+	CMSG_BEGIN_TRADE: "CMSG_BEGIN_TRADE",
+	CMSG_SET_TRADE_ITEM: "CMSG_SET_TRADE_ITEM",
+	CMSG_CLEAR_TRADE_ITEM: "CMSG_CLEAR_TRADE_ITEM",
+	CMSG_SET_TRADE_MONEY: "CMSG_SET_TRADE_MONEY",
+	CMSG_ACCEPT_TRADE: "CMSG_ACCEPT_TRADE",
+	CMSG_UNACCEPT_TRADE: "CMSG_UNACCEPT_TRADE",
+	CMSG_CANCEL_TRADE: "CMSG_CANCEL_TRADE",
+	SMSG_TRADE_STATUS: "SMSG_TRADE_STATUS",
+	SMSG_TRADE_UPDATE: "SMSG_TRADE_UPDATE",
+	CMSG_GET_MAIL_LIST: "CMSG_GET_MAIL_LIST",
+	SMSG_MAIL_LIST: "SMSG_MAIL_LIST",
+	CMSG_MAIL_TAKE_ITEM: "CMSG_MAIL_TAKE_ITEM",
+	CMSG_MAIL_TAKE_MONEY: "CMSG_MAIL_TAKE_MONEY",
+	CMSG_MAIL_DELETE: "CMSG_MAIL_DELETE",
+	SMSG_MAIL_RESULT: "SMSG_MAIL_RESULT",
+	SMSG_NEW_MAIL: "SMSG_NEW_MAIL",
 	CMSG_BATTLE_STATE_QUERY: "CMSG_BATTLE_STATE_QUERY",
 	SMSG_BATTLE_STATE: "SMSG_BATTLE_STATE",
 	CMSG_BATTLE_CHOOSE: "CMSG_BATTLE_CHOOSE",
@@ -425,6 +501,32 @@ const MIN_STATE := {
 	CMSG_EQUIP_ITEM: STATE_IN_WORLD,
 	CMSG_AUTOSTORE_ITEM: STATE_IN_WORLD,
 	CMSG_DESTROY_ITEM: STATE_IN_WORLD,
+	CMSG_LIST_INVENTORY: STATE_IN_WORLD,
+	SMSG_LIST_INVENTORY: STATE_IN_WORLD,
+	CMSG_BUY_ITEM: STATE_IN_WORLD,
+	CMSG_SELL_ITEM: STATE_IN_WORLD,
+	CMSG_BUYBACK_ITEM: STATE_IN_WORLD,
+	CMSG_REPAIR_ITEM: STATE_IN_WORLD,
+	SMSG_VENDOR_RESULT: STATE_IN_WORLD,
+	SMSG_BUYBACK_LIST: STATE_IN_WORLD,
+	SMSG_MONEY_UPDATE: STATE_IN_WORLD,
+	CMSG_INITIATE_TRADE: STATE_IN_WORLD,
+	CMSG_BEGIN_TRADE: STATE_IN_WORLD,
+	CMSG_SET_TRADE_ITEM: STATE_IN_WORLD,
+	CMSG_CLEAR_TRADE_ITEM: STATE_IN_WORLD,
+	CMSG_SET_TRADE_MONEY: STATE_IN_WORLD,
+	CMSG_ACCEPT_TRADE: STATE_IN_WORLD,
+	CMSG_UNACCEPT_TRADE: STATE_IN_WORLD,
+	CMSG_CANCEL_TRADE: STATE_IN_WORLD,
+	SMSG_TRADE_STATUS: STATE_IN_WORLD,
+	SMSG_TRADE_UPDATE: STATE_IN_WORLD,
+	CMSG_GET_MAIL_LIST: STATE_IN_WORLD,
+	SMSG_MAIL_LIST: STATE_IN_WORLD,
+	CMSG_MAIL_TAKE_ITEM: STATE_IN_WORLD,
+	CMSG_MAIL_TAKE_MONEY: STATE_IN_WORLD,
+	CMSG_MAIL_DELETE: STATE_IN_WORLD,
+	SMSG_MAIL_RESULT: STATE_IN_WORLD,
+	SMSG_NEW_MAIL: STATE_IN_WORLD,
 	CMSG_BATTLE_STATE_QUERY: STATE_IN_WORLD,
 	SMSG_BATTLE_STATE: STATE_IN_WORLD,
 	CMSG_BATTLE_CHOOSE: STATE_IN_WORLD,
@@ -533,6 +635,32 @@ const SERVICE := {
 	CMSG_EQUIP_ITEM: "worldserver",
 	CMSG_AUTOSTORE_ITEM: "worldserver",
 	CMSG_DESTROY_ITEM: "worldserver",
+	CMSG_LIST_INVENTORY: "worldserver",
+	SMSG_LIST_INVENTORY: "worldserver",
+	CMSG_BUY_ITEM: "worldserver",
+	CMSG_SELL_ITEM: "worldserver",
+	CMSG_BUYBACK_ITEM: "worldserver",
+	CMSG_REPAIR_ITEM: "worldserver",
+	SMSG_VENDOR_RESULT: "worldserver",
+	SMSG_BUYBACK_LIST: "worldserver",
+	SMSG_MONEY_UPDATE: "worldserver",
+	CMSG_INITIATE_TRADE: "worldserver",
+	CMSG_BEGIN_TRADE: "worldserver",
+	CMSG_SET_TRADE_ITEM: "worldserver",
+	CMSG_CLEAR_TRADE_ITEM: "worldserver",
+	CMSG_SET_TRADE_MONEY: "worldserver",
+	CMSG_ACCEPT_TRADE: "worldserver",
+	CMSG_UNACCEPT_TRADE: "worldserver",
+	CMSG_CANCEL_TRADE: "worldserver",
+	SMSG_TRADE_STATUS: "worldserver",
+	SMSG_TRADE_UPDATE: "worldserver",
+	CMSG_GET_MAIL_LIST: "worldserver",
+	SMSG_MAIL_LIST: "worldserver",
+	CMSG_MAIL_TAKE_ITEM: "worldserver",
+	CMSG_MAIL_TAKE_MONEY: "worldserver",
+	CMSG_MAIL_DELETE: "worldserver",
+	SMSG_MAIL_RESULT: "worldserver",
+	SMSG_NEW_MAIL: "worldserver",
 	CMSG_BATTLE_STATE_QUERY: "worldserver",
 	SMSG_BATTLE_STATE: "worldserver",
 	CMSG_BATTLE_CHOOSE: "worldserver",
@@ -641,6 +769,32 @@ const FIELDS := {
 	CMSG_EQUIP_ITEM: [["request_id", "u32"], ["src_container", "u8"], ["src_slot", "u8"], ["src_item_guid", "u64"]],
 	CMSG_AUTOSTORE_ITEM: [["request_id", "u32"], ["src_container", "u8"], ["src_slot", "u8"], ["src_item_guid", "u64"]],
 	CMSG_DESTROY_ITEM: [["request_id", "u32"], ["container", "u8"], ["slot", "u8"], ["item_guid", "u64"], ["count", "u32"], ["confirm", "u8"]],
+	CMSG_LIST_INVENTORY: [["vendor_guid", "u64"]],
+	SMSG_LIST_INVENTORY: [["vendor_guid", "u64"], ["can_repair", "u8"], ["items", "array", [["item_entry", "u32"], ["price", "u32"], ["stock", "i32"], ["batch", "u32"]]]],
+	CMSG_BUY_ITEM: [["request_id", "u32"], ["vendor_guid", "u64"], ["item_entry", "u32"], ["count", "u32"], ["expected_total", "u64"]],
+	CMSG_SELL_ITEM: [["request_id", "u32"], ["vendor_guid", "u64"], ["item_entry", "u32"], ["count", "u32"]],
+	CMSG_BUYBACK_ITEM: [["request_id", "u32"], ["vendor_guid", "u64"], ["buyback_slot", "u8"]],
+	CMSG_REPAIR_ITEM: [["request_id", "u32"], ["vendor_guid", "u64"], ["item_guid", "u64"]],
+	SMSG_VENDOR_RESULT: [["request_id", "u32"], ["action", "u8"], ["result", "u8"], ["item_entry", "u32"], ["count", "u32"], ["money", "u64"]],
+	SMSG_BUYBACK_LIST: [["items", "array", [["buyback_slot", "u8"], ["item_entry", "u32"], ["count", "u32"], ["price", "u32"]]]],
+	SMSG_MONEY_UPDATE: [["money", "u64"], ["delta", "u64"], ["delta_negative", "u8"], ["reason", "u8"]],
+	CMSG_INITIATE_TRADE: [["target_guid", "u64"]],
+	CMSG_BEGIN_TRADE: [["trade_id", "u64"]],
+	CMSG_SET_TRADE_ITEM: [["trade_id", "u64"], ["trade_slot", "u8"], ["item_entry", "u32"], ["count", "u32"]],
+	CMSG_CLEAR_TRADE_ITEM: [["trade_id", "u64"], ["trade_slot", "u8"]],
+	CMSG_SET_TRADE_MONEY: [["trade_id", "u64"], ["amount", "u64"]],
+	CMSG_ACCEPT_TRADE: [["trade_id", "u64"], ["revision", "u32"]],
+	CMSG_UNACCEPT_TRADE: [["trade_id", "u64"]],
+	CMSG_CANCEL_TRADE: [["trade_id", "u64"]],
+	SMSG_TRADE_STATUS: [["trade_id", "u64"], ["status", "u8"], ["reason", "u8"], ["other_guid", "u64"]],
+	SMSG_TRADE_UPDATE: [["trade_id", "u64"], ["revision", "u32"], ["accept_unlock_in_ms", "u32"], ["my_money", "u64"], ["my_accepted", "u8"], ["my_items", "array", [["trade_slot", "u8"], ["item_entry", "u32"], ["count", "u32"]]], ["their_money", "u64"], ["their_accepted", "u8"], ["their_items", "array", [["trade_slot", "u8"], ["item_entry", "u32"], ["count", "u32"]]]],
+	CMSG_GET_MAIL_LIST: [["mailbox_guid", "u64"]],
+	SMSG_MAIL_LIST: [["mails", "array", [["mail_id", "u64"], ["type", "u8"], ["sender_guid", "u64"], ["subject", "string"], ["body", "string"], ["money", "u64"], ["expires_in_s", "u32"], ["read", "u8"]]], ["attachments", "array", [["mail_id", "u64"], ["attachment_id", "u64"], ["item_entry", "u32"], ["count", "u32"]]]],
+	CMSG_MAIL_TAKE_ITEM: [["request_id", "u32"], ["mailbox_guid", "u64"], ["mail_id", "u64"], ["attachment_id", "u64"]],
+	CMSG_MAIL_TAKE_MONEY: [["request_id", "u32"], ["mailbox_guid", "u64"], ["mail_id", "u64"]],
+	CMSG_MAIL_DELETE: [["request_id", "u32"], ["mailbox_guid", "u64"], ["mail_id", "u64"]],
+	SMSG_MAIL_RESULT: [["request_id", "u32"], ["action", "u8"], ["result", "u8"], ["mail_id", "u64"]],
+	SMSG_NEW_MAIL: [["unread", "u32"]],
 	CMSG_BATTLE_STATE_QUERY: [],
 	SMSG_BATTLE_STATE: [["battle_id", "u32"], ["status", "u8"], ["bell_at_utc", "u64"], ["seconds_left", "u32"], ["brechas", "array", [["brecha_id", "u32"], ["region_id", "u32"], ["owner", "u8"], ["category_id", "u16"], ["in_grace", "u8"], ["can_attack", "u8"], ["can_defend", "u8"], ["own_estimate", "u8"]]], ["choice_brecha_id", "u32"], ["choice_side", "u8"], ["choice_mode", "u8"], ["choice_supplies", "array", [["item_id", "u32"]]]],
 	CMSG_BATTLE_CHOOSE: [["brecha_id", "u32"], ["side", "u8"], ["druid_mode", "u8"], ["supplies", "array", [["item_id", "u32"]]]],
