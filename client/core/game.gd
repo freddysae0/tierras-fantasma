@@ -13,6 +13,7 @@ const MOCK_TRANSPORT_SCRIPT := "res://dev/transport_mock.gd"
 var args: LaunchArgs
 ## The connection in use (authserver for now), or null.
 var transport: Transport
+var debug_overlay: CanvasLayer
 var _started_msec := 0
 var _stopping := false
 
@@ -35,7 +36,8 @@ func _ready() -> void:
 	if args.quit_after_seconds > 0.0:
 		get_tree().create_timer(args.quit_after_seconds).timeout.connect(quit.bind(0, "quit_after"))
 	if ResourceLoader.exists(DEBUG_OVERLAY_SCENE):
-		add_child(load(DEBUG_OVERLAY_SCENE).instantiate())
+		debug_overlay = load(DEBUG_OVERLAY_SCENE).instantiate()
+		add_child(debug_overlay)
 
 
 func _process(_delta: float) -> void:

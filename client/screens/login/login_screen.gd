@@ -27,6 +27,10 @@ func _ready() -> void:
 		_password.text = Game.args.autologin_password
 		_on_submit()
 	elif await Game.take_shot("login"):
+		# Second capture: the same screen with the F3 panel, once it has refreshed.
+		Game.debug_overlay.visible = true
+		await get_tree().create_timer(2.0).timeout
+		await Game.take_shot("login_f3")
 		Game.quit(0, "shots_done")
 
 
