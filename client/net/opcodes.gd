@@ -78,6 +78,10 @@ const SMSG_OBJECT_DESTROY := 0x0061  # worldserver
 const SMSG_MOVE_UPDATE := 0x0062  # worldserver
 const CMSG_MOVE_INPUT := 0x0070  # worldserver
 const SMSG_MOVE_ACK := 0x0071  # worldserver
+const CMSG_ITEM_QUERY := 0x0900  # worldserver
+const SMSG_ITEM_QUERY_RESPONSE := 0x0901  # worldserver
+const SMSG_ITEM_INSTANCE_DATA := 0x0902  # worldserver
+const SMSG_DURABILITY_UPDATE := 0x0903  # worldserver
 const SMSG_INVENTORY_FULL := 0x0A00  # worldserver
 const SMSG_INVENTORY_UPDATE := 0x0A01  # worldserver
 const SMSG_INVENTORY_ERROR := 0x0A02  # worldserver
@@ -119,6 +123,10 @@ const NAMES := {
 	SMSG_MOVE_UPDATE: "SMSG_MOVE_UPDATE",
 	CMSG_MOVE_INPUT: "CMSG_MOVE_INPUT",
 	SMSG_MOVE_ACK: "SMSG_MOVE_ACK",
+	CMSG_ITEM_QUERY: "CMSG_ITEM_QUERY",
+	SMSG_ITEM_QUERY_RESPONSE: "SMSG_ITEM_QUERY_RESPONSE",
+	SMSG_ITEM_INSTANCE_DATA: "SMSG_ITEM_INSTANCE_DATA",
+	SMSG_DURABILITY_UPDATE: "SMSG_DURABILITY_UPDATE",
 	SMSG_INVENTORY_FULL: "SMSG_INVENTORY_FULL",
 	SMSG_INVENTORY_UPDATE: "SMSG_INVENTORY_UPDATE",
 	SMSG_INVENTORY_ERROR: "SMSG_INVENTORY_ERROR",
@@ -161,6 +169,10 @@ const MIN_STATE := {
 	SMSG_MOVE_UPDATE: STATE_IN_WORLD,
 	CMSG_MOVE_INPUT: STATE_IN_WORLD,
 	SMSG_MOVE_ACK: STATE_IN_WORLD,
+	CMSG_ITEM_QUERY: STATE_IN_WORLD,
+	SMSG_ITEM_QUERY_RESPONSE: STATE_IN_WORLD,
+	SMSG_ITEM_INSTANCE_DATA: STATE_IN_WORLD,
+	SMSG_DURABILITY_UPDATE: STATE_IN_WORLD,
 	SMSG_INVENTORY_FULL: STATE_IN_WORLD,
 	SMSG_INVENTORY_UPDATE: STATE_IN_WORLD,
 	SMSG_INVENTORY_ERROR: STATE_IN_WORLD,
@@ -203,6 +215,10 @@ const SERVICE := {
 	SMSG_MOVE_UPDATE: "worldserver",
 	CMSG_MOVE_INPUT: "worldserver",
 	SMSG_MOVE_ACK: "worldserver",
+	CMSG_ITEM_QUERY: "worldserver",
+	SMSG_ITEM_QUERY_RESPONSE: "worldserver",
+	SMSG_ITEM_INSTANCE_DATA: "worldserver",
+	SMSG_DURABILITY_UPDATE: "worldserver",
 	SMSG_INVENTORY_FULL: "worldserver",
 	SMSG_INVENTORY_UPDATE: "worldserver",
 	SMSG_INVENTORY_ERROR: "worldserver",
@@ -245,6 +261,10 @@ const FIELDS := {
 	SMSG_MOVE_UPDATE: [["guid", "u64"], ["x", "f32"], ["y", "f32"], ["facing", "u8"], ["moving", "u8"], ["server_tick", "u32"]],
 	CMSG_MOVE_INPUT: [["sequence", "u32"], ["direction", "u8"]],
 	SMSG_MOVE_ACK: [["sequence", "u32"], ["x", "f32"], ["y", "f32"], ["speed", "f32"]],
+	CMSG_ITEM_QUERY: [["entry", "u32"]],
+	SMSG_ITEM_QUERY_RESPONSE: [["entry", "u32"], ["found", "u8"], ["name", "string"], ["description", "string"], ["quality", "u8"], ["item_class", "u8"], ["item_subclass", "u8"], ["inventory_type", "u8"], ["item_level", "u16"], ["required_level", "u8"], ["allowed_classes", "u32"], ["allowed_races", "u32"], ["bonding", "u8"], ["max_stack", "u32"], ["max_count", "u16"], ["unique_equipped", "u8"], ["bag_slots", "u8"], ["buy_price", "u32"], ["sell_price", "u32"], ["armor", "u32"], ["block", "u32"], ["damage_min", "u32"], ["damage_max", "u32"], ["weapon_speed_ms", "u32"], ["max_durability", "u32"], ["stats", "array", [["type", "u8"], ["value", "i32"]]], ["icon_key", "string"], ["display_id", "u32"], ["flags", "u32"]],
+	SMSG_ITEM_INSTANCE_DATA: [["item_guid", "u64"], ["entry", "u32"], ["count", "u32"], ["durability", "u32"], ["max_durability", "u32"], ["bound", "u8"], ["charges", "u16"], ["creator_guid", "u64"]],
+	SMSG_DURABILITY_UPDATE: [["items", "array", [["item_guid", "u64"], ["durability", "u32"], ["max_durability", "u32"]]]],
 	SMSG_INVENTORY_FULL: [["containers", "array", [["container", "u8"], ["size", "u8"]]], ["slots", "array", [["container", "u8"], ["slot", "u8"], ["item_guid", "u64"], ["item_id", "u32"], ["count", "u32"]]]],
 	SMSG_INVENTORY_UPDATE: [["request_id", "u32"], ["containers", "array", [["container", "u8"], ["size", "u8"]]], ["slots", "array", [["container", "u8"], ["slot", "u8"], ["item_guid", "u64"], ["item_id", "u32"], ["count", "u32"]]]],
 	SMSG_INVENTORY_ERROR: [["request_id", "u32"], ["error", "u8"]],

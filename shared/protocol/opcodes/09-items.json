@@ -1,0 +1,88 @@
+{
+  "system": "09 · Objetos (docs/sistemas/09-objetos.md)",
+  "range": ["0x0900", "0x09FF"],
+  "opcodes": [
+    {
+      "opcode": "0x0900",
+      "name": "CMSG_ITEM_QUERY",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        { "name": "entry", "type": "u32" }
+      ],
+      "doc": "El cliente pide la plantilla de un objeto la primera vez que ve su entry y la guarda en caché. Máximo 20 por segundo y sesión: las que pasan se descartan."
+    },
+    {
+      "opcode": "0x0901",
+      "name": "SMSG_ITEM_QUERY_RESPONSE",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        { "name": "entry", "type": "u32" },
+        { "name": "found", "type": "u8" },
+        { "name": "name", "type": "string" },
+        { "name": "description", "type": "string" },
+        { "name": "quality", "type": "u8" },
+        { "name": "item_class", "type": "u8" },
+        { "name": "item_subclass", "type": "u8" },
+        { "name": "inventory_type", "type": "u8" },
+        { "name": "item_level", "type": "u16" },
+        { "name": "required_level", "type": "u8" },
+        { "name": "allowed_classes", "type": "u32" },
+        { "name": "allowed_races", "type": "u32" },
+        { "name": "bonding", "type": "u8" },
+        { "name": "max_stack", "type": "u32" },
+        { "name": "max_count", "type": "u16" },
+        { "name": "unique_equipped", "type": "u8" },
+        { "name": "bag_slots", "type": "u8" },
+        { "name": "buy_price", "type": "u32" },
+        { "name": "sell_price", "type": "u32" },
+        { "name": "armor", "type": "u32" },
+        { "name": "block", "type": "u32" },
+        { "name": "damage_min", "type": "u32" },
+        { "name": "damage_max", "type": "u32" },
+        { "name": "weapon_speed_ms", "type": "u32" },
+        { "name": "max_durability", "type": "u32" },
+        { "name": "stats", "type": "array", "of": [
+          { "name": "type", "type": "u8" },
+          { "name": "value", "type": "i32" }
+        ] },
+        { "name": "icon_key", "type": "string" },
+        { "name": "display_id", "type": "u32" },
+        { "name": "flags", "type": "u32" }
+      ],
+      "doc": "La plantilla visible de un objeto. found = 0 si no existe o aún no está publicada en esta versión (el resto de campos va vacío). quality: 0 chatarra (gris), 1 común (blanco), 2 poco común (verde), 3 raro (azul), 4 épico (morado). bonding: 0 no se liga, 1 al recoger, 2 al equipar, 3 al usar, 4 misión. stats.type: 1 ataque, 2 defensa, 3 energía, 4 vida, 5 crítico (décimas de punto), 6 recuperación de energía. Precios en cornados. flags: 1 no se destruye, 2 no se vende, 4 conjurado."
+    },
+    {
+      "opcode": "0x0902",
+      "name": "SMSG_ITEM_INSTANCE_DATA",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        { "name": "item_guid", "type": "u64" },
+        { "name": "entry", "type": "u32" },
+        { "name": "count", "type": "u32" },
+        { "name": "durability", "type": "u32" },
+        { "name": "max_durability", "type": "u32" },
+        { "name": "bound", "type": "u8" },
+        { "name": "charges", "type": "u16" },
+        { "name": "creator_guid", "type": "u64" }
+      ],
+      "doc": "Estado de un objeto concreto del jugador. Llega al entrar en el mundo (uno por objeto) y cada vez que se crea, se liga o cambia su pila o sus cargas. creator_guid = 0 si no es fabricado."
+    },
+    {
+      "opcode": "0x0903",
+      "name": "SMSG_DURABILITY_UPDATE",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        { "name": "items", "type": "array", "of": [
+          { "name": "item_guid", "type": "u64" },
+          { "name": "durability", "type": "u32" },
+          { "name": "max_durability", "type": "u32" }
+        ] }
+      ],
+      "doc": "Durabilidad nueva de los objetos que han cambiado (muerte, plañidera, reparación). durability = 0 con max_durability > 0 es un objeto roto: no da estadísticas."
+    }
+  ]
+}
