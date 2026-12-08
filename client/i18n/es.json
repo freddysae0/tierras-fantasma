@@ -278,5 +278,6 @@
 	"EQUIP_SLOT_14": "Mano principal",
 	"EQUIP_SLOT_15": "Mano secundaria",
 	"EQUIP_SLOT_16": "A distancia",
-	"WORLD_NO_PATH": "No hay camino hasta ahí."
+	"WORLD_NO_PATH": "No hay camino hasta ahí.",
+	"MAP_TITLE": "Mapa"
 }

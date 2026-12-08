@@ -39,6 +39,7 @@ func _ready() -> void:
 	add_child(hud)
 	hud.setup(units, chat, battle, view, my_guid)
 	hud.setup_inventory(inventory)
+	hud.map_window.cache = controller.cache
 	hud.logout_requested.connect(func() -> void: Game.world.send_fields(Opcodes.CMSG_LOGOUT_REQUEST, {}))
 	hud.quit_requested.connect(func() -> void: Game.quit(0, "menu_quit"))
 	controller.chunks_announced.connect(view.keep_only)
@@ -104,6 +105,7 @@ func _process(delta: float) -> void:
 		player.tick(_input_direction())
 	player_view.set_local_position(player.position, player.facing)
 	hud.minimap.player_position = player.position
+	hud.map_window.player_position = player.position
 	_update_status()
 
 
@@ -202,6 +204,13 @@ func _after_ready() -> void:
 		hud.battle_window.open()
 		await get_tree().create_timer(0.5).timeout
 	if await Game.take_shot("world"):
+		hud.battle_window.close()
+		hud.bags_window.open()
+		hud.map_window.open()
+		hud.map_window.position = Vector2(8, 56)
+		hud.bags_window.position = Vector2(470, 120)
+		await get_tree().create_timer(0.3).timeout
+		await Game.take_shot("world_windows")
 		Game.quit(0, "shots_done")
 
 

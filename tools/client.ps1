@@ -74,7 +74,8 @@ switch ($Command) {
     $override = Join-Path $Project 'override.cfg'
     Set-Content -Path $override -Encoding ascii -Value "[display]`nwindow/size/no_focus=true`nwindow/size/window_width_override=1280`nwindow/size/window_height_override=720"
     try {
-      & $Godot --path $Project -- --mock --mute $position "--shots=$dir" @GameArgs
+      # --quit-after: a safety net so a broken screen never leaves the game open.
+      & $Godot --path $Project -- --mock --mute --quit-after=60 $position "--shots=$dir" @GameArgs
       $code = $LASTEXITCODE
     } finally {
       Remove-Item $override -ErrorAction SilentlyContinue

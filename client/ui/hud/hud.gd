@@ -22,6 +22,7 @@ var battle_window := BattleWindow.new()
 var character_window := CharacterWindow.new()
 var options_window := OptionsWindow.new()
 var bags_window := BagsWindow.new()
+var map_window := WorldMapWindow.new()
 var inventory: InventoryState
 var menu := PanelContainer.new()
 var loading := UiKit.label("WORLD_LOADING", "Loading")
@@ -36,6 +37,7 @@ func setup(unit_state: UnitState, chat_controller: ChatController, battle_contro
 	target_frame.setup(state, 0)
 	minimap.view = view
 	minimap.my_guid = my_guid
+	map_window.view = view
 	chat_frame.setup(chat)
 	xp_bar.setup(state)
 	battle_window.setup(battle)
@@ -121,7 +123,7 @@ func _ready() -> void:
 	bottom_right.add_child(UiKit.button("HUD_BAGS", func() -> void: bags_window.toggle(), "BagsButton"))
 	add_child(bottom_right)
 
-	for w in [battle_window, character_window, options_window, bags_window]:
+	for w in [battle_window, character_window, options_window, bags_window, map_window]:
 		add_child(w)
 
 	loading.set_anchors_preset(Control.PRESET_CENTER)
@@ -175,7 +177,7 @@ func set_target(guid: int) -> void:
 
 func handle_key(event: InputEvent) -> bool:
 	if event.is_action_pressed("ui_cancel"):
-		for w in [options_window, battle_window, character_window, bags_window]:
+		for w in [options_window, battle_window, character_window, bags_window, map_window]:
 			if w.visible:
 				w.close()
 				return true
@@ -194,6 +196,9 @@ func handle_key(event: InputEvent) -> bool:
 		return true
 	if event.is_action_pressed("open_bags"):
 		bags_window.toggle()
+		return true
+	if event.is_action_pressed("open_map"):
+		map_window.toggle()
 		return true
 	return false
 

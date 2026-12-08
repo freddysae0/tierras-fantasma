@@ -225,3 +225,18 @@ func test_no_route_to_an_unwalkable_tile() -> void:
 func test_same_tile_goes_straight_to_the_point() -> void:
 	var route := Pathfinder.find_path(Vector2(1.2, 1.2), Vector2(1.8, 1.7), func(_x: int, _y: int) -> bool: return true)
 	assert_eq(route, [Vector2(1.8, 1.7)] as Array[Vector2])
+
+
+func test_world_map_knows_cached_chunks_only() -> void:
+	var cache := ChunkCache.new("user://test_chunk_cache_map")
+	cache.clear()
+	cache.save_chunk(MockWorld.new().chunk(1, 3, 4))
+	var view := WorldView.new()
+	add_child_autofree(view)
+	view.map_id = 1
+	var map := WorldMapWindow.new()
+	map.view = view
+	map.cache = cache
+	var known := map.known_chunks()
+	assert_eq(known.keys(), [Vector2i(3, 4)])
+	cache.clear()

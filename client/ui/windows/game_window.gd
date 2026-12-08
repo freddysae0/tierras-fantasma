@@ -43,6 +43,7 @@ func toggle() -> void:
 
 func open() -> void:
 	visible = true
+	move_to_front()
 	if not _positions.has(name):
 		position = (get_viewport_rect().size - get_combined_minimum_size()) / 2
 	_on_open()
@@ -50,6 +51,12 @@ func open() -> void:
 
 func close() -> void:
 	visible = false
+
+
+## A click anywhere on the window brings it to the front (as in WoW).
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		move_to_front()
 
 
 ## Override to refresh the contents when the window opens.
