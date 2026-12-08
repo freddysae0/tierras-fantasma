@@ -479,6 +479,54 @@ enum class CraftResult : std::uint8_t {
     CRAFT_UNAVAILABLE = 12,
 };
 
+// Tipo de mensaje de chat (14-chat.md). WHISPER_INFORM solo lo envía el servidor: la copia que recibe quien susurra (R10).
+enum class ChatMsgType : std::uint8_t {
+    CHAT_MSG_SAY = 0,
+    CHAT_MSG_YELL = 1,
+    CHAT_MSG_EMOTE = 2,
+    CHAT_MSG_WHISPER = 3,
+    CHAT_MSG_WHISPER_INFORM = 4,
+    CHAT_MSG_PARTY = 5,
+    CHAT_MSG_GUILD = 6,
+    CHAT_MSG_FACTION = 7,
+    CHAT_MSG_CHANNEL = 8,
+};
+
+// Motivo de SMSG_CHAT_RESTRICTED (14-chat.md). NEW_CHARACTER e INVALID_LINK quedan reservados para cuando se implementen R27 y R23.
+enum class ChatRestriction : std::uint8_t {
+    CHAT_RESTRICTED_MUTED = 0,
+    CHAT_RESTRICTED_THROTTLED = 1,
+    CHAT_RESTRICTED_DUPLICATE = 2,
+    CHAT_RESTRICTED_FILTERED = 3,
+    CHAT_RESTRICTED_TOO_LONG = 4,
+    CHAT_RESTRICTED_NEW_CHARACTER = 5,
+    CHAT_RESTRICTED_NOT_IN_TRADE_AREA = 6,
+    CHAT_RESTRICTED_READ_ONLY_CHANNEL = 7,
+    CHAT_RESTRICTED_INVALID_LINK = 8,
+    CHAT_RESTRICTED_NO_REPLY_TARGET = 9,
+    CHAT_RESTRICTED_NOT_IN_GROUP = 10,
+    CHAT_RESTRICTED_NOT_IN_GUILD = 11,
+    CHAT_RESTRICTED_UNAVAILABLE = 12,
+    CHAT_RESTRICTED_INVALID_TYPE = 13,
+};
+
+// Aviso de SMSG_CHANNEL_NOTIFY (R13).
+enum class ChatChannelNotify : std::uint8_t {
+    CHANNEL_JOINED = 0,
+    CHANNEL_LEFT = 1,
+    CHANNEL_ZONE_CHANGED = 2,
+    CHANNEL_NOT_MEMBER = 3,
+    CHANNEL_UNKNOWN = 4,
+};
+
+// Tipo de SMSG_SERVER_MESSAGE: texto amarillo del sistema, anuncio a todos, aviso de defensa de la zona o salida de un comando.
+enum class ServerMessageKind : std::uint8_t {
+    SERVER_MSG_INFO = 0,
+    SERVER_MSG_ANNOUNCE = 1,
+    SERVER_MSG_DEFENSE = 2,
+    SERVER_MSG_COMMAND = 3,
+};
+
 // Estado del ciclo de batalla (R3).
 enum class BattleStatus : std::uint8_t {
     BATTLE_OPEN = 0,
@@ -665,6 +713,14 @@ enum class Opcode : std::uint16_t {
     SMSG_CRAFT_START = 0x0D21,  // worldserver · recipe_id:u32, cast_ms:u32, remaining:u8
     SMSG_CRAFT_RESULT = 0x0D22,  // worldserver · result:CraftResult, recipe_id:u32, item_id:u32, count:u32, skill_after:u16
     CMSG_CRAFT_CANCEL = 0x0D23,  // worldserver · sin campos
+    CMSG_MESSAGECHAT = 0x0E00,  // worldserver · chat_type:ChatMsgType, target_name:string, channel_id:u32, text:string
+    SMSG_MESSAGECHAT = 0x0E01,  // worldserver · message_id:u64, chat_type:ChatMsgType, channel_id:u32, sender_guid:u64, sender_name:string, sender_flags:u8, language_garbled:u8, text:string
+    SMSG_CHAT_PLAYER_NOT_AVAILABLE = 0x0E02,  // worldserver · target_name:string
+    CMSG_JOIN_CHANNEL = 0x0E03,  // worldserver · channel_id:u32
+    CMSG_LEAVE_CHANNEL = 0x0E04,  // worldserver · channel_id:u32
+    SMSG_CHANNEL_NOTIFY = 0x0E05,  // worldserver · notify:ChatChannelNotify, channel_id:u32, zone_id:u32
+    SMSG_CHAT_RESTRICTED = 0x0E06,  // worldserver · reason:ChatRestriction, seconds_left:u32
+    SMSG_SERVER_MESSAGE = 0x0E07,  // worldserver · kind:ServerMessageKind, text:string
     CMSG_BATTLE_STATE_QUERY = 0x1201,  // worldserver · sin campos
     SMSG_BATTLE_STATE = 0x1202,  // worldserver · battle_id:u32, status:BattleStatus, bell_at_utc:u64, seconds_left:u32, brechas:[brecha_id:u32, region_id:u32, owner:u8, category_id:u16, in_grace:u8, can_attack:u8, can_defend:u8, own_estimate:BattleEstimate], choice_brecha_id:u32, choice_side:BattleSide, choice_mode:BattleDruidMode, choice_supplies:[item_id:u32]
     CMSG_BATTLE_CHOOSE = 0x1203,  // worldserver · brecha_id:u32, side:BattleSide, druid_mode:BattleDruidMode, supplies:[item_id:u32]
@@ -815,6 +871,14 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::SMSG_CRAFT_START: return 2;
         case Opcode::SMSG_CRAFT_RESULT: return 2;
         case Opcode::CMSG_CRAFT_CANCEL: return 2;
+        case Opcode::CMSG_MESSAGECHAT: return 2;
+        case Opcode::SMSG_MESSAGECHAT: return 2;
+        case Opcode::SMSG_CHAT_PLAYER_NOT_AVAILABLE: return 2;
+        case Opcode::CMSG_JOIN_CHANNEL: return 2;
+        case Opcode::CMSG_LEAVE_CHANNEL: return 2;
+        case Opcode::SMSG_CHANNEL_NOTIFY: return 2;
+        case Opcode::SMSG_CHAT_RESTRICTED: return 2;
+        case Opcode::SMSG_SERVER_MESSAGE: return 1;
         case Opcode::CMSG_BATTLE_STATE_QUERY: return 2;
         case Opcode::SMSG_BATTLE_STATE: return 2;
         case Opcode::CMSG_BATTLE_CHOOSE: return 2;
@@ -965,6 +1029,14 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::SMSG_CRAFT_START: return "SMSG_CRAFT_START";
         case Opcode::SMSG_CRAFT_RESULT: return "SMSG_CRAFT_RESULT";
         case Opcode::CMSG_CRAFT_CANCEL: return "CMSG_CRAFT_CANCEL";
+        case Opcode::CMSG_MESSAGECHAT: return "CMSG_MESSAGECHAT";
+        case Opcode::SMSG_MESSAGECHAT: return "SMSG_MESSAGECHAT";
+        case Opcode::SMSG_CHAT_PLAYER_NOT_AVAILABLE: return "SMSG_CHAT_PLAYER_NOT_AVAILABLE";
+        case Opcode::CMSG_JOIN_CHANNEL: return "CMSG_JOIN_CHANNEL";
+        case Opcode::CMSG_LEAVE_CHANNEL: return "CMSG_LEAVE_CHANNEL";
+        case Opcode::SMSG_CHANNEL_NOTIFY: return "SMSG_CHANNEL_NOTIFY";
+        case Opcode::SMSG_CHAT_RESTRICTED: return "SMSG_CHAT_RESTRICTED";
+        case Opcode::SMSG_SERVER_MESSAGE: return "SMSG_SERVER_MESSAGE";
         case Opcode::CMSG_BATTLE_STATE_QUERY: return "CMSG_BATTLE_STATE_QUERY";
         case Opcode::SMSG_BATTLE_STATE: return "SMSG_BATTLE_STATE";
         case Opcode::CMSG_BATTLE_CHOOSE: return "CMSG_BATTLE_CHOOSE";

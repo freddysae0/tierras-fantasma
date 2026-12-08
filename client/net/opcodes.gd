@@ -132,6 +132,18 @@ enum GatherResult { GATHER_OK = 0, GATHER_NO_NODE = 1, GATHER_DEPLETED = 2, GATH
 ## Resultado de fabricar una unidad (13 R12-R19). CRAFT_FAILED = la tirada falló y se perdió la mitad de los materiales.
 enum CraftResult { CRAFT_OK = 0, CRAFT_FAILED = 1, CRAFT_UNKNOWN_RECIPE = 2, CRAFT_SKILL_TOO_LOW = 3, CRAFT_MISSING_REAGENTS = 4, CRAFT_NO_TOOL = 5, CRAFT_NO_STATION = 6, CRAFT_INV_FULL = 7, CRAFT_INTERRUPTED = 8, CRAFT_IN_COMBAT = 9, CRAFT_BUSY = 10, CRAFT_DEAD = 11, CRAFT_UNAVAILABLE = 12 }
 
+## Tipo de mensaje de chat (14-chat.md). WHISPER_INFORM solo lo envía el servidor: la copia que recibe quien susurra (R10).
+enum ChatMsgType { CHAT_MSG_SAY = 0, CHAT_MSG_YELL = 1, CHAT_MSG_EMOTE = 2, CHAT_MSG_WHISPER = 3, CHAT_MSG_WHISPER_INFORM = 4, CHAT_MSG_PARTY = 5, CHAT_MSG_GUILD = 6, CHAT_MSG_FACTION = 7, CHAT_MSG_CHANNEL = 8 }
+
+## Motivo de SMSG_CHAT_RESTRICTED (14-chat.md). NEW_CHARACTER e INVALID_LINK quedan reservados para cuando se implementen R27 y R23.
+enum ChatRestriction { CHAT_RESTRICTED_MUTED = 0, CHAT_RESTRICTED_THROTTLED = 1, CHAT_RESTRICTED_DUPLICATE = 2, CHAT_RESTRICTED_FILTERED = 3, CHAT_RESTRICTED_TOO_LONG = 4, CHAT_RESTRICTED_NEW_CHARACTER = 5, CHAT_RESTRICTED_NOT_IN_TRADE_AREA = 6, CHAT_RESTRICTED_READ_ONLY_CHANNEL = 7, CHAT_RESTRICTED_INVALID_LINK = 8, CHAT_RESTRICTED_NO_REPLY_TARGET = 9, CHAT_RESTRICTED_NOT_IN_GROUP = 10, CHAT_RESTRICTED_NOT_IN_GUILD = 11, CHAT_RESTRICTED_UNAVAILABLE = 12, CHAT_RESTRICTED_INVALID_TYPE = 13 }
+
+## Aviso de SMSG_CHANNEL_NOTIFY (R13).
+enum ChatChannelNotify { CHANNEL_JOINED = 0, CHANNEL_LEFT = 1, CHANNEL_ZONE_CHANGED = 2, CHANNEL_NOT_MEMBER = 3, CHANNEL_UNKNOWN = 4 }
+
+## Tipo de SMSG_SERVER_MESSAGE: texto amarillo del sistema, anuncio a todos, aviso de defensa de la zona o salida de un comando.
+enum ServerMessageKind { SERVER_MSG_INFO = 0, SERVER_MSG_ANNOUNCE = 1, SERVER_MSG_DEFENSE = 2, SERVER_MSG_COMMAND = 3 }
+
 ## Estado del ciclo de batalla (R3).
 enum BattleStatus { BATTLE_OPEN = 0, BATTLE_LOCKED = 1, BATTLE_RESOLVING = 2, BATTLE_PUBLISHED = 3 }
 
@@ -283,6 +295,14 @@ const CMSG_CRAFT := 0x0D20  # worldserver
 const SMSG_CRAFT_START := 0x0D21  # worldserver
 const SMSG_CRAFT_RESULT := 0x0D22  # worldserver
 const CMSG_CRAFT_CANCEL := 0x0D23  # worldserver
+const CMSG_MESSAGECHAT := 0x0E00  # worldserver
+const SMSG_MESSAGECHAT := 0x0E01  # worldserver
+const SMSG_CHAT_PLAYER_NOT_AVAILABLE := 0x0E02  # worldserver
+const CMSG_JOIN_CHANNEL := 0x0E03  # worldserver
+const CMSG_LEAVE_CHANNEL := 0x0E04  # worldserver
+const SMSG_CHANNEL_NOTIFY := 0x0E05  # worldserver
+const SMSG_CHAT_RESTRICTED := 0x0E06  # worldserver
+const SMSG_SERVER_MESSAGE := 0x0E07  # worldserver
 const CMSG_BATTLE_STATE_QUERY := 0x1201  # worldserver
 const SMSG_BATTLE_STATE := 0x1202  # worldserver
 const CMSG_BATTLE_CHOOSE := 0x1203  # worldserver
@@ -430,6 +450,14 @@ const NAMES := {
 	SMSG_CRAFT_START: "SMSG_CRAFT_START",
 	SMSG_CRAFT_RESULT: "SMSG_CRAFT_RESULT",
 	CMSG_CRAFT_CANCEL: "CMSG_CRAFT_CANCEL",
+	CMSG_MESSAGECHAT: "CMSG_MESSAGECHAT",
+	SMSG_MESSAGECHAT: "SMSG_MESSAGECHAT",
+	SMSG_CHAT_PLAYER_NOT_AVAILABLE: "SMSG_CHAT_PLAYER_NOT_AVAILABLE",
+	CMSG_JOIN_CHANNEL: "CMSG_JOIN_CHANNEL",
+	CMSG_LEAVE_CHANNEL: "CMSG_LEAVE_CHANNEL",
+	SMSG_CHANNEL_NOTIFY: "SMSG_CHANNEL_NOTIFY",
+	SMSG_CHAT_RESTRICTED: "SMSG_CHAT_RESTRICTED",
+	SMSG_SERVER_MESSAGE: "SMSG_SERVER_MESSAGE",
 	CMSG_BATTLE_STATE_QUERY: "CMSG_BATTLE_STATE_QUERY",
 	SMSG_BATTLE_STATE: "SMSG_BATTLE_STATE",
 	CMSG_BATTLE_CHOOSE: "CMSG_BATTLE_CHOOSE",
@@ -578,6 +606,14 @@ const MIN_STATE := {
 	SMSG_CRAFT_START: STATE_IN_WORLD,
 	SMSG_CRAFT_RESULT: STATE_IN_WORLD,
 	CMSG_CRAFT_CANCEL: STATE_IN_WORLD,
+	CMSG_MESSAGECHAT: STATE_IN_WORLD,
+	SMSG_MESSAGECHAT: STATE_IN_WORLD,
+	SMSG_CHAT_PLAYER_NOT_AVAILABLE: STATE_IN_WORLD,
+	CMSG_JOIN_CHANNEL: STATE_IN_WORLD,
+	CMSG_LEAVE_CHANNEL: STATE_IN_WORLD,
+	SMSG_CHANNEL_NOTIFY: STATE_IN_WORLD,
+	SMSG_CHAT_RESTRICTED: STATE_IN_WORLD,
+	SMSG_SERVER_MESSAGE: STATE_AUTHENTICATED,
 	CMSG_BATTLE_STATE_QUERY: STATE_IN_WORLD,
 	SMSG_BATTLE_STATE: STATE_IN_WORLD,
 	CMSG_BATTLE_CHOOSE: STATE_IN_WORLD,
@@ -726,6 +762,14 @@ const SERVICE := {
 	SMSG_CRAFT_START: "worldserver",
 	SMSG_CRAFT_RESULT: "worldserver",
 	CMSG_CRAFT_CANCEL: "worldserver",
+	CMSG_MESSAGECHAT: "worldserver",
+	SMSG_MESSAGECHAT: "worldserver",
+	SMSG_CHAT_PLAYER_NOT_AVAILABLE: "worldserver",
+	CMSG_JOIN_CHANNEL: "worldserver",
+	CMSG_LEAVE_CHANNEL: "worldserver",
+	SMSG_CHANNEL_NOTIFY: "worldserver",
+	SMSG_CHAT_RESTRICTED: "worldserver",
+	SMSG_SERVER_MESSAGE: "worldserver",
 	CMSG_BATTLE_STATE_QUERY: "worldserver",
 	SMSG_BATTLE_STATE: "worldserver",
 	CMSG_BATTLE_CHOOSE: "worldserver",
@@ -874,6 +918,14 @@ const FIELDS := {
 	SMSG_CRAFT_START: [["recipe_id", "u32"], ["cast_ms", "u32"], ["remaining", "u8"]],
 	SMSG_CRAFT_RESULT: [["result", "u8"], ["recipe_id", "u32"], ["item_id", "u32"], ["count", "u32"], ["skill_after", "u16"]],
 	CMSG_CRAFT_CANCEL: [],
+	CMSG_MESSAGECHAT: [["chat_type", "u8"], ["target_name", "string"], ["channel_id", "u32"], ["text", "string"]],
+	SMSG_MESSAGECHAT: [["message_id", "u64"], ["chat_type", "u8"], ["channel_id", "u32"], ["sender_guid", "u64"], ["sender_name", "string"], ["sender_flags", "u8"], ["language_garbled", "u8"], ["text", "string"]],
+	SMSG_CHAT_PLAYER_NOT_AVAILABLE: [["target_name", "string"]],
+	CMSG_JOIN_CHANNEL: [["channel_id", "u32"]],
+	CMSG_LEAVE_CHANNEL: [["channel_id", "u32"]],
+	SMSG_CHANNEL_NOTIFY: [["notify", "u8"], ["channel_id", "u32"], ["zone_id", "u32"]],
+	SMSG_CHAT_RESTRICTED: [["reason", "u8"], ["seconds_left", "u32"]],
+	SMSG_SERVER_MESSAGE: [["kind", "u8"], ["text", "string"]],
 	CMSG_BATTLE_STATE_QUERY: [],
 	SMSG_BATTLE_STATE: [["battle_id", "u32"], ["status", "u8"], ["bell_at_utc", "u64"], ["seconds_left", "u32"], ["brechas", "array", [["brecha_id", "u32"], ["region_id", "u32"], ["owner", "u8"], ["category_id", "u16"], ["in_grace", "u8"], ["can_attack", "u8"], ["can_defend", "u8"], ["own_estimate", "u8"]]], ["choice_brecha_id", "u32"], ["choice_side", "u8"], ["choice_mode", "u8"], ["choice_supplies", "array", [["item_id", "u32"]]]],
 	CMSG_BATTLE_CHOOSE: [["brecha_id", "u32"], ["side", "u8"], ["druid_mode", "u8"], ["supplies", "array", [["item_id", "u32"]]]],

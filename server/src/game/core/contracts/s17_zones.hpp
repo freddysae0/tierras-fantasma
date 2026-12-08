@@ -21,6 +21,7 @@ struct ZoneInfo {
     Faction owner = Faction::none;  // none = contested
     bool sanctuary = false;         // no PvP at all
     bool rest_area = false;         // inn or capital
+    bool capital = false;           // added by 14: the trade channel only works in capitals of your faction (R14)
 };
 
 class IZones {
