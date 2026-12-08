@@ -12,4 +12,4 @@ Estructura:
 
 Qué hay que pintar: [`docs/arte/catalogo-de-assets.md`](../docs/arte/catalogo-de-assets.md).
 
-**Estado:** lotes 1a y 1b hechos: terreno base v0.1 (36 tiles) y transiciones v0.1 (144 tiles).
+**Estado:** lotes 1a y 1b hechos: texturas de terreno v0.1 (9 texturas de 128 × 128), transiciones v0.1 (9 parejas × 16 formas) y 26 calcomanías de suelo.

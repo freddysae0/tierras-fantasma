@@ -54,8 +54,10 @@ def check_size(sprite: Sprite, frame: Image.Image) -> list[Problem]:
     problems = []
     if sprite.width % 16 or sprite.height % 16:
         problems.append(Problem("size", f"{sprite.width}x{sprite.height} is not a multiple of 16"))
-    if sprite.kind == "tile" and (sprite.width, sprite.height) != (32, 32):
-        problems.append(Problem("size", "terrain tiles are 32x32"))
+    if sprite.kind == "tile":
+        expected = (128, 128) if "texture" in sprite.tags else (32, 32)
+        if (sprite.width, sprite.height) != expected:
+            problems.append(Problem("size", f"terrain {'textures' if 'texture' in sprite.tags else 'tiles'} are {expected[0]}x{expected[1]}"))
     for i, rows in enumerate(sprite.frames):
         if len(rows) != sprite.height or any(len(r) != sprite.width for r in rows):
             problems.append(Problem("size", f"frame {i} grid does not match {sprite.width}x{sprite.height}"))
@@ -152,10 +154,14 @@ def check_noise(sprite: Sprite, frame: Image.Image) -> list[Problem]:
                 continue
             total += 1
             near = list(_neighbours(px, x, y, w, h, wrap))
-            if len(near) == 4 and all(n != c for n in near):
+            # only inside opaque areas: a thin blade next to transparency is a
+            # drawn line, not noise
+            if len(near) == 4 and all(n[3] == 255 and n != c for n in near):
                 isolated += 1
     ratio = isolated / total if total else 0
-    if ratio > MAX_ISOLATED_RATIO:
+    # a flower centre or a highlight is one deliberate pixel: tiny sprites need
+    # a few speckles, not just a high ratio, to count as noisy
+    if ratio > MAX_ISOLATED_RATIO and isolated >= 4:
         return [Problem("noise", f"{ratio:.0%} isolated pixels (max {MAX_ISOLATED_RATIO:.0%}): detail without noise")]
     return []
 

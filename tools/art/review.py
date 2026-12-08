@@ -58,16 +58,34 @@ def lpc_references(ref: Path) -> list[tuple[str, Image.Image]]:
     return refs
 
 
-def tile_field(images: list[Image.Image], cols: int, rows: int, seed: int) -> Image.Image:
-    rng = random.Random(seed)
-    w, h = images[0].size
-    field = Image.new("RGBA", (w * cols, h * rows))
+DECALS_FOR = {"grass": "grass", "dirt": "dirt", "sand": "sand", "rock": "rock", "breach_ground": "breach"}
+
+
+def decal_images(group: str) -> list[Image.Image]:
+    return [Image.open(p).convert("RGBA") for p in sorted((BUILD / "png").glob(f"terrain.decal_{group}@*.png"))]
+
+
+def world_field(texture: Image.Image, cols: int, rows: int, decals: list[Image.Image], seed: int) -> Image.Image:
+    """What the world will show: the cell at (x mod 4, y mod 4) of the 128 px
+    texture in each tile, plus decals at free positions chosen with the seed."""
+    field = Image.new("RGBA", (cols * 32, rows * 32))
     for y in range(rows):
         for x in range(cols):
-            # like the world: mostly the calm tile, sometimes a detailed one
-            image = images[0] if rng.random() < 0.6 or len(images) == 1 else rng.choice(images[1:])
-            field.alpha_composite(image, (x * w, y * h))
+            cell = texture.crop(((x % 4) * 32, (y % 4) * 32, (x % 4) * 32 + 32, (y % 4) * 32 + 32))
+            field.alpha_composite(cell, (x * 32, y * 32))
+    scatter_decals(field, decals, seed)
     return field
+
+
+def scatter_decals(field: Image.Image, decals: list[Image.Image], seed: int, density: float = 0.35) -> None:
+    """About `density` decals per tile, anywhere (not aligned to the grid)."""
+    if not decals:
+        return
+    rng = random.Random(seed)
+    count = int(field.width * field.height / 1024 * density)
+    for _ in range(count):
+        decal = rng.choice(decals)
+        field.alpha_composite(decal, (rng.randrange(-8, field.width - 8), rng.randrange(-8, field.height - 8)))
 
 
 def transition_panel(outputs: list[str]) -> Image.Image:
@@ -85,7 +103,7 @@ def transition_panel(outputs: list[str]) -> Image.Image:
             tiles[index] = load_png(output)
     strip = Image.new("RGBA", (16 * 34, 32))
     for i in range(16):
-        strip.alpha_composite(tiles[i], (i * 34, 0))
+        strip.alpha_composite(tiles[i].crop((0, 0, 32, 32)), (i * 34, 0))
     cols, rows = 10, 6
     rng = random.Random(len(outputs) + len(outputs[0]))
     # blobs of A rather than pure salt and pepper, so shapes look like terrain
@@ -100,7 +118,9 @@ def transition_panel(outputs: list[str]) -> Image.Image:
     for y in range(rows):
         for x in range(cols):
             index = points[y][x] + 2 * points[y][x + 1] + 4 * points[y + 1][x] + 8 * points[y + 1][x + 1]
-            world.alpha_composite(tiles[index], (x * 32, y * 32))
+            sheet = tiles[index]
+            cell = sheet.crop(((x % 4) * 32, (y % 4) * 32, (x % 4) * 32 + 32, (y % 4) * 32 + 32))
+            world.alpha_composite(cell, (x * 32, y * 32))
     panel = Image.new("RGBA", (max(strip.width, world.width), world.height + 40), BACKGROUND)
     panel.alpha_composite(strip, (0, 0))
     panel.alpha_composite(world, (0, 40))
@@ -112,7 +132,7 @@ def make_sheet(prefix: str, ref: Path, scale: int) -> Path:
     families: dict[str, list[str]] = defaultdict(list)
     failed: set[str] = set()
     for sprite_id, entry in report["sprites"].items():
-        if not sprite_id.startswith(prefix):
+        if not sprite_id.startswith(tuple(prefix.split(","))):
             continue
         for output in entry["outputs"]:
             families[family(output)].append(output)
@@ -125,17 +145,14 @@ def make_sheet(prefix: str, ref: Path, scale: int) -> Path:
             panels.append((name + ("  ✗ QA" if name in failed else ""), transition_panel(outputs)))
             continue
         images = [load_png(o) for o in sorted(outputs)]
-        if images[0].size == (32, 32) and name.startswith("terrain."):
-            animated = any("#" in o for o in outputs)
-            field = tile_field(images if not animated else images[:1], 6, 3, seed=len(name))
-            strip = Image.new("RGBA", (len(images) * 36, 32))
-            for i, image in enumerate(images):
-                strip.alpha_composite(image, (i * 36, 0))
-            panel = Image.new("RGBA", (max(field.width, strip.width), field.height + 40), BACKGROUND)
-            panel.alpha_composite(strip, (0, 0))
-            panel.alpha_composite(field, (0, 40))
+        if name.startswith("terrain.") and images[0].size == (128, 128):
+            group = DECALS_FOR.get(name.split(".", 1)[1])
+            field = world_field(images[0], 12, 6, decal_images(group) if group else [], seed=len(name))
+            panel = Image.new("RGBA", (128 + 8 + field.width, field.height), BACKGROUND)
+            panel.alpha_composite(images[0], (0, 0))  # the texture itself
+            panel.alpha_composite(field, (136, 0))     # the texture in the world, with decals
         else:
-            grass = load_png("terrain.grass@0") if (BUILD / "png" / "terrain.grass@0.png").exists() else None
+            grass = load_png("terrain.grass") if (BUILD / "png" / "terrain.grass.png").exists() else None
             width = sum(i.width + 8 for i in images)
             height = max(i.height for i in images)
             panel = Image.new("RGBA", (width, height), BACKGROUND)
@@ -180,7 +197,7 @@ def make_sheet(prefix: str, ref: Path, scale: int) -> Path:
             draw.text((x, y + pad - 2), label, fill=TEXT)
             sheet.alpha_composite(panel.resize((panel.width * scale, panel.height * scale), Image.NEAREST), (x, y + pad + label_h))
         y += height
-    out = BUILD / "review" / f"{prefix or 'all'}.png"
+    out = BUILD / "review" / f"{(prefix or 'all').replace(',', '+')[:60]}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out)
     return out

@@ -16,9 +16,10 @@ Complementa a la [guía de arte](guia-de-arte.md) (estilo LPC, reglas y cómo se
 
 ### Reglas de los conjuntos de terreno
 
-- **Base:** 4 tiles por terreno: el liso y 3 con detalle para romper la repetición (la guía LPC: centro casi liso, detalle de vez en cuando).
-- **Transición:** el terreno A sobre el B con el sistema de **esquinas de Godot** (*terrain set* en modo "match corners"): **16 tiles** por pareja. Siempre se dibuja el terreno "de encima" (el más alto o el que se superpone) sobre el de debajo.
-- **Animados:** el agua y la lava llevan 4 fotogramas a 6 fps.
+- **Textura, no tile suelto:** cada terreno es **una textura de 128 × 128** que se repite sin costuras (4 × 4 tiles de 32 × 32). El mundo pone en la casilla `(x, y)` el trozo `(x mod 4, y mod 4)` de la textura. Así el dibujo se repite cada 128 px en vez de cada tile y no se ve la rejilla. (Decisión del 2026-12-08: con tiles de 32 px repetidos se notaba la repetición, sobre todo en el agua.)
+- **Detalles sueltos:** flores, piedras, matojos, conchas o grietas no van dentro de las texturas. Son **calcomanías** de 16 × 16 (`terrain.decal_*`) que el generador del mundo esparce con la semilla en posiciones libres, sin alinearse a la rejilla.
+- **Transición:** el terreno A sobre el B con el sistema de **esquinas de Godot** (*match corners*): **16 formas** por pareja, índice = TL + 2·TR + 4·BL + 8·BR (1 = esa esquina es A). Cada forma es una hoja de 128 × 128 con la misma forma en sus 16 casillas, cada una rellena con su trozo de las texturas, y el mundo coge la casilla `(x mod 4, y mod 4)`, igual que con el terreno liso. Siempre se dibuja el terreno "de encima" sobre el de debajo.
+- **Animados:** el agua y la lava llevan 4 fotogramas a 6 fps (la textura entera y sus transiciones).
 - **Acantilados:** 20 piezas por material (caras, esquinas interiores y exteriores, remates y rampa).
 
 ---
@@ -29,66 +30,66 @@ Complementa a la [guía de arte](guia-de-arte.md) (estilo LPC, reglas y cómo se
 
 | id | Qué es | Tamaño | Variantes | Uds | Versión |
 |---|---|---|---|---|---|
-| terrain.grass | Hierba templada (bosque templado, valles de San Borondón) | 32×32 | 4 seed | 4 | 0.1 |
-| terrain.dirt | Tierra apisonada (caminos, plazas de aldea) | 32×32 | 4 seed | 4 | 0.1 |
-| terrain.sand | Arena de playa | 32×32 | 4 seed | 4 | 0.1 |
-| terrain.water_shallow | Agua poco profunda, animada | 32×32 | 4 fotogramas | 4 | 0.1 |
-| terrain.water_deep | Agua profunda (mar y lagos), animada | 32×32 | 4 fotogramas | 4 | 0.1 |
-| terrain.rock | Roca desnuda de montaña (granito) | 32×32 | 4 seed | 4 | 0.1 |
-| terrain.cobble | Adoquín de pueblo | 32×32 | 4 seed | 4 | 0.1 |
-| terrain.farmland | Campo arado | 32×32 | 4 seed | 4 | 0.1 |
-| terrain.breach_ground | Suelo rasgado por una Brecha (tierra agrietada con luz del Otro Mundo) | 32×32 | 4 seed | 4 | 0.1 |
-| terrain.grass_dry | Hierba seca (estepa) | 32×32 | 4 seed | 4 | 0.2 |
-| terrain.moss | Musgo y líquenes (tundra, taiga) | 32×32 | 4 seed | 4 | 0.2 |
-| terrain.mud | Barro y turba (pantano) | 32×32 | 4 seed | 4 | 0.2 |
-| terrain.water_swamp | Agua de pantano, animada | 32×32 | 4 fotogramas | 4 | 0.2 |
-| terrain.snow | Nieve | 32×32 | 4 seed | 4 | 0.2 |
-| terrain.ice | Hielo | 32×32 | 4 seed | 4 | 0.2 |
-| terrain.desert | Arena de desierto, con ondas | 32×32 | 4 seed | 4 | 0.2 |
-| terrain.ash | Ceniza volcánica (Thule) | 32×32 | 4 seed | 4 | 0.2 |
-| terrain.lava | Lava, animada (Thule) | 32×32 | 4 fotogramas | 4 | 0.2 |
-| terrain.flagstone | Losas de piedra (castillos, capitales) | 32×32 | 4 seed | 4 | 0.2 |
-| terrain.floor_wood | Suelo de madera (interiores) | 32×32 | 4 seed | 4 | 0.2 |
-| terrain.floor_stone | Suelo de piedra (interiores) | 32×32 | 4 seed | 4 | 0.2 |
-| terrain.cave | Suelo de cueva y galería de mina | 32×32 | 4 seed | 4 | 0.2 |
-| terrain.white_stone | Piedra blanca élfica (Tír na Ceo) | 32×32 | 4 seed | 4 | 0.3 |
-| terrain.basalt | Piedra volcánica pulida (Gorthul) | 32×32 | 4 seed | 4 | 0.3 |
-| terrain.planks_ship | Tablas de barco viejo (Último Puerto) | 32×32 | 4 seed | 4 | 0.3 |
-| terrain.otherworld | Suelo del Otro Mundo (dentro de las Brechas grandes) | 32×32 | 4 seed | 4 | + |
+| terrain.grass | Hierba templada (bosque templado, valles de San Borondón) | 128×128 | 1 textura (4×4 tiles) | 1 | 0.1 |
+| terrain.dirt | Tierra apisonada (caminos, plazas de aldea) | 128×128 | 1 textura (4×4 tiles) | 1 | 0.1 |
+| terrain.sand | Arena de playa | 128×128 | 1 textura (4×4 tiles) | 1 | 0.1 |
+| terrain.water_shallow | Agua poco profunda, animada | 128×128 | 4 fotogramas | 4 | 0.1 |
+| terrain.water_deep | Agua profunda (mar y lagos), animada | 128×128 | 4 fotogramas | 4 | 0.1 |
+| terrain.rock | Roca desnuda de montaña (granito) | 128×128 | 1 textura (4×4 tiles) | 1 | 0.1 |
+| terrain.cobble | Adoquín de pueblo | 128×128 | 1 textura (4×4 tiles) | 1 | 0.1 |
+| terrain.farmland | Campo arado | 128×128 | 1 textura (4×4 tiles) | 1 | 0.1 |
+| terrain.breach_ground | Suelo rasgado por una Brecha (tierra agrietada con luz del Otro Mundo) | 128×128 | 1 textura (4×4 tiles) | 1 | 0.1 |
+| terrain.grass_dry | Hierba seca (estepa) | 128×128 | 1 textura (4×4 tiles) | 1 | 0.2 |
+| terrain.moss | Musgo y líquenes (tundra, taiga) | 128×128 | 1 textura (4×4 tiles) | 1 | 0.2 |
+| terrain.mud | Barro y turba (pantano) | 128×128 | 1 textura (4×4 tiles) | 1 | 0.2 |
+| terrain.water_swamp | Agua de pantano, animada | 128×128 | 4 fotogramas | 4 | 0.2 |
+| terrain.snow | Nieve | 128×128 | 1 textura (4×4 tiles) | 1 | 0.2 |
+| terrain.ice | Hielo | 128×128 | 1 textura (4×4 tiles) | 1 | 0.2 |
+| terrain.desert | Arena de desierto, con ondas | 128×128 | 1 textura (4×4 tiles) | 1 | 0.2 |
+| terrain.ash | Ceniza volcánica (Thule) | 128×128 | 1 textura (4×4 tiles) | 1 | 0.2 |
+| terrain.lava | Lava, animada (Thule) | 128×128 | 4 fotogramas | 4 | 0.2 |
+| terrain.flagstone | Losas de piedra (castillos, capitales) | 128×128 | 1 textura (4×4 tiles) | 1 | 0.2 |
+| terrain.floor_wood | Suelo de madera (interiores) | 128×128 | 1 textura (4×4 tiles) | 1 | 0.2 |
+| terrain.floor_stone | Suelo de piedra (interiores) | 128×128 | 1 textura (4×4 tiles) | 1 | 0.2 |
+| terrain.cave | Suelo de cueva y galería de mina | 128×128 | 1 textura (4×4 tiles) | 1 | 0.2 |
+| terrain.white_stone | Piedra blanca élfica (Tír na Ceo) | 128×128 | 1 textura (4×4 tiles) | 1 | 0.3 |
+| terrain.basalt | Piedra volcánica pulida (Gorthul) | 128×128 | 1 textura (4×4 tiles) | 1 | 0.3 |
+| terrain.planks_ship | Tablas de barco viejo (Último Puerto) | 128×128 | 1 textura (4×4 tiles) | 1 | 0.3 |
+| terrain.otherworld | Suelo del Otro Mundo (dentro de las Brechas grandes) | 128×128 | 1 textura (4×4 tiles) | 1 | + |
 
 ### 1.2 Transiciones (16 tiles por pareja, esquinas de Godot)
 
 | id | Qué es | Tamaño | Variantes | Uds | Versión |
 |---|---|---|---|---|---|
-| terrain.t.grass_dirt | Hierba sobre tierra | 32×32 | 16 draw | 16 | 0.1 |
-| terrain.t.grass_sand | Hierba sobre arena | 32×32 | 16 draw | 16 | 0.1 |
-| terrain.t.sand_water_shallow | Arena sobre agua somera (orilla) | 32×32 | 16 draw | 16 | 0.1 |
-| terrain.t.water_shallow_deep | Agua somera sobre profunda | 32×32 | 16 draw | 16 | 0.1 |
-| terrain.t.grass_rock | Hierba sobre roca | 32×32 | 16 draw | 16 | 0.1 |
-| terrain.t.grass_cobble | Hierba sobre adoquín | 32×32 | 16 draw | 16 | 0.1 |
-| terrain.t.grass_farmland | Hierba sobre campo arado | 32×32 | 16 draw | 16 | 0.1 |
-| terrain.t.grass_breach | Hierba sobre suelo de Brecha | 32×32 | 16 draw | 16 | 0.1 |
-| terrain.t.grass_water_shallow | Hierba sobre agua somera (ríos) | 32×32 | 16 draw | 16 | 0.1 |
-| terrain.t.grass_grass_dry | Hierba sobre hierba seca | 32×32 | 16 draw | 16 | 0.2 |
-| terrain.t.grass_moss | Hierba sobre musgo | 32×32 | 16 draw | 16 | 0.2 |
-| terrain.t.grass_mud | Hierba sobre barro | 32×32 | 16 draw | 16 | 0.2 |
-| terrain.t.mud_water_swamp | Barro sobre agua de pantano | 32×32 | 16 draw | 16 | 0.2 |
-| terrain.t.snow_grass | Nieve sobre hierba | 32×32 | 16 draw | 16 | 0.2 |
-| terrain.t.snow_rock | Nieve sobre roca | 32×32 | 16 draw | 16 | 0.2 |
-| terrain.t.snow_moss | Nieve sobre musgo | 32×32 | 16 draw | 16 | 0.2 |
-| terrain.t.ice_water_deep | Hielo sobre agua profunda | 32×32 | 16 draw | 16 | 0.2 |
-| terrain.t.grass_dry_desert | Hierba seca sobre desierto | 32×32 | 16 draw | 16 | 0.2 |
-| terrain.t.desert_rock | Desierto sobre roca | 32×32 | 16 draw | 16 | 0.2 |
-| terrain.t.ash_rock | Ceniza sobre roca | 32×32 | 16 draw | 16 | 0.2 |
-| terrain.t.ash_lava | Ceniza sobre lava | 32×32 | 16 draw | 16 | 0.2 |
-| terrain.t.moss_rock | Musgo sobre roca | 32×32 | 16 draw | 16 | 0.2 |
-| terrain.t.grass_flagstone | Hierba sobre losas | 32×32 | 16 draw | 16 | 0.2 |
-| terrain.t.dirt_cobble | Tierra sobre adoquín | 32×32 | 16 draw | 16 | 0.2 |
-| terrain.t.cave_rock | Suelo de cueva sobre roca de cueva | 32×32 | 16 draw | 16 | 0.2 |
-| terrain.t.grass_white_stone | Hierba sobre piedra blanca | 32×32 | 16 draw | 16 | 0.3 |
-| terrain.t.ash_basalt | Ceniza sobre piedra volcánica | 32×32 | 16 draw | 16 | 0.3 |
-| terrain.t.sand_planks_ship | Arena sobre tablas de barco | 32×32 | 16 draw | 16 | 0.3 |
-| terrain.t.breach_otherworld | Suelo de Brecha sobre suelo del Otro Mundo | 32×32 | 16 draw | 16 | + |
+| terrain.t.grass_dirt | Hierba sobre tierra | 128×128 | 16 formas de esquina | 16 | 0.1 |
+| terrain.t.grass_sand | Hierba sobre arena | 128×128 | 16 formas de esquina | 16 | 0.1 |
+| terrain.t.sand_water_shallow | Arena sobre agua somera (orilla) | 128×128 | 16 formas de esquina | 16 | 0.1 |
+| terrain.t.water_shallow_deep | Agua somera sobre profunda | 128×128 | 16 formas de esquina | 16 | 0.1 |
+| terrain.t.grass_rock | Hierba sobre roca | 128×128 | 16 formas de esquina | 16 | 0.1 |
+| terrain.t.grass_cobble | Hierba sobre adoquín | 128×128 | 16 formas de esquina | 16 | 0.1 |
+| terrain.t.grass_farmland | Hierba sobre campo arado | 128×128 | 16 formas de esquina | 16 | 0.1 |
+| terrain.t.grass_breach | Hierba sobre suelo de Brecha | 128×128 | 16 formas de esquina | 16 | 0.1 |
+| terrain.t.grass_water_shallow | Hierba sobre agua somera (ríos) | 128×128 | 16 formas de esquina | 16 | 0.1 |
+| terrain.t.grass_grass_dry | Hierba sobre hierba seca | 128×128 | 16 formas de esquina | 16 | 0.2 |
+| terrain.t.grass_moss | Hierba sobre musgo | 128×128 | 16 formas de esquina | 16 | 0.2 |
+| terrain.t.grass_mud | Hierba sobre barro | 128×128 | 16 formas de esquina | 16 | 0.2 |
+| terrain.t.mud_water_swamp | Barro sobre agua de pantano | 128×128 | 16 formas de esquina | 16 | 0.2 |
+| terrain.t.snow_grass | Nieve sobre hierba | 128×128 | 16 formas de esquina | 16 | 0.2 |
+| terrain.t.snow_rock | Nieve sobre roca | 128×128 | 16 formas de esquina | 16 | 0.2 |
+| terrain.t.snow_moss | Nieve sobre musgo | 128×128 | 16 formas de esquina | 16 | 0.2 |
+| terrain.t.ice_water_deep | Hielo sobre agua profunda | 128×128 | 16 formas de esquina | 16 | 0.2 |
+| terrain.t.grass_dry_desert | Hierba seca sobre desierto | 128×128 | 16 formas de esquina | 16 | 0.2 |
+| terrain.t.desert_rock | Desierto sobre roca | 128×128 | 16 formas de esquina | 16 | 0.2 |
+| terrain.t.ash_rock | Ceniza sobre roca | 128×128 | 16 formas de esquina | 16 | 0.2 |
+| terrain.t.ash_lava | Ceniza sobre lava | 128×128 | 16 formas de esquina | 16 | 0.2 |
+| terrain.t.moss_rock | Musgo sobre roca | 128×128 | 16 formas de esquina | 16 | 0.2 |
+| terrain.t.grass_flagstone | Hierba sobre losas | 128×128 | 16 formas de esquina | 16 | 0.2 |
+| terrain.t.dirt_cobble | Tierra sobre adoquín | 128×128 | 16 formas de esquina | 16 | 0.2 |
+| terrain.t.cave_rock | Suelo de cueva sobre roca de cueva | 128×128 | 16 formas de esquina | 16 | 0.2 |
+| terrain.t.grass_white_stone | Hierba sobre piedra blanca | 128×128 | 16 formas de esquina | 16 | 0.3 |
+| terrain.t.ash_basalt | Ceniza sobre piedra volcánica | 128×128 | 16 formas de esquina | 16 | 0.3 |
+| terrain.t.sand_planks_ship | Arena sobre tablas de barco | 128×128 | 16 formas de esquina | 16 | 0.3 |
+| terrain.t.breach_otherworld | Suelo de Brecha sobre suelo del Otro Mundo | 128×128 | 16 formas de esquina | 16 | + |
 
 ### 1.3 Acantilados, orillas y detalles de terreno
 
@@ -101,6 +102,14 @@ Complementa a la [guía de arte](guia-de-arte.md) (estilo LPC, reglas y cómo se
 | terrain.cliff_cave | Pared de cueva y mina | 32×32 | 20 draw | 20 | 0.2 |
 | terrain.foam | Espuma de orilla, animada (se superpone a la transición arena-agua) | 32×32 | 4 fotogramas × 4 lados | 16 | 0.1 |
 | terrain.waterfall | Cascada (cabeza, cuerpo, pie), animada | 32×32 | 3 piezas × 4 fotogramas | 12 | 0.2 |
+| terrain.decal_grass | Calcomanías de hierba: matas, trébol, flores blancas, amarillas y azules, piedra, seta | 16×16 | 8 draw | 8 | 0.1 |
+| terrain.decal_dirt | Calcomanías de tierra: guijarros, piedra, grieta, charco, raíz | 16×16 | 6 draw | 6 | 0.1 |
+| terrain.decal_sand | Calcomanías de arena: concha, estrella de mar, algas, guijarro, restos de concha | 16×16 | 5 draw | 5 | 0.1 |
+| terrain.decal_rock | Calcomanías de roca: musgo, liquen, grieta, gravilla | 16×16 | 4 draw | 4 | 0.1 |
+| terrain.decal_breach | Calcomanías del suelo de Brecha: esquirla, cristal, ceniza | 16×16 | 3 draw | 3 | 0.1 |
+| terrain.decal_snow | Calcomanías de nieve: huellas, carámbano, ramita | 16×16 | 4 draw | 4 | 0.2 |
+| terrain.decal_swamp | Calcomanías de pantano: juncos pequeños, burbujas, hojas | 16×16 | 4 draw | 4 | 0.2 |
+| terrain.decal_ash | Calcomanías de ceniza: brasas, piedra pómez, grieta humeante | 16×16 | 4 draw | 4 | 0.2 |
 | terrain.path_decal | Huellas y rodadas sobre tierra (calcomanías) | 32×32 | 6 draw | 6 | 0.1 |
 | terrain.stairs_stone | Escaleras de piedra para acantilados | 32×64 | 3 draw | 3 | 0.2 |
 | terrain.bridge_wood | Puente de madera (inicio, tramo, fin; horizontal y vertical) | 32×32 | 6 draw | 6 | 0.1 |
@@ -602,7 +611,7 @@ Fuente **bitmap propia**, dibujada por Claude en estilo LPC (no se usan fuentes 
 
 | Grupo | v0.1 | Completo |
 |---|---|---|
-| 1. Terreno | 228 | 717 |
+| 1. Terreno | 233 | 689 |
 | 2. Naturaleza | 86 | 161 |
 | 3. Construcciones | 157 | 558 |
 | 4. Criaturas (hojas) | 7 | 44 |
@@ -611,7 +620,7 @@ Fuente **bitmap propia**, dibujada por Claude en estilo LPC (no se usan fuentes 
 | 7. Piezas de personaje (hojas) | 15 | 33 |
 | 8. Efectos (fotogramas) | 123 | 183 |
 | 9. Fuente (hojas) | 1 | 2 |
-| **Total** | **982** | **2.367** |
+| **Total** | **987** | **2.339** |
 
 Los totales los recalcula `python tools/art/catalog.py` a partir de las tablas; si no cuadran con este resumen, manda el script y se corrige el resumen.
 

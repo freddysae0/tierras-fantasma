@@ -13,10 +13,12 @@ little noise; where the result passes 0.5 the pixel is A. The noise repeats
 every 32 px and the blend at an edge depends only on that edge's 2 corners,
 so any two tiles that share an edge join without a step.
 
-The inside of A and B is copied from their calm base tile (@0), so a
-transition sits seamlessly next to plain terrain. On the border, A gets a
-dark side where it faces down (light comes from above) and a light lip
-elsewhere, and B gets a cast shadow under A.
+Terrains are 128 x 128 textures (4 x 4 tiles) and the world uses the part
+at (x mod 4, y mod 4). So each transition is also a 128 x 128 sheet: the same
+corner shape in all 16 cells, each cell filled with its own part of the A and
+B textures. Whatever cell the world picks, the inside continues the plain
+terrain next to it. On the border, A gets a dark side where it faces down
+(light comes from above) and a light lip elsewhere, and B gets a cast shadow.
 """
 
 from __future__ import annotations
@@ -30,7 +32,8 @@ from sprite import REPO, Sprite, from_pixels
 
 BASE = REPO / "art" / "sprites" / "terrain"
 OUT = BASE / "t"
-SIZE = 32
+SIZE = 32       # one tile
+SHEET = 128     # one texture: 4 x 4 tiles
 
 
 @dataclass
@@ -65,11 +68,8 @@ PAIRS = [
 # ------------------------------------------------------------------ textures
 
 def base_frames(terrain: str) -> list[list[list[str]]]:
-    """Palette names of the calm base tile, one grid per animation frame."""
-    path = BASE / f"{terrain}@0.sprite"
-    if not path.exists():
-        path = BASE / f"{terrain}.sprite"  # animated terrains (water) have a single file
-    sprite = Sprite.load(path)
+    """Palette names of the terrain texture (128 x 128), one grid per animation frame."""
+    sprite = Sprite.load(BASE / f"{terrain}.sprite")
     return [[[sprite.legend[c] for c in row] for row in rows] for rows in sprite.frames]
 
 
@@ -125,36 +125,41 @@ def mask_pixel(index: int, x: int, y: int, noise) -> bool:
 # ------------------------------------------------------------------ painting
 
 def paint(pair: Pair, index: int, a_frames, b_frames, noise) -> list[list[list[str]]]:
+    """A 128 x 128 sheet: the corner shape `index` in each of the 4 x 4 cells."""
     m = mask(index, noise)
 
     def is_a(x, y):
-        return m[y % SIZE][x % SIZE] if 0 <= x < SIZE and 0 <= y < SIZE else _outside(index, x, y, noise)
+        return m[y][x] if 0 <= x < SIZE and 0 <= y < SIZE else _outside(index, x, y, noise)
 
     frames = []
-    count = max(len(a_frames), len(b_frames))
-    for f in range(count):
+    for f in range(max(len(a_frames), len(b_frames))):
         a, b = a_frames[f % len(a_frames)], b_frames[f % len(b_frames)]
-        grid = [[a[y][x] if m[y][x] else b[y][x] for x in range(SIZE)] for y in range(SIZE)]
-        for y in range(SIZE):
-            for x in range(SIZE):
-                if m[y][x]:
-                    # A: dark side when B is just below (1 or 2 px), light lip elsewhere
-                    for depth, color in enumerate(pair.a_dark, start=1):
-                        if not is_a(x, y + depth) and all(is_a(x, y + d) for d in range(0, depth)):
-                            grid[y][x] = color
-                            break
-                    else:
-                        if pair.a_light and (not is_a(x, y - 1) or not is_a(x - 1, y) or not is_a(x + 1, y)):
-                            grid[y][x] = pair.a_light
-                elif pair.fringe and _blade(x, y) and (is_a(x, y - 1) or is_a(x - 1, y) or is_a(x + 1, y)):
-                    grid[y][x] = pair.fringe  # a blade of grass over the edge
-                else:
-                    if pair.b_shadow and is_a(x, y - 1):
-                        grid[y][x] = pair.b_shadow
-                    elif pair.b_edge and (is_a(x - 1, y) or is_a(x + 1, y) or is_a(x, y + 1)):
-                        grid[y][x] = pair.b_edge
-        frames.append(grid)
+        sheet = [[""] * SHEET for _ in range(SHEET)]
+        for cy in range(0, SHEET, SIZE):
+            for cx in range(0, SHEET, SIZE):
+                for y in range(SIZE):
+                    for x in range(SIZE):
+                        sheet[cy + y][cx + x] = _pixel(pair, is_a, x, y, a[cy + y][cx + x], b[cy + y][cx + x])
+        frames.append(sheet)
     return frames
+
+
+def _pixel(pair: Pair, is_a, x: int, y: int, a_color: str, b_color: str) -> str:
+    if is_a(x, y):
+        # A: dark side when B is just below (1 or 2 px), light lip elsewhere
+        for depth, color in enumerate(pair.a_dark, start=1):
+            if not is_a(x, y + depth) and all(is_a(x, y + d) for d in range(depth)):
+                return color
+        if pair.a_light and (not is_a(x, y - 1) or not is_a(x - 1, y) or not is_a(x + 1, y)):
+            return pair.a_light
+        return a_color
+    if pair.fringe and _blade(x, y) and (is_a(x, y - 1) or is_a(x - 1, y) or is_a(x + 1, y)):
+        return pair.fringe  # a blade of grass over the edge
+    if pair.b_shadow and is_a(x, y - 1):
+        return pair.b_shadow
+    if pair.b_edge and (is_a(x - 1, y) or is_a(x + 1, y) or is_a(x, y + 1)):
+        return pair.b_edge
+    return b_color
 
 
 def _blade(x: int, y: int) -> bool:
@@ -193,7 +198,7 @@ def main() -> None:
         a_frames, b_frames = base_frames(pair.upper), base_frames(pair.lower)
         for index in range(16):
             frames = paint(pair, index, a_frames, b_frames, noise)
-            sprite = from_pixels(f"terrain.t.{pair.id}@{index}", "tile", frames, ["transition"])
+            sprite = from_pixels(f"terrain.t.{pair.id}@{index}", "tile", frames, ["transition", "texture"])
             sprite.save(OUT / pair.id / f"{index:02d}.sprite")
             written += 1
     print(f"{written} sprites written to {OUT.relative_to(REPO).as_posix()}")

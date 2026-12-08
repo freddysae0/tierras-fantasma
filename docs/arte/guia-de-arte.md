@@ -52,6 +52,8 @@ El pixel art no se dibuja con una herramienta: se **escribe**.
 
 **Control de calidad automático** (las reglas de la tabla de arriba que una máquina puede medir): tamaños múltiplos de 16, solo colores de la paleta, rampas con sombras hacia el morado y luces hacia el amarillo, nada de negro salvo en personajes, la única semitransparencia es la sombra `#322125` al 60 %, pocos colores por pieza, sin ruido ni tramado, tiles sin costuras, centro tranquilo en los tiles base, luz desde arriba, contraste con el suelo y margen transparente en los iconos. Lo que no se puede medir (si "se ve LPC") se decide en la hoja de revisión.
 
+**Que no se note la repetición:** cada terreno es una textura de 128 × 128 (4 × 4 tiles) y el mundo usa el trozo `(x mod 4, y mod 4)`, con sus transiciones recortadas igual. Los detalles pequeños (flores, piedras, grietas) son calcomanías que el generador del mundo esparce con la semilla, fuera de la rejilla. Las líneas continuas en una textura se leen como tablas o vetas de madera: el campo arado se dibuja con montoncitos de tierra sueltos, no con franjas. Las reglas están en el [catálogo](catalogo-de-assets.md#reglas-de-los-conjuntos-de-terreno).
+
 **Colisiones:** el movimiento es libre y las colisiones las calcula el servidor. Todo objeto que bloquea el paso lleva la etiqueta `blocks` y una forma en la cabecera de su sprite, en píxeles desde la esquina superior izquierda: `collision: rect x,y,w,h` o `collision: circle cx,cy,r`. Cubre solo la base (el tronco, no la copa), para que los personajes puedan pasar por detrás de la copa.
 
 **Para que el volumen sea viable:**

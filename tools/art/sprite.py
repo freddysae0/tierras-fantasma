@@ -32,6 +32,7 @@ of the sprite. Usually it covers only the base (the trunk, not the crown).
 from __future__ import annotations
 
 import json
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -156,8 +157,20 @@ class Sprite:
         return "\n".join(lines) + "\n" + body + "\n"
 
     def save(self, path: Path) -> None:
+        """Write the file only if it changed. On Windows the antivirus or the
+        search indexer can hold a file for a moment, so a failed write is retried."""
+        text = self.dump()
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(self.dump(), encoding="utf-8", newline="\n")
+        if path.exists() and path.read_text(encoding="utf-8") == text:
+            return
+        for attempt in range(5):
+            try:
+                path.write_text(text, encoding="utf-8", newline="\n")
+                return
+            except OSError:
+                if attempt == 4:
+                    raise
+                time.sleep(0.2 * (attempt + 1))
 
     # ---------- rendering ----------
 

@@ -88,6 +88,27 @@ class QualityChecks(unittest.TestCase):
         sprite = tile_from(rows)
         self.assertEqual(check_seamless(sprite, sprite.render(PALETTE)[0]), [])
 
+    def test_noise_counts_speckles_inside_areas_not_thin_lines(self):
+        from checks import check_noise
+        speckled = [["grass.2"] * 32 for _ in range(32)]
+        for y in range(1, 31, 2):
+            for x in range(1, 31, 3):
+                speckled[y][x] = "grass.4"
+        sprite = tile_from(speckled)
+        self.assertTrue(check_noise(sprite, sprite.render(PALETTE)[0]))
+        blades = [["clear"] * 16 for _ in range(16)]
+        for x in range(2, 14, 2):
+            blades[8][x] = "grass.3"  # loose blades of a tuft on transparency
+        decal = from_pixels("terrain.decal_test", "object", [blades], ["ground-decal"])
+        self.assertEqual(check_noise(decal, decal.render(PALETTE)[0]), [])
+
+    def test_terrain_textures_are_128_and_plain_tiles_32(self):
+        from checks import check_size
+        texture = from_pixels("terrain.test", "tile", [[["grass.2"] * 128 for _ in range(128)]], ["texture"])
+        self.assertEqual(check_size(texture, None), [])
+        small = from_pixels("terrain.test", "tile", [[["grass.2"] * 32 for _ in range(32)]], ["texture"])
+        self.assertTrue(check_size(small, None))
+
     def test_blocking_object_needs_a_collision_shape_inside_it(self):
         sprite = Sprite.parse(ICON)
         sprite.kind, sprite.tags = "object", {"blocks"}
