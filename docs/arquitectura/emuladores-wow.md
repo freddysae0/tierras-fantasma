@@ -74,7 +74,7 @@ Estudio (sin implementar nada todavía) de cómo están hechos los servidores qu
 
 | Para qué | Librería | Licencia |
 |---|---|---|
-| Red | ENet (UDP fiable) o una librería de WebSocket si hay versión web | MIT |
+| Red | ENet (UDP fiable) | MIT |
 | Base de datos | SQLite al principio, libpq (Postgres) después | Dominio público / PostgreSQL |
 | Contraseñas | Argon2 (implementación de referencia) | CC0 / Apache-2.0 |
 | Logs | spdlog | MIT |
@@ -88,7 +88,7 @@ Todas son de licencia permisiva: no obligan a nada.
 
 El multijugador de alto nivel de Godot (RPCs, `MultiplayerSynchronizer`, `MultiplayerSpawner`) **solo funciona si el servidor también es Godot**: su protocolo interno no está pensado para hablar con otro programa. Con un servidor C++ propio:
 
-- El cliente usa **la capa de red de bajo nivel de Godot**: `ENetConnection` (o `WebSocketPeer` si hay versión web) y paquetes en `PackedByteArray` con nuestros opcodes.
+- El cliente usa **la capa de red de bajo nivel de Godot**: `ENetConnection` y paquetes en `PackedByteArray` con nuestros opcodes.
 - Es exactamente como funciona WoW: un protocolo propio, con opcodes, entre el cliente y el servidor.
 - **A comprobar pronto:** Godot incluye su propia versión de ENet. Hay que hacer una prueba mínima de conexión con un servidor C++ que use ENet estándar (mismo número de canales, misma compresión, sin el DTLS propio de Godot) antes de dar la decisión por cerrada.
 

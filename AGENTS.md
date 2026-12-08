@@ -18,6 +18,7 @@ Se construye en público, con agentes, como hilo conductor de un curso de YouTub
 | El lore de cada raza, su cronología y **qué clases puede ser cada raza** (y por qué) | [`docs/lore/razas.md`](docs/lore/razas.md) |
 | El arte: qué se usa, la guía de estilo LPC, cómo se genera el pixel art y las licencias | [`docs/arte/guia-de-arte.md`](docs/arte/guia-de-arte.md) |
 | La arquitectura multijugador: authserver, worldserver, cuentas y personajes, bases de datos, protocolo, movimiento, batallas, stack del servidor | [`docs/arquitectura/multijugador.md`](docs/arquitectura/multijugador.md) |
+| El cliente: pantallas, interfaz, red, mundo, tests y fases | [`docs/arquitectura/cliente.md`](docs/arquitectura/cliente.md) |
 | Lo que aprendemos de los emuladores de WoW (TrinityCore, AzerothCore, CMaNGOS) | [`docs/arquitectura/emuladores-wow.md`](docs/arquitectura/emuladores-wow.md) |
 | **Cómo trabajamos (ODD): el protocolo que sigues en cada petición** | [`docs/proceso/odd.md`](docs/proceso/odd.md) |
 | Documentos de funcionalidades grandes en curso | [`odd/tasks/`](odd/tasks/) |
@@ -44,7 +45,7 @@ tierras-fantasma/
 1. **Ante cualquier duda de diseño o arquitectura, haz lo que hace World of Warcraft**: sus flujos y su estructura (cuenta con varios personajes, pantalla de creación, authserver y worldserver, lista de reinos, zonas iniciales por raza, profesiones principales y secundarias, habilidades raciales…). **Nunca copies** sus nombres, su lore, su arte ni sus razas o clases propias (Tauren, Draenei, Worgen, Pandaren, Caballero de la Muerte, Cazador de demonios, Evocador…).
 2. **Cliente:** Godot 4.7 con GDScript. Solo dibuja, anima, lee la entrada y enseña la interfaz.
 3. **Servidor:** C++ propio (CMake + Build Tools de MSVC), con **autoridad total**. El cliente pide; el servidor valida, decide y avisa. Nunca te fíes de lo que mande el cliente.
-4. **Red:** protocolo propio con opcodes sobre la red de bajo nivel de Godot (`ENetConnection` o `WebSocketPeer`). **No uses** el multijugador de alto nivel de Godot (RPCs, `MultiplayerSynchronizer`, `MultiplayerSpawner`).
+4. **Red:** protocolo propio con opcodes sobre **ENet** (`ENetConnection` de Godot, con DTLS). Sin versión web. **No uses** el multijugador de alto nivel de Godot (RPCs, `MultiplayerSynchronizer`, `MultiplayerSpawner`).
 5. **Servidor ligero:** el disco del autor es limitado. **Nada de Boost** ni dependencias grandes. Librerías pequeñas y de licencia permisiva (ver la tabla en `multijugador.md`).
 6. **Emuladores de WoW:** se estudian para aprender su arquitectura, **nunca se copia su código** (son GPL/AGPL y contaminarían la licencia del servidor).
 7. **Arte:** personajes del **generador LPC** con el filtro de licencias en CC0 + CC-BY + OGA-BY; **todo lo demás lo genera Claude**, pixel a pixel, siguiendo la guía de estilo LPC (tiles de 32 × 32). No se usan otras librerías de arte.
@@ -54,9 +55,9 @@ tierras-fantasma/
 11. **Observabilidad desde el día 1:** logs estructurados, métricas y trazas en los servidores.
 12. **Seguridad:** contraseñas con Argon2, TLS en todas las conexiones, límite de intentos de login, nunca datos sensibles en los logs.
 13. **Sin dinero real** en el juego.
+14. **Movimiento libre** (no por casillas), con predicción en el cliente y reconciliación con el servidor.
 
 ## Pendiente de decidir
-- ENet o WebSocket (¿tendrá versión para navegador?).
 - Título definitivo.
 - Horario de las batallas (España y Latinoamérica).
 - Alojamiento de los servidores.

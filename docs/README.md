@@ -6,6 +6,7 @@
 | `lore/` | [razas.md](lore/razas.md) | Cronología, historia de cada raza, tierras natales, habilidades raciales y tabla de razas y clases |
 | `arte/` | [guia-de-arte.md](arte/guia-de-arte.md) | Qué arte se usa, guía de estilo LPC, cómo se genera el pixel art y licencias |
 | `arquitectura/` | [multijugador.md](arquitectura/multijugador.md) | authserver y worldserver, cuentas y personajes, bases de datos, protocolo, movimiento, batallas, stack del servidor |
+| `arquitectura/` | [cliente.md](arquitectura/cliente.md) | El cliente Godot: flujos de pantallas, interfaz, red, mundo, tests, observabilidad y fases |
 | `arquitectura/` | [emuladores-wow.md](arquitectura/emuladores-wow.md) | Lo que aprendemos de TrinityCore, AzerothCore y CMaNGOS |
 | `proceso/` | [odd.md](proceso/odd.md) | Cómo trabajamos: Organic Driven Development (ODD) |
 

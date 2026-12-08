@@ -1,0 +1,211 @@
+# Arquitectura del cliente
+
+> **Estado:** spec, sin implementar. · **Motor:** Godot 4.7.2 (instalado con winget, plantillas de exportación 4.7.2 incluidas) · **Lenguaje:** GDScript · **Depende de:** [`multijugador.md`](multijugador.md), [`../arte/guia-de-arte.md`](../arte/guia-de-arte.md), las specs de cada sistema en [`../sistemas/`](../sistemas/)
+
+## Qué es
+
+El cliente es el juego que se descarga (solo escritorio: ENet no funciona en el navegador). **Dibuja, anima, lee la entrada y enseña la interfaz. Nunca decide nada que importe.** Todo lo que cambia el estado del juego es una **petición** al servidor, que valida, decide y avisa.
+
+Como en WoW, el cliente tiene dos mitades:
+1. **Fuera del mundo (glue screens):** login, lista de reinos, selección y creación de personaje, pantalla de carga.
+2. **Dentro del mundo:** el mapa (de casillas de 32 × 32, con movimiento libre por encima), los personajes, la interfaz (HUD) y las ventanas.
+
+## Cómo lo hace WoW
+
+- El cliente tiene los datos de contenido **en local** (los archivos DBC/DB2: razas, clases, hechizos, nombres) para pintar la interfaz sin preguntar, pero el servidor vuelve a validar todo.
+- Las **pantallas previas** (`GlueXML`) están separadas de la interfaz del mundo (`FrameXML`). Al salir del mundo se vuelve a la selección de personaje sin cerrar el juego.
+- El primer paquete al conectar lleva la **versión (build)** del cliente; si no coincide, el servidor no deja entrar.
+- La cuenta se **recuerda** (solo el nombre), nunca la contraseña.
+- Para borrar un personaje hay que **escribir una palabra** de confirmación.
+- La interfaz es una colección de **marcos** (frames) independientes: jugador, objetivo, minimapa, chat, barras de acción, bolsas, errores en rojo arriba al centro. Las teclas se pueden cambiar.
+
+Copiamos esos flujos y esa estructura; nunca su arte, sus nombres ni su código.
+
+## Decisiones
+
+| Tema | Decisión | Por qué |
+|---|---|---|
+| Resolución | Base lógica **960 × 540**, modo de estiramiento `viewport`, aspecto `expand`, escala **entera** | Pixel art nítido. A 1080p se ve a ×2 (30 × 17 casillas); a 1440p, ×2 con más mundo visible (1280 × 720). Lo que ve cada jugador lo limita igualmente el radio de visión del servidor |
+| Texturas | Filtro `nearest`, ajuste al píxel de transformaciones y vértices | Guía de arte |
+| Mundo | Un `TileMapLayer` por trozo de 64 × 64 casillas y por capa (suelo, decoración) | Se cargan y descargan por trozos, igual que en el servidor |
+| Entidades | Nodos con `y_sort` dentro de un contenedor común | Los personajes se tapan bien según su fila |
+| Personajes | Capas LPC compuestas en tiempo real + **shader de intercambio de paleta** | Los tonos de piel de cada raza y los colores de pelo y ropa salen de una sola hoja en blanco |
+| Red | **ENet** (`ENetConnection` de Godot), cifrado con **DTLS**. Capa `Transport` con dos implementaciones: `transport_enet.gd` y una **simulada** (`mock`) para desarrollar y testear sin servidor. Canales: uno fiable y ordenado (login, chat, inventario…) y uno no fiable secuenciado (movimiento) | Decisión de la persona (2026-12-08). Las pantallas y los tests no esperan al servidor |
+| Movimiento | **Libre** (no por casillas), en 8 direcciones con velocidad fija; el personaje LPC usa la más cercana de sus 4 direcciones de animación | Decisión de la persona (2026-12-08) |
+| Protocolo | Opcodes `CMSG_*` / `SMSG_*` con la cabecera del servidor: opcode `u16` + longitud `u16`, little-endian | El mismo formato que `server/` (ver `odd/tasks/esqueleto-del-servidor.md`, S5) |
+| Contenido | Razas, clases y textos se leen de **datos compartidos** con el servidor, nunca escritos en el código | Contenido por datos (`AGENTS.md`) |
+| Textos | Todo lo que ve el jugador sale de `client/i18n/es.csv` (traducciones de Godot); en el código solo claves | Convención del proyecto: textos en español fuera del código |
+| Tests | **GUT** (Godot Unit Test, MIT), en modo sin ventana (`--headless`) | El runner de tests más usado de Godot; corre sin abrir ventana |
+| Plataforma | Windows (después Linux y macOS si hace falta). Sin versión web | ENet no funciona en el navegador |
+
+## Estructura de `client/`
+
+```
+client/
+├── project.godot
+├── addons/gut/                runner de tests (MIT) · se descarga con permiso
+├── core/                      autoloads: Log, Settings, Game (estado global y cambio de pantallas)
+├── net/
+│   ├── transport.gd           interfaz común (connect, send, poll, señales)
+│   ├── transport_enet.gd      ENetConnection + DTLS
+│   ├── transport_mock.gd      servidor simulado (solo desarrollo y tests, fuera de la exportación)
+│   ├── byte_buffer.gd         lectura y escritura little-endian, con límites
+│   ├── packet.gd              cabecera opcode + longitud
+│   ├── opcodes.gd             tabla de opcodes (generada, ver "Protocolo compartido")
+│   └── handlers/              un manejador por grupo de opcodes (auth, personajes, mundo, chat…)
+├── screens/                   login/ realm_list/ character_select/ character_create/ loading/ world/
+├── world/                     chunk_cache.gd, chunk_view.gd, entity_manager.gd, camera, movimiento
+├── characters/                lpc_character.gd (compone las capas), palette_swap.gdshader, animaciones
+├── ui/
+│   ├── theme/                 tokens.json → theme.tres (design system, vídeo 10)
+│   ├── hud/                   unit_frame, target_frame, minimap, chat, xp_bar, action_bar, battle_panel, error_text
+│   └── windows/               bolsas, personaje, profesiones, mapa, opciones, teclas, menú
+├── i18n/es.csv                todos los textos del jugador
+├── assets/                    lo exportado de art/: tilesets, sprites, LPC, fuente, sonido
+├── tests/                     tests de GUT
+└── CREDITOS.md                autores de todas las piezas LPC (obligatorio)
+```
+
+## Protocolo compartido
+
+El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidido (2026-12-08):** una sola fuente, `shared/protocol/opcodes.json` (opcode, nombre, dirección, estado de sesión en que se acepta, campos), y un script `tools/protocol/gen.py` que genera `server/src/common/opcodes.hpp` y `client/net/opcodes.gd`. Un test en cada lado comprueba que su archivo generado está al día. Igual para el contenido que el cliente necesita para pintar la interfaz (razas, clases, combinaciones permitidas): `shared/data/*.json`, leído por los dos.
+
+## Los flujos
+
+### Arranque
+`boot` → lee los ajustes y los argumentos → abre el **login** (o entra solo con `--autologin`).
+
+### Login
+- Campos de cuenta y contraseña; casilla "Recordar cuenta" (guarda solo el nombre en `user://settings.cfg`).
+- Conexión cifrada (ENet con DTLS) al authserver. Mientras espera: "Conectando…", con botón Cancelar.
+- El primer mensaje lleva la **versión del protocolo**. Si no coincide, el servidor responde y el cliente muestra "Hay una versión nueva del juego. Actualízalo para entrar."
+- Errores con texto claro y sin decir cuál de los dos campos está mal: "Cuenta o contraseña incorrectas", "Demasiados intentos. Espera unos minutos.", "Esta cuenta está suspendida".
+- La contraseña se borra de la memoria al enviarla. El token de sesión vive solo en memoria, nunca en disco ni en los logs.
+- Enlace "Crear cuenta" (el registro con edad mínima y política de privacidad lo define la spec de cuentas).
+
+### Lista de reinos
+- Nombre, población (baja, media, alta, llena) y número de personajes del jugador en cada uno. Al principio solo hay uno, Brumaria; se recuerda el último elegido y se entra directo, como en WoW.
+
+### Selección de personaje
+- Lista a la derecha (hasta 10), personaje elegido en el centro animado, con nombre, nivel, raza, clase y zona.
+- Botones: **Entrar al mundo**, **Crear personaje**, **Borrar personaje** (pide escribir `BORRAR`), **Cambiar de reino**, **Volver** (al login).
+- Doble clic o Intro entra con el seleccionado. Se recuerda el último personaje usado.
+
+### Creación de personaje
+- Razas a la izquierda (Sello) y a la derecha (Velo); al elegir raza se ve su facción y un texto corto de su lore.
+- Clases: solo las permitidas para esa raza; las demás, grises, con un tooltip que explica por qué no (de `razas.md`).
+- Aspecto con flechas: cuerpo, tono de piel, cara, peinado, color de pelo, barba. Botón **Aleatorio**.
+- Vista previa animada, girando entre las 4 direcciones.
+- Nombre: el cliente solo comprueba lo evidente (2 a 12 letras) para avisar antes; **el servidor decide** (único, filtro de palabras) y el cliente enseña su error tal cual.
+
+### Pantalla de carga
+- Ilustración y un consejo o fragmento de lore. Barra de progreso hasta tener los trozos alrededor del personaje. Si tarda más de lo normal, "Esperando al servidor…".
+
+### En el mundo
+- **Trozos:** el servidor envía cada trozo de 64 × 64 casillas cuando el personaje se acerca. El cliente lo guarda en caché (`user://cache/chunks/<semilla>/<cx>_<cy>.bin`, con su versión) y no lo vuelve a pedir si la versión coincide. Se descargan de pantalla los que quedan lejos.
+- **Entidades:** el servidor manda un bloque de **creación** cuando algo entra en el radio de visión, **actualizaciones** solo de los campos que cambian y un bloque de **destrucción** cuando sale. El cliente nunca inventa entidades.
+- **Movimiento libre:** WASD o flechas mueven en 8 direcciones (la diagonal, normalizada para no ir más rápido); clic en el suelo calcula una ruta en el cliente y la sigue con las mismas entradas que el teclado.
+  - El cliente envía sus **entradas**, no su posición: dirección y número de secuencia, unas 20 veces por segundo (el ritmo del tick del servidor), por el canal no fiable.
+  - **Predicción:** el cliente se mueve al momento con el mismo código de movimiento que el servidor.
+  - **Reconciliación:** el servidor simula esas entradas con su tick, choca contra el terreno real (casillas no transitables y formas de colisión de los objetos) y devuelve la posición buena con la última secuencia procesada. El cliente parte de ella y vuelve a aplicar las entradas que el servidor aún no ha visto; si la diferencia es pequeña, la suaviza en unos fotogramas en vez de saltar.
+  - **Los demás jugadores** se ven con las posiciones del servidor, **interpoladas** unos 100 ms por detrás, para que se muevan suaves aunque lleguen paquetes con retraso.
+  - **El mismo cálculo en los dos lados:** el movimiento (velocidad, colisión, deslizarse por las paredes) se describe una vez en la spec de movimiento y se implementa en C++ y en GDScript. Un archivo de casos compartido (entradas → posiciones esperadas) se ejecuta en los dos lados para demostrar que coinciden.
+- **Acciones:** clic derecho (o `F`) sobre algo cercano envía "quiero interactuar con X". Lo que pasa (recolectar, hablar, fabricar) lo decide el servidor y lo describe la spec de cada sistema.
+- **Salir:** el menú tiene "Volver a la selección de personaje" y "Salir del juego", como en WoW.
+
+### Desconexión
+- Si se cae la conexión: "Se ha perdido la conexión con el servidor", con reintento automático unos segundos y después vuelta al login. Si el servidor cierra la sesión porque se ha entrado desde otro sitio: "Se ha iniciado sesión con esta cuenta desde otro lugar".
+
+## La interfaz (HUD) de la v0.1
+
+Disposición tipo WoW, con arte propio:
+
+| Marco | Dónde | Qué enseña |
+|---|---|---|
+| Jugador | Arriba a la izquierda | Retrato redondo, nombre, nivel, barra de energía |
+| Objetivo | A su derecha | El jugador o PNJ seleccionado (clic o `Tab`) |
+| Minimapa | Arriba a la derecha, redondo | Terreno cercano, jugadores de tu facción, nombre de la zona; botones de mapa y de **cuenta atrás a la campana** |
+| Chat | Abajo a la izquierda | Pestañas General, Facción y Sistema; `Intro` para escribir; comandos `/f`, `/g`, `/s` |
+| Barra de acciones | Abajo al centro | Habilidad racial y lo que vayan trayendo los sistemas |
+| Experiencia | Debajo de la barra de acciones | Nivel y progreso |
+| Bolsas | Abajo a la derecha | Botones que abren el inventario |
+| Errores | Arriba al centro, en rojo | Lo que el servidor rechaza ("Estás demasiado lejos") |
+| Panel de la Brecha | Ventana (`B`) | Cuenta atrás, elegir atacar o defender, resultado y crónica de la última batalla |
+
+Nombres sobre los personajes con el color de su facción, tooltips al pasar el ratón y ventanas que se mueven y recuerdan su posición.
+
+**Teclas por defecto** (todas se pueden cambiar en Opciones): WASD / flechas moverse (clic en el suelo para ir andando) · `Intro` chat · `B` Brecha · `I` bolsas · `C` personaje · `K` profesiones · `M` mapa · `Tab` siguiente objetivo · `Esc` cerrar ventana o menú · `F3` panel de depuración.
+
+**Design system:** colores, espaciados y tipografías son **tokens** en `ui/theme/tokens.json`, que se convierten en un `Theme` de Godot. Ningún marco escribe un color a mano.
+
+## Opciones del jugador
+Pantalla completa o ventana, escala del píxel (×1 a ×4, automática por defecto), escala de la interfaz, volumen general, música y efectos, teclas, idioma (solo español al principio). Se guardan en `user://settings.cfg`.
+
+## Arte y sonido que necesita el cliente
+
+| Qué | De dónde | Para cuándo |
+|---|---|---|
+| Personajes (cuerpo, cabezas, pelo, ropa, animaciones) | Generador LPC con el filtro CC0 + CC-BY + OGA-BY | Creación de personaje |
+| Terreno, naturaleza, pueblo, Brechas | Claude, pixel a pixel (`art/` + script de render) | Mundo |
+| Marcos, botones, barras, retratos, iconos | Claude | Interfaz |
+| Fuente pixel con todos los caracteres del español (á, ñ, ¿, ¡) | **Pendiente de decidir** (ver abajo) | Desde la primera pantalla |
+| Música y efectos | Pendiente; la regla de licencias de siempre | Más adelante |
+
+Hasta que exista el arte, el cliente usa **piezas provisionales** (cuadrados de color con su contorno) generadas por script, para no bloquear el código.
+
+## Observabilidad y depuración
+
+- **Logs** en JSON, una línea por evento, con el mismo formato que el servidor (`ts`, `level`, `service: "client"`, `event` y campos), en `user://logs/`, guardando los 5 últimos. Nunca contraseñas, tokens ni el texto del chat.
+- **Latencia:** un ping cada 5 segundos; el valor se ve en el panel de depuración y junto al minimapa.
+- **Panel `F3`:** FPS, ping, casilla y trozo actual, trozos en memoria, entidades visibles, paquetes por segundo en cada sentido, correcciones del servidor por minuto.
+- **Eventos clave:** `client.started`, `net.connected`, `net.disconnected` (con motivo), `auth.login_result`, `world.entered`, `world.chunk_loaded` (con tiempo), `move.corrected`, `client.error`.
+
+## Modos de prueba (argumentos de arranque)
+
+Para el curso, los tests y las capturas, sin tocar el juego a mano:
+
+| Argumento | Qué hace |
+|---|---|
+| `--server=host:puerto` | Servidor al que conectarse (por defecto, el local) |
+| `--mock` | Usa el servidor simulado: todo funciona sin servidor real |
+| `--autologin=cuenta` | Entra solo; la contraseña se lee de la variable de entorno `TF_PASSWORD`, nunca del argumento |
+| `--autochar=Nombre` | Entra al mundo con ese personaje |
+| `--shots=carpeta` | Recorre las pantallas y guarda una captura de cada una |
+| `--quit-after=N` | Se cierra tras N segundos |
+| `--mute`, `--window-position=x,y` | Sin sonido y en el segundo monitor (el autor puede estar jugando) |
+
+Antes de abrir una ventana del juego, **se pregunta** (`AGENTS.md`). Los tests de lógica corren sin ventana.
+
+## Rendimiento (objetivo)
+60 FPS a 1080p en el PC de referencia (RTX 3050) con 100 jugadores visibles; cargar un trozo cuesta menos de 2 ms de un fotograma; menos de 500 MB de memoria. Las mediciones no se hacen mientras el autor está jugando a otra cosa.
+
+## Seguridad
+- El cliente no guarda secretos: ni contraseña ni token en disco.
+- Valida el certificado TLS del servidor (en desarrollo, con un certificado propio fijado en la configuración local).
+- Todo lo que llega del servidor también se valida al leerlo: una longitud o un índice fuera de rango cierra la conexión con un error en el log, no rompe el juego.
+
+## Lo que necesitamos instalar o descargar
+
+| Qué | Estado |
+|---|---|
+| Godot 4.7.2 | Instalado |
+| Plantillas de exportación 4.7.2 | Instaladas |
+| GUT (tests, MIT) | Permiso dado (2026-12-08); se descarga del repositorio oficial al empezar C0, en `client/addons/gut/` |
+| Python | Instalado (ya lo usa `tools/agentes/sync.py`); para el render del pixel art y el generador de opcodes |
+| Fuente pixel | Pendiente de decidir |
+
+## Por fases
+
+| Fase | Qué incluye | Documento ODD |
+|---|---|---|
+| C0 · Esqueleto | Proyecto, estructura, ajustes de píxel, autoloads, logs, tests, argumentos, script de uso | [`odd/tasks/esqueleto-del-cliente.md`](../../odd/tasks/esqueleto-del-cliente.md) |
+| C1 · Red | `ByteBuffer`, paquetes, opcodes, transporte simulado y ENet con DTLS, ping | Mismo documento |
+| C2 · Cuentas y personajes | Login, reinos, selección, creación (con LPC), borrado, entrar al mundo | Cuando exista la spec de cuentas del servidor |
+| C3 · Mundo | Trozos, caché, `TileMapLayer`, cámara, entidades por visibilidad | Propio |
+| C4 · Movimiento | Movimiento libre: entradas, colisión, predicción, reconciliación, interpolación y casos compartidos con el servidor | Propio, con verificador independiente (contrato de red) |
+| C5 · Interfaz v0.1 | HUD, ventanas, chat, opciones, teclas, tokens | Propio |
+| C6 · Personajes LPC | Importación, composición de capas, paletas, animaciones, `CREDITOS.md` | Propio |
+| C7 · Exportación | Build de Windows | Pequeño |
+
+## Pendiente de decidir
+- **Fuente:** casi todas las fuentes pixel buenas son **OFL**, que no está en la lista de licencias permitidas (CC0, CC-BY, OGA-BY). O se permite OFL solo para fuentes, o la genera Claude como el resto del arte.

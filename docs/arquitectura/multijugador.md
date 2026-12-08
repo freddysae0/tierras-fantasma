@@ -8,7 +8,7 @@
 - **Servidores:** propios, en **C++** (`server/`), con la autoridad sobre todo. Dos programas, como en WoW:
   - **authserver:** registro, login, contraseñas, sesiones y lista de reinos.
   - **worldserver:** el reino. Lista de personajes, creación y todo el juego.
-- **Conexión:** protocolo propio con **opcodes** sobre la red de bajo nivel de Godot (`ENetConnection` o `WebSocketPeer` con `PackedByteArray`). El multijugador de alto nivel de Godot (RPCs, `MultiplayerSynchronizer`, `MultiplayerSpawner`) **no se usa**: solo funciona si el servidor también es Godot.
+- **Conexión:** protocolo propio con **opcodes** sobre **ENet** (`ENetConnection` de Godot en el cliente, ENet estándar en el servidor), cifrado con DTLS. El multijugador de alto nivel de Godot (RPCs, `MultiplayerSynchronizer`, `MultiplayerSpawner`) **no se usa**: solo funciona si el servidor también es Godot.
 
 ```
  Cliente Godot ──(1) login, TLS──► authserver ──► token de sesión + lista de reinos
@@ -73,8 +73,9 @@ SQLite para empezar; PostgreSQL cuando haga falta. Las consultas van en hilos ap
 
 ## Movimiento y acciones
 
-- **Por casillas.** El cliente envía la **intención** ("quiero ir a la casilla X"), no la posición.
-- El cliente mueve a su personaje al momento (**predicción**); el servidor valida (¿transitable?, ¿velocidad normal?) y, si no cuadra, lo corrige (**reconciliación**). A los demás jugadores se les ve con la posición del servidor, interpolada.
+- **Libre**, no por casillas (decisión de 2026-12-08). El cliente envía sus **entradas** (dirección y número de secuencia, unas 20 por segundo), no su posición.
+- El cliente mueve a su personaje al momento (**predicción**); el servidor simula las entradas en su tick, choca contra el terreno real y devuelve la posición buena con la última secuencia procesada, y el cliente corrige (**reconciliación**). A los demás jugadores se les ve con la posición del servidor, interpolada.
+- El cálculo del movimiento se implementa en C++ y en GDScript, y un archivo de casos compartido demuestra que los dos dan lo mismo. Detalle en [`cliente.md`](cliente.md).
 - **Cualquier acción** (atacar, recolectar, fabricar, comerciar, hablar) sigue la misma regla: el cliente pide, el servidor valida y aplica, y el resultado llega a todos los que lo tienen a la vista.
 - Nunca decide el cliente: inventario, experiencia, botín, resultado de una batalla, la hora de la campana.
 
@@ -86,7 +87,7 @@ No son tiempo real: son un **job programado** en el worldserver. A la hora de la
 
 | Para qué | Librería | Licencia |
 |---|---|---|
-| Red | ENet, o una librería de WebSocket si hay versión web | MIT |
+| Red | ENet | MIT |
 | Base de datos | SQLite, y libpq (PostgreSQL) después | Dominio público / PostgreSQL |
 | Contraseñas | Argon2 (implementación de referencia) | CC0 / Apache-2.0 |
 | Logs | spdlog | MIT |
@@ -101,6 +102,5 @@ Observabilidad: logs estructurados, métricas y trazas desde el primer día.
 - Si crece, cada continente puede ir a su propia máquina y viajar entre continentes es un traspaso entre servidores. Todos confían en el mismo authserver.
 
 ## Pendiente de decidir
-- **ENet o WebSocket:** ENet tiene menos latencia pero no funciona en la versión web; WebSocket funciona en escritorio y en web. Depende de si el juego tiene versión para navegador.
 - **Comprobar pronto** que `ENetConnection` de Godot (que trae su propia versión de ENet) conecta con un servidor C++ que use ENet estándar.
 - Dónde se alojan los servidores (un VPS basta al principio).

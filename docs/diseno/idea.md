@@ -1,6 +1,6 @@
 # Tierras Fantasma (título provisional)
 
-Un MMO 2D hecho en **Godot** (descargable y jugable en el navegador con la exportación web), construido en directo a lo largo del curso Software Engineer Senior 2027 y jugado por la comunidad del canal. Mundo medieval, historia real y mitología que resulta ser verdad, sobre un mundo enorme generado por semillas.
+Un MMO 2D hecho en **Godot** (descargable para escritorio; sin versión web, porque la red es ENet), construido en directo a lo largo del curso Software Engineer Senior 2027 y jugado por la comunidad del canal. Mundo medieval, historia real y mitología que resulta ser verdad, sobre un mundo enorme generado por semillas.
 
 > **Original de principio a fin:** las mecánicas son las clásicas del género (dos facciones, batallas cada pocas horas, crafteo, profesiones, clases y razas genéricas), pero el mundo, la historia, los nombres y el arte son nuestros.
 
@@ -48,7 +48,7 @@ Lo que se disputan son las **Brechas**: las rasgaduras del Velo repartidas por l
 
 ## El mundo: generado por semillas
 
-El mundo es **enorme** y no se dibuja a mano: se genera a partir de una **semilla**, un número del que sale siempre exactamente el mismo mundo. El servidor y el navegador de cada jugador generan el mismo terreno sin enviarse el mapa; la base de datos solo guarda **lo que los jugadores cambian** (una mina agotada, un castillo conquistado).
+El mundo es **enorme** y no se dibuja a mano: se genera a partir de una **semilla**, un número del que sale siempre exactamente el mismo mundo. **El servidor genera el terreno** y se lo envía al cliente por trozos cuando se acerca (una sola implementación del generador, validación del movimiento contra el terreno real y niebla de guerra de verdad; ver `docs/arquitectura/multijugador.md`). La base de datos solo guarda **lo que los jugadores cambian** (una mina agotada, un castillo conquistado).
 
 ### Cómo se genera, por capas
 1. **Continentes:** ruido (simplex) con *domain warping* para costas irregulares. Cada continente lleva el nombre de una isla fantasma de los mapas medievales: **San Borondón**, **Antilia**, **Hy-Brasil**, **Thule**, **Frislanda**…
@@ -183,7 +183,7 @@ Cada profesión nueva puede ser un momento del curso: se construye con el agente
 |---|---|---|
 | Diseñar el mundo, las facciones y las reglas | Spec, DDD, decisiones de diseño | 2 |
 | Generar el mundo con una semilla | Determinismo, generación por trozos, caché | 3 |
-| Moverse por el mundo con otros jugadores | Tiempo real, WebSockets, tick del servidor | 3 |
+| Moverse por el mundo con otros jugadores | Tiempo real, ENet, tick del servidor, predicción y reconciliación | 3 |
 | Batallas y botín | Que nadie haga trampas: servidor autoritativo | 4 |
 | Inventario y fabricación | Transacciones; el exploit de duplicar objetos | 5 |
 | Lanzamiento a la comunidad | Observabilidad, picos al publicar un vídeo | 6 |
