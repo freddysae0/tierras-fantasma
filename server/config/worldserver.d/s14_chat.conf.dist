@@ -1,0 +1,28 @@
+# System 14 · Chat (docs/sistemas/14-chat.md).
+# Filter rules, channels and faction languages live in server/data/s14_chat/.
+
+# R2: maximum length in Unicode characters (longer is rejected, never cut).
+Chat.MaxLength = 255
+
+# R4-R6: say (and free emote) and yell radius, in tiles, same map only.
+Chat.SayRadius = 20
+Chat.YellRadius = 80
+
+# R24: anti-flood, N messages per window (seconds) for each group of chat types.
+Chat.Rate.Local.Messages = 5
+Chat.Rate.Local.WindowSeconds = 10
+Chat.Rate.Global.Messages = 1
+Chat.Rate.Global.WindowSeconds = 10
+Chat.Rate.Whisper.Messages = 10
+Chat.Rate.Whisper.WindowSeconds = 10
+Chat.Rate.Group.Messages = 10
+Chat.Rate.Group.WindowSeconds = 10
+
+# R25: the same message again in the same chat type within this window is rejected.
+Chat.DuplicateWindowSeconds = 30
+
+# R40-R41: moderation log (text only there, never in logs or metrics).
+# Retention in days; held rows (report or ticket open) are kept until hold_until.
+Chat.ModerationLog.Enabled = 1
+Chat.ModerationLog.RetentionDays = 30
+Chat.ModerationLog.PurgeIntervalSeconds = 3600
