@@ -128,6 +128,35 @@ def transition_panel(outputs: list[str]) -> Image.Image:
     return panel
 
 
+LPC_BODY = REPO / "art" / "lpc" / "sheets" / "body_type" / "body_male.png"
+
+
+def sheet_preview(name: str, image: Image.Image) -> Image.Image:
+    """Whole animation sheets are too big to review: show one frame per direction.
+
+    Creatures (16 rows of 4 frames: walk, attack, hurt, death x 4 directions):
+    the first walk frame in each direction. Character pieces (LPC walk sheet or
+    universal sheet): the walk in each direction, composited over the LPC body.
+    """
+    if name.startswith("char.") and image.size in ((576, 256), (832, 1344)):
+        walk_top = 0 if image.size == (576, 256) else 8 * 64
+        body = Image.open(LPC_BODY).convert("RGBA") if LPC_BODY.exists() else None
+        strip = Image.new("RGBA", (4 * 64, 64))
+        for direction in range(4):
+            box = (0, walk_top + direction * 64, 64, walk_top + direction * 64 + 64)
+            if body is not None:
+                strip.alpha_composite(body.crop((0, 8 * 64 + direction * 64, 64, 8 * 64 + direction * 64 + 64)), (direction * 64, 0))
+            strip.alpha_composite(image.crop(box), (direction * 64, 0))
+        return strip
+    if image.height == image.width * 4:  # creature sheet: 4 columns x 16 rows
+        cell = image.width // 4
+        strip = Image.new("RGBA", (4 * cell, cell))
+        for direction in range(4):
+            strip.alpha_composite(image.crop((0, direction * cell, cell, direction * cell + cell)), (direction * cell, 0))
+        return strip
+    return image
+
+
 def make_sheet(prefix: str, ref: Path, scale: int) -> Path:
     report = build(prefix.split(",")[0] if "," not in prefix else "")  # fresh render and checks
     families: dict[str, list[str]] = defaultdict(list)
@@ -145,7 +174,9 @@ def make_sheet(prefix: str, ref: Path, scale: int) -> Path:
         if name.startswith("terrain.t."):
             panels.append((name + ("  ✗ QA" if name in failed else ""), transition_panel(outputs)))
             continue
-        images = [load_png(o) for o in sorted(outputs)]
+        images = [load_png(o) for o in sorted(outputs) if "#" not in o or o.endswith("#0")]
+        if name.startswith(("mob.", "mount.", "pet.", "char.")):
+            images = [sheet_preview(name, image) for image in images]
         if name.startswith("terrain.") and images[0].size == (128, 128):
             group = DECALS_FOR.get(name.split(".", 1)[1])
             field = world_field(images[0], 12, 6, decal_images(group) if group else [], seed=len(name))
