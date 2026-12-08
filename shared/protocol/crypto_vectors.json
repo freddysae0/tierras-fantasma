@@ -1,0 +1,37 @@
+{
+  "notes": "Vectores del cifrado de ENet (docs/sistemas/23-protocolo-de-red.md R27-R31), generados con Python (hashlib, hmac, cryptography) de forma independiente al servidor. El servidor (C++) y el cliente (GDScript) deben obtener exactamente estos bytes. ticket_hash = SHA-256 del texto hexadecimal del pase; claves = HKDF-SHA256(salt 'tierras-fantasma/enet/v1', ikm ticket_hash, info 'session-keys', 128 bytes) partido en c2s_enc, c2s_mac, s2c_enc, s2c_mac; ticket_id = 8 primeros bytes de ticket_hash; proof = HMAC-SHA256(c2s_mac, 'key-proof' + ticket_id); sealed = seq u32 LE + iv + AES-256-CBC(PKCS#7(frame)) + HMAC-SHA256(clave_mac, canal u8 + seq + iv + cifrado). Cada caso es el primer paquete (seq 1) de su dirección y canal.",
+  "ticket_hex": "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff",
+  "ticket_hash": "2a8abfa8cb9906290437854193ca6bca41d4d4e26d1d454bd66a35158095e737",
+  "c2s_enc": "da0537756e4474ee4f3e7cb87175399f969cef2039802ce54161b33c23cdb1c3",
+  "c2s_mac": "3914a67f2d2cb7706fdb4abda2853e63e66545e272f4fedf3a99ee781b8f5201",
+  "s2c_enc": "599756ea5968ed5ddecdb49c13d555bc1915067fc298bddf4ca7cbe96f67cfe8",
+  "s2c_mac": "6487300f3a1e9b3ec7bb2302658cc324922a3f6a026bca7adb8ac3352bd059bd",
+  "ticket_id": "2a8abfa8cb990629",
+  "proof": "411a4b51ac13af76a23daa7d84003bd08ed7debaf7f13c8a7940a54999c93907",
+  "sealed": [
+    {
+      "side": "client",
+      "channel": 0,
+      "seq": 1,
+      "frame": "10002600200000112233445566778899aabbccddeeff00112233445566778899aabbccddeeff01000000",
+      "iv": "000102030405060708090a0b0c0d0e0f",
+      "sealed": "01000000000102030405060708090a0b0c0d0e0f21022139b39669d0563c924b85a184cc74ff81ca4e4ce04d6c0c8d975f433e6e545c666ae97ffbf00e37dd82991a67bfd3c16f3052dd4cbb9f98521dcf54676551cee66d2aecd50685276eab3a40a529"
+    },
+    {
+      "side": "server",
+      "channel": 0,
+      "seq": 1,
+      "frame": "02230000",
+      "iv": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf",
+      "sealed": "01000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf0292c0f73b592842183e6b1500d71e046bf549409415d59664ab5ebe945718fa5d3dc0ef5ebc10083206efcba7b36fe7"
+    },
+    {
+      "side": "server",
+      "channel": 1,
+      "seq": 1,
+      "frame": "020008000001020304050607",
+      "iv": "55555555555555555555555555555555",
+      "sealed": "010000005555555555555555555555555555555502a83a6eecc8b5eeb58f09e1897b53afc1c45c987571ecb0bec6b8669432a57f6d42d56028f2fc7b41a4881cfa18f5c6"
+    }
+  ]
+}
