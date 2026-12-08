@@ -6,7 +6,7 @@ Todo lo que tiene que tener Tierras Fantasma (20 specs, 692 requisitos) para ser
 
 **Lo que falta decidir** (contradicciones entre documentos y preguntas abiertas) está reunido en [`decisiones-pendientes.md`](decisiones-pendientes.md).
 
-**Decisiones de base que todas las specs respetan** (ver [`AGENTS.md`](../../AGENTS.md)): servidor C++ con autoridad total; cliente Godot con red de bajo nivel sobre **ENet con DTLS**; **movimiento libre** (el terreno es de casillas de 32 × 32, pero las posiciones son continuas); mundo generado por semilla en el servidor; bases de datos `auth`, `characters` y `world`; contenido como datos; sin dinero real.
+**Decisiones de base que todas las specs respetan** (ver [`AGENTS.md`](../../AGENTS.md)): servidor C++ con autoridad total; cliente Godot con login por **HTTPS** y juego por **ENet** con cifrado propio dentro del protocolo (23); **movimiento libre** (el terreno es de casillas de 32 × 32, pero las posiciones son continuas); mundo generado por semilla en el servidor; bases de datos `auth`, `characters` y `world`; contenido como datos; sin dinero real.
 
 ## Catálogo
 

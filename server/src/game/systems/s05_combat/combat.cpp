@@ -10,6 +10,7 @@
 #include "game/core/contracts/s09_items.hpp"
 #include "game/core/contracts/s10_inventory.hpp"
 #include "game/core/contracts/s17_zones.hpp"
+#include "game/core/contracts/s19_moderation.hpp"
 #include "game/core/contracts/s21_movement.hpp"
 #include "game/core/contracts/s21_visibility.hpp"
 #include "game/world.hpp"
@@ -105,6 +106,13 @@ bool Combat::can_attack(const Entity& attacker, const Entity& victim) const {
     if (attacker.guid() == victim.guid()) return false;
     if (attacker.position.map_id != victim.position.map_id) return false;
     if (!is_alive(attacker) || !is_alive(victim)) return false;
+    // A GM in GM mode (19) cannot be attacked.
+    if (is_player(victim)) {
+        if (const auto* moderation = world_.services().get<IModeration>();
+            moderation && moderation->is_gm_mode(static_cast<const Player&>(victim))) {
+            return false;
+        }
+    }
 
     if (is_player(attacker) && is_player(victim)) {
         const auto& a = static_cast<const Player&>(attacker);

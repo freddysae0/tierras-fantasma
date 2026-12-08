@@ -73,7 +73,7 @@ Nada en base de datos: la posición la guarda 02 (`characters.map_id`, `position
 |---|---|---|
 | `Movement.PlayerSpeed` | 4.0 | Casillas por segundo de un jugador |
 | `Movement.CreatureSpeed` | 2.0 | Casillas por segundo de una criatura |
-| `Movement.MaxInputsPerTick` | 4 | Entradas aceptadas por jugador y tic |
+| `Movement.MaxInputsPerSecond` | 30 | Entradas aceptadas por jugador y segundo (ventana de 1 s, no por tic: tras un tic lento llegan juntas entradas de dos fotogramas). Solo se aplica una por tic |
 | `Movement.MaxQueuedInputs` | 10 | Tamaño de la cola de entradas |
 | `Movement.IdleTicks` | 5 | Tics sin entradas para pasar a quieto |
 | `Visibility.Radius` | 40 | Radio de visión en casillas |
@@ -104,7 +104,7 @@ Métricas (contadores de `tf::metrics()`):
 - `movement.inputs_applied`;
 - `movement.inputs_rejected` (dirección inválida o sin personaje);
 - `movement.inputs_out_of_order` (secuencia que no avanza);
-- `movement.inputs_rate_limited` (más de 4 por tic);
+- `movement.inputs_rate_limited` (más de 30 por segundo);
 - `movement.queue_overflow` (cola llena);
 - `movement.relocations`;
 - `visibility.creates`, `visibility.destroys` y `visibility.batches`.

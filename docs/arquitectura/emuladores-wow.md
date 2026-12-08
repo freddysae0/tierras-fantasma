@@ -90,7 +90,7 @@ El multijugador de alto nivel de Godot (RPCs, `MultiplayerSynchronizer`, `Multip
 
 - El cliente usa **la capa de red de bajo nivel de Godot**: `ENetConnection` y paquetes en `PackedByteArray` con nuestros opcodes.
 - Es exactamente como funciona WoW: un protocolo propio, con opcodes, entre el cliente y el servidor.
-- **A comprobar pronto:** Godot incluye su propia versión de ENet. Hay que hacer una prueba mínima de conexión con un servidor C++ que use ENet estándar (mismo número de canales, misma compresión, sin el DTLS propio de Godot) antes de dar la decisión por cerrada.
+- **Comprobado (2026-12-08):** el cliente Godot conecta con el servidor C++ de ENet estándar (2 canales, sin compresión, sin el DTLS propio de Godot). El cifrado va dentro del protocolo (spec 23).
 
 **Alternativa** si se quiere mantener el multijugador de alto nivel de Godot: escribir la lógica pesada del servidor en C++ como **GDExtension** dentro de un servidor Godot sin ventana. Se conservan los RPCs de Godot y el rendimiento de C++ en lo crítico, pero se aleja de la arquitectura de WoW y obliga a compilar los bindings de Godot.
 

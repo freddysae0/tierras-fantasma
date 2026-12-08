@@ -8,6 +8,7 @@
 //      ticks, recalculates who sees what (SMSG_OBJECT_CREATE / DESTROY).
 #include "common/config.hpp"
 #include "common/metrics.hpp"
+#include "game/core/contracts/s19_moderation.hpp"
 #include "game/core/contracts/s22_terrain.hpp"
 #include "game/core/game_events.hpp"
 #include "game/systems/s21_movement/grid_visibility.hpp"
@@ -36,7 +37,7 @@ std::uint32_t config_count(const Config& config, const std::string& key, std::ui
 }
 
 struct InputLimits {
-    std::uint32_t max_per_tick = 4;   // Movement.MaxInputsPerTick
+    std::uint32_t max_per_second = 30;  // Movement.MaxInputsPerSecond (the client sends ~20)
     std::uint32_t max_queued = 10;    // Movement.MaxQueuedInputs
     std::uint32_t idle_ticks = 5;     // Movement.IdleTicks
 };
@@ -55,7 +56,7 @@ public:
             config_count(config, "Visibility.UpdateIntervalMs", static_cast<std::uint32_t>(settings.update_interval.count())));
         settings.player_speed = config_float(config, "Movement.PlayerSpeed", settings.player_speed);
         settings.creature_speed = config_float(config, "Movement.CreatureSpeed", settings.creature_speed);
-        limits_.max_per_tick = config_count(config, "Movement.MaxInputsPerTick", limits_.max_per_tick);
+        limits_.max_per_second = config_count(config, "Movement.MaxInputsPerSecond", limits_.max_per_second);
         limits_.max_queued = config_count(config, "Movement.MaxQueuedInputs", limits_.max_queued);
         limits_.idle_ticks = config_count(config, "Movement.IdleTicks", limits_.idle_ticks);
 
@@ -97,16 +98,27 @@ private:
             metrics().increment("movement.inputs_rejected");
             return;
         }
+        // A player frozen by a GM (19) does not move.
+        if (const auto* moderation = world.services().get<IModeration>(); moderation && moderation->is_frozen(*player)) {
+            metrics().increment("movement.inputs_frozen");
+            return;
+        }
         auto& inputs = player->get_or_add<movement::MoveInputs>();
         if (*sequence <= inputs.last_received) {
             metrics().increment("movement.inputs_out_of_order");
             return;
         }
-        if (inputs.accepted_this_tick >= limits_.max_per_tick) {
+        // A speed hack still gains nothing: only one input is applied per tick.
+        const auto now = world.now_ms();
+        if (now - inputs.window_start_ms >= 1000) {
+            inputs.window_start_ms = now;
+            inputs.accepted_in_window = 0;
+        }
+        if (inputs.accepted_in_window >= limits_.max_per_second) {
             metrics().increment("movement.inputs_rate_limited");
             return;
         }
-        ++inputs.accepted_this_tick;
+        ++inputs.accepted_in_window;
         inputs.last_received = *sequence;
         inputs.queue.push_back({*sequence, *direction});
         if (inputs.queue.size() > limits_.max_queued) {
@@ -118,7 +130,6 @@ private:
     void apply_next_input(World& world, Player& player) {
         auto* inputs = player.get<movement::MoveInputs>();
         if (!inputs) return;
-        inputs->accepted_this_tick = 0;
 
         if (inputs->queue.empty()) {
             // No input: stand still (never repeat the last direction). After a

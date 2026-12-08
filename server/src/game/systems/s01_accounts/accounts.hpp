@@ -40,6 +40,7 @@ public:
     bool has_permission(std::uint32_t account_id, std::string_view permission) const override;
     bool is_muted(std::uint32_t account_id) const override;
     std::int64_t muted_until(std::uint32_t account_id) const override;
+    void lift_mute(std::uint32_t actor_account_id, std::uint32_t target_account_id, SanctionCallback done) override;
     void sanction(const SanctionRequest& request, SanctionCallback done) override;
     void lift_sanctions(std::uint32_t actor_account_id, std::uint32_t target_account_id, SanctionCallback done) override;
     void set_access_level(std::uint32_t actor_account_id, std::uint32_t target_account_id, std::int32_t realm_id,

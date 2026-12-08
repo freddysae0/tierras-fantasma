@@ -1,6 +1,6 @@
 # Cuentas y acceso
 
-> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 · **Depende de:** esqueleto del servidor (sesiones, tabla de opcodes, logs; ver [`odd/tasks/esqueleto-del-servidor.md`](../../odd/tasks/esqueleto-del-servidor.md)), transporte de red (ENet con DTLS), base de datos `auth`, GM y moderación (`19-gm-y-moderacion.md`), cliente ([`cliente.md`](../arquitectura/cliente.md): pantallas de login, registro y reinos).
+> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 · **Depende de:** esqueleto del servidor (sesiones, tabla de opcodes, logs; ver [`odd/tasks/esqueleto-del-servidor.md`](../../odd/tasks/esqueleto-del-servidor.md)), transporte de red ([23 · Protocolo de red](23-protocolo-de-red.md): login por HTTPS y juego por ENet), base de datos `auth`, GM y moderación (`19-gm-y-moderacion.md`), cliente ([`cliente.md`](../arquitectura/cliente.md): pantallas de login, registro y reinos).
 
 ## Qué es
 Todo lo que pasa antes de elegir personaje: crear una cuenta, entrar con usuario y contraseña, recibir la lista de reinos y saltar al reino con un pase de un solo uso. Incluye también la parte que el jugador casi no ve: límite de intentos, baneos y suspensiones, niveles de acceso (jugador, moderador, GM, administrador), un solo personaje conectado por cuenta, recuperación de la cuenta y los derechos del RGPD (edad mínima y borrado de datos).

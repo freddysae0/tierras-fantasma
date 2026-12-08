@@ -18,6 +18,6 @@
   "return_breath_ms": 5000,
   "repop_min_interval_ms": 1000,
   "spirit_healer_range": 5.0,
-  "spirit_healer_entry": 7001,
-  "spawn_spirit_healers": true
+  "spirit_healer_entry": 120,
+  "spawn_spirit_healers": false
 }

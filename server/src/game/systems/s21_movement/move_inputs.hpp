@@ -19,7 +19,10 @@ struct MoveInput {
 struct MoveInputs : Component {
     std::deque<MoveInput> queue;         // oldest first; one is applied per tick
     std::uint32_t last_received = 0;     // sequences can only go forward
-    std::uint32_t accepted_this_tick = 0;
+    // Rate limit by time window, not by tick: after a slow tick the client's
+    // inputs of two frames arrive together and must not be dropped.
+    std::uint64_t window_start_ms = 0;
+    std::uint32_t accepted_in_window = 0;
     std::uint32_t idle_ticks = 0;        // ticks in a row without an input
 };
 
