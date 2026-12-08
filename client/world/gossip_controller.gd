@@ -7,6 +7,9 @@ extends RefCounted
 signal menu_opened(menu: Dictionary)
 signal menu_closed
 signal failed(text_key: String)
+## An option was chosen: the client opens the matching window (vendor,
+## trainer, post house…) as well as telling the server.
+signal option_chosen(npc_guid: int, action: int)
 
 var world: Transport
 var menu := {}
@@ -32,5 +35,10 @@ func hello(npc_guid: int) -> void:
 
 
 func select(option_index: int) -> void:
-	if not menu.is_empty():
-		world.send_fields(Opcodes.CMSG_GOSSIP_SELECT_OPTION, {"npc_guid": menu["npc_guid"], "option_index": option_index})
+	if menu.is_empty():
+		return
+	var npc: int = menu["npc_guid"]
+	world.send_fields(Opcodes.CMSG_GOSSIP_SELECT_OPTION, {"npc_guid": npc, "option_index": option_index})
+	for option in menu["options"]:
+		if option["index"] == option_index:
+			option_chosen.emit(npc, option["action"])

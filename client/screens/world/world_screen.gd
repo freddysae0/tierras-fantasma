@@ -29,6 +29,7 @@ var gossip: GossipController
 var spells: SpellState
 var quests: QuestController
 var economy: EconomyController
+var support: SupportController
 var hud := Hud.new()
 
 var _dispatcher := PacketDispatcher.new()
@@ -83,6 +84,9 @@ func _ready() -> void:
 			e.set_quest_marker(QuestController.marker(status)))
 	economy = EconomyController.new(Game.world)
 	hud.setup_quests_and_economy(quests, economy)
+	support = SupportController.new(Game.world)
+	hud.setup_support(support)
+	gossip.option_chosen.connect(_on_gossip_option)
 	hud.map_window.cache = controller.cache
 	hud.logout_requested.connect(func() -> void: Game.world.send_fields(Opcodes.CMSG_LOGOUT_REQUEST, {}))
 	hud.quit_requested.connect(func() -> void: Game.quit(0, "menu_quit"))
@@ -283,6 +287,17 @@ func _right_click(at: Vector2) -> void:
 		combat.attack(clicked)
 	else:
 		_set_target(clicked)
+
+
+## The window that goes with a gossip option (the server also gets the choice).
+func _on_gossip_option(npc_guid: int, action: int) -> void:
+	match action:
+		Opcodes.GossipAction.GOSSIP_ACTION_OPEN_VENDOR: economy.open_vendor(npc_guid)
+		Opcodes.GossipAction.GOSSIP_ACTION_OPEN_TRAINER: spells.trainer_list(npc_guid)
+		Opcodes.GossipAction.GOSSIP_ACTION_BIND_HOME: support.bind_at(npc_guid)
+		Opcodes.GossipAction.GOSSIP_ACTION_OPEN_FLIGHT_MASTER: support.ask_taxi(npc_guid)
+		Opcodes.GossipAction.GOSSIP_ACTION_SPIRIT_HEAL: death.spirit_healer(npc_guid)
+		Opcodes.GossipAction.GOSSIP_ACTION_QUEST_LIST: quests.hello(npc_guid)
 
 
 func _on_creature_template(entry: int) -> void:

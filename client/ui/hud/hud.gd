@@ -29,6 +29,8 @@ var spellbook_window := SpellbookWindow.new()
 var quest_window := QuestWindow.new()
 var quest_log_window := QuestLogWindow.new()
 var vendor_window := VendorWindow.new()
+var help_window := HelpWindow.new()
+var taxi_window := TaxiWindow.new()
 var trainer_window := TrainerWindow.new()
 var action_bar := ActionBar.new()
 var cast_bar := CastBar.new()
@@ -151,7 +153,7 @@ func _ready() -> void:
 	bottom_right.add_child(UiKit.button("HUD_BAGS", func() -> void: bags_window.toggle(), "BagsButton"))
 	add_child(bottom_right)
 
-	for w in [battle_window, character_window, options_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window, quest_window, quest_log_window, vendor_window]:
+	for w in [battle_window, character_window, options_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window, quest_window, quest_log_window, vendor_window, help_window, taxi_window]:
 		add_child(w)
 	_death_panel.name = "DeathPanel"
 	_death_panel.visible = false
@@ -180,6 +182,9 @@ func _ready() -> void:
 	var menu_box := UiKit.vbox(UiTheme.size("gap"))
 	menu.add_child(menu_box)
 	menu_box.add_child(UiKit.button("OPTIONS_TITLE", _open_options, "Options"))
+	menu_box.add_child(UiKit.button("HELP_TITLE", func() -> void:
+		menu.visible = false
+		help_window.open(), "Help"))
 	menu_box.add_child(UiKit.button("WORLD_LOGOUT", func() -> void: logout_requested.emit(), "Logout"))
 	menu_box.add_child(UiKit.button("WORLD_QUIT", func() -> void: quit_requested.emit(), "Quit"))
 	menu_box.add_child(UiKit.button("WORLD_RESUME", func() -> void: menu.visible = false, "Resume"))
@@ -268,7 +273,7 @@ func set_in_combat(on: bool) -> void:
 
 
 func any_window_open() -> bool:
-	for w in [options_window, battle_window, character_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window, quest_window, quest_log_window, vendor_window]:
+	for w in [options_window, battle_window, character_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window, quest_window, quest_log_window, vendor_window, help_window, taxi_window]:
 		if w.visible:
 			return true
 	return menu.visible
@@ -284,6 +289,21 @@ func setup_quests_and_economy(quests: QuestController, economy: EconomyControlle
 	economy.money_changed.connect(func(_m: int, delta: int) -> void:
 		if delta > 0:
 			system_line(tr("LOOT_MONEY_RECEIVED").format({"money": LootController.format_money(delta)})))
+
+
+func setup_support(support: SupportController) -> void:
+	help_window.setup(support)
+	taxi_window.setup(support, func() -> int: return target_frame.guid)
+	support.notice.connect(func(text: String, token: String) -> void:
+		errors.show_message(text, token)
+		system_line(text))
+	support.summoned.connect(func(gm_name: String, _seconds: int) -> void:
+		var dialog := ConfirmationDialog.new()
+		dialog.dialog_text = tr("GM_SUMMON_PROMPT").format({"name": gm_name})
+		dialog.confirmed.connect(func() -> void: support.answer_summon(true))
+		dialog.canceled.connect(func() -> void: support.answer_summon(false))
+		add_child(dialog)
+		dialog.popup_centered())
 
 
 ## Spells arrive after setup (they need the world connection and our guid).
@@ -306,7 +326,7 @@ func set_target(guid: int) -> void:
 
 func handle_key(event: InputEvent) -> bool:
 	if event.is_action_pressed("ui_cancel"):
-		for w in [options_window, battle_window, character_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window, quest_window, quest_log_window, vendor_window]:
+		for w in [options_window, battle_window, character_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window, quest_window, quest_log_window, vendor_window, help_window, taxi_window]:
 			if w.visible:
 				w.close()
 				return true
