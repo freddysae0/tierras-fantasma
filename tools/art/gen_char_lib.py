@@ -1,19 +1,20 @@
 """Shared helpers for the character pieces (catalog section 7, char.*).
 
-A character piece is an overlay for the LPC body: a sprite sheet of 64 x 64
-cells with the same layout as the LPC walk sheet (9 frames x 4 rows: back,
-left, front, right), transparent everywhere except the piece. The generator
-can stack it on top of the body, the head and the clothes.
+A character piece is an overlay for the LPC body: a universal LPC sheet
+(832 x 1344, 64 x 64 cells: spellcast, thrust, walk, slash, shoot and hurt,
+each in the rows back, left, front, right; see gen_char_lpc.py), transparent
+everywhere except the piece. The client stacks it on top of the body, the
+head and the clothes.
 
 How a piece is drawn:
-  - Each direction has a "glyph": a few text rows placed at a fixed point of
-    the 64 x 64 cell (the same point in every frame).
-  - In the LPC walk the head and the torso drop 1 px in two frames of the
-    cycle (BOB); the glyph follows them.
-  - The right-facing row is the left-facing row mirrored (x -> 63 - x), as in
-    the LPC sheets.
-  - Pieces that hang from the hand (weapons) or swing (cloaks) get a function
-    per frame instead of a fixed glyph.
+  - Each direction has a "glyph": a few text rows placed where the head (or
+    the torso) is in the FIRST WALK FRAME of that direction.
+  - gen_char_lpc.py measures, on the LPC templates, where the head is in
+    every other cell (and from which side it is seen); the glyph is moved
+    there. The torso follows the head.
+  - The right-facing glyph is the left-facing one mirrored (x -> 63 - x), as
+    in the LPC sheets.
+  - Pieces held in the hand (weapons) are drawn per cell at the measured hand.
 
 Glyph characters:
   .        transparent
@@ -24,7 +25,7 @@ Glyph characters:
   1 .. 6   ramp index 0 .. 5, placed by hand
   letters  per-piece colors (a dict passed to the stamp)
 
-Coordinates are always cell coordinates (0 .. 63), the same in every row.
+Coordinates are always cell coordinates (0 .. 63).
 """
 
 from __future__ import annotations
@@ -32,30 +33,17 @@ from __future__ import annotations
 import zlib
 
 from canvas import Canvas
+from gen_char_lpc import HEIGHT, WALK_ROW, WIDTH, Pose, poses
 
 CELL = 64
-COLS, ROWS = 9, 4
 BACK, LEFT, FRONT, RIGHT = 0, 1, 2, 3
 DIRECTIONS = ("back", "left", "front", "right")
 
-# Head and torso drop 1 px in these frames of the LPC walk (measured on the
-# body and head sheets; same for every body part above the hips).
-BOB = {
-    BACK: (0, 0, 0, 1, 0, 0, 0, 1, 0),
-    LEFT: (0, 1, 0, 0, 0, 1, 0, 0, 0),
-    FRONT: (0, 0, 0, 1, 0, 0, 0, 1, 0),
-    RIGHT: (0, 1, 0, 0, 0, 1, 0, 0, 0),
-}
+# Where the near arm starts in the left-facing walk (the arm capsule that
+# cloth hanging behind the body must not cover).
+SHOULDER_LEFT = (36, 37)
 
-# Where the hand that holds a weapon is in each frame (x, y), at bob 0.
-# Front: the character's right hand, on the viewer's left. Back: the same hand,
-# on the viewer's right. Left: the near hand, swinging; right = mirror.
-HAND_FRONT = (20, 47)
-HAND_BACK = (43, 47)
-HAND_LEFT = ((40, 47), (36, 48), (37, 48), (43, 48), (42, 48), (44, 48), (43, 48), (40, 47), (38, 47))
-SHOULDER_LEFT = (36, 37)  # where the near arm starts in the left-facing row
-
-# Hem sway of cloth below the waist, per frame (dx), following the legs.
+# Hem sway of cloth below the waist in the walk, per frame (dx), following the legs.
 SWAY_SIDE = (0, -1, -1, 0, 1, 1, 1, 0, 0)
 SWAY_FRONT = (0, 0, 1, 0, 0, 0, -1, 0, 0)
 
@@ -191,10 +179,10 @@ def despeckle(out: dict[tuple[int, int], str], editable: set, outline: str, pass
 
 
 class Sheet:
-    """A 576 x 256 walk sheet being drawn."""
+    """A universal LPC sheet (832 x 1344) being drawn."""
 
     def __init__(self):
-        self.canvas = Canvas(CELL * COLS, CELL * ROWS)
+        self.canvas = Canvas(WIDTH, HEIGHT)
 
     def put(self, row: int, frame: int, pixels: dict[tuple[int, int], str], dy: int = 0, dx: int = 0,
             clip=None) -> None:
@@ -207,52 +195,54 @@ class Sheet:
                 continue
             self.canvas.set(ox + x2, oy + y2, name)
 
-    def head_piece(self, by_direction: dict[int, dict[tuple[int, int], str]], clip=None) -> "Sheet":
-        """A piece that follows the head: same drawing in all frames, with the bob.
+    def head_piece(self, by_direction: dict[int, dict[tuple[int, int], str]], clip=None,
+                   template: str = "male") -> "Sheet":
+        """A piece that follows the head into every cell of the sheet.
         by_direction has BACK, LEFT and FRONT; RIGHT is LEFT mirrored unless given.
-        clip(row, frame) may return a test of the pixels to leave out (the near arm)."""
-        if RIGHT not in by_direction:
-            by_direction = dict(by_direction)
-            by_direction[RIGHT] = {(mirror_x(x), y): n for (x, y), n in by_direction[LEFT].items()}
-        for row in range(ROWS):
-            for frame in range(COLS):
-                self.put(row, frame, by_direction[row], dy=BOB[row][frame],
-                         clip=clip(row, frame) if clip else None)
+        clip(row, frame, pose) may return a test of the pixels to leave out."""
+        by_direction = complete(by_direction)
+        for (row, frame), pose in poses(template).items():
+            pixels = by_direction[pose.direction]
+            if pose.flipped:
+                pixels = upside_down(pixels)
+            self.put(row, frame, pixels, dy=pose.dy, dx=pose.dx, clip=clip(row, frame, pose) if clip else None)
         return self
 
     def rows(self) -> list[list[str]]:
         return self.canvas.rows()
 
 
-def hand(row: int, frame: int) -> tuple[int, int]:
-    """Hand position (x, y) in a frame, bob included."""
-    if row == FRONT:
-        x, y = HAND_FRONT
-    elif row == BACK:
-        x, y = HAND_BACK
-    elif row == LEFT:
-        x, y = HAND_LEFT[frame]
-    else:
-        lx, y = HAND_LEFT[frame]
-        x = mirror_x(lx)
-    return x, y + BOB[row][frame]
+def complete(by_direction: dict[int, dict]) -> dict[int, dict]:
+    if RIGHT in by_direction:
+        return by_direction
+    out = dict(by_direction)
+    out[RIGHT] = flip(by_direction[LEFT])
+    return out
 
 
-def near_arm(row: int, frame: int, radius: float = 3.2):
-    """For side rows: a test 'is (x, y) on the near arm?' (a capsule from the
+def upside_down(pixels: dict[tuple[int, int], str], pivot: int = 25) -> dict[tuple[int, int], str]:
+    """Flip around the head's centre line (lying on the back)."""
+    return {(x, 2 * pivot - y): n for (x, y), n in pixels.items()}
+
+
+def is_walk(row: int) -> bool:
+    return WALK_ROW <= row < WALK_ROW + 4
+
+
+def near_arm(row: int, frame: int, pose: Pose, radius: float = 3.2):
+    """For side views: a test 'is (x, y) on the near arm?' (a capsule from the
     shoulder to the hand). Cloth that hangs behind the body must not cover it."""
-    if row not in (LEFT, RIGHT):
+    if pose.direction not in (LEFT, RIGHT) or pose.hand is None:
         return lambda x, y: False
     sx, sy = SHOULDER_LEFT
-    hx, hy = HAND_LEFT[frame]
-    sy += BOB[row][frame]
-    hy += BOB[row][frame]
-    if row == RIGHT:
-        sx, hx = mirror_x(sx), mirror_x(hx)
+    if pose.direction == RIGHT:
+        sx = mirror_x(sx)
+    sx, sy = sx + pose.dx, sy + pose.dy
+    hx, hy = pose.hand
 
     def inside(x: int, y: int) -> bool:
         vx, vy = hx - sx, hy - sy
-        t = max(0.0, min(1.0, ((x - sx) * vx + (y - sy) * vy) / (vx * vx + vy * vy)))
+        t = max(0.0, min(1.0, ((x - sx) * vx + (y - sy) * vy) / max(1, vx * vx + vy * vy)))
         px, py = sx + vx * t, sy + vy * t
         return (x - px) ** 2 + (y - py) ** 2 <= radius * radius
 

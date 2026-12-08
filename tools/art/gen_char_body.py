@@ -4,20 +4,24 @@
 
 Faction tabards and cloaks, the military-order cross, dwarf runes, the hand
 weapons the LPC generator lacks (shaman staff, totem, reliquary) and the
-race skin swatches. Each sheet follows the LPC walk layout (gen_char_lib.py).
+race skin swatches. Each sheet follows the universal LPC layout (gen_char_lib.py).
 
 Reference points of the LPC male body (bob 0): front, shoulders at y 32-35,
 torso between the arms at x 24-39 down to the hips (y 49), arms at x 17-23 and
 40-46; left-facing, torso at x 25-43 with the near arm swinging from the
-shoulder (36, 37) to the hand (HAND_LEFT).
+shoulder (36, 37) to the hand. Every other cell of the universal sheet is
+reached by moving the drawing with the head (gen_char_lpc.py).
 """
 
 from __future__ import annotations
 
 import json
 
-from gen_char_lib import (BACK, BOB, COLS, FRONT, LEFT, RIGHT, ROWS, SWAY_FRONT, SWAY_SIDE, Glyph, Sheet,
-                          flip, hand, near_arm, resolve, shift, sym)
+import math
+
+from gen_char_lib import (BACK, FRONT, LEFT, RIGHT, SWAY_FRONT, SWAY_SIDE, Glyph, Sheet, complete, is_walk,
+                          near_arm, resolve, sym, upside_down)
+from gen_char_lpc import SHOULDER, poses
 from sprite import PALETTE_DIR, REPO, from_pixels
 
 OUT = REPO / "art" / "sprites" / "char"
@@ -29,22 +33,23 @@ def save(sprite_id: str, sheet: Sheet, name: str, variants=None) -> None:
     from_pixels(sprite_id, "character", [sheet.rows()], variants=variants).save(OUT / f"{name}.sprite")
 
 
-def body_piece(by_direction: dict[int, dict], sway: bool = False, clip_arm: bool = False) -> Sheet:
-    """A piece that follows the torso (bob), optionally with the hem swaying
-    and leaving the near arm uncovered in the side rows."""
-    if RIGHT not in by_direction:
-        by_direction = dict(by_direction)
-        by_direction[RIGHT] = flip(by_direction[LEFT])
+def body_piece(by_direction: dict[int, dict], sway: bool = False, clip_arm: bool = False,
+               template: str = "male") -> Sheet:
+    """A piece that follows the torso (it moves with the head), optionally with
+    the hem swaying in the walk and leaving the near arm uncovered in side views."""
+    by_direction = complete(by_direction)
     sheet = Sheet()
-    for row in range(ROWS):
-        for frame in range(COLS):
-            pixels = by_direction[row]
-            if sway:
-                dx = (SWAY_SIDE if row in (LEFT, RIGHT) else SWAY_FRONT)[frame]
-                if row == RIGHT:
-                    dx = -dx
-                pixels = {(x + (dx if y >= HEM_Y else 0), y): n for (x, y), n in pixels.items()}
-            sheet.put(row, frame, pixels, dy=BOB[row][frame], clip=near_arm(row, frame) if clip_arm else None)
+    for (row, frame), pose in poses(template).items():
+        pixels = by_direction[pose.direction]
+        if sway and is_walk(row):
+            dx = (SWAY_SIDE if pose.direction in (LEFT, RIGHT) else SWAY_FRONT)[frame]
+            if pose.direction == RIGHT:
+                dx = -dx
+            pixels = {(x + (dx if y >= HEM_Y else 0), y): n for (x, y), n in pixels.items()}
+        if pose.flipped:
+            pixels = upside_down(pixels)
+        sheet.put(row, frame, pixels, dy=pose.dy, dx=pose.dx,
+                  clip=near_arm(row, frame, pose) if clip_arm else None)
     return sheet
 
 
@@ -372,22 +377,54 @@ RELIQUARY = [
 ]
 
 
-def staff_pixels(hx: int, hy: int) -> dict:
-    pixels = {}
-    top = Glyph(hx - 3, hy - 40, STAFF_TOP)
-    pixels.update(top.pixels())
-    for y in range(hy - 29, hy + 10):
-        pixels.update(Glyph(hx - 1, y, STAFF_POLE).pixels())
-    pixels.update(Glyph(hx - 1, hy + 10, STAFF_FOOT).pixels())
+def shaft(hx: int, hy: int, ux: float, uy: float, start: int, end: int) -> dict:
+    """A wooden pole 2 px thick along (ux, uy) from `start` to `end` px past
+    the hand, with its outline."""
+    core = {}
+    px, py = -uy, ux  # the second pixel row of the pole
+    for i in range(start * 2, end * 2 + 1):
+        t = i / 2
+        x, y = hx + ux * t, hy + uy * t
+        core[(round(x), round(y))] = "W"
+        core[(round(x + px), round(y + py))] = "w"
+    out = {}
+    for (x, y) in core:
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                if (x + dx, y + dy) not in core:
+                    out[(x + dx, y + dy)] = "o"
+    out.update(core)
+    return out
+
+
+def staff_pixels(hx: int, hy: int, ux: float = 0.0, uy: float = -1.0) -> dict:
+    """Upright (ux, uy = 0, -1) or along the arm in the strikes."""
+    if (ux, uy) == (0.0, -1.0):
+        # 40 px above the hand and 10 below; a raised hand grips it lower
+        # down, so the top always stays inside the cell
+        top = max(1, hy - 40)
+        pixels = Glyph(hx - 3, top, STAFF_TOP).pixels()
+        for y in range(top + 11, min(top + 50, 62)):
+            pixels.update(Glyph(hx - 1, y, STAFF_POLE).pixels())
+        pixels.update(Glyph(hx - 1, min(top + 50, 62), STAFF_FOOT).pixels())
+        return pixels
+    pixels = shaft(hx, hy, ux, uy, -10, 28)
+    tx, ty = hx + ux * 33, hy + uy * 33
+    pixels.update(Glyph(round(tx) - 3, round(ty) - 5, STAFF_TOP).pixels())
     return pixels
 
 
-def totem_pixels(hx: int, hy: int) -> dict:
-    return Glyph(hx - 5, hy - 21, TOTEM).pixels()
+def totem_pixels(hx: int, hy: int, ux: float = 0.0, uy: float = -1.0) -> dict:
+    if (ux, uy) == (0.0, -1.0):
+        return Glyph(hx - 5, max(1, hy - 21), TOTEM).pixels()
+    pixels = shaft(hx, hy, ux, uy, -4, 12)
+    tx, ty = hx + ux * 18, hy + uy * 18
+    pixels.update(Glyph(round(tx) - 5, round(ty) - 7, TOTEM[:14]).pixels())
+    return pixels
 
 
-def reliquary_pixels(hx: int, hy: int) -> dict:
-    return Glyph(hx - 3, hy + 1, RELIQUARY).pixels()
+def reliquary_pixels(hx: int, hy: int, ux: float = 0.0, uy: float = -1.0) -> dict:
+    return Glyph(hx - 3, hy + 1, RELIQUARY).pixels()  # it always hangs from its chain
 
 
 def fist(hx: int, hy: int):
@@ -395,14 +432,29 @@ def fist(hx: int, hy: int):
     return lambda x, y: hx - 1 <= x <= hx + 2 and hy - 2 <= y <= hy + 1
 
 
-def weapon(draw, grip: bool = True) -> Sheet:
+
+def weapon(draw, grip: bool = True, template: str = "male") -> Sheet:
+    """A hand weapon in every cell: upright, except in the strikes, where it
+    points along the arm (from the shoulder through the hand): always in the
+    thrust unless the arm hangs straight down, and in the slash only when the
+    arm is stretched out (the wind-up frames keep it upright)."""
     sheet = Sheet()
-    for row in range(ROWS):
-        for frame in range(COLS):
-            hx, hy = hand(row, frame)
-            pixels = resolve(draw(hx, hy), "char_wood", INK, WEAPON, clean_all=True)
-            mask = fist(hx, hy) if grip else None
-            sheet.put(row, frame, pixels, clip=mask)
+    for (row, frame), pose in poses(template).items():
+        if pose.hand is None:
+            continue  # lying on the ground: the weapon is dropped
+        hx, hy = pose.hand
+        ux, uy = 0.0, -1.0
+        thrust, slash = 4 <= row < 8, 12 <= row < 16
+        if thrust or slash:
+            sx, sy = SHOULDER[pose.direction]
+            sy += pose.dy
+            n = math.hypot(hx - sx, hy - sy)
+            if n >= 3:
+                vx, vy = (hx - sx) / n, (hy - sy) / n
+                if (thrust and vy < 0.6) or (slash and n >= 11 and vy < 0.5):
+                    ux, uy = vx, vy
+        pixels = resolve(draw(hx, hy, ux, uy), "char_wood", INK, WEAPON, clean_all=True)
+        sheet.put(row, frame, pixels, clip=fist(hx, hy) if grip else None)
     return sheet
 
 

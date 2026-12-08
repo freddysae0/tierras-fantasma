@@ -3,8 +3,8 @@
     python tools/art/gen_char_head.py   # rewrites art/sprites/char/<piece>.sprite
 
 Dwarf beards, gnome ears and nose, goblin ears, troll and orc tusks, troll
-hair, the undead head and the plague marks. Each one is a full LPC walk sheet
-(576 x 256, see gen_char_lib.py); skin is painted with the LPC light-skin
+hair, the undead head and the plague marks. Each one is a universal LPC sheet
+(832 x 1344, all six animations, see gen_char_lib.py); skin is painted with the LPC light-skin
 colors (char_skin_lpc) so the palette-swap shader gives it the race's color.
 
 All glyph coordinates are in the 64 x 64 cell. Reference points of the LPC
@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import math
 
-from gen_char_lib import BACK, FRONT, LEFT, Glyph, Sheet, merge, near_arm, resolve, sym
+from gen_char_lib import BACK, FRONT, LEFT, Glyph, Sheet, merge, near_arm, resolve, shift, sym
 from sprite import REPO, from_pixels
 
 OUT = REPO / "art" / "sprites" / "char"
@@ -305,6 +305,15 @@ GOBLIN_EAR_SIDE = Glyph(34, 21, [
 ])
 
 
+def fit(by_dir: dict, moves: dict) -> dict:
+    """Move each direction's drawing (dx, dy) to fit a head of another shape."""
+    return {row: shift(pixels, *moves.get(row, (0, 0))) for row, pixels in by_dir.items()}
+
+
+# The LPC goblin head already has pointed ears: ours are longer and sit over them.
+GOBLIN_FIT = {FRONT: (-1, 0), BACK: (-1, 0), LEFT: (5, 0)}
+
+
 def goblin_ears() -> Sheet:
     by_dir = {
         FRONT: resolve(mirrored_pair(GOBLIN_EAR_FRONT), SKIN, SKIN_OUT, SKIN_COLORS, levels=(2, 3, 4, 4)),
@@ -312,7 +321,11 @@ def goblin_ears() -> Sheet:
                       SKIN, SKIN_OUT, SKIN_COLORS, levels=(2, 3, 4, 4)),
         LEFT: resolve(GOBLIN_EAR_SIDE.pixels(), SKIN, SKIN_OUT, SKIN_COLORS, levels=(2, 3, 4, 4)),
     }
-    return Sheet().head_piece(by_dir)
+    for row in (FRONT, BACK):  # each ear moves outward on its own side
+        dx, dy = GOBLIN_FIT[row]
+        by_dir[row] = {(x + (dx if x < 32 else -dx), y + dy): n for (x, y), n in by_dir[row].items()}
+    by_dir[LEFT] = shift(by_dir[LEFT], *GOBLIN_FIT[LEFT])
+    return Sheet().head_piece(by_dir, template="goblin")
 
 
 # ---------------------------------------------------------------- tusks
@@ -360,13 +373,26 @@ ORC_TUSK_SIDE = Glyph(21, 28, [
 ])
 
 
-def tusks(front: Glyph, side: Glyph) -> Sheet:
+# The LPC troll head is wider and lower than the human one, with a snout:
+# the tusks rise from the corners of its lower jaw.
+TROLL_TUSK_FIT = {FRONT: (-2, 1), LEFT: (0, 4)}
+
+
+def tusks(front: Glyph, side: Glyph, template: str, moves: dict | None = None) -> Sheet:
     by_dir = {
         FRONT: resolve(mirrored_pair(front), "char_bone", INK, BONE),
         BACK: {},
         LEFT: resolve(side.pixels(), "char_bone", INK, BONE),
     }
-    return Sheet().head_piece(by_dir)
+    if moves:
+        # each tusk moves outward on its own side
+        front_px = {}
+        for (x, y), n in by_dir[FRONT].items():
+            dx, dy = moves[FRONT]
+            front_px[(x + (dx if x < 32 else -dx), y + dy)] = n
+        by_dir[FRONT] = front_px
+        by_dir[LEFT] = shift(by_dir[LEFT], *moves[LEFT])
+    return Sheet().head_piece(by_dir, template=template)
 
 
 # ---------------------------------------------------------------- undead head
@@ -499,7 +525,7 @@ def undead_head(sex: str) -> Sheet:
         for glyph in UNDEAD_EXTRA[sex][row]:
             pixels.update(glyph.pixels())
         by_dir[row] = resolve(pixels, SKIN, SKIN_OUT, UNDEAD)
-    return Sheet().head_piece(by_dir)
+    return Sheet().head_piece(by_dir, template="female" if sex == "female" else "male")
 
 
 # ---------------------------------------------------------------- troll hair
@@ -668,6 +694,10 @@ def radial_hair(cx: float, cy: float, r0: float, cap: tuple[float, float, float]
     return Glyph(0, 0, rows)
 
 
+# The LPC troll head: top at y 17 (2 px lower than the human head), 30 px wide.
+TROLL_HAIR_FIT = {FRONT: (0, 2), BACK: (0, 2), LEFT: (1, 2)}
+
+
 def troll_hair(style: str) -> Sheet:
     glyphs = dict(TROLL_HAIR.get(style, {}))
     if style == "crest":
@@ -675,13 +705,13 @@ def troll_hair(style: str) -> Sheet:
         glyphs[LEFT] = radial_hair(32.5, 25.5, 10.5, (-35, 125, 6), [(a, 10 - abs(a - 10) / 12, 16) for a in range(-25, 80, 18)],
                                    sweep=1.5)
     if style == "spikes":
-        front = radial_hair(31.5, 25.5, 10.5, (-80, 80, 3), [(a, 9, 15) for a in (-50, -17, 17, 50)])
+        front = radial_hair(31.5, 25.5, 10.5, (-62, 62, 3), [(a, 9, 15) for a in (-50, -17, 17, 50)])
         glyphs = {FRONT: front, BACK: front,
-                  LEFT: radial_hair(32.5, 25.5, 10.5, (-60, 110, 3), [(a, 9, 15) for a in (-25, 10, 45, 80)], sweep=2.5)}
+                  LEFT: radial_hair(32.5, 25.5, 10.5, (-50, 110, 3), [(a, 9, 15) for a in (-25, 10, 45, 80)], sweep=2.5)}
     by_dir = {row: resolve(glyph.pixels(), HAIR, INK, style="hair") for row, glyph in glyphs.items()}
     # hair hanging down the back must not cover the near arm in the side rows
-    clip = (lambda row, frame: near_arm(row, frame)) if style == "mane" else None
-    return Sheet().head_piece(by_dir, clip)
+    clip = near_arm if style == "mane" else None
+    return Sheet().head_piece(fit(by_dir, TROLL_HAIR_FIT), clip, template="troll")
 
 
 # ---------------------------------------------------------------- plague marks
@@ -728,8 +758,8 @@ def main() -> None:
     pieces.append(("char.ears_gnome", gnome_ears(), "ears_gnome"))
     pieces.append(("char.nose_gnome", gnome_nose(), "nose_gnome"))
     pieces.append(("char.ears_goblin", goblin_ears(), "ears_goblin"))
-    pieces.append(("char.tusks_troll", tusks(TROLL_TUSK_FRONT, TROLL_TUSK_SIDE), "tusks_troll"))
-    pieces.append(("char.tusks_orc", tusks(ORC_TUSK_FRONT, ORC_TUSK_SIDE), "tusks_orc"))
+    pieces.append(("char.tusks_troll", tusks(TROLL_TUSK_FRONT, TROLL_TUSK_SIDE, "troll", TROLL_TUSK_FIT), "tusks_troll"))
+    pieces.append(("char.tusks_orc", tusks(ORC_TUSK_FRONT, ORC_TUSK_SIDE, "orc"), "tusks_orc"))
     for sex in ("male", "female"):
         pieces.append((f"char.head_undead@{sex}", undead_head(sex), f"head_undead@{sex}"))
     for style in ("crest", "mane", "spikes"):
