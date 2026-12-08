@@ -34,6 +34,14 @@ public:
     // Added by 18 (R7: only discovered regions can be chosen). Not pure so 17
     // keeps compiling until it overrides it; the default lets everything through.
     virtual bool region_discovered(const Player& /*player*/, std::uint32_t /*region_id*/) const { return true; }
+
+    // --- Added by 17 itself (default bodies keep older fakes compiling) ---
+    // 22 (or a GM tool) can force which zone a region belongs to; otherwise 17
+    // derives it from the region's faction and the capitals/start locations in it.
+    virtual void map_region_to_zone(std::uint32_t /*region_id*/, std::uint32_t /*zone_id*/) {}
+    // True while the server moves the player along a post-house route (casas de
+    // postas): 21 should ignore its movement input until SMSG_TELEPORT arrives.
+    virtual bool is_traveling(const Player& /*player*/) const { return false; }
 };
 
 }  // namespace tf
