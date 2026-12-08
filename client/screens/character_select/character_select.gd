@@ -6,6 +6,7 @@ const CREATE := "res://screens/character_create/character_create.tscn"
 const REALMS := "res://screens/realm_list/realm_list.tscn"
 const WORLD := "res://screens/world/world_screen.tscn"
 const MAX_CHARACTERS := 10
+const LIST_TIMEOUT_SECONDS := 8.0
 
 var controller: CharacterSelectController
 var _list: VBoxContainer
@@ -16,6 +17,7 @@ var _enter: Button
 var _delete: Button
 var _create: Button
 var _selected := {}
+var _list_arrived := false
 
 
 func _ready() -> void:
@@ -28,6 +30,7 @@ func _ready() -> void:
 	controller.first_login_intro.connect(func(race: int, text: int) -> void: Game.session["intro"] = {"race_id": race, "text_id": text})
 	Game.world.disconnected.connect(_on_disconnected)
 	controller.refresh()
+	_warn_if_slow()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -35,7 +38,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		controller.enter(_selected)
 
 
+## If the list does not arrive in a few seconds, say so instead of showing an
+## empty screen (the server may not have the characters system yet).
+func _warn_if_slow() -> void:
+	UiKit.show_status(_status, "CHAR_LOADING", false)
+	await get_tree().create_timer(LIST_TIMEOUT_SECONDS).timeout
+	if is_inside_tree() and not _list_arrived:
+		UiKit.show_status(_status, "CHAR_LIST_TIMEOUT", true)
+		Log.warn("character.list_timeout", {"seconds": LIST_TIMEOUT_SECONDS})
+
+
 func _on_characters(characters: Array, last_guid: int) -> void:
+	_list_arrived = true
+	UiKit.show_status(_status, "", false)
 	for child in _list.get_children():
 		child.queue_free()
 	_select({})

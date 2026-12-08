@@ -231,5 +231,7 @@
 	"REGISTER_INVALID_USERNAME": "El nombre de cuenta solo puede tener letras, números y guion bajo.",
 	"REGISTER_WEAK_PASSWORD": "La contraseña es demasiado débil: usa al menos 8 caracteres.",
 	"REGISTER_INVALID_EMAIL": "El correo no es válido.",
-	"REGISTER_TERMS_REQUIRED": "Tienes que aceptar las normas y la política de privacidad."
+	"REGISTER_TERMS_REQUIRED": "Tienes que aceptar las normas y la política de privacidad.",
+	"CHAR_LOADING": "Cargando personajes…",
+	"CHAR_LIST_TIMEOUT": "El reino no responde con la lista de personajes. Vuelve a intentarlo más tarde."
 }
