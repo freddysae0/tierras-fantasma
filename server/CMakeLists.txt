@@ -92,7 +92,8 @@ file(GLOB TF_GAME_CORE_SOURCES CONFIGURE_DEPENDS src/game/*.cpp src/game/core/*.
 file(GLOB TF_GAME_SYSTEM_SOURCES CONFIGURE_DEPENDS src/game/systems/*/*.cpp)
 add_library(tf_game STATIC ${TF_GAME_CORE_SOURCES} ${TF_GAME_SYSTEM_SOURCES}
   ${CMAKE_BINARY_DIR}/generated/systems_registry.cpp)
-target_link_libraries(tf_game PUBLIC tf_common)
+# tf_auth: system 01 shares auth/account_store (bans, permissions) with the authserver.
+target_link_libraries(tf_game PUBLIC tf_common tf_auth)
 tf_strict_warnings(tf_game)
 
 # ---------------------------------------------------------------------------

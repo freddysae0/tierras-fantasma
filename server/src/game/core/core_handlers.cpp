@@ -3,6 +3,7 @@
 #include "common/crypto.hpp"
 #include "common/log.hpp"
 #include "common/metrics.hpp"
+#include "game/core/contracts/s01_accounts.hpp"
 #include "game/core/contracts/s21_visibility.hpp"
 #include "game/core/contracts/s22_terrain.hpp"
 #include "game/world.hpp"
@@ -97,13 +98,17 @@ void handle_auth_session(World& world, Session& session, Packet& packet) {
     struct Result {
         std::uint32_t account_id = 0;
         std::uint8_t access_level = 0;
+        AuthGateResult gate;  // system 01's verdict (ban, suspension, realm level)
     };
     auto result = std::make_shared<Result>();
     const auto hash = ticket_hash(crypto::to_hex(*ticket));
     const auto session_id = session.id();
     const auto realm = world.settings().realm_id;  // a ticket for another realm does not match
+    // Optional hook of system 01 (contracts/s01_accounts.hpp). Services live as
+    // long as the world, so the raw pointer is safe inside the job.
+    IAuthGate* gate = world.services().get<IAuthGate>();
     world.auth_db().post(
-        [hash, realm, result](db::Database& db) {
+        [hash, realm, result, gate](db::Database& db) {
             auto stmt = db.prepare(
                 "UPDATE realm_ticket SET used_at = ?1"
                 " WHERE ticket_hash = ?2 AND realm_id = ?3 AND used_at IS NULL AND expires_at >= ?1"
@@ -115,8 +120,12 @@ void handle_auth_session(World& world, Session& session, Packet& packet) {
             auto level = db.prepare("SELECT access_level FROM account WHERE id = ?1");
             level.bind(1, result->account_id);
             if (level.step()) result->access_level = static_cast<std::uint8_t>(level.column_int(0));
+            if (gate) {
+                result->gate = gate->check_account(db, result->account_id, realm);
+                result->access_level = result->gate.access_level;
+            }
         },
-        [&world, session_id, result] {
+        [&world, session_id, result, gate] {
             Session* target = world.find_session(session_id);
             if (!target) return;
             if (result->account_id == 0) {
@@ -125,8 +134,15 @@ void handle_auth_session(World& world, Session& session, Packet& packet) {
                 send_auth_response(*target, AuthResult::AUTH_INVALID_TICKET, 0);
                 return;
             }
+            if (result->gate.result != AuthResult::AUTH_OK) {
+                metrics().increment("auth_session.refused");
+                log::info("auth_session.refused", {{"session", session_id}, {"account_id", result->account_id}});
+                send_auth_response(*target, result->gate.result, 0);
+                return;
+            }
             target->set_account_id(result->account_id);
             target->set_state(SessionState::authenticated);
+            if (gate) gate->on_authenticated(*target, result->gate);
             metrics().increment("auth_session.accepted");
             log::info("auth_session.accepted", {{"session", session_id}, {"account_id", result->account_id}});
             send_auth_response(*target, AuthResult::AUTH_OK, result->access_level);
