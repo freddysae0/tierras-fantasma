@@ -18,10 +18,10 @@ S6. "Opcodes en shared/protocol/opcodes/09-items.json (0x0900-0x09FF): CMSG_ITEM
 S7. Observabilidad: eventos `item.created`, `item.destroyed`, `item.bound`, `item.broken`, `item.repaired`, `item.request_rejected`; métricas `items_created_total`, `items_destroyed_total`, `guid_block_reserved_total`, `item_request_rejected_total`, `repair_spent_total`, `durability_broken_total`. Solo guids, nunca nombres.
 
 ## Tasks
-- T1 | S1-S3 | Catálogo: plantillas, textos, competencias y reparación en datos; carga y validación; `info` y `can_use` · principal | hecho | commit: ver git log
-- T2 | S4 | Asignador de guid por bloques, tablas `item_instance`/`item_ledger`, crear/destruir/ligar/cargas y `CharacterPart` · principal | hecho | commit: ver git log
-- T3 | S5 | Durabilidad (muerte 10 %, plañidera 25 %, roto = sin bonos) y reparación con coste vía `IMoney` · principal | hecho | commit: ver git log
-- T4 | S6-S7 | Opcodes 09-items.json, `CMSG_ITEM_QUERY` con límite, `SMSG_DURABILITY_UPDATE`, `SMSG_ITEM_INSTANCE_DATA` · principal | hecho | commit: ver git log
+- T1 | S1-S3 | Catálogo: plantillas, textos, competencias y reparación en datos; carga y validación; `info` y `can_use` · principal | hecho | commit: e7fbffb, d2890b5
+- T2 | S4 | Asignador de guid por bloques, tablas `item_instance`/`item_ledger`, crear/destruir/ligar/cargas y `CharacterPart` · principal | hecho | commit: 63c3540, d2890b5
+- T3 | S5 | Durabilidad (muerte 10 %, plañidera 25 %, roto = sin bonos) y reparación con coste vía `IMoney` · principal | hecho | commit: 63c3540, d2890b5
+- T4 | S6-S7 | Opcodes 09-items.json, `CMSG_ITEM_QUERY` con límite, `SMSG_DURABILITY_UPDATE`, `SMSG_ITEM_INSTANCE_DATA` · principal | hecho | commit: 4298ff6, d2890b5
 
 ## Coordinación con el sistema 10
 - El 10 guarda la posición: `character_inventory (owner, bag, slot, item_guid)`. El 09 guarda el estado de cada instancia en `item_instance` (entry, owner, count, durability, bound, charges, creator).
