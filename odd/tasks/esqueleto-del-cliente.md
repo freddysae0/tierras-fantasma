@@ -32,7 +32,7 @@ S10. Script de uso: `tools/client.ps1` con `check`, `test`, `run` y `shots`, que
 - T2 | S3, S4 | principal: autoloads Log, Settings y Game; traducciones (tests primero) | hecho | commit: 22e3ed6
 - T3 | S5, S6, S6b | principal: ByteBuffer, paquetes, opcodes generados, Transport, mock y ENet con DTLS; test de bytes de `golden.txt` compartido con el servidor | hecho | commit: 80093c5
 - T4 | S7, S8, S9 | principal: arranque, argumentos, login provisional, eventos y panel F3 | hecho (falta la captura de S8, que necesita abrir una ventana) | commit: 6ae913c
-- T5 | S1-S10 | principal: tests en verde, ejecución con `--mock` sin ventana; actualizar `client/README.md`, `AGENTS.md` y `docs/` | hecho | commit: (este)
+- T5 | S1-S10 | principal: tests en verde, ejecución con `--mock` sin ventana; actualizar `client/README.md`, `AGENTS.md` y `docs/` | hecho | commit: eb1736b
 
 ## Log
 L1. Petición original, palabra por palabra: "Vale, para tierras fantasmas. Vamos a comenzar a hacer el cliente con todo lo que esto conlleva. Definimos la spec primero y todo lo que vamos a necesitar."
