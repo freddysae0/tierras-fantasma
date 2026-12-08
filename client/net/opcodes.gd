@@ -132,6 +132,24 @@ enum GatherResult { GATHER_OK = 0, GATHER_NO_NODE = 1, GATHER_DEPLETED = 2, GATH
 ## Resultado de fabricar una unidad (13 R12-R19). CRAFT_FAILED = la tirada falló y se perdió la mitad de los materiales.
 enum CraftResult { CRAFT_OK = 0, CRAFT_FAILED = 1, CRAFT_UNKNOWN_RECIPE = 2, CRAFT_SKILL_TOO_LOW = 3, CRAFT_MISSING_REAGENTS = 4, CRAFT_NO_TOOL = 5, CRAFT_NO_STATION = 6, CRAFT_INV_FULL = 7, CRAFT_INTERRUPTED = 8, CRAFT_IN_COMBAT = 9, CRAFT_BUSY = 10, CRAFT_DEAD = 11, CRAFT_UNAVAILABLE = 12 }
 
+## Orden a la que responde SMSG_SOCIAL_RESULT (docs/sistemas/15-social-grupos-y-hermandades.md).
+enum SocialCommand { SOCIAL_CMD_ADD_FRIEND = 0, SOCIAL_CMD_DEL_FRIEND = 1, SOCIAL_CMD_ADD_IGNORE = 2, SOCIAL_CMD_DEL_IGNORE = 3, SOCIAL_CMD_APPEAR_OFFLINE = 4, SOCIAL_CMD_GROUP_INVITE = 5, SOCIAL_CMD_GROUP_ACCEPT = 6, SOCIAL_CMD_GROUP_DECLINE = 7, SOCIAL_CMD_GROUP_UNINVITE = 8, SOCIAL_CMD_GROUP_LEAVE = 9, SOCIAL_CMD_GROUP_SET_LEADER = 10, SOCIAL_CMD_GROUP_SET_LOOT = 11, SOCIAL_CMD_GUILD_CREATE = 12, SOCIAL_CMD_GUILD_INVITE = 13, SOCIAL_CMD_GUILD_ACCEPT = 14, SOCIAL_CMD_GUILD_DECLINE = 15, SOCIAL_CMD_GUILD_ROSTER = 16, SOCIAL_CMD_GUILD_LEAVE = 17, SOCIAL_CMD_GUILD_REMOVE = 18, SOCIAL_CMD_GUILD_MOTD = 19, SOCIAL_CMD_GUILD_RANKS = 20, SOCIAL_CMD_GUILD_PROMOTE = 21, SOCIAL_CMD_GUILD_DEMOTE = 22, SOCIAL_CMD_GUILD_SET_LEADER = 23 }
+
+## Resultado de una orden social (docs/sistemas/15-social-grupos-y-hermandades.md). NOT_FOUND y NOT_AVAILABLE no distinguen 'no existe', 'desconectado', 'otra facción' ni 'te ignora' (R2, R13, R32).
+enum SocialResult { SOCIAL_OK = 0, SOCIAL_NOT_FOUND = 1, SOCIAL_SELF = 2, SOCIAL_LIST_FULL = 3, SOCIAL_ALREADY = 4, SOCIAL_NOT_IN_LIST = 5, SOCIAL_NOT_AVAILABLE = 6, SOCIAL_ALREADY_IN_GROUP = 7, SOCIAL_GROUP_FULL = 8, SOCIAL_NOT_LEADER = 9, SOCIAL_INVITE_PENDING = 10, SOCIAL_NO_INVITE = 11, SOCIAL_THROTTLED = 12, SOCIAL_NOT_IN_GROUP = 13, SOCIAL_NO_PERMISSION = 14, SOCIAL_ALREADY_IN_GUILD = 15, SOCIAL_GUILD_FULL = 16, SOCIAL_RANK_TOO_HIGH = 17, SOCIAL_NAME_INVALID = 18, SOCIAL_NAME_TAKEN = 19, SOCIAL_COOLDOWN = 20, SOCIAL_NOT_IN_GUILD = 21, SOCIAL_NOT_ENOUGH_MONEY = 22, SOCIAL_LEVEL_TOO_LOW = 23, SOCIAL_INVALID = 24, SOCIAL_IS_GUILD_MASTER = 25 }
+
+## Qué cambia en SMSG_FRIEND_STATUS (R5, R7).
+enum FriendStatus { FRIEND_ONLINE = 0, FRIEND_OFFLINE = 1, FRIEND_ADDED = 2, FRIEND_REMOVED = 3 }
+
+## Modo de botín del grupo (R20).
+enum LootMethod { LOOT_FREE = 0, LOOT_ROUND_ROBIN = 1, LOOT_MASTER = 2, LOOT_NEED_GREED = 3 }
+
+## Qué hace CMSG_GUILD_RANKS (R30, R31).
+enum GuildRankAction { GUILD_RANK_EDIT = 0, GUILD_RANK_ADD = 1, GUILD_RANK_DELETE = 2 }
+
+## Aviso a los miembros conectados en SMSG_GUILD_EVENT.
+enum GuildEvent { GUILD_EVENT_JOINED = 0, GUILD_EVENT_LEFT = 1, GUILD_EVENT_REMOVED = 2, GUILD_EVENT_PROMOTED = 3, GUILD_EVENT_DEMOTED = 4, GUILD_EVENT_LEADER = 5, GUILD_EVENT_MOTD = 6, GUILD_EVENT_RANKS = 7, GUILD_EVENT_ONLINE = 8, GUILD_EVENT_OFFLINE = 9 }
+
 ## Estado del ciclo de batalla (R3).
 enum BattleStatus { BATTLE_OPEN = 0, BATTLE_LOCKED = 1, BATTLE_RESOLVING = 2, BATTLE_PUBLISHED = 3 }
 
@@ -283,6 +301,38 @@ const CMSG_CRAFT := 0x0D20  # worldserver
 const SMSG_CRAFT_START := 0x0D21  # worldserver
 const SMSG_CRAFT_RESULT := 0x0D22  # worldserver
 const CMSG_CRAFT_CANCEL := 0x0D23  # worldserver
+const SMSG_FRIEND_LIST := 0x0F01  # worldserver
+const CMSG_ADD_FRIEND := 0x0F02  # worldserver
+const CMSG_DEL_FRIEND := 0x0F03  # worldserver
+const SMSG_FRIEND_STATUS := 0x0F04  # worldserver
+const CMSG_ADD_IGNORE := 0x0F05  # worldserver
+const CMSG_DEL_IGNORE := 0x0F06  # worldserver
+const CMSG_SET_APPEAR_OFFLINE := 0x0F07  # worldserver
+const CMSG_GROUP_INVITE := 0x0F10  # worldserver
+const SMSG_GROUP_INVITE := 0x0F11  # worldserver
+const CMSG_GROUP_ACCEPT := 0x0F12  # worldserver
+const CMSG_GROUP_DECLINE := 0x0F13  # worldserver
+const CMSG_GROUP_UNINVITE := 0x0F14  # worldserver
+const CMSG_GROUP_LEAVE := 0x0F15  # worldserver
+const CMSG_GROUP_SET_LEADER := 0x0F16  # worldserver
+const CMSG_GROUP_SET_LOOT := 0x0F17  # worldserver
+const SMSG_GROUP_LIST := 0x0F18  # worldserver
+const CMSG_GUILD_CREATE := 0x0F20  # worldserver
+const CMSG_GUILD_INVITE := 0x0F21  # worldserver
+const SMSG_GUILD_INVITE := 0x0F22  # worldserver
+const CMSG_GUILD_ACCEPT := 0x0F23  # worldserver
+const CMSG_GUILD_DECLINE := 0x0F24  # worldserver
+const CMSG_GUILD_ROSTER := 0x0F25  # worldserver
+const SMSG_GUILD_ROSTER := 0x0F26  # worldserver
+const CMSG_GUILD_LEAVE := 0x0F27  # worldserver
+const CMSG_GUILD_REMOVE := 0x0F28  # worldserver
+const CMSG_GUILD_MOTD := 0x0F29  # worldserver
+const CMSG_GUILD_RANKS := 0x0F2A  # worldserver
+const CMSG_GUILD_PROMOTE := 0x0F2B  # worldserver
+const CMSG_GUILD_DEMOTE := 0x0F2C  # worldserver
+const CMSG_GUILD_SET_LEADER := 0x0F2D  # worldserver
+const SMSG_GUILD_EVENT := 0x0F2E  # worldserver
+const SMSG_SOCIAL_RESULT := 0x0F30  # worldserver
 const CMSG_BATTLE_STATE_QUERY := 0x1201  # worldserver
 const SMSG_BATTLE_STATE := 0x1202  # worldserver
 const CMSG_BATTLE_CHOOSE := 0x1203  # worldserver
@@ -430,6 +480,38 @@ const NAMES := {
 	SMSG_CRAFT_START: "SMSG_CRAFT_START",
 	SMSG_CRAFT_RESULT: "SMSG_CRAFT_RESULT",
 	CMSG_CRAFT_CANCEL: "CMSG_CRAFT_CANCEL",
+	SMSG_FRIEND_LIST: "SMSG_FRIEND_LIST",
+	CMSG_ADD_FRIEND: "CMSG_ADD_FRIEND",
+	CMSG_DEL_FRIEND: "CMSG_DEL_FRIEND",
+	SMSG_FRIEND_STATUS: "SMSG_FRIEND_STATUS",
+	CMSG_ADD_IGNORE: "CMSG_ADD_IGNORE",
+	CMSG_DEL_IGNORE: "CMSG_DEL_IGNORE",
+	CMSG_SET_APPEAR_OFFLINE: "CMSG_SET_APPEAR_OFFLINE",
+	CMSG_GROUP_INVITE: "CMSG_GROUP_INVITE",
+	SMSG_GROUP_INVITE: "SMSG_GROUP_INVITE",
+	CMSG_GROUP_ACCEPT: "CMSG_GROUP_ACCEPT",
+	CMSG_GROUP_DECLINE: "CMSG_GROUP_DECLINE",
+	CMSG_GROUP_UNINVITE: "CMSG_GROUP_UNINVITE",
+	CMSG_GROUP_LEAVE: "CMSG_GROUP_LEAVE",
+	CMSG_GROUP_SET_LEADER: "CMSG_GROUP_SET_LEADER",
+	CMSG_GROUP_SET_LOOT: "CMSG_GROUP_SET_LOOT",
+	SMSG_GROUP_LIST: "SMSG_GROUP_LIST",
+	CMSG_GUILD_CREATE: "CMSG_GUILD_CREATE",
+	CMSG_GUILD_INVITE: "CMSG_GUILD_INVITE",
+	SMSG_GUILD_INVITE: "SMSG_GUILD_INVITE",
+	CMSG_GUILD_ACCEPT: "CMSG_GUILD_ACCEPT",
+	CMSG_GUILD_DECLINE: "CMSG_GUILD_DECLINE",
+	CMSG_GUILD_ROSTER: "CMSG_GUILD_ROSTER",
+	SMSG_GUILD_ROSTER: "SMSG_GUILD_ROSTER",
+	CMSG_GUILD_LEAVE: "CMSG_GUILD_LEAVE",
+	CMSG_GUILD_REMOVE: "CMSG_GUILD_REMOVE",
+	CMSG_GUILD_MOTD: "CMSG_GUILD_MOTD",
+	CMSG_GUILD_RANKS: "CMSG_GUILD_RANKS",
+	CMSG_GUILD_PROMOTE: "CMSG_GUILD_PROMOTE",
+	CMSG_GUILD_DEMOTE: "CMSG_GUILD_DEMOTE",
+	CMSG_GUILD_SET_LEADER: "CMSG_GUILD_SET_LEADER",
+	SMSG_GUILD_EVENT: "SMSG_GUILD_EVENT",
+	SMSG_SOCIAL_RESULT: "SMSG_SOCIAL_RESULT",
 	CMSG_BATTLE_STATE_QUERY: "CMSG_BATTLE_STATE_QUERY",
 	SMSG_BATTLE_STATE: "SMSG_BATTLE_STATE",
 	CMSG_BATTLE_CHOOSE: "CMSG_BATTLE_CHOOSE",
@@ -578,6 +660,38 @@ const MIN_STATE := {
 	SMSG_CRAFT_START: STATE_IN_WORLD,
 	SMSG_CRAFT_RESULT: STATE_IN_WORLD,
 	CMSG_CRAFT_CANCEL: STATE_IN_WORLD,
+	SMSG_FRIEND_LIST: STATE_IN_WORLD,
+	CMSG_ADD_FRIEND: STATE_IN_WORLD,
+	CMSG_DEL_FRIEND: STATE_IN_WORLD,
+	SMSG_FRIEND_STATUS: STATE_IN_WORLD,
+	CMSG_ADD_IGNORE: STATE_IN_WORLD,
+	CMSG_DEL_IGNORE: STATE_IN_WORLD,
+	CMSG_SET_APPEAR_OFFLINE: STATE_IN_WORLD,
+	CMSG_GROUP_INVITE: STATE_IN_WORLD,
+	SMSG_GROUP_INVITE: STATE_IN_WORLD,
+	CMSG_GROUP_ACCEPT: STATE_IN_WORLD,
+	CMSG_GROUP_DECLINE: STATE_IN_WORLD,
+	CMSG_GROUP_UNINVITE: STATE_IN_WORLD,
+	CMSG_GROUP_LEAVE: STATE_IN_WORLD,
+	CMSG_GROUP_SET_LEADER: STATE_IN_WORLD,
+	CMSG_GROUP_SET_LOOT: STATE_IN_WORLD,
+	SMSG_GROUP_LIST: STATE_IN_WORLD,
+	CMSG_GUILD_CREATE: STATE_IN_WORLD,
+	CMSG_GUILD_INVITE: STATE_IN_WORLD,
+	SMSG_GUILD_INVITE: STATE_IN_WORLD,
+	CMSG_GUILD_ACCEPT: STATE_IN_WORLD,
+	CMSG_GUILD_DECLINE: STATE_IN_WORLD,
+	CMSG_GUILD_ROSTER: STATE_IN_WORLD,
+	SMSG_GUILD_ROSTER: STATE_IN_WORLD,
+	CMSG_GUILD_LEAVE: STATE_IN_WORLD,
+	CMSG_GUILD_REMOVE: STATE_IN_WORLD,
+	CMSG_GUILD_MOTD: STATE_IN_WORLD,
+	CMSG_GUILD_RANKS: STATE_IN_WORLD,
+	CMSG_GUILD_PROMOTE: STATE_IN_WORLD,
+	CMSG_GUILD_DEMOTE: STATE_IN_WORLD,
+	CMSG_GUILD_SET_LEADER: STATE_IN_WORLD,
+	SMSG_GUILD_EVENT: STATE_IN_WORLD,
+	SMSG_SOCIAL_RESULT: STATE_IN_WORLD,
 	CMSG_BATTLE_STATE_QUERY: STATE_IN_WORLD,
 	SMSG_BATTLE_STATE: STATE_IN_WORLD,
 	CMSG_BATTLE_CHOOSE: STATE_IN_WORLD,
@@ -726,6 +840,38 @@ const SERVICE := {
 	SMSG_CRAFT_START: "worldserver",
 	SMSG_CRAFT_RESULT: "worldserver",
 	CMSG_CRAFT_CANCEL: "worldserver",
+	SMSG_FRIEND_LIST: "worldserver",
+	CMSG_ADD_FRIEND: "worldserver",
+	CMSG_DEL_FRIEND: "worldserver",
+	SMSG_FRIEND_STATUS: "worldserver",
+	CMSG_ADD_IGNORE: "worldserver",
+	CMSG_DEL_IGNORE: "worldserver",
+	CMSG_SET_APPEAR_OFFLINE: "worldserver",
+	CMSG_GROUP_INVITE: "worldserver",
+	SMSG_GROUP_INVITE: "worldserver",
+	CMSG_GROUP_ACCEPT: "worldserver",
+	CMSG_GROUP_DECLINE: "worldserver",
+	CMSG_GROUP_UNINVITE: "worldserver",
+	CMSG_GROUP_LEAVE: "worldserver",
+	CMSG_GROUP_SET_LEADER: "worldserver",
+	CMSG_GROUP_SET_LOOT: "worldserver",
+	SMSG_GROUP_LIST: "worldserver",
+	CMSG_GUILD_CREATE: "worldserver",
+	CMSG_GUILD_INVITE: "worldserver",
+	SMSG_GUILD_INVITE: "worldserver",
+	CMSG_GUILD_ACCEPT: "worldserver",
+	CMSG_GUILD_DECLINE: "worldserver",
+	CMSG_GUILD_ROSTER: "worldserver",
+	SMSG_GUILD_ROSTER: "worldserver",
+	CMSG_GUILD_LEAVE: "worldserver",
+	CMSG_GUILD_REMOVE: "worldserver",
+	CMSG_GUILD_MOTD: "worldserver",
+	CMSG_GUILD_RANKS: "worldserver",
+	CMSG_GUILD_PROMOTE: "worldserver",
+	CMSG_GUILD_DEMOTE: "worldserver",
+	CMSG_GUILD_SET_LEADER: "worldserver",
+	SMSG_GUILD_EVENT: "worldserver",
+	SMSG_SOCIAL_RESULT: "worldserver",
 	CMSG_BATTLE_STATE_QUERY: "worldserver",
 	SMSG_BATTLE_STATE: "worldserver",
 	CMSG_BATTLE_CHOOSE: "worldserver",
@@ -874,6 +1020,38 @@ const FIELDS := {
 	SMSG_CRAFT_START: [["recipe_id", "u32"], ["cast_ms", "u32"], ["remaining", "u8"]],
 	SMSG_CRAFT_RESULT: [["result", "u8"], ["recipe_id", "u32"], ["item_id", "u32"], ["count", "u32"], ["skill_after", "u16"]],
 	CMSG_CRAFT_CANCEL: [],
+	SMSG_FRIEND_LIST: [["friends", "array", [["guid", "u64"], ["name", "string"], ["mutual", "u8"], ["online", "u8"], ["level", "u8"], ["class_id", "u8"], ["zone_id", "u32"], ["note", "string"]]], ["ignores", "array", [["guid", "u64"], ["name", "string"]]]],
+	CMSG_ADD_FRIEND: [["name", "string"], ["note", "string"]],
+	CMSG_DEL_FRIEND: [["guid", "u64"]],
+	SMSG_FRIEND_STATUS: [["status", "u8"], ["guid", "u64"], ["name", "string"], ["mutual", "u8"], ["online", "u8"], ["level", "u8"], ["class_id", "u8"], ["zone_id", "u32"]],
+	CMSG_ADD_IGNORE: [["name", "string"]],
+	CMSG_DEL_IGNORE: [["guid", "u64"]],
+	CMSG_SET_APPEAR_OFFLINE: [["enabled", "u8"]],
+	CMSG_GROUP_INVITE: [["name", "string"]],
+	SMSG_GROUP_INVITE: [["inviter_name", "string"], ["expires_in_s", "u16"]],
+	CMSG_GROUP_ACCEPT: [],
+	CMSG_GROUP_DECLINE: [],
+	CMSG_GROUP_UNINVITE: [["guid", "u64"]],
+	CMSG_GROUP_LEAVE: [],
+	CMSG_GROUP_SET_LEADER: [["guid", "u64"]],
+	CMSG_GROUP_SET_LOOT: [["method", "u8"], ["threshold", "u8"], ["master_guid", "u64"]],
+	SMSG_GROUP_LIST: [["group_id", "u32"], ["leader_guid", "u64"], ["loot_method", "u8"], ["loot_threshold", "u8"], ["master_guid", "u64"], ["members", "array", [["guid", "u64"], ["name", "string"], ["online", "u8"], ["level", "u8"], ["class_id", "u8"]]]],
+	CMSG_GUILD_CREATE: [["name", "string"]],
+	CMSG_GUILD_INVITE: [["name", "string"]],
+	SMSG_GUILD_INVITE: [["inviter_name", "string"], ["guild_name", "string"], ["expires_in_s", "u16"]],
+	CMSG_GUILD_ACCEPT: [],
+	CMSG_GUILD_DECLINE: [],
+	CMSG_GUILD_ROSTER: [],
+	SMSG_GUILD_ROSTER: [["guild_id", "u32"], ["name", "string"], ["motd", "string"], ["ranks", "array", [["rank_id", "u8"], ["name", "string"], ["rights", "u32"]]], ["members", "array", [["guid", "u64"], ["name", "string"], ["rank_id", "u8"], ["level", "u8"], ["class_id", "u8"], ["online", "u8"], ["zone_id", "u32"], ["days_offline", "u16"]]]],
+	CMSG_GUILD_LEAVE: [],
+	CMSG_GUILD_REMOVE: [["guid", "u64"]],
+	CMSG_GUILD_MOTD: [["text", "string"]],
+	CMSG_GUILD_RANKS: [["action", "u8"], ["rank_id", "u8"], ["name", "string"], ["rights", "u32"]],
+	CMSG_GUILD_PROMOTE: [["guid", "u64"]],
+	CMSG_GUILD_DEMOTE: [["guid", "u64"]],
+	CMSG_GUILD_SET_LEADER: [["guid", "u64"]],
+	SMSG_GUILD_EVENT: [["event", "u8"], ["name", "string"], ["target_name", "string"], ["rank_id", "u8"]],
+	SMSG_SOCIAL_RESULT: [["command", "u8"], ["result", "u8"], ["name", "string"]],
 	CMSG_BATTLE_STATE_QUERY: [],
 	SMSG_BATTLE_STATE: [["battle_id", "u32"], ["status", "u8"], ["bell_at_utc", "u64"], ["seconds_left", "u32"], ["brechas", "array", [["brecha_id", "u32"], ["region_id", "u32"], ["owner", "u8"], ["category_id", "u16"], ["in_grace", "u8"], ["can_attack", "u8"], ["can_defend", "u8"], ["own_estimate", "u8"]]], ["choice_brecha_id", "u32"], ["choice_side", "u8"], ["choice_mode", "u8"], ["choice_supplies", "array", [["item_id", "u32"]]]],
 	CMSG_BATTLE_CHOOSE: [["brecha_id", "u32"], ["side", "u8"], ["druid_mode", "u8"], ["supplies", "array", [["item_id", "u32"]]]],
