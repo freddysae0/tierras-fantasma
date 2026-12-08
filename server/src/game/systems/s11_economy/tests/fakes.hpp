@@ -26,15 +26,15 @@ namespace tf::s11::test {
 // Templates used by the tests: the real ids of s09_items and vendors.json.
 enum Items : std::uint32_t {
     kBread = 300,       // 25 c, sells for 6
-    kPotion = 304,      // limited stock (10, every 600 s) at vendor 9001
-    kBandage = 307,     // batch of 5 for 200 c at vendor 9001
+    kPotion = 304,      // limited stock (10, every 600 s) at vendor 103
+    kBandage = 307,     // batch of 5 for 200 c at vendor 103
     kSword = 100,       // sells for 17
     kOre = 2005,        // not sold by any vendor
     kBoundRing = 241,   // bound on pickup in the fake
     kQuestItem = 1,     // quest item in the fake
 };
-constexpr std::uint32_t kSupplier = 9001;  // vendors.json
-constexpr std::uint32_t kArmorer = 9002;
+constexpr std::uint32_t kSupplier = 103;  // vendors.json: innkeeper of the Sello (supplies)
+constexpr std::uint32_t kArmorer = 102;   // merchant of the Sello (arms, armor, repair)
 
 class FakeItems final : public IItems {
 public:

@@ -61,7 +61,7 @@ TF_TEST(s11_vendor_list_only_near_a_vendor_npc) {  // R6
         auto b = payload_of(*list);
         TF_CHECK_EQ(b.read_u64().value_or(0), near.guid().raw);
         TF_CHECK_EQ(b.read_u8().value_or(9), 0u);   // the supplier does not repair
-        TF_CHECK_EQ(b.read_u8().value_or(0), 10u);  // 10 items in vendors.json
+        TF_CHECK_EQ(b.read_u8().value_or(0), 19u);  // 19 items for vendor 103 in vendors.json
         TF_CHECK_EQ(b.read_u32().value_or(0), kBread);
         TF_CHECK_EQ(b.read_u32().value_or(0), 25u);
         TF_CHECK_EQ(b.read_i32().value_or(0), -1);  // unlimited
