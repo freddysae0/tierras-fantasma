@@ -362,10 +362,10 @@
         }
       ],
       "anchor": {
-        "poi": "GRAVEYARD"
+        "poi": "BREACH"
       },
       "min_distance": 12,
-      "radius": 25,
+      "radius": 35,
       "count_min": 1,
       "count_max": 2
     },
