@@ -1,0 +1,10 @@
+{
+  "notes": "creature_rank_modifier (decisión 5 de docs/sistemas/08-criaturas-y-pnj.md). La salud por rango la aplica el 03 (server/data/s03_stats/creature_ranks.json); aquí, daño, experiencia y reaparición por defecto en segundos.",
+  "ranks": [
+    {"rank": 0, "code": "NORMAL",     "health_mult": 1.0,  "damage_mult": 1.0, "xp_mult": 1.0, "respawn_min_secs": 240,   "respawn_max_secs": 240},
+    {"rank": 1, "code": "ELITE",      "health_mult": 3.0,  "damage_mult": 1.5, "xp_mult": 2.0, "respawn_min_secs": 480,   "respawn_max_secs": 480},
+    {"rank": 2, "code": "RARE_ELITE", "health_mult": 4.0,  "damage_mult": 1.8, "xp_mult": 3.0, "respawn_min_secs": 7200,  "respawn_max_secs": 21600},
+    {"rank": 3, "code": "BOSS",       "health_mult": 15.0, "damage_mult": 3.0, "xp_mult": 5.0, "respawn_min_secs": 21600, "respawn_max_secs": 21600},
+    {"rank": 4, "code": "RARE",       "health_mult": 1.5,  "damage_mult": 1.2, "xp_mult": 2.0, "respawn_min_secs": 3600,  "respawn_max_secs": 10800}
+  ]
+}

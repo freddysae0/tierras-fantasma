@@ -83,4 +83,13 @@ struct PvpKillTradeSuspected { ObjectGuid a; ObjectGuid b; std::uint32_t kills_2
 struct EntitySpawned { ObjectGuid entity; };    // 08 creatures, 13 nodes
 struct EntityDespawned { ObjectGuid entity; };  // 08 creatures, 13 nodes
 
+// --- Creatures and NPCs (08) ------------------------------------------------
+// A player chose an option of an NPC's menu (CMSG_GOSSIP_SELECT_OPTION), already
+// validated by 08 (R18). `action` is a GossipAction value (common/opcodes.hpp):
+// the owner of that window (11 vendor, 06 trainer, 10 bank, 17 innkeeper,
+// 07 spirit healer, 16 quests, 13 profession trainer) opens it.
+struct GossipOptionSelected { ObjectGuid player; ObjectGuid npc; std::uint8_t action; };  // 08
+// A creature started to evade (R11): its threat and tap are gone (05 may log the encounter).
+struct CreatureEvaded { ObjectGuid creature; std::uint32_t entry; };  // 08
+
 }  // namespace tf

@@ -1,0 +1,12 @@
+{
+  "notes": "Daño base del ataque cuerpo a cuerpo de una criatura normal por nivel, para base_attack_ms = 2000 (creature_class_level_stats: damage_min, damage_max). Entre dos filas se interpola en línea recta. Se multiplica por damage_mod de la plantilla, por damage_mult del rango y por base_attack_ms / 2000.",
+  "rows": [
+    {"level": 1,  "damage_min": 2,   "damage_max": 4},
+    {"level": 10, "damage_min": 12,  "damage_max": 18},
+    {"level": 20, "damage_min": 28,  "damage_max": 40},
+    {"level": 30, "damage_min": 48,  "damage_max": 66},
+    {"level": 40, "damage_min": 72,  "damage_max": 98},
+    {"level": 50, "damage_min": 100, "damage_max": 136},
+    {"level": 60, "damage_min": 132, "damage_max": 180}
+  ]
+}

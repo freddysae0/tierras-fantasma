@@ -87,6 +87,15 @@ enum ResurrectSource { RESURRECT_CORPSE = 0, RESURRECT_SPIRIT_HEALER = 1, RESURR
 ## Motivo por el que el servidor rechaza una acción de muerte (SMSG_DEATH_ACTION_FAILED).
 enum DeathActionError { DEATH_ERR_NOT_CORPSE = 0, DEATH_ERR_NOT_GHOST = 1, DEATH_ERR_NOT_DEAD = 2, DEATH_ERR_TOO_FAR = 3, DEATH_ERR_RECLAIM_DELAY = 4, DEATH_ERR_NO_SPIRIT_HEALER = 5, DEATH_ERR_NO_REQUEST = 6, DEATH_ERR_REQUEST_EXPIRED = 7, DEATH_ERR_RATE_LIMITED = 8 }
 
+## Qué abre cada opción del menú de un PNJ (gossip_menu.action). La ventana la abre el sistema dueño (11, 06, 10, 17, 07, 16, 13) al recibir el evento GossipOptionSelected.
+enum GossipAction { GOSSIP_ACTION_CLOSE = 0, GOSSIP_ACTION_OPEN_VENDOR = 1, GOSSIP_ACTION_OPEN_TRAINER = 2, GOSSIP_ACTION_OPEN_BANK = 3, GOSSIP_ACTION_BIND_HOME = 4, GOSSIP_ACTION_SPIRIT_HEAL = 5, GOSSIP_ACTION_QUEST_LIST = 6, GOSSIP_ACTION_OPEN_PROFESSION_TRAINER = 7, GOSSIP_ACTION_OPEN_AUCTION = 8, GOSSIP_ACTION_OPEN_BATTLEMASTER = 9, GOSSIP_ACTION_OPEN_FLIGHT_MASTER = 10, GOSSIP_ACTION_TEXT = 11 }
+
+## Por qué el servidor no abre la conversación con un PNJ (R18).
+enum GossipFailure { GOSSIP_FAILED_NOT_FOUND = 0, GOSSIP_FAILED_TOO_FAR = 1, GOSSIP_FAILED_WRONG_FACTION = 2, GOSSIP_FAILED_DEAD = 3, GOSSIP_FAILED_NPC_BUSY = 4, GOSSIP_FAILED_NO_SERVICE = 5, GOSSIP_FAILED_INVALID_OPTION = 6 }
+
+## Reacción de una criatura que el cliente enseña (el "!" de agresión, huida, evasión, petición de ayuda).
+enum AiReaction { AI_REACTION_AGGRO = 0, AI_REACTION_FLEE = 1, AI_REACTION_EVADE = 2, AI_REACTION_CALL_HELP = 3 }
+
 ## Motivo de SMSG_INVENTORY_ERROR (10-inventario-y-equipo.md, R25). Los textos para el jugador van en la tabla de textos del cliente.
 enum InventoryError { INV_ITEM_NOT_FOUND = 0, INV_INVALID_SLOT = 1, INV_WRONG_SLOT = 2, INV_NOT_EQUIPPABLE = 3, INV_CANT_EQUIP_LEVEL = 4, INV_CANT_EQUIP_PROFICIENCY = 5, INV_CANT_EQUIP_IN_COMBAT = 6, INV_CANT_DUAL_WIELD = 7, INV_FULL = 8, INV_BAG_NOT_EMPTY = 9, INV_NOT_A_BAG = 10, INV_INVALID_COUNT = 11, INV_CANT_STACK = 12, INV_CONFIRM_REQUIRED = 13, INV_DEAD = 14, INV_INTERNAL_ERROR = 15 }
 
@@ -181,6 +190,14 @@ const SMSG_RESURRECT_REQUEST := 0x0707  # worldserver
 const CMSG_RESURRECT_RESPONSE := 0x0708  # worldserver
 const SMSG_RESURRECTED := 0x0709  # worldserver
 const SMSG_DEATH_ACTION_FAILED := 0x070A  # worldserver
+const CMSG_CREATURE_QUERY := 0x0800  # worldserver
+const SMSG_CREATURE_QUERY_RESPONSE := 0x0801  # worldserver
+const SMSG_AI_REACTION := 0x0802  # worldserver
+const CMSG_GOSSIP_HELLO := 0x0810  # worldserver
+const SMSG_GOSSIP_MENU := 0x0811  # worldserver
+const CMSG_GOSSIP_SELECT_OPTION := 0x0812  # worldserver
+const SMSG_GOSSIP_CLOSE := 0x0813  # worldserver
+const SMSG_GOSSIP_FAILED := 0x0814  # worldserver
 const CMSG_ITEM_QUERY := 0x0900  # worldserver
 const SMSG_ITEM_QUERY_RESPONSE := 0x0901  # worldserver
 const SMSG_ITEM_INSTANCE_DATA := 0x0902  # worldserver
@@ -280,6 +297,14 @@ const NAMES := {
 	CMSG_RESURRECT_RESPONSE: "CMSG_RESURRECT_RESPONSE",
 	SMSG_RESURRECTED: "SMSG_RESURRECTED",
 	SMSG_DEATH_ACTION_FAILED: "SMSG_DEATH_ACTION_FAILED",
+	CMSG_CREATURE_QUERY: "CMSG_CREATURE_QUERY",
+	SMSG_CREATURE_QUERY_RESPONSE: "SMSG_CREATURE_QUERY_RESPONSE",
+	SMSG_AI_REACTION: "SMSG_AI_REACTION",
+	CMSG_GOSSIP_HELLO: "CMSG_GOSSIP_HELLO",
+	SMSG_GOSSIP_MENU: "SMSG_GOSSIP_MENU",
+	CMSG_GOSSIP_SELECT_OPTION: "CMSG_GOSSIP_SELECT_OPTION",
+	SMSG_GOSSIP_CLOSE: "SMSG_GOSSIP_CLOSE",
+	SMSG_GOSSIP_FAILED: "SMSG_GOSSIP_FAILED",
 	CMSG_ITEM_QUERY: "CMSG_ITEM_QUERY",
 	SMSG_ITEM_QUERY_RESPONSE: "SMSG_ITEM_QUERY_RESPONSE",
 	SMSG_ITEM_INSTANCE_DATA: "SMSG_ITEM_INSTANCE_DATA",
@@ -380,6 +405,14 @@ const MIN_STATE := {
 	CMSG_RESURRECT_RESPONSE: STATE_IN_WORLD,
 	SMSG_RESURRECTED: STATE_IN_WORLD,
 	SMSG_DEATH_ACTION_FAILED: STATE_IN_WORLD,
+	CMSG_CREATURE_QUERY: STATE_IN_WORLD,
+	SMSG_CREATURE_QUERY_RESPONSE: STATE_IN_WORLD,
+	SMSG_AI_REACTION: STATE_IN_WORLD,
+	CMSG_GOSSIP_HELLO: STATE_IN_WORLD,
+	SMSG_GOSSIP_MENU: STATE_IN_WORLD,
+	CMSG_GOSSIP_SELECT_OPTION: STATE_IN_WORLD,
+	SMSG_GOSSIP_CLOSE: STATE_IN_WORLD,
+	SMSG_GOSSIP_FAILED: STATE_IN_WORLD,
 	CMSG_ITEM_QUERY: STATE_IN_WORLD,
 	SMSG_ITEM_QUERY_RESPONSE: STATE_IN_WORLD,
 	SMSG_ITEM_INSTANCE_DATA: STATE_IN_WORLD,
@@ -480,6 +513,14 @@ const SERVICE := {
 	CMSG_RESURRECT_RESPONSE: "worldserver",
 	SMSG_RESURRECTED: "worldserver",
 	SMSG_DEATH_ACTION_FAILED: "worldserver",
+	CMSG_CREATURE_QUERY: "worldserver",
+	SMSG_CREATURE_QUERY_RESPONSE: "worldserver",
+	SMSG_AI_REACTION: "worldserver",
+	CMSG_GOSSIP_HELLO: "worldserver",
+	SMSG_GOSSIP_MENU: "worldserver",
+	CMSG_GOSSIP_SELECT_OPTION: "worldserver",
+	SMSG_GOSSIP_CLOSE: "worldserver",
+	SMSG_GOSSIP_FAILED: "worldserver",
 	CMSG_ITEM_QUERY: "worldserver",
 	SMSG_ITEM_QUERY_RESPONSE: "worldserver",
 	SMSG_ITEM_INSTANCE_DATA: "worldserver",
@@ -580,6 +621,14 @@ const FIELDS := {
 	CMSG_RESURRECT_RESPONSE: [["caster_guid", "u64"], ["accept", "u8"]],
 	SMSG_RESURRECTED: [["map_id", "u32"], ["x", "f32"], ["y", "f32"], ["health", "u32"], ["power", "u32"], ["source", "u8"]],
 	SMSG_DEATH_ACTION_FAILED: [["error", "u8"], ["wait_ms", "u32"]],
+	CMSG_CREATURE_QUERY: [["entry", "u32"]],
+	SMSG_CREATURE_QUERY_RESPONSE: [["entry", "u32"], ["found", "u8"], ["name", "string"], ["subname", "string"], ["creature_type", "u8"], ["family", "string"], ["rank", "u8"], ["sprite_key", "string"], ["combat_radius", "f32"], ["npc_flags", "u32"]],
+	SMSG_AI_REACTION: [["guid", "u64"], ["reaction", "u8"]],
+	CMSG_GOSSIP_HELLO: [["npc_guid", "u64"]],
+	SMSG_GOSSIP_MENU: [["npc_guid", "u64"], ["text_key", "string"], ["options", "array", [["index", "u8"], ["action", "u8"], ["text_key", "string"]]]],
+	CMSG_GOSSIP_SELECT_OPTION: [["npc_guid", "u64"], ["option_index", "u8"]],
+	SMSG_GOSSIP_CLOSE: [["npc_guid", "u64"]],
+	SMSG_GOSSIP_FAILED: [["npc_guid", "u64"], ["reason", "u8"]],
 	CMSG_ITEM_QUERY: [["entry", "u32"]],
 	SMSG_ITEM_QUERY_RESPONSE: [["entry", "u32"], ["found", "u8"], ["name", "string"], ["description", "string"], ["quality", "u8"], ["item_class", "u8"], ["item_subclass", "u8"], ["inventory_type", "u8"], ["item_level", "u16"], ["required_level", "u8"], ["allowed_classes", "u32"], ["allowed_races", "u32"], ["bonding", "u8"], ["max_stack", "u32"], ["max_count", "u16"], ["unique_equipped", "u8"], ["bag_slots", "u8"], ["buy_price", "u32"], ["sell_price", "u32"], ["armor", "u32"], ["block", "u32"], ["damage_min", "u32"], ["damage_max", "u32"], ["weapon_speed_ms", "u32"], ["max_durability", "u32"], ["stats", "array", [["type", "u8"], ["value", "i32"]]], ["icon_key", "string"], ["display_id", "u32"], ["flags", "u32"]],
 	SMSG_ITEM_INSTANCE_DATA: [["item_guid", "u64"], ["entry", "u32"], ["count", "u32"], ["durability", "u32"], ["max_durability", "u32"], ["bound", "u8"], ["charges", "u16"], ["creator_guid", "u64"]],
