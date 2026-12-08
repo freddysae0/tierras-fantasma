@@ -144,6 +144,7 @@ class Puppet:
     # seen from the front or the back, a long body is shortened (like LPC
     # animals): the head stays on top instead of the back showing above it
     squash: float = 0.6
+    squash_pivot: float | None = None   # local y in front of which nothing is shortened (the head)
 
     def cap(self, a, b, ra, rb=None, mat="body", group=0, belly=None, top_only=None):
         self.parts.append(Capsule(a, b, ra, ra if rb is None else rb, mat, group, belly, top_only))
@@ -198,6 +199,7 @@ class Material:
     tones: tuple[int, ...]   # ramp indices from shade to light (3 or 4)
     outline: int = 0         # ramp index of the outline
     flat: bool = False       # no shading (glowing things)
+    highlight: int | None = None   # ramp index of a 1 px light rim just under the top outline
 
 
 # ---------------------------------------------------------------- the renderer
@@ -238,8 +240,11 @@ def render_cell(puppet: Puppet, size: int, materials: dict[str, Material], facin
     """Paint one cell: a grid of palette names ("clear", "shadow", "ramp.i")."""
     face = FACING[facing]
     if facing in ("front", "back") and puppet.squash != 1.0:
-        k = puppet.squash
-        puppet.transform(lambda q: (q[0], q[1] * k, q[2]))
+        k, piv = puppet.squash, puppet.squash_pivot
+        if piv is None:
+            puppet.transform(lambda q: (q[0], q[1] * k, q[2]))
+        else:   # only the body behind the pivot shortens: the head keeps its shape
+            puppet.transform(lambda q: (q[0], q[1] * k if q[1] < piv else piv * k + (q[1] - piv), q[2]))
         sx_, sy_, hx_, hy_ = puppet.shadow
         puppet.shadow = (sx_, sy_ * k, hx_, hy_ * k)
     ox = size / 2 if center_x is None else center_x
@@ -286,6 +291,7 @@ def render_cell(puppet: Puppet, size: int, materials: dict[str, Material], facin
         ng = gpad[1 + dy:1 + dy + size, 1 + dx:1 + dx + size]
         outline |= opaque & (ng >= 0) & (ng != f.group) & (nd > f.depth + INNER_LINE_DEPTH)
 
+    silhouette = opaque & edge
     for y in range(size):
         for x in range(size):
             mi = f.mat[y, x]
@@ -293,6 +299,10 @@ def render_cell(puppet: Puppet, size: int, materials: dict[str, Material], facin
                 continue
             m = materials[names[mi]]
             idx = m.outline if outline[y, x] else tone[y, x]
+            # a light rim on top surfaces: right under the outline at the top
+            if (m.highlight is not None and not outline[y, x] and y > 0 and silhouette[y - 1, x]
+                    and f.light[y, x] > 0.3):
+                idx = m.highlight
             grid[y][x] = f"{m.ramp}.{idx}"
 
     _lonely_pixels(grid)
