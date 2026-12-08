@@ -1,0 +1,17 @@
+{
+  "notes": "Opcodes por segundo y por sesión (docs/sistemas/23-protocolo-de-red.md R21). policy: log (registrar y procesar), drop (descartar) o kick (cerrar con PROTOCOL_ERROR). Los opcodes que no aparecen usan default. Es la red de seguridad general: los sistemas tienen además sus propios límites.",
+  "default": { "per_second": 60, "policy": "kick" },
+  "opcodes": {
+    "CMSG_PING": { "per_second": 4, "policy": "drop" },
+    "CMSG_AUTH_SESSION": { "per_second": 2, "policy": "kick" },
+    "CMSG_ENCRYPTION_START": { "per_second": 2, "policy": "kick" },
+    "CMSG_CHAR_NAME_CHECK": { "per_second": 10, "policy": "drop" },
+    "CMSG_CHAR_CREATE": { "per_second": 5, "policy": "drop" },
+    "CMSG_MOVE_INPUT": { "per_second": 60, "policy": "drop" },
+    "CMSG_CHUNK_REQUEST": { "per_second": 30, "policy": "drop" },
+    "CMSG_CREATURE_QUERY": { "per_second": 200, "policy": "drop" },
+    "CMSG_ITEM_QUERY": { "per_second": 200, "policy": "drop" },
+    "CMSG_QUESTGIVER_STATUS_QUERY": { "per_second": 100, "policy": "drop" },
+    "CMSG_MESSAGECHAT": { "per_second": 10, "policy": "log" }
+  }
+}

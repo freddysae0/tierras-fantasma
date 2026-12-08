@@ -17,6 +17,8 @@ CMakeUserPresets.json
 *.sqlite
 *.log
 .env
+# Certificados y claves TLS (tools/dev-cert.ps1 los deja en server/build/bin)
+*.pem
 
 # Sistema y editores
 .DS_Store

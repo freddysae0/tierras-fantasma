@@ -1,5 +1,7 @@
 #include "common/net/enet_transport.hpp"
 
+#include "common/metrics.hpp"
+
 #include <enet/enet.h>
 
 #include <cstdlib>
@@ -19,10 +21,24 @@ void ensure_enet() {
     });
 }
 
-ENetPacket* make_enet_packet(const Packet& packet, Channel channel) {
-    const auto bytes = frame(packet);
+ENetPacket* make_enet_packet(const std::vector<std::uint8_t>& bytes, Channel channel) {
     const enet_uint32 flags = channel == Channel::reliable ? ENET_PACKET_FLAG_RELIABLE : 0;
     return enet_packet_create(bytes.data(), bytes.size(), flags);
+}
+
+// Frame (and seal, if the connection is encrypted) a packet for the wire.
+std::vector<std::uint8_t> wire_bytes(const Packet& packet, Channel channel, PacketCipher* cipher) {
+    auto bytes = frame(packet);
+    if (cipher) bytes = cipher->seal(static_cast<std::uint8_t>(channel), bytes);
+    return bytes;
+}
+
+// Opens (if encrypted) and parses one received ENet packet.
+std::optional<Packet> read_wire(const std::uint8_t* data, std::size_t size, std::uint8_t channel, PacketCipher* cipher) {
+    if (!cipher) return unframe(data, size);
+    auto plain = cipher->open(channel, std::span(data, size));
+    if (!plain) return std::nullopt;
+    return unframe(plain->data(), plain->size());
 }
 
 std::string address_text(const ENetAddress& address) {
@@ -48,6 +64,13 @@ std::optional<Packet> unframe(const std::uint8_t* data, std::size_t size) {
     Packet packet{header->opcode, {}};
     packet.payload = ByteBuffer(std::span(data + kHeaderSize, size - kHeaderSize));
     return packet;
+}
+
+void count_packet(const char* direction, Opcode opcode, std::size_t wire_bytes) {
+    const std::string name = opcode_name(opcode);
+    const std::string prefix = std::string("net.") + direction;
+    metrics().increment(prefix + ".packets." + name);
+    metrics().increment(prefix + ".bytes." + name, wire_bytes);
 }
 
 // ---------------------------------------------------------------- server ---
@@ -80,24 +103,34 @@ void EnetServer::poll(const ServerEvents& events) {
                 const ConnectionId id = next_id_++;
                 event.peer->data = reinterpret_cast<void*>(static_cast<std::uintptr_t>(id));
                 peers_[id] = event.peer;
+                metrics().increment("net.connections.opened");
                 if (events.on_connect) events.on_connect(id, address_text(event.peer->address));
                 break;
             }
             case ENET_EVENT_TYPE_RECEIVE: {
                 const auto id = static_cast<ConnectionId>(reinterpret_cast<std::uintptr_t>(event.peer->data));
-                auto packet = unframe(event.packet->data, event.packet->dataLength);
+                PacketCipher* cipher = events.cipher_for ? events.cipher_for(id) : nullptr;
+                const std::size_t size = event.packet->dataLength;
+                auto packet = read_wire(event.packet->data, size, event.channelID, cipher);
                 enet_packet_destroy(event.packet);
                 if (!packet) {
-                    if (events.on_malformed) events.on_malformed(id);
-                    disconnect(id);
-                } else if (events.on_packet) {
-                    events.on_packet(id, std::move(*packet));
+                    metrics().increment("net.malformed_frames");
+                    if (events.on_malformed) {
+                        events.on_malformed(id);
+                    } else {
+                        disconnect(id);
+                    }
+                } else {
+                    count_packet("rx", packet->opcode, size);
+                    packet->channel = event.channelID;
+                    if (events.on_packet) events.on_packet(id, std::move(*packet));
                 }
                 break;
             }
             case ENET_EVENT_TYPE_DISCONNECT: {
                 const auto id = static_cast<ConnectionId>(reinterpret_cast<std::uintptr_t>(event.peer->data));
                 peers_.erase(id);
+                metrics().increment("net.connections.closed");
                 if (events.on_disconnect) events.on_disconnect(id);
                 break;
             }
@@ -107,10 +140,12 @@ void EnetServer::poll(const ServerEvents& events) {
     }
 }
 
-bool EnetServer::send(ConnectionId id, const Packet& packet, Channel channel) {
+bool EnetServer::send(ConnectionId id, const Packet& packet, Channel channel, PacketCipher* cipher) {
     auto it = peers_.find(id);
     if (it == peers_.end()) return false;
-    return enet_peer_send(it->second, static_cast<enet_uint8>(channel), make_enet_packet(packet, channel)) == 0;
+    const auto bytes = wire_bytes(packet, channel, cipher);
+    count_packet("tx", packet.opcode, bytes.size());
+    return enet_peer_send(it->second, static_cast<enet_uint8>(channel), make_enet_packet(bytes, channel)) == 0;
 }
 
 void EnetServer::disconnect(ConnectionId id) {
@@ -151,8 +186,17 @@ void EnetClient::poll(std::uint32_t wait_ms) {
                 connected_ = true;
                 break;
             case ENET_EVENT_TYPE_RECEIVE: {
-                if (auto packet = unframe(event.packet->data, event.packet->dataLength)) {
+                auto packet = read_wire(event.packet->data, event.packet->dataLength, event.channelID, cipher_.get());
+                // A refusal to an encrypted start comes in clear (spec 23 R29).
+                if (!packet && cipher_) {
+                    packet = unframe(event.packet->data, event.packet->dataLength);
+                    if (packet && packet->opcode != Opcode::SMSG_SESSION_CLOSED) packet.reset();
+                }
+                if (packet) {
+                    packet->channel = event.channelID;
                     inbox_.push_back(std::move(*packet));
+                } else {
+                    ++rejected_;
                 }
                 enet_packet_destroy(event.packet);
                 break;
@@ -170,7 +214,12 @@ void EnetClient::poll(std::uint32_t wait_ms) {
 
 bool EnetClient::send(const Packet& packet, Channel channel) {
     if (!peer_ || !connected_) return false;
-    const bool ok = enet_peer_send(peer_, static_cast<enet_uint8>(channel), make_enet_packet(packet, channel)) == 0;
+    return send_raw(wire_bytes(packet, channel, cipher_.get()), channel);
+}
+
+bool EnetClient::send_raw(const std::vector<std::uint8_t>& bytes, Channel channel) {
+    if (!peer_ || !connected_) return false;
+    const bool ok = enet_peer_send(peer_, static_cast<enet_uint8>(channel), make_enet_packet(bytes, channel)) == 0;
     enet_host_flush(host_);
     return ok;
 }

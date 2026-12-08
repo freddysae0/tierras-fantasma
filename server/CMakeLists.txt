@@ -43,6 +43,8 @@ add_library(tf_common STATIC
   src/common/db/migrations.cpp
   src/common/db/open.cpp
   src/common/net/enet_transport.cpp
+  src/common/net/dev_cert.cpp
+  src/common/net/packet_cipher.cpp
 )
 target_include_directories(tf_common PUBLIC src)
 target_link_libraries(tf_common PUBLIC tf_enet tf_sqlite tf_argon2 tf_mbedtls tf_httplib tf_json)
@@ -132,6 +134,12 @@ add_executable(tf_mockclient tools/mockclient/main.cpp tests/support/mock_client
 target_include_directories(tf_mockclient PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(tf_mockclient PRIVATE tf_common)
 tf_strict_warnings(tf_mockclient)
+
+# Self-signed certificate for the local HTTPS authserver (tools/dev-cert.ps1,
+# docs/sistemas/23-protocolo-de-red.md R5).
+add_executable(tf_devcert tools/devcert/main.cpp)
+target_link_libraries(tf_devcert PRIVATE tf_common)
+tf_strict_warnings(tf_devcert)
 
 # Database maintenance CLI (docs/sistemas/24-persistencia.md): migrate,
 # status, backup, restore and integrity check of the SQLite files.

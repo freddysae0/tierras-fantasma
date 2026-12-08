@@ -507,6 +507,8 @@ const CMSG_SET_PRIVACY := 0x140D  # worldserver
 const SMSG_PRIVACY := 0x140E  # worldserver
 const CMSG_STATISTICS_QUERY := 0x140F  # worldserver
 const SMSG_STATISTICS := 0x1410  # worldserver
+const CMSG_ENCRYPTION_START := 0x2301  # worldserver
+const SMSG_ENCRYPTION_READY := 0x2302  # worldserver
 
 ## Opcode -> name.
 const NAMES := {
@@ -771,6 +773,8 @@ const NAMES := {
 	SMSG_PRIVACY: "SMSG_PRIVACY",
 	CMSG_STATISTICS_QUERY: "CMSG_STATISTICS_QUERY",
 	SMSG_STATISTICS: "SMSG_STATISTICS",
+	CMSG_ENCRYPTION_START: "CMSG_ENCRYPTION_START",
+	SMSG_ENCRYPTION_READY: "SMSG_ENCRYPTION_READY",
 }
 
 ## Opcode -> minimum session state in which it is accepted.
@@ -1036,6 +1040,8 @@ const MIN_STATE := {
 	SMSG_PRIVACY: STATE_IN_WORLD,
 	CMSG_STATISTICS_QUERY: STATE_IN_WORLD,
 	SMSG_STATISTICS: STATE_IN_WORLD,
+	CMSG_ENCRYPTION_START: STATE_UNAUTHENTICATED,
+	SMSG_ENCRYPTION_READY: STATE_UNAUTHENTICATED,
 }
 
 ## Opcode -> service that handles it.
@@ -1301,6 +1307,8 @@ const SERVICE := {
 	SMSG_PRIVACY: "worldserver",
 	CMSG_STATISTICS_QUERY: "worldserver",
 	SMSG_STATISTICS: "worldserver",
+	CMSG_ENCRYPTION_START: "worldserver",
+	SMSG_ENCRYPTION_READY: "worldserver",
 }
 
 ## Opcode -> fields in wire order: [name, type] or [name, "array", [element fields]].
@@ -1566,6 +1574,8 @@ const FIELDS := {
 	SMSG_PRIVACY: [["hide_public", "u8"], ["hide_ingame", "u8"]],
 	CMSG_STATISTICS_QUERY: [],
 	SMSG_STATISTICS: [["stats", "array", [["stat", "u8"], ["value", "u32"]]]],
+	CMSG_ENCRYPTION_START: [["ticket_id", "bytes"], ["proof", "bytes"]],
+	SMSG_ENCRYPTION_READY: [],
 }
 
 
