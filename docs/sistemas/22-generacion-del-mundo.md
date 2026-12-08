@@ -1,6 +1,6 @@
 # Generación del mundo por semilla
 
-> **Estado:** spec, sin implementar. · **Versión del juego:** v0.1 (un continente, trozos, regiones, puntos de interés) / v0.2 (cambios de los jugadores sobre el terreno, más continentes) / v0.3 (nombres por cadenas de Markov, recursos por bioma) · **Depende de:** esqueleto del servidor, protocolo (`shared/protocol/opcodes.json`), terrenos compartidos (`shared/data/terrain.json`)
+> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 (un continente, trozos, regiones, puntos de interés) / v0.2 (cambios de los jugadores sobre el terreno, más continentes) / v0.3 (nombres por cadenas de Markov, recursos por bioma) · **Depende de:** esqueleto del servidor, protocolo (`shared/protocol/opcodes.json`), terrenos compartidos (`shared/data/terrain.json`)
 
 ## Qué es
 El mundo no se dibuja a mano: sale de una **semilla**. El servidor genera el terreno de cada continente por **trozos de 64 × 64 casillas** cuando alguien se acerca y se los envía al cliente, que los guarda en caché. Del mismo generador salen los **biomas**, las **costas**, los **ríos**, las **regiones** (provincias de Voronoi, la unidad que usa `17-mundo-zonas-y-viaje.md`), los **objetos fijos** (árboles, rocas) y los **puntos de interés** que otros sistemas piden: zonas iniciales por raza, capitales, cementerios y Brechas. El jugador ve un continente enorme, siempre igual para la misma semilla, que se va cargando a su alrededor.
@@ -83,6 +83,19 @@ Configuración (`server/config/worldserver.d/s22_worldgen.conf.dist`):
 
 Las posiciones de `objects` son **globales en casillas** (las mismas coordenadas que las entidades), no relativas al trozo. Trozo de una posición: `cx = floor(x / 64)`.
 
+## Contrato para otros sistemas (`ITerrain`, `contracts/s22_terrain.hpp`)
+Además de `at`, `is_walkable` y `seed`:
+
+| Método | Para qué | Quién lo usará |
+|---|---|---|
+| `points_of_interest(map, kind)` | Todos los puntos de un tipo (`start_location`, `capital`, `graveyard`, `breach`), en orden de `poi_id` | 17, 18 |
+| `start_location(race_id)` | Dónde aparece un personaje nuevo de esa raza (como `playercreateinfo`) | 02 |
+| `nearest_poi(map, kind, x, y, faction)` | El punto más cercano de ese tipo de la facción dada o neutral (el cementerio de un cadáver) | 07, 17 |
+| `region(map, id)` / `regions(map)` | Provincias: centro, nivel, facción (`none` = en disputa), si tiene tierra | 17, 04 |
+| `find_walkable_near(map, x, y, radio)` | Centro de la casilla de tierra andable más cercana (apariciones, `/atascado`) | 08, 17 |
+
+Los métodos nuevos tienen cuerpo por defecto (vacío) para que los falsos de `ITerrain` de otros tests sigan compilando.
+
 ## Reglas de autoridad y anti-trampas
 - El cliente nunca manda terreno ni dice qué se puede andar: el movimiento (21) consulta `ITerrain`.
 - Solo se envían trozos del radio del jugador: no se puede descargar el mapa entero ni ver lo que no se ha explorado (niebla de guerra, 17).
@@ -104,7 +117,7 @@ Las posiciones de `objects` son **globales en casillas** (las mismas coordenadas
 - Puntos de interés: 8 zonas iniciales y 8 capitales andables en el lado de su facción, un cementerio por región de tierra, Brechas solo en regiones en disputa.
 - Flujo con `FakeClient`: entrada al mundo → 9 trozos; petición en el radio → datos con 4225 esquinas; fuera del radio o de otro mapa → nada; moverse dentro del trozo → nada; cambiar de trozo → nueva lista; petición repetida → nada; paquete mal formado → nada.
 - Caché: el trozo se descarga tras el retardo si no queda nadie cerca y no antes.
-- Rendimiento: media de generación por trozo medida en un test.
+- Rendimiento: media de generación por trozo medida en un test (unos 7,5 ms en la compilación Debug de los tests; varias veces menos en Release).
 
 ## Preguntas abiertas
 - Tamaño definitivo del continente de la v0.1 (por defecto 4096 × 4096 casillas) y semilla del reino de la comunidad.
