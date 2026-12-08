@@ -37,3 +37,10 @@ World.ClientVersion = 1
 # La de auth es la misma que usa el authserver (comprueba los pases).
 Database.Auth = auth.db
 Database.Characters = characters.db
+
+# --- Contenido ---------------------------------------------------------------
+# Carpeta de server/data (contenido del servidor) y de shared/data (contenido
+# compartido con el cliente, como characters.json). Por defecto, las del código
+# fuente con el que se compiló.
+# World.DataDir = data
+# World.SharedDataDir = shared/data

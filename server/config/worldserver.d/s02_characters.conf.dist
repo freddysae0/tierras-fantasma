@@ -1,0 +1,35 @@
+###############################################################################
+# s02_characters.conf.dist · Personajes (docs/sistemas/02-personajes.md)
+###############################################################################
+
+# Personajes activos por cuenta en este reino (1-10, R3).
+Characters.PerRealm = 10
+
+# Nivel con el que empieza un personaje nuevo (R14).
+Characters.StartLevel = 1
+
+# Creaciones por cuenta y hora (R15).
+Characters.CreatesPerHour = 10
+
+# CMSG_CHAR_NAME_CHECK: como mucho uno por segundo y estos por hora (R17).
+Characters.NameChecksPerHour = 60
+
+# CMSG_CHAR_ENUM: como mucho uno cada tantos milisegundos.
+Characters.EnumIntervalMs = 2000
+
+# Borrado: desde este nivel es recuperable durante DeleteKeepDays días;
+# por debajo se borra del todo al momento (R19-R20).
+Characters.DeleteMinLevel = 5
+Characters.DeleteKeepDays = 30
+
+# Cada cuántas horas se purgan los borrados caducados (R21).
+Characters.PurgeIntervalHours = 24
+
+# Cuenta atrás de salida fuera de zona de descanso, en segundos (R38).
+Characters.LogoutSeconds = 20
+
+# Guardado periódico de cada personaje en el mundo, en segundos (R47).
+Characters.SaveIntervalSeconds = 300
+
+# Si la carga del personaje tarda más, SMSG_CHARACTER_LOGIN_FAILED (R30).
+Characters.LoginTimeoutSeconds = 10

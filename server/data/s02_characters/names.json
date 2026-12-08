@@ -1,0 +1,9 @@
+{
+  "notes": "Nombres reservados (world.reserved_name) y filtro de palabras (world.name_filter_word) de 02-personajes.md, R12. Se comparan con la clave del nombre (minúsculas, sin tildes, ñ -> n, ç -> c), así que aquí se pueden escribir con tildes. match: exact o contains. Los moderadores amplían estas listas.",
+  "reserved": ["gm", "admin", "moderador", "brumaria", "sello", "velo"],
+  "filter": [
+    { "pattern": "mierda", "match": "contains" },
+    { "pattern": "puta", "match": "contains" },
+    { "pattern": "joder", "match": "contains" }
+  ]
+}
