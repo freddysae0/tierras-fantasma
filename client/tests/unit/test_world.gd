@@ -90,7 +90,7 @@ func test_prediction_moves_at_once_and_sends_inputs() -> void:
 	assert_almost_eq(p.position.x, 10.4, 0.0001)
 	assert_eq(sent.size(), 2)
 	assert_eq(sent[1][1], {"sequence": 2, "direction": 3})
-	assert_eq(sent[1][2], Transport.CHANNEL_MOVEMENT)
+	assert_eq(sent[1][2], Transport.CHANNEL_RELIABLE, "inputs go reliable (21): unreliable ones get dropped under congestion")
 
 
 func test_standing_still_sends_one_stop_then_nothing() -> void:

@@ -42,7 +42,10 @@ func tick(direction: int) -> void:
 	_last_direction = direction
 	sequence += 1
 	pending.append([sequence, direction])
-	send.call(Opcodes.CMSG_MOVE_INPUT, {"sequence": sequence, "direction": direction}, Transport.CHANNEL_MOVEMENT)
+	# Reliable channel (21): ENet drops unreliable packets at the source when it
+	# detects congestion, and a lost input is a correction later. At 20 per
+	# second the cost is nothing (WoW sends movement over TCP).
+	send.call(Opcodes.CMSG_MOVE_INPUT, {"sequence": sequence, "direction": direction}, Transport.CHANNEL_RELIABLE)
 	position = Movement.step(position, direction, speed, is_walkable)
 	facing = Movement.facing_for(direction, facing)
 
