@@ -16,13 +16,12 @@ legend:
   k = it_skin_human.5
   l = it_white.0
   m = it_white.1
-  n = it_white.3
-  o = it_white.4
-  p = it_white.5
+  n = it_white.4
+  o = it_white.5
 ---
 ................................
 ..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
-.adddddddddddddddddddddddddddaa.
+.aaddddddddddddddddddddddddddaa.
 .addddddddddddddeddddddddddddda.
 .addddddddddddddeddddddddddddda.
 .addddddddddddddeddddddddddddda.
@@ -44,11 +43,11 @@ legend:
 .acccccccccgkjiigiihfccccccccca.
 .abbbbbbbbgkkjiigiihhfbbbbbbbba.
 .abbbbbbbbgkkjiigihhhfbbbbbbbba.
-.abbbbbbbmppppppgpppppnlbbbbbba.
-.abbbbbbbmoooooogooooonlbbbbbba.
+.abbbbbbbmoooooogooooollbbbbbba.
+.abbbbbbbmnnnnnngnnnnnllbbbbbba.
 .abbbbbbblllllmmglllllllbbbbbba.
 .abbbbbbbbbbbbffgbbbbbbbbbbbbba.
 .abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
-.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
 ..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
 ................................

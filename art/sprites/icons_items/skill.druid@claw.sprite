@@ -3,43 +3,45 @@ size: 32x32
 kind: icon
 legend:
   . = clear
-  a = it_blood.0
-  b = it_blood.1
-  c = it_blood.5
-  d = it_c_druid.0
-  e = it_c_druid.1
-  f = it_c_druid.2
-  g = it_c_druid.3
+  a = it_blood.4
+  b = it_c_druid.0
+  c = it_c_druid.1
+  d = it_c_druid.2
+  e = it_c_druid.3
+  f = it_white.0
+  g = it_white.1
+  h = it_white.4
+  i = it_white.5
 ---
 ................................
-..dddddddddddddddddddddddddddd..
-.dgggggggggggggggggggggggggggdd.
-.dgggggggggggggaggggggaggggggad.
-.dggggggggggggbcaagggbcaagggbad.
-.dggggggggggggbcaggggbcaggggbad.
-.dggggggggggggbbaggggbbaggggbad.
-.dgggggggggggbcbagggbcbagggbcad.
-.dgggggggggggbcaggggbcaggggbcad.
-.dggggggggggbcaagggbcaagggbbbad.
-.dggggggggggbcaggggbcaggggbbagd.
-.dffffffffffbbaffffbbaffffbbafd.
-.dfffffffffbbaffffbbaffffbbaffd.
-.dfffffffffbbaffffbbaffffbbaffd.
-.dffffffffbbbafffbbbafffbbbaffd.
-.dffffffffbbaffffbbaffffbbafffd.
-.dffffffffbbaffffbbaffffbbafffd.
-.dfffffffbbaffffbbaffffbbaffffd.
-.dfffffffbbaffffbbaffffbbaffffd.
-.dfffffffbbaffffbbaffffbbaffffd.
-.dffffffbbaffffbbaffffbbafffffd.
-.dffffffbbaffffbbaffffbbafffffd.
-.deeeeebbaeeeebbaeeeebbaeeeeeed.
-.deeeeebbaeeeebbaeeeebbaeeeeeed.
-.deeeeebaeeeeebaeeeeebaeeeeeeed.
-.deeeebbaeeeebbaeeeebbaeeeeeeed.
-.deeeeabaeeeeabaeeeeabaeeeeeeed.
-.deeeeeaeeeeeeaeeeeeeaeeeeeeeed.
-.deeeeeeeeeeeeeeeeeeeeeeeeeeeed.
-.ddeeeeeeeeeeeeeeeeeeeeeeeeeedd.
-..dddddddddddddddddddddddddddd..
+..bbbbbbbbbbbbbbbbbbbbbbbbbbbb..
+.beeeeeeeeeeeeeeeeeeeeeeeeeeeeb.
+.beeeeeeeeeeeefeeeeeefeeeeeefeb.
+.beeeeeeeeeeegiffeeegiffeeegifb.
+.beeeeeeeeeeegifeeeegifeeeegifb.
+.beeeeeeeeeeeggfeeeeggfeeeeggfb.
+.beeeeeeeeeegigaeeegigaeeegigab.
+.beeeeeeeeeegiaeeeegiaeeeegiaeb.
+.beeeeeeeeegifaeeegifaeeegifaeb.
+.beeeeeeeeegifeeeegifeeeegifeeb.
+.bddddddddgiiadddgiiadddgiiaddb.
+.bddddddddgifadddgifadddgifaddb.
+.bddddddddghfddddghfddddghfdddb.
+.bdddddddgihadddgihadddgihadddb.
+.bdddddddgifadddgifadddgifadddb.
+.bddddddgiiadddgiiadddgiiaddddb.
+.bddddddgifadddgifadddgifaddddb.
+.bddddddggaddddggaddddggadddddb.
+.bdddddgggadddgggadddgggadddddb.
+.bdddddggaddddggaddddggaddddddb.
+.bdddddggaddddggaddddggaddddddb.
+.bccccggaccccggaccccggacccccccb.
+.bccccgfcccccgfcccccgfccccccccb.
+.bccccgacccccgacccccgaccccccccb.
+.bcccgfcccccgfcccccgfcccccccccb.
+.bcccffcccccffcccccffcccccccccb.
+.bccccccccccccccccccccccccccccb.
+.bccccccccccccccccccccccccccccb.
+.bbccccccccccccccccccccccccccbb.
+..bbbbbbbbbbbbbbbbbbbbbbbbbbbb..
 ................................

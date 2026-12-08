@@ -295,13 +295,17 @@ def herb_veil_lily() -> Icon:
 
 def herb_mist_moss() -> Icon:
     i = Icon()
-    clump = ellipse(16, 20, 12, 6.5) | ellipse(10, 15, 6, 5) | ellipse(20, 14, 7, 5.5)
-    i.add(clump, "it_mist", levels=(1, 2, 3, 4), reach=2, bias=0.5)
-    for x, y in ((9, 13), (13, 18), (19, 12), (23, 17), (16, 22), (10, 21), (21, 22), (15, 15)):
-        i.paint(line([(x, y), (x + 1, y)]), "it_mist.5")
-    for x, y in ((8, 9), (12, 8), (20, 8), (24, 10)):
-        i.add(line([(x, y + 2), (x, y)], 1), "it_mist", flat=4, outline=False)
-        i.px(x, y - 1, "it_white.5")
+    # a bumpy clump of grey-green moss with pale tips, and soft mist drifting over it
+    clump = ellipse(16, 21, 12, 6.5)
+    for cx, cy, r in ((8, 17, 4.5), (13, 14, 5), (19, 13, 5.5), (24, 17, 4.5)):
+        clump |= ellipse(cx, cy, r)
+    i.add(clump, "it_leaf_grey", levels=(1, 2, 3, 4), reach=2, bias=0.6)
+    for x, y in ((8, 14), (12, 11), (17, 10), (21, 10), (25, 14), (14, 18), (20, 19), (10, 21), (23, 22)):
+        i.px(x, y, "it_leaf_grey.5")
+        i.px(x + 1, y, "it_leaf_grey.4")
+    for cx, cy, rx in ((10, 6, 6), (22, 8, 5), (6, 16, 3.5)):
+        i.add(ellipse(cx, cy, rx, 1.6), "it_mist", flat=4, outline=False, inner=False)
+        i.add(ellipse(cx - 1, cy - 0.5, rx * 0.6, 0.8), "it_mist", flat=5, outline=False, inner=False)
     return i
 
 

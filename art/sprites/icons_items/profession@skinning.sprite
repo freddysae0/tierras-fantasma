@@ -18,7 +18,7 @@ legend:
   m = it_paper.3
   n = it_steel.1
   o = it_steel.5
-  p = it_wood.1
+  p = it_wood.4
 ---
 ................................
 ................................
@@ -31,15 +31,15 @@ legend:
 ....bedmmggjjjjjggggggonndca....
 ...beemmgjjjjjjjjjjjjoonkkcca...
 ...bemmmgjjjjiiiiiijooonkkkca...
-..bedmmmgjjiiiiiiiioooonkkkcca..
-..bedmmmfjjiiiiiiiooooonkkkcca..
+..bedmmmgjjiiiiiiiiooonnkkkcca..
+..bedmmmfjjiiiiiiioooonnkkkcca..
 ..bemmmmmgjiiiiiioooonnlkkkkca..
 ..bemmmmmgjiiiiiiooonnflkkkkca..
 ..bemmmmlgjiiiiiooonnhflkkkkca..
-..bdmmmmlgjiiiiooonnihfkkkkkca..
-..bdmmmllgjiiiioonniihhfkkkkca..
-..bdkmmllgjiiioonniiihhfkkkkca..
-..bdcmmllgjiioonnhiiiihfkkkcca..
+..bdmmmmlgjiiiioonnnihfkkkkkca..
+..bdmmmllgjiiiionnniihhfkkkkca..
+..bdkmmllgjiiionnniiihhfkkkkca..
+..bdcmmllgjiionnnhiiiihfkkkcca..
 ..adcmmllgiioonnhhhhhhhfkkkcca..
 ...bdkmllgipppnfffffhhhhfkkca...
 ...adckllgppppflllkkfffffkcca...

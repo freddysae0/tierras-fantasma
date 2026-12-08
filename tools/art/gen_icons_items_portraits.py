@@ -12,7 +12,7 @@ Demons. Engine and ramps: gen_icons_items.py.
 
 from __future__ import annotations
 
-from gen_icons_items import Icon, arc, ellipse, line, poly, rect, ring
+from gen_icons_items import Icon, arc, ellipse, grow, line, outline_of, poly, rect, ring
 
 CX = 32
 
@@ -27,10 +27,14 @@ def head(i: Icon, skin: str, cy: float, rx: float, ry: float, jaw: float = 0.75,
     i.add(rect(CX - neck // 2, int(cy + ry * 0.6), neck, 11), skin, levels=(1, 1, 2, 2), reach=2, bias=0.2)
     face = ellipse(CX, cy, rx, ry) | ellipse(CX, cy + ry * 0.35, rx * jaw, ry * 0.75)
     i.add(face, skin, levels=(2, 3, 3, 4), reach=4, bias=0.45, cuts=(-0.3, 0.0, 0.5))
+    chin = max(y for _, y in face)
+    i.paint(rect(CX - neck // 2, chin + 1, neck, 2) - face, f"{skin}.1")       # the chin's shadow on the neck
+    i.paint({(CX + int(rx * 0.55) + dx, int(cy + ry * 0.35) + dy) for dx, dy in ((0, 0), (1, 0), (0, 1))},
+            f"{skin}.2")                                                         # cheek in shade (right)
 
 
 def eyes(i: Icon, cy: int, gap: int, iris: str, white: str = "it_white.4", wide: int = 3, brow: str | None = None,
-         brow_tilt: int = 0, socket: str | None = None) -> None:
+         brow_tilt: int = 0, socket: str | None = None, lid: str | None = None) -> None:
     for side in (-1, 1):
         x0 = CX + side * gap - (wide // 2) - (1 if side < 0 else 0)
         if socket:
@@ -38,6 +42,9 @@ def eyes(i: Icon, cy: int, gap: int, iris: str, white: str = "it_white.4", wide:
         i.paint(rect(x0, cy, wide, 2), white)
         ix = x0 + (wide - 2 if side < 0 else 0)
         i.paint(rect(ix, cy, 2, 2), iris)
+        i.px(ix, cy, "it_white.5")                                # a glint in the eye
+        if lid:
+            i.paint(line([(x0 - 1, cy - 1), (x0 + wide - 1, cy - 1)]), lid)   # upper lid and lashes
         if brow:
             i.paint(line([(x0 - 1, cy - 2 - (brow_tilt if side < 0 else 0)),
                           (x0 + wide, cy - 2 - (brow_tilt if side > 0 else 0))]), brow)
@@ -49,39 +56,65 @@ def nose_mouth(i: Icon, skin: str, cy: int, nose_len: int = 4, mouth_y: int = 0,
         i.add(ellipse(CX + 0.5, cy + nose_len, big_nose, big_nose * 0.85), skin, levels=(2, 3, 4, 4), reach=2)
     else:
         i.paint(line([(CX + 1, cy), (CX + 1, cy + nose_len)]), f"{skin}.2")
+        i.px(CX - 1, cy + nose_len - 1, f"{skin}.4")                      # lit tip
         i.paint(rect(CX - 1, cy + nose_len + 1, 3, 1), f"{skin}.1")
     my = mouth_y or cy + nose_len + 5
     i.paint(line([(CX - mouth_w // 2, my), (CX + mouth_w // 2, my)]), lips or f"{skin}.1")
 
 
+def strands(i: Icon, mask: set, ramp: str, top: float, bottom: float, spread: float) -> None:
+    """Locks of hair: dark lines that fan out from the crown, a lit streak on
+    the left (light from the top left). Only inside the hair, off its outline."""
+    inside = mask - outline_of(mask)
+    for k, dx in enumerate(range(-int(spread), int(spread) + 1, 3)):
+        lock = line([(CX + dx * 0.35, top), (CX + dx * 0.8, (top + bottom) / 2), (CX + dx, bottom)])
+        if dx < -spread * 0.3 and k % 2 == 0:
+            i.detail(shift_x(lock, 1) & inside, f"{ramp}.4")
+        i.detail(lock & inside, f"{ramp}.{1 if k % 2 else 2}")
+
+
+def shift_x(mask: set, dx: int) -> set:
+    return {(x + dx, y) for x, y in mask}
+
+
 def hair_short(i: Icon, ramp: str, cy: float, rx: float, ry: float) -> None:
     cap = ellipse(CX, cy - 2, rx + 1.5, ry + 0.5) - ellipse(CX, cy + 5, rx - 1, ry - 1) \
         - rect(0, int(cy + 2), 64, 40)
-    i.add(cap | rect(int(CX - rx - 1), int(cy - 3), 3, 7) | rect(int(CX + rx - 2), int(cy - 3), 3, 7), ramp,
-          levels=(1, 2, 3, 4), reach=3, bias=0.5)
+    mask = cap | rect(int(CX - rx - 1), int(cy - 3), 3, 7) | rect(int(CX + rx - 2), int(cy - 3), 3, 7)
+    i.add(mask, ramp, levels=(1, 2, 3, 4), reach=3, bias=0.5)
+    strands(i, mask, ramp, cy - ry - 1, cy + 3, rx + 2)
 
 
 def hair_long(i: Icon, ramp: str, cy: float, rx: float, ry: float, length: int = 22, behind: bool = True) -> None:
     if behind:
-        i.add(rect(int(CX - rx - 2), int(cy - 2), int(rx * 2 + 5), length) | ellipse(CX, cy - 1, rx + 2.5, ry + 1),
-              ramp, levels=(1, 1, 2, 3), reach=2)
+        mask = rect(int(CX - rx - 2), int(cy - 2), int(rx * 2 + 5), length) | ellipse(CX, cy - 1, rx + 2.5, ry + 1)
+        i.add(mask, ramp, levels=(1, 1, 2, 3), reach=2)
+        for side in (-1, 1):   # locks hanging down the sides
+            for k in range(3):
+                x = CX + side * (rx + 1 - k * 2)
+                i.detail(line([(x, cy + 2), (x + side, cy + length - 4)]) & (mask - outline_of(mask)),
+                         f"{ramp}.{1 if k % 2 else 3}")
 
 
 def hair_front(i: Icon, ramp: str, cy: float, rx: float, ry: float, part: int = 0) -> None:
     cap = ellipse(CX, cy - 2, rx + 2, ry + 0.5) - ellipse(CX + part, cy + 6, rx - 1.5, ry - 1) - rect(0, int(cy + 1),
                                                                                                     64, 40)
     i.add(cap, ramp, levels=(1, 2, 3, 4), reach=3, bias=0.5)
+    strands(i, cap, ramp, cy - ry - 1, cy + 2, rx + 2)
 
 
 def ears_pointed(i: Icon, skin: str, cy: float, rx: float, length: float, up: float) -> None:
     for side in (-1, 1):
         x = CX + side * (rx - 1)
         i.add(poly([(x, cy - 2), (x + side * length, cy - up), (x, cy + 4)]), skin, levels=(2, 3, 3, 4), reach=1)
+        i.paint(line([(x + side * 1, cy), (x + side * length * 0.7, cy - up * 0.7)]), f"{skin}.1")
 
 
 def ears_round(i: Icon, skin: str, cy: float, rx: float, r: float) -> None:
     for side in (-1, 1):
         i.add(ellipse(CX + side * (rx + r * 0.3), cy + 1, r * 0.7, r), skin, levels=(2, 3, 3, 4), reach=1)
+        i.paint(line([(CX + side * (rx + r * 0.3), cy - r * 0.4 + 1), (CX + side * (rx + r * 0.3), cy + r * 0.4 + 1)]),
+                f"{skin}.1")
 
 
 # ---------------------------------------------------------------- races
@@ -100,7 +133,7 @@ def human(female: bool) -> Icon:
     else:
         hair_short(i, hair, cy, rx, ry)
         i.paint(rect(CX - 6, cy + 11, 13, 2), f"{hair}.2")       # a short beard shadow
-    eyes(i, cy + 2, 5, "it_hair_brown.1", brow=f"{hair}.1")
+    eyes(i, cy + 2, 5, "it_hair_brown.1", brow=f"{hair}.1", lid=f"{skin}.0")
     nose_mouth(i, skin, cy + 4, 4, lips="it_berryred.3" if female else None)
     return i
 
@@ -130,7 +163,7 @@ def dwarf(female: bool) -> Icon:
             i.paint(line([(CX + x, cy + 14), (CX + x, cy + 24 - abs(x))]), f"{hair}.1")
         nose_mouth(i, skin, cy + 3, 3, big_nose=3.4, mouth_y=cy + 11)
         i.paint(line([(CX - 6, cy + 9), (CX - 1, cy + 8)]) | line([(CX + 1, cy + 8), (CX + 6, cy + 9)]), f"{hair}.3")
-    eyes(i, cy + 1, 6, "it_sapphire.2", brow=f"{hair}.1")
+    eyes(i, cy + 1, 6, "it_sapphire.2", brow=f"{hair}.1", lid=f"{skin}.0")
     return i
 
 
@@ -145,7 +178,7 @@ def elf(female: bool) -> Icon:
     hair_front(i, hair, cy, rx, ry, part=4)
     i.add(rect(CX - 10, int(cy - 9), 21, 2), "it_silver", levels=(3, 4, 4, 5), reach=1)    # a silver circlet
     i.add(ellipse(CX + 0.5, cy - 8, 1.6), "it_emerald", levels=(3, 4, 5, 5), reach=1)
-    eyes(i, cy + 2, 5, "it_emerald.2", brow=f"{hair}.2", brow_tilt=1)
+    eyes(i, cy + 2, 5, "it_emerald.2", brow=f"{hair}.2", brow_tilt=1, lid=f"{skin}.0")
     nose_mouth(i, skin, cy + 4, 4, mouth_w=4, lips="it_berryred.3" if female else None)
     return i
 
@@ -170,7 +203,7 @@ def gnome(female: bool) -> Icon:
     for side in (-1, 1):
         i.add(ellipse(CX + side * 6 + 0.5, cy - 8, 4.5), "it_bronze", levels=(2, 3, 4, 5), reach=1)
         i.add(ellipse(CX + side * 6 + 0.5, cy - 8, 2.6), "it_glass", levels=(3, 4, 4, 5), reach=1, outline=False)
-    eyes(i, cy + 1, 6, "it_sapphire.3", wide=4, brow=f"{hair}.2")
+    eyes(i, cy + 1, 6, "it_sapphire.3", wide=4, brow=f"{hair}.2", lid=f"{skin}.0")
     nose_mouth(i, skin, cy + 2, 4, big_nose=3.6, mouth_y=cy + 10, lips="it_berryred.3" if female else None)
     if not female:
         i.add(ellipse(CX, cy + 12, 6, 3), hair, levels=(2, 3, 4, 4), reach=1)   # moustache
@@ -192,12 +225,14 @@ def orc(female: bool) -> Icon:
     else:
         i.add(ellipse(CX, cy - 13, 5, 4) | rect(CX - 2, int(cy - 18), 5, 5), hair, levels=(1, 2, 3, 4), reach=2)
     i.paint(rect(CX - 10, cy - 1, 21, 2), f"{skin}.1")       # heavy brow
-    eyes(i, cy + 2, 5, "it_red.3", white="it_fat.3")
+    eyes(i, cy + 2, 5, "it_red.3", white="it_fat.3", lid=f"{skin}.0")
     nose_mouth(i, skin, cy + 4, 4, mouth_y=cy + 11, mouth_w=9)
-    for side in (-1, 1):   # tusks from the lower jaw
-        h = 3 if female else 5
-        i.add(poly([(CX + side * 4, cy + 12), (CX + side * 5.5, cy + 12 - h), (CX + side * 7, cy + 12)]), "it_bone",
-              levels=(3, 4, 4, 5), reach=1)
+    for side in (-1, 1):   # tusks from the lower jaw, over the lip
+        h = 4 if female else 6
+        tusk = poly([(CX + side * 2.5, cy + 13), (CX + side * 4, cy + 12 - h), (CX + side * 6, cy + 13)])
+        i.add(tusk, "it_bone", flat=4, outline=False, inner=False)
+        i.paint({(round(CX + side * 4) - (side > 0), cy + 13 - h)}, "it_bone.5")
+        i.paint({(round(CX + side * 6) - (side > 0), y) for y in range(cy + 13 - h + 2, cy + 13)}, "it_bone.2")
     if not female:
         i.paint(line([(CX + 5, cy - 6), (CX + 9, cy + 5)]), f"{skin}.1")   # an old scar
     return i
@@ -220,7 +255,7 @@ def troll(female: bool) -> Icon:
             - ellipse(CX, cy + 9, 6, 3)
         i.add(beard, hair, levels=(1, 2, 3, 4), reach=2)
     i.paint(rect(CX - 11, cy - 1, 23, 3), f"{skin}.1")       # stone brow
-    eyes(i, cy + 3, 6, "it_topaz.3", white="it_fat.2")
+    eyes(i, cy + 3, 6, "it_topaz.3", white="it_fat.2", lid=f"{skin}.0")
     # the long nose of the folk tales, and the cracks of stone on the skin
     i.add(poly([(CX - 2, cy + 2), (CX + 3, cy + 2), (CX + 5, cy + 12), (CX + 1, cy + 14), (CX - 3, cy + 11)]), skin,
           levels=(2, 3, 4, 4), reach=2)
@@ -250,7 +285,7 @@ def goblin(female: bool) -> Icon:
     i.add(ellipse(CX, cy - 9, 13, 5) | poly([(CX - 9, cy - 10), (CX + 4, cy - 20), (CX + 12, cy - 9)]), "it_red",
           levels=(1, 2, 3, 4), reach=2)
     i.add(rect(CX - 12, int(cy - 9), 25, 2), "it_gold", levels=(3, 4, 4, 5), reach=1)
-    eyes(i, cy + 1, 5, "it_gold.3", white="it_fat.4", brow=f"{skin}.0", brow_tilt=-1)
+    eyes(i, cy + 1, 5, "it_gold.3", white="it_fat.4", brow=f"{skin}.0", brow_tilt=-1, lid=f"{skin}.0")
     i.add(poly([(CX - 1, cy + 2), (CX + 2, cy + 2), (CX + 8, cy + 9), (CX + 1, cy + 8)]), skin, levels=(2, 3, 4, 4),
           reach=1)   # long pointed nose
     i.paint(line([(CX - 5, cy + 11), (CX - 1, cy + 12), (CX + 4, cy + 11), (CX + 6, cy + 9)]), f"{skin}.0")   # grin
@@ -278,7 +313,7 @@ def undead(female: bool) -> Icon:
                   levels=(1, 2, 3, 3), reach=1)
         i.paint(line([(CX - 5, cy - 9), (CX - 1, cy - 4)]) | line([(CX + 3, cy - 10), (CX + 6, cy - 6)]), f"{skin}.2")
     # drowned in the plague ships: sunken eyes with a cold light, hollow cheeks
-    eyes(i, cy + 2, 5, "it_eye_glow.5", white="it_skin_undead.0", socket="it_skin_undead.1")
+    eyes(i, cy + 2, 5, "it_eye_glow.5", white="it_skin_undead.0", socket="it_skin_undead.1", lid=f"{skin}.0")
     i.paint(line([(CX - 8, cy + 7), (CX - 6, cy + 11)]) | line([(CX + 8, cy + 7), (CX + 6, cy + 11)]), f"{skin}.1")
     nose_mouth(i, skin, cy + 4, 4, mouth_w=5)
     i.paint(rect(CX - 2, cy + 10, 5, 1), f"{skin}.0")

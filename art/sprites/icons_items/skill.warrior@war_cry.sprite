@@ -7,45 +7,46 @@ legend:
   b = it_bone.1
   c = it_bone.2
   d = it_bone.3
-  e = it_bone.5
-  f = it_bronze.0
+  e = it_bone.4
+  f = it_bone.5
   g = it_bronze.1
   h = it_bronze.4
-  i = it_c_warrior.0
-  j = it_c_warrior.1
-  k = it_c_warrior.2
-  l = it_c_warrior.3
-  m = it_holy.5
+  i = it_bronze.5
+  j = it_c_warrior.0
+  k = it_c_warrior.1
+  l = it_c_warrior.2
+  m = it_c_warrior.3
+  n = it_holy.5
 ---
 ................................
-..iiiiiiiiiiiiiiiiiiiiiiiiiiii..
-.iillllllllllllllllllllllllllii.
-.illlllllllllllllllllllllllllli.
-.illlllllllllllllllllllllllllli.
-.illllllllllllllllllllllmllllli.
-.illlllllllllllllllllllllmmllli.
-.illllllllllllllllllllllllmmlli.
-.illllllllllllllllllllmmlllmlli.
-.illlllllllllllllalllllmmllmmli.
-.illllllllllllllballllllmlllmli.
-.ikkkkkkkkkkkkkkbeakkkkkkmkkmki.
-.ikkkkkkkkkkkkkkbeakkkkkkmkkmki.
-.ikkkkkkkkkkkkgbeedakkkkkmkkmki.
-.ikkkkkkkkkkkgggeedakkkkkmkkmki.
-.ikkkkkkkkkkkbggeeccakkkmmkkmki.
-.ikkkkkkkkgbbbggdcccakkkmkkkmki.
-.ikkkkkkkgggdddhgcaaaakkmkkkmki.
-.ikkkkkkbeggdcchgbakkkkkkkkmkki.
-.ikkkkkbeeggcaafgfkkkkkkkkkkkki.
-.ikkkkbbddchgakkfkkkkkkkkkkkkki.
-.ikkkbbbdcchgkkkkkkkkkkkkkkkkki.
-.ijjaaccaaafgfjjjjjjjjjjjjjjjji.
-.ijjjacaajjjfjjjjjjjjjjjjjjjjji.
-.ijjjjaajjjjjjjjjjjjjjjjjjjjjji.
-.ijjjjjjjjjjjjjjjjjjjjjjjjjjjji.
-.ijjjjjjjjjjjjjjjjjjjjjjjjjjjji.
-.ijjjjjjjjjjjjjjjjjjjjjjjjjjjji.
-.ijjjjjjjjjjjjjjjjjjjjjjjjjjjji.
-.iijjjjjjjjjjjjjjjjjjjjjjjjjjii.
-..iiiiiiiiiiiiiiiiiiiiiiiiiiii..
+..jjjjjjjjjjjjjjjjjjjjjjjjjjjj..
+.jjmmmmmmmmmmmmmmmmmmmmmmmmnnlj.
+.jmmmmmmmmmmmmmmmmmmmmmnnmmmnnj.
+.jmmmmmmmmmmmmmmmmmmmmmnnnmmmnj.
+.jmmmmmmmmmmmmmmmbbbbbammnnmmmj.
+.jmmmmmmmmmmmmmmbffccbaammnnmmj.
+.jmmmmmmmmmmmmmbffccccbaammnnmj.
+.jmmmmmmmmmmmmbfffcccbbcammnnmj.
+.jmmmmmmmmmmmbfigfcccbbcammmnmj.
+.jmmmmmmmmmmbffggcccbbbbammmnmj.
+.jlllllllllbffigeeccbbbballlnlj.
+.jlllllllllbfiggddccbbbballnnlj.
+.jllllllllbffggddcbbbbballlnnlj.
+.jlllllllbfiggdccccbbballllnllj.
+.jllllllbfigggcccaaallllllllllj.
+.jllllllbfggcccaaallllllllllllj.
+.jlllllbfhgccaaallllllllllllllj.
+.jllllbfhggcaallllllllllllllllj.
+.jllllbgggbaalllllllllllllllllj.
+.jlllbbccaalllllllllllllllllllj.
+.jlllbbcaallllllllllllllllllllj.
+.jkkbddaakkkkkkkkkkkkkkkkkkkkkj.
+.jkbddaakkkkkkkkkkkkkkkkkkkkkkj.
+.jkadaakkkkkkkkkkkkkkkkkkkkkkkj.
+.jkkaakkkkkkkkkkkkkkkkkkkkkkkkj.
+.jkkkkkkkkkkkkkkkkkkkkkkkkkkkkj.
+.jkkkkkkkkkkkkkkkkkkkkkkkkkkkkj.
+.jkkkkkkkkkkkkkkkkkkkkkkkkkkkkj.
+.jjkkkkkkkkkkkkkkkkkkkkkkkkkkjj.
+..jjjjjjjjjjjjjjjjjjjjjjjjjjjj..
 ................................

@@ -15,23 +15,22 @@ legend:
   j = it_gold.4
   k = it_sapphire.0
   l = it_sapphire.1
-  m = it_sapphire.3
-  n = it_sapphire.4
-  o = it_sapphire.5
+  m = it_sapphire.4
+  n = it_sapphire.5
 ---
 ................................
 ..bbbbbbbbbbbbbbbbbbbbbbbbbbbb..
-.beeeeeeeeeeeeeeeeeeeeeeeeeeeeb.
+.bbeeeeeeeeeeeeeeeeeeeeeeeeeebb.
 .beeeeeeeeeeeeeeeeeeeeeeeeeeeeb.
 .beeeeeeeeeeeeeeeeeeeeeeeeeeeeb.
 .beeeeeeeeeeeeeeeeeeeeeeeeeeeeb.
 .beeeaaeeeeeeeeeeeeeeeeeeeeeeeb.
 .beeaaaaeeeeeeeeeeeeeeeeeeeeeeb.
 .beeaaaaeeeeelllllkeeeeeeeeeeeb.
-.beeeaaeeeeelooooookeeeeeeeeeeb.
-.beeeeeeeeelooooommlkeeeeeeeeeb.
-.bdddddddddglonnnmllfddddaadddb.
-.bddddddddgggknnnkkjjfdddaadddb.
+.beeeaaeeeeelnnnnnnkeeeeeeeeeeb.
+.beeeeeeeeelnnnnnnnlkeeeeeeeeeb.
+.bdddddddddglnmmmlllfddddaadddb.
+.bddddddddgggkmmmlkjjfdddaadddb.
 .bdddddddgggfdkkkkdfjifdddddddb.
 .bdddddddggfdddkkdddfifdddddddb.
 .bddddddggfddddddddddghfddddddb.
@@ -48,6 +47,6 @@ legend:
 .bccccccccccccccccccccaaaaccccb.
 .bccccccccccccccccccccaaaaccccb.
 .bcccccccccccccccccccccaacccccb.
-.bccccccccccccccccccccccccccccb.
+.bbccccccccccccccccccccccccccbb.
 ..bbbbbbbbbbbbbbbbbbbbbbbbbbbb..
 ................................

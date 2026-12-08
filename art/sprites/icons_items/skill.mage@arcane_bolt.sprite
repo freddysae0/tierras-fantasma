@@ -6,42 +6,43 @@ legend:
   a = it_arcane.0
   b = it_arcane.1
   c = it_arcane.3
-  d = it_arcane.5
-  e = it_c_mage.0
-  f = it_c_mage.1
-  g = it_c_mage.2
-  h = it_c_mage.3
-  i = it_white.5
+  d = it_arcane.4
+  e = it_arcane.5
+  f = it_c_mage.0
+  g = it_c_mage.1
+  h = it_c_mage.2
+  i = it_c_mage.3
+  j = it_white.5
 ---
 ................................
-..eeeeeeeeeeeeeeeeeeeeeeeeeeee..
-.ehhhhhhhhhhhhhhhhhhhhhhhhhhhhe.
-.ehhhhhhhhhhhhhhhhhhhhhhhhhhhhe.
-.ehhhhhhhhhhhhhhhhhhhhhhhhhhhhe.
-.ehhhhhhhhhhhhhhhhhhhhhhhhhhhhe.
-.ehhhhhhhhhhahhhhhhhhhhhhahhhhe.
-.ehhhhhhhhhhhbahhhhhhhhbahhhhhe.
-.ehhhhhhhhhhhabbahhhhbbbahhhhhe.
-.ehhhhhhhhhhhhbddbbbbddahhhhhhe.
-.ehhhhhhhhhhhhaddddddddahhhhhhe.
-.egggggggggggggbdiiiicaggggggge.
-.egggggggggggggbdiiiicaggggggge.
-.egggggggggggggbdiiiicaggggggge.
-.egggggggggggggbdiiiicaggggggge.
-.eggggggggggggbbbccccccagggggge.
-.egggggggggggbbbbaaaaccagggggge.
-.eggggggggggbbbbaggggaaaaggggge.
-.egggggggggbbbbbaggggggaaggggge.
-.egggggggggbbbbbaggggggggagggge.
-.eggggggggbbbbaagggggggggggggge.
-.egggggggbbbbagggggggggggggggge.
-.effffffbbbaafffffffffffffffffe.
-.efffffbbaafffffffffffffffffffe.
-.efffffbafffffffffffffffffffffe.
-.effffaaffffffffffffffffffffffe.
-.efffaffffffffffffffffffffffffe.
-.effafffffffffffffffffffffffffe.
-.effffffffffffffffffffffffffffe.
-.effffffffffffffffffffffffffffe.
-..eeeeeeeeeeeeeeeeeeeeeeeeeeee..
+..ffffffffffffffffffffffffffff..
+.ffiiiiiiiiiiiiiiiiiiiiiiiiiiff.
+.fiiiiiiiiiiiiiiiiiiiiiiiiiiiif.
+.fiiiiiiiiiiiiiiiiiiiiiiiiiiiif.
+.fiiiiiiiiiiiiiiiiiiiiiiiiiiiif.
+.fiiiiiiiiiiaiiiiiiiiiiiiaiiiif.
+.fiiiiiiiiiiibaiiiiiiiibaiiiiif.
+.fiiiiiiiiiiiabbaiiiibbbaiiiiif.
+.fiiiiiiiiiiiibeebbbbeeaiiiiiif.
+.fiiiiiiiiiiiiaeeeeeeeeaiiiiiif.
+.fhhhhhhhhhhhhhbejjjjcahhhhhhhf.
+.fhhhhhhhhhhhhhbejjjjcahhhhhhhf.
+.fhhhhhhhhhhhhhbejjjjcahhhhhhhf.
+.fhhhhhhhhhhhhhbejjjjcahhhhhhhf.
+.fhhhhhhhhhhhhbddccccccahhhhhhf.
+.fhhhhhhhhhhhbbddaaaaccahhhhhhf.
+.fhhhhhhhhhhbbbbahhhhaaaahhhhhf.
+.fhhhhhhhhhbbbbbahhhhhhaahhhhhf.
+.fhhhhhhhhhbbbbbahhhhhhhhahhhhf.
+.fhhhhhhhhbccbaahhhhhhhhhhhhhhf.
+.fhhhhhhhbbccahhhhhhhhhhhhhhhhf.
+.fggggggbbbaagggggggggggggggggf.
+.fgggggbbaagggggggggggggggggggf.
+.fgggggbagggggggggggggggggggggf.
+.fggggaaggggggggggggggggggggggf.
+.fgggaggggggggggggggggggggggggf.
+.fggagggggggggggggggggggggggggf.
+.fggggggggggggggggggggggggggggf.
+.ffggggggggggggggggggggggggggff.
+..ffffffffffffffffffffffffffff..
 ................................

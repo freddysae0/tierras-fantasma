@@ -207,11 +207,21 @@ def warrior_charge():
 
 def warrior_war_cry():
     i = tile(W)
-    # a war horn: the bell to the right, sound waves coming out
-    horn = poly([(4, 23), (7, 19), (12, 16), (16, 13), (17, 8), (22, 18), (17, 19), (12, 22), (7, 25)])
-    sym(i, horn, "it_bone", reach=2)
-    sym(i, line([(10, 17), (12, 22)], 2) | line([(14, 14), (16, 19)], 2), "it_bronze", levels=(3, 4, 4, 5))
-    glow(i, arc(19, 13, 6, -60, 40, 1) | arc(19, 13, 9.5, -55, 35, 1), "it_holy", 5)
+    # a war horn: a thick curved horn growing from the mouthpiece (left) to
+    # the bell (right), bronze bands, and the blast coming out
+    horn = set()
+    for k in range(15):
+        t = k / 14
+        x = 5 + 15 * t
+        y = 24 - 14 * t + 6 * t * (1 - t) * -1
+        horn |= ellipse(x, y, 1.6 + 3.6 * t)
+    sym(i, horn, "it_bone", levels=(2, 3, 4, 5), reach=2)
+    sym(i, ellipse(20.5, 10.5, 3, 4.4), "it_bone", levels=(1, 1, 2, 2), outline=False)
+    for t in (0.35, 0.65):
+        x, y = 5 + 15 * t, 24 - 14 * t - 6 * t * (1 - t)
+        sym(i, turn(rect(int(x) - 1, int(y - 2 - 3 * t), 2, int(5 + 6 * t)), 35, x, y), "it_bronze",
+            levels=(3, 4, 4, 5))
+    glow(i, arc(21, 10, 7, -70, 30, 1.6) | arc(21, 10, 10.5, -65, 25, 1.6), "it_holy", 5)
     return i
 
 
@@ -365,9 +375,10 @@ def hunter_volley():
 
 def hunter_track():
     i = tile(H)
-    for k, (x, y) in enumerate(((9, 25), (15, 18), (21, 11))):
-        sym(i, paw_shape(x, y, 0.85), "it_root", levels=(2, 3, 4, 4))
-    glow(i, line([(4, 28), (25, 5)], 1) - grow_cheap(set().union(*[paw_shape(x, y, 0.85) for x, y in ((9, 25), (15, 18), (21, 11))])), H, 4)
+    # one big paw print, and the smaller ones of the trail behind it
+    sym(i, paw_shape(19, 13, 1.5), "it_root", levels=(3, 4, 4, 5), reach=2)
+    sym(i, paw_shape(9, 24, 0.75), "it_root", levels=(2, 3, 3, 4))
+    sym(i, paw_shape(4.5, 29, 0.5), "it_root", levels=(2, 2, 3, 3))
     return i
 
 
@@ -449,12 +460,16 @@ def rogue_backstab():
 
 def rogue_sabotage():
     i = tile(R)
-    sh = shield_shape(14, 17, 9, 11)
-    sym(i, sh, "it_iron", levels=(1, 2, 3, 3), reach=2)
-    i.paint(line([(12, 7), (15, 13), (11, 18), (15, 26)], 1) & sh, "it_iron.0")
-    blade, hilt = dagger_shape(16, 3)
-    sym(i, turn(blade, 40), "it_steel")
-    sym(i, turn(hilt, 40), "it_leather")
+    # the enemy's shield split in two halves, the dagger that broke it in the gap
+    sh = shield_shape(16, 17, 11, 12)
+    left = {(x, y) for x, y in sh if x < 15 - (y - 5) // 6}
+    right = {(x + 2, y + 1) for x, y in sh if x > 16 - (y - 5) // 6}
+    sym(i, left, "it_iron", levels=(2, 3, 4, 4), reach=2)
+    sym(i, right, "it_iron", levels=(1, 2, 3, 3), reach=2)
+    blade = poly([(14, 3), (19, 3), (16.5, 21)])
+    sym(i, blade, "it_steel", levels=(3, 4, 5, 5), reach=1)
+    sym(i, rect(12, 1, 10, 3), "it_leather_light", levels=(2, 3, 4, 4))
+    glow(i, star_shape(16, 22, 4, 1.3, 4, -45), "it_holy", 5)
     return i
 
 
@@ -841,9 +856,12 @@ def druid_barkskin():
 
 def druid_claw():
     i = tile(D)
+    # three bold claw slashes, pale and torn, a red edge on each
     for k in range(3):
-        x = 6 + k * 7
-        sym(i, poly([(x + 9, 3), (x + 12, 4), (x + 2, 28), (x, 26)]), "it_blood", levels=(3, 4, 5, 5))
+        x = 7 + k * 7
+        cut = poly([(x + 7, 3), (x + 10, 4), (x + 5, 17), (x - 1, 28), (x - 2, 26), (x + 2, 15)])
+        sym(i, cut, "it_white", levels=(3, 4, 5, 5), reach=1)
+        i.paint(line([(x + 8, 7), (x + 4, 17), (x, 25)]) & cut, "it_blood.4")
     return i
 
 
@@ -918,10 +936,14 @@ def monk_palm_strike():
 
 def monk_flying_kick():
     i = tile(MO)
-    glow(i, arc(3, 29, 18, -80, -10, 2) | arc(3, 29, 12, -75, -15, 1.6), "it_jade", 5)
-    foot = poly([(10, 22), (18, 12), (22, 6), (27, 5), (28, 9), (24, 12), (16, 24)])
-    sym(i, foot, "it_linen", levels=(2, 3, 4, 5), reach=2)
-    sym(i, poly([(22, 6), (27, 5), (28, 9), (24, 12)]), "it_skin_human", levels=(2, 3, 4, 4))
+    # a leg in a high kick: trouser leg from the bottom left, bare foot up right
+    for k, r in enumerate((20, 15, 10)):
+        glow(i, arc(0, 31, r, -75, -15, 1.4), "it_jade", 5 - (k == 2))
+    leg = line([(7, 28), (19, 13)], 7)
+    sym(i, leg, "it_linen", levels=(2, 3, 4, 5), reach=2)
+    foot = poly([(17, 13), (22, 6), (28, 4), (29, 8), (24, 11), (21, 16)])
+    sym(i, foot, "it_skin_human", levels=(2, 3, 4, 5), reach=1)
+    sym(i, line([(15, 12), (21, 17)], 2.4), "it_jade", levels=(3, 4, 4, 5))
     return i
 
 
