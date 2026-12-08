@@ -1,0 +1,29 @@
+id: ui.button_small@down_normal
+size: 16x16
+kind: ui
+legend:
+  . = clear
+  a = ui_brass.2
+  b = ui_brass.4
+  c = ui_parchment.4
+  d = ui_wood.0
+  e = ui_wood.2
+  f = ui_wood.3
+  g = ui_wood.4
+---
+.dddddddddddddd.
+dbbbbbbbbbbbbbbd
+dbggggggggggggad
+dbffffffffffffad
+dbffffffffffffad
+dbffcccccccfffad
+dbfffcccccddffad
+dbffffcccddfffad
+dbfffffcddffffad
+dbffffffdfffffad
+dbffffffffffffad
+dbffffffffffffad
+dbffffffffffffad
+dbeeeeeeeeeeeead
+daaaaaaaaaaaaaad
+.dddddddddddddd.

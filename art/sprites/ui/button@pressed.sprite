@@ -1,0 +1,45 @@
+id: ui.button@pressed
+size: 48x32
+kind: ui
+legend:
+  . = clear
+  a = ui_brass.2
+  b = ui_brass.3
+  c = ui_brass.4
+  d = ui_wood.0
+  e = ui_wood.1
+  f = ui_wood.2
+  g = ui_wood.3
+---
+.dddddddddddddddddddddddddddddddddddddddddddddd.
+daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad
+daeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecd
+daebfffffffffffffffffffffffffffffffffffffffbffcd
+daefdfffffffffffffffffffffffffffffffffffffffdfcd
+daefffffffffffffffffffffffffffffffffffffffffffcd
+daefffffffffffffffffffffffffffffffffffffffffffcd
+daefffffffffffffffffffffffffffffffffffffffffffcd
+daefffffffffffffffffffffffffffffffffffffffffffcd
+daefffffffffffffffffffffffffffffffffffffffffffcd
+daefffffffffffffffffffffffffffffffffffffffffffcd
+daefffffffffffffffffffffffffffffffffffffffffffcd
+daefffffffffffffffffffffffffffffffffffffffffffcd
+daefffffffffffffffffffffffffffffffffffffffffffcd
+daefffffffffffffffffffffffffffffffffffffffffffcd
+daefffffffffffffffffffffffffffffffffffffffffffcd
+daefffffffffffffffffffffffffffffffffffffffffffcd
+daefffffffffffffffffffffffffffffffffffffffffffcd
+daefffffffffffffffffffffffffffffffffffffffffffcd
+daebfffffffffffffffffffffffffffffffffffffffbffcd
+daefdfffffffffffffffffffffffffffffffffffffffdfcd
+daegggggggggggggggggggggggggggggggggggggggggggcd
+dccccccccccccccccccccccccccccccccccccccccccccccd
+.dddddddddddddddddddddddddddddddddddddddddddddd.
+................................................
+................................................
+................................................
+................................................
+................................................
+................................................
+................................................
+................................................

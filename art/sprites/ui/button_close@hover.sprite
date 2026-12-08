@@ -1,0 +1,29 @@
+id: ui.button_close@hover
+size: 16x16
+kind: ui
+legend:
+  . = clear
+  a = ui_blood.0
+  b = ui_blood.3
+  c = ui_blood.4
+  d = ui_brass.3
+  e = ui_brass.5
+  f = ui_parchment.5
+  g = ui_wood.0
+---
+.gggggggggggggg.
+geeeeeeeeeeeeeeg
+geccccccccccccdg
+gebbbbbbbbbbbbdg
+gebbbbbbbbbbbbdg
+gebbffbbbffbbbdg
+gebbbffbffaabbdg
+gebbbbfffaabbbdg
+gebbbffaffbbbbdg
+gebbffaabffbbbdg
+gebbbaabbbaabbdg
+gebbbbbbbbbbbbdg
+gebbbbbbbbbbbbdg
+gebbbbbbbbbbbbdg
+gddddddddddddddg
+.gggggggggggggg.

@@ -485,7 +485,7 @@ Ocho huecos de equipo × cuatro tipos (tela, cuero, malla, placas). Cada combina
 
 ## 6. Interfaz
 
-Estilo de la interfaz: madera oscura y metal envejecido con remaches, pergamino para los textos largos. Los marcos son **9-slice** (esquinas, bordes y centro) para que Godot los estire sin deformarlos. Disposición como en WoW (retratos redondos, barras de acción abajo, minimapa redondo arriba a la derecha, chat abajo a la izquierda).
+Estilo de la interfaz: madera oscura y metal envejecido con remaches, pergamino para los textos largos. Los marcos son **9-slice** (esquinas, bordes y centro) para que Godot los estire sin deformarlos. Los tamaños de esta tabla son los de la pieza dibujada; como los PNG del juego miden siempre múltiplos de 16, cada pieza va en la esquina superior izquierda de un lienzo redondeado, y `art/sprites/ui/ui_slices.json` da su región real, los márgenes 9-slice y los puntos de colocación (texto, barras, centro del retrato, punto de clic de los cursores, giro de la aguja). Disposición como en WoW (retratos redondos, barras de acción abajo, minimapa redondo arriba a la derecha, chat abajo a la izquierda).
 
 | id | Qué es | Tamaño | Variantes | Uds | Versión |
 |---|---|---|---|---|---|

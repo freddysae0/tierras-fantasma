@@ -1,0 +1,26 @@
+id: ui.realm_list@medium
+size: 16x16
+kind: ui
+legend:
+  . = clear
+  a = ui_neutral.2
+  b = ui_neutral.3
+  c = ui_wood.0
+  d = ui_wood.1
+---
+................
+................
+................
+..........cccc..
+..........cddc..
+..........cddc..
+......cccccddc..
+......cbbccddc..
+......caaccddc..
+..cccccaaccddc..
+..cbbccaaccddc..
+..caaccaaccddc..
+..caaccaaccddc..
+..caaccaaccddc..
+..cccccccccccc..
+................

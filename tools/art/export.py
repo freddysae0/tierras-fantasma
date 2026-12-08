@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import subprocess
 import sys
 
 from build import BUILD, build
@@ -67,6 +68,12 @@ def export(report: dict) -> dict:
                 "tags": sorted(sprite.tags),
                 "collision": sprite.collision or None,
             }
+    slices = REPO / "art" / "sprites" / "ui" / "ui_slices.json"
+    if slices.exists():  # real regions and 9-slice margins of the UI pieces
+        (CLIENT_ASSETS / "ui").mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(slices, CLIENT_ASSETS / "ui" / "ui_slices.json")
+    if (REPO / "tools" / "art" / "export_font.py").exists():
+        subprocess.run([sys.executable, str(REPO / "tools" / "art" / "export_font.py")], check=True)
     fonts = BUILD / "font"
     if fonts.exists():
         target = CLIENT_ASSETS / "font"

@@ -1,0 +1,42 @@
+id: ui.tab@inactive
+size: 48x32
+kind: ui
+legend:
+  . = clear
+  a = ui_wood.0
+  b = ui_wood.1
+  c = ui_wood.2
+  d = ui_wood.3
+---
+................................................
+................................................
+................................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.adddddddddddddddddddddddddddddddddddddddddddda.
+adddddddddddddddddddddddddddddddddddddddddddddba
+adccccccccccccccccccccccccccccccccccccccccccccba
+adccccccccccccccccccccccccccccccccccccccccccccba
+adccccccccccccccccccccccccccccccccccccccccccccba
+adccccccccccccccccccccccccccccccccccccccccccccba
+adccccccccccccccccccccccccccccccccccccccccccccba
+adccccccccccccccccccccccccccccccccccccccccccccba
+adccccccccccccccccccccccccccccccccccccccccccccba
+adccccccccccccccccccccccccccccccccccccccccccccba
+adccccccccccccccccccccccccccccccccccccccccccccba
+adccccccccccccccccccccccccccccccccccccccccccccba
+adccccccccccccccccccccccccccccccccccccccccccccba
+adccccccccccccccccccccccccccccccccccccccccccccba
+adccccccccccccccccccccccccccccccccccccccccccccba
+adccccccccccccccccccccccccccccccccccccccccccccba
+adccccccccccccccccccccccccccccccccccccccccccccba
+adccccccccccccccccccccccccccccccccccccccccccccba
+.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................................
+................................................
+................................................
+................................................
+................................................
+................................................
+................................................
+................................................
