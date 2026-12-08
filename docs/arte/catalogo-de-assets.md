@@ -205,13 +205,14 @@ Cada veta y cada planta tiene el estado **lleno** y el **agotado** (el que se ve
 
 Las construcciones son **modulares**: paredes, tejados, puertas y ventanas en tiles de 32 × 32 que se combinan en casas de cualquier tamaño. Cada estilo de raza es un juego de piezas con la **misma plantilla** (mismas posiciones y tamaños), así que el editor de mapas y el generador del mundo sirven para todos.
 
-### 3.1 Plantilla de un estilo de construcción (40 piezas)
+### 3.1 Plantilla de un estilo de construcción (42 piezas)
 
 | Pieza | Uds |
 |---|---|
 | Pared: izquierda, centro, derecha, con base (3 alturas: base, medio, remate) | 9 |
 | Esquinas de pared | 2 |
 | Puerta (cerrada y abierta) | 2 |
+| Parte alta de la puerta (cerrada y abierta), en la casilla de encima: la puerta mide 2 tiles para que quepa un personaje LPC | 2 |
 | Ventana (2 tipos) | 2 |
 | Tejado: alero izq/centro/der, faldón izq/centro/der, cumbrera izq/centro/der | 9 |
 | Hastial (frontal del tejado) izq/centro/der | 3 |
@@ -225,15 +226,15 @@ Las construcciones son **modulares**: paredes, tejados, puertas y ventanas en ti
 
 | id | Qué es | Tamaño | Variantes | Uds | Versión |
 |---|---|---|---|---|---|
-| build.human | Casa de colono: entramado de madera y tejado de paja | 32×32 | 40 piezas | 40 | 0.1 |
+| build.human | Casa de colono: entramado de madera y tejado de paja | 32×32 | 42 piezas | 42 | 0.1 |
 | build.human@tile | Variante con tejado de teja roja (Puerto Borondón) | 32×32 | 9 piezas de tejado (palette) | 9 | 0.2 |
-| build.dwarf | Piedra tallada con runas y tejado de pizarra (Hondaveta) | 32×32 | 40 piezas | 40 | 0.2 |
-| build.elf | Piedra blanca con arcos y tejado de hojas (Tír na Ceo) | 32×32 | 40 piezas | 40 | 0.3 |
-| build.gnome | Ladrillo, lentes y chimeneas de alambique (Alambique) | 32×32 | 40 piezas | 40 | 0.3 |
-| build.orc | Piedra volcánica y pieles (Gorthul) | 32×32 | 40 piezas | 40 | 0.2 |
-| build.troll | Cabañas de troncos y piedra cubiertas de musgo (Buss) | 32×32 | 40 piezas | 40 | 0.3 |
-| build.goblin | Madera pintada, toldos y lonas de mercado (Las Siete) | 32×32 | 40 piezas | 40 | 0.3 |
-| build.undead | Madera de barco naufragado y velas rotas (Último Puerto) | 32×32 | 40 piezas | 40 | 0.2 |
+| build.dwarf | Piedra tallada con runas y tejado de pizarra (Hondaveta) | 32×32 | 42 piezas | 42 | 0.2 |
+| build.elf | Piedra blanca con arcos y tejado de hojas (Tír na Ceo) | 32×32 | 42 piezas | 42 | 0.3 |
+| build.gnome | Ladrillo, lentes y chimeneas de alambique (Alambique) | 32×32 | 42 piezas | 42 | 0.3 |
+| build.orc | Piedra volcánica y pieles (Gorthul) | 32×32 | 42 piezas | 42 | 0.2 |
+| build.troll | Cabañas de troncos y piedra cubiertas de musgo (Buss) | 32×32 | 42 piezas | 42 | 0.3 |
+| build.goblin | Madera pintada, toldos y lonas de mercado (Las Siete) | 32×32 | 42 piezas | 42 | 0.3 |
+| build.undead | Madera de barco naufragado y velas rotas (Último Puerto) | 32×32 | 42 piezas | 42 | 0.2 |
 
 ### 3.3 Fortificaciones
 
