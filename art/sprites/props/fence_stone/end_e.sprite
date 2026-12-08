@@ -1,0 +1,46 @@
+id: prop.fence_stone@end_e
+size: 32x32
+kind: object
+tags: blocks
+collision: rect 9,17,23,11
+legend:
+  . = clear
+  a = shadow
+  b = prop_stone.0
+  c = prop_stone.1
+  d = prop_stone.2
+  e = prop_stone.4
+  f = prop_stone.5
+---
+................................
+................................
+................................
+................................
+................................
+................................
+................................
+................................
+................................
+................................
+.........bffffffffffffffffffffff
+.........beedeeeeeeedeeeeedeeeeb
+.........bdddddddddddddddddddddb
+.........bdffedffedffeeedffedffb
+.........bdeeedeeedeeeeedeeedeeb
+.........bdeeedeeedeeeeedeeedeeb
+.........bdeeedeeedeeeeedeeedeeb
+.........bdddddddddddddddddddddb
+.........bdffeedffeedffeedffeeeb
+.........bdeeeedeeeedeeeedeeeeeb
+.........bdddddddddddddddddddddb
+.........bcccccccccccccccccccccb
+.........bcddddcddddcddddcdddddb
+.........bcddddcddddcddddcdddddb
+.........bcccccccccccccccccccccb
+.........bdcdddcdddcddddcdddcddb
+.........bdcdddcdddcddddcdddcddb
+.........bbbbbbbbbbbbbbbbbbbbbbb
+...........aaaaaaaaaaaaaaaaaaaaa
+............aaaaaaaaaaaaaaaaaaaa
+................................
+................................

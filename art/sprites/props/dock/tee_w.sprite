@@ -1,0 +1,45 @@
+id: prop.dock@tee_w
+size: 32x32
+kind: tile
+tags: overlay
+legend:
+  . = clear
+  a = wood.0
+  b = wood.1
+  c = wood.2
+  d = wood.3
+  e = wood.4
+  f = wood.5
+---
+...aaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+...afedddbedddbedddbedddbedddbea
+...afccccbedddbedddbedddbedddbea
+...afedddbedddbedddbedddbedddbea
+...afedddbedddbedddbedddbedddbea
+...afedddbedddbedddbedddbedddbea
+...afedddbbbbbbedddbedddbccccbea
+...afedddbedddbedddbedddbedddbea
+...afedddbedddbedddbedddbedddbea
+...afedddbedddbedddbedddbedddbea
+...afedddbedddbedddbedddbedddbea
+...afedddbedddbedddbedddbedddbea
+...afedddbedddbedddbbbbbbedddbea
+...afedddbedddbedddbccccbedddbea
+...afedddbedddbedddbedddbedddbea
+...afedddbedddbedddbedddbedddbea
+...afedddbedddbedddbedddbedddbea
+...afedddbedddbedddbedddbedddbea
+...afedddbedddbedddbedddbedddbba
+...afbbbbbedddbedddbedddbedddbea
+...afedddbedddbccccbedddbedddbea
+...afedddbedddbedddbedddbedddbea
+...afedddbedddbedddbedddbedddbea
+...afedddbedddbedddbedddbedddbea
+...afedddbedddbedddbedddbedddbea
+...afedddbedddbbbbbbedddbedddbea
+...afedddbedddbedddbedddbedddbea
+...afedddbccccbedddbedddbedddbea
+...afedddbedddbedddbedddbedddbea
+...afedddbedddbedddbedddbedddbea
+...afedddbedddbedddbedddbedddbea
+...aaaaaaaaaaaaaaaaaaaaaaaaaaaaa
