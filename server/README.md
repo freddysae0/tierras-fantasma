@@ -7,7 +7,7 @@ Dos programas, como en WoW:
 
 C++20 con CMake y las Build Tools de MSVC. Ligero: sin Boost ni dependencias grandes. Diseño completo en [`docs/arquitectura/multijugador.md`](../docs/arquitectura/multijugador.md); specs de cada sistema en [`docs/sistemas/`](../docs/sistemas/).
 
-**Estado:** esqueleto. Los dos servidores arrancan, cargan su configuración, emiten logs estructurados y se apagan limpiamente; el worldserver corre su bucle a tick fijo. Todavía no hay red (ENet o WebSocket, sin decidir) ni base de datos.
+**Estado:** esqueleto. Los dos servidores arrancan, cargan su configuración, emiten logs estructurados y se apagan limpiamente; el worldserver corre su bucle a tick fijo. Todavía no hay red (será ENet con DTLS) ni base de datos.
 
 ## Compilar, probar y ejecutar (Windows)
 

@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "notes": "Fuente única de los opcodes. No edites los archivos generados: edita este y ejecuta python tools/protocol/gen.py. Tipos: u8, u16, u32, u64, i32, string (u16 de longitud + UTF-8). Todo little-endian. Cabecera: opcode u16 + longitud del contenido u16. Estados: unauthenticated < authenticated < in_world.",
+  "opcodes": [
+    {
+      "opcode": "0x0001",
+      "name": "CMSG_PING",
+      "direction": "client_to_server",
+      "state": "unauthenticated",
+      "fields": [{"name": "sequence", "type": "u32"}],
+      "doc": "Comprueba que la conexión está viva. El servidor responde con SMSG_PONG y la misma secuencia."
+    },
+    {
+      "opcode": "0x0002",
+      "name": "SMSG_PONG",
+      "direction": "server_to_client",
+      "state": "unauthenticated",
+      "fields": [{"name": "sequence", "type": "u32"}],
+      "doc": "Respuesta a CMSG_PING."
+    },
+    {
+      "opcode": "0x0010",
+      "name": "CMSG_AUTH_SESSION",
+      "direction": "client_to_server",
+      "state": "unauthenticated",
+      "fields": [],
+      "doc": "Presenta al worldserver el pase de sesión del authserver. Campos pendientes de docs/sistemas/01-cuentas-y-acceso.md."
+    },
+    {
+      "opcode": "0x0011",
+      "name": "SMSG_AUTH_RESPONSE",
+      "direction": "server_to_client",
+      "state": "unauthenticated",
+      "fields": [],
+      "doc": "Resultado de CMSG_AUTH_SESSION. Campos pendientes de la spec de cuentas."
+    },
+    {
+      "opcode": "0x0020",
+      "name": "CMSG_CHAR_ENUM",
+      "direction": "client_to_server",
+      "state": "authenticated",
+      "fields": [],
+      "doc": "Pide la lista de personajes de la cuenta."
+    },
+    {
+      "opcode": "0x0021",
+      "name": "SMSG_CHAR_ENUM",
+      "direction": "server_to_client",
+      "state": "authenticated",
+      "fields": [],
+      "doc": "Lista de personajes. Campos pendientes de docs/sistemas/02-personajes.md."
+    },
+    {
+      "opcode": "0x0030",
+      "name": "CMSG_PLAYER_LOGIN",
+      "direction": "client_to_server",
+      "state": "authenticated",
+      "fields": [],
+      "doc": "Entra al mundo con un personaje. Campos pendientes de la spec de personajes."
+    },
+    {
+      "opcode": "0x0031",
+      "name": "SMSG_LOGIN_VERIFY_WORLD",
+      "direction": "server_to_client",
+      "state": "authenticated",
+      "fields": [],
+      "doc": "Confirma la entrada al mundo. Campos pendientes de la spec de personajes."
+    },
+    {
+      "opcode": "0x0040",
+      "name": "CMSG_LOGOUT_REQUEST",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [],
+      "doc": "Pide salir del mundo."
+    },
+    {
+      "opcode": "0x0041",
+      "name": "SMSG_LOGOUT_COMPLETE",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [],
+      "doc": "Confirma la salida del mundo."
+    }
+  ]
+}

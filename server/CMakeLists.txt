@@ -28,7 +28,6 @@ add_library(tf_common STATIC
   src/common/config.cpp
   src/common/log.cpp
   src/common/metrics.cpp
-  src/common/opcodes.cpp
   src/common/packet.cpp
   src/common/session.cpp
   src/common/shutdown.cpp
@@ -71,9 +70,19 @@ add_executable(tf_tests
   tests/test_config.cpp
   tests/test_log.cpp
   tests/test_packet.cpp
+  tests/test_protocol_golden.cpp
   tests/test_session.cpp
   tests/test_tick.cpp
 )
 target_link_libraries(tf_tests PRIVATE tf_common)
+# shared/ holds the protocol reference bytes used by both server and client.
+target_compile_definitions(tf_tests PRIVATE TF_SHARED_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../shared")
 tf_strict_warnings(tf_tests)
 add_test(NAME unit COMMAND tf_tests)
+
+# The generated opcodes header must match shared/protocol/opcodes.json.
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+  add_test(NAME protocol_generated_up_to_date
+    COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/../tools/protocol/gen.py --check)
+endif()

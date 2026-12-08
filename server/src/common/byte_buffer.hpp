@@ -25,6 +25,7 @@ public:
     void write_u32(std::uint32_t value);
     void write_u64(std::uint64_t value);
     void write_i32(std::int32_t value);
+    void write_f32(float value);  // IEEE 754, little-endian
     // Strings: u16 length followed by the UTF-8 bytes.
     void write_string(std::string_view value);
 
@@ -33,6 +34,7 @@ public:
     std::optional<std::uint32_t> read_u32();
     std::optional<std::uint64_t> read_u64();
     std::optional<std::int32_t> read_i32();
+    std::optional<float> read_f32();
     std::optional<std::string> read_string(std::size_t max_length = kDefaultMaxString);
 
     const std::vector<std::uint8_t>& data() const { return data_; }

@@ -1,0 +1,16 @@
+# Bytes de referencia: el servidor (C++) y el cliente (GDScript) deben
+# producir exactamente estos bytes y leerlos igual. Todo little-endian.
+#
+#   packet <nombre> <hex>        paquete completo: cabecera (opcode u16 +
+#                                longitud u16) y después el contenido
+#   value <tipo> <valor> <hex>   un valor suelto codificado con ese tipo
+#
+packet ping_seq_1234 01000400d2040000
+packet pong_seq_1234 02000400d2040000
+packet ping_seq_max 01000400ffffffff
+value u16 4660 3412
+value i32 -42 d6ffffff
+value f32 1.5 0000c03f
+value f32 -12.25 000044c1
+value f32 0.1 cdcccc3d
+value string Brumaria 08004272756d61726961

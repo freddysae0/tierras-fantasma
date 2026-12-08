@@ -1,6 +1,9 @@
 #include "common/byte_buffer.hpp"
 
+#include <bit>
 #include <limits>
+
+static_assert(sizeof(float) == 4 && std::numeric_limits<float>::is_iec559, "f32 must be IEEE 754 single precision");
 
 namespace tf {
 
@@ -27,6 +30,13 @@ void ByteBuffer::write_u16(std::uint16_t value) { write_le(value); }
 void ByteBuffer::write_u32(std::uint32_t value) { write_le(value); }
 void ByteBuffer::write_u64(std::uint64_t value) { write_le(value); }
 void ByteBuffer::write_i32(std::int32_t value) { write_le(static_cast<std::uint32_t>(value)); }
+void ByteBuffer::write_f32(float value) { write_le(std::bit_cast<std::uint32_t>(value)); }
+
+std::optional<float> ByteBuffer::read_f32() {
+    const auto raw = read_le<std::uint32_t>();
+    if (!raw) return std::nullopt;
+    return std::bit_cast<float>(*raw);
+}
 
 void ByteBuffer::write_string(std::string_view value) {
     const auto length = value.size() > std::numeric_limits<std::uint16_t>::max()

@@ -1,6 +1,6 @@
-// Packet framing, independent of the transport (ENet or WebSocket, still to
-// be decided): a 4-byte header (opcode u16 + payload size u16, little-endian)
-// followed by the payload.
+// Packet framing, independent of the transport (ENet, wired up later):
+// a 4-byte header (opcode u16 + payload size u16, little-endian) followed by
+// the payload.
 #pragma once
 
 #include "common/byte_buffer.hpp"

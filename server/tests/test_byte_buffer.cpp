@@ -24,6 +24,16 @@ TF_TEST(byte_buffer_round_trips_integers_and_strings) {
     TF_CHECK_EQ(in.remaining(), std::size_t(0));
 }
 
+TF_TEST(byte_buffer_round_trips_f32_including_negatives) {
+    tf::ByteBuffer out;
+    out.write_f32(-12.25f);
+    out.write_f32(1.5f);
+    tf::ByteBuffer in(out.data());
+    TF_CHECK(in.read_f32().value_or(0.0f) == -12.25f);
+    TF_CHECK(in.read_f32().value_or(0.0f) == 1.5f);
+    TF_CHECK(!in.read_f32().has_value());
+}
+
 TF_TEST(byte_buffer_is_little_endian) {
     tf::ByteBuffer out;
     out.write_u16(0x0102);
