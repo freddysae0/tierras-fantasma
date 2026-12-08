@@ -1,0 +1,13 @@
+###############################################################################
+# authserver.conf.dist
+#
+# Configuración por defecto del authserver (login, cuentas y lista de reinos).
+# No la edites aquí: copia este archivo como authserver.conf junto al
+# ejecutable y cambia lo que necesites. authserver.conf no se sube a git.
+###############################################################################
+
+# Cada cuántos segundos se resume el estado del servidor en el log.
+Auth.SummaryIntervalSeconds = 30
+
+# Nivel mínimo de los logs: debug, info, warn, error.
+Log.Level = info

@@ -1,0 +1,23 @@
+###############################################################################
+# worldserver.conf.dist
+#
+# Configuración por defecto del worldserver (el reino). No la edites aquí:
+# copia este archivo como worldserver.conf junto al ejecutable y cambia lo que
+# necesites. worldserver.conf no se sube a git.
+###############################################################################
+
+# Nombre del reino que verá el jugador en la lista de reinos.
+Realm.Name = Brumaria
+
+# Duración de cada tick del bucle del mundo, en milisegundos.
+World.TickMs = 50
+
+# Cada cuántos segundos se resume el estado del bucle en el log
+# (evento world.tick_summary).
+World.SummaryIntervalSeconds = 10
+
+# Máximo de paquetes que se procesan por sesión en cada tick.
+Session.MaxPacketsPerUpdate = 100
+
+# Nivel mínimo de los logs: debug, info, warn, error.
+Log.Level = info

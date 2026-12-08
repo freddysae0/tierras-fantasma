@@ -28,3 +28,6 @@ Thumbs.db
 
 # Claude Code (configuración personal)
 .claude/settings.local.json
+
+# Configuración local de los servidores (se copia de *.conf.dist)
+server/config/*.conf
