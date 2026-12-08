@@ -428,6 +428,57 @@ enum class MailResult : std::uint8_t {
     MAIL_BUSY = 6,
 };
 
+// Resultado de aprender u olvidar una profesión, un rango o una receta (docs/sistemas/13-profesiones-y-fabricacion.md, R1-R7).
+enum class ProfessionResult : std::uint8_t {
+    PROF_OK = 0,
+    PROF_UNKNOWN = 1,
+    PROF_NOT_AVAILABLE = 2,
+    PROF_TOO_MANY = 3,
+    PROF_NO_TRAINER = 4,
+    PROF_LEVEL_TOO_LOW = 5,
+    PROF_SKILL_TOO_LOW = 6,
+    PROF_NOT_ENOUGH_MONEY = 7,
+    PROF_MAX_RANK = 8,
+    PROF_NOT_LEARNED = 9,
+    PROF_CANNOT_UNLEARN = 10,
+    PROF_ALREADY_KNOWN = 11,
+    PROF_NOT_CONFIRMED = 12,
+    PROF_UNAVAILABLE = 13,
+};
+
+// Resultado de recolectar un nodo (13 R22-R25 y 12-botin.md R29-R31).
+enum class GatherResult : std::uint8_t {
+    GATHER_OK = 0,
+    GATHER_NO_NODE = 1,
+    GATHER_DEPLETED = 2,
+    GATHER_TOO_FAR = 3,
+    GATHER_NOT_LEARNED = 4,
+    GATHER_SKILL_TOO_LOW = 5,
+    GATHER_NO_TOOL = 6,
+    GATHER_NO_VIGOR = 7,
+    GATHER_INV_FULL = 8,
+    GATHER_INTERRUPTED = 9,
+    GATHER_BUSY = 10,
+    GATHER_UNAVAILABLE = 11,
+};
+
+// Resultado de fabricar una unidad (13 R12-R19). CRAFT_FAILED = la tirada falló y se perdió la mitad de los materiales.
+enum class CraftResult : std::uint8_t {
+    CRAFT_OK = 0,
+    CRAFT_FAILED = 1,
+    CRAFT_UNKNOWN_RECIPE = 2,
+    CRAFT_SKILL_TOO_LOW = 3,
+    CRAFT_MISSING_REAGENTS = 4,
+    CRAFT_NO_TOOL = 5,
+    CRAFT_NO_STATION = 6,
+    CRAFT_INV_FULL = 7,
+    CRAFT_INTERRUPTED = 8,
+    CRAFT_IN_COMBAT = 9,
+    CRAFT_BUSY = 10,
+    CRAFT_DEAD = 11,
+    CRAFT_UNAVAILABLE = 12,
+};
+
 // Estado del ciclo de batalla (R3).
 enum class BattleStatus : std::uint8_t {
     BATTLE_OPEN = 0,
@@ -600,6 +651,20 @@ enum class Opcode : std::uint16_t {
     CMSG_MAIL_DELETE = 0x0B44,  // worldserver · request_id:u32, mailbox_guid:u64, mail_id:u64
     SMSG_MAIL_RESULT = 0x0B45,  // worldserver · request_id:u32, action:MailAction, result:MailResult, mail_id:u64
     SMSG_NEW_MAIL = 0x0B46,  // worldserver · unread:u32
+    CMSG_LEARN_PROFESSION = 0x0D01,  // worldserver · trainer_guid:u64, profession_id:u32
+    SMSG_LEARN_PROFESSION_RESULT = 0x0D02,  // worldserver · result:ProfessionResult, profession_id:u32, rank:u8, recipes:[recipe_id:u32]
+    CMSG_UNLEARN_PROFESSION = 0x0D03,  // worldserver · profession_id:u32, confirm:u8
+    CMSG_LEARN_RECIPE = 0x0D04,  // worldserver · trainer_guid:u64, recipe_id:u32
+    SMSG_LEARN_RECIPE_RESULT = 0x0D05,  // worldserver · result:ProfessionResult, recipe_id:u32
+    SMSG_PROFESSIONS = 0x0D06,  // worldserver · vigor:u16, max_vigor:u16, professions:[profession_id:u32, skill:u16, max_skill:u16, rank:u8], recipes:[recipe_id:u32]
+    SMSG_SKILL_UPDATE = 0x0D07,  // worldserver · profession_id:u32, skill:u16, max_skill:u16, rank:u8
+    CMSG_GATHER = 0x0D10,  // worldserver · node_guid:u64
+    SMSG_GATHER_START = 0x0D11,  // worldserver · node_guid:u64, cast_ms:u32
+    SMSG_GATHER_RESULT = 0x0D12,  // worldserver · result:GatherResult, node_guid:u64, items:[item_id:u32, count:u32], vigor:u16
+    CMSG_CRAFT = 0x0D20,  // worldserver · recipe_id:u32, count:u8
+    SMSG_CRAFT_START = 0x0D21,  // worldserver · recipe_id:u32, cast_ms:u32, remaining:u8
+    SMSG_CRAFT_RESULT = 0x0D22,  // worldserver · result:CraftResult, recipe_id:u32, item_id:u32, count:u32, skill_after:u16
+    CMSG_CRAFT_CANCEL = 0x0D23,  // worldserver · sin campos
     CMSG_BATTLE_STATE_QUERY = 0x1201,  // worldserver · sin campos
     SMSG_BATTLE_STATE = 0x1202,  // worldserver · battle_id:u32, status:BattleStatus, bell_at_utc:u64, seconds_left:u32, brechas:[brecha_id:u32, region_id:u32, owner:u8, category_id:u16, in_grace:u8, can_attack:u8, can_defend:u8, own_estimate:BattleEstimate], choice_brecha_id:u32, choice_side:BattleSide, choice_mode:BattleDruidMode, choice_supplies:[item_id:u32]
     CMSG_BATTLE_CHOOSE = 0x1203,  // worldserver · brecha_id:u32, side:BattleSide, druid_mode:BattleDruidMode, supplies:[item_id:u32]
@@ -736,6 +801,20 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::CMSG_MAIL_DELETE: return 2;
         case Opcode::SMSG_MAIL_RESULT: return 2;
         case Opcode::SMSG_NEW_MAIL: return 2;
+        case Opcode::CMSG_LEARN_PROFESSION: return 2;
+        case Opcode::SMSG_LEARN_PROFESSION_RESULT: return 2;
+        case Opcode::CMSG_UNLEARN_PROFESSION: return 2;
+        case Opcode::CMSG_LEARN_RECIPE: return 2;
+        case Opcode::SMSG_LEARN_RECIPE_RESULT: return 2;
+        case Opcode::SMSG_PROFESSIONS: return 2;
+        case Opcode::SMSG_SKILL_UPDATE: return 2;
+        case Opcode::CMSG_GATHER: return 2;
+        case Opcode::SMSG_GATHER_START: return 2;
+        case Opcode::SMSG_GATHER_RESULT: return 2;
+        case Opcode::CMSG_CRAFT: return 2;
+        case Opcode::SMSG_CRAFT_START: return 2;
+        case Opcode::SMSG_CRAFT_RESULT: return 2;
+        case Opcode::CMSG_CRAFT_CANCEL: return 2;
         case Opcode::CMSG_BATTLE_STATE_QUERY: return 2;
         case Opcode::SMSG_BATTLE_STATE: return 2;
         case Opcode::CMSG_BATTLE_CHOOSE: return 2;
@@ -872,6 +951,20 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::CMSG_MAIL_DELETE: return "CMSG_MAIL_DELETE";
         case Opcode::SMSG_MAIL_RESULT: return "SMSG_MAIL_RESULT";
         case Opcode::SMSG_NEW_MAIL: return "SMSG_NEW_MAIL";
+        case Opcode::CMSG_LEARN_PROFESSION: return "CMSG_LEARN_PROFESSION";
+        case Opcode::SMSG_LEARN_PROFESSION_RESULT: return "SMSG_LEARN_PROFESSION_RESULT";
+        case Opcode::CMSG_UNLEARN_PROFESSION: return "CMSG_UNLEARN_PROFESSION";
+        case Opcode::CMSG_LEARN_RECIPE: return "CMSG_LEARN_RECIPE";
+        case Opcode::SMSG_LEARN_RECIPE_RESULT: return "SMSG_LEARN_RECIPE_RESULT";
+        case Opcode::SMSG_PROFESSIONS: return "SMSG_PROFESSIONS";
+        case Opcode::SMSG_SKILL_UPDATE: return "SMSG_SKILL_UPDATE";
+        case Opcode::CMSG_GATHER: return "CMSG_GATHER";
+        case Opcode::SMSG_GATHER_START: return "SMSG_GATHER_START";
+        case Opcode::SMSG_GATHER_RESULT: return "SMSG_GATHER_RESULT";
+        case Opcode::CMSG_CRAFT: return "CMSG_CRAFT";
+        case Opcode::SMSG_CRAFT_START: return "SMSG_CRAFT_START";
+        case Opcode::SMSG_CRAFT_RESULT: return "SMSG_CRAFT_RESULT";
+        case Opcode::CMSG_CRAFT_CANCEL: return "CMSG_CRAFT_CANCEL";
         case Opcode::CMSG_BATTLE_STATE_QUERY: return "CMSG_BATTLE_STATE_QUERY";
         case Opcode::SMSG_BATTLE_STATE: return "SMSG_BATTLE_STATE";
         case Opcode::CMSG_BATTLE_CHOOSE: return "CMSG_BATTLE_CHOOSE";

@@ -1,0 +1,235 @@
+{
+  "system": "13-profesiones-y-fabricacion",
+  "range": ["0x0D00", "0x0DFF"],
+  "enums": {
+    "ProfessionResult": {
+      "type": "u8",
+      "doc": "Resultado de aprender u olvidar una profesión, un rango o una receta (docs/sistemas/13-profesiones-y-fabricacion.md, R1-R7).",
+      "values": [
+        "PROF_OK",
+        "PROF_UNKNOWN",
+        "PROF_NOT_AVAILABLE",
+        "PROF_TOO_MANY",
+        "PROF_NO_TRAINER",
+        "PROF_LEVEL_TOO_LOW",
+        "PROF_SKILL_TOO_LOW",
+        "PROF_NOT_ENOUGH_MONEY",
+        "PROF_MAX_RANK",
+        "PROF_NOT_LEARNED",
+        "PROF_CANNOT_UNLEARN",
+        "PROF_ALREADY_KNOWN",
+        "PROF_NOT_CONFIRMED",
+        "PROF_UNAVAILABLE"
+      ]
+    },
+    "GatherResult": {
+      "type": "u8",
+      "doc": "Resultado de recolectar un nodo (13 R22-R25 y 12-botin.md R29-R31).",
+      "values": [
+        "GATHER_OK",
+        "GATHER_NO_NODE",
+        "GATHER_DEPLETED",
+        "GATHER_TOO_FAR",
+        "GATHER_NOT_LEARNED",
+        "GATHER_SKILL_TOO_LOW",
+        "GATHER_NO_TOOL",
+        "GATHER_NO_VIGOR",
+        "GATHER_INV_FULL",
+        "GATHER_INTERRUPTED",
+        "GATHER_BUSY",
+        "GATHER_UNAVAILABLE"
+      ]
+    },
+    "CraftResult": {
+      "type": "u8",
+      "doc": "Resultado de fabricar una unidad (13 R12-R19). CRAFT_FAILED = la tirada falló y se perdió la mitad de los materiales.",
+      "values": [
+        "CRAFT_OK",
+        "CRAFT_FAILED",
+        "CRAFT_UNKNOWN_RECIPE",
+        "CRAFT_SKILL_TOO_LOW",
+        "CRAFT_MISSING_REAGENTS",
+        "CRAFT_NO_TOOL",
+        "CRAFT_NO_STATION",
+        "CRAFT_INV_FULL",
+        "CRAFT_INTERRUPTED",
+        "CRAFT_IN_COMBAT",
+        "CRAFT_BUSY",
+        "CRAFT_DEAD",
+        "CRAFT_UNAVAILABLE"
+      ]
+    }
+  },
+  "opcodes": [
+    {
+      "opcode": "0x0D01",
+      "name": "CMSG_LEARN_PROFESSION",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "trainer_guid", "type": "u64"},
+        {"name": "profession_id", "type": "u32"}
+      ],
+      "doc": "Aprende la profesión (rango Aprendiz) o su siguiente rango con un instructor a 4 casillas o menos, pagando el coste (13 R2-R4). Respuesta: SMSG_LEARN_PROFESSION_RESULT y, si sale bien, SMSG_SKILL_UPDATE."
+    },
+    {
+      "opcode": "0x0D02",
+      "name": "SMSG_LEARN_PROFESSION_RESULT",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "result", "type": "u8", "enum": "ProfessionResult"},
+        {"name": "profession_id", "type": "u32"},
+        {"name": "rank", "type": "u8"},
+        {"name": "recipes", "type": "array", "of": [{"name": "recipe_id", "type": "u32"}]}
+      ],
+      "doc": "Resultado de CMSG_LEARN_PROFESSION o CMSG_UNLEARN_PROFESSION; recipes = recetas iniciales aprendidas con el rango Aprendiz."
+    },
+    {
+      "opcode": "0x0D03",
+      "name": "CMSG_UNLEARN_PROFESSION",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "profession_id", "type": "u32"},
+        {"name": "confirm", "type": "u8"}
+      ],
+      "doc": "Olvida una profesión principal: borra su habilidad y sus recetas (13 R5). confirm debe ser 1. Respuesta: SMSG_LEARN_PROFESSION_RESULT y SMSG_SKILL_UPDATE con rank 0."
+    },
+    {
+      "opcode": "0x0D04",
+      "name": "CMSG_LEARN_RECIPE",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "trainer_guid", "type": "u64"},
+        {"name": "recipe_id", "type": "u32"}
+      ],
+      "doc": "Compra una receta a un instructor de su profesión (13 R6-R7)."
+    },
+    {
+      "opcode": "0x0D05",
+      "name": "SMSG_LEARN_RECIPE_RESULT",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "result", "type": "u8", "enum": "ProfessionResult"},
+        {"name": "recipe_id", "type": "u32"}
+      ],
+      "doc": "Resultado de CMSG_LEARN_RECIPE."
+    },
+    {
+      "opcode": "0x0D06",
+      "name": "SMSG_PROFESSIONS",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "vigor", "type": "u16"},
+        {"name": "max_vigor", "type": "u16"},
+        {"name": "professions", "type": "array", "of": [
+          {"name": "profession_id", "type": "u32"},
+          {"name": "skill", "type": "u16"},
+          {"name": "max_skill", "type": "u16"},
+          {"name": "rank", "type": "u8"}
+        ]},
+        {"name": "recipes", "type": "array", "of": [{"name": "recipe_id", "type": "u32"}]}
+      ],
+      "doc": "Al entrar en el mundo: Vigor, profesiones con su habilidad y recetas conocidas."
+    },
+    {
+      "opcode": "0x0D07",
+      "name": "SMSG_SKILL_UPDATE",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "profession_id", "type": "u32"},
+        {"name": "skill", "type": "u16"},
+        {"name": "max_skill", "type": "u16"},
+        {"name": "rank", "type": "u8"}
+      ],
+      "doc": "Cambió la habilidad, el tope o el rango de una profesión. rank 0 = olvidada."
+    },
+    {
+      "opcode": "0x0D10",
+      "name": "CMSG_GATHER",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "node_guid", "type": "u64"}
+      ],
+      "doc": "Empieza a recolectar un nodo (OBJECT_GAMEOBJECT) a 2 casillas o menos (12-botin.md R29-R30). Moverse lo interrumpe."
+    },
+    {
+      "opcode": "0x0D11",
+      "name": "SMSG_GATHER_START",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "node_guid", "type": "u64"},
+        {"name": "cast_ms", "type": "u32"}
+      ],
+      "doc": "Empezó el lanzamiento de recolección (para la barra de progreso)."
+    },
+    {
+      "opcode": "0x0D12",
+      "name": "SMSG_GATHER_RESULT",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "result", "type": "u8", "enum": "GatherResult"},
+        {"name": "node_guid", "type": "u64"},
+        {"name": "items", "type": "array", "of": [
+          {"name": "item_id", "type": "u32"},
+          {"name": "count", "type": "u32"}
+        ]},
+        {"name": "vigor", "type": "u16"}
+      ],
+      "doc": "Resultado de la recolección: objetos guardados en el inventario y Vigor que queda."
+    },
+    {
+      "opcode": "0x0D20",
+      "name": "CMSG_CRAFT",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "recipe_id", "type": "u32"},
+        {"name": "count", "type": "u8"}
+      ],
+      "doc": "Fabrica count (1-20) veces una receta (13 R12-R20). El cliente nunca dice qué materiales usar."
+    },
+    {
+      "opcode": "0x0D21",
+      "name": "SMSG_CRAFT_START",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "recipe_id", "type": "u32"},
+        {"name": "cast_ms", "type": "u32"},
+        {"name": "remaining", "type": "u8"}
+      ],
+      "doc": "Empieza el lanzamiento de una unidad; remaining = unidades que quedan, contando esta."
+    },
+    {
+      "opcode": "0x0D22",
+      "name": "SMSG_CRAFT_RESULT",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "result", "type": "u8", "enum": "CraftResult"},
+        {"name": "recipe_id", "type": "u32"},
+        {"name": "item_id", "type": "u32"},
+        {"name": "count", "type": "u32"},
+        {"name": "skill_after", "type": "u16"}
+      ],
+      "doc": "Resultado de una unidad (o el motivo por el que no empezó o se detuvo la serie)."
+    },
+    {
+      "opcode": "0x0D23",
+      "name": "CMSG_CRAFT_CANCEL",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [],
+      "doc": "Cancela la fabricación en curso (13 R13): no se consume nada."
+    }
+  ]
+}
