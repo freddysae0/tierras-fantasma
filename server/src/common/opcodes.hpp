@@ -501,6 +501,33 @@ enum class CraftResult : std::uint8_t {
     CRAFT_UNAVAILABLE = 12,
 };
 
+// Resultado de CMSG_USE_HEARTHSTONE (17, R18-R20). seconds: canalización (CASTING) o reutilización restante (COOLDOWN).
+enum class HearthstoneResult : std::uint8_t {
+    HEARTH_CASTING = 0,
+    HEARTH_INTERRUPTED = 1,
+    HEARTH_COOLDOWN = 2,
+    HEARTH_NOT_ALLOWED = 3,
+    HEARTH_DONE = 4,
+};
+
+// Por qué el servidor recoloca al personaje en SMSG_TELEPORT.
+enum class TeleportCause : std::uint8_t {
+    TELEPORT_HEARTHSTONE = 0,
+    TELEPORT_TAXI_ARRIVAL = 1,
+    TELEPORT_SERVER = 2,
+};
+
+// Resultado de CMSG_ACTIVATE_TAXI (17, casas de postas). Ningún rechazo cobra.
+enum class TaxiResult : std::uint8_t {
+    TAXI_OK = 0,
+    TAXI_TOO_FAR = 1,
+    TAXI_NOT_A_MASTER = 2,
+    TAXI_UNKNOWN_NODE = 3,
+    TAXI_NO_ROUTE = 4,
+    TAXI_NOT_ENOUGH_MONEY = 5,
+    TAXI_NOT_ALLOWED = 6,
+};
+
 // Estado del ciclo de batalla (R3).
 enum class BattleStatus : std::uint8_t {
     BATTLE_OPEN = 0,
@@ -700,6 +727,18 @@ enum class Opcode : std::uint16_t {
     SMSG_CRAFT_START = 0x0D21,  // worldserver · recipe_id:u32, cast_ms:u32, remaining:u8
     SMSG_CRAFT_RESULT = 0x0D22,  // worldserver · result:CraftResult, recipe_id:u32, item_id:u32, count:u32, skill_after:u16
     CMSG_CRAFT_CANCEL = 0x0D23,  // worldserver · sin campos
+    SMSG_ZONE_CHANGED = 0x1101,  // worldserver · zone_id:u32, name:string, min_level:u8, max_level:u8, owner:u8, sanctuary:u8, rest_area:u8, pvp:u8
+    SMSG_EXPLORATION = 0x1102,  // worldserver · region_id:u32, zone_id:u32, name:string
+    CMSG_BINDER_ACTIVATE = 0x1103,  // worldserver · npc_guid:u64
+    SMSG_BIND_POINT = 0x1104,  // worldserver · zone_id:u32, name:string, map_id:u32, x:f32, y:f32
+    CMSG_USE_HEARTHSTONE = 0x1105,  // worldserver · sin campos
+    SMSG_HEARTHSTONE_RESULT = 0x1106,  // worldserver · result:HearthstoneResult, seconds:u32
+    SMSG_TELEPORT = 0x1107,  // worldserver · map_id:u32, x:f32, y:f32, facing:u8, cause:TeleportCause
+    CMSG_TAXI_NODES = 0x1108,  // worldserver · npc_guid:u64
+    SMSG_TAXI_NODES = 0x1109,  // worldserver · current_node:u32, destinations:[node_id:u32, name:string, price:u32, duration_s:u32]
+    CMSG_ACTIVATE_TAXI = 0x110A,  // worldserver · npc_guid:u64, dest_node:u32
+    SMSG_TAXI_RESULT = 0x110B,  // worldserver · result:TaxiResult, dest_node:u32, duration_s:u32
+    SMSG_TAXI_NODE_DISCOVERED = 0x110C,  // worldserver · node_id:u32, name:string
     CMSG_BATTLE_STATE_QUERY = 0x1201,  // worldserver · sin campos
     SMSG_BATTLE_STATE = 0x1202,  // worldserver · battle_id:u32, status:BattleStatus, bell_at_utc:u64, seconds_left:u32, brechas:[brecha_id:u32, region_id:u32, owner:u8, category_id:u16, in_grace:u8, can_attack:u8, can_defend:u8, own_estimate:BattleEstimate], choice_brecha_id:u32, choice_side:BattleSide, choice_mode:BattleDruidMode, choice_supplies:[item_id:u32]
     CMSG_BATTLE_CHOOSE = 0x1203,  // worldserver · brecha_id:u32, side:BattleSide, druid_mode:BattleDruidMode, supplies:[item_id:u32]
@@ -863,6 +902,18 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::SMSG_CRAFT_START: return 2;
         case Opcode::SMSG_CRAFT_RESULT: return 2;
         case Opcode::CMSG_CRAFT_CANCEL: return 2;
+        case Opcode::SMSG_ZONE_CHANGED: return 2;
+        case Opcode::SMSG_EXPLORATION: return 2;
+        case Opcode::CMSG_BINDER_ACTIVATE: return 2;
+        case Opcode::SMSG_BIND_POINT: return 2;
+        case Opcode::CMSG_USE_HEARTHSTONE: return 2;
+        case Opcode::SMSG_HEARTHSTONE_RESULT: return 2;
+        case Opcode::SMSG_TELEPORT: return 2;
+        case Opcode::CMSG_TAXI_NODES: return 2;
+        case Opcode::SMSG_TAXI_NODES: return 2;
+        case Opcode::CMSG_ACTIVATE_TAXI: return 2;
+        case Opcode::SMSG_TAXI_RESULT: return 2;
+        case Opcode::SMSG_TAXI_NODE_DISCOVERED: return 2;
         case Opcode::CMSG_BATTLE_STATE_QUERY: return 2;
         case Opcode::SMSG_BATTLE_STATE: return 2;
         case Opcode::CMSG_BATTLE_CHOOSE: return 2;
@@ -1026,6 +1077,18 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::SMSG_CRAFT_START: return "SMSG_CRAFT_START";
         case Opcode::SMSG_CRAFT_RESULT: return "SMSG_CRAFT_RESULT";
         case Opcode::CMSG_CRAFT_CANCEL: return "CMSG_CRAFT_CANCEL";
+        case Opcode::SMSG_ZONE_CHANGED: return "SMSG_ZONE_CHANGED";
+        case Opcode::SMSG_EXPLORATION: return "SMSG_EXPLORATION";
+        case Opcode::CMSG_BINDER_ACTIVATE: return "CMSG_BINDER_ACTIVATE";
+        case Opcode::SMSG_BIND_POINT: return "SMSG_BIND_POINT";
+        case Opcode::CMSG_USE_HEARTHSTONE: return "CMSG_USE_HEARTHSTONE";
+        case Opcode::SMSG_HEARTHSTONE_RESULT: return "SMSG_HEARTHSTONE_RESULT";
+        case Opcode::SMSG_TELEPORT: return "SMSG_TELEPORT";
+        case Opcode::CMSG_TAXI_NODES: return "CMSG_TAXI_NODES";
+        case Opcode::SMSG_TAXI_NODES: return "SMSG_TAXI_NODES";
+        case Opcode::CMSG_ACTIVATE_TAXI: return "CMSG_ACTIVATE_TAXI";
+        case Opcode::SMSG_TAXI_RESULT: return "SMSG_TAXI_RESULT";
+        case Opcode::SMSG_TAXI_NODE_DISCOVERED: return "SMSG_TAXI_NODE_DISCOVERED";
         case Opcode::CMSG_BATTLE_STATE_QUERY: return "CMSG_BATTLE_STATE_QUERY";
         case Opcode::SMSG_BATTLE_STATE: return "SMSG_BATTLE_STATE";
         case Opcode::CMSG_BATTLE_CHOOSE: return "CMSG_BATTLE_CHOOSE";
