@@ -1,0 +1,17 @@
+[
+  {"id": 1, "pattern": "email", "match_mode": "detector", "category": "datos_personales", "action": "block", "severity": 3, "enabled": true},
+  {"id": 2, "pattern": "phone", "match_mode": "detector", "category": "datos_personales", "action": "block", "severity": 3, "enabled": true},
+  {"id": 3, "pattern": "url", "match_mode": "detector", "category": "enlace", "action": "block", "severity": 3, "enabled": true},
+  {"id": 4, "pattern": "handle", "match_mode": "detector", "category": "datos_personales", "action": "block", "severity": 3, "enabled": true},
+  {"id": 10, "pattern": "tevoyamatar", "match_mode": "substring", "category": "amenaza", "action": "block", "severity": 3, "enabled": true},
+  {"id": 11, "pattern": "matate", "match_mode": "word", "category": "amenaza", "action": "block", "severity": 3, "enabled": true},
+  {"id": 12, "pattern": "suicidate", "match_mode": "word", "category": "amenaza", "action": "block", "severity": 3, "enabled": true},
+  {"id": 20, "pattern": "tonto", "match_mode": "word", "category": "insulto", "action": "mask", "severity": 1, "enabled": true},
+  {"id": 21, "pattern": "idiota", "match_mode": "word", "category": "insulto", "action": "mask", "severity": 1, "enabled": true},
+  {"id": 22, "pattern": "imbecil", "match_mode": "word", "category": "insulto", "action": "mask", "severity": 1, "enabled": true},
+  {"id": 23, "pattern": "estupido", "match_mode": "word", "category": "insulto", "action": "mask", "severity": 1, "enabled": true},
+  {"id": 24, "pattern": "gilipollas", "match_mode": "substring", "category": "insulto", "action": "mask", "severity": 1, "enabled": true},
+  {"id": 25, "pattern": "capullo", "match_mode": "word", "category": "insulto", "action": "mask", "severity": 1, "enabled": true},
+  {"id": 26, "pattern": "mierda", "match_mode": "substring", "category": "insulto", "action": "mask", "severity": 1, "enabled": true},
+  {"id": 27, "pattern": "puta", "match_mode": "word", "category": "insulto", "action": "mask", "severity": 2, "enabled": true}
+]

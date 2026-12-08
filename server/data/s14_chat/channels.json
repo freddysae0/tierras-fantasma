@@ -1,0 +1,6 @@
+[
+  {"id": 1, "code": "general", "name": "General", "scope": "zone", "players_can_write": true},
+  {"id": 2, "code": "trade", "name": "Comercio", "scope": "capitals", "players_can_write": true},
+  {"id": 3, "code": "defense", "name": "Defensa", "scope": "zone", "players_can_write": false},
+  {"id": 4, "code": "lfg", "name": "Buscar grupo", "scope": "faction", "players_can_write": true}
+]

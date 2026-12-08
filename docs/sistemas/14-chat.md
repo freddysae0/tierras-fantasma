@@ -1,6 +1,6 @@
 # Chat
 
-> **Estado:** spec, sin implementar. · **Versión del juego:** v0.1 (decir, gritar, susurrar, facción, emotes, filtro, silenciar, ignorar, reportes) / v0.2 (grupo, canales de zona, comercio, buscar grupo) / más adelante (hermandad, banda) · **Depende de:** cuentas y acceso (`01-cuentas-y-acceso.md`: silencios, niveles de acceso, auditoría `gm_action_log`), personajes, movimiento libre (posiciones continuas validadas por el servidor; ver `docs/arquitectura/multijugador.md` y `docs/arquitectura/cliente.md`), social (`15-social-grupos-y-hermandades.md`), GM y moderación (`19-gm-y-moderacion.md`), mundo y zonas (`17-mundo-zonas-y-viaje.md`)
+> **Estado:** implementado (v0.1) · ver «Implementación v0.1» al final · **Versión del juego:** v0.1 (decir, gritar, susurrar, facción, emotes, filtro, silenciar, ignorar, reportes) / v0.2 (grupo, canales de zona, comercio, buscar grupo) / más adelante (hermandad, banda) · **Depende de:** cuentas y acceso (`01-cuentas-y-acceso.md`: silencios, niveles de acceso, auditoría `gm_action_log`), personajes, movimiento libre (posiciones continuas validadas por el servidor; ver `docs/arquitectura/multijugador.md` y `docs/arquitectura/cliente.md`), social (`15-social-grupos-y-hermandades.md`), GM y moderación (`19-gm-y-moderacion.md`), mundo y zonas (`17-mundo-zonas-y-viaje.md`)
 
 ## Qué es
 El chat deja hablar a los jugadores entre sí: en voz alta a quien está cerca, a gritos a quien está más lejos, en privado a una persona, o en canales (facción, zona, comercio, grupo, hermandad). Incluye emotes, un filtro de palabras, límites contra el spam, silenciar, ignorar y reportar. Como el juego lo juega una comunidad de YouTube que puede incluir menores, la moderación está en el diseño desde el primer día y el texto del chat nunca va a métricas ni a logs normales.
@@ -268,6 +268,21 @@ Regla: **sin texto, sin nombres, sin IP**. Los ids internos de personaje solo ap
 25. Tras una sesión de prueba con mensajes conocidos, ninguna línea de log ni métrica contiene esos textos (R42).
 26. Lectura del registro de moderación sin id de reporte o ticket: rechazada; con id: permitida y auditada.
 27. Purga: un mensaje de hace 31 días se borra; uno de hace 31 días ligado a un ticket abierto se conserva.
+
+## Implementación v0.1
+Código en `server/src/game/systems/s14_chat/`, documento ODD en `odd/tasks/sistema-14-chat.md`. Decisiones tomadas al implementar:
+- **Opcodes** (`shared/protocol/opcodes/14-chat.json`, `0x0E00-0x0E07`): `CMSG_MESSAGECHAT`, `SMSG_MESSAGECHAT`, `SMSG_CHAT_PLAYER_NOT_AVAILABLE`, `CMSG_JOIN_CHANNEL`, `CMSG_LEAVE_CHANNEL`, `SMSG_CHANNEL_NOTIFY`, `SMSG_CHAT_RESTRICTED` y `SMSG_SERVER_MESSAGE`, con los nombres de esta spec y de la propuesta del cliente. Los motivos de `SMSG_CHAT_RESTRICTED` añaden `not_in_group`, `not_in_guild`, `unavailable` (falta el sistema que lo sirve) e `invalid_type`. No hay motivo «ignorado»: revelarlo rompería R9 y R30.
+- **Facción** es un tipo de chat (`CHAT_MSG_FACTION`), no un canal. Los canales fijos (general, comercio, defensa, buscar grupo) están en `server/data/s14_chat/channels.json` y el `channel_id` es su `id`. Todos los personajes empiezan unidos; salir de un canal dura lo que dura la sesión (persistirlo queda para después).
+- **Responder** (R11): un susurro con `target_name` vacío va al último que te susurró.
+- **Comercio** (R14): usa el campo nuevo `ZoneInfo::capital` del contrato de 17; capital de tu facción = `capital && owner == tu facción`.
+- **Silencio y cuenta protegida:** se consultan en `IAccounts` (01): `is_muted`, y los métodos nuevos `muted_until` (segundos que faltan) e `is_protected` (marca B3). Mientras 01 no los sobrescriba, `muted_until` vale 0 y ninguna cuenta está protegida.
+- **Comandos:** una línea que empieza por `.` va a `ICommands::execute` (19) con el nivel de acceso de `IAccounts`; su salida vuelve en `SMSG_SERVER_MESSAGE` de tipo comando. Si no es un comando (o 19 no está), es chat normal.
+- **Límite de ritmo** (R24): ventana deslizante de «N mensajes en W segundos» en vez de cubo de fichas; da exactamente el «sexto en 10 s» del caso 12. La repetición (R25) guarda solo un hash del texto normalizado.
+- **Filtro:** reglas en `filter_rules.json` (`word`, `substring` y `detector`: `email`, `phone`, `url`, `handle`), excepciones en `filter_allow.json` y dominios reconocidos en `url_tlds.json`. Los detectores solo bloquean. Sin normalización NFC (no hay ICU): se cuentan puntos de código tras limpiar.
+- **Idioma** (R8): palabras de cada facción en `language_words.json`; sílabas ≈ letras / 3 + 1; hash FNV-1a de la palabra normalizada con la facción como semilla. El emote libre llega a la otra facción como el texto de `texts.json` (`emote_garbled`).
+- **`message_id`** (R36): crece en el reino y no se repite tras reiniciar: parte de `max(MAX(message_id) del registro, segundos_unix << 20)`.
+- **Registro de moderación** (R40-R41): tabla `characters.chat_moderation_log` (`server/sql/characters/14_001_chat.sql`) con los mensajes aceptados y los bloqueados; purga cada hora de las filas con más de 30 días (`Chat.ModerationLog.RetentionDays`) salvo las retenidas con `hold_until`. Se puede desactivar con `Chat.ModerationLog.Enabled = 0`. Sin tabla de receptores todavía.
+- **Pendiente para después de la v0.1 del chat:** reportes y silencio automático (R37-R39, `CMSG_CHAT_REPORT`), tabla de receptores, lectura auditada del registro (R43, con 19), emotes predefinidos (R32-R33), `/tirar` (R34), ausente y ocupado (R35), enlaces de objetos (R23), personajes nuevos (R27), susurros masivos (R26), marca `[GM]` (R45), fantasmas, y recargar el filtro sin reiniciar.
 
 ## Preguntas abiertas
 1. **Idioma entre facciones:** ¿confirmas que la otra facción no entienda decir ni gritar, como en WoW? ¿O prefieres que se entiendan para que haya más roleo entre bandos?
