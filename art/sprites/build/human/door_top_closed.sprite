@@ -1,0 +1,48 @@
+id: build.human@door_top_closed
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_plaster.3
+  b = bld_plaster.4
+  c = bld_plaster.5
+  d = iron.1
+  e = iron.3
+  f = wood.1
+  g = wood.2
+  h = wood.3
+  i = wood.4
+---
+fhgfabbbbbbbbbbbbbbbbbbbbbbbbbbb
+fhgfabbbbbbbbbbbbbbbbbbbbbbbbbbb
+fhgfabbbbbbbbbbbbbbbbbbbbbbbbbbb
+fhgfabbbbbbbbbbbbbbbbbbbbbbbbbbb
+fhgfabbbbbbbbbbbbbbbbbbbbbbbbbbb
+fhgfabbbbbbbbbbbbbbbbbbbbbbbbbbb
+fhgfabbbbbbbbbbbbbbbbbbbbbbbbbbb
+fhgfabbbbbbbbbcccccbbbbbbbbbbbbb
+fhgfabbbbbbbbcccccccbbbbbbbbbbbb
+fhgfabbbbbbbbbcccccbbbbbbbbbbbbb
+fhgfabbbbbbbbbbbbbbbbbbbbbbbbbbb
+fhgfabbbbbbbbffffffbbbbbbbbbbbbb
+fhgfhhhhhhhffhhhhhhffhhhhhhhhhhh
+fhffggggggfhhhhhhhhhhfgggggggggg
+fhffgggggfhhhihgfihhhhfggggggggg
+fhgffffffhhhfihgfihghhhfffffffff
+fhgfaaaafhhgfihgfihgfhhfaaaaaaaa
+fhgfabbfhhhgfihgfihgfihhfbbbbbbb
+fhgfabbfhihgfihgfihgfihhfbbbbbbb
+fhgfabbfhihgfihgfihgfihhfbbbbbbb
+fhgfabbfhihgfihgfihgfihhfbbbbbbb
+fhgfabbfhihgfihgfihgfihhfbbbbbbb
+fhgfabbfhihgfihgfihgfihhfbbbbbbb
+fhgfabbfhihgfihgfihgfihhfbbbbbbb
+fhgfabbfhihgfihgfihgfihhfbbbbbbb
+fhgfabbfheedeeedeeedeeehfbbbbbbb
+fhgfabbfhddddddddddddddhfbbbbbbb
+fhgfabbfhihgfihgfihgfihhfbbbbbbb
+fhgfabbfhihgfihgfihgfihhfbbbbbbb
+fhgfabbfhihgfihgfihgfihhfbbbbbbb
+fhgfabbfhihgfihgfihgfihhfbbbbbbb
+fhgfabbfhihgfihgfihgfihhfbbbbbbb

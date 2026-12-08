@@ -233,7 +233,7 @@ def stone_wall(mask: int) -> tuple[Canvas, str]:
     spans = wall_spans(mask)
     c = extrude(32, 64 + 40, spans, stone_face(spans, "wall"), stone_top(spans))
     c = crop(c, 0, 0, 32, 64)
-    if mask == E | W:   # an arrow slit in the middle of a straight run
+    if mask == N | E | W:   # an arrow slit where a wall branches off behind (not on every straight piece)
         for y in range(36, 48):
             c.set(15, y, "bld_gloom.0"); c.set(16, y, "bld_gloom.0")
         hline(c, 14, 17, 35, f"{STONE}.4"); hline(c, 14, 17, 48, f"{STONE}.5")

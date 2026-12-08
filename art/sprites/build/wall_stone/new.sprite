@@ -11,6 +11,7 @@ legend:
   d = bld_castle.3
   e = bld_castle.4
   f = bld_castle.5
+  g = bld_gloom.0
 ---
 ........ecdddddcddddddec........
 ........ccdddddcddddddcc........
@@ -47,20 +48,20 @@ eccccccbeccccccccccccccbeccccccb
 dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 eeeeeeeeeeeeeeebeeeeeeeeeeeeeeeb
 eddddddddddddddbeddddddddddddddb
-eddddddddddddddbeddddddddddddddb
-eddddddddddddddbeddddddddddddddb
-eddddddddddddddbeddddddddddddddb
-eddddddddddddddbeddddddddddddddb
-eccccccccccccccbeccccccccccccccb
-dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-eeeeeeebeeeeeeeeeeeeeeebeeeeeeed
-eddddddbeddddddddddddddbeddddddc
-eddddddbeddddddddddddddbeddddddc
-eddddddbeddddddddddddddbeddddddc
-eddddddbeddddddddddddddbeddddddc
-eddddddbeddddddddddddddbeddddddc
-eccccccbeccccccccccccccbeccccccb
-dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+edddddddddddddeeeedddddddddddddb
+eddddddddddddddggddddddddddddddb
+eddddddddddddddggddddddddddddddb
+eddddddddddddddggddddddddddddddb
+eccccccccccccccggccccccccccccccb
+dbbbbbbbbbbbbbbggbbbbbbbbbbbbbbb
+eeeeeeebeeeeeeeggeeeeeebeeeeeeed
+eddddddbeddddddggddddddbeddddddc
+eddddddbeddddddggddddddbeddddddc
+eddddddbeddddddggddddddbeddddddc
+eddddddbeddddddggddddddbeddddddc
+eddddddbeddddddggddddddbeddddddc
+eccccccbeccccccggccccccbeccccccb
+dbbbbbbbbbbbbbffffbbbbbbbbbbbbbb
 eeeeeeeeeeeeeeebeeeeeeeeeeeeeeeb
 eddddddddddddddbeddddddddddddddb
 eddddddddddddddbeddddddddddddddb

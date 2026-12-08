@@ -6,7 +6,7 @@ Writes art/sprites/build/<style>/<piece>.sprite for the 9 race styles, plus
 the red-tile roof of the human style (build.human@tile@<roof piece>), and
 calls gen_build_fort.py for the fortifications (section 3.3).
 
-THE TEMPLATE (the same 40 pieces, positions and sizes in every style)
+THE TEMPLATE (the same 42 pieces, positions and sizes in every style)
 ---------------------------------------------------------------------
 Every piece is a 32 x 32 tile; the id is build.<style>@<piece>. A house is a
 grid of pieces, `left` column + any number of `mid` columns + `right` column,
@@ -20,11 +20,17 @@ built from the bottom up:
     wall_left_base    wall_mid_base    ... wall_right_base     foot of the wall, on the ground
                       step                                     on the ground cell in front of the door
 
+    with a door, the column of the door reads, from the bottom up:
+        step, door_closed (or door_open), door_top_closed (or door_top_open), wall_mid_top...
+
 Every texture repeats every 32 px across and down, so any mid piece fits
 next to any other and rows stack in any number.
 
 Pieces that take the place of another one in the grid:
     door_closed, door_open      instead of a wall_mid_base (the door stands on the ground)
+    door_top_closed, door_top_open  instead of the wall_mid_mid right above the door: the
+                                upper half of the doorway (arch or lintel), so a door is two
+                                tiles tall, taller than an LPC character
     window_a, window_b          instead of a wall_mid_mid or wall_mid_top (two designs)
     wall_corner_left/right      instead of a wall_mid_* where a wing of the building sticks out
                                 to the left / right: the wing casts its shade on this wall
@@ -42,18 +48,17 @@ Interiors (a room's back wall, cooler and with less contrast, LPC rule):
     inner_wall_left/mid/right   upper part of the back wall, with the ceiling beam at the top
     inner_base_left/mid/right   lower part, the skirting that meets the floor
 
-Collision (free movement, the server computes it): wall, corner, closed door,
-window, eave, slope, gable and interior pieces are tagged `blocks` with
-`collision: rect 0,0,32,32`. The ridge row does not block (characters can walk
-behind the top of the roof); the open door, the step and the overlays do not.
+Collision (free movement, the server computes it): wall, corner, closed door
+(both halves), window, eave, slope, gable and interior pieces are tagged
+`blocks` with `collision: rect 0,0,32,32`. The ridge row does not block
+(characters can walk behind the top of the roof); the open door (both halves),
+the step and the overlays do not.
 
 Each style only says which materials it is made of and how its own details
 look; the layout above is shared by all of them. The base class is in
 gen_build_style.py, the styles in gen_build_seal.py (human, dwarf, elf, gnome)
 and gen_build_veil.py (orc, troll, goblin, undead).
 
-Note on scale: a door is one piece, 32 px tall, so it is shorter than an LPC
-character (about 48 px); the character covers it when standing in front.
 """
 
 from __future__ import annotations
@@ -73,16 +78,17 @@ WALL_PIECES = [f"wall_{col}_{row}" for row in ("top", "mid", "base") for col in 
 ROOF_PIECES = [f"roof_{row}_{col}" for row in ("eave", "slope", "ridge") for col in ("left", "mid", "right")]
 PIECES = (
     WALL_PIECES
-    + ["wall_corner_left", "wall_corner_right", "door_closed", "door_open", "window_a", "window_b"]
+    + ["wall_corner_left", "wall_corner_right", "door_closed", "door_open", "door_top_closed", "door_top_open",
+       "window_a", "window_b"]
     + ROOF_PIECES
     + ["gable_left", "gable_mid", "gable_right", "chimney", "step", "sign",
        "detail_beam", "detail_vine", "detail_crack", "detail_torch"]
     + [f"inner_wall_{c}" for c in ("left", "mid", "right")]
     + [f"inner_base_{c}" for c in ("left", "mid", "right")]
 )
-assert len(PIECES) == 40
+assert len(PIECES) == 42
 
-NOT_BLOCKING = {"roof_ridge_left", "roof_ridge_mid", "roof_ridge_right", "door_open", "chimney", "step",
+NOT_BLOCKING = {"roof_ridge_left", "roof_ridge_mid", "roof_ridge_right", "door_open", "door_top_open", "chimney", "step",
                 "sign", "detail_beam", "detail_vine", "detail_crack", "detail_torch"}
 
 
@@ -231,8 +237,8 @@ def make_pieces(style) -> dict[str, Canvas]:
             pieces[f"wall_{col}_{row}"] = style.wall(col, row)
     pieces["wall_corner_left"] = style.wall_corner("left")
     pieces["wall_corner_right"] = style.wall_corner("right")
-    pieces["door_closed"] = style.door(False)
-    pieces["door_open"] = style.door(True)
+    pieces["door_top_closed"], pieces["door_closed"] = style.door(False)
+    pieces["door_top_open"], pieces["door_open"] = style.door(True)
     pieces["window_a"] = style.window("a")
     pieces["window_b"] = style.window("b")
     for row in ("eave", "slope", "ridge"):
