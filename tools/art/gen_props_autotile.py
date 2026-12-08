@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import math
 
-from gen_props_lib import CLEAR, SHADOW, compose, layer, outline, rect, rng_for, write
+from gen_props_lib import CLEAR, SHADOW, compose, layer, lit_level, outline, rect, rng_for, write
 
 FOLDER = "props"
 S = 32
@@ -86,13 +86,20 @@ def fence_wood(sides: set[str]):
         rect(c, 18, a, 2, b - a, SHADOW)
     rect(c, 15, 24, 5, 3, SHADOW)
     f = layer(S, S)
-    if "n" in sides or "s" in sides:  # a run going north-south: we see the rails from above
+    if "n" in sides or "s" in sides:
+        # a run going north-south: the two rails seen from above and a little from
+        # the side, as one wide board with a lit top and a shaded side face
         a = 0 if "n" in sides else 10
         b = S if "s" in sides else 12
         for y in range(a, b):
-            f.set(14, y, "wood.4"); f.set(15, y, "wood.3"); f.set(16, y, "wood.2")
-            if y % 8 == 3:  # the end of one board and the start of the next
-                f.set(15, y, "wood.2")
+            for x, lv in ((13, 5), (14, 4), (15, 4), (16, 3), (17, 2), (18, 1)):
+                f.set(x, y, f"wood.{lv}")
+            if y % 16 == 3:  # the end of one board and the start of the next
+                for x in range(13, 18):
+                    f.set(x, y, "wood.2")
+            if y % 16 == 4:
+                for x in range(13, 17):
+                    f.set(x, y, "wood.5")
     for y0, lit in ((11, True), (17, False)):  # two rails running east-west
         a = 0 if "w" in sides else px0
         b = S if "e" in sides else px1 + 1
@@ -102,12 +109,15 @@ def fence_wood(sides: set[str]):
             f.set(x, y0, "wood.5" if lit else "wood.4")
             f.set(x, y0 + 1, "wood.3" if lit else "wood.2")
             f.set(x, y0 + 2, "wood.1")
-    for y in range(8, 26):  # the post
-        for x in range(px0, px1 + 1):
-            lv = 4 if x == px0 else 2 if x == px1 else 3
+    vertical = "n" in sides or "s" in sides
+    p0, p1 = (px0 - 1, px1 + 2) if vertical else (px0, px1)  # in a north-south run the post stands proud
+    for y in range(7 if vertical else 8, 26):  # the post
+        for x in range(p0, p1 + 1):
+            lv = 4 if x == p0 else 2 if x == p1 else 3
             f.set(x, y, f"wood.{lv}")
-    for x in range(px0, px1 + 1):
-        f.set(x, 8, "wood.5")
+    for x in range(p0, p1 + 1):  # its cap
+        f.set(x, 7 if vertical else 8, "wood.5")
+        f.set(x, 8 if vertical else 9, "wood.4" if x < p1 else "wood.3")
     outline(f)
     compose(c, f)
     return c
@@ -136,40 +146,54 @@ def wall_footprint(sides: set[str]):
     return cells
 
 
-def _stone_map() -> list[list[int]]:
-    """A 32 x 32 map of dry stones: 0 = joint, 1 = stone, 2 = lit top-left of a stone.
+def _stone_map() -> list[list[tuple[int, float, float]]]:
+    """A 32 x 32 map of rounded field stones of mixed sizes, no courses.
 
-    Courses of uneven height and stones of uneven width, built with a fixed seed;
-    it repeats every 32 px, so neighbouring pieces match.
+    Seeded points with a radius each; a pixel belongs to the nearest stone (distance
+    measured in radii, wrapping every 32 px so neighbouring pieces match). Where two
+    stones meet, or none reaches, there is a dark joint. Each cell keeps the stone's
+    index and the pixel's position on it (-1..1), to shade it like a lit dome.
     """
-    rng = rng_for("dry-stone")
-    grid = [[1] * S for _ in range(S)]
-    y = 0
-    while y < S:
-        h = rng.choice([3, 4, 4, 5]) if S - y > 5 else S - y
-        x = rng.randrange(0, 6)
-        while x < S + 6:
-            w = rng.choice([4, 5, 6, 7, 8])
-            for yy in range(y, y + h):
-                grid[yy % S][(x + w - 1) % S] = 0        # vertical joint
-            grid[(y) % S][(x) % S] = 2                    # a lit corner on each stone
-            grid[(y) % S][(x + 1) % S] = 2
-            x += w
-        for xx in range(S):
-            grid[(y + h - 1) % S][xx] = 0                 # horizontal joint
-        y += h
+    rng = rng_for("field-stones")
+    stones = []
+    tries = 0
+    while len(stones) < 16 and tries < 4000:
+        tries += 1
+        x, y, r = rng.uniform(0, S), rng.uniform(0, S), rng.uniform(3.4, 6.0)
+        if all(min(abs(x - a), S - abs(x - a)) ** 2 + min(abs(y - b), S - abs(y - b)) ** 2 > (r + q - 1.6) ** 2
+               for a, b, q in stones):
+            stones.append((x, y, r))
+    grid = []
+    for y in range(S):
+        row = []
+        for x in range(S):
+            best = []
+            for i, (sx, sy, r) in enumerate(stones):
+                dx = (x + 0.5 - sx + S / 2) % S - S / 2
+                dy = (y + 0.5 - sy + S / 2) % S - S / 2
+                best.append((math.hypot(dx, dy) / r, i, dx / r, dy / r))
+            best.sort()
+            d1, i, nx, ny = best[0]
+            d2 = best[1][0]
+            if d1 > 1.0 or d2 - d1 < 0.16:
+                row.append((-1, 0.0, 0.0))
+            else:
+                row.append((i, nx, ny))
+        grid.append(row)
     return grid
 
 
 STONES = _stone_map()
 
 
-def stone_joint(x: int, y: int) -> bool:
-    return STONES[y % S][x % S] == 0
-
-
-def stone_lit(x: int, y: int) -> bool:
-    return STONES[y % S][x % S] == 2
+def stone_color(x: int, y: int, lo: int, hi: int) -> str:
+    """Joint, moss or a shade of stone at (x, y), repeating every 32 px."""
+    i, nx, ny = STONES[y % S][x % S]
+    if i < 0:
+        return f"prop_stone.{max(0, lo - 1)}"
+    if i % 6 == 0 and ny < -0.25 and nx < 0.5:
+        return "leaf.3" if ny < -0.55 else "leaf.2"     # moss on the top of a few stones
+    return f"prop_stone.{lit_level(nx, ny, lo, hi)}"
 
 
 def fence_stone(sides: set[str]):
@@ -184,18 +208,11 @@ def fence_stone(sides: set[str]):
         if (x, y + 1) not in cells:
             for k in range(WALL_H):
                 yy = y - k
-                lv = 2 if not stone_joint(x, yy + 3) else 1
-                if x % S == 22 and "e" not in sides:
-                    lv = 1
-                w.set(x, yy, f"prop_stone.{lv}")
+                w.set(x, yy, stone_color(x, yy + 13, 2, 3))
     for (x, y) in cells:  # the top, lifted by the wall's height
         yy = y - WALL_H
-        lv = 2 if stone_joint(x, y) else 5 if stone_lit(x, y) else 4
-        w.set(x, yy, f"prop_stone.{lv}")
+        w.set(x, yy, stone_color(x, y, 3, 5))
     outline(w)
-    for (x, y) in cells:  # the north rim of the top catches the light
-        if (x, y - 1) not in cells and (x - 1, y) in cells and (x + 1, y) in cells:
-            w.set(x, y - WALL_H, "prop_stone.5")
     compose(c, w)
     return c
 
