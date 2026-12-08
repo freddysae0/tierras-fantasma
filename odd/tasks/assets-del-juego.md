@@ -51,7 +51,7 @@ S9. Terminar todo el catálogo trabajando en paralelo (L16: "no te pares hasta q
 - T22 | S9 | escritor F1: sección 4 (criaturas, monturas y mascotas), `gen_mobs*.py` | hecho | commit: 50817d8
 - T23 | S9 | escritor F2: sección 8 (efectos) y sección 7 (piezas de personaje), `gen_fx*.py` y `gen_char*.py` | hecho | commit: b3aa987
 - T24 | S9 | principal: terreno v0.2, v0.3 y + (texturas, transiciones, acantilados, cascada, escaleras, puente de piedra, calcomanías) e integración de los escritores | hecho | commit: 5cfb0b9
-- T14 | S1-S7 | principal: exportar a `client/assets/<grupo>/` con `manifest.json` (colisiones), la fuente, `ui_slices.json` y los personajes (`tools/art/export.py`) | hecho | commit: ver Log L27
+- T14 | S1-S7 | principal: exportar a `client/assets/<grupo>/` con `manifest.json` (colisiones), la fuente, `ui_slices.json` y los personajes (`tools/art/export.py`) | hecho | commit: 3f2b2b2
 - T25 | S9 | principal: importar las capas del generador LPC con filtro de licencias por archivo, créditos y manifiesto de personajes (`tools/art/lpc_import.py`) | hecho | commit: 01f3531
 
 ## Log
