@@ -1,0 +1,436 @@
+{
+  "notes": "Contenido de personajes compartido por servidor y cliente (02-personajes.md, tablas race_template, class_template y race_class_allowed; lore en docs/lore/razas.md). appearance = número de opciones de cada ranura (0 .. n-1; en beard, 0 = sin barba); son provisionales hasta tener las piezas LPC (fase C6). faction: 1 Sello, 2 Velo.",
+  "factions": [
+    {
+      "faction": 1,
+      "code": "seal",
+      "name": "El Sello"
+    },
+    {
+      "faction": 2,
+      "code": "veil",
+      "name": "El Velo"
+    }
+  ],
+  "races": [
+    {
+      "race_id": 1,
+      "code": "human",
+      "name": "Humano",
+      "name_plural": "Humanos",
+      "faction": 1,
+      "appearance": {
+        "body_type": 2,
+        "skin_tone": 5,
+        "head": 3,
+        "hair_style": 6,
+        "hair_color": 6,
+        "beard": 4
+      }
+    },
+    {
+      "race_id": 2,
+      "code": "dwarf",
+      "name": "Enano",
+      "name_plural": "Enanos",
+      "faction": 1,
+      "appearance": {
+        "body_type": 2,
+        "skin_tone": 5,
+        "head": 3,
+        "hair_style": 6,
+        "hair_color": 6,
+        "beard": 4
+      }
+    },
+    {
+      "race_id": 3,
+      "code": "elf",
+      "name": "Elfo",
+      "name_plural": "Elfos",
+      "faction": 1,
+      "appearance": {
+        "body_type": 2,
+        "skin_tone": 5,
+        "head": 3,
+        "hair_style": 6,
+        "hair_color": 6,
+        "beard": 4
+      }
+    },
+    {
+      "race_id": 4,
+      "code": "gnome",
+      "name": "Gnomo",
+      "name_plural": "Gnomos",
+      "faction": 1,
+      "appearance": {
+        "body_type": 2,
+        "skin_tone": 5,
+        "head": 3,
+        "hair_style": 6,
+        "hair_color": 6,
+        "beard": 4
+      }
+    },
+    {
+      "race_id": 5,
+      "code": "orc",
+      "name": "Orco",
+      "name_plural": "Orcos",
+      "faction": 2,
+      "appearance": {
+        "body_type": 2,
+        "skin_tone": 5,
+        "head": 3,
+        "hair_style": 6,
+        "hair_color": 6,
+        "beard": 4
+      }
+    },
+    {
+      "race_id": 6,
+      "code": "troll",
+      "name": "Trol",
+      "name_plural": "Trolls",
+      "faction": 2,
+      "appearance": {
+        "body_type": 2,
+        "skin_tone": 5,
+        "head": 3,
+        "hair_style": 6,
+        "hair_color": 6,
+        "beard": 4
+      }
+    },
+    {
+      "race_id": 7,
+      "code": "goblin",
+      "name": "Goblin",
+      "name_plural": "Goblins",
+      "faction": 2,
+      "appearance": {
+        "body_type": 2,
+        "skin_tone": 5,
+        "head": 3,
+        "hair_style": 6,
+        "hair_color": 6,
+        "beard": 4
+      }
+    },
+    {
+      "race_id": 8,
+      "code": "undead",
+      "name": "No muerto",
+      "name_plural": "No muertos",
+      "faction": 2,
+      "appearance": {
+        "body_type": 2,
+        "skin_tone": 5,
+        "head": 3,
+        "hair_style": 6,
+        "hair_color": 6,
+        "beard": 4
+      }
+    }
+  ],
+  "classes": [
+    {
+      "class_id": 1,
+      "code": "warrior",
+      "name": "Guerrero",
+      "enabled": true
+    },
+    {
+      "class_id": 2,
+      "code": "paladin",
+      "name": "Paladín",
+      "enabled": true
+    },
+    {
+      "class_id": 3,
+      "code": "hunter",
+      "name": "Cazador",
+      "enabled": true
+    },
+    {
+      "class_id": 4,
+      "code": "rogue",
+      "name": "Pícaro",
+      "enabled": true
+    },
+    {
+      "class_id": 5,
+      "code": "priest",
+      "name": "Sacerdote",
+      "enabled": true
+    },
+    {
+      "class_id": 6,
+      "code": "shaman",
+      "name": "Chamán",
+      "enabled": true
+    },
+    {
+      "class_id": 7,
+      "code": "mage",
+      "name": "Mago",
+      "enabled": true
+    },
+    {
+      "class_id": 8,
+      "code": "warlock",
+      "name": "Brujo",
+      "enabled": true
+    },
+    {
+      "class_id": 9,
+      "code": "druid",
+      "name": "Druida",
+      "enabled": true
+    },
+    {
+      "class_id": 10,
+      "code": "monk",
+      "name": "Monje",
+      "enabled": true
+    }
+  ],
+  "race_class_allowed": [
+    {
+      "race_id": 1,
+      "class_id": 1,
+      "reason": "Mesnadas, mercenarios y veteranos de la guerra de los Cien Años"
+    },
+    {
+      "race_id": 1,
+      "class_id": 2,
+      "reason": "Las órdenes militares (Santiago, Calatrava, Hospitalarios) juraron proteger a los colonos y encontraron en las reliquias de las islas un poder real"
+    },
+    {
+      "race_id": 1,
+      "class_id": 3,
+      "reason": "Monteros y ballesteros, los que alimentan a las colonias"
+    },
+    {
+      "race_id": 1,
+      "class_id": 4,
+      "reason": "Contrabandistas de los puertos y espías de las coronas rivales"
+    },
+    {
+      "race_id": 1,
+      "class_id": 5,
+      "reason": "Los clérigos que se quedaron con los enfermos de la peste, y aprendieron a curar en serio"
+    },
+    {
+      "race_id": 1,
+      "class_id": 7,
+      "reason": "Los estudiosos de la Escuela de Traductores de Toledo, que tradujeron saberes antiguos y descubrieron que las fórmulas ahora funcionan"
+    },
+    {
+      "race_id": 1,
+      "class_id": 8,
+      "reason": "Los que buscaron poder en el Otro Mundo para salvar a los suyos de la peste. El Sello los tolera porque los necesita, pero los vigila"
+    },
+    {
+      "race_id": 1,
+      "class_id": 10,
+      "reason": "Los monasterios que acogieron a los huérfanos de la peste y entrenaron cuerpo y espíritu para defenderlos"
+    },
+    {
+      "race_id": 2,
+      "class_id": 1,
+      "reason": "Los guardias de las minas, con hacha y escudo"
+    },
+    {
+      "race_id": 2,
+      "class_id": 2,
+      "reason": "Juraron su fe junto a los mineros humanos de Bohemia, y la llevan grabada en runas en la armadura"
+    },
+    {
+      "race_id": 2,
+      "class_id": 3,
+      "reason": "Rastreadores de las cumbres, con ballestas pesadas y fieles carneros de montaña"
+    },
+    {
+      "race_id": 2,
+      "class_id": 5,
+      "reason": "Guardianes de las tumbas de sus antepasados, a los que piden fuerza y curación"
+    },
+    {
+      "race_id": 2,
+      "class_id": 6,
+      "reason": "Los más antiguos todavía hablan con los espíritus de la roca, los mismos que los mineros llamaban kobolds"
+    },
+    {
+      "race_id": 2,
+      "class_id": 10,
+      "reason": "Los hermanos de la forja: disciplina, ayuno y golpes que parten piedra"
+    },
+    {
+      "race_id": 3,
+      "class_id": 1,
+      "reason": "Los guardias de las colinas, con lanza y escudo redondo"
+    },
+    {
+      "race_id": 3,
+      "class_id": 3,
+      "reason": "Arqueros de los bosques de Hy-Brasil, los mejores del mundo"
+    },
+    {
+      "race_id": 3,
+      "class_id": 4,
+      "reason": "Los que se mueven entre la niebla sin ser vistos"
+    },
+    {
+      "race_id": 3,
+      "class_id": 5,
+      "reason": "Los guardianes de las fuentes sagradas"
+    },
+    {
+      "race_id": 3,
+      "class_id": 7,
+      "reason": "Los Tuatha dominaban la magia antes que nadie"
+    },
+    {
+      "race_id": 3,
+      "class_id": 9,
+      "reason": "Los druidas de la tradición celta aprendieron de ellos: el bosque les obedece"
+    },
+    {
+      "race_id": 4,
+      "class_id": 1,
+      "reason": "Pequeños, pero con armaduras de su propia invención"
+    },
+    {
+      "race_id": 4,
+      "class_id": 4,
+      "reason": "Saben abrir cualquier cerradura que hayan diseñado otros"
+    },
+    {
+      "race_id": 4,
+      "class_id": 5,
+      "reason": "La alquimia de la curación: pociones, ungüentos y fe en la ciencia"
+    },
+    {
+      "race_id": 4,
+      "class_id": 7,
+      "reason": "Estudian las fórmulas como si fueran ingeniería"
+    },
+    {
+      "race_id": 4,
+      "class_id": 8,
+      "reason": "Los más audaces estudian el Otro Mundo oscuro de cerca. El Sello los necesita para entender lo que combate"
+    },
+    {
+      "race_id": 5,
+      "class_id": 1,
+      "reason": "La base de su cultura"
+    },
+    {
+      "race_id": 5,
+      "class_id": 3,
+      "reason": "Cazadores de la tundra, con lobos como compañeros"
+    },
+    {
+      "race_id": 5,
+      "class_id": 6,
+      "reason": "Sus antiguos guías espirituales los mantuvieron vivos durante la esclavitud"
+    },
+    {
+      "race_id": 5,
+      "class_id": 8,
+      "reason": "Los que conocieron el poder de sus antiguos amos y lo usan contra ellos"
+    },
+    {
+      "race_id": 5,
+      "class_id": 10,
+      "reason": "Los Puños Libres: antiguos esclavos que convirtieron el cuerpo en su única arma"
+    },
+    {
+      "race_id": 6,
+      "class_id": 1,
+      "reason": "Tamaño y fuerza"
+    },
+    {
+      "race_id": 6,
+      "class_id": 3,
+      "reason": "Los bosques de Buss no tienen secretos para ellos"
+    },
+    {
+      "race_id": 6,
+      "class_id": 6,
+      "reason": "Hablan con los espíritus de las montañas, que son sus antepasados petrificados"
+    },
+    {
+      "race_id": 6,
+      "class_id": 9,
+      "reason": "Fueron guardianes de los bosques del Otro Mundo"
+    },
+    {
+      "race_id": 6,
+      "class_id": 10,
+      "reason": "Los Pacientes, que pueden quedarse inmóviles como piedra durante días"
+    },
+    {
+      "race_id": 7,
+      "class_id": 1,
+      "reason": "Mercenarios: luchan por quien pague mejor"
+    },
+    {
+      "race_id": 7,
+      "class_id": 3,
+      "reason": "Buscadores de tesoros y cazadores de recompensas"
+    },
+    {
+      "race_id": 7,
+      "class_id": 4,
+      "reason": "Contrabando, robo y espionaje: el negocio familiar"
+    },
+    {
+      "race_id": 7,
+      "class_id": 7,
+      "reason": "La magia es un oficio más, y se cobra bien"
+    },
+    {
+      "race_id": 7,
+      "class_id": 8,
+      "reason": "Hacen tratos con cualquiera, también con el Otro Mundo oscuro"
+    },
+    {
+      "race_id": 8,
+      "class_id": 1,
+      "reason": "Soldados que murieron con la espada en la mano"
+    },
+    {
+      "race_id": 8,
+      "class_id": 2,
+      "reason": "Caballeros de las órdenes militares que murieron de peste y volvieron con el juramento intacto. Ahora protegen a los suyos: los no muertos"
+    },
+    {
+      "race_id": 8,
+      "class_id": 4,
+      "reason": "La muerte enseña a moverse sin hacer ruido"
+    },
+    {
+      "race_id": 8,
+      "class_id": 5,
+      "reason": "Clérigos muertos que siguen predicando, ahora a otra congregación"
+    },
+    {
+      "race_id": 8,
+      "class_id": 7,
+      "reason": "Estudiosos que se llevaron sus libros a la tumba"
+    },
+    {
+      "race_id": 8,
+      "class_id": 8,
+      "reason": "El Otro Mundo oscuro los conoce bien"
+    },
+    {
+      "race_id": 8,
+      "class_id": 10,
+      "reason": "Monjes muertos en sus monasterios que siguen guardando sus votos"
+    }
+  ]
+}

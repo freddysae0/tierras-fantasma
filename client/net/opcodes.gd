@@ -12,18 +12,64 @@ const STATE_IN_WORLD := 2
 ## Resultado de CMSG_AUTH_LOGON (docs/sistemas/01-cuentas-y-acceso.md, R11-R18).
 enum LogonResult { LOGON_OK = 0, LOGON_INVALID_CREDENTIALS = 1, LOGON_BANNED = 2, LOGON_SUSPENDED = 3, LOGON_RATE_LIMITED = 4, LOGON_VERSION_INVALID = 5, LOGON_SERVER_BUSY = 6 }
 
+## Estado de un reino en la lista (01-cuentas-y-acceso.md, R20).
+enum RealmStatus { REALM_ONLINE = 0, REALM_OFFLINE = 1, REALM_FULL = 2, REALM_RECOMMENDED = 3 }
+
+## Población aproximada de un reino (R20).
+enum RealmPopulation { POPULATION_LOW = 0, POPULATION_MEDIUM = 1, POPULATION_HIGH = 2, POPULATION_FULL = 3 }
+
+## Resultado de CMSG_REALM_TICKET_REQUEST (R21).
+enum TicketResult { TICKET_OK = 0, TICKET_UNKNOWN_REALM = 1, TICKET_REALM_OFFLINE = 2, TICKET_RATE_LIMITED = 3 }
+
+## Resultado de CMSG_AUTH_SESSION en el worldserver (R26-R27).
+enum AuthResult { AUTH_OK = 0, AUTH_INVALID_TICKET = 1, AUTH_BANNED = 2, AUTH_SUSPENDED = 3, AUTH_UNAVAILABLE = 4, AUTH_VERSION_INVALID = 5, AUTH_SERVER_FULL = 6 }
+
+## Motivo de SMSG_SESSION_CLOSED (R29 y 19-gm-y-moderacion.md).
+enum SessionCloseReason { DUPLICATE_LOGIN = 0, BANNED = 1, SUSPENDED = 2, KICKED = 3, SERVER_SHUTDOWN = 4, IDLE = 5, PROTOCOL_ERROR = 6 }
+
+## Resultado de crear un personaje o comprobar un nombre (02-personajes.md, R6-R17).
+enum CharCreateResult { CHAR_CREATE_SUCCESS = 0, CHAR_CREATE_DISABLED = 1, CHAR_CREATE_INVALID_RACE_CLASS = 2, CHAR_CREATE_INVALID_APPEARANCE = 3, CHAR_NAME_INVALID_LENGTH = 4, CHAR_NAME_INVALID_CHARACTERS = 5, CHAR_NAME_THREE_CONSECUTIVE = 6, CHAR_NAME_RESERVED = 7, CHAR_NAME_PROFANE = 8, CHAR_CREATE_NAME_IN_USE = 9, CHAR_CREATE_SERVER_LIMIT = 10, CHAR_CREATE_RATE_LIMITED = 11, CHAR_CREATE_ERROR = 12 }
+
+## Resultado de borrar un personaje (R18-R23).
+enum CharDeleteResult { CHAR_DELETE_SUCCESS = 0, CHAR_DELETE_FAILED = 1, CHAR_DELETE_FAILED_GUILD_LEADER = 2, CHAR_DELETE_FAILED_BATTLE = 3 }
+
+## Motivo de SMSG_CHARACTER_LOGIN_FAILED (R28-R30).
+enum CharLoginFailure { LOGIN_NO_CHARACTER = 0, LOGIN_CHARACTER_BANNED = 1, LOGIN_RENAME_REQUIRED = 2, LOGIN_TIMEOUT = 3, LOGIN_ERROR = 4 }
+
+## Resultado de CMSG_LOGOUT_REQUEST (R36-R38).
+enum LogoutResult { LOGOUT_OK = 0, LOGOUT_IN_COMBAT = 1, LOGOUT_BUSY = 2 }
+
+## Motivo de SMSG_LOGOUT_CANCEL_ACK (R39).
+enum LogoutCancelReason { REQUESTED = 0, COMBAT = 1 }
+
 const CMSG_PING := 0x0001  # worldserver
 const SMSG_PONG := 0x0002  # worldserver
 const CMSG_AUTH_SESSION := 0x0010  # worldserver
 const SMSG_AUTH_RESPONSE := 0x0011  # worldserver
+const SMSG_SESSION_CLOSED := 0x0012  # worldserver
 const CMSG_CHAR_ENUM := 0x0020  # worldserver
 const SMSG_CHAR_ENUM := 0x0021  # worldserver
+const CMSG_CHAR_NAME_CHECK := 0x0022  # worldserver
+const SMSG_CHAR_NAME_CHECK := 0x0023  # worldserver
+const CMSG_CHAR_CREATE := 0x0024  # worldserver
+const SMSG_CHAR_CREATE := 0x0025  # worldserver
+const CMSG_CHAR_DELETE := 0x0026  # worldserver
+const SMSG_CHAR_DELETE := 0x0027  # worldserver
 const CMSG_PLAYER_LOGIN := 0x0030  # worldserver
 const SMSG_LOGIN_VERIFY_WORLD := 0x0031  # worldserver
+const SMSG_CHARACTER_LOGIN_FAILED := 0x0032  # worldserver
+const SMSG_FIRST_LOGIN_INTRO := 0x0033  # worldserver
 const CMSG_LOGOUT_REQUEST := 0x0040  # worldserver
 const SMSG_LOGOUT_COMPLETE := 0x0041  # worldserver
+const SMSG_LOGOUT_RESPONSE := 0x0042  # worldserver
+const CMSG_LOGOUT_CANCEL := 0x0043  # worldserver
+const SMSG_LOGOUT_CANCEL_ACK := 0x0044  # worldserver
 const CMSG_AUTH_LOGON := 0x0100  # authserver
 const SMSG_AUTH_LOGON_RESULT := 0x0101  # authserver
+const CMSG_REALM_LIST := 0x0102  # authserver
+const SMSG_REALM_LIST := 0x0103  # authserver
+const CMSG_REALM_TICKET_REQUEST := 0x0104  # authserver
+const SMSG_REALM_TICKET := 0x0105  # authserver
 
 ## Opcode -> name.
 const NAMES := {
@@ -31,14 +77,30 @@ const NAMES := {
 	SMSG_PONG: "SMSG_PONG",
 	CMSG_AUTH_SESSION: "CMSG_AUTH_SESSION",
 	SMSG_AUTH_RESPONSE: "SMSG_AUTH_RESPONSE",
+	SMSG_SESSION_CLOSED: "SMSG_SESSION_CLOSED",
 	CMSG_CHAR_ENUM: "CMSG_CHAR_ENUM",
 	SMSG_CHAR_ENUM: "SMSG_CHAR_ENUM",
+	CMSG_CHAR_NAME_CHECK: "CMSG_CHAR_NAME_CHECK",
+	SMSG_CHAR_NAME_CHECK: "SMSG_CHAR_NAME_CHECK",
+	CMSG_CHAR_CREATE: "CMSG_CHAR_CREATE",
+	SMSG_CHAR_CREATE: "SMSG_CHAR_CREATE",
+	CMSG_CHAR_DELETE: "CMSG_CHAR_DELETE",
+	SMSG_CHAR_DELETE: "SMSG_CHAR_DELETE",
 	CMSG_PLAYER_LOGIN: "CMSG_PLAYER_LOGIN",
 	SMSG_LOGIN_VERIFY_WORLD: "SMSG_LOGIN_VERIFY_WORLD",
+	SMSG_CHARACTER_LOGIN_FAILED: "SMSG_CHARACTER_LOGIN_FAILED",
+	SMSG_FIRST_LOGIN_INTRO: "SMSG_FIRST_LOGIN_INTRO",
 	CMSG_LOGOUT_REQUEST: "CMSG_LOGOUT_REQUEST",
 	SMSG_LOGOUT_COMPLETE: "SMSG_LOGOUT_COMPLETE",
+	SMSG_LOGOUT_RESPONSE: "SMSG_LOGOUT_RESPONSE",
+	CMSG_LOGOUT_CANCEL: "CMSG_LOGOUT_CANCEL",
+	SMSG_LOGOUT_CANCEL_ACK: "SMSG_LOGOUT_CANCEL_ACK",
 	CMSG_AUTH_LOGON: "CMSG_AUTH_LOGON",
 	SMSG_AUTH_LOGON_RESULT: "SMSG_AUTH_LOGON_RESULT",
+	CMSG_REALM_LIST: "CMSG_REALM_LIST",
+	SMSG_REALM_LIST: "SMSG_REALM_LIST",
+	CMSG_REALM_TICKET_REQUEST: "CMSG_REALM_TICKET_REQUEST",
+	SMSG_REALM_TICKET: "SMSG_REALM_TICKET",
 }
 
 ## Opcode -> minimum session state in which it is accepted.
@@ -47,14 +109,30 @@ const MIN_STATE := {
 	SMSG_PONG: STATE_UNAUTHENTICATED,
 	CMSG_AUTH_SESSION: STATE_UNAUTHENTICATED,
 	SMSG_AUTH_RESPONSE: STATE_UNAUTHENTICATED,
+	SMSG_SESSION_CLOSED: STATE_UNAUTHENTICATED,
 	CMSG_CHAR_ENUM: STATE_AUTHENTICATED,
 	SMSG_CHAR_ENUM: STATE_AUTHENTICATED,
+	CMSG_CHAR_NAME_CHECK: STATE_AUTHENTICATED,
+	SMSG_CHAR_NAME_CHECK: STATE_AUTHENTICATED,
+	CMSG_CHAR_CREATE: STATE_AUTHENTICATED,
+	SMSG_CHAR_CREATE: STATE_AUTHENTICATED,
+	CMSG_CHAR_DELETE: STATE_AUTHENTICATED,
+	SMSG_CHAR_DELETE: STATE_AUTHENTICATED,
 	CMSG_PLAYER_LOGIN: STATE_AUTHENTICATED,
 	SMSG_LOGIN_VERIFY_WORLD: STATE_AUTHENTICATED,
+	SMSG_CHARACTER_LOGIN_FAILED: STATE_AUTHENTICATED,
+	SMSG_FIRST_LOGIN_INTRO: STATE_IN_WORLD,
 	CMSG_LOGOUT_REQUEST: STATE_IN_WORLD,
 	SMSG_LOGOUT_COMPLETE: STATE_IN_WORLD,
+	SMSG_LOGOUT_RESPONSE: STATE_IN_WORLD,
+	CMSG_LOGOUT_CANCEL: STATE_IN_WORLD,
+	SMSG_LOGOUT_CANCEL_ACK: STATE_IN_WORLD,
 	CMSG_AUTH_LOGON: STATE_UNAUTHENTICATED,
 	SMSG_AUTH_LOGON_RESULT: STATE_UNAUTHENTICATED,
+	CMSG_REALM_LIST: STATE_AUTHENTICATED,
+	SMSG_REALM_LIST: STATE_AUTHENTICATED,
+	CMSG_REALM_TICKET_REQUEST: STATE_AUTHENTICATED,
+	SMSG_REALM_TICKET: STATE_AUTHENTICATED,
 }
 
 ## Opcode -> service that handles it.
@@ -63,30 +141,62 @@ const SERVICE := {
 	SMSG_PONG: "worldserver",
 	CMSG_AUTH_SESSION: "worldserver",
 	SMSG_AUTH_RESPONSE: "worldserver",
+	SMSG_SESSION_CLOSED: "worldserver",
 	CMSG_CHAR_ENUM: "worldserver",
 	SMSG_CHAR_ENUM: "worldserver",
+	CMSG_CHAR_NAME_CHECK: "worldserver",
+	SMSG_CHAR_NAME_CHECK: "worldserver",
+	CMSG_CHAR_CREATE: "worldserver",
+	SMSG_CHAR_CREATE: "worldserver",
+	CMSG_CHAR_DELETE: "worldserver",
+	SMSG_CHAR_DELETE: "worldserver",
 	CMSG_PLAYER_LOGIN: "worldserver",
 	SMSG_LOGIN_VERIFY_WORLD: "worldserver",
+	SMSG_CHARACTER_LOGIN_FAILED: "worldserver",
+	SMSG_FIRST_LOGIN_INTRO: "worldserver",
 	CMSG_LOGOUT_REQUEST: "worldserver",
 	SMSG_LOGOUT_COMPLETE: "worldserver",
+	SMSG_LOGOUT_RESPONSE: "worldserver",
+	CMSG_LOGOUT_CANCEL: "worldserver",
+	SMSG_LOGOUT_CANCEL_ACK: "worldserver",
 	CMSG_AUTH_LOGON: "authserver",
 	SMSG_AUTH_LOGON_RESULT: "authserver",
+	CMSG_REALM_LIST: "authserver",
+	SMSG_REALM_LIST: "authserver",
+	CMSG_REALM_TICKET_REQUEST: "authserver",
+	SMSG_REALM_TICKET: "authserver",
 }
 
-## Opcode -> fields in wire order: [name, type].
+## Opcode -> fields in wire order: [name, type] or [name, "array", [element fields]].
 const FIELDS := {
 	CMSG_PING: [["sequence", "u32"]],
 	SMSG_PONG: [["sequence", "u32"]],
-	CMSG_AUTH_SESSION: [],
-	SMSG_AUTH_RESPONSE: [],
+	CMSG_AUTH_SESSION: [["ticket", "bytes"], ["client_version", "u32"]],
+	SMSG_AUTH_RESPONSE: [["result", "u8"], ["access_level", "u8"], ["reconnect_ticket", "bytes"]],
+	SMSG_SESSION_CLOSED: [["reason", "u8"]],
 	CMSG_CHAR_ENUM: [],
-	SMSG_CHAR_ENUM: [],
-	CMSG_PLAYER_LOGIN: [],
-	SMSG_LOGIN_VERIFY_WORLD: [],
+	SMSG_CHAR_ENUM: [["characters", "array", [["guid", "u64"], ["name", "string"], ["race_id", "u8"], ["class_id", "u8"], ["level", "u8"], ["zone_id", "u16"], ["body_type", "u8"], ["skin_tone", "u8"], ["head", "u8"], ["hair_style", "u8"], ["hair_color", "u8"], ["beard", "u8"], ["at_login", "u32"], ["banned", "u8"], ["purge_at", "u64"]]], ["last_guid", "u64"]],
+	CMSG_CHAR_NAME_CHECK: [["name", "string"]],
+	SMSG_CHAR_NAME_CHECK: [["result", "u8"]],
+	CMSG_CHAR_CREATE: [["name", "string"], ["race_id", "u8"], ["class_id", "u8"], ["body_type", "u8"], ["skin_tone", "u8"], ["head", "u8"], ["hair_style", "u8"], ["hair_color", "u8"], ["beard", "u8"]],
+	SMSG_CHAR_CREATE: [["result", "u8"], ["guid", "u64"]],
+	CMSG_CHAR_DELETE: [["guid", "u64"], ["confirmation", "string"]],
+	SMSG_CHAR_DELETE: [["result", "u8"], ["purge_at", "u64"]],
+	CMSG_PLAYER_LOGIN: [["guid", "u64"]],
+	SMSG_LOGIN_VERIFY_WORLD: [["map_id", "u16"], ["x", "f32"], ["y", "f32"], ["facing", "u8"]],
+	SMSG_CHARACTER_LOGIN_FAILED: [["reason", "u8"]],
+	SMSG_FIRST_LOGIN_INTRO: [["race_id", "u8"], ["intro_text_id", "u32"]],
 	CMSG_LOGOUT_REQUEST: [],
 	SMSG_LOGOUT_COMPLETE: [],
+	SMSG_LOGOUT_RESPONSE: [["result", "u8"], ["instant", "u8"], ["wait_seconds", "u8"]],
+	CMSG_LOGOUT_CANCEL: [],
+	SMSG_LOGOUT_CANCEL_ACK: [["reason", "u8"]],
 	CMSG_AUTH_LOGON: [["username", "string"], ["password", "string"], ["client_version", "u32"], ["locale", "string"]],
 	SMSG_AUTH_LOGON_RESULT: [["result", "u8"], ["wait_seconds", "u32"], ["suspended_until", "u64"], ["reason", "string"], ["deletion_cancelled", "u8"]],
+	CMSG_REALM_LIST: [],
+	SMSG_REALM_LIST: [["realms", "array", [["id", "u16"], ["name", "string"], ["status", "u8"], ["region", "string"], ["population", "u8"], ["characters", "u8"]]]],
+	CMSG_REALM_TICKET_REQUEST: [["realm_id", "u16"]],
+	SMSG_REALM_TICKET: [["result", "u8"], ["ticket", "bytes"], ["address", "string"], ["port", "u16"]],
 }
 
 
