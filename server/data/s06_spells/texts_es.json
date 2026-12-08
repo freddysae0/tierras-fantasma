@@ -1,0 +1,582 @@
+{
+ "1001": {
+  "name": "Tajo",
+  "description": "Un golpe de arma con fuerza añadida."
+ },
+ "1002": {
+  "name": "Grito de mesnada",
+  "description": "Aumenta la fuerza del grupo cercano durante 2 minutos."
+ },
+ "1003": {
+  "name": "Carga",
+  "description": "Carga contra el enemigo, lo aturde 1 s y genera 15 de ira. Solo fuera de combate."
+ },
+ "1004": {
+  "name": "Desjarretar",
+  "description": "Ralentiza al enemigo un 50 % durante 10 s."
+ },
+ "1005": {
+  "name": "Golpe de pomo",
+  "description": "Interrumpe el lanzamiento del enemigo y bloquea esa escuela 4 s."
+ },
+ "1006": {
+  "name": "Postura de baluarte",
+  "description": "Recibes un 10 % menos de daño y haces un 10 % menos."
+ },
+ "1007": {
+  "name": "Provocar",
+  "description": "Obliga a la criatura a atacarte."
+ },
+ "1008": {
+  "name": "Remate",
+  "description": "Solo si el objetivo tiene menos del 20 % de salud: un golpe demoledor."
+ },
+ "1500": {
+  "name": "Ira contenida",
+  "description": "Haces un 5 % más de daño."
+ },
+ "1501": {
+  "name": "Sangre caliente",
+  "description": "+3 de fuerza."
+ },
+ "1502": {
+  "name": "Golpe certero",
+  "description": "Tus habilidades cuestan un 10 % menos de ira."
+ },
+ "1510": {
+  "name": "Grito intimidatorio",
+  "description": "Los enemigos de alrededor huyen de miedo 4 s."
+ },
+ "1511": {
+  "name": "Golpe atronador",
+  "description": "Ralentiza un 30 % a los enemigos de alrededor 6 s."
+ },
+ "1512": {
+  "name": "Pomo pesado",
+  "description": "Aturde al enemigo 2 s."
+ },
+ "1901": {
+  "name": "Carga (aturdimiento)",
+  "description": "Aturdido por la carga."
+ },
+ "2001": {
+  "name": "Golpe consagrado",
+  "description": "Golpe de arma más daño Sagrado."
+ },
+ "2002": {
+  "name": "Imposición de reliquia",
+  "description": "Cura a un aliado."
+ },
+ "2003": {
+  "name": "Aura de la orden",
+  "description": "Aura que aumenta la armadura del grupo cercano mientras quieras."
+ },
+ "2004": {
+  "name": "Juicio",
+  "description": "Daño Sagrado a distancia corta."
+ },
+ "2005": {
+  "name": "Martillo de la orden",
+  "description": "Aturde al enemigo 4 s."
+ },
+ "2006": {
+  "name": "Juramento protector",
+  "description": "Aumenta el aguante de un aliado durante 30 minutos."
+ },
+ "2007": {
+  "name": "Retorno de los fieles",
+  "description": "Resucita a un aliado muerto, fuera de combate, con el 35 % de salud."
+ },
+ "2008": {
+  "name": "Escudo de fe",
+  "description": "Inmune a todo daño 8 s, pero no puedes atacar."
+ },
+ "2500": {
+  "name": "Fervor",
+  "description": "Regeneras un 15 % más de maná."
+ },
+ "2501": {
+  "name": "Devoción",
+  "description": "+3 de intelecto."
+ },
+ "2502": {
+  "name": "Austeridad",
+  "description": "Tus hechizos cuestan un 10 % menos."
+ },
+ "2510": {
+  "name": "Luz cegadora",
+  "description": "Los enemigos de alrededor quedan incapacitados 4 s."
+ },
+ "2511": {
+  "name": "Cadena de la orden",
+  "description": "Inmoviliza al enemigo 4 s."
+ },
+ "2512": {
+  "name": "Voto de silencio",
+  "description": "Silencia al enemigo 3 s."
+ },
+ "3001": {
+  "name": "Disparo certero",
+  "description": "Disparo con el arma a distancia y daño añadido."
+ },
+ "3002": {
+  "name": "Marca del montero",
+  "description": "El objetivo recibe un 5 % más de daño durante 30 s."
+ },
+ "3003": {
+  "name": "Paso de montero",
+  "description": "Pasiva: un 10 % más de velocidad."
+ },
+ "3004": {
+  "name": "Disparo de conmoción",
+  "description": "Ralentiza al objetivo un 50 % durante 4 s."
+ },
+ "3005": {
+  "name": "Disparo firme",
+  "description": "Daño pequeño que devuelve 15 de foco."
+ },
+ "3006": {
+  "name": "Ráfaga de virotes",
+  "description": "Daño de arma a todos los enemigos de un área."
+ },
+ "3500": {
+  "name": "Respiración pausada",
+  "description": "Regeneras un 15 % más de foco."
+ },
+ "3501": {
+  "name": "Ojo de halcón",
+  "description": "+3 de agilidad."
+ },
+ "3502": {
+  "name": "Munición medida",
+  "description": "Tus disparos cuestan un 10 % menos de foco."
+ },
+ "3510": {
+  "name": "Disparo de dispersión",
+  "description": "Incapacita al enemigo 4 s."
+ },
+ "3511": {
+  "name": "Red de caza",
+  "description": "Inmoviliza al enemigo 4 s."
+ },
+ "3512": {
+  "name": "Flecha silenciadora",
+  "description": "Silencia al enemigo 3 s."
+ },
+ "4001": {
+  "name": "Puñalada",
+  "description": "Golpe de arma. Da 1 punto de Ventaja."
+ },
+ "4002": {
+  "name": "Sigilo",
+  "description": "Te ocultas; te mueves más despacio. Se rompe al atacar, lanzar o recibir daño."
+ },
+ "4003": {
+  "name": "Destripar",
+  "description": "Remate: daño por cada punto de Ventaja, que gasta."
+ },
+ "4004": {
+  "name": "Puñalada trasera",
+  "description": "Golpe alto por la espalda. Da 1 punto de Ventaja."
+ },
+ "4005": {
+  "name": "Golpe en la sien",
+  "description": "Solo en sigilo: aturde 4 s y da 2 puntos de Ventaja."
+ },
+ "4006": {
+  "name": "Patada",
+  "description": "Interrumpe el lanzamiento del enemigo."
+ },
+ "4007": {
+  "name": "Tajo en los tendones",
+  "description": "Remate: ralentiza un 70 %; dura más cuanta más Ventaja gastas."
+ },
+ "4500": {
+  "name": "Vigor",
+  "description": "Regeneras un 15 % más de energía."
+ },
+ "4501": {
+  "name": "Manos rápidas",
+  "description": "+3 de agilidad."
+ },
+ "4502": {
+  "name": "Economía de movimientos",
+  "description": "Tus habilidades cuestan un 10 % menos de energía."
+ },
+ "4510": {
+  "name": "Polvo cegador",
+  "description": "Los enemigos de alrededor quedan incapacitados 4 s."
+ },
+ "4511": {
+  "name": "Garrote",
+  "description": "Silencia al enemigo 3 s."
+ },
+ "4512": {
+  "name": "Golpe bajo",
+  "description": "Aturde al enemigo 3 s."
+ },
+ "5001": {
+  "name": "Plegaria de alivio",
+  "description": "Cura a un aliado."
+ },
+ "5002": {
+  "name": "Castigo",
+  "description": "Daño Sagrado."
+ },
+ "5003": {
+  "name": "Palabra de amparo",
+  "description": "Escudo que absorbe daño 30 s. El objetivo queda con Alma agotada 15 s."
+ },
+ "5004": {
+  "name": "Bálsamo",
+  "description": "Cura a un aliado poco a poco durante 15 s."
+ },
+ "5005": {
+  "name": "Tormento",
+  "description": "Daño de Sombra durante 18 s."
+ },
+ "5006": {
+  "name": "Purificar",
+  "description": "Quita una Magia o una Peste."
+ },
+ "5007": {
+  "name": "Volver a la vida",
+  "description": "Resucita a un aliado fuera de combate."
+ },
+ "5008": {
+  "name": "Clamor",
+  "description": "Los enemigos de alrededor huyen de miedo 4 s."
+ },
+ "5009": {
+  "name": "Plegaria comunal",
+  "description": "Cura a todo el grupo cercano."
+ },
+ "5500": {
+  "name": "Recogimiento",
+  "description": "Regeneras un 15 % más de maná."
+ },
+ "5501": {
+  "name": "Contemplación",
+  "description": "+3 de espíritu."
+ },
+ "5502": {
+  "name": "Ayuno",
+  "description": "Tus hechizos cuestan un 10 % menos."
+ },
+ "5510": {
+  "name": "Grito psíquico",
+  "description": "Los enemigos de alrededor huyen de miedo 4 s."
+ },
+ "5511": {
+  "name": "Silencio sagrado",
+  "description": "Silencia al enemigo 4 s."
+ },
+ "5512": {
+  "name": "Cadenas de luz",
+  "description": "Inmoviliza al enemigo 5 s."
+ },
+ "5901": {
+  "name": "Alma agotada",
+  "description": "No puede recibir otra Palabra de amparo."
+ },
+ "6001": {
+  "name": "Chispa de la roca",
+  "description": "Daño de Naturaleza."
+ },
+ "6002": {
+  "name": "Agua de manantial",
+  "description": "Cura a un aliado."
+ },
+ "6003": {
+  "name": "Golpe de piedra",
+  "description": "Golpe de arma más daño de Naturaleza."
+ },
+ "6004": {
+  "name": "Tótem de roca viva",
+  "description": "Más armadura para el grupo cercano durante 2 minutos."
+ },
+ "6005": {
+  "name": "Mordisco de escarcha",
+  "description": "Daño de Escarcha y ralentiza un 50 % durante 8 s."
+ },
+ "6006": {
+  "name": "Grito del espíritu",
+  "description": "Interrumpe el lanzamiento del enemigo."
+ },
+ "6007": {
+  "name": "Llamada a los ancestros",
+  "description": "Resucita a un aliado fuera de combate."
+ },
+ "6008": {
+  "name": "Escudo de esquirlas",
+  "description": "Durante 10 minutos, quien te golpea recibe daño de Naturaleza (3 cargas)."
+ },
+ "6500": {
+  "name": "Corriente ancestral",
+  "description": "Regeneras un 15 % más de maná."
+ },
+ "6501": {
+  "name": "Raíz profunda",
+  "description": "+3 de intelecto."
+ },
+ "6502": {
+  "name": "Ofrenda ligera",
+  "description": "Tus hechizos cuestan un 10 % menos."
+ },
+ "6510": {
+  "name": "Temblor",
+  "description": "Aturde 2 s a los enemigos de alrededor."
+ },
+ "6511": {
+  "name": "Raíces de piedra",
+  "description": "Inmoviliza al enemigo 5 s."
+ },
+ "6512": {
+  "name": "Viento helado",
+  "description": "Ralentiza un 50 % a los enemigos de alrededor 6 s."
+ },
+ "7001": {
+  "name": "Saeta ígnea",
+  "description": "Daño de Fuego."
+ },
+ "7002": {
+  "name": "Esquirla de escarcha",
+  "description": "Daño de Escarcha y ralentiza un 40 % durante 5 s."
+ },
+ "7003": {
+  "name": "Velo protector",
+  "description": "Un escudo que absorbe daño durante 60 s."
+ },
+ "7004": {
+  "name": "Estallido del Velo",
+  "description": "Daño de Velo a todos los enemigos de alrededor."
+ },
+ "7005": {
+  "name": "Escarcha en los pies",
+  "description": "Inmoviliza 8 s a los enemigos de alrededor."
+ },
+ "7006": {
+  "name": "Palabra de cierre",
+  "description": "Interrumpe el lanzamiento del enemigo y bloquea esa escuela 4 s."
+ },
+ "7007": {
+  "name": "Encantamiento de liebre",
+  "description": "Convierte al objetivo en liebre 20 s. Se rompe con el daño."
+ },
+ "7500": {
+  "name": "Mente clara",
+  "description": "Regeneras un 15 % más de maná."
+ },
+ "7501": {
+  "name": "Erudición",
+  "description": "+3 de intelecto."
+ },
+ "7502": {
+  "name": "Conservación",
+  "description": "Tus hechizos cuestan un 10 % menos."
+ },
+ "7510": {
+  "name": "Anillo de escarcha",
+  "description": "Inmoviliza 5 s a los enemigos de alrededor."
+ },
+ "7511": {
+  "name": "Contrahechizo",
+  "description": "Silencia al enemigo 4 s."
+ },
+ "7512": {
+  "name": "Aliento de dragón",
+  "description": "Los enemigos de alrededor quedan incapacitados 4 s."
+ },
+ "8001": {
+  "name": "Saeta negra",
+  "description": "Daño de Sombra."
+ },
+ "8002": {
+  "name": "Podredumbre",
+  "description": "Daño de Sombra durante 15 s."
+ },
+ "8003": {
+  "name": "Pacto de sangre",
+  "description": "Conviertes salud en maná."
+ },
+ "8004": {
+  "name": "Maldición del desgaste",
+  "description": "Maldición de 2 minutos: el objetivo hace un 10 % menos de daño."
+ },
+ "8005": {
+  "name": "Espanto",
+  "description": "El objetivo huye de miedo 10 s."
+ },
+ "8006": {
+  "name": "Drenar vida",
+  "description": "Roba salud al objetivo durante 5 s."
+ },
+ "8007": {
+  "name": "Maldición de la herrumbre",
+  "description": "Maldición de 2 minutos: un 20 % menos de armadura."
+ },
+ "8500": {
+  "name": "Pacto oscuro",
+  "description": "Regeneras un 15 % más de maná."
+ },
+ "8501": {
+  "name": "Sangre fría",
+  "description": "+3 de aguante."
+ },
+ "8502": {
+  "name": "Avaricia del alma",
+  "description": "Tus hechizos cuestan un 10 % menos."
+ },
+ "8510": {
+  "name": "Aullido del terror",
+  "description": "Los enemigos de alrededor huyen de miedo 4 s."
+ },
+ "8511": {
+  "name": "Espiral mortal",
+  "description": "El enemigo huye de miedo 3 s."
+ },
+ "8512": {
+  "name": "Sello del silencio",
+  "description": "Silencia al enemigo 3 s."
+ },
+ "9001": {
+  "name": "Espina",
+  "description": "Daño de Naturaleza."
+ },
+ "9002": {
+  "name": "Savia",
+  "description": "Cura a un aliado."
+ },
+ "9003": {
+  "name": "Raíces",
+  "description": "Inmoviliza al objetivo 15 s (se rompe con daño fuerte)."
+ },
+ "9004": {
+  "name": "Brote",
+  "description": "Cura a un aliado poco a poco durante 12 s."
+ },
+ "9005": {
+  "name": "Luz de luna",
+  "description": "Daño de Naturaleza y más daño durante 12 s."
+ },
+ "9006": {
+  "name": "Despertar",
+  "description": "Resucita a un aliado fuera de combate."
+ },
+ "9007": {
+  "name": "Renacer",
+  "description": "Resucita a un aliado incluso en combate, con el 20 % de salud."
+ },
+ "9500": {
+  "name": "Savia viva",
+  "description": "Regeneras un 15 % más de maná."
+ },
+ "9501": {
+  "name": "Corteza",
+  "description": "+3 de espíritu."
+ },
+ "9502": {
+  "name": "Ciclo del bosque",
+  "description": "Tus hechizos cuestan un 10 % menos."
+ },
+ "9510": {
+  "name": "Ciclón",
+  "description": "Incapacita al enemigo 5 s."
+ },
+ "9511": {
+  "name": "Raíces masivas",
+  "description": "Inmoviliza 4 s a los enemigos de alrededor."
+ },
+ "9512": {
+  "name": "Rugido aturdidor",
+  "description": "Aturde 2 s a los enemigos de alrededor."
+ },
+ "10001": {
+  "name": "Golpe de palma",
+  "description": "Golpe de arma. Da 1 punto de Temple."
+ },
+ "10002": {
+  "name": "Puño de la quietud",
+  "description": "Remate: daño por cada punto de Temple, que gasta."
+ },
+ "10003": {
+  "name": "Patada en arco",
+  "description": "Daño a todos los enemigos de alrededor. Da 1 punto de Temple."
+ },
+ "10004": {
+  "name": "Paso de viento",
+  "description": "Saltas 6 casillas hacia delante."
+ },
+ "10005": {
+  "name": "Golpe a la garganta",
+  "description": "Interrumpe el lanzamiento del enemigo."
+ },
+ "10006": {
+  "name": "Postura de la piedra",
+  "description": "Recibes un 15 % menos de daño y generas más amenaza."
+ },
+ "10007": {
+  "name": "Respiración del claustro",
+  "description": "Gasta 2 de Temple: te curas un 25 % de tu salud en 6 s."
+ },
+ "10008": {
+  "name": "Barrido",
+  "description": "Aturde 3 s a los enemigos de alrededor."
+ },
+ "10500": {
+  "name": "Aliento sereno",
+  "description": "Regeneras un 15 % más de energía."
+ },
+ "10501": {
+  "name": "Disciplina",
+  "description": "+3 de agilidad."
+ },
+ "10502": {
+  "name": "Gesto justo",
+  "description": "Tus habilidades cuestan un 10 % menos de energía."
+ },
+ "10510": {
+  "name": "Palma paralizante",
+  "description": "Incapacita al enemigo 4 s."
+ },
+ "10511": {
+  "name": "Patada de anillo",
+  "description": "Aturde 2 s a los enemigos de alrededor."
+ },
+ "10512": {
+  "name": "Golpe al nervio",
+  "description": "Inmoviliza al enemigo 4 s."
+ },
+ "20001": {
+  "name": "Voluntad del superviviente",
+  "description": "Te libras de aturdimientos, miedos y sueños."
+ },
+ "20002": {
+  "name": "Piel de piedra",
+  "description": "Recibes un 30 % menos de daño durante 8 s."
+ },
+ "20003": {
+  "name": "Paso entre la niebla",
+  "description": "Invisible 10 s fuera de combate. Se rompe al actuar."
+ },
+ "20004": {
+  "name": "Mente inquieta",
+  "description": "Te libras de inmovilizaciones y ralentizaciones y corres un 30 % más 4 s."
+ },
+ "20005": {
+  "name": "Furia de Thule",
+  "description": "Haces un 10 % más de daño durante 12 s."
+ },
+ "20006": {
+  "name": "Regeneración",
+  "description": "Recuperas un 3 % de tu salud máxima por segundo durante 10 s."
+ },
+ "20007": {
+  "name": "Buen precio",
+  "description": "Durante 10 minutos, precios un 10 % mejores con los vendedores."
+ },
+ "20008": {
+  "name": "Voluntad del ahogado",
+  "description": "Te libras de miedos y sueños."
+ }
+}

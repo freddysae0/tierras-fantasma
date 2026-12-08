@@ -1,0 +1,331 @@
+{
+ "spells": [
+  {
+   "spell_id": 3001,
+   "class_id": 3,
+   "spell_level": 1,
+   "target_type": "ENEMY",
+   "range": 10,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "WEAPON_DAMAGE",
+     "base_points": 10,
+     "die_sides": 4,
+     "points_per_level": 1.2,
+     "ap_coef": 0.3
+    }
+   ],
+   "cooldown_ms": 6000,
+   "power_type": "FOCUS",
+   "power_cost": 25,
+   "attributes": [
+    "NEGATIVE",
+    "PHYSICAL"
+   ],
+   "learn_on_create": true
+  },
+  {
+   "spell_id": 3002,
+   "class_id": 3,
+   "spell_level": 3,
+   "target_type": "ENEMY",
+   "range": 10,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_DAMAGE_TAKEN_PCT",
+     "base_points": 5
+    }
+   ],
+   "power_type": "FOCUS",
+   "power_cost": 10,
+   "duration_ms": 30000,
+   "dispel_type": "MAGIC",
+   "attributes": [
+    "NEGATIVE",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 3003,
+   "class_id": 3,
+   "spell_level": 5,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_SPEED_PCT",
+     "base_points": 10,
+     "target": "CASTER"
+    }
+   ],
+   "attributes": [
+    "PASSIVE",
+    "HIDDEN"
+   ]
+  },
+  {
+   "spell_id": 3004,
+   "class_id": 3,
+   "spell_level": 7,
+   "target_type": "ENEMY",
+   "range": 10,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "WEAPON_DAMAGE",
+     "base_points": 4,
+     "die_sides": 2,
+     "points_per_level": 0.5
+    },
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_SPEED_PCT",
+     "base_points": -50
+    }
+   ],
+   "cooldown_ms": 12000,
+   "power_type": "FOCUS",
+   "power_cost": 15,
+   "duration_ms": 4000,
+   "mechanic": "SLOW",
+   "attributes": [
+    "NEGATIVE",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 3005,
+   "class_id": 3,
+   "spell_level": 9,
+   "target_type": "ENEMY",
+   "range": 10,
+   "cast_time_ms": 1500,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "WEAPON_DAMAGE",
+     "base_points": 6,
+     "die_sides": 3,
+     "points_per_level": 0.8,
+     "ap_coef": 0.2
+    },
+    {
+     "type": "ENERGIZE",
+     "base_points": 15,
+     "target": "CASTER",
+     "power": "FOCUS"
+    }
+   ],
+   "attributes": [
+    "NEGATIVE",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 3006,
+   "class_id": 3,
+   "spell_level": 19,
+   "target_type": "ENEMY",
+   "range": 10,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "WEAPON_DAMAGE",
+     "base_points": 12,
+     "die_sides": 4,
+     "points_per_level": 1.0,
+     "ap_coef": 0.2,
+     "target": "AREA_AROUND_TARGET",
+     "radius": 2
+    }
+   ],
+   "cooldown_ms": 10000,
+   "power_type": "FOCUS",
+   "power_cost": 40,
+   "attributes": [
+    "NEGATIVE",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 3500,
+   "class_id": 3,
+   "spell_level": 10,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_POWER_REGEN_PCT",
+     "base_points": 15,
+     "target": "CASTER"
+    }
+   ],
+   "attributes": [
+    "PASSIVE",
+    "HIDDEN"
+   ]
+  },
+  {
+   "spell_id": 3501,
+   "class_id": 3,
+   "spell_level": 10,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_STAT",
+     "base_points": 3,
+     "target": "CASTER",
+     "stat": "AGILITY"
+    }
+   ],
+   "attributes": [
+    "PASSIVE",
+    "HIDDEN"
+   ]
+  },
+  {
+   "spell_id": 3502,
+   "class_id": 3,
+   "spell_level": 10,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_POWER_COST_PCT",
+     "base_points": -10,
+     "target": "CASTER"
+    }
+   ],
+   "attributes": [
+    "PASSIVE",
+    "HIDDEN"
+   ]
+  },
+  {
+   "spell_id": 3510,
+   "class_id": 3,
+   "spell_level": 20,
+   "target_type": "ENEMY",
+   "range": 10,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "INCAPACITATE"
+    }
+   ],
+   "cooldown_ms": 30000,
+   "power_type": "FOCUS",
+   "power_cost": 20,
+   "mechanic": "INCAPACITATE",
+   "duration_ms": 4000,
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "dispel_type": "MAGIC"
+  },
+  {
+   "spell_id": 3511,
+   "class_id": 3,
+   "spell_level": 20,
+   "target_type": "ENEMY",
+   "range": 8,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "ROOT"
+    }
+   ],
+   "cooldown_ms": 30000,
+   "power_type": "FOCUS",
+   "power_cost": 20,
+   "mechanic": "ROOT",
+   "duration_ms": 4000,
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "dispel_type": "MAGIC"
+  },
+  {
+   "spell_id": 3512,
+   "class_id": 3,
+   "spell_level": 20,
+   "target_type": "ENEMY",
+   "range": 10,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "SILENCE"
+    }
+   ],
+   "cooldown_ms": 30000,
+   "power_type": "FOCUS",
+   "power_cost": 20,
+   "mechanic": "SILENCE",
+   "duration_ms": 3000,
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "dispel_type": "MAGIC"
+  }
+ ],
+ "talents": [
+  {
+   "class_id": 3,
+   "row": 0,
+   "column": 0,
+   "spell_id": 3500
+  },
+  {
+   "class_id": 3,
+   "row": 0,
+   "column": 1,
+   "spell_id": 3501
+  },
+  {
+   "class_id": 3,
+   "row": 0,
+   "column": 2,
+   "spell_id": 3502
+  },
+  {
+   "class_id": 3,
+   "row": 1,
+   "column": 0,
+   "spell_id": 3510
+  },
+  {
+   "class_id": 3,
+   "row": 1,
+   "column": 1,
+   "spell_id": 3511
+  },
+  {
+   "class_id": 3,
+   "row": 1,
+   "column": 2,
+   "spell_id": 3512
+  }
+ ]
+}

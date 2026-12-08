@@ -1,0 +1,346 @@
+{
+ "spells": [
+  {
+   "spell_id": 9001,
+   "class_id": 9,
+   "spell_level": 1,
+   "target_type": "ENEMY",
+   "range": 8,
+   "cast_time_ms": 2000,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "SCHOOL_DAMAGE",
+     "base_points": 12,
+     "die_sides": 4,
+     "points_per_level": 2.0,
+     "sp_coef": 0.5
+    }
+   ],
+   "power_type": "MANA",
+   "power_cost_pct": 10,
+   "school": "NATURE",
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "learn_on_create": true
+  },
+  {
+   "spell_id": 9002,
+   "class_id": 9,
+   "spell_level": 1,
+   "target_type": "ALLY",
+   "range": 8,
+   "cast_time_ms": 2500,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "HEAL",
+     "base_points": 22,
+     "die_sides": 6,
+     "points_per_level": 3.0,
+     "sp_coef": 0.6
+    }
+   ],
+   "power_type": "MANA",
+   "power_cost_pct": 20,
+   "school": "NATURE",
+   "learn_on_create": true
+  },
+  {
+   "spell_id": 9003,
+   "class_id": 9,
+   "spell_level": 3,
+   "target_type": "ENEMY",
+   "range": 8,
+   "cast_time_ms": 1500,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "ROOT"
+    }
+   ],
+   "power_type": "MANA",
+   "power_cost_pct": 10,
+   "duration_ms": 15000,
+   "mechanic": "ROOT",
+   "dispel_type": "MAGIC",
+   "school": "NATURE",
+   "attributes": [
+    "NEGATIVE"
+   ]
+  },
+  {
+   "spell_id": 9004,
+   "class_id": 9,
+   "spell_level": 5,
+   "target_type": "ALLY",
+   "range": 8,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_HEAL",
+     "base_points": 6,
+     "period_ms": 3000,
+     "points_per_level": 1.0,
+     "sp_coef": 0.15
+    }
+   ],
+   "power_type": "MANA",
+   "power_cost_pct": 15,
+   "duration_ms": 12000,
+   "dispel_type": "MAGIC",
+   "school": "NATURE"
+  },
+  {
+   "spell_id": 9005,
+   "class_id": 9,
+   "spell_level": 7,
+   "target_type": "ENEMY",
+   "range": 8,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "SCHOOL_DAMAGE",
+     "base_points": 8,
+     "die_sides": 3,
+     "points_per_level": 1.2,
+     "sp_coef": 0.3
+    },
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_DAMAGE",
+     "base_points": 3,
+     "period_ms": 3000,
+     "points_per_level": 0.6,
+     "sp_coef": 0.1
+    }
+   ],
+   "power_type": "MANA",
+   "power_cost_pct": 12,
+   "duration_ms": 12000,
+   "dispel_type": "MAGIC",
+   "school": "NATURE",
+   "attributes": [
+    "NEGATIVE"
+   ]
+  },
+  {
+   "spell_id": 9006,
+   "class_id": 9,
+   "spell_level": 13,
+   "target_type": "DEAD_ALLY",
+   "range": 8,
+   "cast_time_ms": 10000,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "RESURRECT",
+     "base_points": 35
+    }
+   ],
+   "power_type": "MANA",
+   "power_cost_pct": 60,
+   "school": "NATURE",
+   "attributes": [
+    "NOT_IN_COMBAT"
+   ]
+  },
+  {
+   "spell_id": 9007,
+   "class_id": 9,
+   "spell_level": 19,
+   "target_type": "DEAD_ALLY",
+   "range": 8,
+   "cast_time_ms": 2000,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "RESURRECT",
+     "base_points": 20
+    }
+   ],
+   "cooldown_ms": 1200000,
+   "power_type": "MANA",
+   "power_cost_pct": 80,
+   "school": "NATURE"
+  },
+  {
+   "spell_id": 9500,
+   "class_id": 9,
+   "spell_level": 10,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_POWER_REGEN_PCT",
+     "base_points": 15,
+     "target": "CASTER"
+    }
+   ],
+   "attributes": [
+    "PASSIVE",
+    "HIDDEN"
+   ]
+  },
+  {
+   "spell_id": 9501,
+   "class_id": 9,
+   "spell_level": 10,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_STAT",
+     "base_points": 3,
+     "target": "CASTER",
+     "stat": "SPIRIT"
+    }
+   ],
+   "attributes": [
+    "PASSIVE",
+    "HIDDEN"
+   ]
+  },
+  {
+   "spell_id": 9502,
+   "class_id": 9,
+   "spell_level": 10,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_POWER_COST_PCT",
+     "base_points": -10,
+     "target": "CASTER"
+    }
+   ],
+   "attributes": [
+    "PASSIVE",
+    "HIDDEN"
+   ]
+  },
+  {
+   "spell_id": 9510,
+   "class_id": 9,
+   "spell_level": 20,
+   "target_type": "ENEMY",
+   "range": 8,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "INCAPACITATE"
+    }
+   ],
+   "cooldown_ms": 30000,
+   "power_type": "MANA",
+   "power_cost_pct": 8,
+   "mechanic": "INCAPACITATE",
+   "duration_ms": 5000,
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "dispel_type": "MAGIC"
+  },
+  {
+   "spell_id": 9511,
+   "class_id": 9,
+   "spell_level": 20,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "ROOT",
+     "target": "AREA_AROUND_CASTER",
+     "radius": 3
+    }
+   ],
+   "cooldown_ms": 30000,
+   "power_type": "MANA",
+   "power_cost_pct": 8,
+   "mechanic": "ROOT",
+   "duration_ms": 4000,
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "dispel_type": "MAGIC"
+  },
+  {
+   "spell_id": 9512,
+   "class_id": 9,
+   "spell_level": 20,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "STUN",
+     "target": "AREA_AROUND_CASTER",
+     "radius": 2.0
+    }
+   ],
+   "cooldown_ms": 30000,
+   "power_type": "MANA",
+   "power_cost_pct": 8,
+   "mechanic": "STUN",
+   "duration_ms": 2000,
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "dispel_type": "MAGIC"
+  }
+ ],
+ "talents": [
+  {
+   "class_id": 9,
+   "row": 0,
+   "column": 0,
+   "spell_id": 9500
+  },
+  {
+   "class_id": 9,
+   "row": 0,
+   "column": 1,
+   "spell_id": 9501
+  },
+  {
+   "class_id": 9,
+   "row": 0,
+   "column": 2,
+   "spell_id": 9502
+  },
+  {
+   "class_id": 9,
+   "row": 1,
+   "column": 0,
+   "spell_id": 9510
+  },
+  {
+   "class_id": 9,
+   "row": 1,
+   "column": 1,
+   "spell_id": 9511
+  },
+  {
+   "class_id": 9,
+   "row": 1,
+   "column": 2,
+   "spell_id": 9512
+  }
+ ]
+}

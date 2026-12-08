@@ -1,0 +1,382 @@
+{
+ "spells": [
+  {
+   "spell_id": 10001,
+   "class_id": 10,
+   "spell_level": 1,
+   "target_type": "ENEMY",
+   "range": 1.5,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "WEAPON_DAMAGE",
+     "base_points": 6,
+     "die_sides": 3,
+     "points_per_level": 1.0,
+     "ap_coef": 0.3
+    },
+    {
+     "type": "ADD_SECONDARY",
+     "base_points": 1,
+     "target": "CASTER"
+    }
+   ],
+   "power_type": "ENERGY",
+   "power_cost": 40,
+   "attributes": [
+    "NEGATIVE",
+    "PHYSICAL"
+   ],
+   "learn_on_create": true
+  },
+  {
+   "spell_id": 10002,
+   "class_id": 10,
+   "spell_level": 3,
+   "target_type": "ENEMY",
+   "range": 1.5,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "SPEND_SECONDARY"
+    },
+    {
+     "type": "WEAPON_DAMAGE",
+     "base_points": 8,
+     "die_sides": 2,
+     "points_per_level": 0.8,
+     "ap_coef": 0.1
+    }
+   ],
+   "power_type": "ENERGY",
+   "power_cost": 30,
+   "attributes": [
+    "NEGATIVE",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 10003,
+   "class_id": 10,
+   "spell_level": 5,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "WEAPON_DAMAGE",
+     "base_points": 6,
+     "die_sides": 2,
+     "points_per_level": 0.8,
+     "ap_coef": 0.2,
+     "target": "AREA_AROUND_CASTER",
+     "radius": 1.5
+    },
+    {
+     "type": "ADD_SECONDARY",
+     "base_points": 1,
+     "target": "CASTER"
+    }
+   ],
+   "power_type": "ENERGY",
+   "power_cost": 45,
+   "attributes": [
+    "NEGATIVE",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 10004,
+   "class_id": 10,
+   "spell_level": 7,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "LEAP",
+     "base_points": 6,
+     "target": "CASTER"
+    }
+   ],
+   "cooldown_ms": 20000,
+   "power_type": "ENERGY",
+   "power_cost": 20,
+   "attributes": [
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 10005,
+   "class_id": 10,
+   "spell_level": 9,
+   "target_type": "ENEMY",
+   "range": 1.5,
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "INTERRUPT",
+     "base_points": 4000
+    }
+   ],
+   "cooldown_ms": 15000,
+   "power_type": "ENERGY",
+   "power_cost": 25,
+   "attributes": [
+    "NEGATIVE",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 10006,
+   "class_id": 10,
+   "spell_level": 11,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_DAMAGE_TAKEN_PCT",
+     "base_points": -15,
+     "target": "CASTER"
+    },
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_THREAT_PCT",
+     "base_points": 50,
+     "target": "CASTER"
+    }
+   ],
+   "cooldown_ms": 1000,
+   "attributes": [
+    "PHYSICAL",
+    "CANCELLABLE"
+   ]
+  },
+  {
+   "spell_id": 10007,
+   "class_id": 10,
+   "spell_level": 15,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_HEAL",
+     "base_points": 4,
+     "target": "CASTER",
+     "period_ms": 1000,
+     "pct_of_max_health": true
+    }
+   ],
+   "cooldown_ms": 30000,
+   "secondary_cost": 2,
+   "duration_ms": 6000,
+   "attributes": [
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 10008,
+   "class_id": 10,
+   "spell_level": 19,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "STUN",
+     "target": "AREA_AROUND_CASTER",
+     "radius": 1.5
+    }
+   ],
+   "cooldown_ms": 45000,
+   "power_type": "ENERGY",
+   "power_cost": 30,
+   "duration_ms": 3000,
+   "mechanic": "STUN",
+   "attributes": [
+    "NEGATIVE",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 10500,
+   "class_id": 10,
+   "spell_level": 10,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_POWER_REGEN_PCT",
+     "base_points": 15,
+     "target": "CASTER"
+    }
+   ],
+   "attributes": [
+    "PASSIVE",
+    "HIDDEN"
+   ]
+  },
+  {
+   "spell_id": 10501,
+   "class_id": 10,
+   "spell_level": 10,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_STAT",
+     "base_points": 3,
+     "target": "CASTER",
+     "stat": "AGILITY"
+    }
+   ],
+   "attributes": [
+    "PASSIVE",
+    "HIDDEN"
+   ]
+  },
+  {
+   "spell_id": 10502,
+   "class_id": 10,
+   "spell_level": 10,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_POWER_COST_PCT",
+     "base_points": -10,
+     "target": "CASTER"
+    }
+   ],
+   "attributes": [
+    "PASSIVE",
+    "HIDDEN"
+   ]
+  },
+  {
+   "spell_id": 10510,
+   "class_id": 10,
+   "spell_level": 20,
+   "target_type": "ENEMY",
+   "range": 1.5,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "INCAPACITATE"
+    }
+   ],
+   "cooldown_ms": 30000,
+   "power_type": "ENERGY",
+   "power_cost": 20,
+   "mechanic": "INCAPACITATE",
+   "duration_ms": 4000,
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "dispel_type": "MAGIC"
+  },
+  {
+   "spell_id": 10511,
+   "class_id": 10,
+   "spell_level": 20,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "STUN",
+     "target": "AREA_AROUND_CASTER",
+     "radius": 2.0
+    }
+   ],
+   "cooldown_ms": 30000,
+   "power_type": "ENERGY",
+   "power_cost": 20,
+   "mechanic": "STUN",
+   "duration_ms": 2000,
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "dispel_type": "MAGIC"
+  },
+  {
+   "spell_id": 10512,
+   "class_id": 10,
+   "spell_level": 20,
+   "target_type": "ENEMY",
+   "range": 1.5,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "ROOT"
+    }
+   ],
+   "cooldown_ms": 30000,
+   "power_type": "ENERGY",
+   "power_cost": 20,
+   "mechanic": "ROOT",
+   "duration_ms": 4000,
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "dispel_type": "MAGIC"
+  }
+ ],
+ "talents": [
+  {
+   "class_id": 10,
+   "row": 0,
+   "column": 0,
+   "spell_id": 10500
+  },
+  {
+   "class_id": 10,
+   "row": 0,
+   "column": 1,
+   "spell_id": 10501
+  },
+  {
+   "class_id": 10,
+   "row": 0,
+   "column": 2,
+   "spell_id": 10502
+  },
+  {
+   "class_id": 10,
+   "row": 1,
+   "column": 0,
+   "spell_id": 10510
+  },
+  {
+   "class_id": 10,
+   "row": 1,
+   "column": 1,
+   "spell_id": 10511
+  },
+  {
+   "class_id": 10,
+   "row": 1,
+   "column": 2,
+   "spell_id": 10512
+  }
+ ]
+}

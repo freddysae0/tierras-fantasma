@@ -1,0 +1,359 @@
+{
+ "spells": [
+  {
+   "spell_id": 7001,
+   "class_id": 7,
+   "spell_level": 1,
+   "target_type": "ENEMY",
+   "range": 8,
+   "cast_time_ms": 2500,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "SCHOOL_DAMAGE",
+     "base_points": 20,
+     "die_sides": 6,
+     "points_per_level": 3.0,
+     "sp_coef": 0.7
+    }
+   ],
+   "power_type": "MANA",
+   "power_cost_pct": 12,
+   "school": "FIRE",
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "learn_on_create": true
+  },
+  {
+   "spell_id": 7002,
+   "class_id": 7,
+   "spell_level": 1,
+   "target_type": "ENEMY",
+   "range": 8,
+   "cast_time_ms": 2000,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "SCHOOL_DAMAGE",
+     "base_points": 14,
+     "die_sides": 4,
+     "points_per_level": 2.0,
+     "sp_coef": 0.6
+    },
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_SPEED_PCT",
+     "base_points": -40
+    }
+   ],
+   "power_type": "MANA",
+   "power_cost_pct": 10,
+   "duration_ms": 5000,
+   "mechanic": "SLOW",
+   "dispel_type": "MAGIC",
+   "school": "FROST",
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "learn_on_create": true
+  },
+  {
+   "spell_id": 7003,
+   "class_id": 7,
+   "spell_level": 3,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "ABSORB",
+     "base_points": 30,
+     "target": "CASTER",
+     "points_per_level": 4.0,
+     "sp_coef": 0.5
+    }
+   ],
+   "cooldown_ms": 20000,
+   "power_type": "MANA",
+   "power_cost_pct": 15,
+   "duration_ms": 60000,
+   "dispel_type": "MAGIC",
+   "school": "VEIL",
+   "attributes": [
+    "CANCELLABLE"
+   ]
+  },
+  {
+   "spell_id": 7004,
+   "class_id": 7,
+   "spell_level": 5,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "SCHOOL_DAMAGE",
+     "base_points": 10,
+     "die_sides": 4,
+     "points_per_level": 1.5,
+     "sp_coef": 0.3,
+     "target": "AREA_AROUND_CASTER",
+     "radius": 2.5
+    }
+   ],
+   "power_type": "MANA",
+   "power_cost_pct": 18,
+   "school": "VEIL",
+   "attributes": [
+    "NEGATIVE"
+   ]
+  },
+  {
+   "spell_id": 7005,
+   "class_id": 7,
+   "spell_level": 7,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "ROOT",
+     "target": "AREA_AROUND_CASTER",
+     "radius": 2.5
+    }
+   ],
+   "cooldown_ms": 25000,
+   "power_type": "MANA",
+   "power_cost_pct": 10,
+   "duration_ms": 8000,
+   "mechanic": "ROOT",
+   "dispel_type": "MAGIC",
+   "school": "FROST",
+   "attributes": [
+    "NEGATIVE"
+   ]
+  },
+  {
+   "spell_id": 7006,
+   "class_id": 7,
+   "spell_level": 9,
+   "target_type": "ENEMY",
+   "range": 8,
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "INTERRUPT",
+     "base_points": 4000
+    }
+   ],
+   "cooldown_ms": 24000,
+   "power_type": "MANA",
+   "power_cost_pct": 9,
+   "school": "VEIL",
+   "attributes": [
+    "NEGATIVE"
+   ]
+  },
+  {
+   "spell_id": 7007,
+   "class_id": 7,
+   "spell_level": 13,
+   "target_type": "ENEMY",
+   "range": 8,
+   "cast_time_ms": 1500,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "INCAPACITATE"
+    }
+   ],
+   "power_type": "MANA",
+   "power_cost_pct": 12,
+   "duration_ms": 20000,
+   "mechanic": "INCAPACITATE",
+   "dispel_type": "MAGIC",
+   "school": "VEIL",
+   "attributes": [
+    "NEGATIVE"
+   ]
+  },
+  {
+   "spell_id": 7500,
+   "class_id": 7,
+   "spell_level": 10,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_POWER_REGEN_PCT",
+     "base_points": 15,
+     "target": "CASTER"
+    }
+   ],
+   "attributes": [
+    "PASSIVE",
+    "HIDDEN"
+   ]
+  },
+  {
+   "spell_id": 7501,
+   "class_id": 7,
+   "spell_level": 10,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_STAT",
+     "base_points": 3,
+     "target": "CASTER",
+     "stat": "INTELLECT"
+    }
+   ],
+   "attributes": [
+    "PASSIVE",
+    "HIDDEN"
+   ]
+  },
+  {
+   "spell_id": 7502,
+   "class_id": 7,
+   "spell_level": 10,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_POWER_COST_PCT",
+     "base_points": -10,
+     "target": "CASTER"
+    }
+   ],
+   "attributes": [
+    "PASSIVE",
+    "HIDDEN"
+   ]
+  },
+  {
+   "spell_id": 7510,
+   "class_id": 7,
+   "spell_level": 20,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "ROOT",
+     "target": "AREA_AROUND_CASTER",
+     "radius": 3
+    }
+   ],
+   "cooldown_ms": 30000,
+   "power_type": "MANA",
+   "power_cost_pct": 8,
+   "mechanic": "ROOT",
+   "duration_ms": 5000,
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "dispel_type": "MAGIC"
+  },
+  {
+   "spell_id": 7511,
+   "class_id": 7,
+   "spell_level": 20,
+   "target_type": "ENEMY",
+   "range": 8,
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "SILENCE"
+    }
+   ],
+   "cooldown_ms": 30000,
+   "power_type": "MANA",
+   "power_cost_pct": 8,
+   "mechanic": "SILENCE",
+   "duration_ms": 4000,
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "dispel_type": "MAGIC"
+  },
+  {
+   "spell_id": 7512,
+   "class_id": 7,
+   "spell_level": 20,
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 1500,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "INCAPACITATE",
+     "target": "AREA_AROUND_CASTER",
+     "radius": 2.0
+    }
+   ],
+   "cooldown_ms": 30000,
+   "power_type": "MANA",
+   "power_cost_pct": 8,
+   "mechanic": "INCAPACITATE",
+   "duration_ms": 4000,
+   "attributes": [
+    "NEGATIVE"
+   ],
+   "dispel_type": "MAGIC"
+  }
+ ],
+ "talents": [
+  {
+   "class_id": 7,
+   "row": 0,
+   "column": 0,
+   "spell_id": 7500
+  },
+  {
+   "class_id": 7,
+   "row": 0,
+   "column": 1,
+   "spell_id": 7501
+  },
+  {
+   "class_id": 7,
+   "row": 0,
+   "column": 2,
+   "spell_id": 7502
+  },
+  {
+   "class_id": 7,
+   "row": 1,
+   "column": 0,
+   "spell_id": 7510
+  },
+  {
+   "class_id": 7,
+   "row": 1,
+   "column": 1,
+   "spell_id": 7511
+  },
+  {
+   "class_id": 7,
+   "row": 1,
+   "column": 2,
+   "spell_id": 7512
+  }
+ ]
+}
