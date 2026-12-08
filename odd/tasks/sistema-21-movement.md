@@ -18,12 +18,12 @@ S6. Aspecto y apariciones: "Si no tienes de dónde leerlos, añade a entity.hpp 
 S7. Observabilidad: contadores `movement.*` y `visibility.*` de la spec, sin datos personales. Comprobación: tests que leen `tf::metrics()`.
 
 ## Tasks
-- T1 | S1 | Spec 21 y catálogo · principal | hecho | commit: ver log L2
-- T2 | S2 | Regla de movimiento en C++ y test con `movement_cases.json` · principal | pendiente | commit: —
-- T3 | S4 | Canal por paquete en `Packet` y `World::flush_network` · principal | pendiente | commit: —
-- T4 | S3, S7 | Cola de entradas, `CMSG_MOVE_INPUT`, `SMSG_MOVE_ACK` y anti-trampas · principal | pendiente | commit: —
-- T5 | S5-S7 | Rejilla, visibilidad, `relocate`, eventos de aparición y `IMovement` · principal | pendiente | commit: —
-- T6 | S1 | Cerrar: estado de la spec, documento ODD, informe · principal | pendiente | commit: —
+- T1 | S1 | Spec 21 y catálogo · principal | hecho | commit: f6f24d5
+- T2 | S2 | Regla de movimiento en C++ y test con `movement_cases.json` · principal | hecho (7/7 casos) | commit: e0bd15e
+- T3 | S4 | Canal por paquete en `Packet` y `World::flush_network` · principal | hecho | commit: 9f1565c
+- T4 | S3, S7 | Cola de entradas, `CMSG_MOVE_INPUT`, `SMSG_MOVE_ACK` y anti-trampas · principal | hecho | commit: 9c018c2
+- T5 | S5-S7 | Rejilla, visibilidad, `relocate`, eventos de aparición y `IMovement` · principal | hecho (código en 9c018c2; tests y configuración) | commit: 7db9ef3
+- T6 | S1 | Cerrar: estado de la spec, documento ODD, informe · principal | hecho | commit: a0b8247 y el siguiente
 
 ## Cambios fuera de mi sistema
 - `docs/sistemas/README.md`: enlace a la spec 21.
