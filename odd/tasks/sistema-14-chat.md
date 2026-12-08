@@ -24,12 +24,12 @@ S9. Opcodes: "CMSG_MESSAGECHAT (tipo, destino, texto), SMSG_MESSAGECHAT (tipo, e
 S10. Observabilidad: eventos `chat.message_accepted` (`chat_type`, `length_bucket`, `filter_result`, `recipient_count`, `garbled_recipients`, `duration_us`), `chat.message_rejected` (`chat_type`, `reason`), `chat.moderation_log_purged` (`rows_deleted`); contadores `chat.messages.<tipo>`, `chat.rejected.<motivo>`; evento compartido `ChatMessageSent` sin texto.
 
 ## Tasks
-- T1 | S9 | principal: opcodes de 14-chat.json, gen.py, documento ODD | hecho | commit: 4a0c33e
-- T2 | S2-S3 | principal: texto (limpieza UTF-8, longitud, normalización), idioma y filtro, con tests unitarios | hecho | commit: e5041fc
-- T3 | S1, S3, S7 | principal: sistema, IChat, decir/gritar/emote/facción/susurro, límites de ritmo, tests con TestWorld | hecho | commit: e5041fc
-- T4 | S1, S4-S6 | principal: grupo, hermandad, canales, silencio, cuentas protegidas y comandos con falsos de ISocial, IZones, ICommands e IAccounts | hecho | commit: e5041fc
-- T5 | S8, S10 | principal: registro de moderación con purga | hecho | commit: e5041fc
-- T6 | todas | principal: spec actualizada, estado "implementado (v0.1)", todo en verde | hecho | commit: (este, docs)
+- T1 | S9 | principal: opcodes de 14-chat.json, gen.py, documento ODD | hecho | commit: cc50382
+- T2 | S2-S3 | principal: texto (limpieza UTF-8, longitud, normalización), idioma y filtro, con tests unitarios | hecho | commit: 7b3766d
+- T3 | S1, S3, S7 | principal: sistema, IChat, decir/gritar/emote/facción/susurro, límites de ritmo, tests con TestWorld | hecho | commit: 7b3766d
+- T4 | S1, S4-S6 | principal: grupo, hermandad, canales, silencio, cuentas protegidas y comandos con falsos de ISocial, IZones, ICommands e IAccounts | hecho | commit: 7b3766d
+- T5 | S8, S10 | principal: registro de moderación con purga | hecho | commit: 7b3766d
+- T6 | todas | principal: spec actualizada, estado "implementado (v0.1)", todo en verde | hecho | commit: a0feef2
 
 ## Cambios fuera de mi sistema
 Todos añadidos al final y con implementación por defecto (no rompen a los dueños ni a sus falsos):
