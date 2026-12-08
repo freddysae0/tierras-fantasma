@@ -24,12 +24,12 @@ S9. "Tests con TestWorld/FakeClient, incluido el recorrido completo: CMSG_AUTH_S
     Comprobación: `s02_full_flow`.
 
 ## Tasks
-- T1 | S2, S4 | CMake `TF_SHARED_DATA_DIR`, config, datos (`characters.json`, `server/data/s02_characters/`), carga y validación de datos · principal | pendiente | commit: —
-- T2 | S3 | Reglas de nombres (UTF-8, NFC, clave, reservados, filtro) · principal | pendiente | commit: —
-- T3 | S4 | Migración, `Appearance`, contrato `ICharacters`, `CharacterPart` · principal | pendiente | commit: —
-- T4 | S1, S3, S5 | Lista, comprobación de nombre, creación, borrado y purga · principal | pendiente | commit: —
-- T5 | S1, S6, S7, S9 | Entrada, salida, desconexión, guardado periódico y recorrido completo · principal | pendiente | commit: —
-- T6 | S8 | Spec actualizada y estado "implementado (v0.1)" · principal | pendiente | commit: —
+- T1 | S2, S4 | CMake `TF_SHARED_DATA_DIR`, config, datos (`characters.json`, `server/data/s02_characters/`), carga y validación de datos · principal | hecho | commit: abfd0f0
+- T2 | S3 | Reglas de nombres (UTF-8, NFC, clave, reservados, filtro) · principal | hecho | commit: abfd0f0
+- T3 | S4 | Migración, `Appearance`, contrato `ICharacters`, `CharacterPart` · principal | hecho | commit: 7c29e92
+- T4 | S1, S3, S5 | Lista, comprobación de nombre, creación, borrado y purga · principal | hecho | commit: e52a894
+- T5 | S1, S6, S7, S9 | Entrada, salida, desconexión, guardado periódico y recorrido completo · principal | hecho | commit: e52a894
+- T6 | S8 | Spec actualizada y estado "implementado (v0.1)" · principal | hecho | commit: el de docs que cierra el sistema
 
 ## Cambios fuera de mi sistema
 - `server/CMakeLists.txt`: definición `TF_SHARED_DATA_DIR` (apunta a `shared/data`) en `tf_common`.
@@ -53,3 +53,5 @@ L4. Decisión: posiciones de inicio provisionales iguales a las del `mock_server
 L5. Decisión: un paquete de creación truncado o con bytes de más cierra la sesión con `PROTOCOL_ERROR`; un índice de aspecto fuera de rango responde `CHAR_CREATE_INVALID_APPEARANCE`.
 L6. Decisión: si la cuenta ya tiene un personaje en el mundo desde otra sesión, se guarda y quita ese personaje, se cierra la sesión vieja con `DUPLICATE_LOGIN` y la carga nueva empieza cuando termina el guardado.
 L7. Decisión: los personajes borrados recuperables salen en `SMSG_CHAR_ENUM` con `purge_at > 0` (como el simulador del cliente), aunque la recuperación es de la v0.2.
+L8. Prueba: `server/build/bin/tf_tests.exe s02` da 35 tests en verde; la suite completa, 86 en verde, y `ctest` 2/2. El worldserver arranca con el sistema instalado (`world.systems_installed`, count 1).
+L9. `SMSG_LOGIN_VERIFY_WORLD` envía `facing` tal cual se guarda (0-3): ver el aviso sobre `tf::Facing`.
