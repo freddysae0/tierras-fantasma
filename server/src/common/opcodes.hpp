@@ -644,6 +644,55 @@ enum class GuildEvent : std::uint8_t {
     GUILD_EVENT_OFFLINE = 9,
 };
 
+// Signo sobre la cabeza de un PNJ para un personaje (16, R7).
+enum class QuestGiverStatus : std::uint8_t {
+    QUESTGIVER_NONE = 0,
+    QUESTGIVER_AVAILABLE_LOW_LEVEL = 1,
+    QUESTGIVER_INCOMPLETE = 2,
+    QUESTGIVER_AVAILABLE = 3,
+    QUESTGIVER_REWARD_READY = 4,
+};
+
+// Estado de una misión en el diario (16, character_quest.status).
+enum class QuestState : std::uint8_t {
+    QUEST_INCOMPLETE = 0,
+    QUEST_COMPLETE = 1,
+    QUEST_FAILED = 2,
+};
+
+// Respuesta del servidor a aceptar, entregar o abandonar una misión (16, R6-R27).
+enum class QuestResult : std::uint8_t {
+    QUEST_RESULT_ACCEPTED = 0,
+    QUEST_RESULT_LOG_FULL = 1,
+    QUEST_RESULT_NOT_ELIGIBLE = 2,
+    QUEST_RESULT_TOO_FAR = 3,
+    QUEST_RESULT_ALREADY_HAS = 4,
+    QUEST_RESULT_ALREADY_DONE = 5,
+    QUEST_RESULT_NOT_COMPLETE = 6,
+    QUEST_RESULT_INVALID_CHOICE = 7,
+    QUEST_RESULT_INVENTORY_FULL = 8,
+    QUEST_RESULT_BRECHA_LIMIT = 9,
+    QUEST_RESULT_UNKNOWN_QUEST = 10,
+    QUEST_RESULT_ABANDONED = 11,
+    QUEST_RESULT_FAILED = 12,
+};
+
+// Motivo de SMSG_QUESTUPDATE_FAILED (16, R19 y R31).
+enum class QuestFailReason : std::uint8_t {
+    QUEST_FAIL_TIMEOUT = 0,
+    QUEST_FAIL_ESCORT_DIED = 1,
+    QUEST_FAIL_DIED = 2,
+    QUEST_FAIL_CYCLE_ENDED = 3,
+};
+
+// Tipo de objetivo de misión (16, quest_objective.type). En la v0.1: matar, recoger, explorar una región y hablar con un PNJ.
+enum class QuestObjectiveType : std::uint8_t {
+    OBJECTIVE_KILL = 0,
+    OBJECTIVE_COLLECT = 1,
+    OBJECTIVE_EXPLORE = 2,
+    OBJECTIVE_TALK = 3,
+};
+
 // Estado del ciclo de batalla (R3).
 enum class BattleStatus : std::uint8_t {
     BATTLE_OPEN = 0,
@@ -883,6 +932,26 @@ enum class Opcode : std::uint16_t {
     CMSG_GUILD_SET_LEADER = 0x0F2D,  // worldserver · guid:u64
     SMSG_GUILD_EVENT = 0x0F2E,  // worldserver · event:GuildEvent, name:string, target_name:string, rank_id:u8
     SMSG_SOCIAL_RESULT = 0x0F30,  // worldserver · command:SocialCommand, result:SocialResult, name:string
+    CMSG_QUESTGIVER_STATUS_QUERY = 0x1001,  // worldserver · npc_guid:u64
+    SMSG_QUESTGIVER_STATUS = 0x1002,  // worldserver · npc_guid:u64, status:QuestGiverStatus
+    CMSG_QUESTGIVER_HELLO = 0x1003,  // worldserver · npc_guid:u64
+    SMSG_QUESTGIVER_QUEST_LIST = 0x1004,  // worldserver · npc_guid:u64, greeting:string, quests:[quest_id:u32, title:string, status:QuestGiverStatus]
+    CMSG_QUESTGIVER_QUERY_QUEST = 0x1005,  // worldserver · npc_guid:u64, quest_id:u32
+    SMSG_QUEST_DETAILS = 0x1006,  // worldserver · npc_guid:u64, quest_id:u32, quest_level:u8, title:string, details:string, objectives_text:string, objectives:[type:QuestObjectiveType, target:u32, count:u16, text:string], reward_xp:u32, reward_money:u32, reward_items:[choice:u8, item_id:u32, count:u32], reward_reputation:[faction_id:u32, value:i32]
+    CMSG_QUESTGIVER_ACCEPT_QUEST = 0x1007,  // worldserver · npc_guid:u64, quest_id:u32
+    SMSG_QUEST_RESULT = 0x1008,  // worldserver · quest_id:u32, result:QuestResult, slot:u8
+    SMSG_QUESTUPDATE_PROGRESS = 0x1009,  // worldserver · quest_id:u32, index:u8, current:u16, required:u16
+    SMSG_QUESTUPDATE_COMPLETE = 0x100A,  // worldserver · quest_id:u32
+    SMSG_QUESTUPDATE_FAILED = 0x100B,  // worldserver · quest_id:u32, reason:QuestFailReason
+    CMSG_QUESTGIVER_COMPLETE_QUEST = 0x100C,  // worldserver · npc_guid:u64, quest_id:u32
+    SMSG_QUESTGIVER_OFFER_REWARD = 0x100D,  // worldserver · npc_guid:u64, quest_id:u32, completion_text:string, reward_xp:u32, reward_money:u32, reward_items:[choice:u8, item_id:u32, count:u32], reward_reputation:[faction_id:u32, value:i32]
+    CMSG_QUESTGIVER_CHOOSE_REWARD = 0x100E,  // worldserver · npc_guid:u64, quest_id:u32, choice_index:u8
+    SMSG_QUEST_REWARD = 0x100F,  // worldserver · quest_id:u32, xp:u32, money:u32, items:[item_id:u32, count:u32], next_quest_id:u32
+    CMSG_QUESTLOG_REMOVE_QUEST = 0x1010,  // worldserver · slot:u8
+    SMSG_QUEST_LOG = 0x1011,  // worldserver · max_entries:u8, entries:[slot:u8, quest_id:u32, title:string, state:QuestState, seconds_left:u32, progress0:u16, progress1:u16, progress2:u16, progress3:u16]
+    SMSG_REPUTATION_LIST = 0x1020,  // worldserver · watched_faction_id:u32, factions:[faction_id:u32, standing:i32, flags:u8]
+    SMSG_REPUTATION_UPDATE = 0x1021,  // worldserver · faction_id:u32, standing:i32, delta:i32
+    CMSG_SET_WATCHED_FACTION = 0x1022,  // worldserver · faction_id:u32
     CMSG_BATTLE_STATE_QUERY = 0x1201,  // worldserver · sin campos
     SMSG_BATTLE_STATE = 0x1202,  // worldserver · battle_id:u32, status:BattleStatus, bell_at_utc:u64, seconds_left:u32, brechas:[brecha_id:u32, region_id:u32, owner:u8, category_id:u16, in_grace:u8, can_attack:u8, can_defend:u8, own_estimate:BattleEstimate], choice_brecha_id:u32, choice_side:BattleSide, choice_mode:BattleDruidMode, choice_supplies:[item_id:u32]
     CMSG_BATTLE_CHOOSE = 0x1203,  // worldserver · brecha_id:u32, side:BattleSide, druid_mode:BattleDruidMode, supplies:[item_id:u32]
@@ -1086,6 +1155,26 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::CMSG_GUILD_SET_LEADER: return 2;
         case Opcode::SMSG_GUILD_EVENT: return 2;
         case Opcode::SMSG_SOCIAL_RESULT: return 2;
+        case Opcode::CMSG_QUESTGIVER_STATUS_QUERY: return 2;
+        case Opcode::SMSG_QUESTGIVER_STATUS: return 2;
+        case Opcode::CMSG_QUESTGIVER_HELLO: return 2;
+        case Opcode::SMSG_QUESTGIVER_QUEST_LIST: return 2;
+        case Opcode::CMSG_QUESTGIVER_QUERY_QUEST: return 2;
+        case Opcode::SMSG_QUEST_DETAILS: return 2;
+        case Opcode::CMSG_QUESTGIVER_ACCEPT_QUEST: return 2;
+        case Opcode::SMSG_QUEST_RESULT: return 2;
+        case Opcode::SMSG_QUESTUPDATE_PROGRESS: return 2;
+        case Opcode::SMSG_QUESTUPDATE_COMPLETE: return 2;
+        case Opcode::SMSG_QUESTUPDATE_FAILED: return 2;
+        case Opcode::CMSG_QUESTGIVER_COMPLETE_QUEST: return 2;
+        case Opcode::SMSG_QUESTGIVER_OFFER_REWARD: return 2;
+        case Opcode::CMSG_QUESTGIVER_CHOOSE_REWARD: return 2;
+        case Opcode::SMSG_QUEST_REWARD: return 2;
+        case Opcode::CMSG_QUESTLOG_REMOVE_QUEST: return 2;
+        case Opcode::SMSG_QUEST_LOG: return 2;
+        case Opcode::SMSG_REPUTATION_LIST: return 2;
+        case Opcode::SMSG_REPUTATION_UPDATE: return 2;
+        case Opcode::CMSG_SET_WATCHED_FACTION: return 2;
         case Opcode::CMSG_BATTLE_STATE_QUERY: return 2;
         case Opcode::SMSG_BATTLE_STATE: return 2;
         case Opcode::CMSG_BATTLE_CHOOSE: return 2;
@@ -1289,6 +1378,26 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::CMSG_GUILD_SET_LEADER: return "CMSG_GUILD_SET_LEADER";
         case Opcode::SMSG_GUILD_EVENT: return "SMSG_GUILD_EVENT";
         case Opcode::SMSG_SOCIAL_RESULT: return "SMSG_SOCIAL_RESULT";
+        case Opcode::CMSG_QUESTGIVER_STATUS_QUERY: return "CMSG_QUESTGIVER_STATUS_QUERY";
+        case Opcode::SMSG_QUESTGIVER_STATUS: return "SMSG_QUESTGIVER_STATUS";
+        case Opcode::CMSG_QUESTGIVER_HELLO: return "CMSG_QUESTGIVER_HELLO";
+        case Opcode::SMSG_QUESTGIVER_QUEST_LIST: return "SMSG_QUESTGIVER_QUEST_LIST";
+        case Opcode::CMSG_QUESTGIVER_QUERY_QUEST: return "CMSG_QUESTGIVER_QUERY_QUEST";
+        case Opcode::SMSG_QUEST_DETAILS: return "SMSG_QUEST_DETAILS";
+        case Opcode::CMSG_QUESTGIVER_ACCEPT_QUEST: return "CMSG_QUESTGIVER_ACCEPT_QUEST";
+        case Opcode::SMSG_QUEST_RESULT: return "SMSG_QUEST_RESULT";
+        case Opcode::SMSG_QUESTUPDATE_PROGRESS: return "SMSG_QUESTUPDATE_PROGRESS";
+        case Opcode::SMSG_QUESTUPDATE_COMPLETE: return "SMSG_QUESTUPDATE_COMPLETE";
+        case Opcode::SMSG_QUESTUPDATE_FAILED: return "SMSG_QUESTUPDATE_FAILED";
+        case Opcode::CMSG_QUESTGIVER_COMPLETE_QUEST: return "CMSG_QUESTGIVER_COMPLETE_QUEST";
+        case Opcode::SMSG_QUESTGIVER_OFFER_REWARD: return "SMSG_QUESTGIVER_OFFER_REWARD";
+        case Opcode::CMSG_QUESTGIVER_CHOOSE_REWARD: return "CMSG_QUESTGIVER_CHOOSE_REWARD";
+        case Opcode::SMSG_QUEST_REWARD: return "SMSG_QUEST_REWARD";
+        case Opcode::CMSG_QUESTLOG_REMOVE_QUEST: return "CMSG_QUESTLOG_REMOVE_QUEST";
+        case Opcode::SMSG_QUEST_LOG: return "SMSG_QUEST_LOG";
+        case Opcode::SMSG_REPUTATION_LIST: return "SMSG_REPUTATION_LIST";
+        case Opcode::SMSG_REPUTATION_UPDATE: return "SMSG_REPUTATION_UPDATE";
+        case Opcode::CMSG_SET_WATCHED_FACTION: return "CMSG_SET_WATCHED_FACTION";
         case Opcode::CMSG_BATTLE_STATE_QUERY: return "CMSG_BATTLE_STATE_QUERY";
         case Opcode::SMSG_BATTLE_STATE: return "SMSG_BATTLE_STATE";
         case Opcode::CMSG_BATTLE_CHOOSE: return "CMSG_BATTLE_CHOOSE";
