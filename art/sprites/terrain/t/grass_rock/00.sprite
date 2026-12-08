@@ -1,0 +1,42 @@
+id: terrain.t.grass_rock@0
+size: 32x32
+kind: tile
+tags: transition
+legend:
+  a = rock.1
+  b = rock.2
+  c = rock.3
+  d = rock.4
+---
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccdddcccccccccc
+ccccccbbbccccddcddaaaacccccccccc
+ccccccccbbcccacdcacccccccccccccc
+cccccccccbccccaaaccccccccccccccc
+ccccccccbbbccccccccccccccccccccc
+ccccbbbbbbcccccccccccccccccccccc
+cccccbbbbbcccccccccccccccccccccc
+ccccccbbbbcccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cbcbbbbccccccccccccccccccccccccc
+cccccbbbcccccccccccccccccccccccc
+cccccbbbcccccccccccccccccccccccb
+cccccbbbcccccccccccccccccccccccb
+bbcbbbbbcccccccccccccccccccccccb
+bbbbbbbccccccccccccccccccccccccb
+bbbbbbbccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc

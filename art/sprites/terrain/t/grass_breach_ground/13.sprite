@@ -1,0 +1,43 @@
+id: terrain.t.grass_breach_ground@13
+size: 32x32
+kind: tile
+tags: transition
+legend:
+  a = dirt.1
+  b = grass.1
+  c = grass.2
+  d = grass.3
+  e = grass.4
+---
+ccccccccccccccccdaaaaaaaaaaaaaaa
+ccccccccccccccccdbaaaaaaaaaaaaaa
+cccccccccccccccccdbaaaaaaaaaaaaa
+cccccccccccccccccdaaaaaaaaaaaaaa
+ccccccccccccccccccdaaaaaaaaaaaaa
+ccccccccccccccccccdaaaaaaaaaaaaa
+ccccccccccccccccccddaaaaaaaaaaaa
+cccccccccccccccccccddaaaaaaaaaaa
+ccccccccccccccccccccdaaaaaaaaaaa
+cccccecccccccccccccccdaaaaaaaaaa
+ccccdcdccccccccccccccdbaaaaaaaaa
+cccccbcdcccccccccccccdaaaaaaaaaa
+cccccccbcccccccccccccdaaaaaaaaaa
+cccccccccccccccccccccdaaaaaaaaaa
+cccccccccccccccccccccdbaaaaaaaaa
+cccccccccccccccccccccdaaaaaaaaaa
+ccccccccccccccccccccccdaaaaaaaaa
+cccccccccccccccccccccccddbaaaaaa
+cccccccccccccccccccccccccddddaaa
+cdcccdcccccccccccccccccccccccddd
+ccdcdccccccccccccccccccccccccccc
+cccbcccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+ccdcccdccccccccccccccccccccccccc
+cccdcdcccccccccccccccccccccccccc
+ccccbccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc

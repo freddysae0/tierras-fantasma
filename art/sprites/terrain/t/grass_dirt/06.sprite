@@ -1,0 +1,45 @@
+id: terrain.t.grass_dirt@6
+size: 32x32
+kind: tile
+tags: transition
+legend:
+  a = dirt.2
+  b = dirt.3
+  c = dirt.4
+  d = dirt.5
+  e = grass.1
+  f = grass.2
+  g = grass.3
+---
+bbccccccccbbbbbbbbgfffffffffffff
+bbbbcccccbbbbbbbbegfffffffffffff
+bbbbbbbbbbbbbbbbggffffffffffffff
+bbbbbbbbbbbbbbggffffffffffffffff
+bbbbbbbbbbbbegffffffffffffffffff
+bbbbbbbbbbbbgfffffffffffffffffff
+bbbbbbbbbbbbgfffffgfffgfffffffff
+bbbddbbbbbbegffffffgfgffffffffff
+bbdccabbbbbbgfffffffefffffffffff
+bbbaabbbbgggffffffffffffffffffff
+bbbbbbbbgfffffffffffffffffffffff
+bbbbbbbgffffffffffffffffffffffff
+bbbbbbbgffffffffffffffffffffffff
+gggbbbbeffffffffffffffffffffffff
+fffggggaeeefffffffffffffffffffff
+ffffffgbaaagffffffffffffffffffff
+ffffffgbbbbgffffffffffffffffffff
+fffffffggggffffffffffffffeffffff
+fffffffffffffffffffffffeeaeeeeee
+fgfffgffffffffffffffffeeabaeaaae
+ffgfgffffffffffffffffeabbbbbbbbb
+fffeffffffffffffffffgabbbbbbbbbb
+ffffffffffffffffffffgbbbbbbbbbbb
+ffffffffffffffffffffebbbbbbbbbbb
+fffffffffffffffffffgabbbbbbbbbbb
+fffffffffffffffffffebbbbbbbbbbbb
+ffgfffgfffffffffffgabbbbbbbbbbbb
+fffgfgffffffffffffebbbbbbbbbbbbb
+ffffeffffffffffffeabbbbbbbbbbbbb
+fffffffffffffffeeebbbbbbbbbbbbbb
+ffffffffffffffeaabbbbbbbbbbbbbbb
+fffffffffffffgabbbbbbbbbbbbbbbbb

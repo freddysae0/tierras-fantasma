@@ -12,4 +12,4 @@ Estructura:
 
 Qué hay que pintar: [`docs/arte/catalogo-de-assets.md`](../docs/arte/catalogo-de-assets.md).
 
-**Estado:** lote 1a (terreno base v0.1, 36 tiles) hecho.
+**Estado:** lotes 1a y 1b hechos: terreno base v0.1 (36 tiles) y transiciones v0.1 (144 tiles).

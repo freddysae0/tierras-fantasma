@@ -1,0 +1,44 @@
+id: terrain.t.grass_breach_ground@0
+size: 32x32
+kind: tile
+tags: transition
+legend:
+  a = dirt.0
+  b = dirt.1
+  c = dirt.2
+  d = veil.2
+  e = veil.3
+  f = veil.4
+---
+bbcccccccccbbbbbbbbbbbbbbbbbbbbb
+bbbbcccccbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbcccccccbbbbbbbbbbbb
+bbbbbbbbbbbbcccccccccbbbbbbbbbbb
+bbbbbbbbbbbbcccccccccbbbbbbbbbbb
+bcccccbbbbbbcccccccccbbbbbbbbbbb
+cccccccbbbbbbbcccccbbbbbbbbbbbbb
+ccccccccbbbbbbbbbbbbbbbbbbbbbbbb
+ccccccccbbbbbbbbbbbbbbbbbbbbbbbc
+ccccccccbbbbbbbbbbbbbbbbbbbbbbbc
+cccccccaedbbbbbbbbbbbbbbbbbbbbbb
+bcccccbbaedbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbaedbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbaedbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbaedbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbafdbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbaedbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbaedbbbbbbbbbbbbbbbb
+bbbccccccbbbbbaedbbbbbbbbbbbbbbb
+bbcccccccccbbbbaeedbbbbbbbbbbbbb
+bbcccccccccbbbbbbaedbbbbbbbbbbbb

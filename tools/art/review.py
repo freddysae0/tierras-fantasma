@@ -70,6 +70,43 @@ def tile_field(images: list[Image.Image], cols: int, rows: int, seed: int) -> Im
     return field
 
 
+def transition_panel(outputs: list[str]) -> Image.Image:
+    """The 16 corner tiles in a row, and a small map built from random corners.
+
+    Like the world generator: every grid point is terrain A or B, and each cell
+    uses the tile whose index matches its 4 corners (TL + 2TR + 4BL + 8BR).
+    Only the first animation frame is shown.
+    """
+    tiles: dict[int, Image.Image] = {}
+    for output in outputs:
+        index_part = output.split("@")[1]
+        index = int(index_part.split("#")[0])
+        if "#" not in index_part or index_part.endswith("#0"):
+            tiles[index] = load_png(output)
+    strip = Image.new("RGBA", (16 * 34, 32))
+    for i in range(16):
+        strip.alpha_composite(tiles[i], (i * 34, 0))
+    cols, rows = 10, 6
+    rng = random.Random(len(outputs) + len(outputs[0]))
+    # blobs of A rather than pure salt and pepper, so shapes look like terrain
+    points = [[0] * (cols + 1) for _ in range(rows + 1)]
+    for _ in range(4):
+        cx, cy, r = rng.randrange(cols + 1), rng.randrange(rows + 1), rng.uniform(1.2, 2.6)
+        for y in range(rows + 1):
+            for x in range(cols + 1):
+                if (x - cx) ** 2 + (y - cy) ** 2 <= r * r:
+                    points[y][x] = 1
+    world = Image.new("RGBA", (cols * 32, rows * 32))
+    for y in range(rows):
+        for x in range(cols):
+            index = points[y][x] + 2 * points[y][x + 1] + 4 * points[y + 1][x] + 8 * points[y + 1][x + 1]
+            world.alpha_composite(tiles[index], (x * 32, y * 32))
+    panel = Image.new("RGBA", (max(strip.width, world.width), world.height + 40), BACKGROUND)
+    panel.alpha_composite(strip, (0, 0))
+    panel.alpha_composite(world, (0, 40))
+    return panel
+
+
 def make_sheet(prefix: str, ref: Path, scale: int) -> Path:
     report = json.loads((BUILD / "qa.json").read_text(encoding="utf-8"))
     families: dict[str, list[str]] = defaultdict(list)
@@ -84,6 +121,9 @@ def make_sheet(prefix: str, ref: Path, scale: int) -> Path:
 
     panels: list[tuple[str, Image.Image]] = []
     for name, outputs in sorted(families.items()):
+        if name.startswith("terrain.t."):
+            panels.append((name + ("  ✗ QA" if name in failed else ""), transition_panel(outputs)))
+            continue
         images = [load_png(o) for o in sorted(outputs)]
         if images[0].size == (32, 32) and name.startswith("terrain."):
             animated = any("#" in o for o in outputs)

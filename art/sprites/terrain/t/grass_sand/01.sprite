@@ -1,0 +1,46 @@
+id: terrain.t.grass_sand@1
+size: 32x32
+kind: tile
+tags: transition
+legend:
+  a = grass.1
+  b = grass.2
+  c = grass.3
+  d = grass.4
+  e = sand.1
+  f = sand.2
+  g = sand.3
+  h = sand.4
+---
+bbbbbbbbbbbbbbbbbcgggggggggggggg
+bbbbbbbbbbbbbbbbbagggggggggggggg
+bbbbbbbbbbbbbbbbcegggggggggggggg
+bbbbbbbbbbbbbbbbaggggggggggggggg
+bbbbbbbbbbbbbaaaaggggggggggggggg
+bbbbbbbbbbbbcaeegggggggggggggggg
+bbbbbbbbbbbbcggggggggggggggggggg
+bbbbbbbbbbbbbagggggggggggggggggg
+bbbbbbbbbbbbcegggggggggggggggggg
+bbbbbdbbbbbbcggggggggggggggggggg
+bbbbcbcbbbbbcgggggggggggggggghhh
+bbbbbabcbbbbcgggggggggggggggfggg
+bbbbbbbabbbbaggggggggggggggggggg
+bbbbbbbbbbbceggggggggggggggggggg
+aaabbbbbbbaagggggggggggggggggggg
+eeecbbbaaaeegggggggggggggggggggg
+gggaaaaeaegggggggggggggggggggggg
+gggeeaeggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggg
+ggggggggggggggggggggghhhgggggggg
+ggggggggggggggggggggfgggfggggggg
+gggggggggggggggggggggggggggggggg

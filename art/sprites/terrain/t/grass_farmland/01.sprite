@@ -1,0 +1,47 @@
+id: terrain.t.grass_farmland@1
+size: 32x32
+kind: tile
+tags: transition
+legend:
+  a = dirt.1
+  b = dirt.2
+  c = dirt.3
+  d = dirt.4
+  e = dirt.5
+  f = grass.1
+  g = grass.2
+  h = grass.3
+  i = grass.4
+---
+gggggggggggggggggghddddddddddddd
+gggggggggggggggggghccccccedccccc
+gggggggggggggggggghccccccdbccccc
+gggggggggggggggggghccccccccccccc
+gggggggggggggggggffbbbbbbbbbbbbb
+ggggggggggggggggffaaaaaaaaaaaaaa
+ggggggggggggggghaaaaaaaaaaaaaaaa
+gggggggggggggggfbbbbbbbbbbbbbbbb
+ggggggggggggggfadddddddddddddddd
+gggggiggggggghadcccedccccccccccc
+gggghghggfgggghbcccdbccccccccccc
+gggggfgffafgggffcccccccccccccccc
+ggggggfaabafffabbbbbbbbbbbbbbbbb
+ggggffaaaaaaafaaaaaaaaaaaaaaaaaa
+ffffaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaabbbbbbbbbbbbbbbbbbbbbbbbbbbb
+dddddddddddddddddddddddddddddddd
+ccccccedcccccccedccccccccccccccc
+ccccccdbcccccccdbccccccccccccccc
+cccccccccccccccccccccccccccccccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+dddddddddddddddddddddddddddddddd
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb

@@ -121,3 +121,35 @@ class Catalog(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Transitions(unittest.TestCase):
+    """Two corner tiles that share an edge must join without a step."""
+
+    def setUp(self):
+        from gen_transitions import PeriodicNoise, corners_of, mask
+        self.corners_of, self.mask = corners_of, mask
+        coarse, fine = PeriodicNoise(1, 8), PeriodicNoise(2, 4)
+        self.noise = lambda x, y: coarse(x, y) * 0.75 + fine(x, y) * 0.25
+
+    def test_index_is_tl_tr_bl_br(self):
+        self.assertEqual(self.corners_of(0), (0, 0, 0, 0))
+        self.assertEqual(self.corners_of(1), (1, 0, 0, 0))
+        self.assertEqual(self.corners_of(6), (0, 1, 1, 0))
+        self.assertEqual(self.corners_of(15), (1, 1, 1, 1))
+
+    def test_pure_tiles_are_pure(self):
+        self.assertFalse(any(any(r) for r in self.mask(0, self.noise)))
+        self.assertTrue(all(all(r) for r in self.mask(15, self.noise)))
+
+    def test_neighbours_match_along_every_shared_edge(self):
+        masks = {i: self.mask(i, self.noise) for i in range(16)}
+        for left in range(16):
+            for right in range(16):
+                l, r = self.corners_of(left), self.corners_of(right)
+                if (l[1], l[3]) == (r[0], r[2]):  # left's TR, BR are right's TL, BL
+                    steps = sum(masks[left][y][31] != masks[right][y][0] for y in range(32))
+                    self.assertLessEqual(steps, 2, f"{left} | {right}")
+                if (l[2], l[3]) == (r[0], r[1]):  # same, top tile over bottom tile
+                    steps = sum(masks[left][31][x] != masks[right][0][x] for x in range(32))
+                    self.assertLessEqual(steps, 2, f"{left} / {right}")

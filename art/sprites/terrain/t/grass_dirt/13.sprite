@@ -1,0 +1,44 @@
+id: terrain.t.grass_dirt@13
+size: 32x32
+kind: tile
+tags: transition
+legend:
+  a = dirt.3
+  b = dirt.4
+  c = grass.1
+  d = grass.2
+  e = grass.3
+  f = grass.4
+---
+dddddddddddddeaaaaaaaaaaaaaaaaaa
+dddddddddddddeaaaaaaaaaaaaaaaaaa
+ddddddddddddddeeaaaaaaaaaaaaaaaa
+ddddddddddddddddeeaaaaaaaaaaaaaa
+ddddddddddddddddddeaaaaaaaaaaaaa
+dddddddddddddddddddeaaaaaaaaaaaa
+ddddddddddddddddddedeaaaaaaaaaaa
+dddddddddddddddddddedeaabbbbbaaa
+ddddddddddddddddddddcdebbbbbbbaa
+dddddfdddddddddddddddddebbbbbbaa
+ddddededddddddddddddddddebbbbbaa
+dddddcdedddddddddddddddddebbbaaa
+dddddddcddddddddddddddddddeaaaaa
+dddddddddddddddddddddddddddeeeee
+dddddddddddddddddddddddddddddddd
+dddddddddddddddddddddddddddddddd
+dddddddddddddddddddddddddddddddd
+dddddddddddddddddddddddddddddddd
+dddddddddddddddddddddddddddddddd
+dedddedddddddddddddddddddddddddd
+ddededdddddddddddddddddddddddddd
+dddcdddddddddddddddddddddddddddd
+dddddddddddddddddddddddddddddddd
+dddddddddddddddddddddddddddddddd
+dddddddddddddddddddddddddddddddd
+dddddddddddddddddddddddddddddddd
+ddedddeddddddddddddddddddddddddd
+dddededddddddddddddddddddddddddd
+ddddcddddddddddddddddddddddddddd
+dddddddddddddddddddddddddddddddd
+dddddddddddddddddddddddddddddddd
+dddddddddddddddddddddddddddddddd

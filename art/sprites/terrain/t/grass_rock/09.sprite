@@ -1,0 +1,46 @@
+id: terrain.t.grass_rock@9
+size: 32x32
+kind: tile
+tags: transition
+legend:
+  a = grass.1
+  b = grass.2
+  c = grass.3
+  d = grass.4
+  e = rock.1
+  f = rock.2
+  g = rock.3
+  h = rock.4
+---
+bbbbbbbbbbbbbbbbbcgggggggggggggg
+bbbbbbbbbbbbbbbbbcghhhgggggggggg
+bbbbbbbbbbbbbbbbbcaeeegggggggggg
+bbbbbbbbbbbbbbbbbcgggggggggggggg
+bbbbbbbbbbbbbbbbbcgggggggggggggg
+bbbbbbbbbbbbbbbbbagggggggggggggg
+bbbbbbbbbbbbbbbbaegggggggggggggg
+bbbbbbbbbbaaaaaaeggggggggggggggg
+bbbbbbbbbaeeaeeegggggggggggggggg
+bbbbbdbbcegggggggggggggggggggggg
+bbbbcbcbbccccccggggggggggggggggg
+bbbbbabcbbbbbbbccggggggggggggggg
+bbbbbbbabbbbbbbbbccccggggggggggg
+bbbbbbbbbbbbbbbbbbbbcagggggggacc
+bbbbbbbbbbbbbbbbbbbbcggggggggcbb
+bbbbbbbbbbbbbbbbbbbbcgggggggcbbb
+bbbbbbbbbbbbbbbbbbbbcggggggcbbbb
+bbbbbbbbbbbbbbbbbbbbcagggacbbbbb
+aaaaaaabbbbbbbbbbbbbbcccccbbbbbb
+eeeaeeeaaaaaabbbbbbbbbbbbbbbbbbb
+fffffffeaeeeaaaabbbbbbbbbbbbbbbb
+gggggggggggggeeecbbbbbbbbbbbbbbb
+ggggggggggggggggabbbbbbbbbbbbbbb
+ggggggggggggggggecbbbbbbbbbbbbbb
+gggggggggggggggggcbbbbbbbbbbbbbb
+ggggggggggggggggcbbbbbbbbbbbbbbb
+ggggggggggggggacbbbbbbbbbbbbbbbb
+ggggggggggggggcbbbbbbbbbbbbbbbbb
+ggggggggggggggcbbbbbbbbbbbbbbbbb
+gggggggggggggcbbbbbbbbbbbbbbbbbb
+gggggggggggggabbbbbbbbbbbbbbbbbb
+gggggggggggggecbbbbbbbbbbbbbbbbb
