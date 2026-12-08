@@ -26,13 +26,13 @@ func dispatch(opcode: int, payload: PackedByteArray) -> Result:
 		log_event.call("net.packet_dropped", {"opcode": "0x%04X" % opcode, "reason": "unknown"})
 		return Result.DROPPED_UNKNOWN
 	var name := Opcodes.name_of(opcode)
-	if state < Opcodes.MIN_STATE[opcode]:
-		log_event.call("net.packet_dropped", {"opcode": name, "reason": "state", "state": state})
-		return Result.DROPPED_STATE
 	if not _handlers.has(opcode):
 		# Not an error: several dispatchers (one per screen or system) listen to
 		# the same connection and each handles its own opcodes.
 		return Result.NO_HANDLER
+	if state < Opcodes.MIN_STATE[opcode]:
+		log_event.call("net.packet_dropped", {"opcode": name, "reason": "state", "state": state})
+		return Result.DROPPED_STATE
 	var fields: Variant = PacketCodec.read_fields(opcode, payload)
 	if fields == null:
 		log_event.call("net.packet_dropped", {"opcode": name, "reason": "malformed", "size": payload.size()})

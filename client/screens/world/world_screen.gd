@@ -7,6 +7,10 @@ extends Node2D
 const SELECT := "res://screens/character_select/character_select.tscn"
 const TARGET_RANGE := 30.0  # tiles, for Tab
 const CLICK_RADIUS := 0.8  # tiles around an entity that select it
+## After a slow frame, catch up at most this many movement ticks: the server
+## accepts 4 inputs per tick and keeps 10 in its queue (21); a bigger burst
+## would be dropped there and corrected back here.
+const MAX_TICKS_PER_FRAME := 3
 
 var controller: WorldController
 var view := WorldView.new()
@@ -114,7 +118,7 @@ func _on_move_ack(fields: Dictionary) -> void:
 func _process(delta: float) -> void:
 	if player == null:
 		return
-	_tick_accumulator += delta
+	_tick_accumulator = minf(_tick_accumulator + delta, Movement.TICK_SECONDS * MAX_TICKS_PER_FRAME)
 	while _tick_accumulator >= Movement.TICK_SECONDS:
 		_tick_accumulator -= Movement.TICK_SECONDS
 		player.tick(_input_direction())

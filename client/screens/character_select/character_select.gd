@@ -92,7 +92,9 @@ func _auto_create(spec: Dictionary) -> void:
 	creator.set_race(spec["race_id"])
 	creator.set_class(spec["class_id"])
 	creator.status_changed.connect(func(key: String, is_error: bool) -> void: UiKit.show_status(_status, key, is_error))
-	creator.created.connect(func(_guid: int) -> void: controller.refresh())
+	creator.created.connect(func(_guid: int) -> void:
+		remove_meta("auto_creator")  # done: stop listening to the connection
+		controller.refresh())
 	creator.create(spec["name"])
 	set_meta("auto_creator", creator)  # keep it alive until the answer arrives
 
