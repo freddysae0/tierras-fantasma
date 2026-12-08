@@ -48,6 +48,15 @@ enum ObjectType { OBJECT_PLAYER = 0, OBJECT_NPC = 1, OBJECT_CREATURE = 2, OBJECT
 ## Postura de un personaje (03, R9-R10): sentado regenera ×1,33 fuera de combate.
 enum StandState { STAND_STATE_STAND = 0, STAND_STATE_SIT = 1 }
 
+## Quién mató al personaje (07, R2): de él depende la durabilidad y el retraso JcJ.
+enum KillerType { KILLER_CREATURE = 0, KILLER_PLAYER = 1, KILLER_ENVIRONMENT = 2 }
+
+## Cómo volvió a la vida el personaje (07, SMSG_RESURRECTED).
+enum ResurrectSource { RESURRECT_CORPSE = 0, RESURRECT_SPIRIT_HEALER = 1, RESURRECT_SPELL = 2 }
+
+## Motivo por el que el servidor rechaza una acción de muerte (SMSG_DEATH_ACTION_FAILED).
+enum DeathActionError { DEATH_ERR_NOT_CORPSE = 0, DEATH_ERR_NOT_GHOST = 1, DEATH_ERR_NOT_DEAD = 2, DEATH_ERR_TOO_FAR = 3, DEATH_ERR_RECLAIM_DELAY = 4, DEATH_ERR_NO_SPIRIT_HEALER = 5, DEATH_ERR_NO_REQUEST = 6, DEATH_ERR_REQUEST_EXPIRED = 7, DEATH_ERR_RATE_LIMITED = 8 }
+
 ## Motivo de SMSG_INVENTORY_ERROR (10-inventario-y-equipo.md, R25). Los textos para el jugador van en la tabla de textos del cliente.
 enum InventoryError { INV_ITEM_NOT_FOUND = 0, INV_INVALID_SLOT = 1, INV_WRONG_SLOT = 2, INV_NOT_EQUIPPABLE = 3, INV_CANT_EQUIP_LEVEL = 4, INV_CANT_EQUIP_PROFICIENCY = 5, INV_CANT_EQUIP_IN_COMBAT = 6, INV_CANT_DUAL_WIELD = 7, INV_FULL = 8, INV_BAG_NOT_EMPTY = 9, INV_NOT_A_BAG = 10, INV_INVALID_COUNT = 11, INV_CANT_STACK = 12, INV_CONFIRM_REQUIRED = 13, INV_DEAD = 14, INV_INTERNAL_ERROR = 15 }
 
@@ -104,6 +113,17 @@ const SMSG_UNIT_HEALTH := 0x0301  # worldserver
 const CMSG_REQUEST_STATS := 0x0302  # worldserver
 const CMSG_STAND_STATE_CHANGE := 0x0303  # worldserver
 const SMSG_STAND_STATE_UPDATE := 0x0304  # worldserver
+const SMSG_PLAYER_DIED := 0x0700  # worldserver
+const SMSG_UNIT_DIED := 0x0701  # worldserver
+const CMSG_REPOP_REQUEST := 0x0702  # worldserver
+const SMSG_DEATH_RELEASE_LOC := 0x0703  # worldserver
+const SMSG_CORPSE_LOCATION := 0x0704  # worldserver
+const CMSG_RECLAIM_CORPSE := 0x0705  # worldserver
+const CMSG_SPIRIT_HEALER_ACTIVATE := 0x0706  # worldserver
+const SMSG_RESURRECT_REQUEST := 0x0707  # worldserver
+const CMSG_RESURRECT_RESPONSE := 0x0708  # worldserver
+const SMSG_RESURRECTED := 0x0709  # worldserver
+const SMSG_DEATH_ACTION_FAILED := 0x070A  # worldserver
 const CMSG_ITEM_QUERY := 0x0900  # worldserver
 const SMSG_ITEM_QUERY_RESPONSE := 0x0901  # worldserver
 const SMSG_ITEM_INSTANCE_DATA := 0x0902  # worldserver
@@ -165,6 +185,17 @@ const NAMES := {
 	CMSG_REQUEST_STATS: "CMSG_REQUEST_STATS",
 	CMSG_STAND_STATE_CHANGE: "CMSG_STAND_STATE_CHANGE",
 	SMSG_STAND_STATE_UPDATE: "SMSG_STAND_STATE_UPDATE",
+	SMSG_PLAYER_DIED: "SMSG_PLAYER_DIED",
+	SMSG_UNIT_DIED: "SMSG_UNIT_DIED",
+	CMSG_REPOP_REQUEST: "CMSG_REPOP_REQUEST",
+	SMSG_DEATH_RELEASE_LOC: "SMSG_DEATH_RELEASE_LOC",
+	SMSG_CORPSE_LOCATION: "SMSG_CORPSE_LOCATION",
+	CMSG_RECLAIM_CORPSE: "CMSG_RECLAIM_CORPSE",
+	CMSG_SPIRIT_HEALER_ACTIVATE: "CMSG_SPIRIT_HEALER_ACTIVATE",
+	SMSG_RESURRECT_REQUEST: "SMSG_RESURRECT_REQUEST",
+	CMSG_RESURRECT_RESPONSE: "CMSG_RESURRECT_RESPONSE",
+	SMSG_RESURRECTED: "SMSG_RESURRECTED",
+	SMSG_DEATH_ACTION_FAILED: "SMSG_DEATH_ACTION_FAILED",
 	CMSG_ITEM_QUERY: "CMSG_ITEM_QUERY",
 	SMSG_ITEM_QUERY_RESPONSE: "SMSG_ITEM_QUERY_RESPONSE",
 	SMSG_ITEM_INSTANCE_DATA: "SMSG_ITEM_INSTANCE_DATA",
@@ -227,6 +258,17 @@ const MIN_STATE := {
 	CMSG_REQUEST_STATS: STATE_IN_WORLD,
 	CMSG_STAND_STATE_CHANGE: STATE_IN_WORLD,
 	SMSG_STAND_STATE_UPDATE: STATE_IN_WORLD,
+	SMSG_PLAYER_DIED: STATE_IN_WORLD,
+	SMSG_UNIT_DIED: STATE_IN_WORLD,
+	CMSG_REPOP_REQUEST: STATE_IN_WORLD,
+	SMSG_DEATH_RELEASE_LOC: STATE_IN_WORLD,
+	SMSG_CORPSE_LOCATION: STATE_IN_WORLD,
+	CMSG_RECLAIM_CORPSE: STATE_IN_WORLD,
+	CMSG_SPIRIT_HEALER_ACTIVATE: STATE_IN_WORLD,
+	SMSG_RESURRECT_REQUEST: STATE_IN_WORLD,
+	CMSG_RESURRECT_RESPONSE: STATE_IN_WORLD,
+	SMSG_RESURRECTED: STATE_IN_WORLD,
+	SMSG_DEATH_ACTION_FAILED: STATE_IN_WORLD,
 	CMSG_ITEM_QUERY: STATE_IN_WORLD,
 	SMSG_ITEM_QUERY_RESPONSE: STATE_IN_WORLD,
 	SMSG_ITEM_INSTANCE_DATA: STATE_IN_WORLD,
@@ -289,6 +331,17 @@ const SERVICE := {
 	CMSG_REQUEST_STATS: "worldserver",
 	CMSG_STAND_STATE_CHANGE: "worldserver",
 	SMSG_STAND_STATE_UPDATE: "worldserver",
+	SMSG_PLAYER_DIED: "worldserver",
+	SMSG_UNIT_DIED: "worldserver",
+	CMSG_REPOP_REQUEST: "worldserver",
+	SMSG_DEATH_RELEASE_LOC: "worldserver",
+	SMSG_CORPSE_LOCATION: "worldserver",
+	CMSG_RECLAIM_CORPSE: "worldserver",
+	CMSG_SPIRIT_HEALER_ACTIVATE: "worldserver",
+	SMSG_RESURRECT_REQUEST: "worldserver",
+	CMSG_RESURRECT_RESPONSE: "worldserver",
+	SMSG_RESURRECTED: "worldserver",
+	SMSG_DEATH_ACTION_FAILED: "worldserver",
 	CMSG_ITEM_QUERY: "worldserver",
 	SMSG_ITEM_QUERY_RESPONSE: "worldserver",
 	SMSG_ITEM_INSTANCE_DATA: "worldserver",
@@ -351,6 +404,17 @@ const FIELDS := {
 	CMSG_REQUEST_STATS: [],
 	CMSG_STAND_STATE_CHANGE: [["state", "u8"]],
 	SMSG_STAND_STATE_UPDATE: [["guid", "u64"], ["state", "u8"]],
+	SMSG_PLAYER_DIED: [["killer_guid", "u64"], ["killer_type", "u8"], ["durability_lost_pct", "u8"], ["auto_release_in_ms", "u32"]],
+	SMSG_UNIT_DIED: [["guid", "u64"], ["killer_guid", "u64"]],
+	CMSG_REPOP_REQUEST: [],
+	SMSG_DEATH_RELEASE_LOC: [["map_id", "u32"], ["x", "f32"], ["y", "f32"]],
+	SMSG_CORPSE_LOCATION: [["map_id", "u32"], ["x", "f32"], ["y", "f32"], ["reclaim_in_ms", "u32"]],
+	CMSG_RECLAIM_CORPSE: [],
+	CMSG_SPIRIT_HEALER_ACTIVATE: [["npc_guid", "u64"]],
+	SMSG_RESURRECT_REQUEST: [["caster_guid", "u64"], ["caster_name", "string"], ["spell_id", "u32"], ["expires_in_ms", "u32"]],
+	CMSG_RESURRECT_RESPONSE: [["caster_guid", "u64"], ["accept", "u8"]],
+	SMSG_RESURRECTED: [["map_id", "u32"], ["x", "f32"], ["y", "f32"], ["health", "u32"], ["power", "u32"], ["source", "u8"]],
+	SMSG_DEATH_ACTION_FAILED: [["error", "u8"], ["wait_ms", "u32"]],
 	CMSG_ITEM_QUERY: [["entry", "u32"]],
 	SMSG_ITEM_QUERY_RESPONSE: [["entry", "u32"], ["found", "u8"], ["name", "string"], ["description", "string"], ["quality", "u8"], ["item_class", "u8"], ["item_subclass", "u8"], ["inventory_type", "u8"], ["item_level", "u16"], ["required_level", "u8"], ["allowed_classes", "u32"], ["allowed_races", "u32"], ["bonding", "u8"], ["max_stack", "u32"], ["max_count", "u16"], ["unique_equipped", "u8"], ["bag_slots", "u8"], ["buy_price", "u32"], ["sell_price", "u32"], ["armor", "u32"], ["block", "u32"], ["damage_min", "u32"], ["damage_max", "u32"], ["weapon_speed_ms", "u32"], ["max_durability", "u32"], ["stats", "array", [["type", "u8"], ["value", "i32"]]], ["icon_key", "string"], ["display_id", "u32"], ["flags", "u32"]],
 	SMSG_ITEM_INSTANCE_DATA: [["item_guid", "u64"], ["entry", "u32"], ["count", "u32"], ["durability", "u32"], ["max_durability", "u32"], ["bound", "u8"], ["charges", "u16"], ["creator_guid", "u64"]],

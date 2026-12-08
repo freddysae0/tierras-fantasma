@@ -26,6 +26,9 @@ public:
     virtual void learn_spell(Player& player, std::uint32_t spell_id) = 0;
     // Sum of an aura modifier on a stat (03 reads it to compute totals).
     virtual std::int32_t aura_stat_modifier(const Entity& unit, std::uint8_t stat) const = 0;
+    // Added by 07 (death): removes every aura except PERSISTS_THROUGH_DEATH ones.
+    // Default no-op so older fakes keep compiling; 06 overrides it.
+    virtual void remove_auras_on_death(Entity& /*unit*/) {}
 };
 
 }  // namespace tf

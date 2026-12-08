@@ -29,6 +29,9 @@ public:
     // Threat (08 uses it for creature AI).
     virtual void add_threat(Entity& creature, const Entity& source, float amount) = 0;
     virtual ObjectGuid top_threat(const Entity& creature) const = 0;
+    // Added by 07 (death): stops auto attack and casts, and removes the unit from
+    // every threat list (R1). Default no-op so older fakes keep compiling; 05 overrides it.
+    virtual void stop_combat(Entity& /*unit*/) {}
 };
 
 }  // namespace tf

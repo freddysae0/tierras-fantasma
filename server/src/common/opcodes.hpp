@@ -125,6 +125,33 @@ enum class StandState : std::uint8_t {
     STAND_STATE_SIT = 1,
 };
 
+// Quién mató al personaje (07, R2): de él depende la durabilidad y el retraso JcJ.
+enum class KillerType : std::uint8_t {
+    KILLER_CREATURE = 0,
+    KILLER_PLAYER = 1,
+    KILLER_ENVIRONMENT = 2,
+};
+
+// Cómo volvió a la vida el personaje (07, SMSG_RESURRECTED).
+enum class ResurrectSource : std::uint8_t {
+    RESURRECT_CORPSE = 0,
+    RESURRECT_SPIRIT_HEALER = 1,
+    RESURRECT_SPELL = 2,
+};
+
+// Motivo por el que el servidor rechaza una acción de muerte (SMSG_DEATH_ACTION_FAILED).
+enum class DeathActionError : std::uint8_t {
+    DEATH_ERR_NOT_CORPSE = 0,
+    DEATH_ERR_NOT_GHOST = 1,
+    DEATH_ERR_NOT_DEAD = 2,
+    DEATH_ERR_TOO_FAR = 3,
+    DEATH_ERR_RECLAIM_DELAY = 4,
+    DEATH_ERR_NO_SPIRIT_HEALER = 5,
+    DEATH_ERR_NO_REQUEST = 6,
+    DEATH_ERR_REQUEST_EXPIRED = 7,
+    DEATH_ERR_RATE_LIMITED = 8,
+};
+
 // Motivo de SMSG_INVENTORY_ERROR (10-inventario-y-equipo.md, R25). Los textos para el jugador van en la tabla de textos del cliente.
 enum class InventoryError : std::uint8_t {
     INV_ITEM_NOT_FOUND = 0,
@@ -233,6 +260,17 @@ enum class Opcode : std::uint16_t {
     CMSG_REQUEST_STATS = 0x0302,  // worldserver · sin campos
     CMSG_STAND_STATE_CHANGE = 0x0303,  // worldserver · state:StandState
     SMSG_STAND_STATE_UPDATE = 0x0304,  // worldserver · guid:u64, state:StandState
+    SMSG_PLAYER_DIED = 0x0700,  // worldserver · killer_guid:u64, killer_type:KillerType, durability_lost_pct:u8, auto_release_in_ms:u32
+    SMSG_UNIT_DIED = 0x0701,  // worldserver · guid:u64, killer_guid:u64
+    CMSG_REPOP_REQUEST = 0x0702,  // worldserver · sin campos
+    SMSG_DEATH_RELEASE_LOC = 0x0703,  // worldserver · map_id:u32, x:f32, y:f32
+    SMSG_CORPSE_LOCATION = 0x0704,  // worldserver · map_id:u32, x:f32, y:f32, reclaim_in_ms:u32
+    CMSG_RECLAIM_CORPSE = 0x0705,  // worldserver · sin campos
+    CMSG_SPIRIT_HEALER_ACTIVATE = 0x0706,  // worldserver · npc_guid:u64
+    SMSG_RESURRECT_REQUEST = 0x0707,  // worldserver · caster_guid:u64, caster_name:string, spell_id:u32, expires_in_ms:u32
+    CMSG_RESURRECT_RESPONSE = 0x0708,  // worldserver · caster_guid:u64, accept:u8
+    SMSG_RESURRECTED = 0x0709,  // worldserver · map_id:u32, x:f32, y:f32, health:u32, power:u32, source:ResurrectSource
+    SMSG_DEATH_ACTION_FAILED = 0x070A,  // worldserver · error:DeathActionError, wait_ms:u32
     CMSG_ITEM_QUERY = 0x0900,  // worldserver · entry:u32
     SMSG_ITEM_QUERY_RESPONSE = 0x0901,  // worldserver · entry:u32, found:u8, name:string, description:string, quality:u8, item_class:u8, item_subclass:u8, inventory_type:u8, item_level:u16, required_level:u8, allowed_classes:u32, allowed_races:u32, bonding:u8, max_stack:u32, max_count:u16, unique_equipped:u8, bag_slots:u8, buy_price:u32, sell_price:u32, armor:u32, block:u32, damage_min:u32, damage_max:u32, weapon_speed_ms:u32, max_durability:u32, stats:[type:u8, value:i32], icon_key:string, display_id:u32, flags:u32
     SMSG_ITEM_INSTANCE_DATA = 0x0902,  // worldserver · item_guid:u64, entry:u32, count:u32, durability:u32, max_durability:u32, bound:u8, charges:u16, creator_guid:u64
@@ -297,6 +335,17 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::CMSG_REQUEST_STATS: return 2;
         case Opcode::CMSG_STAND_STATE_CHANGE: return 2;
         case Opcode::SMSG_STAND_STATE_UPDATE: return 2;
+        case Opcode::SMSG_PLAYER_DIED: return 2;
+        case Opcode::SMSG_UNIT_DIED: return 2;
+        case Opcode::CMSG_REPOP_REQUEST: return 2;
+        case Opcode::SMSG_DEATH_RELEASE_LOC: return 2;
+        case Opcode::SMSG_CORPSE_LOCATION: return 2;
+        case Opcode::CMSG_RECLAIM_CORPSE: return 2;
+        case Opcode::CMSG_SPIRIT_HEALER_ACTIVATE: return 2;
+        case Opcode::SMSG_RESURRECT_REQUEST: return 2;
+        case Opcode::CMSG_RESURRECT_RESPONSE: return 2;
+        case Opcode::SMSG_RESURRECTED: return 2;
+        case Opcode::SMSG_DEATH_ACTION_FAILED: return 2;
         case Opcode::CMSG_ITEM_QUERY: return 2;
         case Opcode::SMSG_ITEM_QUERY_RESPONSE: return 2;
         case Opcode::SMSG_ITEM_INSTANCE_DATA: return 2;
@@ -361,6 +410,17 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::CMSG_REQUEST_STATS: return "CMSG_REQUEST_STATS";
         case Opcode::CMSG_STAND_STATE_CHANGE: return "CMSG_STAND_STATE_CHANGE";
         case Opcode::SMSG_STAND_STATE_UPDATE: return "SMSG_STAND_STATE_UPDATE";
+        case Opcode::SMSG_PLAYER_DIED: return "SMSG_PLAYER_DIED";
+        case Opcode::SMSG_UNIT_DIED: return "SMSG_UNIT_DIED";
+        case Opcode::CMSG_REPOP_REQUEST: return "CMSG_REPOP_REQUEST";
+        case Opcode::SMSG_DEATH_RELEASE_LOC: return "SMSG_DEATH_RELEASE_LOC";
+        case Opcode::SMSG_CORPSE_LOCATION: return "SMSG_CORPSE_LOCATION";
+        case Opcode::CMSG_RECLAIM_CORPSE: return "CMSG_RECLAIM_CORPSE";
+        case Opcode::CMSG_SPIRIT_HEALER_ACTIVATE: return "CMSG_SPIRIT_HEALER_ACTIVATE";
+        case Opcode::SMSG_RESURRECT_REQUEST: return "SMSG_RESURRECT_REQUEST";
+        case Opcode::CMSG_RESURRECT_RESPONSE: return "CMSG_RESURRECT_RESPONSE";
+        case Opcode::SMSG_RESURRECTED: return "SMSG_RESURRECTED";
+        case Opcode::SMSG_DEATH_ACTION_FAILED: return "SMSG_DEATH_ACTION_FAILED";
         case Opcode::CMSG_ITEM_QUERY: return "CMSG_ITEM_QUERY";
         case Opcode::SMSG_ITEM_QUERY_RESPONSE: return "SMSG_ITEM_QUERY_RESPONSE";
         case Opcode::SMSG_ITEM_INSTANCE_DATA: return "SMSG_ITEM_INSTANCE_DATA";
