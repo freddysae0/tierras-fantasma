@@ -227,8 +227,8 @@ def client_spells(_data):
     """client/data/spells.json: lo que el cliente necesita de cada hechizo para
     la barra de acción y el libro (server/data/s06_spells): nombre y
     descripción, clase, objetivo, alcance, tiempo de lanzamiento, coste e icono.
-    El icono sale de los 8 icon.skill.<clase>@* del arte, en orden de nivel,
-    hasta que los datos de los hechizos lleven su propio icon_key."""
+    El icono es el icon_key del hechizo (elegido por su significado); si falta,
+    uno de los 8 icon.skill.<clase>@* del arte en orden de nivel."""
     base = ROOT / "server" / "data" / "s06_spells"
     texts = json.loads((base / "texts_es.json").read_text(encoding="utf-8"))
     icons_dir = ROOT / "client" / "assets" / "icons"
@@ -246,7 +246,7 @@ def client_spells(_data):
         for i, sp in enumerate(spells):
             text = texts.get(str(sp["spell_id"]), {})
             passive = "PASSIVE" in sp.get("attributes", [])
-            icon = icon_names[(i - passive_count) % len(icon_names)] if icon_names and not passive else ""
+            icon = sp.get("icon_key") or (icon_names[(i - passive_count) % len(icon_names)] if icon_names and not passive else "")
             passive_count += int(passive)
             out[str(sp["spell_id"])] = {
                 "name": text.get("name", str(sp["spell_id"])), "description": text.get("description", ""),
@@ -266,6 +266,7 @@ TARGETS = {
     "client/data/terrain.json": shared_copy("terrain.json"),
     "client/data/world_objects.json": shared_copy("world_objects.json"),
     "client/data/spells.json": client_spells,
+    "client/data/reputation.json": shared_copy("reputation.json"),
 }
 
 
