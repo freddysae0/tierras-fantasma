@@ -157,13 +157,13 @@ TF_TEST(creatures_gossip_close_option_and_rate_limit) {
     auto menu = menu_of(client);
     TF_CHECK(menu.has_value());
     if (menu) {
-        // VENDOR + INNKEEPER from the flags, then the TEXT option of menu 2.
-        TF_CHECK_EQ(menu->options.size(), 3u);
+        // VENDOR + INNKEEPER + QUEST_GIVER from the flags, then the TEXT option of menu 2.
+        TF_CHECK_EQ(menu->options.size(), 4u);
         TF_CHECK_EQ(menu->text_key, std::string("gossip.greeting.innkeeper"));
     }
     std::size_t events = 0;
     f.tw.world().events().subscribe<GossipOptionSelected>([&](const GossipOptionSelected&) { ++events; });
-    select(client, innkeeper.guid(), 2);  // TEXT: nothing to open
+    select(client, innkeeper.guid(), 3);  // TEXT: nothing to open
     f.tw.tick();
     TF_CHECK_EQ(events, 0u);
 }

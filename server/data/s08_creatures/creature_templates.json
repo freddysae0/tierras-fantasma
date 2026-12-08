@@ -260,7 +260,8 @@
       "faction": "SEAL",
       "type": "HUMANOID",
       "npc_flags": [
-        "GUARD"
+        "GUARD",
+        "QUEST_GIVER"
       ],
       "flags_extra": [
         "GUARD",
@@ -306,7 +307,8 @@
       "ai_type": "DEFENSIVE",
       "npc_flags": [
         "INNKEEPER",
-        "VENDOR"
+        "VENDOR",
+        "QUEST_GIVER"
       ],
       "flags_extra": [
         "CIVILIAN",
@@ -385,7 +387,8 @@
       "faction": "VEIL",
       "type": "HUMANOID",
       "npc_flags": [
-        "GUARD"
+        "GUARD",
+        "QUEST_GIVER"
       ],
       "flags_extra": [
         "GUARD",
@@ -431,7 +434,8 @@
       "ai_type": "DEFENSIVE",
       "npc_flags": [
         "INNKEEPER",
-        "VENDOR"
+        "VENDOR",
+        "QUEST_GIVER"
       ],
       "flags_extra": [
         "CIVILIAN",
