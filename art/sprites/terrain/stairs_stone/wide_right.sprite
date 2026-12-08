@@ -1,0 +1,76 @@
+id: terrain.stairs_stone@wide_right
+size: 32x64
+kind: object
+tags: ground-decal
+legend:
+  . = clear
+  a = flagstone.0
+  b = flagstone.1
+  c = flagstone.2
+  d = flagstone.3
+  e = flagstone.4
+---
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeaab.
+ddddddddddddddddddddddddddddaab.
+ddddddddddddddddddddddddddddaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaab.
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeaab.
+ddddddddddddddddddddddddddddaab.
+ddddddddddddddddddddddddddddaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaab.
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeaab.
+ddddddddddddddddddddddddddddaab.
+ddddddddddddddddddddddddddddaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaab.
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeaab.
+ddddddddddddddddddddddddddddaab.
+ddddddddddddddddddddddddddddaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaab.
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeaab.
+ddddddddddddddddddddddddddddaab.
+ddddddddddddddddddddddddddddaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaab.
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeaab.
+ddddddddddddddddddddddddddddaab.
+ddddddddddddddddddddddddddddaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaab.
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeaab.
+ddddddddddddddddddddddddddddaab.
+ddddddddddddddddddddddddddddaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaab.
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeaab.
+ddddddddddddddddddddddddddddaab.
+ddddddddddddddddddddddddddddaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+ccccccccccccccccccccccccccccaab.
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaab.

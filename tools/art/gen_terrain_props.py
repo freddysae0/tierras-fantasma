@@ -291,6 +291,94 @@ def path_marks() -> dict[str, Canvas]:
     return marks
 
 
+# ------------------------------------------------------------------ other cliffs, by recolouring
+
+# The other cliffs share the dirt cliff's drawing; only the materials change.
+# Each map says which palette name replaces which (grass = the top, dirt = the wall).
+CLIFF_MATERIALS = {
+    "cliff_rock": {**{f"grass.{i}": f"rock.{min(i + 1, 5)}" for i in range(6)},
+                   **{f"dirt.{i}": f"rock.{i}" for i in range(6)},
+                   "wood.1": "rock.1", "rock.3": "rock.4", "rock.4": "rock.5"},
+    "cliff_snow": {**{f"grass.{i}": f"snow.{min(i + 1, 5)}" for i in range(6)},
+                   **{f"dirt.{i}": f"rock.{i}" for i in range(6)},
+                   "wood.1": "snow.2", "rock.3": "snow.3", "rock.4": "snow.4"},
+    "cliff_basalt": {**{f"grass.{i}": f"ash.{min(i + 1, 5)}" for i in range(6)},
+                     **{f"dirt.{i}": f"basalt.{i}" for i in range(6)},
+                     "wood.1": "lava.2", "rock.3": "basalt.4", "rock.4": "basalt.5"},
+    "cliff_cave": {**{f"grass.{i}": f"cave.{i}" for i in range(6)},
+                   **{f"dirt.{i}": f"cave.{min(i + 1, 5)}" for i in range(6)},
+                   "wood.1": "cave.0", "rock.3": "cave.4", "rock.4": "cave.5"},
+}
+
+
+def recolour(canvas: Canvas, mapping: dict[str, str]) -> Canvas:
+    out = canvas.copy()
+    out.cells = [[mapping.get(name, name) for name in row] for row in out.cells]
+    return out
+
+
+# ------------------------------------------------------------------ waterfall (animated)
+
+def waterfall(part: str) -> list[list[list[str]]]:
+    """head (water going over the edge), body (falling water) and foot (splash).
+    The falling streaks move down 8 px per frame: 4 frames make one 32 px loop."""
+    rng = rng_for("waterfall")
+    columns = [(x, rng.choice(["water.3", "water.4", "water.4", "water.5"]), rng.randrange(32)) for x in range(4, S - 4)]
+    frames = []
+    for f in range(4):
+        c = overlay()
+        for x, shade, phase in columns:
+            for y in range(S):
+                streak = (y - f * 8 + phase) % 32 < 10
+                c.set(x, y, shade if streak else "water.2")
+            c.set(3, 0, "water.1"); c.set(S - 4, 0, "water.1")
+        for y in range(S):
+            c.set(3, y, "water.1"); c.set(S - 4, y, "water.1")  # sides of the fall
+        if part == "head":
+            for y in range(6):
+                for x in range(3, S - 3):
+                    c.set(x, y, "water.4" if y < 2 else "water.3")
+            for x in range(3, S - 3):
+                c.set(x, 6, "water.5")  # the lip where it tips over
+        if part == "foot":
+            for y in range(S - 12, S):
+                for x in range(1, S - 1):
+                    bubble = (x * 7 + y * 5 + f * 3) % 6
+                    if bubble < 2:
+                        c.set(x, y, "bloom_white.3")
+                    elif bubble < 4:
+                        c.set(x, y, "water.5")
+                    else:
+                        c.set(x, y, "water.4")
+        frames.append(c.rows())
+    return frames
+
+
+# ------------------------------------------------------------------ stone stairs
+
+def stairs(kind: str) -> Canvas:
+    """32 x 64 flights of steps up a cliff face: single, or the left/right half
+    of a wide flight. Each step: lit tread on top, darker riser below."""
+    c = Canvas(S, 64, CLEAR)
+    left = 3 if kind in ("single", "wide_left") else 0
+    right = S - 4 if kind in ("single", "wide_right") else S
+    for y in range(64):
+        step = y % 8
+        for x in range(left, right):
+            name = "flagstone.4" if step == 0 else "flagstone.3" if step < 3 else "flagstone.2" if step < 7 else "flagstone.0"
+            c.set(x, y, name)
+    if kind in ("single", "wide_left"):
+        for y in range(64):
+            c.set(left - 1, y, "flagstone.0"); c.set(left - 2, y, "flagstone.1"); c.set(left - 3, y, "flagstone.2")
+    if kind in ("single", "wide_right"):
+        for y in range(64):
+            c.set(right, y, "flagstone.0"); c.set(right + 1, y, "flagstone.0"); c.set(right + 2, y, "flagstone.1")
+    return c
+
+
+STONE_BRIDGE = {"wood.1": "flagstone.0", "wood.2": "flagstone.1", "wood.3": "flagstone.2", "wood.4": "flagstone.4"}
+
+
 # ------------------------------------------------------------------ write
 
 def main() -> None:
@@ -298,11 +386,24 @@ def main() -> None:
     for name, canvas in cliff_pieces().items():
         from_pixels(f"terrain.cliff_dirt@{name}", "tile", [canvas.rows()], ["overlay"]).save(OUT / "cliff_dirt" / f"{name}.sprite")
         count += 1
+    dirt_cliff = cliff_pieces()
+    for material, mapping in CLIFF_MATERIALS.items():
+        for name, canvas in dirt_cliff.items():
+            from_pixels(f"terrain.{material}@{name}", "tile", [recolour(canvas, mapping).rows()], ["overlay"]).save(OUT / material / f"{name}.sprite")
+            count += 1
     for direction in ("h", "v"):
         for part in ("start", "mid", "end"):
             sprite = from_pixels(f"terrain.bridge_wood@{direction}_{part}", "tile", [bridge(direction, part).rows()], ["overlay"])
             sprite.save(OUT / "bridge_wood" / f"{direction}_{part}.sprite")
-            count += 1
+            stone = from_pixels(f"terrain.bridge_stone@{direction}_{part}", "tile", [recolour(bridge(direction, part), STONE_BRIDGE).rows()], ["overlay"])
+            stone.save(OUT / "bridge_stone" / f"{direction}_{part}.sprite")
+            count += 2
+    for part in ("head", "body", "foot"):
+        from_pixels(f"terrain.waterfall@{part}", "tile", waterfall(part), ["overlay"]).save(OUT / "waterfall" / f"{part}.sprite")
+        count += 1
+    for kind in ("single", "wide_left", "wide_right"):
+        from_pixels(f"terrain.stairs_stone@{kind}", "object", [stairs(kind).rows()], ["ground-decal"]).save(OUT / "stairs_stone" / f"{kind}.sprite")
+        count += 1
     for name, canvas in path_marks().items():
         from_pixels(f"terrain.path_decal@{name}", "object", [canvas.rows()], ["ground-decal"]).save(OUT / "path_decal" / f"{name}.sprite")
         count += 1

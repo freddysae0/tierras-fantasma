@@ -62,6 +62,29 @@ PAIRS = [
     Pair("grass", "farmland", ["grass.1"], "grass.3", "dirt.1", fringe="grass.1"),
     Pair("grass", "breach_ground", ["grass.1"], "grass.3", "dirt.0", fringe="grass.1", name="grass_breach"),
     Pair("grass", "water_shallow", ["dirt.3", "dirt.1"], "grass.3", "water.2", "water.4"),
+    # v0.2
+    Pair("grass", "grass_dry", ["grass.1"], "grass.3", "grass_dry.1", fringe="grass.1"),
+    Pair("grass", "moss", ["grass.1"], "grass.3", "moss.1", fringe="grass.1"),
+    Pair("grass", "mud", ["grass.1"], "grass.3", "mud.0", fringe="grass.1"),
+    Pair("mud", "water_swamp", ["mud.1"], "mud.3", "swamp.0", "swamp.3"),
+    Pair("snow", "grass", ["snow.3"], "snow.5", "grass.1"),
+    Pair("snow", "rock", ["snow.3"], "snow.5", "rock.1"),
+    Pair("snow", "moss", ["snow.3"], "snow.5", "moss.1"),
+    Pair("ice", "water_deep", ["ice.2"], "ice.5", "water.0", "water.3"),
+    Pair("grass_dry", "desert", ["grass_dry.1"], "grass_dry.4", "desert.2", fringe="grass_dry.1"),
+    Pair("desert", "rock", ["desert.2"], "desert.4", "rock.1"),
+    Pair("ash", "rock", ["ash.1"], "ash.3", "rock.1"),
+    Pair("ash", "lava", ["basalt.1", "basalt.0"], "ash.3", "lava.1", "lava.4"),
+    Pair("moss", "rock", ["moss.1"], "moss.3", "rock.1"),
+    Pair("grass", "flagstone", ["grass.1"], "grass.3", "flagstone.0", fringe="grass.1"),
+    Pair("dirt", "cobble", ["dirt.2"], "dirt.4", "rock.1"),
+    Pair("cave", "rock", ["cave.1"], "cave.3", "rock.1"),
+    # v0.3
+    Pair("grass", "white_stone", ["grass.1"], "grass.3", "white_stone.1", fringe="grass.1"),
+    Pair("ash", "basalt", ["ash.1"], "ash.3", "basalt.0"),
+    Pair("sand", "planks_ship", ["sand.1"], "sand.4", "ship_wood.0"),
+    # later
+    Pair("breach_ground", "otherworld", ["dirt.0"], "veil.3", "otherworld.0", "otherworld.4", name="breach_otherworld"),
 ]
 
 

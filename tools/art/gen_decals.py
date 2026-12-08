@@ -55,6 +55,24 @@ DECALS: dict[str, list[tuple[list[str], dict[str, str]]]] = {
         (["h....", "dh...", ".dhh.", "..ddh", "....d"], {"h": "rock.4", "d": "rock.1"}),   # crack
         (["hb.hb", "bbsbb", ".ss.s"], {"h": "rock.5", "b": "rock.4", "s": "rock.2"}),     # gravel
     ],
+    "snow": [
+        (["f..f..", ".....f", "f..f..", "....f."], {"f": "snow.2"}),                       # footprints
+        (["hhh", "bbb", ".b.", ".b.", ".s."], {"h": "ice.5", "b": "ice.4", "s": "ice.2"}),  # icicle shard
+        (["w..", ".ww", "..w", ".w."], {"w": "wood.1"}),                                  # twig
+        ([".hh.", "hsss"], {"h": "snow.5", "s": "snow.2"}),                              # lump
+    ],
+    "swamp": [
+        (["g.g", "g.g", "gdg", ".d."], {"g": "swamp.4", "d": "swamp.1"}),                # small reeds
+        (["o..", "..o", ".o."], {"o": "swamp.5"}),                                       # bubbles
+        ([".ll.", "llll", ".dd."], {"l": "swamp.3", "d": "swamp.1"}),                     # leaf
+        (["mm.m", ".mmm", "..m."], {"m": "mud.3"}),                                      # mud clot
+    ],
+    "ash": [
+        (["e.", ".r", "e."], {"e": "lava.4", "r": "lava.3"}),                            # embers
+        ([".hb.", "hbbs", ".ss."], {"h": "ash.5", "b": "ash.4", "s": "ash.1"}),          # pumice
+        (["d...", ".dr.", "..d.", "...d"], {"d": "ash.0", "r": "lava.2"}),                # smoking crack
+        (["a.a", ".a.", "a.a"], {"a": "ash.4"}),                                          # ash flakes
+    ],
     "breach": [
         ([".h.", "hfb", ".b.", ".s."], {"h": "veil.5", "f": "veil.4", "b": "veil.2", "s": "dirt.0"}),   # shard
         (["..h..", ".hfb.", "hffbb", ".bbs.", "..s.."], {"h": "veil.5", "f": "veil.4", "b": "veil.2", "s": "dirt.0"}),  # crystal

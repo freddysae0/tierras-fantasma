@@ -11,6 +11,7 @@ from __future__ import annotations
 import colorsys
 from dataclasses import dataclass
 
+import numpy as np
 from PIL import Image
 
 from sprite import Palette, Sprite, hex_to_rgb
@@ -133,6 +134,28 @@ def check_margin(sprite: Sprite, frame: Image.Image) -> list[Problem]:
     return []
 
 
+def _arrays(frame: Image.Image):
+    """(packed colour ids, alpha, rgb as int) for fast whole-image checks."""
+    a = np.asarray(frame.convert("RGBA"), dtype=np.uint32)
+    packed = (a[..., 0] << 24) | (a[..., 1] << 16) | (a[..., 2] << 8) | a[..., 3]
+    return packed, a[..., 3], a[..., :3].astype(np.int32)
+
+
+def _shifted(arr, dy: int, dx: int, wrap: bool, fill):
+    """arr moved by (dy, dx); outside the image is `fill`, or the other side if wrap."""
+    if wrap:
+        return np.roll(arr, (-dy, -dx), axis=(0, 1))
+    out = np.full_like(arr, fill)
+    h, w = arr.shape[:2]
+    ys, yd = (slice(dy, h), slice(0, h - dy)) if dy >= 0 else (slice(0, h + dy), slice(-dy, h))
+    xs, xd = (slice(dx, w), slice(0, w - dx)) if dx >= 0 else (slice(0, w + dx), slice(-dx, w))
+    out[yd, xd] = arr[ys, xs]
+    return out
+
+
+NEIGHBOURS = ((0, 1), (0, -1), (1, 0), (-1, 0))
+
+
 def _neighbours(px, x, y, w, h, wrap):
     for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         nx, ny = x + dx, y + dy
@@ -143,39 +166,29 @@ def _neighbours(px, x, y, w, h, wrap):
 
 
 def check_noise(sprite: Sprite, frame: Image.Image) -> list[Problem]:
-    w, h = frame.size
-    px = frame.load()
+    packed, alpha, _ = _arrays(frame)
     wrap = "seamless" in sprite.tags
-    isolated = total = 0
-    for y in range(h):
-        for x in range(w):
-            c = px[x, y]
-            if c[3] == 0:
-                continue
-            total += 1
-            near = list(_neighbours(px, x, y, w, h, wrap))
-            # only inside opaque areas: a thin blade next to transparency is a
-            # drawn line, not noise
-            if len(near) == 4 and all(n[3] == 255 and n != c for n in near):
-                isolated += 1
-    ratio = isolated / total if total else 0
+    # only inside opaque areas: a thin blade next to transparency is a drawn
+    # line, not noise (outside the image counts as transparent)
+    isolated = alpha > 0
+    for dy, dx in NEIGHBOURS:
+        n_col, n_alpha = _shifted(packed, dy, dx, wrap, 0), _shifted(alpha, dy, dx, wrap, 0)
+        isolated &= (n_alpha == 255) & (n_col != packed)
+    total = int((alpha > 0).sum())
+    count = int(isolated.sum())
+    ratio = count / total if total else 0
     # a flower centre or a highlight is one deliberate pixel: tiny sprites need
     # a few speckles, not just a high ratio, to count as noisy
-    if ratio > MAX_ISOLATED_RATIO and isolated >= 4:
+    if ratio > MAX_ISOLATED_RATIO and count >= 4:
         return [Problem("noise", f"{ratio:.0%} isolated pixels (max {MAX_ISOLATED_RATIO:.0%}): detail without noise")]
     return []
 
 
 def check_dither(sprite: Sprite, frame: Image.Image) -> list[Problem]:
-    w, h = frame.size
-    px = frame.load()
-    boards = 0
-    for y in range(h - 1):
-        for x in range(w - 1):
-            a, b, c, d = px[x, y], px[x + 1, y], px[x, y + 1], px[x + 1, y + 1]
-            if a == d and b == c and a != b and a[3] and b[3]:
-                boards += 1
-    ratio = boards / max(1, (w - 1) * (h - 1))
+    packed, alpha, _ = _arrays(frame)
+    a, b, c, d = packed[:-1, :-1], packed[:-1, 1:], packed[1:, :-1], packed[1:, 1:]
+    boards = (a == d) & (b == c) & (a != b) & (alpha[:-1, :-1] > 0) & (alpha[:-1, 1:] > 0)
+    ratio = int(boards.sum()) / max(1, boards.size)
     if ratio > MAX_DITHER_RATIO:
         return [Problem("dither", f"{ratio:.1%} checkerboard patterns: dithering is 'almost never'")]
     return []
@@ -195,13 +208,12 @@ def check_seamless(sprite: Sprite, frame: Image.Image) -> list[Problem]:
     """
     if "seamless" not in sprite.tags:
         return []
-    w, h = frame.size
-    px = frame.load()
-    columns = [sum(_diff(px[x, y], px[(x + 1) % w, y]) for y in range(h)) / h for x in range(w)]
-    rows = [sum(_diff(px[x, y], px[x, (y + 1) % h]) for x in range(w)) / w for y in range(h)]
+    _, _, rgb = _arrays(frame)
+    columns = np.abs(rgb - np.roll(rgb, -1, axis=1)).sum(axis=2).mean(axis=0)
+    rows = np.abs(rgb - np.roll(rgb, -1, axis=0)).sum(axis=2).mean(axis=1)
     problems = []
     for axis, lines in (("left-right", columns), ("top-bottom", rows)):
-        seam, inner = lines[-1], max(lines[:-1])
+        seam, inner = float(lines[-1]), float(lines[:-1].max())
         if seam > inner * SEAM_TOLERANCE + 2:
             problems.append(Problem("seamless", f"{axis} seam differs {seam:.0f}, busiest inner line {inner:.0f}"))
     return problems
@@ -224,15 +236,13 @@ def check_light_direction(sprite: Sprite, frame: Image.Image) -> list[Problem]:
     """Light comes from above (slightly left): the top half is brighter than the bottom."""
     if sprite.kind not in ("object", "icon") or "ground-decal" in sprite.tags:
         return []  # marks on the ground are dents: dark top, light bottom is correct
-    w, h = frame.size
-    px = frame.load()
-    top, bottom = [], []
-    for y in range(h):
-        for x in range(w):
-            c = px[x, y]
-            if c[3] == 255:
-                (top if y < h / 2 else bottom).append(luma(c))
-    if top and bottom and sum(top) / len(top) + 0.01 < sum(bottom) / len(bottom):
+    _, alpha, rgb = _arrays(frame)
+    lum = (0.2126 * rgb[..., 0] + 0.7152 * rgb[..., 1] + 0.0722 * rgb[..., 2]) / 255
+    opaque = alpha == 255
+    half = frame.height / 2
+    rows = np.arange(frame.height)[:, None] < half
+    top, bottom = opaque & rows, opaque & ~rows
+    if top.any() and bottom.any() and lum[top].mean() + 0.01 < lum[bottom].mean():
         return [Problem("light", "the bottom half is brighter than the top: light comes from above")]
     return []
 
@@ -241,18 +251,16 @@ def check_ground_contrast(sprite: Sprite, frame: Image.Image, palette: Palette) 
     """Objects must stand out from the ground they sit on (grass)."""
     if sprite.kind != "object" or "ground-decal" in sprite.tags:
         return []
-    grass = hex_to_rgb(palette.ramps["grass"][2])
-    w, h = frame.size
-    px = frame.load()
-    edge = []
-    for y in range(h):
-        for x in range(w):
-            c = px[x, y]
-            if c[3] == 255 and any(n[3] < 255 for n in _neighbours(px, x, y, w, h, False)):
-                edge.append(c)
-    if not edge:
+    grass = np.array(hex_to_rgb(palette.ramps["grass"][2]))
+    _, alpha, rgb = _arrays(frame)
+    edge = alpha == 255
+    touches_clear = np.zeros_like(edge)
+    for dy, dx in NEIGHBOURS:
+        touches_clear |= _shifted(alpha, dy, dx, False, 255) < 255
+    edge &= touches_clear
+    if not edge.any():
         return []
-    distance = sum(_diff(c, grass) for c in edge) / len(edge)
+    distance = float(np.abs(rgb[edge] - grass).sum(axis=1).mean())
     if distance < MIN_GROUND_CONTRAST:
         return [Problem("contrast", f"edge only {distance:.0f} away from the grass (min {MIN_GROUND_CONTRAST})")]
     return []

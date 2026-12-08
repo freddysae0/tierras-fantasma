@@ -1,0 +1,44 @@
+id: terrain.bridge_stone@h_mid
+size: 32x32
+kind: tile
+tags: overlay
+legend:
+  . = clear
+  a = shadow
+  b = flagstone.0
+  c = flagstone.1
+  d = flagstone.2
+  e = flagstone.4
+---
+................................
+................................
+..............eee...............
+..............ccb...............
+eeeeeeeeeeeeeeccbeeeeeeeeeeeeeee
+ccccccccccccccccbccccccccccccccc
+bbbbbbbbbbbbbbccbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+edddbedddbedddbedddbedddbedddbed
+bbbbbbbbbbbbbbeeebbbbbbbbbbbbbbb
+ddddddddddddddccbddddddddddddddd
+ccccccccccccccccbccccccccccccccc
+bbbbbbbbbbbbbbccbbbbbbbbbbbbbbbb
+aaaaaaaaaaaaaaccbaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+................................
+................................
