@@ -614,16 +614,16 @@ Fuente **bitmap propia**, dibujada por Claude en estilo LPC (no se usan fuentes 
 |---|---|---|
 | 1. Terreno | 231 | 687 |
 | 2. Naturaleza | 86 | 161 |
-| 3. Construcciones | 157 | 558 |
+| 3. Construcciones | 159 | 574 |
 | 4. Criaturas (hojas) | 7 | 44 |
 | 5. Iconos | 218 | 509 |
 | 6. Interfaz | 147 | 161 |
 | 7. Piezas de personaje (hojas) | 15 | 33 |
 | 8. Efectos (fotogramas) | 123 | 183 |
 | 9. Fuente (hojas) | 1 | 2 |
-| **Total** | **985** | **2.338** |
+| **Total** | **987** | **2.354** |
 
-**Estado (2026-12-08):** todo el catálogo está pintado y pasa el control de calidad (`python tools/art/catalog.py`: 2.338 de 2.338).
+**Estado (2026-12-08):** todo el catálogo está pintado, pulido y pasa el control de calidad (`python tools/art/catalog.py`: 2.354 de 2.354).
 
 Los totales los recalcula `python tools/art/catalog.py` a partir de las tablas; si no cuadran con este resumen, manda el script y se corrige el resumen.
 

@@ -263,6 +263,31 @@
   ],
   "collision": null
  },
+ "build.dwarf@door_top_closed": {
+  "group": "build",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks",
+   "building"
+  ],
+  "collision": "rect 0,0,32,32"
+ },
+ "build.dwarf@door_top_open": {
+  "group": "build",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [
+   "building"
+  ],
+  "collision": null
+ },
  "build.dwarf@gable_left": {
   "group": "build",
   "size": [
@@ -773,6 +798,31 @@
   "collision": "rect 0,0,32,32"
  },
  "build.elf@door_open": {
+  "group": "build",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [
+   "building"
+  ],
+  "collision": null
+ },
+ "build.elf@door_top_closed": {
+  "group": "build",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks",
+   "building"
+  ],
+  "collision": "rect 0,0,32,32"
+ },
+ "build.elf@door_top_open": {
   "group": "build",
   "size": [
    32,
@@ -1329,6 +1379,31 @@
   ],
   "collision": null
  },
+ "build.gnome@door_top_closed": {
+  "group": "build",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks",
+   "building"
+  ],
+  "collision": "rect 0,0,32,32"
+ },
+ "build.gnome@door_top_open": {
+  "group": "build",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [
+   "building"
+  ],
+  "collision": null
+ },
  "build.gnome@gable_left": {
   "group": "build",
   "size": [
@@ -1850,6 +1925,31 @@
   ],
   "collision": null
  },
+ "build.goblin@door_top_closed": {
+  "group": "build",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks",
+   "building"
+  ],
+  "collision": "rect 0,0,32,32"
+ },
+ "build.goblin@door_top_open": {
+  "group": "build",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [
+   "building"
+  ],
+  "collision": null
+ },
  "build.goblin@gable_left": {
   "group": "build",
   "size": [
@@ -2360,6 +2460,31 @@
   "collision": "rect 0,0,32,32"
  },
  "build.human@door_open": {
+  "group": "build",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [
+   "building"
+  ],
+  "collision": null
+ },
+ "build.human@door_top_closed": {
+  "group": "build",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks",
+   "building"
+  ],
+  "collision": "rect 0,0,32,32"
+ },
+ "build.human@door_top_open": {
   "group": "build",
   "size": [
    32,
@@ -3029,6 +3154,31 @@
   "collision": "rect 0,0,32,32"
  },
  "build.orc@door_open": {
+  "group": "build",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [
+   "building"
+  ],
+  "collision": null
+ },
+ "build.orc@door_top_closed": {
+  "group": "build",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks",
+   "building"
+  ],
+  "collision": "rect 0,0,32,32"
+ },
+ "build.orc@door_top_open": {
   "group": "build",
   "size": [
    32,
@@ -3891,6 +4041,31 @@
   ],
   "collision": null
  },
+ "build.troll@door_top_closed": {
+  "group": "build",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks",
+   "building"
+  ],
+  "collision": "rect 0,0,32,32"
+ },
+ "build.troll@door_top_open": {
+  "group": "build",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [
+   "building"
+  ],
+  "collision": null
+ },
  "build.troll@gable_left": {
   "group": "build",
   "size": [
@@ -4401,6 +4576,31 @@
   "collision": "rect 0,0,32,32"
  },
  "build.undead@door_open": {
+  "group": "build",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [
+   "building"
+  ],
+  "collision": null
+ },
+ "build.undead@door_top_closed": {
+  "group": "build",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks",
+   "building"
+  ],
+  "collision": "rect 0,0,32,32"
+ },
+ "build.undead@door_top_open": {
   "group": "build",
   "size": [
    32,
