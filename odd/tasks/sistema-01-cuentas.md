@@ -27,18 +27,19 @@ S12. Observabilidad: eventos `auth.register`, `auth.logon`, `auth.rate_limited`,
     Aceptación: test que revisa el log de un flujo completo y no encuentra el usuario, el correo ni la contraseña.
 
 ## Tasks
-- T1 | S1-S9 | Migración `auth/01_001_accounts.sql`, enums `RegisterResult` y `AccountResult` en `shared/protocol/opcodes/01-accounts.json`, lista de contraseñas comunes · principal | hecho | commit: ver git log
-- T2 | S1, S2, S5, S9 | Reglas de cuenta, limitador en memoria, cola de Argon2, resumen con clave y registro/login completos · principal | hecho | commit: ver git log
-- T3 | S3, S4 | `auth/account_store` (baneos, silencios, permisos, auditoría) y su uso en el login · principal | hecho | commit: ver git log
-- T4 | S6-S8 | Rutas de cuenta: contraseña, borrado, exportación, recuperación y mantenimiento · principal | hecho | commit: ver git log
-- T5 | S10 | Sistema `s01_accounts` + gancho `IAuthGate` en el núcleo + contrato `IAccounts` · principal | hecho | commit: ver git log
-- T6 | S11-S12 | Test e2e por HTTP real, revisión de logs, configuración y documentación · principal | hecho | commit: ver git log
+- T1 | S1-S9 | Migración `auth/01_001_accounts.sql`, enums `RegisterResult` y `AccountResult` en `shared/protocol/opcodes/01-accounts.json`, lista de contraseñas comunes · principal | hecho | commit: 8a0e627
+- T2 | S1, S2, S5, S9 | Reglas de cuenta, limitador en memoria, cola de Argon2, resumen con clave y registro/login completos · principal | hecho | commit: 8c00398
+- T3 | S3, S4 | `auth/account_store` (baneos, silencios, permisos, auditoría) y su uso en el login · principal | hecho | commit: 8c00398
+- T4 | S6-S8 | Rutas de cuenta: contraseña, borrado, exportación, recuperación y mantenimiento · principal | hecho | commit: 8c00398
+- T5 | S10 | Sistema `s01_accounts` + gancho `IAuthGate` en el núcleo + contrato `IAccounts` · principal | hecho | commit: f5f81a3
+- T6 | S11-S12 | Test e2e por HTTP real, revisión de logs, configuración y documentación · principal | hecho | commit: 8c00398 (tests HTTP) y el commit de documentación
 
 ## Cambios fuera de mi sistema
 - `server/src/game/core/core_handlers.cpp`: `handle_auth_session` consulta el servicio opcional `IAuthGate` (contrato nuevo `contracts/s01_accounts.hpp`): en el hilo de la base `auth`, tras consumir el pase, `check_account()` puede devolver otro `AuthResult` y el nivel efectivo; en el hilo del mundo, `on_authenticated()` corre antes de `AUTH_OK`. Sin el sistema 01 instalado, el núcleo se comporta igual que antes.
 - `server/CMakeLists.txt`: `tf_game` enlaza también `tf_auth`, para que el worldserver use `auth/account_store` (las mismas consultas de baneos y permisos que el authserver).
 - `server/tests/support/mock_client.*`: `register_account` envía las declaraciones de edad y versiones vigentes; métodos nuevos para las rutas de cuenta.
-- `server/tests/test_auth_and_world_core.cpp`: el registro del test del núcleo envía las declaraciones (R4 las hace obligatorias) y usa contraseñas de 10 o más caracteres.
+- `server/tests/test_auth_and_world_core.cpp`: el registro del test del núcleo envía las declaraciones (R4 las hace obligatorias); la carpeta temporal del test e2e es única por ejecución.
+- `server/src/authserver/main.cpp`: lee los ajustes con `settings_from_config()` y llama a `run_maintenance()` cada `Auth.MaintenanceIntervalSeconds`.
 - `server/sql/auth/01_001_accounts.sql` crea `realm_characters` (`IF NOT EXISTS`): la tabla es de la spec 01, pero la rellena el sistema 02 al crear y borrar personajes.
 - Tabla `account_deletion` (auth): el authserver apunta ahí las cuentas borradas; el sistema 02 debería borrar sus personajes en cada reino (R40). Pendiente del 02.
 
@@ -55,3 +56,5 @@ L3. Decisión: correo opcional en v0.1 (pregunta abierta 2 de la spec). Sin corr
 L4. Decisión: resultados nuevos fuera de la tabla de la spec: `REGISTER_SERVER_BUSY` (cola de Argon2 llena al registrarse) y el enum `AccountResult` para las rutas de cuenta. Una IP baneada que intenta registrarse recibe `REGISTER_RATE_LIMITED` (no se le dice que está baneada); al hacer login, `LOGON_BANNED` sin motivo.
 L5. Decisión: un moderador o GM solo puede sancionar cuentas de nivel menor que el suyo (como WoW: un GM no banea a otro de su nivel). La consola (actor 0) puede todo.
 L6. Decisión: el código de recuperación sale solo en el log de nivel debug (evento `auth.recovery_code`), nunca en info; no se hace endpoint de administrador para él. La exportación RGPD sí tiene endpoint de administrador (`GET /v1/admin/export?account_id=N`, permiso `account.export`).
+L7. El test e2e del núcleo usaba una carpeta temporal fija (`tf_tests/e2e`); ahora es única por ejecución, porque varios agentes ejecutan los tests a la vez en la misma máquina (petición del coordinador).
+L8. Prueba: `tools/server.ps1 test` en verde: 81 tests de tf_tests (30 nuevos del sistema 01: 21 del authserver, uno de ellos por HTTP real, y 9 del worldserver) y la comprobación de opcodes generados.
