@@ -45,7 +45,7 @@ tierras-fantasma/
 1. **Ante cualquier duda de diseño o arquitectura, haz lo que hace World of Warcraft**: sus flujos y su estructura (cuenta con varios personajes, pantalla de creación, authserver y worldserver, lista de reinos, zonas iniciales por raza, profesiones principales y secundarias, habilidades raciales…). **Nunca copies** sus nombres, su lore, su arte ni sus razas o clases propias (Tauren, Draenei, Worgen, Pandaren, Caballero de la Muerte, Cazador de demonios, Evocador…).
 2. **Cliente:** Godot 4.7 con GDScript. Solo dibuja, anima, lee la entrada y enseña la interfaz.
 3. **Servidor:** C++ propio (CMake + Build Tools de MSVC), con **autoridad total**. El cliente pide; el servidor valida, decide y avisa. Nunca te fíes de lo que mande el cliente.
-4. **Red:** protocolo propio con opcodes sobre **ENet** (`ENetConnection` de Godot, con DTLS). Sin versión web. **No uses** el multijugador de alto nivel de Godot (RPCs, `MultiplayerSynchronizer`, `MultiplayerSpawner`).
+4. **Red:** protocolo propio con opcodes sobre **ENet** (`ENetConnection` de Godot) para el juego; el login va por HTTPS. Sin versión web. **No uses** el multijugador de alto nivel de Godot (RPCs, `MultiplayerSynchronizer`, `MultiplayerSpawner`).
 5. **Servidor ligero:** el disco del autor es limitado. **Nada de Boost** ni dependencias grandes. Librerías pequeñas y de licencia permisiva (ver la tabla en `multijugador.md`).
 6. **Emuladores de WoW:** se estudian para aprender su arquitectura, **nunca se copia su código** (son GPL/AGPL y contaminarían la licencia del servidor).
 7. **Arte:** personajes del **generador LPC** con el filtro de licencias en CC0 + CC-BY + OGA-BY; **todo lo demás lo genera Claude**, pixel a pixel, siguiendo la guía de estilo LPC (tiles de 32 × 32). No se usan otras librerías de arte.
@@ -56,10 +56,11 @@ tierras-fantasma/
 12. **Seguridad:** contraseñas con Argon2, TLS en todas las conexiones, límite de intentos de login, nunca datos sensibles en los logs.
 13. **Sin dinero real** en el juego.
 14. **Movimiento libre** (no por casillas), con predicción en el cliente y reconciliación con el servidor.
+15. **Login por HTTPS, juego por ENet:** el authserver es un servicio HTTPS (cuentas, lista de reinos, pase al reino); el worldserver habla el protocolo de opcodes sobre ENet. Ver `docs/sistemas/23-protocolo-de-red.md`.
+16. **Nivel máximo 60, las 10 clases desde la v0.1, edad mínima como Blizzard** (la edad de consentimiento digital: 14 en España) y **Brechas a las 00:00, 06:00, 12:00 y 18:00 de Madrid**.
 
 ## Pendiente de decidir
 - Título definitivo.
-- Horario de las batallas (España y Latinoamérica).
 - Alojamiento de los servidores.
 - Acceso abierto o solo para miembros del canal.
 

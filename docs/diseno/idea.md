@@ -166,7 +166,7 @@ Cada profesión nueva puede ser un momento del curso: se construye con el agente
 - Todos ganan experiencia y botín; más el bando ganador.
 - Se publica la **crónica de la batalla**, escrita como una crónica medieval.
 
-**Horario:** configurable. Propuesta inicial: 00:00, 06:00, 12:00 y 18:00, hora de Madrid, a ajustar con los datos de cuándo juega la gente de España y Latinoamérica.
+**Horario:** 00:00, 06:00, 12:00 y 18:00, hora de Madrid (decidido el 2026-12-08). Vive en configuración por si hay que ajustarlo.
 
 ## Progresión y social
 - Experiencia, niveles y puntos para repartir en ataque, defensa y energía.
@@ -208,6 +208,5 @@ Cada profesión nueva puede ser un momento del curso: se construye con el agente
 
 ## Pendiente de decidir
 - El título definitivo (comprobar que no lo usa otro juego).
-- El horario de batallas.
 - Si el acceso es abierto o solo para miembros del canal.
 - Dónde se aloja y cuánto cuesta al mes.

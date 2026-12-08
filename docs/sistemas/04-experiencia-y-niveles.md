@@ -21,10 +21,10 @@ Los personajes empiezan en el nivel 1 y suben hasta un **nivel máximo** ganando
 
 ## Decisiones para Tierras Fantasma
 
-1. **Nivel máximo inicial: 30.** Un mundo nuevo, contenido que se va construyendo durante el curso y una comunidad que juega poco cada día: 60 niveles serían un desierto. 30 niveles deja sitio para subir el tope en versiones posteriores (35, 40…) como hacen las expansiones de WoW. El tope vive en configuración (`MaxPlayerLevel`).
-2. **Curva:** imitamos la estructura de WoW (número de criaturas por nivel × experiencia por criatura) con nuestro factor de dificultad. Es un punto de partida; se ajusta con las métricas de "tiempo por nivel".
-   - `PX_siguiente(n) = redondeo_a_100((8 × n + D(n)) × MXP(n))`, con `MXP(n) = 45 + 5 × n` y `D(n) = 0` hasta el nivel 20, `2 × (n − 20)` del 21 al 29.
-   - Total del 1 al 30: **514.700 PX**. A nivel 29 hacen falta unas 250 criaturas de tu nivel (sin descanso ni otras fuentes). Objetivo de diseño: 30-40 horas de juego para el primer personaje.
+1. **Nivel máximo: 60, como WoW clásico** (decidido el 2026-12-08). El tope vive en configuración (`MaxPlayerLevel`), así que se puede subir en expansiones posteriores.
+2. **Curva: la de WoW clásico**, calculada con su fórmula. Es un punto de partida; se ajusta con las métricas de "tiempo por nivel".
+   - `PX_siguiente(n) = redondeo_a_100((8 × n + D(n)) × MXP(n))`, con `MXP(n) = 45 + 5 × n` y `D(n) = 0` hasta el nivel 28, 1 en el 29, 3 en el 30, 6 en el 31 y `5 × (n − 30)` del 32 al 59.
+   - Total del 1 al 60: **4.084.700 PX**. Con el contenido de la v0.1 se podrá subir hasta donde llegue el mundo; las zonas de nivel alto llegan con las versiones.
 3. **Las seis fuentes de la v0.1** (misiones en v0.3): criaturas, exploración, recolección, fabricación y batallas por las Brechas. Que se pueda subir sin matar es importante para los jugadores de 30 minutos al día que propone `idea.md`.
 4. **Exploración adaptada al mundo por semilla:** la unidad de descubrimiento es la **región** (la provincia del diagrama de Voronoi del generador). Es finita en cada continente y no se puede "farmear".
 5. **Recolección y fabricación** dan experiencia solo si la acción da también punto de profesión (color naranja, amarillo o verde). Si la receta o el recurso es gris, nada. Así no se puede subir de nivel fabricando lo mismo sin parar. La recolección además está limitada por la energía de recolección de `idea.md`.
@@ -40,21 +40,36 @@ Los personajes empiezan en el nivel 1 y suben hasta un **nivel máximo** ganando
 
 | Nivel | PX | Acumulado | | Nivel | PX | Acumulado |
 |---|---|---|---|---|---|---|
-| 1 | 400 | 400 | | 16 | 16.000 | 108.800 |
-| 2 | 900 | 1.300 | | 17 | 17.700 | 126.500 |
-| 3 | 1.400 | 2.700 | | 18 | 19.400 | 145.900 |
-| 4 | 2.100 | 4.800 | | 19 | 21.300 | 167.200 |
-| 5 | 2.800 | 7.600 | | 20 | 23.200 | 190.400 |
-| 6 | 3.600 | 11.200 | | 21 | 25.500 | 215.900 |
-| 7 | 4.500 | 15.700 | | 22 | 27.900 | 243.800 |
-| 8 | 5.400 | 21.100 | | 23 | 30.400 | 274.200 |
-| 9 | 6.500 | 27.600 | | 24 | 33.000 | 307.200 |
-| 10 | 7.600 | 35.200 | | 25 | 35.700 | 342.900 |
-| 11 | 8.800 | 44.000 | | 26 | 38.500 | 381.400 |
-| 12 | 10.100 | 54.100 | | 27 | 41.400 | 422.800 |
-| 13 | 11.400 | 65.500 | | 28 | 44.400 | 467.200 |
-| 14 | 12.900 | 78.400 | | 29 | 47.500 | 514.700 |
-| 15 | 14.400 | 92.800 | | 30 | — (máximo) | — |
+| 1 | 400 | 400 | | 31 | 50.800 | 597.200 |
+| 2 | 900 | 1.300 | | 32 | 54.500 | 651.700 |
+| 3 | 1.400 | 2.700 | | 33 | 58.600 | 710.300 |
+| 4 | 2.100 | 4.800 | | 34 | 62.800 | 773.100 |
+| 5 | 2.800 | 7.600 | | 35 | 67.100 | 840.200 |
+| 6 | 3.600 | 11.200 | | 36 | 71.600 | 911.800 |
+| 7 | 4.500 | 15.700 | | 37 | 76.100 | 987.900 |
+| 8 | 5.400 | 21.100 | | 38 | 80.800 | 1.068.700 |
+| 9 | 6.500 | 27.600 | | 39 | 85.700 | 1.154.400 |
+| 10 | 7.600 | 35.200 | | 40 | 90.700 | 1.245.100 |
+| 11 | 8.800 | 44.000 | | 41 | 95.800 | 1.340.900 |
+| 12 | 10.100 | 54.100 | | 42 | 101.000 | 1.441.900 |
+| 13 | 11.400 | 65.500 | | 43 | 106.300 | 1.548.200 |
+| 14 | 12.900 | 78.400 | | 44 | 111.800 | 1.660.000 |
+| 15 | 14.400 | 92.800 | | 45 | 117.500 | 1.777.500 |
+| 16 | 16.000 | 108.800 | | 46 | 123.200 | 1.900.700 |
+| 17 | 17.700 | 126.500 | | 47 | 129.100 | 2.029.800 |
+| 18 | 19.400 | 145.900 | | 48 | 135.100 | 2.164.900 |
+| 19 | 21.300 | 167.200 | | 49 | 141.200 | 2.306.100 |
+| 20 | 23.200 | 190.400 | | 50 | 147.500 | 2.453.600 |
+| 21 | 25.200 | 215.600 | | 51 | 153.900 | 2.607.500 |
+| 22 | 27.300 | 242.900 | | 52 | 160.400 | 2.767.900 |
+| 23 | 29.400 | 272.300 | | 53 | 167.100 | 2.935.000 |
+| 24 | 31.700 | 304.000 | | 54 | 173.900 | 3.108.900 |
+| 25 | 34.000 | 338.000 | | 55 | 180.800 | 3.289.700 |
+| 26 | 36.400 | 374.400 | | 56 | 187.900 | 3.477.600 |
+| 27 | 38.900 | 413.300 | | 57 | 195.000 | 3.672.600 |
+| 28 | 41.400 | 454.700 | | 58 | 202.300 | 3.874.900 |
+| 29 | 44.300 | 499.000 | | 59 | 209.800 | 4.084.700 |
+| 30 | 47.400 | 546.400 | | 60 | — (máximo) | — |
 
 ### Fórmulas por fuente
 
@@ -69,12 +84,12 @@ Sea `P` el nivel del personaje y `MXP(x) = 45 + 5 × x`.
 | **Batalla por una Brecha** | `k × PX_siguiente(P)`: `k = 0,08` si su bando gana esa Brecha, `0,05` si pierde. Solo si participó (eligió atacar o defender antes de la campana). Se reduce a la mitad si su personaje "cayó" en la batalla (`18-brechas-y-jcj.md` R26). Al nivel máximo, 0 |
 | **Misión** (v0.3) de nivel `Q` | La de la plantilla; si `P > Q + 5`: 80 %, 60 %, 40 %, 20 % y 10 % para `P − Q` = 6, 7, 8, 9 y 10 o más |
 
-**Nivel gris:** `gris(P) = 0` para `P ≤ 5`; `P − floor(P / 10) − 5` para `P ≥ 6`.
+**Nivel gris:** `gris(P) = 0` para `P ≤ 5`; `P − floor(P / 10) − 5` del 6 al 39; `P − floor(P / 5) − 1` del 40 al 59; `P − 9` en el 60.
 
 **ZD (diferencia cero):**
-| Nivel P | 1-7 | 8-9 | 10-11 | 12-15 | 16-19 | 20-29 | 30 |
-|---|---|---|---|---|---|---|---|
-| ZD | 5 | 6 | 7 | 8 | 9 | 11 | 12 |
+| Nivel P | 1-7 | 8-9 | 10-11 | 12-15 | 16-19 | 20-29 | 30-39 | 40-44 | 45-49 | 50-54 | 55-59 | 60 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ZD | 5 | 6 | 7 | 8 | 9 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
 
 **Grupo (v0.2):** la experiencia de cada criatura se calcula con el nivel del **miembro de nivel más alto** (MXP del grupo) y se reparte en proporción a los niveles: `PX_i = MXP_grupo × multiplicador × P_i / Σ P`. Multiplicador por tamaño: 1 (1-2), 1,166 (3), 1,3 (4), 1,4 (5). Solo cuentan los miembros vivos a menos de 40 casillas del cadáver. Si la criatura es gris para el miembro de nivel más alto, nadie gana nada.
 
@@ -96,15 +111,15 @@ Sea `P` el nivel del personaje y `MXP(x) = 45 + 5 × x`.
 |---|---|---|
 | Salud, maná y atributos base nuevos | Cada nivel | `player_class_level_stats` (03) |
 | Salud y recurso al máximo | Al subir | Este documento (R14) |
-| Habilidades nuevas para aprender en el entrenador | Niveles impares del 1 al 29 (1, 3, 5…) según la clase | `spell_learn` (06) |
-| Un talento (elegir 1 de 3) | Niveles 5, 10, 15, 20, 25 y 30 | `talent_template` (06) |
+| Habilidades nuevas para aprender en el entrenador | Niveles pares del 2 al 60, como WoW clásico según la clase | `spell_learn` (06) |
+| Un talento (elegir 1 de 3) | Niveles 10, 20, 30, 40, 50 y 60 (06) | `talent_template` (06) |
 | Acceso a equipo y recetas de más nivel | Cada nivel | `item_template.required_level` (09) |
 | Fin de la protección de novato en JcJ | Nivel 10 | [05 · Combate](05-combate.md) |
 | Debilidad del retorno al resucitar en el camposanto | Desde nivel 11 | [07 · Muerte y resurrección](07-muerte-y-resurreccion.md) |
 
 ## Requisitos
 
-R1. El nivel máximo se lee de configuración (`MaxPlayerLevel`, 30 en la v0.1); `world.player_xp_for_level` debe tener una fila para cada nivel de 1 a `MaxPlayerLevel − 1` o el worldserver no arranca.
+R1. El nivel máximo se lee de configuración (`MaxPlayerLevel`, 60); `world.player_xp_for_level` debe tener una fila para cada nivel de 1 a `MaxPlayerLevel − 1` o el worldserver no arranca.
 R2. Toda la experiencia la concede el servidor a través de un único punto de entrada (`GrantXp(character, amount, source, context)`); ningún opcode del cliente puede pedir experiencia.
 R3. La experiencia de una criatura se calcula con las fórmulas de este documento usando el nivel real de la instancia de la criatura (no el de la plantilla) y el nivel del personaje en el momento de la muerte.
 R4. Una criatura de nivel igual o inferior a `gris(P)` da 0 PX al personaje `P`, y la ventana del cliente la muestra en gris.
@@ -149,7 +164,7 @@ R21. Un GM puede fijar el nivel de un personaje con un comando auditado (`19-gm-
 Las regiones y su nivel salen del generador del mundo (`17-mundo-zonas-y-viaje.md`); este sistema solo usa `region_id` y `region_level`.
 
 ### `characters`
-En **`characters`** (de `02-personajes.md`) este sistema usa `level` (1 … 30) y `xp` (experiencia dentro del nivel actual) y añade:
+En **`characters`** (de `02-personajes.md`) este sistema usa `level` (1 … 60) y `xp` (experiencia dentro del nivel actual) y añade:
 | Campo | Tipo | Notas |
 |---|---|---|
 | `rest_xp` | u32 | Reserva de descanso |
@@ -174,7 +189,7 @@ No hay opcodes cliente → servidor: la experiencia nunca se pide.
 - **El cliente no informa de nada que dé experiencia:** ni muertes, ni descubrimientos, ni recolecciones. El descubrimiento lo detecta el servidor cuando la posición validada del personaje entra en una región nueva.
 - **"Farmear" criaturas grises:** no dan nada (R4).
 - **Robo de experiencia:** quien no tiene el derecho de botín no gana nada (R5). Ayudar a matar una criatura ajena no la "comparte".
-- **Arrastrar a personajes de nivel bajo** ("power-leveling") en grupo: el reparto usa el MXP del miembro de nivel más alto y se divide por nivel, como en WoW. Un personaje de nivel 5 con uno de nivel 30 apenas gana nada, porque las criaturas útiles para el de 30 tienen MXP alto pero se reparte `5 / 35` y las criaturas grises para el de 30 no dan nada a nadie.
+- **Arrastrar a personajes de nivel bajo** ("power-leveling") en grupo: el reparto usa el MXP del miembro de nivel más alto y se divide por nivel, como en WoW. Un personaje de nivel 5 con uno de nivel 60 apenas gana nada, porque las criaturas útiles para el de 60 tienen MXP alto pero se reparte `5 / 65` y las criaturas grises para el de 60 no dan nada a nadie.
 - **Fabricar o recolectar sin parar:** solo da experiencia con color no gris (R8), y la recolección cuesta energía de recolección.
 - **Descanso falso:** el estado de descanso lo fija el servidor por la posición validada; desconectar no cuenta si el personaje no estaba en zona de descanso según el servidor. El reloj es el del servidor.
 - **Multicuenta en Brechas** para cosechar experiencia: la experiencia de las Brechas es un porcentaje del nivel (no se acumula por personaje) y requiere haberse apuntado antes de la campana; se vigila con métricas de participación por cuenta (`19-gm-y-moderacion.md`).
@@ -197,7 +212,7 @@ No hay opcodes cliente → servidor: la experiencia nunca se pide.
 7. Descanso con reserva 30 y criatura de 50 PX: total 80, reserva 0. Con reserva 500: total 100, reserva 450.
 8. Humano con descanso: base 50 → 52; bono de descanso 50 (no 52); total 102.
 9. Concesión que cruza dos niveles (por ejemplo, 1.500 PX de un comando de GM a nivel 1): sube a nivel 3 y conserva el sobrante (1.500 − 400 − 900 = 200).
-10. Al nivel 30: cualquier concesión deja `xp` en 0; no hay error.
+10. Al nivel 60: cualquier concesión deja `xp` en 0; no hay error.
 11. Descubrir la misma región dos veces: la segunda no da nada; dos descubrimientos simultáneos (dos paquetes de movimiento en el mismo tic) solo conceden una vez.
 12. Recolectar con color gris: 0 PX y sí consume energía de recolección.
 13. Descanso: desconectar en una posada 16 h a nivel 10 → reserva += 2 × 0,05 × 7.600 = 760. Fuera de posada: 190. Más de 240 h: tope 11.400.
@@ -209,7 +224,7 @@ No hay opcodes cliente → servidor: la experiencia nunca se pide.
 19. Un cliente modificado envía un opcode inventado de "dar experiencia": no existe en la tabla de opcodes; se descarta y se registra.
 
 ## Preguntas abiertas
-1. **Nivel máximo inicial:** se propone 30. ¿O 20 para la v0.1 (menos contenido que construir) y 30 en la v0.2?
+1. ~~Nivel máximo~~: decidido, 60.
 2. **Experiencia de las Brechas:** ¿8 % / 5 % de un nivel por batalla es demasiado? Con 4 batallas al día, un jugador que solo participe en Brechas subiría un tercio de nivel al día. ¿Se quiere que las Brechas sean una fuente principal o secundaria?
 3. **Experiencia al nivel máximo:** ¿se convierte en algo (moneda, reputación de facción, puntos para la clasificación de temporada) o se pierde, como en WoW clásico?
 4. **Descanso solo en criaturas:** WoW moderno también lo aplica a la recolección. ¿Lo extendemos a recolección y fabricación para favorecer a quien juega poco?
