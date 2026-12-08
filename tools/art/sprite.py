@@ -26,7 +26,8 @@ A variant swaps whole ramps (leaf -> leaf_autumn) and renders another PNG.
 Movement in the game is free (not tile by tile) and the server computes the
 collisions, so every object that blocks the way (tag "blocks") declares its
 shape: "rect x,y,w,h" or "circle cx,cy,r", in pixels from the top-left corner
-of the sprite. Usually it covers only the base (the trunk, not the crown).
+of the sprite (several shapes separated by ";"). Usually it covers only the
+base (the trunk, not the crown).
 """
 
 from __future__ import annotations

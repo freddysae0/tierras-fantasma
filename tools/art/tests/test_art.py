@@ -117,6 +117,10 @@ class QualityChecks(unittest.TestCase):
         self.assertEqual(check_collision(sprite), [])
         sprite.collision = "rect 10,10,20,4"
         self.assertTrue(check_collision(sprite))
+        sprite.collision = "rect 0,8,8,4; rect 6,0,4,12"   # two arms of a corner
+        self.assertEqual(check_collision(sprite), [])
+        sprite.collision = "rect 0,8,8,4; circle 15,15,9"
+        self.assertTrue(check_collision(sprite))
 
 
 class Catalog(unittest.TestCase):

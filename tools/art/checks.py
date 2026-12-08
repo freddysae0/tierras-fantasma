@@ -267,27 +267,34 @@ def check_ground_contrast(sprite: Sprite, frame: Image.Image, palette: Palette) 
 
 
 def check_collision(sprite: Sprite) -> list[Problem]:
-    """Blocking objects need a collision shape inside the sprite (the server uses it)."""
+    """Blocking objects need a collision shape inside the sprite (the server uses it).
+
+    Several shapes are separated by ";" (a fence corner is two arms, not one box).
+    """
     if not sprite.collision:
         if "blocks" in sprite.tags:
             return [Problem("collision", "tagged 'blocks' but has no 'collision:' shape")]
         return []
-    shape, _, numbers = sprite.collision.partition(" ")
-    try:
-        values = [int(n) for n in numbers.split(",")]
-    except ValueError:
-        return [Problem("collision", f"cannot read '{sprite.collision}'")]
-    if shape == "rect" and len(values) == 4:
-        x, y, w, h = values
-        inside = w > 0 and h > 0 and x >= 0 and y >= 0 and x + w <= sprite.width and y + h <= sprite.height
-    elif shape == "circle" and len(values) == 3:
-        cx, cy, r = values
-        inside = r > 0 and cx - r >= 0 and cy - r >= 0 and cx + r <= sprite.width and cy + r <= sprite.height
-    else:
-        return [Problem("collision", "use 'rect x,y,w,h' or 'circle cx,cy,r'")]
-    if not inside:
-        return [Problem("collision", f"'{sprite.collision}' goes outside the {sprite.width}x{sprite.height} sprite")]
-    return []
+    problems = []
+    for part in sprite.collision.split(";"):
+        shape, _, numbers = part.strip().partition(" ")
+        try:
+            values = [int(n) for n in numbers.split(",")]
+        except ValueError:
+            problems.append(Problem("collision", f"cannot read '{part.strip()}'"))
+            continue
+        if shape == "rect" and len(values) == 4:
+            x, y, w, h = values
+            inside = w > 0 and h > 0 and x >= 0 and y >= 0 and x + w <= sprite.width and y + h <= sprite.height
+        elif shape == "circle" and len(values) == 3:
+            cx, cy, r = values
+            inside = r > 0 and cx - r >= 0 and cy - r >= 0 and cx + r <= sprite.width and cy + r <= sprite.height
+        else:
+            problems.append(Problem("collision", "use 'rect x,y,w,h' or 'circle cx,cy,r' (several: separated by ';')"))
+            continue
+        if not inside:
+            problems.append(Problem("collision", f"'{part.strip()}' goes outside the {sprite.width}x{sprite.height} sprite"))
+    return problems
 
 
 def check_sprite(sprite: Sprite, frames: list[Image.Image], palette: Palette) -> list[Problem]:

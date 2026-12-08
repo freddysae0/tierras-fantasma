@@ -2,7 +2,7 @@ id: prop.fence_stone@straight_v
 size: 32x32
 kind: object
 tags: blocks
-collision: rect 9,0,14,32
+collision: rect 9,17,14,11; rect 9,0,14,17; rect 9,28,14,4
 legend:
   . = clear
   a = shadow

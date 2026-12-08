@@ -2,7 +2,7 @@ id: prop.fence_wood@end_s
 size: 32x32
 kind: object
 tags: blocks
-collision: rect 13,20,5,12
+collision: rect 13,20,5,6; rect 13,26,5,6
 legend:
   . = clear
   a = shadow

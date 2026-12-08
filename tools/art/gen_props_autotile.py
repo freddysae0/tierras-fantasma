@@ -18,8 +18,8 @@ Lookup in code: mask = N + 2*E + 4*S + 8*W (1 = that neighbour is the same
 prop) and PIECES[mask] gives the name. Every piece draws the same pattern at
 the same place along an edge, so any two pieces that join fit without a seam.
 
-Fence and wall block the way (collision: the bounding box of the joined arms;
-the sprite format holds one shape per piece). The dock is a walkable overlay
+Fence and wall block the way (collision: the post plus one box per joined arm,
+so a corner does not block its inner gap). The dock is a walkable overlay
 drawn over water: no collision.
 """
 
@@ -57,12 +57,17 @@ def joined_sides(mask: int) -> set[str]:
 
 
 def collision_box(sides: set[str], x0: int, x1: int, y0: int, y1: int) -> str:
-    """Bounding box of the centre (x0..x1, y0..y1) stretched to every joined edge."""
-    left = 0 if "w" in sides else x0
-    right = S if "e" in sides else x1
-    top = 0 if "n" in sides else y0
-    bottom = S if "s" in sides else y1
-    return f"rect {left},{top},{right - left},{bottom - top}"
+    """The centre (x0..x1, y0..y1) plus one box per joined arm reaching its edge."""
+    shapes = [(x0, y0, x1 - x0, y1 - y0)]
+    if "w" in sides:
+        shapes.append((0, y0, x0, y1 - y0))
+    if "e" in sides:
+        shapes.append((x1, y0, S - x1, y1 - y0))
+    if "n" in sides:
+        shapes.append((x0, 0, x1 - x0, y0))
+    if "s" in sides:
+        shapes.append((x0, y1, x1 - x0, S - y1))
+    return "; ".join(f"rect {x},{y},{w},{h}" for x, y, w, h in shapes)
 
 
 # ------------------------------------------------------------------ wooden fence
