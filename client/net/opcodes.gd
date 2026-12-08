@@ -132,6 +132,21 @@ enum GatherResult { GATHER_OK = 0, GATHER_NO_NODE = 1, GATHER_DEPLETED = 2, GATH
 ## Resultado de fabricar una unidad (13 R12-R19). CRAFT_FAILED = la tirada falló y se perdió la mitad de los materiales.
 enum CraftResult { CRAFT_OK = 0, CRAFT_FAILED = 1, CRAFT_UNKNOWN_RECIPE = 2, CRAFT_SKILL_TOO_LOW = 3, CRAFT_MISSING_REAGENTS = 4, CRAFT_NO_TOOL = 5, CRAFT_NO_STATION = 6, CRAFT_INV_FULL = 7, CRAFT_INTERRUPTED = 8, CRAFT_IN_COMBAT = 9, CRAFT_BUSY = 10, CRAFT_DEAD = 11, CRAFT_UNAVAILABLE = 12 }
 
+## Signo sobre la cabeza de un PNJ para un personaje (16, R7).
+enum QuestGiverStatus { QUESTGIVER_NONE = 0, QUESTGIVER_AVAILABLE_LOW_LEVEL = 1, QUESTGIVER_INCOMPLETE = 2, QUESTGIVER_AVAILABLE = 3, QUESTGIVER_REWARD_READY = 4 }
+
+## Estado de una misión en el diario (16, character_quest.status).
+enum QuestState { QUEST_INCOMPLETE = 0, QUEST_COMPLETE = 1, QUEST_FAILED = 2 }
+
+## Respuesta del servidor a aceptar, entregar o abandonar una misión (16, R6-R27).
+enum QuestResult { QUEST_RESULT_ACCEPTED = 0, QUEST_RESULT_LOG_FULL = 1, QUEST_RESULT_NOT_ELIGIBLE = 2, QUEST_RESULT_TOO_FAR = 3, QUEST_RESULT_ALREADY_HAS = 4, QUEST_RESULT_ALREADY_DONE = 5, QUEST_RESULT_NOT_COMPLETE = 6, QUEST_RESULT_INVALID_CHOICE = 7, QUEST_RESULT_INVENTORY_FULL = 8, QUEST_RESULT_BRECHA_LIMIT = 9, QUEST_RESULT_UNKNOWN_QUEST = 10, QUEST_RESULT_ABANDONED = 11, QUEST_RESULT_FAILED = 12 }
+
+## Motivo de SMSG_QUESTUPDATE_FAILED (16, R19 y R31).
+enum QuestFailReason { QUEST_FAIL_TIMEOUT = 0, QUEST_FAIL_ESCORT_DIED = 1, QUEST_FAIL_DIED = 2, QUEST_FAIL_CYCLE_ENDED = 3 }
+
+## Tipo de objetivo de misión (16, quest_objective.type). En la v0.1: matar, recoger, explorar una región y hablar con un PNJ.
+enum QuestObjectiveType { OBJECTIVE_KILL = 0, OBJECTIVE_COLLECT = 1, OBJECTIVE_EXPLORE = 2, OBJECTIVE_TALK = 3 }
+
 ## Estado del ciclo de batalla (R3).
 enum BattleStatus { BATTLE_OPEN = 0, BATTLE_LOCKED = 1, BATTLE_RESOLVING = 2, BATTLE_PUBLISHED = 3 }
 
@@ -283,6 +298,26 @@ const CMSG_CRAFT := 0x0D20  # worldserver
 const SMSG_CRAFT_START := 0x0D21  # worldserver
 const SMSG_CRAFT_RESULT := 0x0D22  # worldserver
 const CMSG_CRAFT_CANCEL := 0x0D23  # worldserver
+const CMSG_QUESTGIVER_STATUS_QUERY := 0x1001  # worldserver
+const SMSG_QUESTGIVER_STATUS := 0x1002  # worldserver
+const CMSG_QUESTGIVER_HELLO := 0x1003  # worldserver
+const SMSG_QUESTGIVER_QUEST_LIST := 0x1004  # worldserver
+const CMSG_QUESTGIVER_QUERY_QUEST := 0x1005  # worldserver
+const SMSG_QUEST_DETAILS := 0x1006  # worldserver
+const CMSG_QUESTGIVER_ACCEPT_QUEST := 0x1007  # worldserver
+const SMSG_QUEST_RESULT := 0x1008  # worldserver
+const SMSG_QUESTUPDATE_PROGRESS := 0x1009  # worldserver
+const SMSG_QUESTUPDATE_COMPLETE := 0x100A  # worldserver
+const SMSG_QUESTUPDATE_FAILED := 0x100B  # worldserver
+const CMSG_QUESTGIVER_COMPLETE_QUEST := 0x100C  # worldserver
+const SMSG_QUESTGIVER_OFFER_REWARD := 0x100D  # worldserver
+const CMSG_QUESTGIVER_CHOOSE_REWARD := 0x100E  # worldserver
+const SMSG_QUEST_REWARD := 0x100F  # worldserver
+const CMSG_QUESTLOG_REMOVE_QUEST := 0x1010  # worldserver
+const SMSG_QUEST_LOG := 0x1011  # worldserver
+const SMSG_REPUTATION_LIST := 0x1020  # worldserver
+const SMSG_REPUTATION_UPDATE := 0x1021  # worldserver
+const CMSG_SET_WATCHED_FACTION := 0x1022  # worldserver
 const CMSG_BATTLE_STATE_QUERY := 0x1201  # worldserver
 const SMSG_BATTLE_STATE := 0x1202  # worldserver
 const CMSG_BATTLE_CHOOSE := 0x1203  # worldserver
@@ -430,6 +465,26 @@ const NAMES := {
 	SMSG_CRAFT_START: "SMSG_CRAFT_START",
 	SMSG_CRAFT_RESULT: "SMSG_CRAFT_RESULT",
 	CMSG_CRAFT_CANCEL: "CMSG_CRAFT_CANCEL",
+	CMSG_QUESTGIVER_STATUS_QUERY: "CMSG_QUESTGIVER_STATUS_QUERY",
+	SMSG_QUESTGIVER_STATUS: "SMSG_QUESTGIVER_STATUS",
+	CMSG_QUESTGIVER_HELLO: "CMSG_QUESTGIVER_HELLO",
+	SMSG_QUESTGIVER_QUEST_LIST: "SMSG_QUESTGIVER_QUEST_LIST",
+	CMSG_QUESTGIVER_QUERY_QUEST: "CMSG_QUESTGIVER_QUERY_QUEST",
+	SMSG_QUEST_DETAILS: "SMSG_QUEST_DETAILS",
+	CMSG_QUESTGIVER_ACCEPT_QUEST: "CMSG_QUESTGIVER_ACCEPT_QUEST",
+	SMSG_QUEST_RESULT: "SMSG_QUEST_RESULT",
+	SMSG_QUESTUPDATE_PROGRESS: "SMSG_QUESTUPDATE_PROGRESS",
+	SMSG_QUESTUPDATE_COMPLETE: "SMSG_QUESTUPDATE_COMPLETE",
+	SMSG_QUESTUPDATE_FAILED: "SMSG_QUESTUPDATE_FAILED",
+	CMSG_QUESTGIVER_COMPLETE_QUEST: "CMSG_QUESTGIVER_COMPLETE_QUEST",
+	SMSG_QUESTGIVER_OFFER_REWARD: "SMSG_QUESTGIVER_OFFER_REWARD",
+	CMSG_QUESTGIVER_CHOOSE_REWARD: "CMSG_QUESTGIVER_CHOOSE_REWARD",
+	SMSG_QUEST_REWARD: "SMSG_QUEST_REWARD",
+	CMSG_QUESTLOG_REMOVE_QUEST: "CMSG_QUESTLOG_REMOVE_QUEST",
+	SMSG_QUEST_LOG: "SMSG_QUEST_LOG",
+	SMSG_REPUTATION_LIST: "SMSG_REPUTATION_LIST",
+	SMSG_REPUTATION_UPDATE: "SMSG_REPUTATION_UPDATE",
+	CMSG_SET_WATCHED_FACTION: "CMSG_SET_WATCHED_FACTION",
 	CMSG_BATTLE_STATE_QUERY: "CMSG_BATTLE_STATE_QUERY",
 	SMSG_BATTLE_STATE: "SMSG_BATTLE_STATE",
 	CMSG_BATTLE_CHOOSE: "CMSG_BATTLE_CHOOSE",
@@ -578,6 +633,26 @@ const MIN_STATE := {
 	SMSG_CRAFT_START: STATE_IN_WORLD,
 	SMSG_CRAFT_RESULT: STATE_IN_WORLD,
 	CMSG_CRAFT_CANCEL: STATE_IN_WORLD,
+	CMSG_QUESTGIVER_STATUS_QUERY: STATE_IN_WORLD,
+	SMSG_QUESTGIVER_STATUS: STATE_IN_WORLD,
+	CMSG_QUESTGIVER_HELLO: STATE_IN_WORLD,
+	SMSG_QUESTGIVER_QUEST_LIST: STATE_IN_WORLD,
+	CMSG_QUESTGIVER_QUERY_QUEST: STATE_IN_WORLD,
+	SMSG_QUEST_DETAILS: STATE_IN_WORLD,
+	CMSG_QUESTGIVER_ACCEPT_QUEST: STATE_IN_WORLD,
+	SMSG_QUEST_RESULT: STATE_IN_WORLD,
+	SMSG_QUESTUPDATE_PROGRESS: STATE_IN_WORLD,
+	SMSG_QUESTUPDATE_COMPLETE: STATE_IN_WORLD,
+	SMSG_QUESTUPDATE_FAILED: STATE_IN_WORLD,
+	CMSG_QUESTGIVER_COMPLETE_QUEST: STATE_IN_WORLD,
+	SMSG_QUESTGIVER_OFFER_REWARD: STATE_IN_WORLD,
+	CMSG_QUESTGIVER_CHOOSE_REWARD: STATE_IN_WORLD,
+	SMSG_QUEST_REWARD: STATE_IN_WORLD,
+	CMSG_QUESTLOG_REMOVE_QUEST: STATE_IN_WORLD,
+	SMSG_QUEST_LOG: STATE_IN_WORLD,
+	SMSG_REPUTATION_LIST: STATE_IN_WORLD,
+	SMSG_REPUTATION_UPDATE: STATE_IN_WORLD,
+	CMSG_SET_WATCHED_FACTION: STATE_IN_WORLD,
 	CMSG_BATTLE_STATE_QUERY: STATE_IN_WORLD,
 	SMSG_BATTLE_STATE: STATE_IN_WORLD,
 	CMSG_BATTLE_CHOOSE: STATE_IN_WORLD,
@@ -726,6 +801,26 @@ const SERVICE := {
 	SMSG_CRAFT_START: "worldserver",
 	SMSG_CRAFT_RESULT: "worldserver",
 	CMSG_CRAFT_CANCEL: "worldserver",
+	CMSG_QUESTGIVER_STATUS_QUERY: "worldserver",
+	SMSG_QUESTGIVER_STATUS: "worldserver",
+	CMSG_QUESTGIVER_HELLO: "worldserver",
+	SMSG_QUESTGIVER_QUEST_LIST: "worldserver",
+	CMSG_QUESTGIVER_QUERY_QUEST: "worldserver",
+	SMSG_QUEST_DETAILS: "worldserver",
+	CMSG_QUESTGIVER_ACCEPT_QUEST: "worldserver",
+	SMSG_QUEST_RESULT: "worldserver",
+	SMSG_QUESTUPDATE_PROGRESS: "worldserver",
+	SMSG_QUESTUPDATE_COMPLETE: "worldserver",
+	SMSG_QUESTUPDATE_FAILED: "worldserver",
+	CMSG_QUESTGIVER_COMPLETE_QUEST: "worldserver",
+	SMSG_QUESTGIVER_OFFER_REWARD: "worldserver",
+	CMSG_QUESTGIVER_CHOOSE_REWARD: "worldserver",
+	SMSG_QUEST_REWARD: "worldserver",
+	CMSG_QUESTLOG_REMOVE_QUEST: "worldserver",
+	SMSG_QUEST_LOG: "worldserver",
+	SMSG_REPUTATION_LIST: "worldserver",
+	SMSG_REPUTATION_UPDATE: "worldserver",
+	CMSG_SET_WATCHED_FACTION: "worldserver",
 	CMSG_BATTLE_STATE_QUERY: "worldserver",
 	SMSG_BATTLE_STATE: "worldserver",
 	CMSG_BATTLE_CHOOSE: "worldserver",
@@ -874,6 +969,26 @@ const FIELDS := {
 	SMSG_CRAFT_START: [["recipe_id", "u32"], ["cast_ms", "u32"], ["remaining", "u8"]],
 	SMSG_CRAFT_RESULT: [["result", "u8"], ["recipe_id", "u32"], ["item_id", "u32"], ["count", "u32"], ["skill_after", "u16"]],
 	CMSG_CRAFT_CANCEL: [],
+	CMSG_QUESTGIVER_STATUS_QUERY: [["npc_guid", "u64"]],
+	SMSG_QUESTGIVER_STATUS: [["npc_guid", "u64"], ["status", "u8"]],
+	CMSG_QUESTGIVER_HELLO: [["npc_guid", "u64"]],
+	SMSG_QUESTGIVER_QUEST_LIST: [["npc_guid", "u64"], ["greeting", "string"], ["quests", "array", [["quest_id", "u32"], ["title", "string"], ["status", "u8"]]]],
+	CMSG_QUESTGIVER_QUERY_QUEST: [["npc_guid", "u64"], ["quest_id", "u32"]],
+	SMSG_QUEST_DETAILS: [["npc_guid", "u64"], ["quest_id", "u32"], ["quest_level", "u8"], ["title", "string"], ["details", "string"], ["objectives_text", "string"], ["objectives", "array", [["type", "u8"], ["target", "u32"], ["count", "u16"], ["text", "string"]]], ["reward_xp", "u32"], ["reward_money", "u32"], ["reward_items", "array", [["choice", "u8"], ["item_id", "u32"], ["count", "u32"]]], ["reward_reputation", "array", [["faction_id", "u32"], ["value", "i32"]]]],
+	CMSG_QUESTGIVER_ACCEPT_QUEST: [["npc_guid", "u64"], ["quest_id", "u32"]],
+	SMSG_QUEST_RESULT: [["quest_id", "u32"], ["result", "u8"], ["slot", "u8"]],
+	SMSG_QUESTUPDATE_PROGRESS: [["quest_id", "u32"], ["index", "u8"], ["current", "u16"], ["required", "u16"]],
+	SMSG_QUESTUPDATE_COMPLETE: [["quest_id", "u32"]],
+	SMSG_QUESTUPDATE_FAILED: [["quest_id", "u32"], ["reason", "u8"]],
+	CMSG_QUESTGIVER_COMPLETE_QUEST: [["npc_guid", "u64"], ["quest_id", "u32"]],
+	SMSG_QUESTGIVER_OFFER_REWARD: [["npc_guid", "u64"], ["quest_id", "u32"], ["completion_text", "string"], ["reward_xp", "u32"], ["reward_money", "u32"], ["reward_items", "array", [["choice", "u8"], ["item_id", "u32"], ["count", "u32"]]], ["reward_reputation", "array", [["faction_id", "u32"], ["value", "i32"]]]],
+	CMSG_QUESTGIVER_CHOOSE_REWARD: [["npc_guid", "u64"], ["quest_id", "u32"], ["choice_index", "u8"]],
+	SMSG_QUEST_REWARD: [["quest_id", "u32"], ["xp", "u32"], ["money", "u32"], ["items", "array", [["item_id", "u32"], ["count", "u32"]]], ["next_quest_id", "u32"]],
+	CMSG_QUESTLOG_REMOVE_QUEST: [["slot", "u8"]],
+	SMSG_QUEST_LOG: [["max_entries", "u8"], ["entries", "array", [["slot", "u8"], ["quest_id", "u32"], ["title", "string"], ["state", "u8"], ["seconds_left", "u32"], ["progress0", "u16"], ["progress1", "u16"], ["progress2", "u16"], ["progress3", "u16"]]]],
+	SMSG_REPUTATION_LIST: [["watched_faction_id", "u32"], ["factions", "array", [["faction_id", "u32"], ["standing", "i32"], ["flags", "u8"]]]],
+	SMSG_REPUTATION_UPDATE: [["faction_id", "u32"], ["standing", "i32"], ["delta", "i32"]],
+	CMSG_SET_WATCHED_FACTION: [["faction_id", "u32"]],
 	CMSG_BATTLE_STATE_QUERY: [],
 	SMSG_BATTLE_STATE: [["battle_id", "u32"], ["status", "u8"], ["bell_at_utc", "u64"], ["seconds_left", "u32"], ["brechas", "array", [["brecha_id", "u32"], ["region_id", "u32"], ["owner", "u8"], ["category_id", "u16"], ["in_grace", "u8"], ["can_attack", "u8"], ["can_defend", "u8"], ["own_estimate", "u8"]]], ["choice_brecha_id", "u32"], ["choice_side", "u8"], ["choice_mode", "u8"], ["choice_supplies", "array", [["item_id", "u32"]]]],
 	CMSG_BATTLE_CHOOSE: [["brecha_id", "u32"], ["side", "u8"], ["druid_mode", "u8"], ["supplies", "array", [["item_id", "u32"]]]],
