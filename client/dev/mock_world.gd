@@ -17,7 +17,9 @@ var safe_spots: Array[Vector2] = []
 var _height := FastNoiseLite.new()
 var _paths := FastNoiseLite.new()
 var _ids := {}
-var _chunks := {}  # "map:cx:cy" -> fields
+## Generated chunks, shared by every mock world with the same seed and spawn
+## points (the tests create many): "seed:map:cx:cy" -> fields.
+static var _chunks := {}
 
 
 func _init(world_seed: int = 1347, spawn_points: Array[Vector2] = [Vector2(32.5, 32.5)]) -> void:
@@ -34,7 +36,7 @@ func _init(world_seed: int = 1347, spawn_points: Array[Vector2] = [Vector2(32.5,
 
 ## SMSG_CHUNK_DATA fields of a chunk.
 func chunk(map_id: int, cx: int, cy: int) -> Dictionary:
-	var key := "%d:%d:%d" % [map_id, cx, cy]
+	var key := "%d:%s:%d:%d:%d" % [seed_value, str(safe_spots), map_id, cx, cy]
 	if _chunks.has(key):
 		return _chunks[key]
 	var corners := PackedByteArray()

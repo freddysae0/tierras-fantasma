@@ -152,6 +152,44 @@ enum class RestState : std::uint8_t {
     REST_RESTED = 1,
 };
 
+// Calidad de un objeto (09): color del nombre.
+enum class ItemQuality : std::uint8_t {
+    QUALITY_POOR = 0,
+    QUALITY_COMMON = 1,
+    QUALITY_UNCOMMON = 2,
+    QUALITY_RARE = 3,
+    QUALITY_EPIC = 4,
+};
+
+// Por qué llega un objeto nuevo al inventario (09).
+enum class ItemPushReason : std::uint8_t {
+    PUSH_LOOT = 0,
+    PUSH_PURCHASE = 1,
+    PUSH_CRAFT = 2,
+    PUSH_QUEST = 3,
+    PUSH_MAIL = 4,
+    PUSH_GATHER = 5,
+    PUSH_GM = 6,
+};
+
+// Motivo de SMSG_INVENTORY_CHANGE_FAILURE (10).
+enum class InventoryError : std::uint8_t {
+    INV_ITEM_NOT_FOUND = 0,
+    INV_CANT_EQUIP_LEVEL = 1,
+    INV_CANT_EQUIP_PROFICIENCY = 2,
+    INV_CANT_EQUIP_IN_COMBAT = 3,
+    INV_FULL = 4,
+    INV_BAG_NOT_EMPTY = 5,
+    INV_WRONG_BAG_TYPE = 6,
+    INV_ITEM_LOCKED = 7,
+    INV_BANK_CLOSED = 8,
+    INV_WRONG_SLOT = 9,
+    INV_CANT_DUAL_WIELD = 10,
+    INV_SPLIT_INVALID = 11,
+    INV_CONFIRM_REQUIRED = 12,
+    INV_THROTTLED = 13,
+};
+
 // Tipo de mensaje de chat (14-chat.md).
 enum class ChatType : std::uint8_t {
     CHAT_SAY = 0,
@@ -268,22 +306,34 @@ enum class Opcode : std::uint16_t {
     SMSG_XP_STATE = 0x0401,  // worldserver · level:u8, xp:u32, xp_to_next:u32, rest_xp:u32, rest_state:RestState
     SMSG_XP_GAINED = 0x0402,  // worldserver · amount:u32, source:XpGainSource, source_ref:u64, rest_bonus:u32, racial_bonus:u32, group_bonus:u32
     SMSG_LEVELUP_INFO = 0x0403,  // worldserver · new_level:u8, health_delta:u32, power_delta:u32, new_spells_available:u8, talent_point:u8
-    CMSG_MESSAGECHAT = 0x1401,  // worldserver · chat_type:ChatType, target_name:string, channel_id:u32, text:string
-    SMSG_MESSAGECHAT = 0x1402,  // worldserver · message_id:u64, chat_type:ChatType, channel_id:u32, sender_guid:u64, sender_name:string, sender_flags:u8, language_garbled:u8, text:string
-    SMSG_CHAT_PLAYER_NOT_AVAILABLE = 0x1403,  // worldserver · target_name:string
-    SMSG_CHAT_RESTRICTED = 0x1404,  // worldserver · reason:ChatRestriction, seconds_left:u32
-    CMSG_CHAT_REPORT = 0x1405,  // worldserver · message_id:u64, category:u8, comment:string
-    SMSG_CHAT_REPORT_RESULT = 0x1406,  // worldserver · result:ChatReportResult
-    SMSG_SERVER_MESSAGE = 0x1407,  // worldserver · kind:ServerMessageKind, text_key:string, text:string
-    CMSG_BATTLE_STATE_QUERY = 0x1801,  // worldserver · sin campos
-    SMSG_BATTLE_STATE = 0x1802,  // worldserver · battle_id:u32, status:BattleStatus, bell_at_utc:u64, seconds_left:u32, brechas:[brecha_id:u32, region_name:string, owner:u8, category_id:u16, grace:u8, estimate:BattleEstimate, can_attack:u8, can_defend:u8], choice_brecha_id:u32, choice_side:BattleSide
-    CMSG_BATTLE_CHOOSE = 0x1803,  // worldserver · brecha_id:u32, side:BattleSide, druid_mode:u8, supplies:[item_guid:u64]
-    CMSG_BATTLE_CANCEL = 0x1804,  // worldserver · sin campos
-    SMSG_BATTLE_CHOICE_RESULT = 0x1805,  // worldserver · result:BattleChoiceResult, brecha_id:u32, side:BattleSide
-    SMSG_BATTLE_BELL_WARNING = 0x1806,  // worldserver · minutes_left:u8
-    SMSG_BATTLE_RESULT = 0x1807,  // worldserver · battle_id:u32, brechas:[brecha_id:u32, region_name:string, old_owner:u8, new_owner:u8], participated:u8, fell:u8, xp:u32, honor:u32
-    CMSG_BATTLE_CHRONICLE_QUERY = 0x1808,  // worldserver · battle_id:u32
-    SMSG_BATTLE_CHRONICLE = 0x1809,  // worldserver · battle_id:u32, text:string
+    CMSG_ITEM_QUERY = 0x0901,  // worldserver · entry:u32
+    SMSG_ITEM_QUERY_RESPONSE = 0x0902,  // worldserver · entry:u32, name:string, quality:ItemQuality, item_class:u8, item_subclass:u8, inventory_type:u8, required_level:u8, item_level:u16, max_stack:u16, sell_price:u32, icon:string, display_id:u32, armor:u32, damage_min:u32, damage_max:u32, delay_ms:u16, max_durability:u16, bonding:u8, stats:[stat:u8, value:i32], description:string
+    SMSG_ITEM_PUSH_RESULT = 0x0903,  // worldserver · item_guid:u64, entry:u32, count:u16, reason:ItemPushReason, container:u8, slot:u8
+    SMSG_DURABILITY_UPDATE = 0x0904,  // worldserver · items:[item_guid:u64, durability:u16]
+    SMSG_INVENTORY_SNAPSHOT = 0x0A01,  // worldserver · slots:[container:u8, slot:u8, item_guid:u64, entry:u32, count:u16, durability:u16, max_durability:u16, bound:u8]
+    SMSG_INVENTORY_DELTA = 0x0A02,  // worldserver · request_id:u32, changes:[container:u8, slot:u8, item_guid:u64, entry:u32, count:u16, durability:u16, max_durability:u16, bound:u8]
+    SMSG_INVENTORY_CHANGE_FAILURE = 0x0A03,  // worldserver · request_id:u32, error:InventoryError
+    CMSG_SWAP_ITEM = 0x0A04,  // worldserver · request_id:u32, src_container:u8, src_slot:u8, src_item_guid:u64, dst_container:u8, dst_slot:u8, dst_item_guid:u64
+    CMSG_SPLIT_ITEM = 0x0A05,  // worldserver · request_id:u32, src_container:u8, src_slot:u8, src_item_guid:u64, dst_container:u8, dst_slot:u8, count:u16
+    CMSG_AUTOEQUIP_ITEM = 0x0A06,  // worldserver · request_id:u32, src_container:u8, src_slot:u8, src_item_guid:u64, confirm_bind:u8
+    CMSG_AUTOSTORE_ITEM = 0x0A07,  // worldserver · request_id:u32, src_container:u8, src_slot:u8, src_item_guid:u64
+    CMSG_DESTROY_ITEM = 0x0A08,  // worldserver · request_id:u32, container:u8, slot:u8, item_guid:u64, count:u16, confirm:u8
+    CMSG_MESSAGECHAT = 0x0E01,  // worldserver · chat_type:ChatType, target_name:string, channel_id:u32, text:string
+    SMSG_MESSAGECHAT = 0x0E02,  // worldserver · message_id:u64, chat_type:ChatType, channel_id:u32, sender_guid:u64, sender_name:string, sender_flags:u8, language_garbled:u8, text:string
+    SMSG_CHAT_PLAYER_NOT_AVAILABLE = 0x0E03,  // worldserver · target_name:string
+    SMSG_CHAT_RESTRICTED = 0x0E04,  // worldserver · reason:ChatRestriction, seconds_left:u32
+    CMSG_CHAT_REPORT = 0x0E05,  // worldserver · message_id:u64, category:u8, comment:string
+    SMSG_CHAT_REPORT_RESULT = 0x0E06,  // worldserver · result:ChatReportResult
+    SMSG_SERVER_MESSAGE = 0x0E07,  // worldserver · kind:ServerMessageKind, text_key:string, text:string
+    CMSG_BATTLE_STATE_QUERY = 0x1201,  // worldserver · sin campos
+    SMSG_BATTLE_STATE = 0x1202,  // worldserver · battle_id:u32, status:BattleStatus, bell_at_utc:u64, seconds_left:u32, brechas:[brecha_id:u32, region_name:string, owner:u8, category_id:u16, grace:u8, estimate:BattleEstimate, can_attack:u8, can_defend:u8], choice_brecha_id:u32, choice_side:BattleSide
+    CMSG_BATTLE_CHOOSE = 0x1203,  // worldserver · brecha_id:u32, side:BattleSide, druid_mode:u8, supplies:[item_guid:u64]
+    CMSG_BATTLE_CANCEL = 0x1204,  // worldserver · sin campos
+    SMSG_BATTLE_CHOICE_RESULT = 0x1205,  // worldserver · result:BattleChoiceResult, brecha_id:u32, side:BattleSide
+    SMSG_BATTLE_BELL_WARNING = 0x1206,  // worldserver · minutes_left:u8
+    SMSG_BATTLE_RESULT = 0x1207,  // worldserver · battle_id:u32, brechas:[brecha_id:u32, region_name:string, old_owner:u8, new_owner:u8], participated:u8, fell:u8, xp:u32, honor:u32
+    CMSG_BATTLE_CHRONICLE_QUERY = 0x1208,  // worldserver · battle_id:u32
+    SMSG_BATTLE_CHRONICLE = 0x1209,  // worldserver · battle_id:u32, text:string
 };
 
 // Minimum session state, as declared in opcodes.json:
@@ -327,6 +377,18 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::SMSG_XP_STATE: return 2;
         case Opcode::SMSG_XP_GAINED: return 2;
         case Opcode::SMSG_LEVELUP_INFO: return 2;
+        case Opcode::CMSG_ITEM_QUERY: return 2;
+        case Opcode::SMSG_ITEM_QUERY_RESPONSE: return 2;
+        case Opcode::SMSG_ITEM_PUSH_RESULT: return 2;
+        case Opcode::SMSG_DURABILITY_UPDATE: return 2;
+        case Opcode::SMSG_INVENTORY_SNAPSHOT: return 2;
+        case Opcode::SMSG_INVENTORY_DELTA: return 2;
+        case Opcode::SMSG_INVENTORY_CHANGE_FAILURE: return 2;
+        case Opcode::CMSG_SWAP_ITEM: return 2;
+        case Opcode::CMSG_SPLIT_ITEM: return 2;
+        case Opcode::CMSG_AUTOEQUIP_ITEM: return 2;
+        case Opcode::CMSG_AUTOSTORE_ITEM: return 2;
+        case Opcode::CMSG_DESTROY_ITEM: return 2;
         case Opcode::CMSG_MESSAGECHAT: return 2;
         case Opcode::SMSG_MESSAGECHAT: return 2;
         case Opcode::SMSG_CHAT_PLAYER_NOT_AVAILABLE: return 2;
@@ -386,6 +448,18 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::SMSG_XP_STATE: return "SMSG_XP_STATE";
         case Opcode::SMSG_XP_GAINED: return "SMSG_XP_GAINED";
         case Opcode::SMSG_LEVELUP_INFO: return "SMSG_LEVELUP_INFO";
+        case Opcode::CMSG_ITEM_QUERY: return "CMSG_ITEM_QUERY";
+        case Opcode::SMSG_ITEM_QUERY_RESPONSE: return "SMSG_ITEM_QUERY_RESPONSE";
+        case Opcode::SMSG_ITEM_PUSH_RESULT: return "SMSG_ITEM_PUSH_RESULT";
+        case Opcode::SMSG_DURABILITY_UPDATE: return "SMSG_DURABILITY_UPDATE";
+        case Opcode::SMSG_INVENTORY_SNAPSHOT: return "SMSG_INVENTORY_SNAPSHOT";
+        case Opcode::SMSG_INVENTORY_DELTA: return "SMSG_INVENTORY_DELTA";
+        case Opcode::SMSG_INVENTORY_CHANGE_FAILURE: return "SMSG_INVENTORY_CHANGE_FAILURE";
+        case Opcode::CMSG_SWAP_ITEM: return "CMSG_SWAP_ITEM";
+        case Opcode::CMSG_SPLIT_ITEM: return "CMSG_SPLIT_ITEM";
+        case Opcode::CMSG_AUTOEQUIP_ITEM: return "CMSG_AUTOEQUIP_ITEM";
+        case Opcode::CMSG_AUTOSTORE_ITEM: return "CMSG_AUTOSTORE_ITEM";
+        case Opcode::CMSG_DESTROY_ITEM: return "CMSG_DESTROY_ITEM";
         case Opcode::CMSG_MESSAGECHAT: return "CMSG_MESSAGECHAT";
         case Opcode::SMSG_MESSAGECHAT: return "SMSG_MESSAGECHAT";
         case Opcode::SMSG_CHAT_PLAYER_NOT_AVAILABLE: return "SMSG_CHAT_PLAYER_NOT_AVAILABLE";

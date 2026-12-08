@@ -21,6 +21,8 @@ var xp_bar := XpBar.new()
 var battle_window := BattleWindow.new()
 var character_window := CharacterWindow.new()
 var options_window := OptionsWindow.new()
+var bags_window := BagsWindow.new()
+var inventory: InventoryState
 var menu := PanelContainer.new()
 var loading := UiKit.label("WORLD_LOADING", "Loading")
 var _bell := UiKit.dynamic_label("Bell")
@@ -96,7 +98,7 @@ func _ready() -> void:
 	xp_bar.offset_top = -10
 	xp_bar.offset_bottom = -2
 	xp_bar.offset_left = 320
-	xp_bar.offset_right = -180
+	xp_bar.offset_right = -240
 	bottom.add_child(xp_bar)
 	var actions := UiKit.hbox(2)
 	actions.name = "ActionBar"
@@ -116,9 +118,10 @@ func _ready() -> void:
 	bottom_right.offset_bottom = -14
 	bottom_right.add_child(UiKit.button("HUD_CHARACTER", func() -> void: character_window.toggle(), "CharacterButton"))
 	bottom_right.add_child(UiKit.button("HUD_BATTLE", func() -> void: battle_window.toggle(), "BattleButton"))
+	bottom_right.add_child(UiKit.button("HUD_BAGS", func() -> void: bags_window.toggle(), "BagsButton"))
 	add_child(bottom_right)
 
-	for w in [battle_window, character_window, options_window]:
+	for w in [battle_window, character_window, options_window, bags_window]:
 		add_child(w)
 
 	loading.set_anchors_preset(Control.PRESET_CENTER)
@@ -134,6 +137,16 @@ func _ready() -> void:
 	menu_box.add_child(UiKit.button("WORLD_QUIT", func() -> void: quit_requested.emit(), "Quit"))
 	menu_box.add_child(UiKit.button("WORLD_RESUME", func() -> void: menu.visible = false, "Resume"))
 	add_child(menu)
+
+
+## The inventory arrives after setup (it needs the world connection).
+func setup_inventory(state: InventoryState) -> void:
+	inventory = state
+	bags_window.setup(state)
+	state.failed.connect(errors.show_message)
+	state.item_received.connect(func(entry: int, count: int) -> void:
+		var t := state.template(entry)
+		system_line(tr("BAGS_RECEIVED").format({"name": t.get("name", "?"), "count": count})))
 
 
 func _open_options() -> void:
@@ -162,7 +175,7 @@ func set_target(guid: int) -> void:
 
 func handle_key(event: InputEvent) -> bool:
 	if event.is_action_pressed("ui_cancel"):
-		for w in [options_window, battle_window, character_window]:
+		for w in [options_window, battle_window, character_window, bags_window]:
 			if w.visible:
 				w.close()
 				return true
@@ -178,6 +191,9 @@ func handle_key(event: InputEvent) -> bool:
 		return true
 	if event.is_action_pressed("open_character"):
 		character_window.toggle()
+		return true
+	if event.is_action_pressed("open_bags"):
+		bags_window.toggle()
 		return true
 	return false
 

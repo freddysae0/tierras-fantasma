@@ -1,0 +1,210 @@
+{
+  "system": "09-objetos",
+  "range": [
+    "0x0900",
+    "0x09FF"
+  ],
+  "notes": "PROVISIONAL: propuesta del cliente para simular el servidor. Se sustituye por el archivo del agente de este sistema al mezclar las ramas; el cliente solo usa los nombres. Opcodes del sistema 09 (docs/sistemas/09-objetos.md). Propuesta del cliente a partir de la tabla de mensajes de la spec.",
+  "enums": {
+    "ItemQuality": {
+      "type": "u8",
+      "doc": "Calidad de un objeto (09): color del nombre.",
+      "values": [
+        "QUALITY_POOR",
+        "QUALITY_COMMON",
+        "QUALITY_UNCOMMON",
+        "QUALITY_RARE",
+        "QUALITY_EPIC"
+      ]
+    },
+    "ItemPushReason": {
+      "type": "u8",
+      "doc": "Por qué llega un objeto nuevo al inventario (09).",
+      "values": [
+        "PUSH_LOOT",
+        "PUSH_PURCHASE",
+        "PUSH_CRAFT",
+        "PUSH_QUEST",
+        "PUSH_MAIL",
+        "PUSH_GATHER",
+        "PUSH_GM"
+      ]
+    }
+  },
+  "opcodes": [
+    {
+      "opcode": "0x0901",
+      "name": "CMSG_ITEM_QUERY",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "entry",
+          "type": "u32"
+        }
+      ],
+      "doc": "Pide la plantilla visible de un objeto (09); el cliente la guarda en caché. 20 por segundo como mucho."
+    },
+    {
+      "opcode": "0x0902",
+      "name": "SMSG_ITEM_QUERY_RESPONSE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "entry",
+          "type": "u32"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "quality",
+          "type": "u8",
+          "enum": "ItemQuality"
+        },
+        {
+          "name": "item_class",
+          "type": "u8"
+        },
+        {
+          "name": "item_subclass",
+          "type": "u8"
+        },
+        {
+          "name": "inventory_type",
+          "type": "u8"
+        },
+        {
+          "name": "required_level",
+          "type": "u8"
+        },
+        {
+          "name": "item_level",
+          "type": "u16"
+        },
+        {
+          "name": "max_stack",
+          "type": "u16"
+        },
+        {
+          "name": "sell_price",
+          "type": "u32"
+        },
+        {
+          "name": "icon",
+          "type": "string"
+        },
+        {
+          "name": "display_id",
+          "type": "u32"
+        },
+        {
+          "name": "armor",
+          "type": "u32"
+        },
+        {
+          "name": "damage_min",
+          "type": "u32"
+        },
+        {
+          "name": "damage_max",
+          "type": "u32"
+        },
+        {
+          "name": "delay_ms",
+          "type": "u16"
+        },
+        {
+          "name": "max_durability",
+          "type": "u16"
+        },
+        {
+          "name": "bonding",
+          "type": "u8"
+        },
+        {
+          "name": "stats",
+          "type": "array",
+          "of": [
+            {
+              "name": "stat",
+              "type": "u8"
+            },
+            {
+              "name": "value",
+              "type": "i32"
+            }
+          ]
+        },
+        {
+          "name": "description",
+          "type": "string"
+        }
+      ],
+      "doc": "Plantilla visible (09): nombre, calidad, requisitos, estadísticas, precio de venta, ranura (inventory_type de 10), icono y display."
+    },
+    {
+      "opcode": "0x0903",
+      "name": "SMSG_ITEM_PUSH_RESULT",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "item_guid",
+          "type": "u64"
+        },
+        {
+          "name": "entry",
+          "type": "u32"
+        },
+        {
+          "name": "count",
+          "type": "u16"
+        },
+        {
+          "name": "reason",
+          "type": "u8",
+          "enum": "ItemPushReason"
+        },
+        {
+          "name": "container",
+          "type": "u8"
+        },
+        {
+          "name": "slot",
+          "type": "u8"
+        }
+      ],
+      "doc": "Objeto recibido, solo tras confirmar la transacción (09)."
+    },
+    {
+      "opcode": "0x0904",
+      "name": "SMSG_DURABILITY_UPDATE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "items",
+          "type": "array",
+          "of": [
+            {
+              "name": "item_guid",
+              "type": "u64"
+            },
+            {
+              "name": "durability",
+              "type": "u16"
+            }
+          ]
+        }
+      ],
+      "doc": "Cambios de durabilidad (09)."
+    }
+  ]
+}

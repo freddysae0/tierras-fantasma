@@ -1,0 +1,75 @@
+extends GutTest
+## Inventory and items (09, 10) against the simulated server: the client
+## only asks; the slots change when the server answers.
+
+const MockServer := preload("res://dev/mock_server.gd")
+const TransportMock := preload("res://dev/transport_mock.gd")
+
+var server: RefCounted
+var world: Transport
+var inv: InventoryState
+var errors: Array = []
+
+
+func before_each() -> void:
+	errors = []
+	server = MockServer.new()
+	world = TransportMock.new(server)
+	world.connect_to("127.0.0.1", 7401)
+	world.poll()
+	world.conn["account"] = "prueba"
+	world.conn["state"] = Opcodes.STATE_AUTHENTICATED
+	inv = InventoryState.new(world)
+	inv.failed.connect(func(k: String) -> void: errors.append(k))
+	world.send_fields(Opcodes.CMSG_PLAYER_LOGIN, {"guid": 1})
+	world.poll()
+	world.poll()  # item templates
+
+
+func test_snapshot_and_templates_on_login() -> void:
+	assert_eq(inv.item_at(0, 14)["entry"], 101, "sword in the main hand")
+	assert_eq(inv.item_at(0, 22)["count"], 5)
+	assert_eq(inv.template(101)["name"], "Espada de hierro")
+	assert_eq(inv.templates.size(), 5)
+
+
+func test_moving_to_an_empty_slot() -> void:
+	inv.move(Vector2i(0, 22), Vector2i(0, 30))
+	assert_true(inv.item_at(0, 30).is_empty(), "nothing changes until the server answers")
+	world.poll()
+	assert_eq(inv.item_at(0, 30)["entry"], 103)
+	assert_true(inv.item_at(0, 22).is_empty())
+
+
+func test_equip_takes_off_and_wrong_slot() -> void:
+	inv.use_slot(Vector2i(0, 21))  # leather chest -> chest slot 4
+	world.poll()
+	assert_eq(inv.item_at(0, 4)["entry"], 102)
+	inv.use_slot(Vector2i(0, 4))  # take it off
+	world.poll()
+	assert_true(inv.item_at(0, 4).is_empty())
+	inv.move(Vector2i(0, 23), Vector2i(0, 0))  # ore on the head
+	world.poll()
+	assert_eq(errors, ["INV_WRONG_SLOT"])
+
+
+func test_split_and_stack() -> void:
+	inv.split(Vector2i(0, 23), Vector2i(0, 31), 4)
+	world.poll()
+	assert_eq(inv.item_at(0, 23)["count"], 8)
+	assert_eq(inv.item_at(0, 31)["count"], 4)
+	inv.move(Vector2i(0, 31), Vector2i(0, 23))
+	world.poll()
+	assert_eq(inv.item_at(0, 23)["count"], 12)
+	assert_true(inv.item_at(0, 31).is_empty())
+
+
+func test_destroying_uncommon_needs_confirmation() -> void:
+	assert_true(inv.needs_destroy_confirm(Vector2i(0, 21)))
+	assert_false(inv.needs_destroy_confirm(Vector2i(0, 23)))
+	inv.destroy(Vector2i(0, 21), false)
+	world.poll()
+	assert_eq(errors, ["INV_CONFIRM_REQUIRED"])
+	inv.destroy(Vector2i(0, 21), true)
+	world.poll()
+	assert_true(inv.item_at(0, 21).is_empty())

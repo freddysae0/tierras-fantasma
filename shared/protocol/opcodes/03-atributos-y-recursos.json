@@ -4,7 +4,7 @@
     "0x0300",
     "0x03FF"
   ],
-  "notes": "Opcodes del sistema 03 (docs/sistemas/03-atributos-y-recursos.md). Propuesta del cliente a partir de la tabla de mensajes de la spec.",
+  "notes": "PROVISIONAL: propuesta del cliente para simular el servidor. Se sustituye por el archivo del agente de este sistema al mezclar las ramas; el cliente solo usa los nombres. Opcodes del sistema 03 (docs/sistemas/03-atributos-y-recursos.md). Propuesta del cliente a partir de la tabla de mensajes de la spec.",
   "enums": {
     "PowerType": {
       "type": "u8",

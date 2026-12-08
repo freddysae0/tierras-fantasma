@@ -16,6 +16,7 @@ var my_guid := 0
 var units: UnitState
 var chat: ChatController
 var battle: BattleController
+var inventory: InventoryState
 var hud := Hud.new()
 
 var _dispatcher := PacketDispatcher.new()
@@ -33,8 +34,10 @@ func _ready() -> void:
 	units = UnitState.new(Game.world)
 	chat = ChatController.new(Game.world)
 	battle = BattleController.new(Game.world)
+	inventory = InventoryState.new(Game.world)
 	add_child(hud)
 	hud.setup(units, chat, battle, view, my_guid)
+	hud.setup_inventory(inventory)
 	hud.logout_requested.connect(func() -> void: Game.world.send_fields(Opcodes.CMSG_LOGOUT_REQUEST, {}))
 	hud.quit_requested.connect(func() -> void: Game.quit(0, "menu_quit"))
 	controller.chunks_announced.connect(view.keep_only)
@@ -56,6 +59,7 @@ func _ready() -> void:
 	for p in Game.take_world_backlog():
 		controller.replay([p])
 		units.dispatch(p[0], p[1])
+		inventory.dispatch(p[0], p[1])
 	battle.refresh()
 	var intro: Dictionary = Game.session.get("intro", {})
 	if not intro.is_empty():

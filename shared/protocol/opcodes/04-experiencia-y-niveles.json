@@ -4,7 +4,7 @@
     "0x0400",
     "0x04FF"
   ],
-  "notes": "Opcodes del sistema 04 (docs/sistemas/04-experiencia-y-niveles.md). Propuesta del cliente a partir de la tabla de mensajes de la spec.",
+  "notes": "PROVISIONAL: propuesta del cliente para simular el servidor. Se sustituye por el archivo del agente de este sistema al mezclar las ramas; el cliente solo usa los nombres. Opcodes del sistema 04 (docs/sistemas/04-experiencia-y-niveles.md). Propuesta del cliente a partir de la tabla de mensajes de la spec.",
   "enums": {
     "XpGainSource": {
       "type": "u8",

@@ -88,6 +88,10 @@ func handle(opcode: int, fields: Dictionary, conn: Dictionary) -> Array:
 			return _player_login(fields, conn)
 		Opcodes.CMSG_CHUNK_REQUEST:
 			return _chunk_request(fields, conn)
+		Opcodes.CMSG_ITEM_QUERY:
+			return [[Opcodes.SMSG_ITEM_QUERY_RESPONSE, ITEMS[fields["entry"]]]] if ITEMS.has(fields["entry"]) else []
+		Opcodes.CMSG_SWAP_ITEM, Opcodes.CMSG_AUTOEQUIP_ITEM, Opcodes.CMSG_AUTOSTORE_ITEM, Opcodes.CMSG_SPLIT_ITEM, Opcodes.CMSG_DESTROY_ITEM:
+			return _inventory_request(opcode, fields, conn)
 		Opcodes.CMSG_REQUEST_STATS:
 			return [[Opcodes.SMSG_STATS_UPDATE, _stats(conn["character"])]] if conn.has("character") else []
 		Opcodes.CMSG_MESSAGECHAT:
@@ -277,6 +281,7 @@ func _player_login(fields: Dictionary, conn: Dictionary) -> Array:
 	replies.append_array(_unit_status(c))
 	replies.append([Opcodes.SMSG_XP_STATE, _xp_state(c)])
 	replies.append([Opcodes.SMSG_STATS_UPDATE, _stats(c)])
+	replies.append([Opcodes.SMSG_INVENTORY_SNAPSHOT, {"slots": _inventory_of(c).values()}])
 	if npcs.is_empty():
 		_spawn_npcs(c["map_id"], Vector2(c["x"], c["y"]))
 	replies.append_array(_world_updates(conn))
@@ -563,3 +568,132 @@ func _battle_choose(fields: Dictionary, conn: Dictionary) -> Dictionary:
 	else:
 		c["battle_choice"] = [fields["brecha_id"], fields["side"]]
 	return reply
+
+
+# --- Items and inventory (09, 10) --------------------------------------------
+
+## Item templates of the mock (the real ones live in the world database).
+const ITEMS := {
+	101: {"entry": 101, "name": "Espada de hierro", "quality": 1, "item_class": 2, "item_subclass": 7, "inventory_type": 13,
+		"required_level": 1, "item_level": 5, "max_stack": 1, "sell_price": 120, "icon": "item.sword_iron", "display_id": 1,
+		"armor": 0, "damage_min": 4, "damage_max": 9, "delay_ms": 2400, "max_durability": 40, "bonding": 0,
+		"stats": [{"stat": 0, "value": 1}], "description": ""},
+	102: {"entry": 102, "name": "Jubón de cuero curtido", "quality": 2, "item_class": 4, "item_subclass": 2, "inventory_type": 5,
+		"required_level": 5, "item_level": 8, "max_stack": 1, "sell_price": 210, "icon": "item.leather_chest", "display_id": 2,
+		"armor": 38, "damage_min": 0, "damage_max": 0, "delay_ms": 0, "max_durability": 60, "bonding": 1,
+		"stats": [{"stat": 1, "value": 2}, {"stat": 2, "value": 1}], "description": "Cosido en San Borondón."},
+	103: {"entry": 103, "name": "Ungüento de caléndula", "quality": 1, "item_class": 0, "item_subclass": 1, "inventory_type": 0,
+		"required_level": 1, "item_level": 3, "max_stack": 20, "sell_price": 5, "icon": "item.salve", "display_id": 0,
+		"armor": 0, "damage_min": 0, "damage_max": 0, "delay_ms": 0, "max_durability": 0, "bonding": 0,
+		"stats": [], "description": "Lo preparaban los clérigos durante la peste."},
+	104: {"entry": 104, "name": "Mineral de hierro", "quality": 1, "item_class": 7, "item_subclass": 7, "inventory_type": 0,
+		"required_level": 1, "item_level": 5, "max_stack": 20, "sell_price": 2, "icon": "item.ore_iron", "display_id": 0,
+		"armor": 0, "damage_min": 0, "damage_max": 0, "delay_ms": 0, "max_durability": 0, "bonding": 0, "stats": [], "description": ""},
+	105: {"entry": 105, "name": "Pico de minero", "quality": 1, "item_class": 2, "item_subclass": 14, "inventory_type": 0,
+		"required_level": 1, "item_level": 1, "max_stack": 1, "sell_price": 8, "icon": "item.pickaxe", "display_id": 0,
+		"armor": 0, "damage_min": 0, "damage_max": 0, "delay_ms": 0, "max_durability": 0, "bonding": 0, "stats": [], "description": "Herramienta de Minería."},
+}
+const BACKPACK_START := 21
+const BACKPACK_END := 36
+var next_item_guid := 5000
+
+
+func _inventory_of(c: Dictionary) -> Dictionary:
+	if not c.has("inventory"):
+		var inv := {}
+		var start := [[14, 101, 1], [21, 102, 1], [22, 103, 5], [23, 104, 12], [24, 105, 1]]
+		for s in start:
+			next_item_guid += 1
+			var max_d: int = ITEMS[s[1]]["max_durability"]
+			inv[s[0]] = {"container": 0, "slot": s[0], "item_guid": next_item_guid, "entry": s[1], "count": s[2],
+				"durability": max_d, "max_durability": max_d, "bound": 0}
+		c["inventory"] = inv
+	return c["inventory"]
+
+
+func _inventory_request(opcode: int, f: Dictionary, conn: Dictionary) -> Array:
+	if not conn.has("character"):
+		return []
+	var inv := _inventory_of(conn["character"])
+	var rid: int = f["request_id"]
+	var fail := func(error: int) -> Array: return [[Opcodes.SMSG_INVENTORY_CHANGE_FAILURE, {"request_id": rid, "error": error}]]
+	var src_slot: int = f.get("src_slot", f.get("slot", 0))
+	var src: Dictionary = inv.get(src_slot, {})
+	if src.is_empty() or src["item_guid"] != f.get("src_item_guid", f.get("item_guid", 0)):
+		return fail.call(Opcodes.InventoryError.INV_ITEM_NOT_FOUND)
+	var template: Dictionary = ITEMS[src["entry"]]
+	var dst_slot := -1
+	match opcode:
+		Opcodes.CMSG_SWAP_ITEM:
+			dst_slot = f["dst_slot"]
+		Opcodes.CMSG_SPLIT_ITEM:
+			dst_slot = f["dst_slot"]
+			if f["count"] < 1 or f["count"] >= src["count"] or inv.has(dst_slot):
+				return fail.call(Opcodes.InventoryError.INV_SPLIT_INVALID)
+			next_item_guid += 1
+			var part: Dictionary = src.duplicate()
+			part["item_guid"] = next_item_guid
+			part["slot"] = dst_slot
+			part["count"] = f["count"]
+			src["count"] -= f["count"]
+			inv[dst_slot] = part
+			return [[Opcodes.SMSG_INVENTORY_DELTA, {"request_id": rid, "changes": [src, part]}]]
+		Opcodes.CMSG_AUTOEQUIP_ITEM:
+			var allowed: Array = InventoryState.SLOTS_FOR_TYPE.get(template["inventory_type"], [])
+			if allowed.is_empty():
+				return fail.call(Opcodes.InventoryError.INV_WRONG_SLOT)
+			if template["required_level"] > conn["character"]["level"]:
+				return fail.call(Opcodes.InventoryError.INV_CANT_EQUIP_LEVEL)
+			dst_slot = allowed[0]
+			for s in allowed:
+				if not inv.has(s):
+					dst_slot = s
+					break
+		Opcodes.CMSG_AUTOSTORE_ITEM:
+			for s in range(BACKPACK_START, BACKPACK_END + 1):
+				if not inv.has(s):
+					dst_slot = s
+					break
+			if dst_slot < 0:
+				return fail.call(Opcodes.InventoryError.INV_FULL)
+		Opcodes.CMSG_DESTROY_ITEM:
+			if template["quality"] >= 2 and f["confirm"] == 0:
+				return fail.call(Opcodes.InventoryError.INV_CONFIRM_REQUIRED)
+			inv.erase(src_slot)
+			var gone: Dictionary = src.duplicate()
+			gone["item_guid"] = 0
+			return [[Opcodes.SMSG_INVENTORY_DELTA, {"request_id": rid, "changes": [gone]}]]
+	# Move, swap or stack between src_slot and dst_slot.
+	if dst_slot < InventoryState.EQUIPMENT_SLOTS and not InventoryState.SLOTS_FOR_TYPE.get(template["inventory_type"], []).has(dst_slot):
+		return fail.call(Opcodes.InventoryError.INV_WRONG_SLOT)
+	var dst: Dictionary = inv.get(dst_slot, {})
+	if not dst.is_empty() and src_slot < InventoryState.EQUIPMENT_SLOTS \
+			and not InventoryState.SLOTS_FOR_TYPE.get(ITEMS[dst["entry"]]["inventory_type"], []).has(src_slot):
+		return fail.call(Opcodes.InventoryError.INV_WRONG_SLOT)
+	if not dst.is_empty() and dst["entry"] == src["entry"] and template["max_stack"] > 1:
+		var moved := mini(src["count"], template["max_stack"] - dst["count"])
+		dst["count"] += moved
+		src["count"] -= moved
+		var changes := [dst]
+		if src["count"] == 0:
+			inv.erase(src_slot)
+			var gone: Dictionary = src.duplicate()
+			gone["item_guid"] = 0
+			changes.append(gone)
+		else:
+			changes.append(src)
+		return [[Opcodes.SMSG_INVENTORY_DELTA, {"request_id": rid, "changes": changes}]]
+	inv.erase(src_slot)
+	src["slot"] = dst_slot
+	inv[dst_slot] = src
+	var changes := [src]
+	if dst.is_empty():
+		var empty: Dictionary = src.duplicate()
+		empty["slot"] = src_slot
+		empty["item_guid"] = 0
+		changes.append(empty)
+	else:
+		dst["slot"] = src_slot
+		inv[src_slot] = dst
+		changes.append(dst)
+	return [[Opcodes.SMSG_INVENTORY_DELTA, {"request_id": rid, "changes": changes}]]

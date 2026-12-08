@@ -57,6 +57,15 @@ enum XpGainSource { XP_CREATURE = 0, XP_EXPLORATION = 1, XP_GATHERING = 2, XP_CR
 ## Estado de descanso (04-experiencia-y-niveles.md).
 enum RestState { REST_NONE = 0, REST_RESTED = 1 }
 
+## Calidad de un objeto (09): color del nombre.
+enum ItemQuality { QUALITY_POOR = 0, QUALITY_COMMON = 1, QUALITY_UNCOMMON = 2, QUALITY_RARE = 3, QUALITY_EPIC = 4 }
+
+## Por qué llega un objeto nuevo al inventario (09).
+enum ItemPushReason { PUSH_LOOT = 0, PUSH_PURCHASE = 1, PUSH_CRAFT = 2, PUSH_QUEST = 3, PUSH_MAIL = 4, PUSH_GATHER = 5, PUSH_GM = 6 }
+
+## Motivo de SMSG_INVENTORY_CHANGE_FAILURE (10).
+enum InventoryError { INV_ITEM_NOT_FOUND = 0, INV_CANT_EQUIP_LEVEL = 1, INV_CANT_EQUIP_PROFICIENCY = 2, INV_CANT_EQUIP_IN_COMBAT = 3, INV_FULL = 4, INV_BAG_NOT_EMPTY = 5, INV_WRONG_BAG_TYPE = 6, INV_ITEM_LOCKED = 7, INV_BANK_CLOSED = 8, INV_WRONG_SLOT = 9, INV_CANT_DUAL_WIELD = 10, INV_SPLIT_INVALID = 11, INV_CONFIRM_REQUIRED = 12, INV_THROTTLED = 13 }
+
 ## Tipo de mensaje de chat (14-chat.md).
 enum ChatType { CHAT_SAY = 0, CHAT_YELL = 1, CHAT_EMOTE = 2, CHAT_WHISPER = 3, CHAT_PARTY = 4, CHAT_RAID = 5, CHAT_GUILD = 6, CHAT_OFFICER = 7, CHAT_CHANNEL = 8, CHAT_WHISPER_INFORM = 9, CHAT_SYSTEM = 10 }
 
@@ -118,22 +127,34 @@ const CMSG_REQUEST_STATS := 0x0304  # worldserver
 const SMSG_XP_STATE := 0x0401  # worldserver
 const SMSG_XP_GAINED := 0x0402  # worldserver
 const SMSG_LEVELUP_INFO := 0x0403  # worldserver
-const CMSG_MESSAGECHAT := 0x1401  # worldserver
-const SMSG_MESSAGECHAT := 0x1402  # worldserver
-const SMSG_CHAT_PLAYER_NOT_AVAILABLE := 0x1403  # worldserver
-const SMSG_CHAT_RESTRICTED := 0x1404  # worldserver
-const CMSG_CHAT_REPORT := 0x1405  # worldserver
-const SMSG_CHAT_REPORT_RESULT := 0x1406  # worldserver
-const SMSG_SERVER_MESSAGE := 0x1407  # worldserver
-const CMSG_BATTLE_STATE_QUERY := 0x1801  # worldserver
-const SMSG_BATTLE_STATE := 0x1802  # worldserver
-const CMSG_BATTLE_CHOOSE := 0x1803  # worldserver
-const CMSG_BATTLE_CANCEL := 0x1804  # worldserver
-const SMSG_BATTLE_CHOICE_RESULT := 0x1805  # worldserver
-const SMSG_BATTLE_BELL_WARNING := 0x1806  # worldserver
-const SMSG_BATTLE_RESULT := 0x1807  # worldserver
-const CMSG_BATTLE_CHRONICLE_QUERY := 0x1808  # worldserver
-const SMSG_BATTLE_CHRONICLE := 0x1809  # worldserver
+const CMSG_ITEM_QUERY := 0x0901  # worldserver
+const SMSG_ITEM_QUERY_RESPONSE := 0x0902  # worldserver
+const SMSG_ITEM_PUSH_RESULT := 0x0903  # worldserver
+const SMSG_DURABILITY_UPDATE := 0x0904  # worldserver
+const SMSG_INVENTORY_SNAPSHOT := 0x0A01  # worldserver
+const SMSG_INVENTORY_DELTA := 0x0A02  # worldserver
+const SMSG_INVENTORY_CHANGE_FAILURE := 0x0A03  # worldserver
+const CMSG_SWAP_ITEM := 0x0A04  # worldserver
+const CMSG_SPLIT_ITEM := 0x0A05  # worldserver
+const CMSG_AUTOEQUIP_ITEM := 0x0A06  # worldserver
+const CMSG_AUTOSTORE_ITEM := 0x0A07  # worldserver
+const CMSG_DESTROY_ITEM := 0x0A08  # worldserver
+const CMSG_MESSAGECHAT := 0x0E01  # worldserver
+const SMSG_MESSAGECHAT := 0x0E02  # worldserver
+const SMSG_CHAT_PLAYER_NOT_AVAILABLE := 0x0E03  # worldserver
+const SMSG_CHAT_RESTRICTED := 0x0E04  # worldserver
+const CMSG_CHAT_REPORT := 0x0E05  # worldserver
+const SMSG_CHAT_REPORT_RESULT := 0x0E06  # worldserver
+const SMSG_SERVER_MESSAGE := 0x0E07  # worldserver
+const CMSG_BATTLE_STATE_QUERY := 0x1201  # worldserver
+const SMSG_BATTLE_STATE := 0x1202  # worldserver
+const CMSG_BATTLE_CHOOSE := 0x1203  # worldserver
+const CMSG_BATTLE_CANCEL := 0x1204  # worldserver
+const SMSG_BATTLE_CHOICE_RESULT := 0x1205  # worldserver
+const SMSG_BATTLE_BELL_WARNING := 0x1206  # worldserver
+const SMSG_BATTLE_RESULT := 0x1207  # worldserver
+const CMSG_BATTLE_CHRONICLE_QUERY := 0x1208  # worldserver
+const SMSG_BATTLE_CHRONICLE := 0x1209  # worldserver
 
 ## Opcode -> name.
 const NAMES := {
@@ -174,6 +195,18 @@ const NAMES := {
 	SMSG_XP_STATE: "SMSG_XP_STATE",
 	SMSG_XP_GAINED: "SMSG_XP_GAINED",
 	SMSG_LEVELUP_INFO: "SMSG_LEVELUP_INFO",
+	CMSG_ITEM_QUERY: "CMSG_ITEM_QUERY",
+	SMSG_ITEM_QUERY_RESPONSE: "SMSG_ITEM_QUERY_RESPONSE",
+	SMSG_ITEM_PUSH_RESULT: "SMSG_ITEM_PUSH_RESULT",
+	SMSG_DURABILITY_UPDATE: "SMSG_DURABILITY_UPDATE",
+	SMSG_INVENTORY_SNAPSHOT: "SMSG_INVENTORY_SNAPSHOT",
+	SMSG_INVENTORY_DELTA: "SMSG_INVENTORY_DELTA",
+	SMSG_INVENTORY_CHANGE_FAILURE: "SMSG_INVENTORY_CHANGE_FAILURE",
+	CMSG_SWAP_ITEM: "CMSG_SWAP_ITEM",
+	CMSG_SPLIT_ITEM: "CMSG_SPLIT_ITEM",
+	CMSG_AUTOEQUIP_ITEM: "CMSG_AUTOEQUIP_ITEM",
+	CMSG_AUTOSTORE_ITEM: "CMSG_AUTOSTORE_ITEM",
+	CMSG_DESTROY_ITEM: "CMSG_DESTROY_ITEM",
 	CMSG_MESSAGECHAT: "CMSG_MESSAGECHAT",
 	SMSG_MESSAGECHAT: "SMSG_MESSAGECHAT",
 	SMSG_CHAT_PLAYER_NOT_AVAILABLE: "SMSG_CHAT_PLAYER_NOT_AVAILABLE",
@@ -231,6 +264,18 @@ const MIN_STATE := {
 	SMSG_XP_STATE: STATE_IN_WORLD,
 	SMSG_XP_GAINED: STATE_IN_WORLD,
 	SMSG_LEVELUP_INFO: STATE_IN_WORLD,
+	CMSG_ITEM_QUERY: STATE_IN_WORLD,
+	SMSG_ITEM_QUERY_RESPONSE: STATE_IN_WORLD,
+	SMSG_ITEM_PUSH_RESULT: STATE_IN_WORLD,
+	SMSG_DURABILITY_UPDATE: STATE_IN_WORLD,
+	SMSG_INVENTORY_SNAPSHOT: STATE_IN_WORLD,
+	SMSG_INVENTORY_DELTA: STATE_IN_WORLD,
+	SMSG_INVENTORY_CHANGE_FAILURE: STATE_IN_WORLD,
+	CMSG_SWAP_ITEM: STATE_IN_WORLD,
+	CMSG_SPLIT_ITEM: STATE_IN_WORLD,
+	CMSG_AUTOEQUIP_ITEM: STATE_IN_WORLD,
+	CMSG_AUTOSTORE_ITEM: STATE_IN_WORLD,
+	CMSG_DESTROY_ITEM: STATE_IN_WORLD,
 	CMSG_MESSAGECHAT: STATE_IN_WORLD,
 	SMSG_MESSAGECHAT: STATE_IN_WORLD,
 	SMSG_CHAT_PLAYER_NOT_AVAILABLE: STATE_IN_WORLD,
@@ -288,6 +333,18 @@ const SERVICE := {
 	SMSG_XP_STATE: "worldserver",
 	SMSG_XP_GAINED: "worldserver",
 	SMSG_LEVELUP_INFO: "worldserver",
+	CMSG_ITEM_QUERY: "worldserver",
+	SMSG_ITEM_QUERY_RESPONSE: "worldserver",
+	SMSG_ITEM_PUSH_RESULT: "worldserver",
+	SMSG_DURABILITY_UPDATE: "worldserver",
+	SMSG_INVENTORY_SNAPSHOT: "worldserver",
+	SMSG_INVENTORY_DELTA: "worldserver",
+	SMSG_INVENTORY_CHANGE_FAILURE: "worldserver",
+	CMSG_SWAP_ITEM: "worldserver",
+	CMSG_SPLIT_ITEM: "worldserver",
+	CMSG_AUTOEQUIP_ITEM: "worldserver",
+	CMSG_AUTOSTORE_ITEM: "worldserver",
+	CMSG_DESTROY_ITEM: "worldserver",
 	CMSG_MESSAGECHAT: "worldserver",
 	SMSG_MESSAGECHAT: "worldserver",
 	SMSG_CHAT_PLAYER_NOT_AVAILABLE: "worldserver",
@@ -345,6 +402,18 @@ const FIELDS := {
 	SMSG_XP_STATE: [["level", "u8"], ["xp", "u32"], ["xp_to_next", "u32"], ["rest_xp", "u32"], ["rest_state", "u8"]],
 	SMSG_XP_GAINED: [["amount", "u32"], ["source", "u8"], ["source_ref", "u64"], ["rest_bonus", "u32"], ["racial_bonus", "u32"], ["group_bonus", "u32"]],
 	SMSG_LEVELUP_INFO: [["new_level", "u8"], ["health_delta", "u32"], ["power_delta", "u32"], ["new_spells_available", "u8"], ["talent_point", "u8"]],
+	CMSG_ITEM_QUERY: [["entry", "u32"]],
+	SMSG_ITEM_QUERY_RESPONSE: [["entry", "u32"], ["name", "string"], ["quality", "u8"], ["item_class", "u8"], ["item_subclass", "u8"], ["inventory_type", "u8"], ["required_level", "u8"], ["item_level", "u16"], ["max_stack", "u16"], ["sell_price", "u32"], ["icon", "string"], ["display_id", "u32"], ["armor", "u32"], ["damage_min", "u32"], ["damage_max", "u32"], ["delay_ms", "u16"], ["max_durability", "u16"], ["bonding", "u8"], ["stats", "array", [["stat", "u8"], ["value", "i32"]]], ["description", "string"]],
+	SMSG_ITEM_PUSH_RESULT: [["item_guid", "u64"], ["entry", "u32"], ["count", "u16"], ["reason", "u8"], ["container", "u8"], ["slot", "u8"]],
+	SMSG_DURABILITY_UPDATE: [["items", "array", [["item_guid", "u64"], ["durability", "u16"]]]],
+	SMSG_INVENTORY_SNAPSHOT: [["slots", "array", [["container", "u8"], ["slot", "u8"], ["item_guid", "u64"], ["entry", "u32"], ["count", "u16"], ["durability", "u16"], ["max_durability", "u16"], ["bound", "u8"]]]],
+	SMSG_INVENTORY_DELTA: [["request_id", "u32"], ["changes", "array", [["container", "u8"], ["slot", "u8"], ["item_guid", "u64"], ["entry", "u32"], ["count", "u16"], ["durability", "u16"], ["max_durability", "u16"], ["bound", "u8"]]]],
+	SMSG_INVENTORY_CHANGE_FAILURE: [["request_id", "u32"], ["error", "u8"]],
+	CMSG_SWAP_ITEM: [["request_id", "u32"], ["src_container", "u8"], ["src_slot", "u8"], ["src_item_guid", "u64"], ["dst_container", "u8"], ["dst_slot", "u8"], ["dst_item_guid", "u64"]],
+	CMSG_SPLIT_ITEM: [["request_id", "u32"], ["src_container", "u8"], ["src_slot", "u8"], ["src_item_guid", "u64"], ["dst_container", "u8"], ["dst_slot", "u8"], ["count", "u16"]],
+	CMSG_AUTOEQUIP_ITEM: [["request_id", "u32"], ["src_container", "u8"], ["src_slot", "u8"], ["src_item_guid", "u64"], ["confirm_bind", "u8"]],
+	CMSG_AUTOSTORE_ITEM: [["request_id", "u32"], ["src_container", "u8"], ["src_slot", "u8"], ["src_item_guid", "u64"]],
+	CMSG_DESTROY_ITEM: [["request_id", "u32"], ["container", "u8"], ["slot", "u8"], ["item_guid", "u64"], ["count", "u16"], ["confirm", "u8"]],
 	CMSG_MESSAGECHAT: [["chat_type", "u8"], ["target_name", "string"], ["channel_id", "u32"], ["text", "string"]],
 	SMSG_MESSAGECHAT: [["message_id", "u64"], ["chat_type", "u8"], ["channel_id", "u32"], ["sender_guid", "u64"], ["sender_name", "string"], ["sender_flags", "u8"], ["language_garbled", "u8"], ["text", "string"]],
 	SMSG_CHAT_PLAYER_NOT_AVAILABLE: [["target_name", "string"]],
