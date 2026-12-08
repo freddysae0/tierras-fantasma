@@ -1,6 +1,6 @@
 # Profesiones y fabricación
 
-> **Estado:** spec, sin implementar. · **Versión del juego:** v0.1 (Minería, Herboristería, Herrería, Alquimia) · v0.2 (Desuello, Marroquinería, Sastrería, Cocina, Pesca, Primeros auxilios) · v0.3 (Joyería, Escribanía, Ingeniería) · **Depende de:** objetos (`09-objetos.md`), inventario (`10-inventario-y-equipo.md`), moneda (`11-moneda-vendedores-y-comercio.md`), botín y nodos de recolección (`12-botin.md`), personajes (raza, clase, nivel, energía), mundo por semilla, batallas por Brechas.
+> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 (Minería, Herboristería, Herrería, Alquimia) · v0.2 (Desuello, Marroquinería, Sastrería, Cocina, Pesca, Primeros auxilios) · v0.3 (Joyería, Escribanía, Ingeniería) · **Depende de:** objetos (`09-objetos.md`), inventario (`10-inventario-y-equipo.md`), moneda (`11-moneda-vendedores-y-comercio.md`), botín y nodos de recolección (`12-botin.md`), personajes (raza, clase, nivel, energía), mundo por semilla, batallas por Brechas.
 
 ## Qué es
 Los oficios del siglo XIV que practica cada personaje. Como en WoW, cada uno elige **2 de las 9 profesiones principales** (3 de recolección y 6 de fabricación) y puede aprender las **3 secundarias**. El jugador aprende el oficio con un maestro en una capital, sube su habilidad trabajando, aprende recetas, recoge materiales en el mundo (vetas, plantas, pieles, peces) y fabrica equipo y consumibles en forjas, alambiques y telares. Lo que fabrica sirve para equiparse, para comerciar y para inclinar las batallas por las Brechas.
@@ -78,6 +78,16 @@ Antes de la campana, cada participante puede **aportar suministros** a la Brecha
 | Recolección | Materiales | Indirecto: sin ellos no hay suministros |
 
 - **Topes:** como mucho un suministro de cada grupo por personaje y batalla, y un tope por Brecha del bonus total de suministros (propuesta: +20 %), para que la profesión pese pero no decida sola.
+
+### Decisiones de la implementación (v0.1)
+- **Datos:** `server/data/s13_professions/` (`professions.json`, `recipes.json`, `nodes.json`, `stations.json`) en vez de tablas `world`. Materiales, herramientas y resultados son objetos del catálogo del 09. Instructores: entradas de criatura 1301, 1302, 1304 y 1305.
+- **Versión del reino** en `Professions.RealmGameVersion` (1 = v0.1). En la v0.1 se aprenden Minería, Herboristería, Herrería y Alquimia; las secundarias son de la v0.2.
+- **Fundir** (mineral a lingote) es una receta de Minería en la forja, como en WoW.
+- **Nodos:** con el mundo generado, `per_region` nodos alrededor del centro de cada región de tierra, con los tipos según el nivel de la región; sin regiones, zonas fijas de los datos. Semilla del mapa (`ITerrain::seed`) o la de los datos. El cliente los ve como `OBJECT_GAMEOBJECT` (`IVisibility::add_entity` del 21); el estado agotado no se guarda todavía (`world_node_state` queda pendiente).
+- **Estaciones:** puntos fijos de los datos y, en cada capital generada, forja, yunque y alambique a 8 casillas de su centro.
+- **Recolección:** los objetos van directos al inventario (sin ventana de botín). Solo el recurso principal da experiencia (04).
+- **Opcodes** en `shared/protocol/opcodes/13-professions.json`: `CMSG_LEARN_PROFESSION` aprende el siguiente rango; `SMSG_LEARN_PROFESSION_RESULT`, `CMSG_UNLEARN_PROFESSION`, `CMSG_LEARN_RECIPE`, `SMSG_LEARN_RECIPE_RESULT`, `SMSG_PROFESSIONS`, `SMSG_SKILL_UPDATE`, `CMSG_GATHER`, `SMSG_GATHER_START`, `SMSG_GATHER_RESULT`, `CMSG_CRAFT`, `SMSG_CRAFT_START`, `SMSG_CRAFT_RESULT` (por unidad, también los rechazos) y `CMSG_CRAFT_CANCEL`.
+- **Pendiente:** bloqueo de materiales durante el lanzamiento (R14), `request_id`, transacción única materiales + resultado, `creator_guid`, recetas de objeto y aportar suministros (lo hace el 18; `IProfessions::is_battle_supply` dice cuáles fabrica una profesión).
 
 ### Qué dejamos fuera
 - Descubrir recetas experimentando, especializaciones (armero, espadero) y pedidos de fabricación entre jugadores (más adelante).
