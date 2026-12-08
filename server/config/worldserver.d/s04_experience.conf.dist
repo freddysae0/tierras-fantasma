@@ -1,0 +1,5 @@
+# System 04 · Experience and levels (docs/sistemas/04-experiencia-y-niveles.md).
+# The curve, gray levels, ZD and multipliers live in server/data/s04_experience/.
+
+# Maximum character level (R1). The curve needs a row for every level below it.
+Experience.MaxPlayerLevel = 60
