@@ -190,20 +190,25 @@ def blade_head(lo: Callable[[int], float], hi: Callable[[int], float], edge: int
 
 
 def axe(veil: bool = False) -> Drawing:
-    """A bearded axe: the beard drops toward the hand."""
+    """A bearded axe: the beard drops toward the hand. The veil axe has a
+    crescent blade whose two horns curl back toward the haft."""
     d = Drawing()
     haft(d, -26, 21, -16)
+    if veil:
+        def moon(s: int, c: int) -> bool:
+            outer = math.hypot(s - 16, (c + 3) * 0.95) <= 9
+            inner = math.hypot(s - 16, (c - 3.5) * 0.9) <= 7.2
+            return outer and not inner and c <= 1
+        def shade(s: int, c: int) -> int:
+            edge = 9 - math.hypot(s - 16, (c + 3) * 0.95)
+            tone = 5 if edge < 1.6 else (4 if edge < 3.2 else 3)
+            return tone - 1 if s < 14 and tone > 3 else (2 if s < 11 else tone)
+        area(d, moon, "m", shade, "head")
+        area(d, lambda s, c: 14 <= s <= 18 and -2 <= c <= 1, "g", lambda s, c: 4 if s >= 17 else 2, "socket")
+        return d
     lo = lambda c: 13 if c > -4 else 14 - 7 * ((-c - 3) / 8) ** 1.4
     hi = lambda c: 18 if c > -4 else 18 + 2.5 * ((-c - 3) / 8)
-
-    def head(s: int, c: int) -> bool:
-        if not -11 <= c <= 1:
-            return False
-        if veil and c <= -8 and 13 <= s <= 15:
-            return False  # a hooked notch in the edge
-        return lo(c) <= s <= hi(c)
-
-    area(d, head, "m", blade_head(lo, hi, -11), "head")
+    area(d, lambda s, c: -11 <= c <= 1 and lo(c) <= s <= hi(c), "m", blade_head(lo, hi, -11), "head")
     return d
 
 
@@ -231,15 +236,30 @@ def greataxe(veil: bool = False) -> Drawing:
 def mace(veil: bool = False) -> Drawing:
     """A flanged mace: the flanges run along the head."""
     d = Drawing()
-    haft(d, -24, 11, -14)
+    haft(d, -24, 8 if veil else 11, -14)
     flanges = {-6: 4, -5: 4, -4: 5, -3: 5, -2: 2, -1: 2, 0: 4, 1: 4, 2: 1, 3: 1, 4: 2, 5: 2}
     if veil:
-        # a cluster of crystal spikes around a core
-        strip(d, 10, 24, 2, "m", rod, "head")
-        for s0, reach in ((12, 6), (16, 7), (20, 6)):
-            area(d, lambda s, c, s0=s0, reach=reach: s0 <= s <= s0 + 1 + max(0, 3 - abs(abs(c + 0.5) - reach + 1.5))
-                 and 2 <= abs(c + 0.5) <= reach, "m", lambda s, c: 5 if c < 0 else 2, f"spike{s0}")
-        strip(d, 25, 28, taper(28, 2, 3), "m", thin_blade, "tip")
+        # a round core of dark metal studded with short crystals all round
+        cx, cy, r = 22.0, 10.0, 4.0
+        for k in range(7):
+            a = math.radians(-60 + k * 51.4)
+            for t in range(0, 40):
+                along = r - 0.5 + t * 0.1
+                if along > r + 3.4:
+                    break
+                half = 1.6 * (1 - (along - r + 0.5) / 3.9)
+                for w in (-half, 0, half):
+                    x = round(cx + math.cos(a) * along - math.sin(a) * w)
+                    y = round(cy + math.sin(a) * along + math.cos(a) * w)
+                    if 2 <= x <= 29 and 2 <= y <= 29:
+                        facing = -(math.cos(a) + math.sin(a))
+                        d.put(x, y, "e", 5 if facing > 0.5 else (4 if facing > -0.5 else 3), f"crystal{k}")
+        for y in range(2, 30):
+            for x in range(2, 30):
+                dist = math.hypot(x - cx, y - cy)
+                if dist <= r:
+                    lit_k = -((x - cx) + (y - cy)) / max(dist, 0.1)
+                    d.put(x, y, "g", 4 if dist > 1.5 and lit_k > 0.6 else (2 if lit_k < -0.4 and dist > 2 else 3), "core")
     else:
         width = lambda s: max(1, round(5.5 * math.sin(math.pi * (s - 10) / 15) ** 0.6))
         area(d, lambda s, c: 12 <= s <= 24 and -width(s) <= c <= width(s) - 1, "m",
@@ -303,7 +323,7 @@ METAL_WEAPONS = {
     "dagger": dagger,
 }
 
-VEIL_RAMPS = {"m": "veil", "g": "gear_dark", "l": "gear_oxblood", "h": "gear_dark"}
+VEIL_RAMPS = {"m": "veil", "g": "gear_dark", "l": "gear_oxblood", "h": "gear_dark", "e": "veil"}
 
 
 def write_all() -> int:
