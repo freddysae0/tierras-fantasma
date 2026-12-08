@@ -64,3 +64,13 @@ func test_layers_from_the_real_manifest() -> void:
 	assert_true(beard["recolour"].has("swap_to"), "beards take the chosen hair colour")
 	for layer in human + elf + dwarf:
 		assert_true(ResourceLoader.exists(LpcCharacter.ART_DIR.path_join(layer["file"])), "%s exists" % layer["file"])
+
+
+func test_server_sprite_keys_map_to_existing_mob_art() -> void:
+	assert_eq(MobSprite.art_for("creature/boar"), "mob.boar")
+	assert_eq(MobSprite.art_for("creature/wolf_grey"), "mob.wolf")
+	assert_eq(MobSprite.art_for("mob.deer"), "mob.deer")
+	for key in ["boar", "wolf_grey", "deer", "bandit", "plague_revenant", "drowned", "will_o_wisp", "breach_goblin",
+			"breach_goblin_chief", "stone_giant", "santa_compana", "cuelebre", "hare", "rat", "raven"]:
+		var path := "res://assets/mobs/%s.png" % MobSprite.art_for("creature/" + key)
+		assert_true(ResourceLoader.exists(path), "%s has art" % key)

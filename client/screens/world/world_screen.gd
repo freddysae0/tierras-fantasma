@@ -114,11 +114,11 @@ func _ready() -> void:
 	Game.world.disconnected.connect(func(reason: String) -> void:
 		if reason != Transport.LOCAL_CLOSE:
 			Game.logout_with_notice("LOGIN_DISCONNECTED"))
-	# Packets that arrived while the screen was changing: every system sees them.
+	# Packets that arrived while the screen was changing (verify world, our own
+	# object, chunks, health, death state…): replayed through the connection's
+	# signal, so every system listening now sees them, in order.
 	for p in Game.take_world_backlog():
-		controller.replay([p])
-		units.dispatch(p[0], p[1])
-		inventory.dispatch(p[0], p[1])
+		Game.world.packet_received.emit(p[0], p[1])
 	battle.refresh()
 	var intro: Dictionary = Game.session.get("intro", {})
 	if not intro.is_empty():
@@ -276,6 +276,7 @@ func _on_creature_template(entry: int) -> void:
 
 
 func _on_death_state(state: DeathController.State) -> void:
+	Log.info("player.death_state", {"state": DeathController.State.find_key(state)})
 	if player_view != null:
 		player_view.set_ghost(state == DeathController.State.GHOST)
 		player_view.set_dead(state == DeathController.State.DEAD)

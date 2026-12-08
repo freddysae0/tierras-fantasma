@@ -27,7 +27,7 @@ func setup(template_id: int, sprite_key: String = "") -> void:
 		child.queue_free()
 	_sprite = null
 	_fallback = null
-	var art: String = sprite_key if sprite_key != "" else ART_BY_TEMPLATE.get(template_id, "")
+	var art: String = art_for(sprite_key) if sprite_key != "" else ART_BY_TEMPLATE.get(template_id, "")
 	var path := MOBS_DIR.path_join(art + ".png")
 	if art != "" and ResourceLoader.exists(path):
 		_sprite = Sprite2D.new()
@@ -45,6 +45,21 @@ func setup(template_id: int, sprite_key: String = "") -> void:
 		_fallback.setup(6, {})
 		_fallback.modulate = Color(0.75, 0.55, 0.4)
 		add_child(_fallback)
+
+
+## The server's sprite_key ("creature/boar") -> the art catalogue's id
+## ("mob.boar"). Names that differ between the two go in ALIASES; the
+## sessions of the server and the art are agreeing on a single name.
+const ALIASES := {"wolf_grey": "wolf", "bandit": "highwayman", "rat": "plague_rat", "raven": "crow",
+	"drowned": "draugr", "plague_revenant": "wraith", "stone_giant": "giant", "cuelebre": "lindworm",
+	"santa_compana": "wraith", "breach_goblin": "kobold", "breach_goblin_chief": "kobold"}
+
+
+static func art_for(sprite_key: String) -> String:
+	if sprite_key.begins_with("mob."):
+		return sprite_key
+	var name := sprite_key.get_file()  # "creature/boar" -> "boar"
+	return "mob." + ALIASES.get(name, name)
 
 
 ## Row for walking in a protocol facing (rows are back, left, front, right).
