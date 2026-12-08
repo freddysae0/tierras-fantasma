@@ -13,7 +13,10 @@
 namespace tf {
 
 World::World(WorldSettings settings, WorldDeps deps)
-    : settings_(settings), deps_(deps), character_store_(deps.characters_db) {
+    : settings_(settings),
+      deps_(deps),
+      character_store_(deps.characters_db),
+      guids_(deps.characters_db ? &deps.characters_db->startup_connection() : nullptr) {
     install_core(*this);
 }
 
