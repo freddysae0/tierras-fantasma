@@ -27,6 +27,20 @@ public:
     // overrides it. ---------------------------------------------------------
     // Online and offline members of the guild (14 delivers guild chat to the online ones).
     virtual std::vector<ObjectGuid> guild_members(std::uint32_t /*guild_id*/) const { return {}; }
+    // --- Added by 15 ------------------------------------------------------
+    // are_friends() above means *mutual* friendship (R5): each has the other.
+    // group_members() returns the members in join order (oldest first),
+    // online or not; 12 (loot) and 04 (shared XP) filter by distance.
+    // Not pure, so the fakes of other systems keep compiling; 15 overrides them.
+    virtual ObjectGuid group_leader(std::uint32_t /*group_id*/) const { return {}; }  // empty if no such group
+    virtual std::uint8_t group_loot_method(std::uint32_t /*group_id*/) const { return 0; }  // LootMethod (common/opcodes.hpp)
+    virtual std::uint8_t group_loot_threshold(std::uint32_t /*group_id*/) const { return 0; }  // minimum item quality to roll
+    virtual ObjectGuid group_master_looter(std::uint32_t /*group_id*/) const { return {}; }  // empty unless LOOT_MASTER
+    // Bits of the player's guild rank (GuildRight in systems/s15_social; 0 =
+    // no guild): bit 0 read guild chat, 1 write, 2 read officers, 3 write officers.
+    virtual std::uint32_t guild_rights(const Player& /*player*/) const { return 0; }
+    // R6: shown offline to friends; 14 refuses whispers from outside group and guild.
+    virtual bool appears_offline(const Player& /*player*/) const { return false; }
 };
 
 }  // namespace tf

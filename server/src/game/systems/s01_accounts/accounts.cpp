@@ -174,6 +174,11 @@ bool AccountService::is_muted(std::uint32_t account_id) const {
     return it != cache_.end() && it->second.muted_until > db::unix_now();
 }
 
+std::int64_t AccountService::muted_until(std::uint32_t account_id) const {
+    auto it = cache_.find(account_id);
+    return it != cache_.end() && it->second.muted_until > db::unix_now() ? it->second.muted_until : 0;
+}
+
 void AccountService::deny(std::uint32_t actor, const char* permission, std::uint32_t target, const SanctionCallback& done) {
     log_gm_action(actor, permission, target, 0, false, "denied");
     if (done) done(SanctionResult::denied);

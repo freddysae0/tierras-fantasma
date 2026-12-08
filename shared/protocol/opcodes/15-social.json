@@ -1,0 +1,776 @@
+{
+  "range": [
+    "0x0F00",
+    "0x0FFF"
+  ],
+  "notes": "Sistema 15 · Social, grupos y hermandades (docs/sistemas/15-social-grupos-y-hermandades.md).",
+  "enums": {
+    "SocialCommand": {
+      "type": "u8",
+      "doc": "Orden a la que responde SMSG_SOCIAL_RESULT (docs/sistemas/15-social-grupos-y-hermandades.md).",
+      "values": [
+        "SOCIAL_CMD_ADD_FRIEND",
+        "SOCIAL_CMD_DEL_FRIEND",
+        "SOCIAL_CMD_ADD_IGNORE",
+        "SOCIAL_CMD_DEL_IGNORE",
+        "SOCIAL_CMD_APPEAR_OFFLINE",
+        "SOCIAL_CMD_GROUP_INVITE",
+        "SOCIAL_CMD_GROUP_ACCEPT",
+        "SOCIAL_CMD_GROUP_DECLINE",
+        "SOCIAL_CMD_GROUP_UNINVITE",
+        "SOCIAL_CMD_GROUP_LEAVE",
+        "SOCIAL_CMD_GROUP_SET_LEADER",
+        "SOCIAL_CMD_GROUP_SET_LOOT",
+        "SOCIAL_CMD_GUILD_CREATE",
+        "SOCIAL_CMD_GUILD_INVITE",
+        "SOCIAL_CMD_GUILD_ACCEPT",
+        "SOCIAL_CMD_GUILD_DECLINE",
+        "SOCIAL_CMD_GUILD_ROSTER",
+        "SOCIAL_CMD_GUILD_LEAVE",
+        "SOCIAL_CMD_GUILD_REMOVE",
+        "SOCIAL_CMD_GUILD_MOTD",
+        "SOCIAL_CMD_GUILD_RANKS",
+        "SOCIAL_CMD_GUILD_PROMOTE",
+        "SOCIAL_CMD_GUILD_DEMOTE",
+        "SOCIAL_CMD_GUILD_SET_LEADER"
+      ]
+    },
+    "SocialResult": {
+      "type": "u8",
+      "doc": "Resultado de una orden social (docs/sistemas/15-social-grupos-y-hermandades.md). NOT_FOUND y NOT_AVAILABLE no distinguen 'no existe', 'desconectado', 'otra facción' ni 'te ignora' (R2, R13, R32).",
+      "values": [
+        "SOCIAL_OK",
+        "SOCIAL_NOT_FOUND",
+        "SOCIAL_SELF",
+        "SOCIAL_LIST_FULL",
+        "SOCIAL_ALREADY",
+        "SOCIAL_NOT_IN_LIST",
+        "SOCIAL_NOT_AVAILABLE",
+        "SOCIAL_ALREADY_IN_GROUP",
+        "SOCIAL_GROUP_FULL",
+        "SOCIAL_NOT_LEADER",
+        "SOCIAL_INVITE_PENDING",
+        "SOCIAL_NO_INVITE",
+        "SOCIAL_THROTTLED",
+        "SOCIAL_NOT_IN_GROUP",
+        "SOCIAL_NO_PERMISSION",
+        "SOCIAL_ALREADY_IN_GUILD",
+        "SOCIAL_GUILD_FULL",
+        "SOCIAL_RANK_TOO_HIGH",
+        "SOCIAL_NAME_INVALID",
+        "SOCIAL_NAME_TAKEN",
+        "SOCIAL_COOLDOWN",
+        "SOCIAL_NOT_IN_GUILD",
+        "SOCIAL_NOT_ENOUGH_MONEY",
+        "SOCIAL_LEVEL_TOO_LOW",
+        "SOCIAL_INVALID",
+        "SOCIAL_IS_GUILD_MASTER"
+      ]
+    },
+    "FriendStatus": {
+      "type": "u8",
+      "doc": "Qué cambia en SMSG_FRIEND_STATUS (R5, R7).",
+      "values": [
+        "FRIEND_ONLINE",
+        "FRIEND_OFFLINE",
+        "FRIEND_ADDED",
+        "FRIEND_REMOVED"
+      ]
+    },
+    "LootMethod": {
+      "type": "u8",
+      "doc": "Modo de botín del grupo (R20).",
+      "values": [
+        "LOOT_FREE",
+        "LOOT_ROUND_ROBIN",
+        "LOOT_MASTER",
+        "LOOT_NEED_GREED"
+      ]
+    },
+    "GuildRankAction": {
+      "type": "u8",
+      "doc": "Qué hace CMSG_GUILD_RANKS (R30, R31).",
+      "values": [
+        "GUILD_RANK_EDIT",
+        "GUILD_RANK_ADD",
+        "GUILD_RANK_DELETE"
+      ]
+    },
+    "GuildEvent": {
+      "type": "u8",
+      "doc": "Aviso a los miembros conectados en SMSG_GUILD_EVENT.",
+      "values": [
+        "GUILD_EVENT_JOINED",
+        "GUILD_EVENT_LEFT",
+        "GUILD_EVENT_REMOVED",
+        "GUILD_EVENT_PROMOTED",
+        "GUILD_EVENT_DEMOTED",
+        "GUILD_EVENT_LEADER",
+        "GUILD_EVENT_MOTD",
+        "GUILD_EVENT_RANKS",
+        "GUILD_EVENT_ONLINE",
+        "GUILD_EVENT_OFFLINE"
+      ]
+    }
+  },
+  "opcodes": [
+    {
+      "opcode": "0x0F01",
+      "name": "SMSG_FRIEND_LIST",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "friends",
+          "type": "array",
+          "of": [
+            {
+              "name": "guid",
+              "type": "u64"
+            },
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "mutual",
+              "type": "u8"
+            },
+            {
+              "name": "online",
+              "type": "u8"
+            },
+            {
+              "name": "level",
+              "type": "u8"
+            },
+            {
+              "name": "class_id",
+              "type": "u8"
+            },
+            {
+              "name": "zone_id",
+              "type": "u32"
+            },
+            {
+              "name": "note",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "ignores",
+          "type": "array",
+          "of": [
+            {
+              "name": "guid",
+              "type": "u64"
+            },
+            {
+              "name": "name",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "doc": "Lista de contactos completa al entrar en el mundo (R11). online, level, class_id y zone_id solo si la amistad es mutua (R5); si no, 0."
+    },
+    {
+      "opcode": "0x0F02",
+      "name": "CMSG_ADD_FRIEND",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "note",
+          "type": "string"
+        }
+      ],
+      "doc": "Añadir amigo por nombre (R1, R2, R4, R8: nota de 48 caracteres como mucho)."
+    },
+    {
+      "opcode": "0x0F03",
+      "name": "CMSG_DEL_FRIEND",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "guid",
+          "type": "u64"
+        }
+      ],
+      "doc": "Quitar un amigo de la lista."
+    },
+    {
+      "opcode": "0x0F04",
+      "name": "SMSG_FRIEND_STATUS",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "status",
+          "type": "u8",
+          "enum": "FriendStatus"
+        },
+        {
+          "name": "guid",
+          "type": "u64"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "mutual",
+          "type": "u8"
+        },
+        {
+          "name": "online",
+          "type": "u8"
+        },
+        {
+          "name": "level",
+          "type": "u8"
+        },
+        {
+          "name": "class_id",
+          "type": "u8"
+        },
+        {
+          "name": "zone_id",
+          "type": "u32"
+        }
+      ],
+      "doc": "Un amigo añadido, quitado, conectado o desconectado (R7). Conexión, nivel y zona solo con amistad mutua (R5)."
+    },
+    {
+      "opcode": "0x0F05",
+      "name": "CMSG_ADD_IGNORE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "doc": "Ignorar por nombre, de cualquier facción (R3, R9)."
+    },
+    {
+      "opcode": "0x0F06",
+      "name": "CMSG_DEL_IGNORE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "guid",
+          "type": "u64"
+        }
+      ],
+      "doc": "Dejar de ignorar."
+    },
+    {
+      "opcode": "0x0F07",
+      "name": "CMSG_SET_APPEAR_OFFLINE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "enabled",
+          "type": "u8"
+        }
+      ],
+      "doc": "Aparecer desconectado para los amigos (R6)."
+    },
+    {
+      "opcode": "0x0F10",
+      "name": "CMSG_GROUP_INVITE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "doc": "Invitar al grupo por nombre (R13-R15)."
+    },
+    {
+      "opcode": "0x0F11",
+      "name": "SMSG_GROUP_INVITE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "inviter_name",
+          "type": "string"
+        },
+        {
+          "name": "expires_in_s",
+          "type": "u16"
+        }
+      ],
+      "doc": "Invitación de grupo recibida; caduca en expires_in_s (R14)."
+    },
+    {
+      "opcode": "0x0F12",
+      "name": "CMSG_GROUP_ACCEPT",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [],
+      "doc": "Aceptar la invitación pendiente (R12)."
+    },
+    {
+      "opcode": "0x0F13",
+      "name": "CMSG_GROUP_DECLINE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [],
+      "doc": "Rechazar la invitación pendiente."
+    },
+    {
+      "opcode": "0x0F14",
+      "name": "CMSG_GROUP_UNINVITE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "guid",
+          "type": "u64"
+        }
+      ],
+      "doc": "El líder expulsa a un miembro (R16)."
+    },
+    {
+      "opcode": "0x0F15",
+      "name": "CMSG_GROUP_LEAVE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [],
+      "doc": "Salir del grupo (R16-R18)."
+    },
+    {
+      "opcode": "0x0F16",
+      "name": "CMSG_GROUP_SET_LEADER",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "guid",
+          "type": "u64"
+        }
+      ],
+      "doc": "El líder pasa el liderazgo a un miembro conectado (R16)."
+    },
+    {
+      "opcode": "0x0F17",
+      "name": "CMSG_GROUP_SET_LOOT",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "method",
+          "type": "u8",
+          "enum": "LootMethod"
+        },
+        {
+          "name": "threshold",
+          "type": "u8"
+        },
+        {
+          "name": "master_guid",
+          "type": "u64"
+        }
+      ],
+      "doc": "El líder cambia el modo de botín y el umbral de calidad (R20); master_guid solo en LOOT_MASTER."
+    },
+    {
+      "opcode": "0x0F18",
+      "name": "SMSG_GROUP_LIST",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "group_id",
+          "type": "u32"
+        },
+        {
+          "name": "leader_guid",
+          "type": "u64"
+        },
+        {
+          "name": "loot_method",
+          "type": "u8",
+          "enum": "LootMethod"
+        },
+        {
+          "name": "loot_threshold",
+          "type": "u8"
+        },
+        {
+          "name": "master_guid",
+          "type": "u64"
+        },
+        {
+          "name": "members",
+          "type": "array",
+          "of": [
+            {
+              "name": "guid",
+              "type": "u64"
+            },
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "online",
+              "type": "u8"
+            },
+            {
+              "name": "level",
+              "type": "u8"
+            },
+            {
+              "name": "class_id",
+              "type": "u8"
+            }
+          ]
+        }
+      ],
+      "doc": "Estado del grupo. group_id 0 y sin miembros = ya no estás en un grupo."
+    },
+    {
+      "opcode": "0x0F20",
+      "name": "CMSG_GUILD_CREATE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "doc": "Fundar una hermandad pagando su coste (R29; carta con firmas más adelante)."
+    },
+    {
+      "opcode": "0x0F21",
+      "name": "CMSG_GUILD_INVITE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "doc": "Invitar a la hermandad (permiso invite, R30, R32)."
+    },
+    {
+      "opcode": "0x0F22",
+      "name": "SMSG_GUILD_INVITE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "inviter_name",
+          "type": "string"
+        },
+        {
+          "name": "guild_name",
+          "type": "string"
+        },
+        {
+          "name": "expires_in_s",
+          "type": "u16"
+        }
+      ],
+      "doc": "Invitación de hermandad recibida (R32)."
+    },
+    {
+      "opcode": "0x0F23",
+      "name": "CMSG_GUILD_ACCEPT",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [],
+      "doc": "Aceptar la invitación de hermandad (R33, R34)."
+    },
+    {
+      "opcode": "0x0F24",
+      "name": "CMSG_GUILD_DECLINE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [],
+      "doc": "Rechazar la invitación de hermandad."
+    },
+    {
+      "opcode": "0x0F25",
+      "name": "CMSG_GUILD_ROSTER",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [],
+      "doc": "Pedir la lista de miembros (una cada 5 s, R40)."
+    },
+    {
+      "opcode": "0x0F26",
+      "name": "SMSG_GUILD_ROSTER",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "guild_id",
+          "type": "u32"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "motd",
+          "type": "string"
+        },
+        {
+          "name": "ranks",
+          "type": "array",
+          "of": [
+            {
+              "name": "rank_id",
+              "type": "u8"
+            },
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "rights",
+              "type": "u32"
+            }
+          ]
+        },
+        {
+          "name": "members",
+          "type": "array",
+          "of": [
+            {
+              "name": "guid",
+              "type": "u64"
+            },
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "rank_id",
+              "type": "u8"
+            },
+            {
+              "name": "level",
+              "type": "u8"
+            },
+            {
+              "name": "class_id",
+              "type": "u8"
+            },
+            {
+              "name": "online",
+              "type": "u8"
+            },
+            {
+              "name": "zone_id",
+              "type": "u32"
+            },
+            {
+              "name": "days_offline",
+              "type": "u16"
+            }
+          ]
+        }
+      ],
+      "doc": "Lista de la hermandad (R40). zone_id solo si está conectado; days_offline redondeado a días."
+    },
+    {
+      "opcode": "0x0F27",
+      "name": "CMSG_GUILD_LEAVE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [],
+      "doc": "Salir de la hermandad. El Maestre no puede salir salvo si es el único miembro: entonces se disuelve (R34)."
+    },
+    {
+      "opcode": "0x0F28",
+      "name": "CMSG_GUILD_REMOVE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "guid",
+          "type": "u64"
+        }
+      ],
+      "doc": "Expulsar a un miembro de rango inferior (permiso remove, R31)."
+    },
+    {
+      "opcode": "0x0F29",
+      "name": "CMSG_GUILD_MOTD",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "doc": "Cambiar el mensaje del día, 128 caracteres como mucho (permiso set_motd, R38)."
+    },
+    {
+      "opcode": "0x0F2A",
+      "name": "CMSG_GUILD_RANKS",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "action",
+          "type": "u8",
+          "enum": "GuildRankAction"
+        },
+        {
+          "name": "rank_id",
+          "type": "u8"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "rights",
+          "type": "u32"
+        }
+      ],
+      "doc": "Editar, añadir o borrar un rango (permiso manage_ranks; solo inferiores; nunca bits que uno no tiene; R30, R31)."
+    },
+    {
+      "opcode": "0x0F2B",
+      "name": "CMSG_GUILD_PROMOTE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "guid",
+          "type": "u64"
+        }
+      ],
+      "doc": "Ascender un rango, como mucho hasta uno por debajo del propio (permiso promote, R31)."
+    },
+    {
+      "opcode": "0x0F2C",
+      "name": "CMSG_GUILD_DEMOTE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "guid",
+          "type": "u64"
+        }
+      ],
+      "doc": "Degradar un rango a un miembro de rango inferior (permiso demote, R31)."
+    },
+    {
+      "opcode": "0x0F2D",
+      "name": "CMSG_GUILD_SET_LEADER",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "guid",
+          "type": "u64"
+        }
+      ],
+      "doc": "El Maestre nombra Maestre a otro miembro; él pasa al rango 1 (R35)."
+    },
+    {
+      "opcode": "0x0F2E",
+      "name": "SMSG_GUILD_EVENT",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "event",
+          "type": "u8",
+          "enum": "GuildEvent"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "target_name",
+          "type": "string"
+        },
+        {
+          "name": "rank_id",
+          "type": "u8"
+        }
+      ],
+      "doc": "Aviso a los miembros conectados (entradas, salidas, ascensos, MOTD...)."
+    },
+    {
+      "opcode": "0x0F30",
+      "name": "SMSG_SOCIAL_RESULT",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "command",
+          "type": "u8",
+          "enum": "SocialCommand"
+        },
+        {
+          "name": "result",
+          "type": "u8",
+          "enum": "SocialResult"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "doc": "Resultado de cualquier orden social (amigos, ignorados, grupo, hermandad)."
+    }
+  ]
+}

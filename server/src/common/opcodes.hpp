@@ -549,6 +549,101 @@ enum class ServerMessageKind : std::uint8_t {
     SERVER_MSG_COMMAND = 3,
 };
 
+// Orden a la que responde SMSG_SOCIAL_RESULT (docs/sistemas/15-social-grupos-y-hermandades.md).
+enum class SocialCommand : std::uint8_t {
+    SOCIAL_CMD_ADD_FRIEND = 0,
+    SOCIAL_CMD_DEL_FRIEND = 1,
+    SOCIAL_CMD_ADD_IGNORE = 2,
+    SOCIAL_CMD_DEL_IGNORE = 3,
+    SOCIAL_CMD_APPEAR_OFFLINE = 4,
+    SOCIAL_CMD_GROUP_INVITE = 5,
+    SOCIAL_CMD_GROUP_ACCEPT = 6,
+    SOCIAL_CMD_GROUP_DECLINE = 7,
+    SOCIAL_CMD_GROUP_UNINVITE = 8,
+    SOCIAL_CMD_GROUP_LEAVE = 9,
+    SOCIAL_CMD_GROUP_SET_LEADER = 10,
+    SOCIAL_CMD_GROUP_SET_LOOT = 11,
+    SOCIAL_CMD_GUILD_CREATE = 12,
+    SOCIAL_CMD_GUILD_INVITE = 13,
+    SOCIAL_CMD_GUILD_ACCEPT = 14,
+    SOCIAL_CMD_GUILD_DECLINE = 15,
+    SOCIAL_CMD_GUILD_ROSTER = 16,
+    SOCIAL_CMD_GUILD_LEAVE = 17,
+    SOCIAL_CMD_GUILD_REMOVE = 18,
+    SOCIAL_CMD_GUILD_MOTD = 19,
+    SOCIAL_CMD_GUILD_RANKS = 20,
+    SOCIAL_CMD_GUILD_PROMOTE = 21,
+    SOCIAL_CMD_GUILD_DEMOTE = 22,
+    SOCIAL_CMD_GUILD_SET_LEADER = 23,
+};
+
+// Resultado de una orden social (docs/sistemas/15-social-grupos-y-hermandades.md). NOT_FOUND y NOT_AVAILABLE no distinguen 'no existe', 'desconectado', 'otra facción' ni 'te ignora' (R2, R13, R32).
+enum class SocialResult : std::uint8_t {
+    SOCIAL_OK = 0,
+    SOCIAL_NOT_FOUND = 1,
+    SOCIAL_SELF = 2,
+    SOCIAL_LIST_FULL = 3,
+    SOCIAL_ALREADY = 4,
+    SOCIAL_NOT_IN_LIST = 5,
+    SOCIAL_NOT_AVAILABLE = 6,
+    SOCIAL_ALREADY_IN_GROUP = 7,
+    SOCIAL_GROUP_FULL = 8,
+    SOCIAL_NOT_LEADER = 9,
+    SOCIAL_INVITE_PENDING = 10,
+    SOCIAL_NO_INVITE = 11,
+    SOCIAL_THROTTLED = 12,
+    SOCIAL_NOT_IN_GROUP = 13,
+    SOCIAL_NO_PERMISSION = 14,
+    SOCIAL_ALREADY_IN_GUILD = 15,
+    SOCIAL_GUILD_FULL = 16,
+    SOCIAL_RANK_TOO_HIGH = 17,
+    SOCIAL_NAME_INVALID = 18,
+    SOCIAL_NAME_TAKEN = 19,
+    SOCIAL_COOLDOWN = 20,
+    SOCIAL_NOT_IN_GUILD = 21,
+    SOCIAL_NOT_ENOUGH_MONEY = 22,
+    SOCIAL_LEVEL_TOO_LOW = 23,
+    SOCIAL_INVALID = 24,
+    SOCIAL_IS_GUILD_MASTER = 25,
+};
+
+// Qué cambia en SMSG_FRIEND_STATUS (R5, R7).
+enum class FriendStatus : std::uint8_t {
+    FRIEND_ONLINE = 0,
+    FRIEND_OFFLINE = 1,
+    FRIEND_ADDED = 2,
+    FRIEND_REMOVED = 3,
+};
+
+// Modo de botín del grupo (R20).
+enum class LootMethod : std::uint8_t {
+    LOOT_FREE = 0,
+    LOOT_ROUND_ROBIN = 1,
+    LOOT_MASTER = 2,
+    LOOT_NEED_GREED = 3,
+};
+
+// Qué hace CMSG_GUILD_RANKS (R30, R31).
+enum class GuildRankAction : std::uint8_t {
+    GUILD_RANK_EDIT = 0,
+    GUILD_RANK_ADD = 1,
+    GUILD_RANK_DELETE = 2,
+};
+
+// Aviso a los miembros conectados en SMSG_GUILD_EVENT.
+enum class GuildEvent : std::uint8_t {
+    GUILD_EVENT_JOINED = 0,
+    GUILD_EVENT_LEFT = 1,
+    GUILD_EVENT_REMOVED = 2,
+    GUILD_EVENT_PROMOTED = 3,
+    GUILD_EVENT_DEMOTED = 4,
+    GUILD_EVENT_LEADER = 5,
+    GUILD_EVENT_MOTD = 6,
+    GUILD_EVENT_RANKS = 7,
+    GUILD_EVENT_ONLINE = 8,
+    GUILD_EVENT_OFFLINE = 9,
+};
+
 // Estado del ciclo de batalla (R3).
 enum class BattleStatus : std::uint8_t {
     BATTLE_OPEN = 0,
@@ -756,6 +851,38 @@ enum class Opcode : std::uint16_t {
     SMSG_CHANNEL_NOTIFY = 0x0E05,  // worldserver · notify:ChatChannelNotify, channel_id:u32, zone_id:u32
     SMSG_CHAT_RESTRICTED = 0x0E06,  // worldserver · reason:ChatRestriction, seconds_left:u32
     SMSG_SERVER_MESSAGE = 0x0E07,  // worldserver · kind:ServerMessageKind, text:string
+    SMSG_FRIEND_LIST = 0x0F01,  // worldserver · friends:[guid:u64, name:string, mutual:u8, online:u8, level:u8, class_id:u8, zone_id:u32, note:string], ignores:[guid:u64, name:string]
+    CMSG_ADD_FRIEND = 0x0F02,  // worldserver · name:string, note:string
+    CMSG_DEL_FRIEND = 0x0F03,  // worldserver · guid:u64
+    SMSG_FRIEND_STATUS = 0x0F04,  // worldserver · status:FriendStatus, guid:u64, name:string, mutual:u8, online:u8, level:u8, class_id:u8, zone_id:u32
+    CMSG_ADD_IGNORE = 0x0F05,  // worldserver · name:string
+    CMSG_DEL_IGNORE = 0x0F06,  // worldserver · guid:u64
+    CMSG_SET_APPEAR_OFFLINE = 0x0F07,  // worldserver · enabled:u8
+    CMSG_GROUP_INVITE = 0x0F10,  // worldserver · name:string
+    SMSG_GROUP_INVITE = 0x0F11,  // worldserver · inviter_name:string, expires_in_s:u16
+    CMSG_GROUP_ACCEPT = 0x0F12,  // worldserver · sin campos
+    CMSG_GROUP_DECLINE = 0x0F13,  // worldserver · sin campos
+    CMSG_GROUP_UNINVITE = 0x0F14,  // worldserver · guid:u64
+    CMSG_GROUP_LEAVE = 0x0F15,  // worldserver · sin campos
+    CMSG_GROUP_SET_LEADER = 0x0F16,  // worldserver · guid:u64
+    CMSG_GROUP_SET_LOOT = 0x0F17,  // worldserver · method:LootMethod, threshold:u8, master_guid:u64
+    SMSG_GROUP_LIST = 0x0F18,  // worldserver · group_id:u32, leader_guid:u64, loot_method:LootMethod, loot_threshold:u8, master_guid:u64, members:[guid:u64, name:string, online:u8, level:u8, class_id:u8]
+    CMSG_GUILD_CREATE = 0x0F20,  // worldserver · name:string
+    CMSG_GUILD_INVITE = 0x0F21,  // worldserver · name:string
+    SMSG_GUILD_INVITE = 0x0F22,  // worldserver · inviter_name:string, guild_name:string, expires_in_s:u16
+    CMSG_GUILD_ACCEPT = 0x0F23,  // worldserver · sin campos
+    CMSG_GUILD_DECLINE = 0x0F24,  // worldserver · sin campos
+    CMSG_GUILD_ROSTER = 0x0F25,  // worldserver · sin campos
+    SMSG_GUILD_ROSTER = 0x0F26,  // worldserver · guild_id:u32, name:string, motd:string, ranks:[rank_id:u8, name:string, rights:u32], members:[guid:u64, name:string, rank_id:u8, level:u8, class_id:u8, online:u8, zone_id:u32, days_offline:u16]
+    CMSG_GUILD_LEAVE = 0x0F27,  // worldserver · sin campos
+    CMSG_GUILD_REMOVE = 0x0F28,  // worldserver · guid:u64
+    CMSG_GUILD_MOTD = 0x0F29,  // worldserver · text:string
+    CMSG_GUILD_RANKS = 0x0F2A,  // worldserver · action:GuildRankAction, rank_id:u8, name:string, rights:u32
+    CMSG_GUILD_PROMOTE = 0x0F2B,  // worldserver · guid:u64
+    CMSG_GUILD_DEMOTE = 0x0F2C,  // worldserver · guid:u64
+    CMSG_GUILD_SET_LEADER = 0x0F2D,  // worldserver · guid:u64
+    SMSG_GUILD_EVENT = 0x0F2E,  // worldserver · event:GuildEvent, name:string, target_name:string, rank_id:u8
+    SMSG_SOCIAL_RESULT = 0x0F30,  // worldserver · command:SocialCommand, result:SocialResult, name:string
     CMSG_BATTLE_STATE_QUERY = 0x1201,  // worldserver · sin campos
     SMSG_BATTLE_STATE = 0x1202,  // worldserver · battle_id:u32, status:BattleStatus, bell_at_utc:u64, seconds_left:u32, brechas:[brecha_id:u32, region_id:u32, owner:u8, category_id:u16, in_grace:u8, can_attack:u8, can_defend:u8, own_estimate:BattleEstimate], choice_brecha_id:u32, choice_side:BattleSide, choice_mode:BattleDruidMode, choice_supplies:[item_id:u32]
     CMSG_BATTLE_CHOOSE = 0x1203,  // worldserver · brecha_id:u32, side:BattleSide, druid_mode:BattleDruidMode, supplies:[item_id:u32]
@@ -927,6 +1054,38 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::SMSG_CHANNEL_NOTIFY: return 2;
         case Opcode::SMSG_CHAT_RESTRICTED: return 2;
         case Opcode::SMSG_SERVER_MESSAGE: return 1;
+        case Opcode::SMSG_FRIEND_LIST: return 2;
+        case Opcode::CMSG_ADD_FRIEND: return 2;
+        case Opcode::CMSG_DEL_FRIEND: return 2;
+        case Opcode::SMSG_FRIEND_STATUS: return 2;
+        case Opcode::CMSG_ADD_IGNORE: return 2;
+        case Opcode::CMSG_DEL_IGNORE: return 2;
+        case Opcode::CMSG_SET_APPEAR_OFFLINE: return 2;
+        case Opcode::CMSG_GROUP_INVITE: return 2;
+        case Opcode::SMSG_GROUP_INVITE: return 2;
+        case Opcode::CMSG_GROUP_ACCEPT: return 2;
+        case Opcode::CMSG_GROUP_DECLINE: return 2;
+        case Opcode::CMSG_GROUP_UNINVITE: return 2;
+        case Opcode::CMSG_GROUP_LEAVE: return 2;
+        case Opcode::CMSG_GROUP_SET_LEADER: return 2;
+        case Opcode::CMSG_GROUP_SET_LOOT: return 2;
+        case Opcode::SMSG_GROUP_LIST: return 2;
+        case Opcode::CMSG_GUILD_CREATE: return 2;
+        case Opcode::CMSG_GUILD_INVITE: return 2;
+        case Opcode::SMSG_GUILD_INVITE: return 2;
+        case Opcode::CMSG_GUILD_ACCEPT: return 2;
+        case Opcode::CMSG_GUILD_DECLINE: return 2;
+        case Opcode::CMSG_GUILD_ROSTER: return 2;
+        case Opcode::SMSG_GUILD_ROSTER: return 2;
+        case Opcode::CMSG_GUILD_LEAVE: return 2;
+        case Opcode::CMSG_GUILD_REMOVE: return 2;
+        case Opcode::CMSG_GUILD_MOTD: return 2;
+        case Opcode::CMSG_GUILD_RANKS: return 2;
+        case Opcode::CMSG_GUILD_PROMOTE: return 2;
+        case Opcode::CMSG_GUILD_DEMOTE: return 2;
+        case Opcode::CMSG_GUILD_SET_LEADER: return 2;
+        case Opcode::SMSG_GUILD_EVENT: return 2;
+        case Opcode::SMSG_SOCIAL_RESULT: return 2;
         case Opcode::CMSG_BATTLE_STATE_QUERY: return 2;
         case Opcode::SMSG_BATTLE_STATE: return 2;
         case Opcode::CMSG_BATTLE_CHOOSE: return 2;
@@ -1098,6 +1257,38 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::SMSG_CHANNEL_NOTIFY: return "SMSG_CHANNEL_NOTIFY";
         case Opcode::SMSG_CHAT_RESTRICTED: return "SMSG_CHAT_RESTRICTED";
         case Opcode::SMSG_SERVER_MESSAGE: return "SMSG_SERVER_MESSAGE";
+        case Opcode::SMSG_FRIEND_LIST: return "SMSG_FRIEND_LIST";
+        case Opcode::CMSG_ADD_FRIEND: return "CMSG_ADD_FRIEND";
+        case Opcode::CMSG_DEL_FRIEND: return "CMSG_DEL_FRIEND";
+        case Opcode::SMSG_FRIEND_STATUS: return "SMSG_FRIEND_STATUS";
+        case Opcode::CMSG_ADD_IGNORE: return "CMSG_ADD_IGNORE";
+        case Opcode::CMSG_DEL_IGNORE: return "CMSG_DEL_IGNORE";
+        case Opcode::CMSG_SET_APPEAR_OFFLINE: return "CMSG_SET_APPEAR_OFFLINE";
+        case Opcode::CMSG_GROUP_INVITE: return "CMSG_GROUP_INVITE";
+        case Opcode::SMSG_GROUP_INVITE: return "SMSG_GROUP_INVITE";
+        case Opcode::CMSG_GROUP_ACCEPT: return "CMSG_GROUP_ACCEPT";
+        case Opcode::CMSG_GROUP_DECLINE: return "CMSG_GROUP_DECLINE";
+        case Opcode::CMSG_GROUP_UNINVITE: return "CMSG_GROUP_UNINVITE";
+        case Opcode::CMSG_GROUP_LEAVE: return "CMSG_GROUP_LEAVE";
+        case Opcode::CMSG_GROUP_SET_LEADER: return "CMSG_GROUP_SET_LEADER";
+        case Opcode::CMSG_GROUP_SET_LOOT: return "CMSG_GROUP_SET_LOOT";
+        case Opcode::SMSG_GROUP_LIST: return "SMSG_GROUP_LIST";
+        case Opcode::CMSG_GUILD_CREATE: return "CMSG_GUILD_CREATE";
+        case Opcode::CMSG_GUILD_INVITE: return "CMSG_GUILD_INVITE";
+        case Opcode::SMSG_GUILD_INVITE: return "SMSG_GUILD_INVITE";
+        case Opcode::CMSG_GUILD_ACCEPT: return "CMSG_GUILD_ACCEPT";
+        case Opcode::CMSG_GUILD_DECLINE: return "CMSG_GUILD_DECLINE";
+        case Opcode::CMSG_GUILD_ROSTER: return "CMSG_GUILD_ROSTER";
+        case Opcode::SMSG_GUILD_ROSTER: return "SMSG_GUILD_ROSTER";
+        case Opcode::CMSG_GUILD_LEAVE: return "CMSG_GUILD_LEAVE";
+        case Opcode::CMSG_GUILD_REMOVE: return "CMSG_GUILD_REMOVE";
+        case Opcode::CMSG_GUILD_MOTD: return "CMSG_GUILD_MOTD";
+        case Opcode::CMSG_GUILD_RANKS: return "CMSG_GUILD_RANKS";
+        case Opcode::CMSG_GUILD_PROMOTE: return "CMSG_GUILD_PROMOTE";
+        case Opcode::CMSG_GUILD_DEMOTE: return "CMSG_GUILD_DEMOTE";
+        case Opcode::CMSG_GUILD_SET_LEADER: return "CMSG_GUILD_SET_LEADER";
+        case Opcode::SMSG_GUILD_EVENT: return "SMSG_GUILD_EVENT";
+        case Opcode::SMSG_SOCIAL_RESULT: return "SMSG_SOCIAL_RESULT";
         case Opcode::CMSG_BATTLE_STATE_QUERY: return "CMSG_BATTLE_STATE_QUERY";
         case Opcode::SMSG_BATTLE_STATE: return "SMSG_BATTLE_STATE";
         case Opcode::CMSG_BATTLE_CHOOSE: return "CMSG_BATTLE_CHOOSE";
