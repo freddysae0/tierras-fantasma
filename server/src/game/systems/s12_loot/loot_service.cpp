@@ -402,6 +402,9 @@ void LootService::finish(std::uint32_t loot_id, bool expired) {
         metrics().increment("loot.expired");
         log::info("loot.expired", {{"loot_id", loot.loot_id}, {"target", loot.corpse.raw}});
     }
+    if (!expired) {  // fully looted: 08 shortens the corpse's life (08 R22)
+        if (auto* creatures = world_.services().get<ICreatures>()) creatures->corpse_looted(loot.corpse);
+    }
     world_.events().publish(LootCleared{loot.corpse, expired});
 }
 

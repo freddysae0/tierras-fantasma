@@ -22,6 +22,8 @@ namespace tf::test::s12 {
 class FakeCreatures final : public ICreatures {
 public:
     std::map<std::uint32_t, CreatureInfo> infos;
+    std::vector<ObjectGuid> looted_corpses;
+    void corpse_looted(ObjectGuid creature) override { looted_corpses.push_back(creature); }
     const CreatureInfo* info(std::uint32_t entry) const override {
         auto it = infos.find(entry);
         return it == infos.end() ? nullptr : &it->second;

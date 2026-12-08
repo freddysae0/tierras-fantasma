@@ -169,6 +169,7 @@ TF_TEST(loot_corpse_money_and_loot_all_then_release_clears_the_corpse) {
         TF_CHECK(f.cleared[0].corpse == wolf.guid());
         TF_CHECK(!f.cleared[0].expired);
     }
+    TF_CHECK(f.creatures->looted_corpses.size() == 1 && f.creatures->looted_corpses[0] == wolf.guid());
     TF_CHECK(f.service().loot_of(wolf.guid()) == nullptr);
 }
 
@@ -193,6 +194,7 @@ TF_TEST(loot_corpse_window_closes_when_walking_away_and_loot_expires) {
     f.tw.advance(std::chrono::milliseconds(f.service().config().corpse_ms));
     TF_CHECK_EQ(f.cleared.size(), std::size_t(1));
     if (!f.cleared.empty()) TF_CHECK(f.cleared[0].expired);
+    TF_CHECK(f.creatures->looted_corpses.empty());  // expired, not looted: 08 keeps its own timer
     TF_CHECK(f.service().loot_of(wolf.guid()) == nullptr);
 }
 

@@ -146,4 +146,13 @@ TF_TEST(loot_table_real_data_loads_and_has_the_breach_tables) {
     TF_CHECK_EQ(tables.validate(), std::string());
     for (std::uint32_t id : {1801u, 1802u, 1803u, 1804u}) TF_CHECK(tables.find(id) != nullptr);
     TF_CHECK(!tables.roll(1801, 9).empty());  // a won battle always gives something
+
+    // Every loot_id of the creature templates (08) has a table.
+    if (auto creatures = content.load("s08_creatures/creature_templates.json")) {
+        const auto& rows = creatures->is_array() ? *creatures : creatures->at("templates");
+        for (const auto& row : rows) {
+            const auto id = row.value("loot_id", 0u);
+            if (id != 0 && !tables.find(id)) TF_CHECK_EQ(id, 0u);
+        }
+    }
 }

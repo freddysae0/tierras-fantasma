@@ -29,12 +29,12 @@ S8. Observabilidad: eventos `loot.generated` (loot_id, table, target, seed, entr
 
 ## Cambios fuera de mi sistema
 - `game/core/game_events.hpp`: evento nuevo al final, `LootCleared { ObjectGuid corpse; bool expired; }` (publica 12; 08 decide cuándo desaparece el cadáver).
-- `contracts/s08_creatures.hpp`: campos añadidos al final de `CreatureInfo`: `money_min`, `money_max` (moneda de `creature_template`, spec 12 R1). Si ambos son 0, se usa la moneda por nivel de la tabla de botín.
+- `contracts/s08_creatures.hpp`: sin cambios al final (08 ya añadió `money_min`/`money_max` y `corpse_looted`). El botín llama a `ICreatures::corpse_looted` al vaciarse el cadáver, además de publicar `LootCleared`.
 - `contracts/s11_money.hpp`: método añadido al final de `IMoney`, **con implementación por defecto** (`return false`) para no romper la compilación de 11: `send_system_mail(ObjectGuid recipient, std::uint32_t item_id, std::uint32_t count, std::uint64_t money)`. El sistema 11 debe sobrescribirlo cuando tenga correo; mientras devuelva `false`, el botín usa su buzón pendiente propio.
 - `contracts/s12_loot.hpp`: métodos añadidos al final de `ILoot`: `is_lootable_by(ObjectGuid corpse, const Player&)` (para que 21 marque el cadáver como saqueable al crearlo para un cliente) y `pending_count(const Player&)`.
 - Migración nueva `server/sql/characters/12_001_loot.sql` (tabla `character_loot_pending`).
 - Los datos (`server/data/s12_loot/`) usan los ids de objeto de `server/data/s09_items/items.json` (chatarra 600-607, materiales 400-417, equipo 100-260, consumibles 300-309). Las tablas 1801-1804 son las que ya usa 18 (`brechas.json`). Los objetos de misión no tienen datos todavía (no existe 16).
-- Peticiones a otros sistemas: **08** debe mantener la criatura en el mundo (cadáver) hasta recibir `LootCleared` y rellenar `CreatureInfo::money_min/max` y `loot_id`; **21** puede usar `ILoot::is_lootable_by` para enviar `SMSG_LOOT_AVAILABLE` al crear el cadáver para un cliente que llega tarde; **11** puede sobrescribir `IMoney::send_system_mail`.
+- Peticiones a otros sistemas: **08** ya mantiene el cadáver 5 minutos y lo acorta con `corpse_looted`; las tablas 1-12 de `criaturas.json` siguen los `loot_id` de sus 12 plantillas (desuello, `skinning_loot_id`, es v0.2); **21** puede usar `ILoot::is_lootable_by` para enviar `SMSG_LOOT_AVAILABLE` al crear el cadáver para un cliente que llega tarde; **11** puede sobrescribir `IMoney::send_system_mail`.
 - Clave de configuración `Loot.RealmGameVersion` (por defecto `0.1`) para `min_game_version`, en `server/config/worldserver.d/s12_loot.conf.dist`. Si el núcleo define una versión de reino común, conviene leerla de ahí.
 
 ## Peticiones al cliente
@@ -55,5 +55,6 @@ L2. Decisiones:
     - Derecho exclusivo durante toda la vida del botín (R8, WoW clásico). `Loot.FreeForAllSeconds` (0 = desactivado) permite liberarlo para la facción del dueño pasado un tiempo, respondiendo a la pregunta abierta de la spec sin cambiar el comportamiento por defecto.
     - `IInventory::add_item` es síncrono: el estado `TAKING` solo existe durante la llamada; si falla, la entrada vuelve a `AVAILABLE` (R12). La creación de la instancia y `SMSG_ITEM_PUSH_RESULT` son de 09/10.
     - `grant` usa `MoneyReason::loot` porque el contrato no recibe motivo.
-L3. Commits: ver `git log --oneline` de la rama. Pruebas: `tf_tests.exe loot` 24 en verde (tablas, cadáver, grant, persistencia y una prueba con 09 y 10 reales); suite completa en verde.
+L3. Commits: ver `git log --oneline` de la rama. Pruebas: `tf_tests.exe loot` 26 en verde (tablas, cadáver, grant, persistencia y una prueba con 09 y 10 reales); suite completa en verde.
 L4. Rebase sobre la punta de `feature/esqueleto-del-servidor` (con 01-05, 07, 09, 10, 18, 21, 22 y 24) tras un corte por límite de uso; conflicto en `CreatureInfo` resuelto conservando `no_xp` de 04 y añadiendo `money_min/max` detrás.
+L5. Segundo rebase (llegó 08): `CreatureInfo` ya traía `money_min/max`, así que se queda la versión de 08; `criaturas.json` rehecho con las 12 plantillas de 08; prueba de extremo a extremo con todos los sistemas (bandido de 08 → botín → bolsa de 10).
