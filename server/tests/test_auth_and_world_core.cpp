@@ -7,6 +7,7 @@
 #include "common/db/migrations.hpp"
 #include "common/net/enet_transport.hpp"
 #include "tests/support/mock_client.hpp"
+#include "tests/support/temp_dir.hpp"
 #include "tests/support/test_world.hpp"
 #include "tests/tf_test.hpp"
 
@@ -123,9 +124,7 @@ TF_TEST(world_drops_in_world_opcodes_before_authentication) {
 
 // The whole path a real client takes, over real sockets.
 TF_TEST(e2e_register_logon_ticket_and_enter_world_over_http_and_enet) {
-    const auto dir = std::filesystem::temp_directory_path() / "tf_tests" / "e2e";
-    std::filesystem::remove_all(dir);
-    std::filesystem::create_directories(dir);
+    const auto dir = test::temp_dir("e2e");
     const auto auth_path = (dir / "auth.db").string();
 
     // World side: ENet on a free port, auth DB shared through the same file.
