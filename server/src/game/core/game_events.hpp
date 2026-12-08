@@ -97,4 +97,10 @@ struct CreatureEvaded { ObjectGuid creature; std::uint32_t entry; };  // 08
 // 08 decides when the corpse disappears.
 struct LootCleared { ObjectGuid corpse; bool expired; };                 // 12
 
+// --- Achievements and titles (20) -------------------------------------------
+// A character earned an achievement (already saved in its state).
+struct AchievementEarned { ObjectGuid player; std::uint32_t achievement_id; std::uint16_t points; };  // 20
+// The chosen title changed (0 = none): 21 may refresh what others see, 14 the chat name.
+struct TitleChanged { ObjectGuid player; std::uint32_t title_id; bool show_in_chat; };  // 20
+
 }  // namespace tf

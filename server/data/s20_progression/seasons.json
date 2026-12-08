@@ -1,0 +1,19 @@
+{
+  "notes": "Temporadas (world.season y season_reward de docs/sistemas/20-progresion-extra.md). Fechas en UTC (AAAA-MM-DDTHH:MM:SSZ), 8 semanas cada una. board: season_honor, battles_won, achievement_points o regions_discovered. Los puestos se cuentan en la clasificación general (faction_side 0). Recompensas solo de aspecto: reward_title_id (titles.json) y reward_item_template (por correo del sistema).",
+  "seasons": [
+    {"season_id": 1, "name": "Temporada de la Primera Campana", "starts_at": "2026-12-01T00:00:00Z", "ends_at": "2027-01-26T00:00:00Z",
+     "rewards": [
+       {"board": "season_honor", "rank_from": 1, "rank_to": 10, "reward_title_id": 201},
+       {"board": "battles_won", "rank_from": 1, "rank_to": 10, "reward_title_id": 202},
+       {"board": "achievement_points", "rank_from": 1, "rank_to": 10, "reward_title_id": 203},
+       {"board": "regions_discovered", "rank_from": 1, "rank_to": 10, "reward_title_id": 204}
+     ]},
+    {"season_id": 2, "name": "Temporada de las Hogueras", "starts_at": "2027-01-26T00:00:00Z", "ends_at": "2027-03-23T00:00:00Z",
+     "rewards": [
+       {"board": "season_honor", "rank_from": 1, "rank_to": 10, "reward_title_id": 201},
+       {"board": "battles_won", "rank_from": 1, "rank_to": 10, "reward_title_id": 202},
+       {"board": "achievement_points", "rank_from": 1, "rank_to": 10, "reward_title_id": 203},
+       {"board": "regions_discovered", "rank_from": 1, "rank_to": 10, "reward_title_id": 204}
+     ]}
+  ]
+}
