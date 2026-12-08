@@ -1,0 +1,25 @@
+###############################################################################
+# s21_movement.conf.dist · Movimiento y visibilidad
+# (docs/sistemas/21-movimiento-y-visibilidad.md)
+###############################################################################
+
+# Velocidad en casillas por segundo. La pone siempre el servidor.
+Movement.PlayerSpeed = 4.0
+Movement.CreatureSpeed = 2.0
+
+# Entradas (CMSG_MOVE_INPUT) aceptadas por jugador y tic; las demás se tiran.
+Movement.MaxInputsPerTick = 4
+# Tamaño de la cola de entradas por jugador (10 = medio segundo); si se llena,
+# se tira la más vieja.
+Movement.MaxQueuedInputs = 10
+# Tics sin entradas tras los que los demás ven al jugador quieto.
+Movement.IdleTicks = 5
+
+# Radio de visión en casillas: algo entra al estar a esta distancia o menos.
+Visibility.Radius = 40
+# Margen de salida: sale al pasar de Radius + LeaveMargin (evita parpadeos).
+Visibility.LeaveMargin = 2
+# Lado de una celda de la rejilla, en casillas (4 x 4 celdas por trozo de 64).
+Visibility.CellSize = 16
+# Cada cuántos milisegundos se recalcula la visibilidad de todos.
+Visibility.UpdateIntervalMs = 250

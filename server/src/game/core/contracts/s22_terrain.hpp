@@ -22,12 +22,59 @@ struct TerrainInfo {
     std::uint32_t region_id = 0;  // Voronoi province
 };
 
+// --- Added by system 22 (points of interest and regions) ------------------
+
+// Generated places other systems ask for (17 zones, 07 death, 18 breaches, 02 characters).
+enum class PoiKind : std::uint8_t { start_location = 1, capital = 2, graveyard = 3, breach = 4 };
+
+struct PointOfInterest {
+    std::uint32_t poi_id = 0;  // stable for (seed, map size, generator version)
+    PoiKind kind = PoiKind::start_location;
+    std::uint32_t map_id = 0;
+    float x = 0.0f, y = 0.0f;  // centre of a walkable land tile
+    std::uint32_t region_id = 0;
+    Faction faction = Faction::none;  // none = neutral (graveyards of contested regions, breaches)
+    std::uint8_t race_id = 0;         // start_location and capital: the race it belongs to
+};
+
+// A Voronoi province of the generator (17 adds names and region kinds on top).
+struct RegionInfo {
+    std::uint32_t region_id = 0;
+    std::uint32_t map_id = 0;
+    float center_x = 0.0f, center_y = 0.0f;  // a walkable land tile when `land`
+    std::uint8_t level = 1;                  // grows with the distance to its faction's home
+    Faction faction = Faction::none;         // none = contested (frontier, has a breach)
+    bool land = false;                       // false = open sea
+};
+
 class ITerrain {
 public:
     virtual ~ITerrain() = default;
     virtual TerrainInfo at(std::uint32_t map_id, float x, float y) const = 0;
     virtual bool is_walkable(std::uint32_t map_id, float x, float y) const = 0;
     virtual std::uint64_t seed(std::uint32_t map_id) const = 0;
+
+    // --- Added by system 22. Default bodies so fakes in tests keep compiling. ---
+    // Every point of interest of one kind on a map, in poi_id order.
+    virtual std::vector<PointOfInterest> points_of_interest(std::uint32_t /*map_id*/, PoiKind /*kind*/) const {
+        return {};
+    }
+    // Where a new character of this race appears (WoW: playercreateinfo).
+    virtual std::optional<PointOfInterest> start_location(std::uint8_t /*race_id*/) const { return std::nullopt; }
+    // The closest point of that kind whose faction is `faction` or none (e.g. the graveyard for a corpse).
+    virtual std::optional<PointOfInterest> nearest_poi(std::uint32_t /*map_id*/, PoiKind /*kind*/, float /*x*/,
+                                                       float /*y*/, Faction /*faction*/) const {
+        return std::nullopt;
+    }
+    virtual std::optional<RegionInfo> region(std::uint32_t /*map_id*/, std::uint32_t /*region_id*/) const {
+        return std::nullopt;
+    }
+    virtual std::vector<RegionInfo> regions(std::uint32_t /*map_id*/) const { return {}; }
+    // The centre of the closest walkable land tile within max_radius tiles (spawns, unstuck).
+    virtual std::optional<Position> find_walkable_near(std::uint32_t /*map_id*/, float /*x*/, float /*y*/,
+                                                       float /*max_radius*/) const {
+        return std::nullopt;
+    }
 };
 
 }  // namespace tf

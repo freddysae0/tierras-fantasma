@@ -48,7 +48,10 @@ target_link_libraries(tf_common PUBLIC tf_enet tf_sqlite tf_argon2 tf_mbedtls tf
 target_compile_definitions(tf_common PUBLIC
   TF_VERSION="${PROJECT_VERSION}"
   TF_SQL_DIR="${CMAKE_CURRENT_SOURCE_DIR}/sql"
-  TF_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
+  TF_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data"
+  # shared/data: content read by both the server and the Godot client
+  # (characters.json...). Overridable with World.SharedDataDir.
+  TF_SHARED_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../shared/data")
 tf_strict_warnings(tf_common)
 
 # ---------------------------------------------------------------------------
@@ -93,6 +96,7 @@ file(GLOB TF_GAME_SYSTEM_SOURCES CONFIGURE_DEPENDS src/game/systems/*/*.cpp)
 add_library(tf_game STATIC ${TF_GAME_CORE_SOURCES} ${TF_GAME_SYSTEM_SOURCES}
   ${CMAKE_BINARY_DIR}/generated/systems_registry.cpp)
 target_link_libraries(tf_game PUBLIC tf_common)
+# shared/data: catalogues read by both server and client (terrain.json...).
 tf_strict_warnings(tf_game)
 
 # ---------------------------------------------------------------------------

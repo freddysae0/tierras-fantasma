@@ -2,6 +2,7 @@
 #include "common/db/db_worker.hpp"
 #include "common/db/migrations.hpp"
 #include "game/core/character_store.hpp"
+#include "tests/support/temp_dir.hpp"
 #include "tests/tf_test.hpp"
 
 #include <filesystem>
@@ -11,12 +12,7 @@ using namespace tf;
 
 namespace {
 
-std::filesystem::path temp_folder(const char* name) {
-    auto dir = std::filesystem::temp_directory_path() / "tf_tests" / name;
-    std::filesystem::remove_all(dir);
-    std::filesystem::create_directories(dir);
-    return dir;
-}
+std::filesystem::path temp_folder(const char* name) { return test::temp_dir(name); }
 
 void write_file(const std::filesystem::path& path, const std::string& text) {
     std::ofstream(path, std::ios::binary) << text;

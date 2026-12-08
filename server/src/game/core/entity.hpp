@@ -38,8 +38,10 @@ struct ObjectGuidHash {
     std::size_t operator()(ObjectGuid g) const { return std::hash<std::uint64_t>{}(g.raw); }
 };
 
-// Facing for the LPC animations (docs/sistemas/21-movimiento-y-visibilidad.md).
-enum class Facing : std::uint8_t { south = 0, west = 1, north = 2, east = 3 };
+// Facing for the LPC animations, in the order of the protocol (the `facing`
+// u8 of SMSG_LOGIN_VERIFY_WORLD, SMSG_OBJECT_CREATE...): 0 down, 1 left,
+// 2 right, 3 up.
+enum class Facing : std::uint8_t { south = 0, west = 1, east = 2, north = 3 };
 
 // Continuous position: 1 unit = 1 tile of 32 x 32 pixels.
 struct Position {
@@ -125,5 +127,42 @@ public:
     std::uint8_t level = 1;
     Faction faction = Faction::none;  // none = monster / neutral
 };
+
+// --- Added by system 21 (movement and visibility) --------------------------
+
+// What a character looks like (the 6 appearance fields of CMSG_CHAR_CREATE).
+// System 02 fills it when the character enters the world; 21 sends it in
+// SMSG_OBJECT_CREATE. Missing = all zeros.
+struct Appearance : Component {
+    std::uint8_t body_type = 0;
+    std::uint8_t skin_tone = 0;
+    std::uint8_t head = 0;
+    std::uint8_t hair_style = 0;
+    std::uint8_t hair_color = 0;
+    std::uint8_t beard = 0;
+};
+
+// Facing on the wire (SMSG_LOGIN_VERIFY_WORLD, SMSG_OBJECT_CREATE,
+// SMSG_MOVE_UPDATE): 0 down, 1 left, 2 right, 3 up. The Facing enum now has
+// the same values, but keep converting with these two functions: they are
+// the single place that knows the wire format.
+inline std::uint8_t facing_to_wire(Facing facing) {
+    switch (facing) {
+        case Facing::south: return 0;
+        case Facing::west: return 1;
+        case Facing::east: return 2;
+        case Facing::north: return 3;
+    }
+    return 0;
+}
+
+inline Facing facing_from_wire(std::uint8_t value) {
+    switch (value) {
+        case 1: return Facing::west;
+        case 2: return Facing::east;
+        case 3: return Facing::north;
+        default: return Facing::south;
+    }
+}
 
 }  // namespace tf

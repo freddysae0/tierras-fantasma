@@ -1,0 +1,21 @@
+###############################################################################
+# s22_worldgen.conf.dist · Generación del mundo por semilla
+# (docs/sistemas/22-generacion-del-mundo.md)
+###############################################################################
+
+# Semilla del mundo: la misma semilla da siempre el mismo continente.
+# Cambiarla en un reino con personajes los deja en otro mundo: no lo hagas.
+Worldgen.Seed = 1347
+
+# Lado del continente en trozos de 64 x 64 casillas (64 = 4096 casillas).
+Worldgen.MapChunks = 64
+
+# Radio de trozos que se ofrecen alrededor del jugador (1 = 3 x 3).
+Worldgen.ChunkRadius = 1
+
+# Segundos sin nadie cerca antes de borrar un trozo de la caché del servidor.
+Worldgen.UnloadDelaySeconds = 60
+
+# Carpeta con terrain.json, world_objects.json y characters.json.
+# Vacío = la carpeta shared/data del código fuente (TF_SHARED_DATA_DIR).
+Worldgen.SharedDataDir =

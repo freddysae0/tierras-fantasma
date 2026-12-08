@@ -1,0 +1,68 @@
+{
+  "notes": "Parámetros del generador del mundo (docs/sistemas/22-generacion-del-mundo.md). Sube generator_version si cambias algo que altere el terreno: invalida la caché de trozos de los clientes. Escalas en ciclos por casilla; elevación, temperatura y humedad van de 0 a 1. Biomas: el primero cuyos rangos encajan gana; ground/secondary son códigos de shared/data/terrain.json y objects códigos de shared/data/world_objects.json; object_density = probabilidad de un objeto por bloque de 4 x 4 casillas.",
+  "generator_version": 1,
+  "continent": {
+    "scale": 0.0016,
+    "octaves": 5,
+    "warp_scale": 0.004,
+    "warp_strength": 120.0,
+    "land_bias": 0.10,
+    "falloff_radius_x": 0.92,
+    "falloff_radius_y": 0.78,
+    "falloff_strength": 0.62
+  },
+  "climate": {
+    "temperature_scale": 0.002,
+    "temperature_noise": 0.35,
+    "altitude_cooling": 0.9,
+    "moisture_scale": 0.0035,
+    "detail_scale": 0.09
+  },
+  "rivers": {
+    "scale": 0.0025,
+    "width": 0.012,
+    "terrain": "water_shallow",
+    "elevation_min": 0.49,
+    "elevation_max": 0.66
+  },
+  "biomes": [
+    { "id": 0, "code": "ocean", "elevation_max": 0.40, "ground": "water_deep", "object_density": 0.0, "objects": [] },
+    { "id": 1, "code": "shallows", "elevation_max": 0.45, "ground": "water_shallow", "object_density": 0.0, "objects": [] },
+    { "id": 2, "code": "coast", "elevation_max": 0.475, "ground": "sand", "object_density": 0.05,
+      "objects": [ { "kind": "rock_small", "weight": 3 }, { "kind": "reeds", "weight": 2 } ] },
+    { "id": 3, "code": "peak", "elevation_min": 0.80, "ground": "snow", "secondary": "rock", "secondary_threshold": 0.62, "object_density": 0.08,
+      "objects": [ { "kind": "rock_large", "weight": 1 } ] },
+    { "id": 4, "code": "mountain", "elevation_min": 0.72, "ground": "rock", "secondary": "moss", "secondary_threshold": 0.66, "object_density": 0.2,
+      "objects": [ { "kind": "rock_large", "weight": 3 }, { "kind": "rock_small", "weight": 3 }, { "kind": "tree_pine", "weight": 1 } ] },
+    { "id": 5, "code": "tundra", "temperature_max": 0.18, "ground": "snow", "secondary": "moss", "secondary_threshold": 0.6, "object_density": 0.12,
+      "objects": [ { "kind": "rock_small", "weight": 2 }, { "kind": "tree_dead", "weight": 1 } ] },
+    { "id": 6, "code": "taiga", "temperature_max": 0.32, "ground": "moss", "secondary": "grass", "secondary_threshold": 0.55, "object_density": 0.6,
+      "objects": [ { "kind": "tree_pine", "weight": 6 }, { "kind": "tree_birch", "weight": 2 }, { "kind": "rock_small", "weight": 1 } ] },
+    { "id": 7, "code": "swamp", "moisture_min": 0.62, "elevation_max": 0.56, "ground": "mud", "secondary": "water_swamp", "secondary_threshold": 0.58, "object_density": 0.35,
+      "objects": [ { "kind": "tree_dead", "weight": 3 }, { "kind": "reeds", "weight": 4 }, { "kind": "bush", "weight": 1 } ] },
+    { "id": 8, "code": "desert", "temperature_min": 0.68, "moisture_max": 0.36, "ground": "desert", "secondary": "sand", "secondary_threshold": 0.6, "object_density": 0.06,
+      "objects": [ { "kind": "cactus_scrub", "weight": 3 }, { "kind": "rock_small", "weight": 1 } ] },
+    { "id": 9, "code": "steppe", "moisture_max": 0.44, "ground": "grass_dry", "secondary": "dirt", "secondary_threshold": 0.64, "object_density": 0.12,
+      "objects": [ { "kind": "bush", "weight": 3 }, { "kind": "rock_small", "weight": 1 } ] },
+    { "id": 10, "code": "forest", "moisture_min": 0.52, "ground": "grass", "secondary": "moss", "secondary_threshold": 0.6, "object_density": 0.65,
+      "objects": [ { "kind": "tree_oak", "weight": 6 }, { "kind": "tree_birch", "weight": 2 }, { "kind": "bush", "weight": 2 } ] },
+    { "id": 11, "code": "meadow", "ground": "grass", "secondary": "dirt", "secondary_threshold": 0.7, "object_density": 0.18,
+      "objects": [ { "kind": "tree_oak", "weight": 2 }, { "kind": "bush", "weight": 3 }, { "kind": "rock_small", "weight": 1 } ] }
+  ],
+  "regions": {
+    "cell_tiles": 256,
+    "tiles_per_level": 40,
+    "max_level": 60,
+    "contested_band_tiles": 320
+  },
+  "faction_homes": [
+    { "faction": 1, "x": 0.18, "y": 0.5 },
+    { "faction": 2, "x": 0.82, "y": 0.5 }
+  ],
+  "poi_marks": [
+    { "kind": "capital", "terrain": "cobble", "radius": 6 },
+    { "kind": "breach", "terrain": "breach_ground", "radius": 5 },
+    { "kind": "graveyard", "terrain": "dirt", "radius": 2 },
+    { "kind": "start_location", "terrain": "", "radius": 3 }
+  ]
+}
