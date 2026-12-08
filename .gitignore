@@ -1,7 +1,6 @@
-# Godot
+# Godot (los .import y .uid sí se suben, como recomienda Godot 4)
 .godot/
-*.import
-export_presets.cfg
+# export_presets.cfg sí se sube: no lleva secretos (solo Windows, sin firma).
 client/build/
 
 # C++ / CMake
