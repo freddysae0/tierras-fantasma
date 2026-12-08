@@ -1,0 +1,4 @@
+# --- Inventario y equipo (docs/sistemas/10-inventario-y-equipo.md) ----------
+# Máximo de peticiones de inventario por segundo y personaje; las que pasen se
+# descartan y se cuentan en la métrica inventory_flood_dropped_total.
+Inventory.MaxRequestsPerSecond = 20

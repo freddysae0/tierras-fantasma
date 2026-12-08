@@ -1,0 +1,102 @@
+{
+  "system": "05-combate",
+  "range": ["0x0500", "0x05FF"],
+  "notes": "Combate (docs/sistemas/05-combate.md): selección, ataque automático y registro de daño. Los guids son los ObjectGuid de 64 bits. school es el DamageSchool del servidor (0 física, 1 sagrada, 2 fuego, 3 naturaleza, 4 escarcha, 5 sombra, 6 Velo).",
+  "enums": {
+    "AttackHitResult": {
+      "type": "u8",
+      "doc": "Resultado de un golpe en SMSG_DAMAGE_LOG (05-combate.md, decisión 13). Los hechizos usan NORMAL o CRIT.",
+      "values": ["HIT_MISS", "HIT_DODGE", "HIT_PARRY", "HIT_BLOCK", "HIT_CRIT", "HIT_NORMAL"]
+    },
+    "AttackSwingError": {
+      "type": "u8",
+      "doc": "Motivo de SMSG_ATTACK_SWING_ERROR (05-combate.md). NOT_IN_RANGE se envía como mucho una vez por segundo.",
+      "values": ["SWING_NOT_IN_RANGE", "SWING_DEAD_TARGET", "SWING_CANT_ATTACK", "SWING_NO_RANGED_WEAPON"]
+    }
+  },
+  "opcodes": [
+    {
+      "opcode": "0x0500",
+      "name": "CMSG_SET_SELECTION",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [{"name": "target_guid", "type": "u64"}],
+      "doc": "Selecciona una unidad que el jugador ve (0 = ninguna). Solo cambia la selección, no ataca. Como mucho 4 por segundo; el resto se descarta."
+    },
+    {
+      "opcode": "0x0501",
+      "name": "CMSG_ATTACK_START",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "target_guid", "type": "u64"},
+        {"name": "ranged", "type": "u8"}
+      ],
+      "doc": "Empieza el ataque automático contra el objetivo (ranged = 1: disparo automático con el arma a distancia). No comprueba el alcance al empezar: el golpe espera. Repetirlo no golpea más."
+    },
+    {
+      "opcode": "0x0502",
+      "name": "CMSG_ATTACK_STOP",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [],
+      "doc": "Para el ataque automático. Siempre aceptado."
+    },
+    {
+      "opcode": "0x0503",
+      "name": "SMSG_ATTACK_START",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "attacker_guid", "type": "u64"},
+        {"name": "victim_guid", "type": "u64"}
+      ],
+      "doc": "Una unidad empieza a atacar a otra. A los que ven al atacante (y a él)."
+    },
+    {
+      "opcode": "0x0504",
+      "name": "SMSG_ATTACK_STOP",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "attacker_guid", "type": "u64"},
+        {"name": "victim_guid", "type": "u64"}
+      ],
+      "doc": "Una unidad deja de atacar (lo pidió, el objetivo murió o desapareció). A los que ven al atacante (y a él)."
+    },
+    {
+      "opcode": "0x0505",
+      "name": "SMSG_DAMAGE_LOG",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "attacker_guid", "type": "u64"},
+        {"name": "victim_guid", "type": "u64"},
+        {"name": "spell_id", "type": "u32"},
+        {"name": "amount", "type": "u32"},
+        {"name": "school", "type": "u8"},
+        {"name": "hit_result", "type": "u8", "enum": "AttackHitResult"},
+        {"name": "critical", "type": "u8"},
+        {"name": "blocked", "type": "u32"},
+        {"name": "overkill", "type": "u32"}
+      ],
+      "doc": "Resultado de un golpe o de un daño de hechizo (spell_id 0 = ataque automático). amount es el daño final aplicado (0 si falla, se esquiva o se para). A los que ven al atacante o a la víctima."
+    },
+    {
+      "opcode": "0x0506",
+      "name": "SMSG_ATTACK_SWING_ERROR",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [{"name": "reason", "type": "u8", "enum": "AttackSwingError"}],
+      "doc": "Por qué no se puede atacar o golpear ahora. Solo al atacante."
+    },
+    {
+      "opcode": "0x0507",
+      "name": "SMSG_COMBAT_STATE",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [{"name": "in_combat", "type": "u8"}],
+      "doc": "El jugador entra (1) o sale (0) de combate. Solo al propio jugador."
+    }
+  ]
+}

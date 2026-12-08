@@ -1,0 +1,21 @@
+{
+  "notes": "Plantillas de la crónica v0.1 (R31). situation: intro, flip, hold, close_call, no_attack, turnout, names, bell_warning (aviso por el chat, R4). side: any, seal o veil (para flip, el bando que gana). Huecos: {hora}, {brecha}, {ganador}, {perdedor}, {sello}, {velo}, {nombres}, {minutos}. Se elige con la semilla de la batalla según weight.",
+  "factions": { "seal": "el Sello", "veil": "el Velo" },
+  "phrases": [
+    { "situation": "intro", "side": "any", "weight": 3, "text": "Sonó la campana de las {hora} y el Velo tembló en toda la frontera." },
+    { "situation": "intro", "side": "any", "weight": 2, "text": "A las {hora} doblaron las campanas, y los cronistas mojaron la pluma." },
+    { "situation": "intro", "side": "any", "weight": 1, "text": "Cuando dieron las {hora}, la niebla se abrió sobre las islas fantasma." },
+    { "situation": "flip", "side": "any", "weight": 2, "text": "{brecha} cayó en manos de {ganador}, y {perdedor} tuvo que retirarse." },
+    { "situation": "flip", "side": "seal", "weight": 2, "text": "Los sellos se clavaron de nuevo en {brecha}: {ganador} cerró la herida." },
+    { "situation": "flip", "side": "veil", "weight": 2, "text": "{brecha} se ensanchó con cantos antiguos: ahora la guarda {ganador}." },
+    { "situation": "hold", "side": "any", "weight": 2, "text": "{brecha} resistió todos los asaltos; {ganador} no cedió ni un palmo." },
+    { "situation": "hold", "side": "any", "weight": 1, "text": "Ningún muro fue tan firme como el de {brecha}, defendida por {ganador}." },
+    { "situation": "close_call", "side": "any", "weight": 2, "text": "La lucha más reñida se dio en {brecha}: se decidió por un suspiro." },
+    { "situation": "close_call", "side": "any", "weight": 1, "text": "En {brecha} las fuerzas quedaron tan parejas que aún se discute quién vio caer el primer estandarte." },
+    { "situation": "no_attack", "side": "any", "weight": 1, "text": "Ninguna Brecha fue atacada: los campos callaron hasta la próxima campana." },
+    { "situation": "turnout", "side": "any", "weight": 2, "text": "Acudieron {sello} del Sello y {velo} del Velo." },
+    { "situation": "turnout", "side": "any", "weight": 1, "text": "Se contaron {sello} estandartes del Sello y {velo} del Velo en la frontera." },
+    { "situation": "names", "side": "any", "weight": 1, "text": "Entre los que quisieron ser nombrados: {nombres}." },
+    { "situation": "bell_warning", "side": "any", "weight": 1, "text": "Faltan {minutos} minutos para la campana de las Brechas." }
+  ]
+}

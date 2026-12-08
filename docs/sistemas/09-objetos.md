@@ -1,6 +1,6 @@
 # Objetos
 
-> **Estado:** spec, sin implementar. · **Versión del juego:** v0.1 (plantillas, instancias, vinculación, durabilidad, calidad común y poco común) · v0.2 (raro y épico, todas las armaduras) · v0.3 (encantamientos y gemas) · **Depende de:** personajes (clase, raza, nivel), inventario y equipo (`10-inventario-y-equipo.md`), moneda y vendedores (`11-moneda-vendedores-y-comercio.md`), botín (`12-botin.md`), profesiones (`13-profesiones-y-fabricacion.md`), combate y batallas por Brechas.
+> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 (plantillas, instancias, vinculación, durabilidad, calidad común y poco común) · v0.2 (raro y épico, todas las armaduras) · v0.3 (encantamientos y gemas) · **Depende de:** personajes (clase, raza, nivel), inventario y equipo (`10-inventario-y-equipo.md`), moneda y vendedores (`11-moneda-vendedores-y-comercio.md`), botín (`12-botin.md`), profesiones (`13-profesiones-y-fabricacion.md`), combate y batallas por Brechas.
 
 ## Qué es
 Todo lo que un personaje puede llevar encima: espadas, ballestas, cotas de malla, pociones, mineral de hierro, recetas. Cada objeto sale de una **plantilla** (qué es: "Espada de armas de hierro", calidad, nivel, estadísticas) y existe en el mundo como una **instancia única** (esta espada concreta, con su dueño, su durabilidad y quién la forjó). El jugador ve el icono, el nombre con el color de su calidad y una descripción emergente con requisitos, estadísticas, durabilidad y vinculación.
@@ -252,6 +252,15 @@ El equipar, mover y destruir están en `10-inventario-y-equipo.md`; reparar, com
 16. La auditoría detecta una instancia insertada a mano en `character_inventory` y en `mail_items` a la vez.
 17. Petición con `item_guid` que no coincide con el del lugar indicado: rechazada sin cambios.
 18. Reino en v0.1: ningún botín, vendedor ni receta produce un objeto de calidad 3-4.
+
+## Implementación (v0.1)
+Decisiones tomadas al implementar (detalle en [`odd/tasks/sistema-09-objetos.md`](../../odd/tasks/sistema-09-objetos.md)):
+- **Contenido como JSON** en `server/data/s09_items/` (en vez de tablas `world`): `items.json` (item_template), `item_texts.es-ES.json` (item_template_locale), `proficiency.json` (class_item_proficiency, compacta por clase, con `armor_upgrade_level` = 40) y `durability.json` (repair_cost, repair_slot_factor y los porcentajes de pérdida: 10 % al morir, 25 % con la plañidera). Catálogo de 115 plantillas para los niveles 1-20.
+- **Armadura "varios"** (subclase 0: cuello, anillos, abalorios) la lleva cualquier clase; el objeto sostenido en la mano izquierda (`inventory_type` 17) solo las clases con `held_off_hand`.
+- **Guid:** bloques de 1000 en `guid_allocator` reservados antes de usarse y, además, semilla desde `MAX(item_instance.guid) + 1`. El siguiente bloque se pide por adelantado a mitad del actual, sin bloquear el tic.
+- **La plañidera** quita el 25 % de la durabilidad máxima de todo lo que lleva el personaje (equipado y en bolsas), como en WoW clásico.
+- **Uso de cargas en pilas:** al gastar la última carga de una pila de más de uno se quita un objeto de la pila; la instancia solo se destruye cuando es el último.
+- **Pendiente:** `CMSG_USE_ITEM`, `SMSG_BIND_CONFIRM_REQUIRED` y `SMSG_ITEM_PUSH_RESULT` (necesitan las posiciones del 10 y los efectos del 06), validar `display_id` contra `item_display` del 10, auditoría horaria de lugar y `items_alive{quality}`.
 
 ## Preguntas abiertas
 - **¿Calidades legendarias?** WoW tiene naranja; aquí podría reservarse para objetos únicos del lore (reliquias de las órdenes militares). Propuesta: no antes de "más adelante".

@@ -10,6 +10,8 @@ signal stats_changed
 signal leveled_up(new_level: int)
 signal xp_gained(amount: int, source: int)
 
+## power_type values of the server (03): 0 none, 1 mana, 2 rage, 3 energy, 4 focus.
+const POWER_NONE := 0
 var units := {}  # guid -> {name, level, faction, type, health, health_max, power_type, power, power_max}
 var level := 1
 var xp := 0
@@ -22,12 +24,11 @@ var _dispatcher := PacketDispatcher.new()
 
 func _init(world: Transport) -> void:
 	_dispatcher.state = Opcodes.STATE_IN_WORLD
-	_dispatcher.register(Opcodes.SMSG_HEALTH_UPDATE, _on_health)
-	_dispatcher.register(Opcodes.SMSG_POWER_UPDATE, _on_power)
+	_dispatcher.register(Opcodes.SMSG_UNIT_HEALTH, _on_unit_health)
 	_dispatcher.register(Opcodes.SMSG_XP_STATE, _on_xp_state)
 	_dispatcher.register(Opcodes.SMSG_XP_GAINED, func(f: Dictionary) -> void: xp_gained.emit(f["amount"], f["source"]))
 	_dispatcher.register(Opcodes.SMSG_LEVELUP_INFO, func(f: Dictionary) -> void: leveled_up.emit(f["new_level"]))
-	_dispatcher.register(Opcodes.SMSG_STATS_UPDATE, _on_stats)
+	_dispatcher.register(Opcodes.SMSG_UNIT_STATS, _on_stats)
 	world.packet_received.connect(_dispatcher.dispatch)
 
 
@@ -37,7 +38,7 @@ func dispatch(opcode: int, payload: PackedByteArray) -> void:
 
 func add_unit(fields: Dictionary) -> void:
 	units[fields["guid"]] = {"name": fields["name"], "level": fields["level"], "faction": fields["faction"],
-		"type": fields["type"], "health": 1, "health_max": 1, "power_type": -1, "power": 0, "power_max": 0}
+		"type": fields["type"], "health": 1, "health_max": 1, "power_type": POWER_NONE, "power": 0, "power_max": 0}
 	unit_changed.emit(fields["guid"])
 
 
@@ -50,18 +51,15 @@ func unit(guid: int) -> Dictionary:
 	return units.get(guid, {})
 
 
-func _on_health(f: Dictionary) -> void:
+## Health and resource of a unit (03, SMSG_UNIT_HEALTH): ours and the others'.
+func _on_unit_health(f: Dictionary) -> void:
 	if units.has(f["guid"]):
-		units[f["guid"]]["health"] = f["current"]
-		units[f["guid"]]["health_max"] = maxi(1, f["max"])
-		unit_changed.emit(f["guid"])
-
-
-func _on_power(f: Dictionary) -> void:
-	if units.has(f["guid"]):
-		units[f["guid"]]["power_type"] = f["power_type"]
-		units[f["guid"]]["power"] = f["current"]
-		units[f["guid"]]["power_max"] = maxi(1, f["max"])
+		var u: Dictionary = units[f["guid"]]
+		u["health"] = f["health"]
+		u["health_max"] = maxi(1, f["max_health"])
+		u["power_type"] = f["power_type"]
+		u["power"] = f["power"]
+		u["power_max"] = maxi(1, f["max_power"])
 		unit_changed.emit(f["guid"])
 
 

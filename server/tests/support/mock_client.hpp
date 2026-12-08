@@ -39,6 +39,12 @@ public:
     nlohmann::json logon(const std::string& username, const std::string& password);  // keeps the token
     nlohmann::json realms();
     std::optional<Ticket> request_ticket(std::uint32_t realm_id);
+    // Account routes of 01 (Bearer = the token kept by logon()).
+    nlohmann::json change_password(const std::string& current_password, const std::string& new_password);
+    nlohmann::json request_deletion(const std::string& password);
+    nlohmann::json recovery_request(const std::string& email);
+    nlohmann::json recovery_confirm(const std::string& email, const std::string& code, const std::string& new_password);
+    const std::string& session_token() const { return session_token_; }
     int last_status() const { return last_status_; }
 
     // --- worldserver (ENet) ---

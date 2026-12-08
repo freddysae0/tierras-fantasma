@@ -1,0 +1,156 @@
+{
+  "system": "10-inventario-y-equipo",
+  "range": ["0x0A00", "0x0AFF"],
+  "notes": "Inventario y equipo (docs/sistemas/10-inventario-y-equipo.md). Una casilla es (container, slot): container 0 = el personaje (0-16 equipo, 17-20 bolsas, 21-36 mochila); 1-4 = la bolsa equipada en 17-20 (slot 0 .. tamaño-1). item_guid 0 = casilla vacía. Cada petición lleva request_id (repetido = misma respuesta, no se aplica dos veces) y el item_guid esperado en el origen.",
+  "enums": {
+    "InventoryError": {
+      "type": "u8",
+      "doc": "Motivo de SMSG_INVENTORY_ERROR (10-inventario-y-equipo.md, R25). Los textos para el jugador van en la tabla de textos del cliente.",
+      "values": [
+        "INV_ITEM_NOT_FOUND",
+        "INV_INVALID_SLOT",
+        "INV_WRONG_SLOT",
+        "INV_NOT_EQUIPPABLE",
+        "INV_CANT_EQUIP_LEVEL",
+        "INV_CANT_EQUIP_PROFICIENCY",
+        "INV_CANT_EQUIP_IN_COMBAT",
+        "INV_CANT_DUAL_WIELD",
+        "INV_FULL",
+        "INV_BAG_NOT_EMPTY",
+        "INV_NOT_A_BAG",
+        "INV_INVALID_COUNT",
+        "INV_CANT_STACK",
+        "INV_CONFIRM_REQUIRED",
+        "INV_DEAD",
+        "INV_INTERNAL_ERROR"
+      ]
+    }
+  },
+  "opcodes": [
+    {
+      "opcode": "0x0A00",
+      "name": "SMSG_INVENTORY_FULL",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "containers", "type": "array", "of": [
+          {"name": "container", "type": "u8"},
+          {"name": "size", "type": "u8"}
+        ]},
+        {"name": "slots", "type": "array", "of": [
+          {"name": "container", "type": "u8"},
+          {"name": "slot", "type": "u8"},
+          {"name": "item_guid", "type": "u64"},
+          {"name": "item_id", "type": "u32"},
+          {"name": "count", "type": "u32"}
+        ]}
+      ],
+      "doc": "Al entrar al mundo: tamaño de cada contenedor (0 = el personaje, con su mochila) y todas las casillas ocupadas."
+    },
+    {
+      "opcode": "0x0A01",
+      "name": "SMSG_INVENTORY_UPDATE",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "request_id", "type": "u32"},
+        {"name": "containers", "type": "array", "of": [
+          {"name": "container", "type": "u8"},
+          {"name": "size", "type": "u8"}
+        ]},
+        {"name": "slots", "type": "array", "of": [
+          {"name": "container", "type": "u8"},
+          {"name": "slot", "type": "u8"},
+          {"name": "item_guid", "type": "u64"},
+          {"name": "item_id", "type": "u32"},
+          {"name": "count", "type": "u32"}
+        ]}
+      ],
+      "doc": "Casillas que cambiaron (item_guid 0 = ahora vacía) y el tamaño actual de los contenedores. request_id 0 si no responde a una petición (botín, compra, misión)."
+    },
+    {
+      "opcode": "0x0A02",
+      "name": "SMSG_INVENTORY_ERROR",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "request_id", "type": "u32"},
+        {"name": "error", "type": "u8", "enum": "InventoryError"}
+      ],
+      "doc": "La petición se rechazó entera y no cambió nada: el cliente vuelve al último estado del servidor."
+    },
+    {
+      "opcode": "0x0A10",
+      "name": "CMSG_SWAP_ITEM",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "request_id", "type": "u32"},
+        {"name": "src_container", "type": "u8"},
+        {"name": "src_slot", "type": "u8"},
+        {"name": "src_item_guid", "type": "u64"},
+        {"name": "dst_container", "type": "u8"},
+        {"name": "dst_slot", "type": "u8"},
+        {"name": "dst_item_guid", "type": "u64"}
+      ],
+      "doc": "Mueve un objeto: a una casilla vacía, intercambia con el que haya o junta pilas de la misma plantilla. Vale también para equipar y desequipar en una ranura concreta."
+    },
+    {
+      "opcode": "0x0A11",
+      "name": "CMSG_SPLIT_ITEM",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "request_id", "type": "u32"},
+        {"name": "src_container", "type": "u8"},
+        {"name": "src_slot", "type": "u8"},
+        {"name": "src_item_guid", "type": "u64"},
+        {"name": "dst_container", "type": "u8"},
+        {"name": "dst_slot", "type": "u8"},
+        {"name": "count", "type": "u32"}
+      ],
+      "doc": "Parte una pila: 1 <= count < pila, a una casilla vacía o a una pila de la misma plantilla con hueco."
+    },
+    {
+      "opcode": "0x0A12",
+      "name": "CMSG_EQUIP_ITEM",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "request_id", "type": "u32"},
+        {"name": "src_container", "type": "u8"},
+        {"name": "src_slot", "type": "u8"},
+        {"name": "src_item_guid", "type": "u64"}
+      ],
+      "doc": "Equipa en la ranura que toque (como el clic derecho de WoW): la primera libre de las válidas o, si todas están ocupadas, la primera."
+    },
+    {
+      "opcode": "0x0A13",
+      "name": "CMSG_AUTOSTORE_ITEM",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "request_id", "type": "u32"},
+        {"name": "src_container", "type": "u8"},
+        {"name": "src_slot", "type": "u8"},
+        {"name": "src_item_guid", "type": "u64"}
+      ],
+      "doc": "Guarda un objeto (normalmente equipado) en la primera casilla libre de la mochila o las bolsas."
+    },
+    {
+      "opcode": "0x0A14",
+      "name": "CMSG_DESTROY_ITEM",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "request_id", "type": "u32"},
+        {"name": "container", "type": "u8"},
+        {"name": "slot", "type": "u8"},
+        {"name": "item_guid", "type": "u64"},
+        {"name": "count", "type": "u32"},
+        {"name": "confirm", "type": "u8"}
+      ],
+      "doc": "Destruye count unidades (1 <= count <= pila). confirm = 1 obligatorio si la calidad es poco común o mejor."
+    }
+  ]
+}

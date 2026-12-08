@@ -29,9 +29,15 @@ func _ready() -> void:
 	camera.position_smoothing_enabled = false
 
 
+## Adds a chunk, or does nothing if it is already loaded with that version.
+## (The server announces the chunks around the player every time they change
+## chunk; rebuilding the ones already on screen made "loading" flash.)
 func add_chunk(fields: Dictionary) -> void:
 	var key := "%d:%d" % [fields["cx"], fields["cy"]]
 	if chunks.has(key):
+		if chunks[key].version == fields["version"]:
+			return
+		_build_queue.erase(chunks[key])
 		chunks[key].free_with_objects()
 	var view := ChunkView.new()
 	view.setup(fields, tileset)
@@ -66,6 +72,11 @@ func is_walkable(tx: int, ty: int) -> bool:
 	var cy := floori(float(ty) / size)
 	var view: ChunkView = chunks.get("%d:%d" % [cx, cy])
 	return view != null and view.is_walkable_local(tx - cx * size, ty - cy * size)
+
+
+func has_chunk(cx: int, cy: int, chunk_version: int) -> bool:
+	var view: ChunkView = chunks.get("%d:%d" % [cx, cy])
+	return view != null and view.version == chunk_version
 
 
 func chunk_built_at(tiles: Vector2) -> bool:

@@ -1,0 +1,163 @@
+{
+  "range": ["0x1200", "0x12FF"],
+  "notes": "Sistema 18, Brechas y JcJ (docs/sistemas/18-brechas-y-jcj.md). Las horas viajan en segundos Unix UTC; el cliente nunca envía la hora. Facciones: 0 ninguna, 1 Sello, 2 Velo.",
+  "enums": {
+    "BattleStatus": {
+      "type": "u8",
+      "doc": "Estado del ciclo de batalla (R3).",
+      "values": ["BATTLE_OPEN", "BATTLE_LOCKED", "BATTLE_RESOLVING", "BATTLE_PUBLISHED"]
+    },
+    "BattleSide": {
+      "type": "u8",
+      "doc": "Lado elegido en una Brecha.",
+      "values": ["BATTLE_SIDE_ATTACK", "BATTLE_SIDE_DEFENSE"]
+    },
+    "BattleDruidMode": {
+      "type": "u8",
+      "doc": "Modo del druida (R8); los demás envían BATTLE_MODE_NONE.",
+      "values": ["BATTLE_MODE_NONE", "BATTLE_MODE_ATTACK", "BATTLE_MODE_DEFENSE"]
+    },
+    "BattleEstimate": {
+      "type": "u8",
+      "doc": "Estimación cualitativa del propio bando en una Brecha (R12).",
+      "values": ["BATTLE_ESTIMATE_NONE", "BATTLE_ESTIMATE_FEW", "BATTLE_ESTIMATE_PLENTY", "BATTLE_ESTIMATE_MANY"]
+    },
+    "BattleChoiceResult": {
+      "type": "u8",
+      "doc": "Resultado de CMSG_BATTLE_CHOOSE y CMSG_BATTLE_CANCEL_CHOICE.",
+      "values": [
+        "BATTLE_CHOICE_OK",
+        "BATTLE_CHOICE_LOCKED",
+        "BATTLE_CHOICE_LEVEL_TOO_LOW",
+        "BATTLE_CHOICE_INVALID_BRECHA",
+        "BATTLE_CHOICE_NOT_DISCOVERED",
+        "BATTLE_CHOICE_INVALID_SUPPLY",
+        "BATTLE_CHOICE_THROTTLED",
+        "BATTLE_CHOICE_INVALID_MODE",
+        "BATTLE_CHOICE_NO_CHOICE",
+        "BATTLE_CHOICE_CANCELLED"
+      ]
+    },
+    "HonorSource": {
+      "type": "u8",
+      "doc": "Motivo de un cambio de honor en SMSG_HONOR_UPDATE.",
+      "values": ["HONOR_SOURCE_NONE", "HONOR_SOURCE_BATTLE", "HONOR_SOURCE_KILL", "HONOR_SOURCE_DISHONOR", "HONOR_SOURCE_OTHER"]
+    }
+  },
+  "opcodes": [
+    {
+      "opcode": "0x1201", "name": "CMSG_BATTLE_STATE_QUERY", "direction": "client_to_server", "state": "in_world",
+      "fields": [],
+      "doc": "Pide el estado del ciclo y las Brechas del frente. Ritmo: 1 cada 5 s."
+    },
+    {
+      "opcode": "0x1202", "name": "SMSG_BATTLE_STATE", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        {"name": "battle_id", "type": "u32"},
+        {"name": "status", "type": "u8", "enum": "BattleStatus"},
+        {"name": "bell_at_utc", "type": "u64"},
+        {"name": "seconds_left", "type": "u32"},
+        {"name": "brechas", "type": "array", "of": [
+          {"name": "brecha_id", "type": "u32"},
+          {"name": "region_id", "type": "u32"},
+          {"name": "owner", "type": "u8"},
+          {"name": "category_id", "type": "u16"},
+          {"name": "in_grace", "type": "u8"},
+          {"name": "can_attack", "type": "u8"},
+          {"name": "can_defend", "type": "u8"},
+          {"name": "own_estimate", "type": "u8", "enum": "BattleEstimate"}
+        ]},
+        {"name": "choice_brecha_id", "type": "u32"},
+        {"name": "choice_side", "type": "u8", "enum": "BattleSide"},
+        {"name": "choice_mode", "type": "u8", "enum": "BattleDruidMode"},
+        {"name": "choice_supplies", "type": "array", "of": [{"name": "item_id", "type": "u32"}]}
+      ],
+      "doc": "Estado del ciclo (R2, R12). Las Brechas son las del frente del jugador y las de su facción. choice_brecha_id = 0 si no ha elegido."
+    },
+    {
+      "opcode": "0x1203", "name": "CMSG_BATTLE_CHOOSE", "direction": "client_to_server", "state": "in_world",
+      "fields": [
+        {"name": "brecha_id", "type": "u32"},
+        {"name": "side", "type": "u8", "enum": "BattleSide"},
+        {"name": "druid_mode", "type": "u8", "enum": "BattleDruidMode"},
+        {"name": "supplies", "type": "array", "of": [{"name": "item_id", "type": "u32"}]}
+      ],
+      "doc": "Elige (o cambia) Brecha, lado, modo y suministros (item_id de plantilla, uno por grupo). Ciclo open, nivel mínimo, frente, región descubierta, ritmo 1 cada 10 s."
+    },
+    {
+      "opcode": "0x1204", "name": "CMSG_BATTLE_CANCEL_CHOICE", "direction": "client_to_server", "state": "in_world",
+      "fields": [],
+      "doc": "Anula la elección mientras el ciclo esté open; los suministros vuelven al inventario."
+    },
+    {
+      "opcode": "0x1205", "name": "SMSG_BATTLE_CHOICE_RESULT", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        {"name": "result", "type": "u8", "enum": "BattleChoiceResult"},
+        {"name": "battle_id", "type": "u32"},
+        {"name": "brecha_id", "type": "u32"},
+        {"name": "side", "type": "u8", "enum": "BattleSide"},
+        {"name": "druid_mode", "type": "u8", "enum": "BattleDruidMode"}
+      ],
+      "doc": "Respuesta a la elección o la anulación, con la elección guardada (brecha_id 0 si no hay)."
+    },
+    {
+      "opcode": "0x1206", "name": "SMSG_BATTLE_RESULT", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        {"name": "battle_id", "type": "u32"},
+        {"name": "brechas", "type": "array", "of": [
+          {"name": "brecha_id", "type": "u32"},
+          {"name": "old_owner", "type": "u8"},
+          {"name": "new_owner", "type": "u8"},
+          {"name": "attackers", "type": "u8", "enum": "BattleEstimate"},
+          {"name": "defenders", "type": "u8", "enum": "BattleEstimate"}
+        ]},
+        {"name": "participated", "type": "u8"},
+        {"name": "brecha_id", "type": "u32"},
+        {"name": "won", "type": "u8"},
+        {"name": "fallen", "type": "u8"},
+        {"name": "xp", "type": "u32"},
+        {"name": "honor", "type": "u32"},
+        {"name": "items", "type": "u8"}
+      ],
+      "doc": "Resumen de la batalla (R24) y, si participó, su resultado personal (items = objetos de botín entregados; si no caben, van por correo)."
+    },
+    {
+      "opcode": "0x1207", "name": "CMSG_BATTLE_CHRONICLE", "direction": "client_to_server", "state": "in_world",
+      "fields": [{"name": "battle_id", "type": "u32"}],
+      "doc": "Pide la crónica de una de las 28 últimas batallas (battle_id 0 = la última). Ritmo: 1 cada 2 s."
+    },
+    {
+      "opcode": "0x1208", "name": "SMSG_BATTLE_CHRONICLE", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        {"name": "battle_id", "type": "u32"},
+        {"name": "found", "type": "u8"},
+        {"name": "text", "type": "string"}
+      ],
+      "doc": "Crónica en español de la batalla (R31-R33)."
+    },
+    {
+      "opcode": "0x1209", "name": "SMSG_HONOR_UPDATE", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        {"name": "honor_total", "type": "u32"},
+        {"name": "honor_season", "type": "u32"},
+        {"name": "honorable_kills_total", "type": "u32"},
+        {"name": "honorable_kills_today", "type": "u32"},
+        {"name": "delta", "type": "i32"},
+        {"name": "source", "type": "u8", "enum": "HonorSource"},
+        {"name": "victim_name", "type": "string"},
+        {"name": "dr_percent", "type": "u8"}
+      ],
+      "doc": "Honor del personaje tras un cambio. Si source = HONOR_SOURCE_KILL, victim_name y dr_percent (100, 75, 50, 25, 0) son el crédito de la muerte honorable."
+    },
+    {
+      "opcode": "0x120A", "name": "SMSG_BATTLE_BELL_WARNING", "direction": "server_to_client", "state": "in_world",
+      "fields": [{"name": "minutes_left", "type": "u8"}],
+      "doc": "Aviso de campana a 30, 15 y 5 minutos (R4)."
+    },
+    {
+      "opcode": "0x120B", "name": "CMSG_SET_CHRONICLE_OPT_IN", "direction": "client_to_server", "state": "in_world",
+      "fields": [{"name": "enabled", "type": "u8"}],
+      "doc": "Activa o desactiva aparecer con nombre en la crónica (R32). Por defecto, desactivado. Responde con SMSG_HONOR_UPDATE (source HONOR_SOURCE_NONE). Ritmo: 1 cada 10 s."
+    }
+  ]
+}

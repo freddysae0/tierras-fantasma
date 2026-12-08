@@ -47,10 +47,15 @@ TF_TEST(auth_register_logon_ticket_flow) {
     db->exec("INSERT INTO realmlist (id, name, address, port, online) VALUES (1, 'Brumaria', '127.0.0.1', 7401, 1)");
     auth::AuthService service(std::move(db), {});
 
-    TF_CHECK_EQ(result_of(service.register_account({{"username", "aldara"}, {"password", "secreto123"}, {"client_version", 1}})), std::string("REGISTER_OK"));
-    TF_CHECK_EQ(result_of(service.register_account({{"username", "ALDARA"}, {"password", "secreto123"}, {"client_version", 1}})), std::string("REGISTER_USERNAME_TAKEN"));
-    TF_CHECK_EQ(result_of(service.register_account({{"username", "x"}, {"password", "secreto123"}, {"client_version", 1}})), std::string("REGISTER_INVALID_USERNAME"));
-    TF_CHECK_EQ(result_of(service.register_account({{"username", "bran"}, {"password", "corta"}, {"client_version", 1}})), std::string("REGISTER_WEAK_PASSWORD"));
+    // 01 R4: registering needs the age declaration and the current versions.
+    auto reg = [](const char* user, const char* pass) {
+        return json{{"username", user}, {"password", pass}, {"client_version", 1},
+                    {"age_confirmed", true}, {"privacy_version", "1"}, {"rules_version", "1"}};
+    };
+    TF_CHECK_EQ(result_of(service.register_account(reg("aldara", "secreto123"))), std::string("REGISTER_OK"));
+    TF_CHECK_EQ(result_of(service.register_account(reg("ALDARA", "secreto123"))), std::string("REGISTER_USERNAME_TAKEN"));
+    TF_CHECK_EQ(result_of(service.register_account(reg("x", "secreto123"))), std::string("REGISTER_INVALID_USERNAME"));
+    TF_CHECK_EQ(result_of(service.register_account(reg("bran", "corta"))), std::string("REGISTER_WEAK_PASSWORD"));
 
     auto bad = service.logon({{"username", "aldara"}, {"password", "mal"}, {"client_version", 1}});
     auto unknown = service.logon({{"username", "nadie"}, {"password", "mal"}, {"client_version", 1}});

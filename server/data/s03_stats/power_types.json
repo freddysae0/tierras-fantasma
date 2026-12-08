@@ -1,0 +1,29 @@
+{
+  "notes": "power_type_template y constantes de regeneración (docs/sistemas/03-atributos-y-recursos.md, R5, R9-R14, R20). regen_mode: tick (cada regen_tick_ms) o continuous. on_login / on_resurrect: zero, max o keep. max_default no lo usa el maná (sale del Intelecto). max_cap: tope aunque talentos y auras lo suban.",
+  "constants": {
+    "regen_tick_ms": 2000,
+    "combat_mana_regen_pct": 2.0,
+    "sitting_regen_mult": 1.33,
+    "base_crit_pct": 5.0,
+    "base_spell_crit_pct": 2.0,
+    "base_dodge_pct": 3.0,
+    "base_parry_pct": 5.0,
+    "base_block_pct": 5.0,
+    "unarmed_speed_ms": 2000,
+    "rage_per_weapon_second": 2.5,
+    "rage_offhand_factor": 0.5,
+    "rage_taken_factor": 50.0,
+    "rage_taken_max_per_hit": 15,
+    "creature_ooc_health_regen_pct": 20.0,
+    "stand_changes_per_second": 4,
+    "max_level": 60
+  },
+  "power_types": [
+    {"code": "mana", "max_default": 0, "max_cap": 0, "regen_mode": "tick", "regen_per_second": 0, "decay_per_tick": 0, "decay_delay_ms": 0, "spend_pause_ms": 5000, "on_login": "keep", "on_resurrect": "keep"},
+    {"code": "rage", "max_default": 100, "max_cap": 150, "regen_mode": "tick", "regen_per_second": 0, "decay_per_tick": 2.5, "decay_delay_ms": 3000, "spend_pause_ms": 0, "on_login": "zero", "on_resurrect": "zero"},
+    {"code": "energy", "max_default": 100, "max_cap": 150, "regen_mode": "continuous", "regen_per_second": 10, "decay_per_tick": 0, "decay_delay_ms": 0, "spend_pause_ms": 0, "on_login": "max", "on_resurrect": "max"},
+    {"code": "focus", "max_default": 100, "max_cap": 150, "regen_mode": "continuous", "regen_per_second": 5, "decay_per_tick": 0, "decay_delay_ms": 0, "spend_pause_ms": 0, "on_login": "max", "on_resurrect": "max"},
+    {"code": "advantage", "max_default": 5, "max_cap": 5, "regen_mode": "tick", "regen_per_second": 0, "decay_per_tick": 1, "decay_delay_ms": 10000, "spend_pause_ms": 0, "on_login": "zero", "on_resurrect": "zero"},
+    {"code": "temper", "max_default": 4, "max_cap": 4, "regen_mode": "tick", "regen_per_second": 0, "decay_per_tick": 1, "decay_delay_ms": 10000, "spend_pause_ms": 0, "on_login": "zero", "on_resurrect": "zero"}
+  ]
+}

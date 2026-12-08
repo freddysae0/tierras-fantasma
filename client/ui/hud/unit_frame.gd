@@ -52,7 +52,7 @@ func _draw() -> void:
 	var bar_x := 48.0
 	var bar_w := size.x - bar_x - 6
 	_bar(Rect2(bar_x, 16, bar_w, UiTheme.size("bar_height") + 2), float(u["health"]) / u["health_max"], UiTheme.color("health"), UiTheme.color("health_bg"))
-	if u["power_type"] >= 0:
+	if u["power_type"] != UnitState.POWER_NONE:
 		_bar(Rect2(bar_x, 29, bar_w, UiTheme.size("bar_height")), float(u["power"]) / u["power_max"], UiTheme.power_color(u["power_type"]), UiTheme.color("power_bg"))
 	_name.text = u["name"]
 	_name.modulate = UiTheme.faction_color(u["faction"])

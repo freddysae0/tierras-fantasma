@@ -61,8 +61,7 @@ func _texts_of(node: Node) -> Array[String]:
 	if node is Label or node is Button:
 		result.append(node.text)
 	if node is LineEdit:
-		result.append(node.text)
-		result.append(node.placeholder_text)
+		result.append(node.placeholder_text)  # its text is what the player types (or a remembered account)
 	return result
 
 

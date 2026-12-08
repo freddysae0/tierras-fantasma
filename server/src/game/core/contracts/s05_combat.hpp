@@ -29,6 +29,23 @@ public:
     // Threat (08 uses it for creature AI).
     virtual void add_threat(Entity& creature, const Entity& source, float amount) = 0;
     virtual ObjectGuid top_threat(const Entity& creature) const = 0;
+
+    // --- Added by system 05 (defaults keep older fakes compiling) ---------
+    // Auto attack (08's AI uses it for creatures; players use CMSG_ATTACK_START).
+    // False if the victim cannot be attacked (can_attack) or the attacker has
+    // no ranged weapon when `ranged`.
+    virtual bool start_attack(Entity& /*attacker*/, Entity& /*victim*/, bool /*ranged*/ = false) { return false; }
+    virtual void stop_attack(Entity& /*attacker*/) {}
+    virtual ObjectGuid victim_of(const Entity& /*attacker*/) const { return {}; }
+    // The player's current selection (CMSG_SET_SELECTION). Empty = none.
+    virtual ObjectGuid selection(const Player& /*player*/) const { return {}; }
+    // Player with loot/xp rights over a creature (empty = untapped).
+    virtual ObjectGuid tapped_by(const Entity& /*creature*/) const { return {}; }
+    virtual float threat(const Entity& /*creature*/, ObjectGuid /*source*/) const { return 0.0f; }
+    // Evade (08): wipes the threat table and the tap.
+    virtual void clear_threat(Entity& /*creature*/) {}
+    // Vanish-like effects (06): takes `source` out of the creature's table.
+    virtual void remove_threat(Entity& /*creature*/, ObjectGuid /*source*/) {}
 };
 
 }  // namespace tf

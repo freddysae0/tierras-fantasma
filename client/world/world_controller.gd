@@ -11,6 +11,10 @@ signal object_destroyed(guid: int)
 signal object_moved(fields: Dictionary)
 signal move_acknowledged(fields: Dictionary)
 
+## func(cx, cy, version) -> bool: whether the screen already has that chunk,
+## so announced chunks on screen are not even read from disk again.
+var is_loaded: Callable = func(_cx: int, _cy: int, _version: int) -> bool: return false
+
 var world: Transport
 var cache: ChunkCache
 var log_event: Callable = func(_event: String, _fields: Dictionary) -> void: pass
@@ -51,6 +55,8 @@ func _on_available(fields: Dictionary) -> void:
 	chunks_announced.emit(map_id, fields["chunks"])
 	var missing := []
 	for c in fields["chunks"]:
+		if is_loaded.call(c["cx"], c["cy"], c["version"]):
+			continue
 		var cached: Variant = cache.load_chunk(map_id, c["cx"], c["cy"], c["version"])
 		if cached != null:
 			chunks_from_cache += 1

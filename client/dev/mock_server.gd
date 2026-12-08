@@ -53,7 +53,15 @@ var next_npc_guid := 1000000
 var next_message_id := 1
 ## The battle cycle of the mock: three Breaches on the front.
 var battle := {}
-const CLASS_POWER := {1: 1, 2: 0, 3: 2, 4: 3, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 3}  # class_id -> PowerType
+## class_id -> power_type of the server (03): 1 mana, 2 rage, 3 energy, 4 focus.
+const CLASS_POWER := {1: 2, 2: 1, 3: 4, 4: 3, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 3}
+const POWER_MANA := 1
+const POWER_RAGE := 2
+## Combat (05): swing every 2 s, melee reach 1.6 tiles.
+const SWING_TICKS := 40
+const CREATURE_SWING_TICKS := 50
+const MELEE_RANGE := 1.6
+const RESPAWN_TICKS := 300
 const XP_PER_LEVEL := 400
 const EXPLORATION_XP := 60
 const BATTLE_MIN_LEVEL := 10
@@ -89,11 +97,20 @@ func handle(opcode: int, fields: Dictionary, conn: Dictionary) -> Array:
 		Opcodes.CMSG_CHUNK_REQUEST:
 			return _chunk_request(fields, conn)
 		Opcodes.CMSG_ITEM_QUERY:
-			return [[Opcodes.SMSG_ITEM_QUERY_RESPONSE, ITEMS[fields["entry"]]]] if ITEMS.has(fields["entry"]) else []
-		Opcodes.CMSG_SWAP_ITEM, Opcodes.CMSG_AUTOEQUIP_ITEM, Opcodes.CMSG_AUTOSTORE_ITEM, Opcodes.CMSG_SPLIT_ITEM, Opcodes.CMSG_DESTROY_ITEM:
+			return [[Opcodes.SMSG_ITEM_QUERY_RESPONSE, _item_template(fields["entry"])]]
+		Opcodes.CMSG_SWAP_ITEM, Opcodes.CMSG_EQUIP_ITEM, Opcodes.CMSG_AUTOSTORE_ITEM, Opcodes.CMSG_SPLIT_ITEM, Opcodes.CMSG_DESTROY_ITEM:
 			return _inventory_request(opcode, fields, conn)
 		Opcodes.CMSG_REQUEST_STATS:
-			return [[Opcodes.SMSG_STATS_UPDATE, _stats(conn["character"])]] if conn.has("character") else []
+			if not conn.has("character"):
+				return []
+			return [[Opcodes.SMSG_UNIT_STATS, _stats(conn["character"])]] + _unit_status(conn["character"])
+		Opcodes.CMSG_SET_SELECTION:
+			conn["selection"] = fields["target_guid"]
+			return []
+		Opcodes.CMSG_ATTACK_START:
+			return _attack_start(fields, conn)
+		Opcodes.CMSG_ATTACK_STOP:
+			return _attack_stop(conn)
 		Opcodes.CMSG_MESSAGECHAT:
 			return _chat(fields, conn)
 		Opcodes.CMSG_CHAT_REPORT:
@@ -102,11 +119,12 @@ func handle(opcode: int, fields: Dictionary, conn: Dictionary) -> Array:
 			return [[Opcodes.SMSG_BATTLE_STATE, _battle_state(conn)]]
 		Opcodes.CMSG_BATTLE_CHOOSE:
 			return [[Opcodes.SMSG_BATTLE_CHOICE_RESULT, _battle_choose(fields, conn)]]
-		Opcodes.CMSG_BATTLE_CANCEL:
-			conn["character"]["battle_choice"] = [0, Opcodes.BattleSide.SIDE_NONE]
-			return [[Opcodes.SMSG_BATTLE_CHOICE_RESULT, {"result": Opcodes.BattleChoiceResult.CHOICE_OK, "brecha_id": 0, "side": Opcodes.BattleSide.SIDE_NONE}]]
-		Opcodes.CMSG_BATTLE_CHRONICLE_QUERY:
-			return [[Opcodes.SMSG_BATTLE_CHRONICLE, {"battle_id": fields["battle_id"], "text": "Año de 1353. Al tocar la campana, las huestes del Sello cruzaron la niebla de la Brecha de las Brumas y el Velo no pudo sostenerla."}]]
+		Opcodes.CMSG_BATTLE_CANCEL_CHOICE:
+			conn["character"]["battle_choice"] = [0, Opcodes.BattleSide.BATTLE_SIDE_ATTACK]
+			return [[Opcodes.SMSG_BATTLE_CHOICE_RESULT, {"result": Opcodes.BattleChoiceResult.BATTLE_CHOICE_CANCELLED, "battle_id": 1,
+				"brecha_id": 0, "side": Opcodes.BattleSide.BATTLE_SIDE_ATTACK, "druid_mode": Opcodes.BattleDruidMode.BATTLE_MODE_NONE}]]
+		Opcodes.CMSG_BATTLE_CHRONICLE:
+			return [[Opcodes.SMSG_BATTLE_CHRONICLE, {"battle_id": maxi(1, fields["battle_id"]), "found": 1, "text": "Año de 1353. Al tocar la campana, las huestes del Sello cruzaron la niebla de la Brecha de las Brumas y el Velo no pudo sostenerla."}]]
 		Opcodes.CMSG_MOVE_INPUT:
 			if conn.get("state", 0) == Opcodes.STATE_IN_WORLD:
 				conn["inputs"].append([fields["sequence"], fields["direction"]])
@@ -280,8 +298,8 @@ func _player_login(fields: Dictionary, conn: Dictionary) -> Array:
 	replies.append([Opcodes.SMSG_OBJECT_CREATE, _create_fields(c, Opcodes.ObjectType.OBJECT_PLAYER)])
 	replies.append_array(_unit_status(c))
 	replies.append([Opcodes.SMSG_XP_STATE, _xp_state(c)])
-	replies.append([Opcodes.SMSG_STATS_UPDATE, _stats(c)])
-	replies.append([Opcodes.SMSG_INVENTORY_SNAPSHOT, {"slots": _inventory_of(c).values()}])
+	replies.append([Opcodes.SMSG_UNIT_STATS, _stats(c)])
+	replies.append_array(_inventory_full(c))
 	if npcs.is_empty():
 		_spawn_npcs(c["map_id"], Vector2(c["x"], c["y"]))
 	replies.append_array(_world_updates(conn))
@@ -317,7 +335,9 @@ func _tick(conn: Dictionary) -> Array:
 		c["facing"] = Movement.facing_for(input[1], c["facing"])
 		replies.append([Opcodes.SMSG_MOVE_ACK, {"sequence": input[0], "x": pos.x, "y": pos.y, "speed": PLAYER_SPEED}])
 	for npc in npcs:
-		_move_npc(npc, conn["tick"])
+		if not npc.get("dead", false) and npc.get("fighting", 0) == 0:
+			_move_npc(npc, conn["tick"])
+	replies.append_array(_combat_tick(conn))
 	replies.append_array(_world_updates(conn))
 	for npc in npcs:
 		if conn["visible"].has(npc["guid"]):
@@ -347,7 +367,7 @@ func _world_updates(conn: Dictionary) -> Array:
 		replies.append([Opcodes.SMSG_CHUNK_AVAILABLE, {"map_id": c["map_id"], "chunks": list}])
 	var me := Vector2(c["x"], c["y"])
 	for npc in npcs:
-		var near: bool = npc["map_id"] == c["map_id"] and me.distance_to(Vector2(npc["x"], npc["y"])) < VIEW_RADIUS
+		var near: bool = npc["map_id"] == c["map_id"] and me.distance_to(Vector2(npc["x"], npc["y"])) < VIEW_RADIUS and not npc.get("dead", false)
 		if near and not conn["visible"].has(npc["guid"]):
 			conn["visible"][npc["guid"]] = true
 			replies.append([Opcodes.SMSG_OBJECT_CREATE, _create_fields(npc, npc["type"])])
@@ -440,18 +460,20 @@ func _enum_entry(c: Dictionary) -> Dictionary:
 
 # --- Health, power, experience and stats (03, 04) ---------------------------
 
+## SMSG_UNIT_HEALTH (03) of a unit; creates its health and power the first time.
 func _unit_status(o: Dictionary) -> Array:
 	var level: int = o["level"]
 	var max_health := 40 + level * 18
 	o["health_max"] = max_health
-	o["health"] = o.get("health", max_health)
-	var replies := [[Opcodes.SMSG_HEALTH_UPDATE, {"guid": o["guid"], "current": o["health"], "max": max_health}]]
-	if o.get("class_id", 0) > 0:
-		var power_type: int = CLASS_POWER.get(o["class_id"], 0)
-		var power_max := 100 if power_type != Opcodes.PowerType.POWER_MANA else 60 + level * 20
-		var start := 0 if power_type == Opcodes.PowerType.POWER_RAGE else power_max
-		replies.append([Opcodes.SMSG_POWER_UPDATE, {"guid": o["guid"], "power_type": power_type, "current": start, "max": power_max}])
-	return replies
+	o["health"] = mini(o.get("health", max_health), max_health)
+	if not o.has("power_type"):
+		var power_type: int = CLASS_POWER.get(o.get("class_id", 0), 0)
+		var power_max := 0 if power_type == 0 else (60 + level * 20 if power_type == POWER_MANA else 100)
+		o["power_type"] = power_type
+		o["power_max"] = power_max
+		o["power"] = 0 if power_type == POWER_RAGE else power_max
+	return [[Opcodes.SMSG_UNIT_HEALTH, {"guid": o["guid"], "health": o["health"], "max_health": max_health,
+		"power_type": o["power_type"], "power": o["power"], "max_power": o["power_max"], "secondary_power": 0}]]
 
 
 func _xp_state(c: Dictionary) -> Dictionary:
@@ -467,19 +489,23 @@ func _give_xp(c: Dictionary, amount: int, source: int) -> Array:
 		c.erase("health")
 		replies.append([Opcodes.SMSG_LEVELUP_INFO, {"new_level": c["level"], "health_delta": 18, "power_delta": 20, "new_spells_available": 1, "talent_point": 1}])
 		replies.append_array(_unit_status(c))
-		replies.append([Opcodes.SMSG_STATS_UPDATE, _stats(c)])
+		replies.append([Opcodes.SMSG_UNIT_STATS, _stats(c)])
 	replies.append([Opcodes.SMSG_XP_STATE, _xp_state(c)])
 	return replies
 
 
+## SMSG_UNIT_STATS (03): the character sheet.
 func _stats(c: Dictionary) -> Dictionary:
 	var level: int = c["level"]
 	var list := []
 	for stat in 5:
 		var base: int = 18 + level * 2 + (stat * 3 + int(c["class_id"])) % 7
-		list.append({"stat": stat, "base": base, "total": base + (2 if stat == c["class_id"] % 5 else 0)})
-	return {"stats": list, "attack_power": 20 + level * 4, "spell_power": level * 3, "armor": 30 + level * 12,
-		"crit_milli": 5000 + level * 100, "dodge_milli": 3000 + level * 50}
+		list.append({"base": base, "total": base + (2 if stat == c["class_id"] % 5 else 0)})
+	return {"power_type": CLASS_POWER.get(c["class_id"], 0), "secondary_power_type": 0, "stats": list,
+		"max_health": 40 + level * 18, "max_power": 100, "armor": 30 + level * 12, "attack_power": 20 + level * 4,
+		"ranged_attack_power": 10 + level * 2, "spell_power": level * 3, "crit_melee": 5.0 + level * 0.1, "crit_ranged": 5.0,
+		"crit_spell": 5.0, "dodge": 3.0 + level * 0.05, "parry": 5.0, "block": 0.0, "block_value": 0, "haste": 0.0,
+		"hit_melee": 0.0, "hit_spell": 0.0, "mana_per_5": 0, "resistances": [{"value": 0}, {"value": 0}, {"value": 0}, {"value": 0}, {"value": 0}, {"value": 0}]}
 
 
 # --- Chat (14) ----------------------------------------------------------------
@@ -532,13 +558,13 @@ func _battle_state(conn: Dictionary) -> Dictionary:
 		var now := int(Time.get_unix_time_from_system())
 		var bell := (now / 21600 + 1) * 21600
 		battle = {"battle_id": 1, "bell_at_utc": bell, "brechas": [
-			{"brecha_id": 1, "region_name": "Brecha de las Brumas", "owner": 2, "category_id": 1, "grace": 0, "estimate": Opcodes.BattleEstimate.ESTIMATE_SOME},
-			{"brecha_id": 2, "region_name": "Brecha del Cementerio Viejo", "owner": 1, "category_id": 2, "grace": 1, "estimate": Opcodes.BattleEstimate.ESTIMATE_FEW},
-			{"brecha_id": 3, "region_name": "Brecha de la Torre Hundida", "owner": 2, "category_id": 1, "grace": 0, "estimate": Opcodes.BattleEstimate.ESTIMATE_MANY},
+			{"brecha_id": 1, "region_id": 11, "owner": 2, "category_id": 1, "in_grace": 0, "own_estimate": Opcodes.BattleEstimate.BATTLE_ESTIMATE_PLENTY},
+			{"brecha_id": 2, "region_id": 12, "owner": 1, "category_id": 2, "in_grace": 1, "own_estimate": Opcodes.BattleEstimate.BATTLE_ESTIMATE_FEW},
+			{"brecha_id": 3, "region_id": 13, "owner": 2, "category_id": 1, "in_grace": 0, "own_estimate": Opcodes.BattleEstimate.BATTLE_ESTIMATE_MANY},
 		]}
 	var c: Dictionary = conn.get("character", {})
 	var faction := GameData.faction_of(c.get("race_id", 1))
-	var choice: Array = c.get("battle_choice", [0, Opcodes.BattleSide.SIDE_NONE])
+	var choice: Array = c.get("battle_choice", [0, Opcodes.BattleSide.BATTLE_SIDE_ATTACK])
 	var list := []
 	for b in battle["brechas"]:
 		var entry: Dictionary = b.duplicate()
@@ -548,11 +574,12 @@ func _battle_state(conn: Dictionary) -> Dictionary:
 	var left := maxi(0, battle["bell_at_utc"] - int(Time.get_unix_time_from_system()))
 	return {"battle_id": battle["battle_id"], "status": Opcodes.BattleStatus.BATTLE_OPEN if left > 300 else Opcodes.BattleStatus.BATTLE_LOCKED,
 		"bell_at_utc": battle["bell_at_utc"], "seconds_left": left, "brechas": list,
-		"choice_brecha_id": choice[0], "choice_side": choice[1]}
+		"choice_brecha_id": choice[0], "choice_side": choice[1], "choice_mode": Opcodes.BattleDruidMode.BATTLE_MODE_NONE, "choice_supplies": []}
 
 
 func _battle_choose(fields: Dictionary, conn: Dictionary) -> Dictionary:
-	var reply := {"result": Opcodes.BattleChoiceResult.CHOICE_OK, "brecha_id": fields["brecha_id"], "side": fields["side"]}
+	var reply := {"result": Opcodes.BattleChoiceResult.BATTLE_CHOICE_OK, "battle_id": 1, "brecha_id": fields["brecha_id"],
+		"side": fields["side"], "druid_mode": fields["druid_mode"]}
 	var state := _battle_state(conn)
 	var c: Dictionary = conn["character"]
 	var target := {}
@@ -560,56 +587,91 @@ func _battle_choose(fields: Dictionary, conn: Dictionary) -> Dictionary:
 		if b["brecha_id"] == fields["brecha_id"]:
 			target = b
 	if state["status"] != Opcodes.BattleStatus.BATTLE_OPEN:
-		reply["result"] = Opcodes.BattleChoiceResult.CHOICE_LOCKED
+		reply["result"] = Opcodes.BattleChoiceResult.BATTLE_CHOICE_LOCKED
 	elif c["level"] < BATTLE_MIN_LEVEL:
-		reply["result"] = Opcodes.BattleChoiceResult.CHOICE_LEVEL_TOO_LOW
-	elif target.is_empty() or (fields["side"] == Opcodes.BattleSide.SIDE_ATTACK and target["can_attack"] == 0) \
-			or (fields["side"] == Opcodes.BattleSide.SIDE_DEFEND and target["can_defend"] == 0):
-		reply["result"] = Opcodes.BattleChoiceResult.CHOICE_INVALID_BRECHA
+		reply["result"] = Opcodes.BattleChoiceResult.BATTLE_CHOICE_LEVEL_TOO_LOW
+	elif target.is_empty() or (fields["side"] == Opcodes.BattleSide.BATTLE_SIDE_ATTACK and target["can_attack"] == 0) \
+			or (fields["side"] == Opcodes.BattleSide.BATTLE_SIDE_DEFENSE and target["can_defend"] == 0):
+		reply["result"] = Opcodes.BattleChoiceResult.BATTLE_CHOICE_INVALID_BRECHA
 	else:
 		c["battle_choice"] = [fields["brecha_id"], fields["side"]]
+	if reply["result"] != Opcodes.BattleChoiceResult.BATTLE_CHOICE_OK:
+		var old: Array = c.get("battle_choice", [0, 0])
+		reply["brecha_id"] = old[0]  # the saved choice, unchanged
 	return reply
 
 
 # --- Items and inventory (09, 10) --------------------------------------------
 
 ## Item templates of the mock (the real ones live in the world database).
+## Stat types (09): 1 attack, 2 defence, 3 energy, 4 health, 5 crit, 6 recovery.
 const ITEMS := {
-	101: {"entry": 101, "name": "Espada de hierro", "quality": 1, "item_class": 2, "item_subclass": 7, "inventory_type": 13,
-		"required_level": 1, "item_level": 5, "max_stack": 1, "sell_price": 120, "icon": "icon.sword@iron", "display_id": 1,
-		"armor": 0, "damage_min": 4, "damage_max": 9, "delay_ms": 2400, "max_durability": 40, "bonding": 0,
-		"stats": [{"stat": 0, "value": 1}], "description": ""},
-	102: {"entry": 102, "name": "Jubón de cuero curtido", "quality": 2, "item_class": 4, "item_subclass": 2, "inventory_type": 5,
-		"required_level": 5, "item_level": 8, "max_stack": 1, "sell_price": 210, "icon": "icon.armor_leather@jerkin_apprentice", "display_id": 2,
-		"armor": 38, "damage_min": 0, "damage_max": 0, "delay_ms": 0, "max_durability": 60, "bonding": 1,
-		"stats": [{"stat": 1, "value": 2}, {"stat": 2, "value": 1}], "description": "Cosido en San Borondón."},
-	103: {"entry": 103, "name": "Ungüento de caléndula", "quality": 1, "item_class": 0, "item_subclass": 1, "inventory_type": 0,
-		"required_level": 1, "item_level": 3, "max_stack": 20, "sell_price": 5, "icon": "icon.bandage@salve", "display_id": 0,
-		"armor": 0, "damage_min": 0, "damage_max": 0, "delay_ms": 0, "max_durability": 0, "bonding": 0,
-		"stats": [], "description": "Lo preparaban los clérigos durante la peste."},
-	104: {"entry": 104, "name": "Mineral de hierro", "quality": 1, "item_class": 7, "item_subclass": 7, "inventory_type": 0,
-		"required_level": 1, "item_level": 5, "max_stack": 20, "sell_price": 2, "icon": "icon.ore@iron", "display_id": 0,
-		"armor": 0, "damage_min": 0, "damage_max": 0, "delay_ms": 0, "max_durability": 0, "bonding": 0, "stats": [], "description": ""},
-	105: {"entry": 105, "name": "Pico de minero", "quality": 1, "item_class": 2, "item_subclass": 14, "inventory_type": 0,
-		"required_level": 1, "item_level": 1, "max_stack": 1, "sell_price": 8, "icon": "icon.tool@pickaxe", "display_id": 0,
-		"armor": 0, "damage_min": 0, "damage_max": 0, "delay_ms": 0, "max_durability": 0, "bonding": 0, "stats": [], "description": "Herramienta de Minería."},
+	101: {"name": "Espada de hierro", "quality": 1, "item_class": 2, "item_subclass": 7, "inventory_type": 13, "required_level": 1,
+		"item_level": 5, "max_stack": 1, "sell_price": 120, "icon_key": "icon.sword@iron", "armor": 0, "damage_min": 4, "damage_max": 9,
+		"weapon_speed_ms": 2400, "max_durability": 40, "bonding": 0, "stats": [{"type": 1, "value": 2}], "description": ""},
+	102: {"name": "Jubón de cuero curtido", "quality": 2, "item_class": 4, "item_subclass": 2, "inventory_type": 5, "required_level": 5,
+		"item_level": 8, "max_stack": 1, "sell_price": 210, "icon_key": "icon.armor_leather@jerkin_apprentice", "armor": 38, "damage_min": 0,
+		"damage_max": 0, "weapon_speed_ms": 0, "max_durability": 60, "bonding": 2, "stats": [{"type": 2, "value": 2}, {"type": 4, "value": 10}],
+		"description": "Cosido en San Borondón."},
+	103: {"name": "Ungüento de caléndula", "quality": 1, "item_class": 0, "item_subclass": 1, "inventory_type": 0, "required_level": 1,
+		"item_level": 3, "max_stack": 20, "sell_price": 5, "icon_key": "icon.bandage@salve", "armor": 0, "damage_min": 0, "damage_max": 0,
+		"weapon_speed_ms": 0, "max_durability": 0, "bonding": 0, "stats": [], "description": "Lo preparaban los clérigos durante la peste."},
+	104: {"name": "Mineral de hierro", "quality": 1, "item_class": 7, "item_subclass": 7, "inventory_type": 0, "required_level": 1,
+		"item_level": 5, "max_stack": 20, "sell_price": 2, "icon_key": "icon.ore@iron", "armor": 0, "damage_min": 0, "damage_max": 0,
+		"weapon_speed_ms": 0, "max_durability": 0, "bonding": 0, "stats": [], "description": ""},
+	105: {"name": "Pico de minero", "quality": 1, "item_class": 2, "item_subclass": 14, "inventory_type": 0, "required_level": 1,
+		"item_level": 1, "max_stack": 1, "sell_price": 8, "icon_key": "icon.tool@pickaxe", "armor": 0, "damage_min": 0, "damage_max": 0,
+		"weapon_speed_ms": 0, "max_durability": 0, "bonding": 0, "stats": [], "description": "Herramienta de Minería."},
 }
 const BACKPACK_START := 21
 const BACKPACK_END := 36
 var next_item_guid := 5000
 
 
+## SMSG_ITEM_QUERY_RESPONSE: every field, with found = 0 for unknown entries.
+func _item_template(entry: int) -> Dictionary:
+	var t := {"entry": entry, "found": 0, "name": "", "description": "", "quality": 0, "item_class": 0, "item_subclass": 0,
+		"inventory_type": 0, "item_level": 0, "required_level": 0, "allowed_classes": 0, "allowed_races": 0, "bonding": 0,
+		"max_stack": 1, "max_count": 0, "unique_equipped": 0, "bag_slots": 0, "buy_price": 0, "sell_price": 0, "armor": 0,
+		"block": 0, "damage_min": 0, "damage_max": 0, "weapon_speed_ms": 0, "max_durability": 0, "stats": [], "icon_key": "",
+		"display_id": 0, "flags": 0}
+	if ITEMS.has(entry):
+		t.merge(ITEMS[entry], true)
+		t["found"] = 1
+	return t
+
+
 func _inventory_of(c: Dictionary) -> Dictionary:
 	if not c.has("inventory"):
 		var inv := {}
-		var start := [[14, 101, 1], [21, 102, 1], [22, 103, 5], [23, 104, 12], [24, 105, 1]]
-		for s in start:
+		for s in [[14, 101, 1], [21, 102, 1], [22, 103, 5], [23, 104, 12], [24, 105, 1]]:
 			next_item_guid += 1
 			var max_d: int = ITEMS[s[1]]["max_durability"]
-			inv[s[0]] = {"container": 0, "slot": s[0], "item_guid": next_item_guid, "entry": s[1], "count": s[2],
-				"durability": max_d, "max_durability": max_d, "bound": 0}
+			inv[s[0]] = {"slot": s[0], "item_guid": next_item_guid, "entry": s[1], "count": s[2], "durability": max_d, "max_durability": max_d}
 		c["inventory"] = inv
 	return c["inventory"]
+
+
+## One inventory slot as the protocol sends it (item_guid 0 = empty).
+func _wire(item: Dictionary, slot: int) -> Dictionary:
+	if item.is_empty():
+		return {"container": 0, "slot": slot, "item_guid": 0, "item_id": 0, "count": 0}
+	return {"container": 0, "slot": slot, "item_guid": item["item_guid"], "item_id": item["entry"], "count": item["count"]}
+
+
+func _instance_data(item: Dictionary) -> Array:
+	return [Opcodes.SMSG_ITEM_INSTANCE_DATA, {"item_guid": item["item_guid"], "entry": item["entry"], "count": item["count"],
+		"durability": item["durability"], "max_durability": item["max_durability"], "bound": 0, "charges": 0, "creator_guid": 0}]
+
+
+func _inventory_full(c: Dictionary) -> Array:
+	var inv := _inventory_of(c)
+	var slots := []
+	var replies := []
+	for slot in inv:
+		slots.append(_wire(inv[slot], slot))
+		replies.append(_instance_data(inv[slot]))
+	return [[Opcodes.SMSG_INVENTORY_FULL, {"containers": [{"container": 0, "size": BACKPACK_END + 1}], "slots": slots}]] + replies
 
 
 func _inventory_request(opcode: int, f: Dictionary, conn: Dictionary) -> Array:
@@ -617,7 +679,12 @@ func _inventory_request(opcode: int, f: Dictionary, conn: Dictionary) -> Array:
 		return []
 	var inv := _inventory_of(conn["character"])
 	var rid: int = f["request_id"]
-	var fail := func(error: int) -> Array: return [[Opcodes.SMSG_INVENTORY_CHANGE_FAILURE, {"request_id": rid, "error": error}]]
+	var fail := func(error: int) -> Array: return [[Opcodes.SMSG_INVENTORY_ERROR, {"request_id": rid, "error": error}]]
+	var done := func(changed: Array) -> Array:
+		var slots := []
+		for slot in changed:
+			slots.append(_wire(inv.get(slot, {}), slot))
+		return [[Opcodes.SMSG_INVENTORY_UPDATE, {"request_id": rid, "containers": [], "slots": slots}]]
 	var src_slot: int = f.get("src_slot", f.get("slot", 0))
 	var src: Dictionary = inv.get(src_slot, {})
 	if src.is_empty() or src["item_guid"] != f.get("src_item_guid", f.get("item_guid", 0)):
@@ -630,7 +697,7 @@ func _inventory_request(opcode: int, f: Dictionary, conn: Dictionary) -> Array:
 		Opcodes.CMSG_SPLIT_ITEM:
 			dst_slot = f["dst_slot"]
 			if f["count"] < 1 or f["count"] >= src["count"] or inv.has(dst_slot):
-				return fail.call(Opcodes.InventoryError.INV_SPLIT_INVALID)
+				return fail.call(Opcodes.InventoryError.INV_INVALID_COUNT)
 			next_item_guid += 1
 			var part: Dictionary = src.duplicate()
 			part["item_guid"] = next_item_guid
@@ -638,11 +705,11 @@ func _inventory_request(opcode: int, f: Dictionary, conn: Dictionary) -> Array:
 			part["count"] = f["count"]
 			src["count"] -= f["count"]
 			inv[dst_slot] = part
-			return [[Opcodes.SMSG_INVENTORY_DELTA, {"request_id": rid, "changes": [src, part]}]]
-		Opcodes.CMSG_AUTOEQUIP_ITEM:
+			return done.call([src_slot, dst_slot])
+		Opcodes.CMSG_EQUIP_ITEM:
 			var allowed: Array = InventoryState.SLOTS_FOR_TYPE.get(template["inventory_type"], [])
 			if allowed.is_empty():
-				return fail.call(Opcodes.InventoryError.INV_WRONG_SLOT)
+				return fail.call(Opcodes.InventoryError.INV_NOT_EQUIPPABLE)
 			if template["required_level"] > conn["character"]["level"]:
 				return fail.call(Opcodes.InventoryError.INV_CANT_EQUIP_LEVEL)
 			dst_slot = allowed[0]
@@ -658,12 +725,10 @@ func _inventory_request(opcode: int, f: Dictionary, conn: Dictionary) -> Array:
 			if dst_slot < 0:
 				return fail.call(Opcodes.InventoryError.INV_FULL)
 		Opcodes.CMSG_DESTROY_ITEM:
-			if template["quality"] >= 2 and f["confirm"] == 0:
+			if template["quality"] >= InventoryState.QUALITY_UNCOMMON and f["confirm"] == 0:
 				return fail.call(Opcodes.InventoryError.INV_CONFIRM_REQUIRED)
 			inv.erase(src_slot)
-			var gone: Dictionary = src.duplicate()
-			gone["item_guid"] = 0
-			return [[Opcodes.SMSG_INVENTORY_DELTA, {"request_id": rid, "changes": [gone]}]]
+			return done.call([src_slot])
 	# Move, swap or stack between src_slot and dst_slot.
 	if dst_slot < InventoryState.EQUIPMENT_SLOTS and not InventoryState.SLOTS_FOR_TYPE.get(template["inventory_type"], []).has(dst_slot):
 		return fail.call(Opcodes.InventoryError.INV_WRONG_SLOT)
@@ -675,26 +740,113 @@ func _inventory_request(opcode: int, f: Dictionary, conn: Dictionary) -> Array:
 		var moved := mini(src["count"], template["max_stack"] - dst["count"])
 		dst["count"] += moved
 		src["count"] -= moved
-		var changes := [dst]
 		if src["count"] == 0:
 			inv.erase(src_slot)
-			var gone: Dictionary = src.duplicate()
-			gone["item_guid"] = 0
-			changes.append(gone)
-		else:
-			changes.append(src)
-		return [[Opcodes.SMSG_INVENTORY_DELTA, {"request_id": rid, "changes": changes}]]
+		return done.call([dst_slot, src_slot])
 	inv.erase(src_slot)
 	src["slot"] = dst_slot
 	inv[dst_slot] = src
-	var changes := [src]
-	if dst.is_empty():
-		var empty: Dictionary = src.duplicate()
-		empty["slot"] = src_slot
-		empty["item_guid"] = 0
-		changes.append(empty)
-	else:
+	if not dst.is_empty():
 		dst["slot"] = src_slot
 		inv[src_slot] = dst
-		changes.append(dst)
-	return [[Opcodes.SMSG_INVENTORY_DELTA, {"request_id": rid, "changes": changes}]]
+	return done.call([dst_slot, src_slot])
+
+
+# --- Combat (05) ---------------------------------------------------------------
+
+func _attack_start(f: Dictionary, conn: Dictionary) -> Array:
+	var npc := _npc(f["target_guid"])
+	if not conn.has("character") or npc.is_empty() or npc["type"] != Opcodes.ObjectType.OBJECT_CREATURE:
+		return [[Opcodes.SMSG_ATTACK_SWING_ERROR, {"reason": Opcodes.AttackSwingError.SWING_CANT_ATTACK}]]
+	if npc.get("dead", false):
+		return [[Opcodes.SMSG_ATTACK_SWING_ERROR, {"reason": Opcodes.AttackSwingError.SWING_DEAD_TARGET}]]
+	var me: int = conn["character"]["guid"]
+	conn["attacking"] = npc["guid"]
+	conn["next_swing"] = conn.get("tick", 0)  # the first swing waits for range, not for the timer
+	npc["fighting"] = me
+	var replies := [[Opcodes.SMSG_ATTACK_START, {"attacker_guid": me, "victim_guid": npc["guid"]}]]
+	if not conn.get("in_combat", false):
+		conn["in_combat"] = true
+		replies.append([Opcodes.SMSG_COMBAT_STATE, {"in_combat": 1}])
+	return replies
+
+
+func _attack_stop(conn: Dictionary) -> Array:
+	if conn.get("attacking", 0) == 0 or not conn.has("character"):
+		return []
+	var victim: int = conn["attacking"]
+	conn["attacking"] = 0
+	return [[Opcodes.SMSG_ATTACK_STOP, {"attacker_guid": conn["character"]["guid"], "victim_guid": victim}]]
+
+
+func _npc(guid: int) -> Dictionary:
+	for npc in npcs:
+		if npc["guid"] == guid:
+			return npc
+	return {}
+
+
+## One combat tick: our swings, the creature's swings, deaths and respawns.
+func _combat_tick(conn: Dictionary) -> Array:
+	var replies := []
+	var c: Dictionary = conn["character"]
+	var tick: int = conn["tick"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = tick * 7919 + c["guid"]
+	var target := _npc(conn.get("attacking", 0))
+	if not target.is_empty() and tick >= conn.get("next_swing", 0):
+		if Vector2(c["x"], c["y"]).distance_to(Vector2(target["x"], target["y"])) > MELEE_RANGE:
+			replies.append([Opcodes.SMSG_ATTACK_SWING_ERROR, {"reason": Opcodes.AttackSwingError.SWING_NOT_IN_RANGE}])
+			conn["next_swing"] = tick + 10  # try again in half a second
+		else:
+			conn["next_swing"] = tick + SWING_TICKS
+			replies.append_array(_swing(c, target, rng, 4, 9))
+			if target["health"] <= 0:
+				replies.append_array(_creature_died(conn, target))
+	for npc in npcs:
+		if npc.get("fighting", 0) == c["guid"] and not npc.get("dead", false) and tick % CREATURE_SWING_TICKS == npc["guid"] % CREATURE_SWING_TICKS:
+			if Vector2(c["x"], c["y"]).distance_to(Vector2(npc["x"], npc["y"])) <= MELEE_RANGE + 0.5:
+				replies.append_array(_swing(npc, c, rng, 1, 4))
+				if c["health"] <= 0:
+					c["health"] = c["health_max"]  # the mock has no death (spec 07): back on your feet
+					replies.append_array(_unit_status(c))
+		if npc.get("dead", false) and tick >= npc["respawn_at"]:
+			npc["dead"] = false
+			npc.erase("health")
+			npc["x"] = npc["home"].x
+			npc["y"] = npc["home"].y
+			conn["visible"].erase(npc["guid"])  # it will be created again by the visibility pass
+	return replies
+
+
+func _swing(attacker: Dictionary, victim: Dictionary, rng: RandomNumberGenerator, low: int, high: int) -> Array:
+	var roll := rng.randf()
+	var hit := Opcodes.AttackHitResult.HIT_NORMAL
+	var amount := rng.randi_range(low, high)
+	if roll < 0.08:
+		hit = Opcodes.AttackHitResult.HIT_MISS
+		amount = 0
+	elif roll < 0.13:
+		hit = Opcodes.AttackHitResult.HIT_DODGE
+		amount = 0
+	elif roll > 0.9:
+		hit = Opcodes.AttackHitResult.HIT_CRIT
+		amount *= 2
+	_unit_status(victim)  # makes sure it has health
+	victim["health"] = maxi(0, victim["health"] - amount)
+	return [[Opcodes.SMSG_DAMAGE_LOG, {"attacker_guid": attacker["guid"], "victim_guid": victim["guid"], "spell_id": 0, "amount": amount,
+		"school": 0, "hit_result": hit, "critical": int(hit == Opcodes.AttackHitResult.HIT_CRIT), "blocked": 0, "overkill": 0}]] + _unit_status(victim)
+
+
+func _creature_died(conn: Dictionary, npc: Dictionary) -> Array:
+	var c: Dictionary = conn["character"]
+	npc["dead"] = true
+	npc["fighting"] = 0
+	npc["respawn_at"] = conn["tick"] + RESPAWN_TICKS
+	conn["attacking"] = 0
+	conn["in_combat"] = false
+	conn["visible"].erase(npc["guid"])
+	var replies := [[Opcodes.SMSG_ATTACK_STOP, {"attacker_guid": c["guid"], "victim_guid": npc["guid"]}],
+		[Opcodes.SMSG_OBJECT_DESTROY, {"guid": npc["guid"]}], [Opcodes.SMSG_COMBAT_STATE, {"in_combat": 0}]]
+	replies.append_array(_give_xp(c, 40 + npc["level"] * 10, Opcodes.XpGainSource.XP_CREATURE))
+	return replies

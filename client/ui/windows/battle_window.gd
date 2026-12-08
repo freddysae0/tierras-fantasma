@@ -42,6 +42,12 @@ func _process(_delta: float) -> void:
 		_countdown.text = "%s  %s" % [tr("BATTLE_BELL_IN"), BattleController.format_countdown(controller.seconds_left())]
 
 
+## Name of a Breach: "Brecha <id>" until the region names of the world
+## (17, 22) reach the client.
+static func brecha_name(b: Dictionary) -> String:
+	return TranslationServer.translate("BATTLE_BRECHA").format({"id": b["brecha_id"], "region": b.get("region_id", 0)})
+
+
 func _rebuild() -> void:
 	for child in _list.get_children():
 		child.queue_free()
@@ -53,20 +59,22 @@ func _rebuild() -> void:
 		var row := UiKit.hbox()
 		var info := UiKit.dynamic_label()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		info.text = "%s · %s · %s" % [b["region_name"], GameData.faction_name(b["owner"]),
-			tr("BATTLE_%s" % Opcodes.BattleEstimate.find_key(b["estimate"]))]
+		info.text = "%s · %s · %s" % [brecha_name(b), GameData.faction_name(b["owner"]),
+			tr(Opcodes.BattleEstimate.find_key(b["own_estimate"]))]
+		if b["in_grace"] == 1:
+			info.text += " · " + tr("BATTLE_IN_GRACE")
 		info.modulate = UiTheme.faction_color(b["owner"])
 		row.add_child(info)
 		var chosen: bool = s["choice_brecha_id"] == b["brecha_id"]
-		var attack := UiKit.button("BATTLE_ATTACK", controller.choose.bind(b["brecha_id"], Opcodes.BattleSide.SIDE_ATTACK))
+		var attack := UiKit.button("BATTLE_ATTACK", controller.choose.bind(b["brecha_id"], Opcodes.BattleSide.BATTLE_SIDE_ATTACK))
 		attack.disabled = not open or b["can_attack"] == 0
-		attack.button_pressed = chosen and s["choice_side"] == Opcodes.BattleSide.SIDE_ATTACK
 		attack.toggle_mode = true
+		attack.button_pressed = chosen and s["choice_side"] == Opcodes.BattleSide.BATTLE_SIDE_ATTACK
 		row.add_child(attack)
-		var defend := UiKit.button("BATTLE_DEFEND", controller.choose.bind(b["brecha_id"], Opcodes.BattleSide.SIDE_DEFEND))
+		var defend := UiKit.button("BATTLE_DEFEND", controller.choose.bind(b["brecha_id"], Opcodes.BattleSide.BATTLE_SIDE_DEFENSE))
 		defend.disabled = not open or b["can_defend"] == 0
-		defend.button_pressed = chosen and s["choice_side"] == Opcodes.BattleSide.SIDE_DEFEND
 		defend.toggle_mode = true
+		defend.button_pressed = chosen and s["choice_side"] == Opcodes.BattleSide.BATTLE_SIDE_DEFENSE
 		row.add_child(defend)
 		_list.add_child(row)
-	_cancel.disabled = not open or s["choice_side"] == Opcodes.BattleSide.SIDE_NONE
+	_cancel.disabled = not open or not controller.has_choice()

@@ -15,7 +15,8 @@ const COLUMNS := 13
 const ROWS := 21
 ## First row of each animation; + direction row (0 back, 1 left, 2 front, 3 right).
 const ANIMATIONS := {"cast": [0, 7], "thrust": [4, 8], "walk": [8, 9], "slash": [12, 6], "shoot": [16, 13], "hurt": [20, 6]}
-const WALK_FPS := 10.0
+## Walk cycle speed: 8 frames per cycle, about one cycle per 2 tiles at 4 tiles/s.
+const WALK_FPS := 8.0
 const SHADER := preload("res://characters/palette_swap.gdshader")
 
 static var _manifest := {}
@@ -32,6 +33,7 @@ const SPIN_ORDER := [0, 1, 3, 2]
 var _layers: Array[Sprite2D] = []
 var _fallback: CharacterPreview
 var _time := 0.0
+var _walk_time := 0.0
 
 
 static func manifest() -> Dictionary:
@@ -186,6 +188,7 @@ static func sheet_row(animation: String, protocol_facing: int) -> int:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_walk_time = _walk_time + delta if moving else 0.0
 	if spin:
 		facing = SPIN_ORDER[int(_time / 1.5) % SPIN_ORDER.size()]
 	if _fallback != null:
@@ -198,6 +201,7 @@ func _update_frame() -> void:
 	var row := sheet_row("walk", facing)
 	var column := 0
 	if moving:
-		column = 1 + int(_time * WALK_FPS) % (ANIMATIONS["walk"][1] - 1)  # frame 0 is standing
+		# The cycle only advances while walking, and starts on the first step.
+		column = 1 + int(_walk_time * WALK_FPS) % (ANIMATIONS["walk"][1] - 1)  # frame 0 is standing
 	for layer in _layers:
 		layer.frame_coords = Vector2i(column, row)

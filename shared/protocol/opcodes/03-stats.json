@@ -1,0 +1,93 @@
+{
+  "system": "03 · Atributos y recursos (docs/sistemas/03-atributos-y-recursos.md)",
+  "range": ["0x0300", "0x03FF"],
+  "enums": {
+    "StandState": {
+      "type": "u8",
+      "doc": "Postura de un personaje (03, R9-R10): sentado regenera ×1,33 fuera de combate.",
+      "values": ["STAND_STATE_STAND", "STAND_STATE_SIT"]
+    }
+  },
+  "opcodes": [
+    {
+      "opcode": "0x0300",
+      "name": "SMSG_UNIT_STATS",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "power_type", "type": "u8"},
+        {"name": "secondary_power_type", "type": "u8"},
+        {"name": "stats", "type": "array", "of": [
+          {"name": "base", "type": "u32"},
+          {"name": "total", "type": "u32"}
+        ]},
+        {"name": "max_health", "type": "u32"},
+        {"name": "max_power", "type": "u32"},
+        {"name": "armor", "type": "u32"},
+        {"name": "attack_power", "type": "u32"},
+        {"name": "ranged_attack_power", "type": "u32"},
+        {"name": "spell_power", "type": "u32"},
+        {"name": "crit_melee", "type": "f32"},
+        {"name": "crit_ranged", "type": "f32"},
+        {"name": "crit_spell", "type": "f32"},
+        {"name": "dodge", "type": "f32"},
+        {"name": "parry", "type": "f32"},
+        {"name": "block", "type": "f32"},
+        {"name": "block_value", "type": "u32"},
+        {"name": "haste", "type": "f32"},
+        {"name": "hit_melee", "type": "f32"},
+        {"name": "hit_spell", "type": "f32"},
+        {"name": "mana_per_5", "type": "u32"},
+        {"name": "resistances", "type": "array", "of": [
+          {"name": "value", "type": "i32"}
+        ]}
+      ],
+      "doc": "Hoja de personaje del propio jugador (R18, SMSG_STATS_UPDATE de la spec). stats: 5 entradas en orden Fuerza, Agilidad, Aguante, Intelecto, Espíritu. power_type: 0 ninguno, 1 maná, 2 ira, 3 energía, 4 foco. secondary_power_type: 0 ninguno, 1 Ventaja, 2 Temple. Porcentajes en %. resistances: 6 entradas (sagrado, fuego, naturaleza, escarcha, sombras, arcano). Se envía al entrar, al cambiar equipo, nivel o un aura que lo modifique, y en respuesta a CMSG_REQUEST_STATS."
+    },
+    {
+      "opcode": "0x0301",
+      "name": "SMSG_UNIT_HEALTH",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "guid", "type": "u64"},
+        {"name": "health", "type": "u32"},
+        {"name": "max_health", "type": "u32"},
+        {"name": "power_type", "type": "u8"},
+        {"name": "power", "type": "u32"},
+        {"name": "max_power", "type": "u32"},
+        {"name": "secondary_power", "type": "u8"}
+      ],
+      "doc": "Salud y recurso actuales y máximos de una unidad (jugador o criatura), al propio jugador y a los que la ven (R16; reúne SMSG_HEALTH_UPDATE y SMSG_POWER_UPDATE de la spec). Solo cuando cambian: gastos y daños en el mismo tic, regeneración como mucho cada 2 s. secondary_power: puntos de Ventaja o Temple (0 si no tiene)."
+    },
+    {
+      "opcode": "0x0302",
+      "name": "CMSG_REQUEST_STATS",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [],
+      "doc": "Pide la hoja de personaje. Límite de 1 por segundo; responde con SMSG_UNIT_STATS y SMSG_UNIT_HEALTH."
+    },
+    {
+      "opcode": "0x0303",
+      "name": "CMSG_STAND_STATE_CHANGE",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "state", "type": "u8", "enum": "StandState"}
+      ],
+      "doc": "Pide sentarse o levantarse. No se puede sentar en combate ni muerto; como mucho 4 cambios por segundo. Responde con SMSG_STAND_STATE_UPDATE (a los cercanos si cambia; solo al jugador, con su postura real, si se rechaza)."
+    },
+    {
+      "opcode": "0x0304",
+      "name": "SMSG_STAND_STATE_UPDATE",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "guid", "type": "u64"},
+        {"name": "state", "type": "u8", "enum": "StandState"}
+      ],
+      "doc": "Postura de una unidad. Cualquier acción (moverse, lanzar, atacar, recibir daño, entrar en combate) la levanta y se avisa con este mensaje."
+    }
+  ]
+}

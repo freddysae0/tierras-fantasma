@@ -1,0 +1,45 @@
+{
+  "notes": "Fórmula de la batalla, versión 1 (docs/sistemas/18-brechas-y-jcj.md). Valores en milésimas salvo power_*, honor_participation y flat_defense (unidades de aporte × 1000). NO cambies ningún valor sin crear formula_v2.json: las batallas guardadas se repiten con su versión y el test s18_formula_golden lo vigila.",
+  "formula_version": 1,
+  "constants": {
+    "power_per_level": 10,
+    "power_per_item_level": 5,
+    "k_dr_milli": 2000,
+    "supply_cap_milli": 200,
+    "roll_range_milli": 100,
+    "grace_fortification_milli": 250,
+    "casualty_base_milli": 200,
+    "casualty_reduction_cap_milli": 150,
+    "enemy_defense_cap_milli": 150,
+    "debuff_cap_milli": 300,
+    "mage_bonus_cap_milli": 200,
+    "xp_bonus_cap_milli": 100,
+    "xp_win_milli": 80,
+    "xp_loss_milli": 50,
+    "honor_participation": 50,
+    "honor_win_milli": 2000,
+    "honor_flip_milli": 1500
+  },
+  "class_effects": [
+    { "class_id": 1, "class": "warrior", "effect": "attack_pct", "value_milli": 100 },
+    { "class_id": 2, "class": "paladin", "effect": "defense_pct", "value_milli": 100 },
+    { "class_id": 2, "class": "paladin", "effect": "casualty_reduction", "value_milli": 50 },
+    { "class_id": 3, "class": "hunter", "effect": "attack_pct", "value_milli": 80 },
+    { "class_id": 4, "class": "rogue", "effect": "enemy_defense_pct", "value_milli": 30 },
+    { "class_id": 5, "class": "priest", "effect": "casualty_reduction", "value_milli": 50 },
+    { "class_id": 5, "class": "priest", "effect": "xp_bonus", "value_milli": 20 },
+    { "class_id": 6, "class": "shaman", "effect": "flat_defense", "value_milli": 50000 },
+    { "class_id": 7, "class": "mage", "effect": "attack_per_5_defenders", "value_milli": 20 },
+    { "class_id": 8, "class": "warlock", "effect": "multi_cycle_debuff", "value_milli": 100, "duration_cycles": 3 },
+    { "class_id": 9, "class": "druid", "effect": "attack_pct", "mode": "attack", "value_milli": 60 },
+    { "class_id": 9, "class": "druid", "effect": "defense_pct", "mode": "defense", "value_milli": 60 },
+    { "class_id": 10, "class": "monk", "effect": "attack_pct", "value_milli": 40 },
+    { "class_id": 10, "class": "monk", "effect": "defense_pct", "value_milli": 40 },
+    { "class_id": 10, "class": "monk", "effect": "never_falls", "value_milli": 1 }
+  ],
+  "race_effects": [
+    { "race_id": 2, "race": "dwarf", "effect": "defense_pct", "value_milli": 50 },
+    { "race_id": 5, "race": "orc", "effect": "attack_pct", "value_milli": 50 },
+    { "race_id": 8, "race": "undead", "effect": "casualty_reduction", "value_milli": 50 }
+  ]
+}

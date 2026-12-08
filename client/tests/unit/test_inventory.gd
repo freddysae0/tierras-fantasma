@@ -27,24 +27,35 @@ func before_each() -> void:
 
 
 func test_snapshot_and_templates_on_login() -> void:
-	assert_eq(inv.item_at(0, 14)["entry"], 101, "sword in the main hand")
+	assert_eq(inv.item_at(0, 14)["item_id"], 101, "sword in the main hand")
 	assert_eq(inv.item_at(0, 22)["count"], 5)
 	assert_eq(inv.template(101)["name"], "Espada de hierro")
 	assert_eq(inv.templates.size(), 5)
+	assert_eq(inv.instance(inv.item_at(0, 14)["item_guid"])["max_durability"], 40, "instance data arrives too")
+	assert_false(inv.is_broken(inv.item_at(0, 14)["item_guid"]))
+
+
+func test_unknown_template_is_not_asked_again() -> void:
+	inv.template(999)
+	world.poll()
+	assert_eq(inv.template(999), {}, "found = 0")
+	var sent: int = world.packets_sent
+	inv.template(999)
+	assert_eq(world.packets_sent, sent)
 
 
 func test_moving_to_an_empty_slot() -> void:
 	inv.move(Vector2i(0, 22), Vector2i(0, 30))
 	assert_true(inv.item_at(0, 30).is_empty(), "nothing changes until the server answers")
 	world.poll()
-	assert_eq(inv.item_at(0, 30)["entry"], 103)
+	assert_eq(inv.item_at(0, 30)["item_id"], 103)
 	assert_true(inv.item_at(0, 22).is_empty())
 
 
 func test_equip_takes_off_and_wrong_slot() -> void:
 	inv.use_slot(Vector2i(0, 21))  # leather chest -> chest slot 4
 	world.poll()
-	assert_eq(inv.item_at(0, 4)["entry"], 102)
+	assert_eq(inv.item_at(0, 4)["item_id"], 102)
 	inv.use_slot(Vector2i(0, 4))  # take it off
 	world.poll()
 	assert_true(inv.item_at(0, 4).is_empty())

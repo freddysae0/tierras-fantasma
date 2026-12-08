@@ -17,6 +17,7 @@ var units: UnitState
 var chat: ChatController
 var battle: BattleController
 var inventory: InventoryState
+var combat: CombatController
 var hud := Hud.new()
 
 var _dispatcher := PacketDispatcher.new()
@@ -37,6 +38,10 @@ func _ready() -> void:
 	chat = ChatController.new(Game.world)
 	battle = BattleController.new(Game.world)
 	inventory = InventoryState.new(Game.world)
+	combat = CombatController.new(Game.world, my_guid)
+	combat.damage.connect(_on_damage)
+	combat.swing_error.connect(hud.errors.show_message)
+	combat.combat_changed.connect(func(on: bool) -> void: hud.set_in_combat(on))
 	add_child(hud)
 	hud.setup(units, chat, battle, view, my_guid)
 	hud.setup_inventory(inventory)
@@ -44,6 +49,7 @@ func _ready() -> void:
 	hud.logout_requested.connect(func() -> void: Game.world.send_fields(Opcodes.CMSG_LOGOUT_REQUEST, {}))
 	hud.quit_requested.connect(func() -> void: Game.quit(0, "menu_quit"))
 	controller.chunks_announced.connect(view.keep_only)
+	controller.is_loaded = view.has_chunk
 	controller.chunk_ready.connect(view.add_chunk)
 	controller.object_created.connect(_on_object_created)
 	controller.object_destroyed.connect(_on_object_destroyed)
@@ -94,7 +100,7 @@ func _on_object_destroyed(guid: int) -> void:
 	view.destroy_entity(guid)
 	units.remove_unit(guid)
 	if hud.target_frame.guid == guid:
-		hud.set_target(0)
+		_set_target(0)
 
 
 func _on_move_ack(fields: Dictionary) -> void:
@@ -139,16 +145,21 @@ func _input_direction() -> int:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if hud.handle_key(event):
+	if event.is_action_pressed("ui_cancel") and hud.target_frame.guid != 0 and not hud.any_window_open():
+		_set_target(0)  # Esc first clears the target (and stops attacking)
+		get_viewport().set_input_as_handled()
+	elif hud.handle_key(event):
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("target_next"):
 		_target_next()
 		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and player != null:
+		_right_click(view.get_global_mouse_position() / TerrainData.TILE_PIXELS)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and player != null:
 		var at := view.get_global_mouse_position() / TerrainData.TILE_PIXELS
 		var clicked := _entity_at(at)
 		if clicked != 0:
-			hud.set_target(clicked)
+			_set_target(clicked)
 		else:
 			_route = Pathfinder.find_path(player.position, at, view.is_walkable)
 			if _route.is_empty():
@@ -156,6 +167,36 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## The entity under the mouse (its body is drawn above its feet).
+func _set_target(guid: int) -> void:
+	hud.set_target(guid)
+	combat.select(guid)
+
+
+## Right click on a creature attacks it (as in WoW); on anyone else, selects.
+func _right_click(at: Vector2) -> void:
+	var clicked := _entity_at(at)
+	if clicked == 0:
+		return
+	var e: EntityView = view.views[clicked]
+	if e.fields["type"] == Opcodes.ObjectType.OBJECT_CREATURE:
+		hud.set_target(clicked)
+		combat.attack(clicked)
+	else:
+		_set_target(clicked)
+
+
+func _on_damage(f: Dictionary) -> void:
+	var victim: EntityView = view.views.get(f["victim_guid"])
+	if victim == null:
+		return
+	var mine: bool = f["victim_guid"] == my_guid
+	var color := UiTheme.color("error") if mine else Color.WHITE
+	var crit: bool = f["critical"] == 1 or f["hit_result"] == Opcodes.AttackHitResult.HIT_CRIT
+	if crit and not mine:
+		color = UiTheme.color("gold")
+	FloatingText.spawn(view.entities, victim.position + Vector2(0, -56), CombatController.damage_text(f), color, crit)
+
+
 func _entity_at(tiles: Vector2) -> int:
 	var best := 0
 	var best_distance := CLICK_RADIUS
@@ -187,12 +228,14 @@ func _target_next() -> void:
 	for i in candidates.size():
 		if candidates[i][1] == current:
 			index = (i + 1) % candidates.size()
-	hud.set_target(candidates[index][1])
+	_set_target(candidates[index][1])
 
 
 func _update_status() -> void:
 	var loading := not view.chunk_built_at(player.position)
-	hud.loading.visible = loading
+	# Only the first load shows the message: after that, chunks around are
+	# prepared before the player reaches them.
+	hud.loading.visible = loading and not _ready_logged
 	var size := TerrainData.CHUNK_SIZE
 	Game.debug_info = {
 		"pos": "%.2f, %.2f" % [player.position.x, player.position.y],

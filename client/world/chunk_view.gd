@@ -11,6 +11,7 @@ const DECALS_PER_TILE := 0.35
 var map_id := 0
 var cx := 0
 var cy := 0
+var version := 0
 var corners := PackedByteArray()
 var objects: Array[Node2D] = []
 var built := false
@@ -25,6 +26,7 @@ func setup(fields: Dictionary, tileset: TerrainTileSet) -> void:
 	map_id = fields["map_id"]
 	cx = fields["cx"]
 	cy = fields["cy"]
+	version = fields["version"]
 	corners = fields["corners"]
 	_tileset = tileset
 	name = "Chunk_%d_%d" % [cx, cy]

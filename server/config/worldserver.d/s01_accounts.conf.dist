@@ -1,0 +1,9 @@
+###############################################################################
+# s01_accounts.conf.dist · Cuentas y acceso en el worldserver
+# (docs/sistemas/01-cuentas-y-acceso.md). Cámbialo en worldserver.conf.
+###############################################################################
+
+# Segundos para enviar CMSG_AUTH_SESSION tras conectar; después se cierra (R25).
+Accounts.AuthTimeoutSeconds = 10
+# Cada cuánto se desactivan las suspensiones y silencios caducados (R33).
+Accounts.SanctionCheckSeconds = 60

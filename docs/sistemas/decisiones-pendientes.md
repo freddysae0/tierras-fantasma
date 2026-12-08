@@ -13,6 +13,7 @@ Lo que las specs de `docs/sistemas/` no pueden cerrar solas. Cada spec tiene su 
 | C5 | La v0.1 tiene un solo continente, pero cada raza tiene su isla natal y su zona inicial | `idea.md`, `razas.md`, `17` | Decidir: 8 zonas iniciales en un único continente en v0.1, o 2 continentes (uno por facción) |
 | C6 | Nombre de los gremios: "órdenes" (idea.md), "orden (hermandad)" (02), "hermandad" (15, 19) | varios | Elegir uno y unificar |
 | C7 | Alcance para hablar con PNJ: 4 casillas (10, 11) y 3 casillas (16, 17) | `10`, `11`, `16`, `17` | 4 en todas |
+| C9 | Atributos de los objetos: 09 usa los de `idea.md` (ataque, defensa, energía, vida, crítico, recuperación) y 03 los de WoW (fuerza, agilidad, aguante, intelecto, espíritu, puntuaciones). Hoy hay un puente en `ItemsService::stat_bonuses` | `09`, `03` | Pasar el catálogo de 09 a los atributos de 03, como WoW |
 | C8 | Pérdida de durabilidad al resucitar con la plañidera (25 %) no está en la spec de objetos (que solo recoge el 10 % por muerte) | `07`, `09` | Añadirla a 09 |
 
 ## 2. Decisiones de base (bloquean la v0.1)

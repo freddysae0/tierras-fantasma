@@ -7,7 +7,7 @@ extends Node2D
 const MOBS_DIR := "res://assets/mobs"
 const COLUMNS := 4
 const ROWS := 16
-const WALK_FPS := 8.0
+const WALK_FPS := 6.0
 ## Creature template -> art. Provisional until the creature data of spec 08
 ## reaches the client (then the template will say its art).
 const ART_BY_TEMPLATE := {1: "mob.boar", 2: "mob.wolf"}
@@ -17,6 +17,7 @@ var moving := false
 var _sprite: Sprite2D
 var _fallback: CharacterPreview
 var _time := 0.0
+var _walk_time := 0.0
 
 
 func setup(template_id: int) -> void:
@@ -49,5 +50,6 @@ func _process(delta: float) -> void:
 	if _fallback != null:
 		_fallback.facing = facing
 		return
-	var column := int(_time * WALK_FPS) % COLUMNS if moving else 0
+	_walk_time = _walk_time + delta if moving else 0.0
+	var column := int(_walk_time * WALK_FPS) % COLUMNS if moving else 0
 	_sprite.frame_coords = Vector2i(column, walk_row(facing))

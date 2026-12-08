@@ -27,6 +27,7 @@ var inventory: InventoryState
 var menu := PanelContainer.new()
 var loading := UiKit.label("WORLD_LOADING", "Loading")
 var _bell := UiKit.dynamic_label("Bell")
+var _combat := UiKit.label("HUD_IN_COMBAT", "InCombat")
 
 
 func setup(unit_state: UnitState, chat_controller: ChatController, battle_controller: BattleController, view: WorldView, my_guid: int) -> void:
@@ -50,6 +51,9 @@ func setup(unit_state: UnitState, chat_controller: ChatController, battle_contro
 	battle.bell_warning.connect(func(minutes: int) -> void:
 		errors.show_message(tr("BATTLE_BELL_WARNING").format({"minutes": minutes}), "gold"))
 	battle.result_received.connect(_on_battle_result)
+	battle.honor_updated.connect(func(f: Dictionary) -> void:
+		if f["delta"] != 0:
+			system_line(tr("BATTLE_HONOR_GAINED").format({"amount": f["delta"], "total": f["honor_total"]})))
 	battle.chronicle_received.connect(func(_id: int, text: String) -> void: system_line(tr("BATTLE_CHRONICLE") + "\n" + text))
 
 
@@ -58,6 +62,10 @@ func _ready() -> void:
 	player_frame.name = "PlayerFrame"
 	player_frame.position = Vector2(6, 4)
 	add_child(player_frame)
+	_combat.position = Vector2(56, 50)
+	_combat.modulate = UiTheme.color("error")
+	_combat.visible = false
+	add_child(_combat)
 	target_frame.name = "TargetFrame"
 	target_frame.position = Vector2(184, 4)
 	add_child(target_frame)
@@ -146,9 +154,6 @@ func setup_inventory(state: InventoryState) -> void:
 	inventory = state
 	bags_window.setup(state)
 	state.failed.connect(errors.show_message)
-	state.item_received.connect(func(entry: int, count: int) -> void:
-		var t := state.template(entry)
-		system_line(tr("BAGS_RECEIVED").format({"name": t.get("name", "?"), "count": count})))
 
 
 func _open_options() -> void:
@@ -171,6 +176,17 @@ func blocks_movement() -> bool:
 	return chat_frame.is_typing() or menu.visible or options_window.visible
 
 
+func set_in_combat(on: bool) -> void:
+	_combat.visible = on
+
+
+func any_window_open() -> bool:
+	for w in [options_window, battle_window, character_window, bags_window, map_window]:
+		if w.visible:
+			return true
+	return menu.visible
+
+
 func set_target(guid: int) -> void:
 	target_frame.setup(state, guid)
 
@@ -181,9 +197,6 @@ func handle_key(event: InputEvent) -> bool:
 			if w.visible:
 				w.close()
 				return true
-		if target_frame.guid != 0:
-			set_target(0)
-			return true
 		menu.visible = not menu.visible
 		return true
 	if chat_frame.is_typing():
@@ -207,8 +220,11 @@ func _on_battle_result(f: Dictionary) -> void:
 	var text := tr("BATTLE_RESULT_HEADER")
 	for b in f["brechas"]:
 		var key := "BATTLE_RESULT_CHANGED" if b["old_owner"] != b["new_owner"] else "BATTLE_RESULT_HELD"
-		text += "\n" + tr(key).format({"region": b["region_name"], "faction": GameData.faction_name(b["new_owner"])})
+		text += "\n" + tr(key).format({"region": BattleWindow.brecha_name(b), "faction": GameData.faction_name(b["new_owner"])})
 	if f["participated"]:
+		text += "\n" + tr("BATTLE_RESULT_WON" if f["won"] else "BATTLE_RESULT_LOST")
+		if f["fallen"]:
+			text += " " + tr("BATTLE_RESULT_FALLEN")
 		text += "\n" + tr("BATTLE_RESULT_PERSONAL").format({"xp": f["xp"], "honor": f["honor"]})
 	system_line(text)
 	battle.ask_chronicle(f["battle_id"])

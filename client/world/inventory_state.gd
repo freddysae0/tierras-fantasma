@@ -2,15 +2,15 @@ class_name InventoryState
 extends RefCounted
 ## What the character carries (10-inventario-y-equipo.md) and the item
 ## templates it has seen (09-objetos.md). Filled only from the server: a move
-## is a request, and the window shows the result when SMSG_INVENTORY_DELTA
-## arrives (or goes back to the server's state on SMSG_INVENTORY_CHANGE_FAILURE).
+## is a request, and the window shows the result when SMSG_INVENTORY_UPDATE
+## arrives (or goes back to the server's state on SMSG_INVENTORY_ERROR).
 
 signal changed
 signal template_arrived(entry: int)
 signal failed(text_key: String)
-signal item_received(entry: int, count: int)
 
-## Address ranges when container = 0 (10, R1).
+## Address ranges when container = 0 (10, R1): 17 equipment slots, 4 bag
+## slots, a backpack of 16.
 const EQUIPMENT_SLOTS := 17
 const BAG_SLOT_START := 17
 const BACKPACK_START := 21
@@ -18,10 +18,18 @@ const BACKPACK_SIZE := 16
 ## inventory_type -> equipment slots that accept it (10, slot table).
 const SLOTS_FOR_TYPE := {1: [0], 2: [1], 3: [2], 4: [3], 5: [4], 6: [5], 7: [6], 8: [7], 9: [8], 10: [9],
 	11: [10, 11], 12: [12, 13], 13: [14, 15], 14: [14], 15: [14], 16: [15], 17: [15], 18: [16], 19: [16], 20: [17, 18, 19, 20]}
+## Quality from which destroying asks for confirmation (uncommon, R15).
+const QUALITY_UNCOMMON := 2
 
 var world: Transport
-var slots := {}  # Vector2i(container, slot) -> instance fields
-var templates := {}  # entry -> SMSG_ITEM_QUERY_RESPONSE fields
+## Vector2i(container, slot) -> {container, slot, item_guid, item_id, count}
+var slots := {}
+## container -> size
+var containers := {}
+## item_guid -> SMSG_ITEM_INSTANCE_DATA fields (durability, bound…)
+var instances := {}
+## entry -> SMSG_ITEM_QUERY_RESPONSE fields (found = 0 kept too: never asked again)
+var templates := {}
 var _asked := {}
 var _next_request := 1
 var _dispatcher := PacketDispatcher.new()
@@ -30,15 +38,22 @@ var _dispatcher := PacketDispatcher.new()
 func _init(world_connection: Transport) -> void:
 	world = world_connection
 	_dispatcher.state = Opcodes.STATE_IN_WORLD
-	_dispatcher.register(Opcodes.SMSG_INVENTORY_SNAPSHOT, _on_snapshot)
-	_dispatcher.register(Opcodes.SMSG_INVENTORY_DELTA, _on_delta)
-	_dispatcher.register(Opcodes.SMSG_INVENTORY_CHANGE_FAILURE, func(f: Dictionary) -> void:
-		failed.emit("INV_%s" % Opcodes.InventoryError.find_key(f["error"]).trim_prefix("INV_"))
-		changed.emit())
+	_dispatcher.register(Opcodes.SMSG_INVENTORY_FULL, _on_full)
+	_dispatcher.register(Opcodes.SMSG_INVENTORY_UPDATE, _on_update)
+	_dispatcher.register(Opcodes.SMSG_INVENTORY_ERROR, func(f: Dictionary) -> void:
+		failed.emit(Opcodes.InventoryError.find_key(f["error"]))
+		changed.emit())  # nothing changed: redraw the server's state
 	_dispatcher.register(Opcodes.SMSG_ITEM_QUERY_RESPONSE, _on_template)
-	_dispatcher.register(Opcodes.SMSG_ITEM_PUSH_RESULT, func(f: Dictionary) -> void:
-		template(f["entry"])
-		item_received.emit(f["entry"], f["count"]))
+	_dispatcher.register(Opcodes.SMSG_ITEM_INSTANCE_DATA, func(f: Dictionary) -> void:
+		instances[f["item_guid"]] = f
+		changed.emit())
+	_dispatcher.register(Opcodes.SMSG_DURABILITY_UPDATE, func(f: Dictionary) -> void:
+		for item in f["items"]:
+			var data: Dictionary = instances.get(item["item_guid"], {})
+			data["durability"] = item["durability"]
+			data["max_durability"] = item["max_durability"]
+			instances[item["item_guid"]] = data
+		changed.emit())
 	world.packet_received.connect(_dispatcher.dispatch)
 
 
@@ -50,12 +65,24 @@ func item_at(container: int, slot: int) -> Dictionary:
 	return slots.get(Vector2i(container, slot), {})
 
 
-## The template of an item, asking the server the first time (cached).
+## The template of an item, asking the server the first time (cached, also
+## when it does not exist: found = 0 is never asked again).
 func template(entry: int) -> Dictionary:
 	if not templates.has(entry) and not _asked.has(entry):
 		_asked[entry] = true
 		world.send_fields(Opcodes.CMSG_ITEM_QUERY, {"entry": entry})
-	return templates.get(entry, {})
+	var t: Dictionary = templates.get(entry, {})
+	return t if int(t.get("found", 0)) == 1 else {}
+
+
+func instance(item_guid: int) -> Dictionary:
+	return instances.get(item_guid, {})
+
+
+## Broken = durability 0 with a maximum above 0 (09): drawn in red.
+func is_broken(item_guid: int) -> bool:
+	var data := instance(item_guid)
+	return int(data.get("max_durability", 0)) > 0 and int(data.get("durability", 1)) == 0
 
 
 func move(src: Vector2i, dst: Vector2i) -> void:
@@ -75,7 +102,7 @@ func split(src: Vector2i, dst: Vector2i, count: int) -> void:
 		"src_item_guid": item["item_guid"], "dst_container": dst.x, "dst_slot": dst.y, "count": count})
 
 
-## Right click: equip what can be equipped; take off what is equipped.
+## Right click (as in WoW): equip what can be equipped; take off what is equipped.
 func use_slot(at: Vector2i) -> void:
 	var item := item_at(at.x, at.y)
 	if item.is_empty():
@@ -83,9 +110,8 @@ func use_slot(at: Vector2i) -> void:
 	var fields := {"request_id": _request_id(), "src_container": at.x, "src_slot": at.y, "src_item_guid": item["item_guid"]}
 	if at.x == 0 and at.y < EQUIPMENT_SLOTS:
 		world.send_fields(Opcodes.CMSG_AUTOSTORE_ITEM, fields)
-	elif int(template(item["entry"]).get("inventory_type", 0)) > 0:
-		fields["confirm_bind"] = 1
-		world.send_fields(Opcodes.CMSG_AUTOEQUIP_ITEM, fields)
+	elif int(template(item["item_id"]).get("inventory_type", 0)) > 0:
+		world.send_fields(Opcodes.CMSG_EQUIP_ITEM, fields)
 
 
 func destroy(at: Vector2i, confirm: bool) -> void:
@@ -99,30 +125,34 @@ func destroy(at: Vector2i, confirm: bool) -> void:
 ## Whether destroying it needs a confirmation (uncommon or better, R15).
 func needs_destroy_confirm(at: Vector2i) -> bool:
 	var item := item_at(at.x, at.y)
-	return not item.is_empty() and int(template(item["entry"]).get("quality", 0)) >= Opcodes.ItemQuality.QUALITY_UNCOMMON
+	return not item.is_empty() and int(template(item["item_id"]).get("quality", 0)) >= QUALITY_UNCOMMON
 
 
+## request_id grows with every request (10).
 func _request_id() -> int:
 	_next_request += 1
 	return _next_request
 
 
-func _on_snapshot(f: Dictionary) -> void:
+func _on_full(f: Dictionary) -> void:
 	slots.clear()
+	_apply(f)
+
+
+func _on_update(f: Dictionary) -> void:
+	_apply(f)
+
+
+func _apply(f: Dictionary) -> void:
+	for c in f["containers"]:
+		containers[c["container"]] = c["size"]
 	for s in f["slots"]:
-		slots[Vector2i(s["container"], s["slot"])] = s
-		template(s["entry"])
-	changed.emit()
-
-
-func _on_delta(f: Dictionary) -> void:
-	for s in f["changes"]:
 		var at := Vector2i(s["container"], s["slot"])
 		if s["item_guid"] == 0:
 			slots.erase(at)
 		else:
 			slots[at] = s
-			template(s["entry"])
+			template(s["item_id"])
 	changed.emit()
 
 

@@ -14,6 +14,11 @@ var is_local := false
 var _preview: Node2D  # LpcCharacter (players) or MobSprite (creatures): both have facing and moving
 var _name_label: Label
 var _snapshots: Array = []  # [msec, Vector2 tiles, facing]
+## Positions change every server tick (50 ms) but frames are drawn at 60 fps:
+## a unit counts as walking while it moved in the last MOVING_HOLD_MS, so the
+## walk animation does not flicker between standing and walking frames.
+const MOVING_HOLD_MS := 150
+var _last_moved_msec := -100000
 
 
 func setup(create_fields: Dictionary, local: bool) -> void:
@@ -55,9 +60,7 @@ func push_snapshot(x: float, y: float, facing: int) -> void:
 
 ## Local player: placed directly from the prediction.
 func set_local_position(tiles: Vector2, facing: int) -> void:
-	var new_position := (tiles * TerrainData.TILE_PIXELS).round()
-	_preview.moving = new_position != position
-	position = new_position
+	_place((tiles * TerrainData.TILE_PIXELS).round())
 	_preview.facing = facing
 
 
@@ -77,10 +80,16 @@ func _process(_delta: float) -> void:
 		to = from
 	var t := 0.0 if to == from else clampf(float(render_time - from[0]) / float(to[0] - from[0]), 0.0, 1.0)
 	var tiles: Vector2 = (from[1] as Vector2).lerp(to[1], t)
-	var new_position := (tiles * TerrainData.TILE_PIXELS).round()
-	_preview.moving = new_position != position
-	position = new_position
+	_place((tiles * TerrainData.TILE_PIXELS).round())
 	_preview.facing = to[2]
+
+
+func _place(new_position: Vector2) -> void:
+	var now := Time.get_ticks_msec()
+	if new_position != position:
+		_last_moved_msec = now
+	position = new_position
+	_preview.moving = now - _last_moved_msec < MOVING_HOLD_MS
 
 
 ## The position in tiles where it is drawn now.

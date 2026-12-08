@@ -26,11 +26,8 @@ int main(int argc, char** argv) {
     auto db = tf::db::open_and_migrate("auth", config.get_string("Database.Auth", "auth.db"), exe_dir, config);
     if (!db) return 1;
 
-    tf::auth::AuthSettings settings;
-    settings.client_version = static_cast<std::uint32_t>(config.get_int("Auth.ClientVersion", 1));
-    settings.session_idle_seconds = config.get_int("Auth.SessionIdleSeconds", 300);
-    settings.ticket_seconds = config.get_int("Auth.TicketSeconds", 60);
-    tf::auth::AuthService service(std::move(db), settings);
+    tf::auth::AuthService service(std::move(db), tf::auth::settings_from_config(config));
+    const auto maintenance_every = std::chrono::seconds(config.get_int("Auth.MaintenanceIntervalSeconds", 60));
 
     tf::auth::ListenSettings listen;
     listen.bind_address = config.get_string("Auth.BindAddress", "127.0.0.1");
@@ -45,8 +42,15 @@ int main(int argc, char** argv) {
     tf::log::info("server.started", {{"version", TF_VERSION}, {"port", server.port()}, {"tls", server.tls()}});
 
     const auto start = std::chrono::steady_clock::now();
+    auto last_maintenance = start;
     while (!tf::shutdown_requested()) {
-        if (options->run_seconds && std::chrono::steady_clock::now() - start >= std::chrono::seconds(*options->run_seconds)) break;
+        const auto now = std::chrono::steady_clock::now();
+        if (options->run_seconds && now - start >= std::chrono::seconds(*options->run_seconds)) break;
+        // Expired suspensions (01 R33), deletions after the grace period (R40)...
+        if (now - last_maintenance >= maintenance_every) {
+            service.run_maintenance();
+            last_maintenance = now;
+        }
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
     server.stop();

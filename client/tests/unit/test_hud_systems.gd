@@ -95,16 +95,18 @@ func test_battle_state_and_choice() -> void:
 	var veil: Dictionary = battle.state["brechas"][0]  # owned by the Veil
 	assert_eq(veil["can_attack"], 1)
 	assert_eq(veil["can_defend"], 0)
-	battle.choose(veil["brecha_id"], Opcodes.BattleSide.SIDE_DEFEND)
+	assert_false(battle.has_choice())
+	battle.choose(veil["brecha_id"], Opcodes.BattleSide.BATTLE_SIDE_DEFENSE)
 	world.poll()
 	assert_eq(results.back(), ["BATTLE_CHOICE_INVALID_BRECHA", true])
-	battle.choose(veil["brecha_id"], Opcodes.BattleSide.SIDE_ATTACK)
+	battle.choose(veil["brecha_id"], Opcodes.BattleSide.BATTLE_SIDE_ATTACK)
 	world.poll()
 	assert_eq(results.back(), ["BATTLE_CHOICE_SAVED", false])
-	assert_eq(battle.state["choice_side"], Opcodes.BattleSide.SIDE_ATTACK)
+	assert_true(battle.has_choice())
 	battle.cancel()
 	world.poll()
 	assert_eq(results.back(), ["BATTLE_CHOICE_CANCELLED", false])
+	assert_false(battle.has_choice())
 
 
 func test_low_level_cannot_choose() -> void:
@@ -114,13 +116,83 @@ func test_low_level_cannot_choose() -> void:
 	battle.choice_result.connect(func(k: String, e: bool) -> void: results.append(k))
 	battle.refresh()
 	world.poll()
-	battle.choose(battle.state["brechas"][1]["brecha_id"], Opcodes.BattleSide.SIDE_ATTACK)
+	battle.choose(battle.state["brechas"][1]["brecha_id"], Opcodes.BattleSide.BATTLE_SIDE_ATTACK)
 	world.poll()
 	assert_eq(results.back(), "BATTLE_CHOICE_LEVEL_TOO_LOW")
 
 
 func test_countdown_format() -> void:
 	assert_eq(BattleController.format_countdown(3 * 3600 + 5 * 60 + 9), "3:05:09")
+
+
+func test_countdown_uses_the_bell_time_not_the_local_clock() -> void:
+	var battle := BattleController.new(world)
+	# The server says: bell at 10000, 3600 s left -> its clock read 6400.
+	battle._on_state({"bell_at_utc": 10000, "seconds_left": 3600, "status": 0, "brechas": [], "choice_brecha_id": 0, "choice_side": 0})
+	assert_almost_eq(battle.seconds_left(), 3600, 1)
+
+
+# --- Combat (05) --------------------------------------------------------------
+
+func test_attacking_a_creature_until_it_dies() -> void:
+	_login()
+	var combat := CombatController.new(world, 1)
+	var units := UnitState.new(world)
+	var damage: Array = []
+	var combat_states: Array = []
+	var xp: Array = []
+	combat.damage.connect(func(f: Dictionary) -> void: damage.append(f))
+	combat.combat_changed.connect(func(on: bool) -> void: combat_states.append(on))
+	units.xp_gained.connect(func(a: int, _s: int) -> void: xp.append(a))
+	var boar: Dictionary = server.npcs.filter(func(n: Dictionary) -> bool: return n["type"] == Opcodes.ObjectType.OBJECT_CREATURE)[0]
+	var me: Dictionary = world.conn["character"]
+	me["x"] = boar["x"] + 1.0  # stand next to it
+	me["y"] = boar["y"]
+	combat.attack(boar["guid"])
+	world.poll()
+	assert_eq(combat.attacking, boar["guid"])
+	assert_eq(combat_states, [true])
+	world.conn["last_tick_msec"] = -1
+	var now := 0
+	server.update(world.conn, now)
+	for i in 4000:  # up to 200 s of game time, driven by hand
+		now += 50
+		me["x"] = boar["x"] + 1.0
+		me["y"] = boar["y"]
+		for reply in server.update(world.conn, now):
+			var payload := PacketCodec.write_fields(reply[0], reply[1])
+			combat._dispatcher.dispatch(reply[0], payload)
+			units.dispatch(reply[0], payload)
+		if boar.get("dead", false):
+			break
+	assert_true(boar.get("dead", false), "the boar dies")
+	assert_gt(damage.size(), 0)
+	assert_true(damage.any(func(f: Dictionary) -> bool: return f["attacker_guid"] == 1))
+	assert_eq(combat.attacking, 0, "the attack stops when it dies")
+	assert_eq(combat_states.back(), false, "out of combat")
+	assert_eq(xp.size(), 1, "experience for the kill")
+
+
+func test_attacking_out_of_range_says_so() -> void:
+	_login()
+	var combat := CombatController.new(world, 1)
+	var errors: Array = []
+	combat.swing_error.connect(func(k: String) -> void: errors.append(k))
+	var boar: Dictionary = server.npcs.filter(func(n: Dictionary) -> bool: return n["type"] == Opcodes.ObjectType.OBJECT_CREATURE)[0]
+	world.conn["character"]["x"] = boar["x"] + 10.0
+	combat.attack(boar["guid"])
+	world.poll()
+	world.conn["last_tick_msec"] = -1
+	server.update(world.conn, 0)
+	for reply in server.update(world.conn, 100):
+		combat._dispatcher.dispatch(reply[0], PacketCodec.write_fields(reply[0], reply[1]))
+	assert_true(errors.has("SWING_NOT_IN_RANGE"))
+
+
+func test_damage_text() -> void:
+	assert_eq(CombatController.damage_text({"hit_result": Opcodes.AttackHitResult.HIT_NORMAL, "amount": 7, "critical": 0}), "7")
+	assert_eq(CombatController.damage_text({"hit_result": Opcodes.AttackHitResult.HIT_CRIT, "amount": 14, "critical": 1}), "14!")
+	assert_eq(CombatController.damage_text({"hit_result": Opcodes.AttackHitResult.HIT_MISS, "amount": 0, "critical": 0}), "Fallo")
 
 
 # --- Units and experience ----------------------------------------------------
@@ -133,7 +205,7 @@ func test_health_power_xp_and_stats_on_login() -> void:
 	world.poll()
 	var me := units.unit(1)
 	assert_eq(me["health"], me["health_max"])
-	assert_eq(me["power_type"], Opcodes.PowerType.POWER_RAGE, "warriors use rage")
+	assert_eq(me["power_type"], 2, "warriors use rage (03: 2 = rage)")
 	assert_eq(me["power"], 0, "rage starts empty")
 	assert_eq(units.level, 12)
 	assert_eq(units.stats["stats"].size(), 5)

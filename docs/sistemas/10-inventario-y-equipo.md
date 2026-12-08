@@ -1,6 +1,6 @@
 # Inventario y equipo
 
-> **Estado:** spec, sin implementar. · **Versión del juego:** v0.1 (ranuras de equipo, mochila, bolsas, mover, dividir, apilar, destruir, equipar, aspecto LPC) · v0.2 (banco con bolsas, inspeccionar a otro jugador) · **Depende de:** objetos (`09-objetos.md`), personajes y clases, combate, moneda (`11-moneda-vendedores-y-comercio.md`), arte LPC (`docs/arte/guia-de-arte.md`).
+> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 (ranuras de equipo, mochila, bolsas, mover, dividir, apilar, destruir, equipar, aspecto LPC) · v0.2 (banco con bolsas, inspeccionar a otro jugador) · **Depende de:** objetos (`09-objetos.md`), personajes y clases, combate, moneda (`11-moneda-vendedores-y-comercio.md`), arte LPC (`docs/arte/guia-de-arte.md`).
 
 ## Qué es
 Dónde lleva el personaje sus cosas y qué lleva puesto. El jugador abre la mochila y las bolsas, arrastra objetos entre casillas, divide pilas, tira lo que no quiere, se pone y se quita armas y armaduras, y deja lo que sobra en el banco de una capital. Lo que lleva equipado se ve encima del personaje (capas del generador LPC) y cambia sus estadísticas, su animación de ataque y lo que aporta en las batallas por las Brechas.
@@ -129,6 +129,15 @@ R32. Cada tipo de casilla tiene en la interfaz un nombre en español leído de l
 - **`character_inventory`**: `character_guid` BIGINT, `bag_guid` BIGINT (0 = el personaje), `slot` SMALLINT, `item_guid` BIGINT PK. UNIQUE (`character_guid`, `bag_guid`, `slot`). FK `item_guid` → `item_instance.guid`. CHECK de rango de `slot` cuando `bag_guid` = 0 (0-83).
 - **`characters.bank_bag_slots`** SMALLINT (0-7).
 - La recompra se guarda en `character_inventory` (casillas 72-83) para no perderla si el servidor cae, y se vacía al desconectar.
+
+## Implementación v0.1 (decisiones)
+Código en `server/src/game/systems/s10_inventory/`; documento ODD en [`odd/tasks/sistema-10-inventory.md`](../../odd/tasks/sistema-10-inventory.md).
+- **Opcodes reales** (`shared/protocol/opcodes/10-inventory.json`): `SMSG_INVENTORY_FULL` (en vez de `SMSG_INVENTORY_SNAPSHOT`), `SMSG_INVENTORY_UPDATE` (en vez de `SMSG_INVENTORY_DELTA`), `SMSG_INVENTORY_ERROR` (en vez de `SMSG_INVENTORY_CHANGE_FAILURE`, enum `InventoryError` con prefijo `INV_`), `CMSG_SWAP_ITEM`, `CMSG_SPLIT_ITEM`, `CMSG_EQUIP_ITEM` (el `CMSG_AUTOEQUIP_ITEM` de la tabla, sin `confirm_bind` hasta que 09 exponga la vinculación), `CMSG_AUTOSTORE_ITEM` y `CMSG_DESTROY_ITEM`. Ambos mensajes del servidor llevan el tamaño de cada contenedor.
+- **`character_inventory`**: `item_guid` (PK), `owner_guid`, `bag`, `slot`, `item_id`, `count`. `bag` es el `container` del protocolo (0 personaje, 1-4 bolsas equipadas), no el guid de la bolsa: una bolsa con contenido no se mueve (R13), así que el índice es estable. Cantidad y plantilla se guardan aquí; el resto de la instancia (durabilidad, vinculación) es de 09.
+- **Guardado**: el `CharacterPart` reescribe las filas del personaje dentro de la transacción de guardado del `CharacterStore`. La cola propia de 1 s (R21-R22) llega con la persistencia (24).
+- **Reglas de ranura, dos armas y equipo inicial** en `server/data/s10_inventory/inventory.json`. El equipo inicial se entrega en el primer login (`PlayerEnteredWorld.first_login`) y se equipa lo marcado con `equip`.
+- `add_item`, `remove_item`, `count_item` y `free_slots` solo usan mochila y bolsas. `average_item_level` = suma de las 17 ranuras / 17; un arma a dos manos cuenta también por la mano secundaria vacía.
+- Pendiente para v0.2 o cuando existan sus dependencias: banco y recompra (R17-R19), bolsas especializadas (R14), bloqueo (R20), único equipado y vinculación (09 R12, R16), registro `item_ledger` al destruir (R15, tabla de 09), reinicio del temporizador de ataque (R9, lo hace 05 escuchando `ItemEquipped`), aspecto visible (R27, sistema 21) e inspección (R30).
 
 ## Mensajes cliente-servidor
 | Opcode | Dirección | Estado de sesión | Contenido | Validación del servidor |

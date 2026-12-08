@@ -1,6 +1,6 @@
 # Atributos y recursos
 
-> **Estado:** spec, sin implementar. · **Versión del juego:** v0.1 (atributos, salud, maná, ira, energía, foco) / v0.2 (formas del druida, Temple del monje si el monje no entra en v0.1) · **Depende de:** personajes (`02-personajes.md`: raza, clase, tabla `characters`), objetos ([09](09-objetos.md)) e inventario y equipo (`10-inventario-y-equipo.md`: bonos de atributos), [04 · Experiencia y niveles](04-experiencia-y-niveles.md), [05 · Combate](05-combate.md), [06 · Habilidades, talentos y auras](06-habilidades-talentos-y-auras.md)
+> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 (atributos, salud, maná, ira, energía, foco) / v0.2 (formas del druida, Temple del monje si el monje no entra en v0.1) · **Depende de:** personajes (`02-personajes.md`: raza, clase, tabla `characters`), objetos ([09](09-objetos.md)) e inventario y equipo (`10-inventario-y-equipo.md`: bonos de atributos), [04 · Experiencia y niveles](04-experiencia-y-niveles.md), [05 · Combate](05-combate.md), [06 · Habilidades, talentos y auras](06-habilidades-talentos-y-auras.md)
 
 ## Qué es
 Los números que definen a un personaje: cinco **atributos primarios** (Fuerza, Agilidad, Aguante, Intelecto y Espíritu), los **atributos secundarios** que salen de ellos y del equipo (poder de ataque, crítico, esquiva, armadura…), la **salud** y el **recurso de clase** con el que se pagan las habilidades (maná, ira, energía o foco). El jugador los ve en la hoja de personaje y en las barras de salud y recurso. El servidor los calcula siempre; el cliente solo los enseña.
@@ -222,6 +222,19 @@ Los atributos derivados no se guardan. El equipo ya está en las tablas de inven
 16. Un cliente modificado envía un paquete inventado con atributos: no existe ese opcode en estado `in_world` y se descarta y registra.
 17. Ventaja: 3 puntos, 10 s fuera de combate, después baja 1 cada 2 s hasta 0.
 18. Conversión de puntuación: 46 de puntuación de crítico a nivel 30 con `points_per_percent` 23 → +2 %.
+
+## Implementación v0.1 (decisiones tomadas al implementar)
+Código en `server/src/game/systems/s03_stats/`; documento ODD en [`odd/tasks/sistema-03-atributos-y-recursos.md`](../../odd/tasks/sistema-03-atributos-y-recursos.md).
+- **Datos como JSON**, no tablas `world`: `server/data/s03_stats/` con `class_level_stats.json`, `stat_conversion.json`, `combat_ratings.json` y `creature_level_stats.json` (generados por `tools/stats/gen_s03_stats.py`), y `classes.json`, `races.json`, `power_types.json` (con las constantes de R20) y `creature_ranks.json` (escritos a mano). Los valores de `stat_conversion` y `combat_rating_per_level` no venían en la spec: a nivel 60, 20 de Agilidad por 1 % de crítico (pícaro 29, cazador 33, monje 25), unos 60 de Intelecto por 1 % de crítico de hechizos, 20 de Agilidad por 1 % de esquiva (pícaro 14,5, monje 15, cazador 26,5); a nivel 1, la quinta parte. Puntuaciones: 46 puntos por 1 % de crítico a nivel 60, lineal con el nivel y suelo en el nivel 10 (así se cumple el caso 18).
+- **Enum de recursos** del contrato `IUnitStats`: `none=0, mana=1, rage=2, energy=3, focus=4` (distinto de la tabla `power_type_template` de arriba, que empezaba en maná = 0). Es el valor que viaja en los paquetes.
+- **Mensajes:** `SMSG_UNIT_STATS` (0x0300) es el `SMSG_STATS_UPDATE` de la spec. `SMSG_UNIT_HEALTH` (0x0301) reúne `SMSG_HEALTH_UPDATE` y `SMSG_POWER_UPDATE`, y se envía a todos los que ven a la unidad, recurso incluido (como WoW, cuyo marco de objetivo muestra el maná). `CMSG_REQUEST_STATS` (0x0302), `CMSG_STAND_STATE_CHANGE` (0x0303) y `SMSG_STAND_STATE_UPDATE` (0x0304). `CMSG_SHAPESHIFT` queda para la v0.2.
+- **Persistencia en tabla propia** `character_stats` (guid, health, power, power_secondary, saved_at), no en columnas de `characters`, por la regla de sistemas en paralelo. Al volver se aplica la regeneración pendiente fuera de combate: ticks de 2 s desde `saved_at`.
+- **Criaturas:** `IUnitStats::init_creature(criatura, nivel, rango, mods)` usa la salud, maná, armadura y poder de ataque base por nivel de `creature_level_stats.json` y el multiplicador de salud del rango (×1, ×3, ×4, ×15, ×1,5), por los modificadores de plantilla que pase 08. Fuera de combate recuperan un 20 % de la salud por tic (100 % en 10 s, R15 de 08).
+- **Ira por golpe:** el evento `DamageDealt` no dice con qué mano se golpea; en v0.1 cuenta siempre como mano principal (con la velocidad del arma de la ranura 14, o 2,0 s sin arma). El daño de habilidades (`spell_id` ≠ 0) no da ira al atacante. 03 da la ira escuchando `DamageDealt`: 05 no debe darla otra vez.
+- **Combate:** se pregunta a `ICombat::in_combat`; si 05 no está, se usan los eventos `EnteredCombat`/`LeftCombat`.
+- **Ventaja y Temple:** el primer punto se pierde en el primer tic con 10 s fuera de combate.
+- **Redondeo:** salud y maná suben en enteros por tic (hacia abajo); energía, foco e ira se guardan con decimales y se muestran hacia abajo.
+- **Equipo:** se suman las ranuras 0-16 de 10 con `IItems::stat_bonuses`. La parada exige un arma en la mano principal y el bloqueo un escudo en la secundaria.
 
 ## Preguntas abiertas
 1. **Choque de nombres "energía":** `idea.md` llama *energía* al recurso que se gasta al recolectar y se recupera con el tiempo, y los bonos de trols, chamanes y monjes hablan de "recuperar energía". Este documento usa *energía* como recurso de combate del pícaro y el monje. Propuesta: renombrar el de recolección (por ejemplo, **Jornada** o **Vigor**) y dejar *energía* para el combate, como en WoW. ¿Lo cambiamos en `idea.md`?

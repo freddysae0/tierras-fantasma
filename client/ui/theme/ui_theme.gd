@@ -31,8 +31,9 @@ static func faction_color(faction: int) -> Color:
 	return color("neutral")
 
 
+## power_type as the server sends it (03): 0 none, 1 mana, 2 rage, 3 energy, 4 focus.
 static func power_color(power_type: int) -> Color:
-	return color(["power_mana", "power_rage", "power_focus", "power_energy"][clampi(power_type, 0, 3)])
+	return color(["power_bg", "power_mana", "power_rage", "power_energy", "power_focus"][clampi(power_type, 0, 4)])
 
 
 ## The 16 px bitmap font for titles, or null without art.

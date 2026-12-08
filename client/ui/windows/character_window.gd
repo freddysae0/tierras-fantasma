@@ -41,13 +41,18 @@ func _refresh() -> void:
 		child.queue_free()
 	if state.stats.is_empty():
 		return
-	for s in state.stats["stats"]:
-		_row("STAT_%s" % Opcodes.StatType.find_key(s["stat"]), str(s["total"]) + ("" if s["total"] == s["base"] else " (%d)" % s["base"]))
+	# SMSG_UNIT_STATS (03): 5 primaries in the order strength, agility,
+	# stamina, intellect, spirit; percentages already in %.
+	var names := ["STAT_STRENGTH", "STAT_AGILITY", "STAT_STAMINA", "STAT_INTELLECT", "STAT_SPIRIT"]
+	for i in mini(names.size(), state.stats["stats"].size()):
+		var s: Dictionary = state.stats["stats"][i]
+		_row(names[i], str(s["total"]) + ("" if s["total"] == s["base"] else " (%d)" % s["base"]))
+	_row("STAT_HEALTH", str(state.stats["max_health"]))
 	_row("STAT_ATTACK_POWER", str(state.stats["attack_power"]))
 	_row("STAT_SPELL_POWER", str(state.stats["spell_power"]))
 	_row("STAT_ARMOR", str(state.stats["armor"]))
-	_row("STAT_CRIT", "%.1f %%" % (state.stats["crit_milli"] / 1000.0))
-	_row("STAT_DODGE", "%.1f %%" % (state.stats["dodge_milli"] / 1000.0))
+	_row("STAT_CRIT", "%.1f %%" % state.stats["crit_melee"])
+	_row("STAT_DODGE", "%.1f %%" % state.stats["dodge"])
 
 
 func _row(key: String, value: String) -> void:
