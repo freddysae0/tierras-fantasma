@@ -143,8 +143,9 @@ struct Appearance : Component {
 };
 
 // Facing on the wire (SMSG_LOGIN_VERIFY_WORLD, SMSG_OBJECT_CREATE,
-// SMSG_MOVE_UPDATE): 0 down, 1 left, 2 right, 3 up. The Facing enum above
-// uses other values, so always convert with these two functions.
+// SMSG_MOVE_UPDATE): 0 down, 1 left, 2 right, 3 up. The Facing enum now has
+// the same values, but keep converting with these two functions: they are
+// the single place that knows the wire format.
 inline std::uint8_t facing_to_wire(Facing facing) {
     switch (facing) {
         case Facing::south: return 0;

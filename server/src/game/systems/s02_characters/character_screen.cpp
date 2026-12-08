@@ -2,6 +2,7 @@
 // list, name check, creation, deletion and the purge of deleted characters.
 #include "common/log.hpp"
 #include "common/metrics.hpp"
+#include "game/core/contracts/s22_terrain.hpp"
 #include "game/systems/s02_characters/characters.hpp"
 #include "game/world.hpp"
 
@@ -213,7 +214,16 @@ void Characters::handle_char_create(Session& session, Packet& packet) {
         std::int64_t guid = 0;
     };
     auto result = std::make_shared<Result>();
-    const StartPosition start = *data_.start(*race_id);
+    StartPosition start = *data_.start(*race_id);
+    // The generated world (22) knows where each race starts; the data file is
+    // the fallback for tests and for worlds without a generator.
+    if (auto* terrain = world_.services().get<ITerrain>()) {
+        if (auto poi = terrain->start_location(*race_id)) {
+            start.position.map_id = poi->map_id;
+            start.position.x = poi->x;
+            start.position.y = poi->y;
+        }
+    }
     const auto account = session.account_id();
     const auto faction = static_cast<int>(race->faction);
     const auto level = static_cast<int>(settings_.start_level);

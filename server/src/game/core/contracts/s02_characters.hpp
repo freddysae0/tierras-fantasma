@@ -11,17 +11,8 @@
 
 namespace tf {
 
-// LPC appearance chosen at creation (CMSG_CHAR_CREATE). Public component:
-// system 21 reads it for SMSG_OBJECT_CREATE. 02 fills it when the character
-// enters the world; nobody else writes it.
-struct Appearance : Component {
-    std::uint8_t body_type = 0;
-    std::uint8_t skin_tone = 0;
-    std::uint8_t head = 0;
-    std::uint8_t hair_style = 0;
-    std::uint8_t hair_color = 0;
-    std::uint8_t beard = 0;  // 0 = no beard
-};
+
+// Appearance (the 6 LPC fields) lives in game/core/entity.hpp, shared with 21.
 
 class ICharacters {
 public:

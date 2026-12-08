@@ -97,7 +97,6 @@ add_library(tf_game STATIC ${TF_GAME_CORE_SOURCES} ${TF_GAME_SYSTEM_SOURCES}
   ${CMAKE_BINARY_DIR}/generated/systems_registry.cpp)
 target_link_libraries(tf_game PUBLIC tf_common)
 # shared/data: catalogues read by both server and client (terrain.json...).
-target_compile_definitions(tf_game PUBLIC TF_SHARED_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../shared/data")
 tf_strict_warnings(tf_game)
 
 # ---------------------------------------------------------------------------
