@@ -19,6 +19,9 @@ var _snapshots: Array = []  # [msec, Vector2 tiles, facing]
 ## walk animation does not flicker between standing and walking frames.
 const MOVING_HOLD_MS := 150
 var _last_moved_msec := -100000
+var dead := false
+var lootable := false
+var ghost := false
 
 
 func setup(create_fields: Dictionary, local: bool) -> void:
@@ -65,7 +68,9 @@ func set_local_position(tiles: Vector2, facing: int) -> void:
 
 
 func _process(_delta: float) -> void:
-	if is_local or _snapshots.is_empty():
+	if lootable:
+		queue_redraw()
+	if is_local or _snapshots.is_empty() or dead:
 		return
 	var render_time := Time.get_ticks_msec() - INTERPOLATION_DELAY_MS
 	var from: Array = _snapshots[0]
@@ -90,6 +95,48 @@ func _place(new_position: Vector2) -> void:
 		_last_moved_msec = now
 	position = new_position
 	_preview.moving = now - _last_moved_msec < MOVING_HOLD_MS
+
+
+## Creature template info (08): the real name, subname and art.
+func apply_creature_template(t: Dictionary) -> void:
+	if t.is_empty() or not (_preview is MobSprite):
+		return
+	(_preview as MobSprite).setup(fields["template_id"], t.get("sprite_key", ""))
+	var name_text: String = t["name"]
+	if String(t.get("subname", "")) != "":
+		name_text += "
+<%s>" % t["subname"]
+	var rank_key: String = CreatureCache.RANK_KEYS.get(int(t.get("rank", 0)), "")
+	if rank_key != "":
+		name_text += " (%s)" % tr(rank_key)
+	_name_label.text = name_text
+
+
+## Dead units lie grey (07); a corpse we can loot sparkles (12).
+func set_dead(is_dead: bool) -> void:
+	dead = is_dead
+	_preview.modulate = Color(0.45, 0.45, 0.45) if dead else Color.WHITE
+	_preview.rotation_degrees = 90.0 if dead and _preview is MobSprite else 0.0
+	_preview.moving = false
+	queue_redraw()
+
+
+func set_lootable(can_loot: bool) -> void:
+	lootable = can_loot
+	queue_redraw()
+
+
+## Our ghost (07): translucent and grey.
+func set_ghost(is_ghost: bool) -> void:
+	ghost = is_ghost
+	_preview.modulate = Color(0.75, 0.85, 1.0, 0.55) if ghost else Color.WHITE
+
+
+func _draw() -> void:
+	if lootable:
+		var pulse := 0.6 + 0.4 * sin(Time.get_ticks_msec() / 200.0)
+		draw_circle(Vector2(0, -8), 3, Color(1.0, 0.9, 0.4, pulse))
+		draw_circle(Vector2(6, -14), 2, Color(1.0, 0.95, 0.6, pulse))
 
 
 ## The position in tiles where it is drawn now.

@@ -1,0 +1,35 @@
+class_name CreatureCache
+extends RefCounted
+## Creature templates (08): name, subname, rank and the art (sprite_key),
+## asked once per template_id with CMSG_CREATURE_QUERY and kept. found = 0
+## is kept too, so it is never asked again.
+
+signal arrived(entry: int)
+
+## rank (08): 0 normal, 1 elite, 2 rare elite, 3 boss, 4 rare.
+const RANK_KEYS := {1: "CREATURE_RANK_ELITE", 2: "CREATURE_RANK_RARE_ELITE", 3: "CREATURE_RANK_BOSS", 4: "CREATURE_RANK_RARE"}
+
+var world: Transport
+var templates := {}
+var _asked := {}
+var _dispatcher := PacketDispatcher.new()
+
+
+func _init(world_connection: Transport) -> void:
+	world = world_connection
+	_dispatcher.state = Opcodes.STATE_IN_WORLD
+	_dispatcher.register(Opcodes.SMSG_CREATURE_QUERY_RESPONSE, func(f: Dictionary) -> void:
+		templates[f["entry"]] = f
+		arrived.emit(f["entry"]))
+	world.packet_received.connect(_dispatcher.dispatch)
+
+
+## The template, asking for it the first time; {} until it arrives (or if it does not exist).
+func get_template(entry: int) -> Dictionary:
+	if entry == 0:
+		return {}
+	if not templates.has(entry) and not _asked.has(entry):
+		_asked[entry] = true
+		world.send_fields(Opcodes.CMSG_CREATURE_QUERY, {"entry": entry})
+	var t: Dictionary = templates.get(entry, {})
+	return t if int(t.get("found", 0)) == 1 else {}

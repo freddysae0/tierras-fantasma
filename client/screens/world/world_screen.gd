@@ -22,6 +22,10 @@ var chat: ChatController
 var battle: BattleController
 var inventory: InventoryState
 var combat: CombatController
+var creatures: CreatureCache
+var death: DeathController
+var loot: LootController
+var gossip: GossipController
 var hud := Hud.new()
 
 var _dispatcher := PacketDispatcher.new()
@@ -50,9 +54,23 @@ func _ready() -> void:
 	combat.damage.connect(_on_damage)
 	combat.swing_error.connect(hud.errors.show_message)
 	combat.combat_changed.connect(func(on: bool) -> void: hud.set_in_combat(on))
+	creatures = CreatureCache.new(Game.world)
+	creatures.arrived.connect(_on_creature_template)
+	death = DeathController.new(Game.world)
+	death.state_changed.connect(_on_death_state)
+	death.resurrected.connect(func(at: Vector2, map_id: int) -> void:
+		_on_teleport({"map_id": map_id, "x": at.x, "y": at.y, "facing": player.facing if player != null else 0,
+			"cause": Opcodes.TeleportCause.TELEPORT_SERVER}))
+	loot = LootController.new(Game.world)
+	loot.lootable_changed.connect(func(guid: int, can: bool) -> void:
+		var e: EntityView = view.views.get(guid)
+		if e != null:
+			e.set_lootable(can))
+	gossip = GossipController.new(Game.world)
 	add_child(hud)
 	hud.setup(units, chat, battle, view, my_guid)
 	hud.setup_inventory(inventory)
+	hud.setup_death_and_loot(death, loot, gossip)
 	hud.map_window.cache = controller.cache
 	hud.logout_requested.connect(func() -> void: Game.world.send_fields(Opcodes.CMSG_LOGOUT_REQUEST, {}))
 	hud.quit_requested.connect(func() -> void: Game.quit(0, "menu_quit"))
@@ -79,6 +97,17 @@ func _ready() -> void:
 	_dispatcher.register(Opcodes.SMSG_FROZEN_STATE, func(f: Dictionary) -> void:
 		_frozen = f["frozen"] == 1
 		hud.errors.show_message("WORLD_FROZEN" if _frozen else "WORLD_UNFROZEN", "gold"))
+	_dispatcher.register(Opcodes.SMSG_UNIT_DIED, func(f: Dictionary) -> void:
+		var e: EntityView = view.views.get(f["guid"])
+		if e != null and not e.is_local:
+			e.set_dead(true))
+	_dispatcher.register(Opcodes.SMSG_AI_REACTION, func(f: Dictionary) -> void:
+		var e: EntityView = view.views.get(f["guid"])
+		if e != null:
+			var key: String = {Opcodes.AiReaction.AI_REACTION_AGGRO: "COMBAT_AGGRO", Opcodes.AiReaction.AI_REACTION_FLEE: "COMBAT_FLEE",
+				Opcodes.AiReaction.AI_REACTION_EVADE: "COMBAT_EVADE"}.get(f["reaction"], "")
+			if key != "":
+				FloatingText.spawn(view.entities, e.position + Vector2(0, -60), tr(key), UiTheme.color("error"), true))
 	_dispatcher.register(Opcodes.SMSG_ZONE_CHANGED, func(f: Dictionary) -> void:
 		hud.errors.show_message(f["name"], "gold"))
 	Game.world.packet_received.connect(_dispatcher.dispatch)
@@ -109,6 +138,10 @@ func _on_object_created(fields: Dictionary) -> void:
 	var local: bool = fields["guid"] == my_guid
 	var entity := view.create_entity(fields, local)
 	units.add_unit(fields)
+	if fields["type"] == Opcodes.ObjectType.OBJECT_CREATURE:
+		entity.apply_creature_template(creatures.get_template(fields["template_id"]))
+		if loot.lootable.has(fields["guid"]):
+			entity.set_lootable(true)
 	if local:
 		player_view = entity
 		player = LocalPlayer.new(Vector2(fields["x"], fields["y"]), fields["speed"], fields["facing"])
@@ -156,13 +189,18 @@ func _process(delta: float) -> void:
 		player.tick(_input_direction())
 	player_view.set_local_position(player.position, player.facing)
 	hud.minimap.player_position = player.position
+	hud.player_position = player.position
+	if loot.is_open():
+		var corpse: EntityView = view.views.get(loot.loot["target_guid"])
+		if corpse == null or player.position.distance_to(corpse.tile_position()) > LootController.CLOSE_RANGE:
+			hud.loot_window.close()  # walked away: the window closes by itself (12)
 	hud.map_window.player_position = player.position
 	_update_status()
 
 
 ## Keyboard first; otherwise follow the route to the clicked point.
 func _input_direction() -> int:
-	if hud.blocks_movement() or _travelling or _frozen:
+	if hud.blocks_movement() or _travelling or _frozen or death.state == DeathController.State.DEAD:
 		_route.clear()
 		return 0
 	if _autowalk_left > 0.0:
@@ -214,11 +252,36 @@ func _right_click(at: Vector2) -> void:
 	if clicked == 0:
 		return
 	var e: EntityView = view.views[clicked]
-	if e.fields["type"] == Opcodes.ObjectType.OBJECT_CREATURE:
+	var type: int = e.fields["type"]
+	if e.dead and e.lootable:
+		if player.position.distance_to(e.tile_position()) <= LootController.OPEN_RANGE:
+			loot.open(clicked)
+		else:
+			hud.errors.show_message("LOOT_TOO_FAR")
+	elif type == Opcodes.ObjectType.OBJECT_NPC:
+		_set_target(clicked)
+		gossip.hello(clicked)  # also the spirit healer, as a ghost (07)
+	elif type == Opcodes.ObjectType.OBJECT_CREATURE and not e.dead and death.state == DeathController.State.ALIVE:
 		hud.set_target(clicked)
 		combat.attack(clicked)
 	else:
 		_set_target(clicked)
+
+
+func _on_creature_template(entry: int) -> void:
+	for guid in view.views:
+		var e: EntityView = view.views[guid]
+		if e.fields["type"] == Opcodes.ObjectType.OBJECT_CREATURE and e.fields["template_id"] == entry:
+			e.apply_creature_template(creatures.get_template(entry))
+
+
+func _on_death_state(state: DeathController.State) -> void:
+	if player_view != null:
+		player_view.set_ghost(state == DeathController.State.GHOST)
+		player_view.set_dead(state == DeathController.State.DEAD)
+	if state != DeathController.State.ALIVE:
+		combat.stop()
+		_set_target(0)
 
 
 func _on_damage(f: Dictionary) -> void:

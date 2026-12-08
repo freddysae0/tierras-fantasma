@@ -23,6 +23,15 @@ var character_window := CharacterWindow.new()
 var options_window := OptionsWindow.new()
 var bags_window := BagsWindow.new()
 var map_window := WorldMapWindow.new()
+var loot_window := LootWindow.new()
+var gossip_window := GossipWindow.new()
+var death: DeathController
+var _death_panel := PanelContainer.new()
+var _death_text := UiKit.dynamic_label("DeathText")
+var _release := UiKit.button("DEATH_RELEASE", func() -> void: death.release_spirit(), "Release")
+var _reclaim := UiKit.button("DEATH_RECLAIM", func() -> void: death.reclaim_corpse(), "Reclaim")
+## Our position, for the reclaim button (3 tiles from the corpse).
+var player_position := Vector2.ZERO
 var inventory: InventoryState
 var menu := PanelContainer.new()
 var loading := UiKit.label("WORLD_LOADING", "Loading")
@@ -131,8 +140,25 @@ func _ready() -> void:
 	bottom_right.add_child(UiKit.button("HUD_BAGS", func() -> void: bags_window.toggle(), "BagsButton"))
 	add_child(bottom_right)
 
-	for w in [battle_window, character_window, options_window, bags_window, map_window]:
+	for w in [battle_window, character_window, options_window, bags_window, map_window, loot_window, gossip_window]:
 		add_child(w)
+	_death_panel.name = "DeathPanel"
+	_death_panel.visible = false
+	_death_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_death_panel.position = Vector2(-140, 110)
+	_death_panel.custom_minimum_size = Vector2(280, 0)
+	var death_box := UiKit.vbox()
+	var death_title := UiKit.label("DEATH_TITLE")
+	UiTheme.style_title(death_title)
+	death_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	death_box.add_child(death_title)
+	_death_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_death_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	death_box.add_child(_death_text)
+	death_box.add_child(_release)
+	death_box.add_child(_reclaim)
+	_death_panel.add_child(death_box)
+	add_child(_death_panel)
 
 	loading.set_anchors_preset(Control.PRESET_CENTER)
 	add_child(loading)
@@ -156,6 +182,55 @@ func setup_inventory(state: InventoryState) -> void:
 	state.failed.connect(errors.show_message)
 
 
+## Death, loot and NPC talk arrive after setup (they need the world connection).
+func setup_death_and_loot(death_controller: DeathController, loot: LootController, gossip: GossipController) -> void:
+	death = death_controller
+	death.failed.connect(errors.show_message)
+	death.resurrect_offered.connect(_offer_resurrection)
+	loot_window.setup(loot, inventory)
+	loot.failed.connect(func(key: String) -> void:
+		if key != "LOOT_OK":
+			errors.show_message(key))
+	loot.money_received.connect(func(amount: int) -> void:
+		system_line(tr("LOOT_MONEY_RECEIVED").format({"money": LootController.format_money(amount)})))
+	loot.pending.connect(func(items: int, _money: int) -> void:
+		system_line(tr("LOOT_PENDING").format({"items": items})))
+	gossip_window.setup(gossip)
+	gossip.failed.connect(errors.show_message)
+
+
+func _offer_resurrection(caster_guid: int, caster_name: String, expires_in_ms: int) -> void:
+	var dialog := ConfirmationDialog.new()
+	dialog.title = "DEATH_TITLE"
+	dialog.dialog_text = tr("DEATH_RESURRECT_PROMPT").format({"name": caster_name})
+	dialog.ok_button_text = "DEATH_ACCEPT"
+	dialog.cancel_button_text = "DEATH_DECLINE"
+	dialog.confirmed.connect(func() -> void: death.answer_resurrect(caster_guid, true))
+	dialog.canceled.connect(func() -> void: death.answer_resurrect(caster_guid, false))
+	dialog.visibility_changed.connect(func() -> void: if not dialog.visible: dialog.queue_free())
+	add_child(dialog)
+	dialog.popup_centered()
+	get_tree().create_timer(expires_in_ms / 1000.0).timeout.connect(func() -> void:
+		if is_instance_valid(dialog):
+			dialog.queue_free())
+
+
+func _update_death_panel() -> void:
+	if death == null:
+		return
+	_death_panel.visible = death.state != DeathController.State.ALIVE
+	if not _death_panel.visible:
+		return
+	_release.visible = death.state == DeathController.State.DEAD
+	_reclaim.visible = death.can_reclaim(player_position)
+	if death.state == DeathController.State.DEAD:
+		_death_text.text = tr("DEATH_AUTO_RELEASE").format({"s": death.seconds_to_auto_release()})
+	elif death.seconds_to_reclaim() > 0:
+		_death_text.text = tr("DEATH_RECLAIM_IN").format({"s": death.seconds_to_reclaim()})
+	else:
+		_death_text.text = tr("DEATH_GHOST")
+
+
 func _open_options() -> void:
 	menu.visible = false
 	options_window.open()
@@ -167,6 +242,7 @@ func system_line(text: String) -> void:
 
 
 func _process(_delta: float) -> void:
+	_update_death_panel()
 	if battle != null and not battle.state.is_empty():
 		_bell.text = "%s %s" % [tr("BATTLE_BELL_SHORT"), BattleController.format_countdown(battle.seconds_left())]
 
@@ -181,7 +257,7 @@ func set_in_combat(on: bool) -> void:
 
 
 func any_window_open() -> bool:
-	for w in [options_window, battle_window, character_window, bags_window, map_window]:
+	for w in [options_window, battle_window, character_window, bags_window, map_window, loot_window, gossip_window]:
 		if w.visible:
 			return true
 	return menu.visible
@@ -193,7 +269,7 @@ func set_target(guid: int) -> void:
 
 func handle_key(event: InputEvent) -> bool:
 	if event.is_action_pressed("ui_cancel"):
-		for w in [options_window, battle_window, character_window, bags_window, map_window]:
+		for w in [options_window, battle_window, character_window, bags_window, map_window, loot_window, gossip_window]:
 			if w.visible:
 				w.close()
 				return true

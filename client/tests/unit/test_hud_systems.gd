@@ -234,3 +234,96 @@ func test_exploring_a_new_chunk_gives_xp_and_can_level_up() -> void:
 	assert_eq(levels, [4])
 	assert_eq(units.level, 4)
 	assert_eq(units.xp, 40)
+
+
+# --- Loot (12), death (07), creatures (08) ------------------------------------
+
+## Runs the simulated server by hand for up to [param seconds], feeding the
+## controllers, until [param done] returns true.
+func _drive(seconds: float, controllers: Array, each_tick: Callable, done: Callable) -> void:
+	world.conn["last_tick_msec"] = -1
+	var now := 0
+	server.update(world.conn, now)
+	for i in int(seconds * 20):
+		if done.call():
+			return
+		now += 50
+		each_tick.call()
+		for reply in server.update(world.conn, now):
+			var payload := PacketCodec.write_fields(reply[0], reply[1])
+			for c in controllers:
+				c._dispatcher.dispatch(reply[0], payload)
+
+
+func test_kill_loot_and_take_everything() -> void:
+	_login()
+	var combat := CombatController.new(world, 1)
+	var loot := LootController.new(world)
+	var inv := InventoryState.new(world)
+	var boar: Dictionary = server.npcs.filter(func(n: Dictionary) -> bool: return n["type"] == Opcodes.ObjectType.OBJECT_CREATURE)[0]
+	var me: Dictionary = world.conn["character"]
+	var stand := func() -> void:
+		me["x"] = boar["x"] + 1.0
+		me["y"] = boar["y"]
+	stand.call()
+	combat.attack(boar["guid"])
+	world.poll()
+	_drive(200.0, [combat, loot, inv], stand, func() -> bool: return boar.get("dead", false))
+	assert_true(boar.get("dead", false))
+	assert_true(loot.lootable.has(boar["guid"]), "the corpse sparkles")
+	var money: Array = []
+	loot.money_received.connect(func(a: int) -> void: money.append(a))
+	loot.open(boar["guid"])
+	world.poll()
+	assert_true(loot.is_open())
+	assert_eq(loot.loot["items"][0]["entry"], 104)
+	loot.take_all()
+	world.poll()
+	assert_false(loot.is_open(), "empty loot closes")
+	assert_false(loot.lootable.has(boar["guid"]))
+	assert_eq(money.size(), 1)
+	# (inv was created after login, so it only knows the slots changed since.)
+	var looted := inv.slots.values().filter(func(s: Dictionary) -> bool: return s["item_id"] == 104 and s["count"] == 2)
+	assert_eq(looted.size(), 1, "the looted ore went to the backpack")
+
+
+func test_creature_template_is_asked_once() -> void:
+	_login()
+	var cache := CreatureCache.new(world)
+	assert_eq(cache.get_template(1), {})
+	world.poll()
+	assert_eq(cache.get_template(1)["sprite_key"], "mob.boar")
+	var sent: int = world.packets_sent
+	cache.get_template(1)
+	cache.get_template(999)
+	world.poll()
+	cache.get_template(999)
+	assert_eq(world.packets_sent, sent + 1, "999 asked once, 1 not again")
+
+
+func test_death_release_and_reclaim() -> void:
+	_login()
+	var death := DeathController.new(world)
+	var me: Dictionary = world.conn["character"]
+	var wolf: Dictionary = server.npcs.filter(func(n: Dictionary) -> bool: return n["template_id"] == 2)[0]
+	me["health"] = 1
+	wolf["fighting"] = me["guid"]
+	_drive(10.0, [death], func() -> void:
+		me["x"] = wolf["x"] + 1.0
+		me["y"] = wolf["y"], func() -> bool: return death.state == DeathController.State.DEAD)
+	assert_eq(death.state, DeathController.State.DEAD)
+	death.release_spirit()
+	world.poll()
+	assert_eq(death.state, DeathController.State.GHOST)
+	assert_false(death.can_reclaim(Vector2(me["x"], me["y"])), "3 s delay first")
+	death.corpse["reclaim_at_msec"] = 0
+	assert_true(death.can_reclaim(Vector2(me["x"], me["y"])))
+	assert_false(death.can_reclaim(Vector2(me["x"] + 10, me["y"])), "too far")
+	death.reclaim_corpse()
+	world.poll()
+	assert_eq(death.state, DeathController.State.ALIVE)
+
+
+func test_money_format() -> void:
+	assert_eq(LootController.format_money(12345), "1 o 23 p 45 c")
+	assert_eq(LootController.format_money(7), "7 c")

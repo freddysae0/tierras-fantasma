@@ -104,6 +104,18 @@ func handle(opcode: int, fields: Dictionary, conn: Dictionary) -> Array:
 			if not conn.has("character"):
 				return []
 			return [[Opcodes.SMSG_UNIT_STATS, _stats(conn["character"])]] + _unit_status(conn["character"])
+		Opcodes.CMSG_CREATURE_QUERY:
+			return [[Opcodes.SMSG_CREATURE_QUERY_RESPONSE, _creature_template(fields["entry"])]]
+		Opcodes.CMSG_LOOT:
+			return _loot_open(fields, conn)
+		Opcodes.CMSG_AUTOSTORE_LOOT_ITEM, Opcodes.CMSG_AUTOLOOT_ALL, Opcodes.CMSG_LOOT_MONEY:
+			return _loot_take(opcode, fields, conn)
+		Opcodes.CMSG_LOOT_RELEASE:
+			return []
+		Opcodes.CMSG_REPOP_REQUEST:
+			return _repop(conn)
+		Opcodes.CMSG_RECLAIM_CORPSE:
+			return _reclaim(conn)
 		Opcodes.CMSG_SET_SELECTION:
 			conn["selection"] = fields["target_guid"]
 			return []
@@ -326,7 +338,9 @@ func _tick(conn: Dictionary) -> Array:
 	var c: Dictionary = conn["character"]
 	var replies := []
 	var walkable := func(tx: int, ty: int) -> bool: return world.is_walkable(c["map_id"], tx, ty)
-	# One input per tick, in order, like the real server.
+	# One input per tick, in order, like the real server (none while lying dead).
+	if c.get("dead", false) and not c.get("ghost", false):
+		conn["inputs"].clear()
 	if not conn["inputs"].is_empty():
 		var input: Array = conn["inputs"].pop_front()
 		var pos := Movement.step(Vector2(c["x"], c["y"]), input[1], PLAYER_SPEED, walkable)
@@ -367,7 +381,7 @@ func _world_updates(conn: Dictionary) -> Array:
 		replies.append([Opcodes.SMSG_CHUNK_AVAILABLE, {"map_id": c["map_id"], "chunks": list}])
 	var me := Vector2(c["x"], c["y"])
 	for npc in npcs:
-		var near: bool = npc["map_id"] == c["map_id"] and me.distance_to(Vector2(npc["x"], npc["y"])) < VIEW_RADIUS and not npc.get("dead", false)
+		var near: bool = npc["map_id"] == c["map_id"] and me.distance_to(Vector2(npc["x"], npc["y"])) < VIEW_RADIUS
 		if near and not conn["visible"].has(npc["guid"]):
 			conn["visible"][npc["guid"]] = true
 			replies.append([Opcodes.SMSG_OBJECT_CREATE, _create_fields(npc, npc["type"])])
@@ -810,10 +824,11 @@ func _combat_tick(conn: Dictionary) -> Array:
 		if npc.get("fighting", 0) == c["guid"] and not npc.get("dead", false) and tick % CREATURE_SWING_TICKS == npc["guid"] % CREATURE_SWING_TICKS:
 			if Vector2(c["x"], c["y"]).distance_to(Vector2(npc["x"], npc["y"])) <= MELEE_RANGE + 0.5:
 				replies.append_array(_swing(npc, c, rng, 1, 4))
-				if c["health"] <= 0:
-					c["health"] = c["health_max"]  # the mock has no death (spec 07): back on your feet
-					replies.append_array(_unit_status(c))
+				if c["health"] <= 0 and not c.get("dead", false):
+					replies.append_array(_player_died(conn, npc))
 		if npc.get("dead", false) and tick >= npc["respawn_at"]:
+			replies.append([Opcodes.SMSG_OBJECT_DESTROY, {"guid": npc["guid"]}])  # the corpse goes
+			npc.erase("loot")
 			npc["dead"] = false
 			npc.erase("health")
 			npc["x"] = npc["home"].x
@@ -846,10 +861,109 @@ func _creature_died(conn: Dictionary, npc: Dictionary) -> Array:
 	npc["dead"] = true
 	npc["fighting"] = 0
 	npc["respawn_at"] = conn["tick"] + RESPAWN_TICKS
+	npc["loot"] = {"loot_id": npc["guid"] % 100000 + conn["tick"], "money": 37 + npc["level"] * 11,
+		"items": [{"loot_slot": 0, "entry": 104, "count": 2, "state": Opcodes.LootSlotState.LOOT_SLOT_AVAILABLE}]}
 	conn["attacking"] = 0
 	conn["in_combat"] = false
-	conn["visible"].erase(npc["guid"])
 	var replies := [[Opcodes.SMSG_ATTACK_STOP, {"attacker_guid": c["guid"], "victim_guid": npc["guid"]}],
-		[Opcodes.SMSG_OBJECT_DESTROY, {"guid": npc["guid"]}], [Opcodes.SMSG_COMBAT_STATE, {"in_combat": 0}]]
+		[Opcodes.SMSG_UNIT_DIED, {"guid": npc["guid"], "killer_guid": c["guid"]}],
+		[Opcodes.SMSG_LOOT_AVAILABLE, {"target_guid": npc["guid"], "lootable": 1}],
+		[Opcodes.SMSG_COMBAT_STATE, {"in_combat": 0}]]
 	replies.append_array(_give_xp(c, 40 + npc["level"] * 10, Opcodes.XpGainSource.XP_SOURCE_CREATURE))
 	return replies
+
+
+# --- Creatures (08), loot (12), death (07) ------------------------------------
+
+func _creature_template(entry: int) -> Dictionary:
+	var known := {1: ["Jabalí", "mob.boar", 0], 2: ["Lobo gris", "mob.wolf", 1]}
+	var t := {"entry": entry, "found": 0, "name": "", "subname": "", "creature_type": 0, "family": "", "rank": 0,
+		"sprite_key": "", "combat_radius": 0.5, "npc_flags": 0}
+	if known.has(entry):
+		t.merge({"found": 1, "name": known[entry][0], "sprite_key": known[entry][1], "rank": known[entry][2], "family": "beast"}, true)
+	return t
+
+
+func _loot_open(f: Dictionary, conn: Dictionary) -> Array:
+	var npc := _npc(f["target_guid"])
+	var reply := {"target_guid": f["target_guid"], "loot_id": 0, "result": Opcodes.LootResult.LOOT_OK, "money": 0, "items": []}
+	if npc.is_empty() or not npc.get("dead", false) or not npc.has("loot"):
+		reply["result"] = Opcodes.LootResult.LOOT_NOT_FOUND
+	elif Vector2(conn["character"]["x"], conn["character"]["y"]).distance_to(Vector2(npc["x"], npc["y"])) > LootController.OPEN_RANGE + 0.5:
+		reply["result"] = Opcodes.LootResult.LOOT_TOO_FAR
+	else:
+		reply.merge(npc["loot"], true)
+	return [[Opcodes.SMSG_LOOT_RESPONSE, reply]]
+
+
+func _loot_take(opcode: int, f: Dictionary, conn: Dictionary) -> Array:
+	var npc := {}
+	for n in npcs:
+		if n.has("loot") and n["loot"]["loot_id"] == f["loot_id"]:
+			npc = n
+	if npc.is_empty():
+		return [[Opcodes.SMSG_LOOT_ACTION_FAILED, {"request_id": f.get("request_id", 0), "loot_id": f["loot_id"], "loot_slot": 0, "result": Opcodes.LootResult.LOOT_NOT_OPEN}]]
+	var loot: Dictionary = npc["loot"]
+	var replies := []
+	if opcode == Opcodes.CMSG_LOOT_MONEY or opcode == Opcodes.CMSG_AUTOLOOT_ALL:
+		if loot["money"] > 0:
+			replies.append([Opcodes.SMSG_LOOT_MONEY_NOTIFY, {"amount": loot["money"], "shared": 0}])
+			replies.append([Opcodes.SMSG_LOOT_MONEY_CLEARED, {"loot_id": loot["loot_id"]}])
+			loot["money"] = 0
+	if opcode == Opcodes.CMSG_AUTOSTORE_LOOT_ITEM or opcode == Opcodes.CMSG_AUTOLOOT_ALL:
+		var inv := _inventory_of(conn["character"])
+		for item in loot["items"].duplicate():
+			if opcode == Opcodes.CMSG_AUTOSTORE_LOOT_ITEM and item["loot_slot"] != f["loot_slot"]:
+				continue
+			var slot := -1
+			for s2 in range(BACKPACK_START, BACKPACK_END + 1):
+				if not inv.has(s2):
+					slot = s2
+					break
+			if slot < 0:
+				replies.append([Opcodes.SMSG_LOOT_ACTION_FAILED, {"request_id": f.get("request_id", 0), "loot_id": loot["loot_id"], "loot_slot": item["loot_slot"], "result": Opcodes.LootResult.LOOT_INV_FULL}])
+				continue
+			next_item_guid += 1
+			inv[slot] = {"slot": slot, "item_guid": next_item_guid, "entry": item["entry"], "count": item["count"], "durability": 0, "max_durability": 0}
+			loot["items"].erase(item)
+			replies.append([Opcodes.SMSG_LOOT_REMOVED, {"loot_id": loot["loot_id"], "loot_slot": item["loot_slot"]}])
+			replies.append([Opcodes.SMSG_INVENTORY_UPDATE, {"request_id": 0, "containers": [], "slots": [_wire(inv[slot], slot)]}])
+	if loot["money"] == 0 and loot["items"].is_empty():
+		npc.erase("loot")
+		replies.append([Opcodes.SMSG_LOOT_RELEASE, {"loot_id": f["loot_id"]}])
+		replies.append([Opcodes.SMSG_LOOT_AVAILABLE, {"target_guid": npc["guid"], "lootable": 0}])
+	return replies
+
+
+## The player died (mock: when health reaches 0).
+func _player_died(conn: Dictionary, killer: Dictionary) -> Array:
+	var c: Dictionary = conn["character"]
+	c["dead"] = true
+	conn["attacking"] = 0
+	conn["in_combat"] = false
+	for npc in npcs:
+		if npc.get("fighting", 0) == c["guid"]:
+			npc["fighting"] = 0
+	return [[Opcodes.SMSG_PLAYER_DIED, {"killer_guid": killer["guid"], "killer_type": Opcodes.KillerType.KILLER_CREATURE,
+		"durability_lost_pct": 0, "auto_release_in_ms": 360000}], [Opcodes.SMSG_COMBAT_STATE, {"in_combat": 0}]]
+
+
+func _repop(conn: Dictionary) -> Array:
+	var c: Dictionary = conn["character"]
+	if not c.get("dead", false):
+		return [[Opcodes.SMSG_DEATH_ACTION_FAILED, {"error": Opcodes.DeathActionError.DEATH_ERR_NOT_DEAD, "wait_ms": 0}]]
+	c["ghost"] = true
+	c["corpse"] = Vector2(c["x"], c["y"])
+	return [[Opcodes.SMSG_DEATH_RELEASE_LOC, {"map_id": c["map_id"], "x": c["x"], "y": c["y"]}],
+		[Opcodes.SMSG_CORPSE_LOCATION, {"map_id": c["map_id"], "x": c["x"], "y": c["y"], "reclaim_in_ms": 3000}]]
+
+
+func _reclaim(conn: Dictionary) -> Array:
+	var c: Dictionary = conn["character"]
+	if not c.get("ghost", false):
+		return [[Opcodes.SMSG_DEATH_ACTION_FAILED, {"error": Opcodes.DeathActionError.DEATH_ERR_NOT_GHOST, "wait_ms": 0}]]
+	c["dead"] = false
+	c["ghost"] = false
+	c["health"] = c["health_max"] / 2
+	return [[Opcodes.SMSG_RESURRECTED, {"map_id": c["map_id"], "x": c["x"], "y": c["y"], "health": c["health"], "power": 0,
+		"source": Opcodes.ResurrectSource.RESURRECT_CORPSE}]] + _unit_status(c)
