@@ -89,7 +89,10 @@ func test_prediction_moves_at_once_and_sends_inputs() -> void:
 	p.tick(3)
 	assert_almost_eq(p.position.x, 10.4, 0.0001)
 	assert_eq(sent.size(), 2)
-	assert_eq(sent[1][1], {"sequence": 2, "direction": 3})
+	var expected := {"sequence": 2, "direction": 3}
+	if Movement.rules_v2():
+		expected["flags"] = 0
+	assert_eq(sent[1][1], expected)
 	assert_eq(sent[1][2], Transport.CHANNEL_RELIABLE, "inputs go reliable (21): unreliable ones get dropped under congestion")
 
 
@@ -304,3 +307,21 @@ func test_v1_protocol_sends_no_flags_and_does_not_run() -> void:
 func test_water_tiles_are_swim_terrain() -> void:
 	assert_true(TerrainData.is_swim(water))
 	assert_false(TerrainData.is_swim(grass))
+
+
+func test_running_ack_with_effective_speed_is_not_a_correction() -> void:
+	if not Movement.rules_v2():
+		pending("needs movement v2 in the protocol")
+		return
+	var p := LocalPlayer.new(Vector2(10, 10), 4.0)
+	p.send = func(_op: int, _f: Dictionary, _ch: int) -> void: pass
+	p.running = true
+	p.tick(3)
+	p.tick(3)
+	# The server answers the first input with the speed it used: base × run.
+	var effective := 4.0 * Movement.RUN_FACTOR
+	p.acknowledge(1, Vector2(10 + effective * Movement.TICK_SECONDS, 10), effective)
+	assert_almost_eq(p.speed, 4.0, 0.0001, "the base speed stays the base")
+	assert_eq(p.corrections, 0)
+	p.tick(3)
+	assert_almost_eq(p.position.x, 10 + 3 * effective * Movement.TICK_SECONDS, 0.0001)

@@ -83,6 +83,20 @@ func is_walkable(map_id: int, tx: int, ty: int) -> bool:
 	return TerrainData.tile_walkable(data["corners"], tx - cx * CHUNK, ty - cy * CHUNK)
 
 
+## Whether a tile is swimmable water (all four corners swim), movement v2.
+func is_water(map_id: int, tx: int, ty: int) -> bool:
+	var cx := floori(float(tx) / CHUNK)
+	var cy := floori(float(ty) / CHUNK)
+	var corners: PackedByteArray = chunk(map_id, cx, cy)["corners"]
+	var lx := tx - cx * CHUNK
+	var ly := ty - cy * CHUNK
+	for c in [TerrainData.corner(corners, lx, ly), TerrainData.corner(corners, lx + 1, ly),
+			TerrainData.corner(corners, lx, ly + 1), TerrainData.corner(corners, lx + 1, ly + 1)]:
+		if not TerrainData.is_swim(c):
+			return false
+	return true
+
+
 func _terrain_at(map_id: int, x: int, y: int) -> int:
 	var h := _height.get_noise_2d(x + map_id * 10000, y)
 	var spot := _distance_to_safe_spot(Vector2(x, y))

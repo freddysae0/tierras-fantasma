@@ -21,6 +21,8 @@ var autochar := ""
 var autocreate := {}
 ## --autowalk=N walks east for N seconds once in the world (movement tests).
 var autowalk_seconds := 0.0
+## --autorun makes --autowalk run, as if Shift were held.
+var autorun := false
 var shots_directory := ""
 var quit_after_seconds := 0.0
 var mute := false
@@ -79,6 +81,8 @@ func _parse_one(arg: String) -> void:
 				autowalk_seconds = value.to_float()
 			else:
 				errors.append("--autowalk needs a positive number of seconds")
+		"--autorun":
+			autorun = true
 		"--shots":
 			shots_directory = _required(name, value)
 		"--quit-after":

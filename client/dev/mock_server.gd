@@ -167,7 +167,7 @@ func handle(opcode: int, fields: Dictionary, conn: Dictionary) -> Array:
 			return [[Opcodes.SMSG_BATTLE_CHRONICLE, {"battle_id": maxi(1, fields["battle_id"]), "found": 1, "text": "Año de 1353. Al tocar la campana, las huestes del Sello cruzaron la niebla de la Brecha de las Brumas y el Velo no pudo sostenerla."}]]
 		Opcodes.CMSG_MOVE_INPUT:
 			if conn.get("state", 0) == Opcodes.STATE_IN_WORLD:
-				conn["inputs"].append([fields["sequence"], fields["direction"]])
+				conn["inputs"].append([fields["sequence"], fields["direction"], int(fields.get("flags", 0))])
 			return []
 		Opcodes.CMSG_LOGOUT_REQUEST:
 			conn["guid"] = 0
@@ -374,11 +374,14 @@ func _tick(conn: Dictionary) -> Array:
 		conn["inputs"].clear()
 	if not conn["inputs"].is_empty():
 		var input: Array = conn["inputs"].pop_front()
-		var pos := Movement.step(Vector2(c["x"], c["y"]), input[1], PLAYER_SPEED, walkable)
+		var water: Callable = (func(tx: int, ty: int) -> bool: return world.is_water(c["map_id"], tx, ty)) 				if Movement.rules_v2() else Callable()
+		var from := Vector2(c["x"], c["y"])
+		var speed := Movement.speed_for(from, PLAYER_SPEED, input[2], water)
+		var pos := Movement.step(from, input[1], PLAYER_SPEED, walkable, Movement.TICK_SECONDS, input[2], water)
 		c["x"] = pos.x
 		c["y"] = pos.y
 		c["facing"] = Movement.facing_for(input[1], c["facing"])
-		replies.append([Opcodes.SMSG_MOVE_ACK, {"sequence": input[0], "x": pos.x, "y": pos.y, "speed": PLAYER_SPEED}])
+		replies.append([Opcodes.SMSG_MOVE_ACK, {"sequence": input[0], "x": pos.x, "y": pos.y, "speed": speed}])
 	for npc in npcs:
 		if not npc.get("dead", false) and npc.get("fighting", 0) == 0 and not npc.get("fixed", false):
 			_move_npc(npc, conn["tick"])
