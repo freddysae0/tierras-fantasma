@@ -5,6 +5,7 @@
 #include "common/log.hpp"
 #include "common/net/enet_transport.hpp"
 #include "common/shutdown.hpp"
+#include "game/core/console_input.hpp"
 #include "game/systems_registry.hpp"
 #include "game/world.hpp"
 
@@ -75,6 +76,8 @@ int main(int argc, char** argv) {
     if (!world.install_systems(tf::make_all_systems())) return 1;
 
     tf::install_shutdown_handlers();
+    // Server console (19 R11): typed lines run as GM commands on the next tick.
+    if (config.get_bool("Console.Enabled", true)) tf::console_input().start_stdin_reader();
     tf::log::info("server.started", {{"version", TF_VERSION},
                                      {"realm", config.get_string("Realm.Name", "Brumaria")},
                                      {"port", static_cast<std::int64_t>(network.port())},
