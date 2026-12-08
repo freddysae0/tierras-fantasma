@@ -119,6 +119,30 @@ enum class ObjectType : std::uint8_t {
     OBJECT_GAMEOBJECT = 3,
 };
 
+// Resultado de POST /v1/register (CMSG_AUTH_REGISTER, R1-R6). El correo repetido devuelve REGISTER_OK sin crear la cuenta (R5).
+enum class RegisterResult : std::uint8_t {
+    REGISTER_OK = 0,
+    REGISTER_USERNAME_TAKEN = 1,
+    REGISTER_INVALID_USERNAME = 2,
+    REGISTER_WEAK_PASSWORD = 3,
+    REGISTER_INVALID_EMAIL = 4,
+    REGISTER_TERMS_REQUIRED = 5,
+    REGISTER_RATE_LIMITED = 6,
+    REGISTER_VERSION_INVALID = 7,
+    REGISTER_SERVER_BUSY = 8,
+};
+
+// Resultado de las rutas /v1/account/... (SMSG_ACCOUNT_RESULT: contraseña, borrado, exportación y recuperación, R10, R40-R44).
+enum class AccountResult : std::uint8_t {
+    ACCOUNT_OK = 0,
+    ACCOUNT_INVALID_PASSWORD = 1,
+    ACCOUNT_WEAK_PASSWORD = 2,
+    ACCOUNT_DELETE_PENDING = 3,
+    ACCOUNT_INVALID_CODE = 4,
+    ACCOUNT_RATE_LIMITED = 5,
+    ACCOUNT_SERVER_BUSY = 6,
+};
+
 enum class Opcode : std::uint16_t {
     CMSG_PING = 0x0001,  // worldserver · sequence:u32
     SMSG_PONG = 0x0002,  // worldserver · sequence:u32

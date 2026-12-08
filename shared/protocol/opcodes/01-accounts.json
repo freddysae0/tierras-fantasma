@@ -1,0 +1,35 @@
+{
+  "range": ["0x0100", "0x01FF"],
+  "notes": "Sistema 01 · Cuentas y acceso. El authserver va por HTTPS + JSON: estos enums viajan por nombre en el JSON (docs/sistemas/01-cuentas-y-acceso.md). Sin opcodes ENet propios en v0.1.",
+  "enums": {
+    "RegisterResult": {
+      "type": "u8",
+      "doc": "Resultado de POST /v1/register (CMSG_AUTH_REGISTER, R1-R6). El correo repetido devuelve REGISTER_OK sin crear la cuenta (R5).",
+      "values": [
+        "REGISTER_OK",
+        "REGISTER_USERNAME_TAKEN",
+        "REGISTER_INVALID_USERNAME",
+        "REGISTER_WEAK_PASSWORD",
+        "REGISTER_INVALID_EMAIL",
+        "REGISTER_TERMS_REQUIRED",
+        "REGISTER_RATE_LIMITED",
+        "REGISTER_VERSION_INVALID",
+        "REGISTER_SERVER_BUSY"
+      ]
+    },
+    "AccountResult": {
+      "type": "u8",
+      "doc": "Resultado de las rutas /v1/account/... (SMSG_ACCOUNT_RESULT: contraseña, borrado, exportación y recuperación, R10, R40-R44).",
+      "values": [
+        "ACCOUNT_OK",
+        "ACCOUNT_INVALID_PASSWORD",
+        "ACCOUNT_WEAK_PASSWORD",
+        "ACCOUNT_DELETE_PENDING",
+        "ACCOUNT_INVALID_CODE",
+        "ACCOUNT_RATE_LIMITED",
+        "ACCOUNT_SERVER_BUSY"
+      ]
+    }
+  },
+  "opcodes": []
+}
