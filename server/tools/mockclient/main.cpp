@@ -55,7 +55,7 @@ int main(int argc, char** argv) {
         step("connect", {{"result", "timeout"}});
         return 1;
     }
-    client.auth_session(realm, ticket->ticket);
+    client.auth_session(ticket->ticket);
     auto reply = client.wait_for(tf::Opcode::SMSG_AUTH_RESPONSE);
     if (!reply) {
         step("auth_session", {{"result", "no answer"}});
@@ -63,7 +63,7 @@ int main(int argc, char** argv) {
     }
     tf::ByteBuffer payload(std::span(reply->payload.data()));
     const auto result = payload.read_u8().value_or(0xFF);
-    step("auth_session", {{"result", result}, {"account_id", payload.read_u32().value_or(0)}});
+    step("auth_session", {{"result", result}, {"access_level", payload.read_u8().value_or(0)}});
     if (result != 0) return 1;
 
     client.send(tf::Opcode::CMSG_PING, [](tf::ByteBuffer& b) { b.write_u32(1); });

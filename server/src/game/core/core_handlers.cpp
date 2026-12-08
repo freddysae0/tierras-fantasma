@@ -67,29 +67,27 @@ public:
 
 // ------------------------------------------------ CMSG_AUTH_SESSION ---
 
-void send_auth_response(Session& session, AuthResponse result, std::uint32_t account_id) {
+// SMSG_AUTH_RESPONSE: result, access_level, reconnect_ticket (empty until
+// system 01 implements reconnection).
+void send_auth_response(Session& session, AuthResult result, std::uint8_t access_level) {
     ByteBuffer payload;
     payload.write_u8(static_cast<std::uint8_t>(result));
-    payload.write_u32(account_id);
+    payload.write_u8(access_level);
+    payload.write_bytes({});
     session.send({Opcode::SMSG_AUTH_RESPONSE, std::move(payload)});
-    if (result != AuthResponse::AUTH_OK) session.request_close();
+    if (result != AuthResult::AUTH_OK) session.request_close();
 }
 
 void handle_auth_session(World& world, Session& session, Packet& packet) {
+    const auto ticket = packet.payload.read_bytes(64);
     const auto version = packet.payload.read_u32();
-    const auto realm_id = packet.payload.read_u32();
-    const auto ticket = packet.payload.read_string(128);
-    if (!version || !realm_id || !ticket || ticket->size() != 64 || !crypto::from_hex(*ticket)) {
+    if (!ticket || !version || ticket->size() != 32) {
         metrics().increment("auth_session.malformed");
-        send_auth_response(session, AuthResponse::AUTH_TICKET_INVALID, 0);
+        send_auth_response(session, AuthResult::AUTH_INVALID_TICKET, 0);
         return;
     }
     if (*version != world.settings().client_version) {
-        send_auth_response(session, AuthResponse::AUTH_VERSION_INVALID, 0);
-        return;
-    }
-    if (*realm_id != world.settings().realm_id) {
-        send_auth_response(session, AuthResponse::AUTH_TICKET_INVALID, 0);
+        send_auth_response(session, AuthResult::AUTH_VERSION_INVALID, 0);
         return;
     }
 
@@ -98,11 +96,12 @@ void handle_auth_session(World& world, Session& session, Packet& packet) {
     // answer comes back on the world thread (the session may be gone by then).
     struct Result {
         std::uint32_t account_id = 0;
+        std::uint8_t access_level = 0;
     };
     auto result = std::make_shared<Result>();
-    const auto hash = ticket_hash(*ticket);
+    const auto hash = ticket_hash(crypto::to_hex(*ticket));
     const auto session_id = session.id();
-    const auto realm = *realm_id;
+    const auto realm = world.settings().realm_id;  // a ticket for another realm does not match
     world.auth_db().post(
         [hash, realm, result](db::Database& db) {
             auto stmt = db.prepare(
@@ -110,7 +109,12 @@ void handle_auth_session(World& world, Session& session, Packet& packet) {
                 " WHERE ticket_hash = ?2 AND realm_id = ?3 AND used_at IS NULL AND expires_at >= ?1"
                 " RETURNING account_id");
             stmt.bind(1, db::unix_now()).bind(2, hash).bind(3, realm);
-            if (stmt.step()) result->account_id = static_cast<std::uint32_t>(stmt.column_int(0));
+            if (!stmt.step()) return;
+            result->account_id = static_cast<std::uint32_t>(stmt.column_int(0));
+            stmt.reset();
+            auto level = db.prepare("SELECT access_level FROM account WHERE id = ?1");
+            level.bind(1, result->account_id);
+            if (level.step()) result->access_level = static_cast<std::uint8_t>(level.column_int(0));
         },
         [&world, session_id, result] {
             Session* target = world.find_session(session_id);
@@ -118,14 +122,14 @@ void handle_auth_session(World& world, Session& session, Packet& packet) {
             if (result->account_id == 0) {
                 metrics().increment("auth_session.rejected");
                 log::info("auth_session.rejected", {{"session", session_id}});
-                send_auth_response(*target, AuthResponse::AUTH_TICKET_INVALID, 0);
+                send_auth_response(*target, AuthResult::AUTH_INVALID_TICKET, 0);
                 return;
             }
             target->set_account_id(result->account_id);
             target->set_state(SessionState::authenticated);
             metrics().increment("auth_session.accepted");
             log::info("auth_session.accepted", {{"session", session_id}, {"account_id", result->account_id}});
-            send_auth_response(*target, AuthResponse::AUTH_OK, result->account_id);
+            send_auth_response(*target, AuthResult::AUTH_OK, result->access_level);
         });
 }
 

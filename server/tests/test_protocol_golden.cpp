@@ -56,15 +56,12 @@ const std::map<std::string, std::function<std::vector<std::uint8_t>()>>& packet_
         {"ping_seq_1234", [] { return ping_like(tf::Opcode::CMSG_PING, 1234); }},
         {"pong_seq_1234", [] { return ping_like(tf::Opcode::SMSG_PONG, 1234); }},
         {"ping_seq_max", [] { return ping_like(tf::Opcode::CMSG_PING, 0xFFFFFFFFu); }},
-        {"auth_session_realm1",
+        {"auth_session_ticket_ab",
          [] {
-             // CMSG_AUTH_SESSION: client version 1, realm 1, ticket of 64 hex characters.
+             // CMSG_AUTH_SESSION: a 32-byte ticket (all 0xab) and client version 1.
              tf::ByteBuffer payload;
+             payload.write_bytes(std::vector<std::uint8_t>(32, 0xab));
              payload.write_u32(1);
-             payload.write_u32(1);
-             std::string ticket;
-             for (int i = 0; i < 32; ++i) ticket += "ab";
-             payload.write_string(ticket);
              return frame(tf::Opcode::CMSG_AUTH_SESSION, payload);
          }},
     };

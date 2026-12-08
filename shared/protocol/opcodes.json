@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "notes": "Fuente única de los opcodes. No edites los archivos generados: edita este y ejecuta python tools/protocol/gen.py. Tipos: u8, u16, u32, u64, i32, f32 (IEEE 754), string (u16 de longitud + UTF-8). Todo little-endian. Cabecera: opcode u16 + longitud del contenido u16. Estados: unauthenticated < authenticated < in_world (en el authserver, unauthenticated = conectado y authenticated = con login hecho). service: authserver o worldserver (por defecto worldserver). Rangos: 0x0001-0x00FF núcleo (este archivo); 0xNN00-0xNNFF el sistema NN de docs/sistemas/, en shared/protocol/opcodes/NN-nombre.json. El authserver va por HTTPS y no usa opcodes. Un campo puede declarar \"enum\": nombre de un enum de la sección enums (sus valores van de 0 en adelante, en orden).",
+  "notes": "Fuente única de los opcodes. No edites los archivos generados: edita este y ejecuta python tools/protocol/gen.py. Tipos: u8, u16, u32, u64, i32, f32 (IEEE 754), string (u16 de longitud + UTF-8). Todo little-endian. Cabecera: opcode u16 + longitud del contenido u16. Estados: unauthenticated < authenticated < in_world (en el authserver, unauthenticated = conectado y authenticated = con login hecho). service: authserver o worldserver (por defecto worldserver). Rangos: 0x0001-0x00FF núcleo (este archivo); 0xNN00-0xNNFF el sistema NN de docs/sistemas/, en shared/protocol/opcodes/NN-nombre.json. El authserver va por HTTPS + JSON (docs/sistemas/23-protocolo-de-red.md) y no usa opcodes: sus enums (LogonResult, RealmStatus, RealmPopulation, TicketResult) viajan por nombre en el JSON. Un campo puede declarar \"enum\": nombre de un enum de la sección enums (sus valores van de 0 en adelante, en orden).",
   "enums": {
     "LogonResult": {
       "type": "u8",
-      "doc": "Resultados del login HTTPS del authserver (POST /v1/logon). Viajan por nombre en JSON; el enum existe para que servidor y cliente compartan la lista.",
+      "doc": "Resultado de CMSG_AUTH_LOGON (docs/sistemas/01-cuentas-y-acceso.md, R11-R18). Viaja por nombre en el JSON del authserver HTTPS.",
       "values": [
         "LOGON_OK",
         "LOGON_INVALID_CREDENTIALS",
@@ -15,16 +15,127 @@
         "LOGON_SERVER_BUSY"
       ]
     },
-    "AuthResponse": {
+    "RealmStatus": {
       "type": "u8",
-      "doc": "Resultado de CMSG_AUTH_SESSION (docs/sistemas/23-protocolo-de-red.md).",
+      "doc": "Estado de un reino en la lista (01-cuentas-y-acceso.md, R20). Viaja por nombre en el JSON del authserver HTTPS.",
+      "values": [
+        "REALM_ONLINE",
+        "REALM_OFFLINE",
+        "REALM_FULL",
+        "REALM_RECOMMENDED"
+      ]
+    },
+    "RealmPopulation": {
+      "type": "u8",
+      "doc": "Población aproximada de un reino (R20). Viaja por nombre en el JSON del authserver HTTPS.",
+      "values": [
+        "POPULATION_LOW",
+        "POPULATION_MEDIUM",
+        "POPULATION_HIGH",
+        "POPULATION_FULL"
+      ]
+    },
+    "TicketResult": {
+      "type": "u8",
+      "doc": "Resultado de CMSG_REALM_TICKET_REQUEST (R21). Viaja por nombre en el JSON del authserver HTTPS.",
+      "values": [
+        "TICKET_OK",
+        "TICKET_UNKNOWN_REALM",
+        "TICKET_REALM_OFFLINE",
+        "TICKET_RATE_LIMITED"
+      ]
+    },
+    "AuthResult": {
+      "type": "u8",
+      "doc": "Resultado de CMSG_AUTH_SESSION en el worldserver (R26-R27).",
       "values": [
         "AUTH_OK",
-        "AUTH_TICKET_INVALID",
-        "AUTH_VERSION_INVALID",
-        "AUTH_ALREADY_ONLINE",
+        "AUTH_INVALID_TICKET",
         "AUTH_BANNED",
-        "AUTH_SERVER_BUSY"
+        "AUTH_SUSPENDED",
+        "AUTH_UNAVAILABLE",
+        "AUTH_VERSION_INVALID",
+        "AUTH_SERVER_FULL"
+      ]
+    },
+    "SessionCloseReason": {
+      "type": "u8",
+      "doc": "Motivo de SMSG_SESSION_CLOSED (R29 y 19-gm-y-moderacion.md).",
+      "values": [
+        "DUPLICATE_LOGIN",
+        "BANNED",
+        "SUSPENDED",
+        "KICKED",
+        "SERVER_SHUTDOWN",
+        "IDLE",
+        "PROTOCOL_ERROR"
+      ]
+    },
+    "CharCreateResult": {
+      "type": "u8",
+      "doc": "Resultado de crear un personaje o comprobar un nombre (02-personajes.md, R6-R17).",
+      "values": [
+        "CHAR_CREATE_SUCCESS",
+        "CHAR_CREATE_DISABLED",
+        "CHAR_CREATE_INVALID_RACE_CLASS",
+        "CHAR_CREATE_INVALID_APPEARANCE",
+        "CHAR_NAME_INVALID_LENGTH",
+        "CHAR_NAME_INVALID_CHARACTERS",
+        "CHAR_NAME_THREE_CONSECUTIVE",
+        "CHAR_NAME_RESERVED",
+        "CHAR_NAME_PROFANE",
+        "CHAR_CREATE_NAME_IN_USE",
+        "CHAR_CREATE_SERVER_LIMIT",
+        "CHAR_CREATE_RATE_LIMITED",
+        "CHAR_CREATE_ERROR"
+      ]
+    },
+    "CharDeleteResult": {
+      "type": "u8",
+      "doc": "Resultado de borrar un personaje (R18-R23).",
+      "values": [
+        "CHAR_DELETE_SUCCESS",
+        "CHAR_DELETE_FAILED",
+        "CHAR_DELETE_FAILED_GUILD_LEADER",
+        "CHAR_DELETE_FAILED_BATTLE"
+      ]
+    },
+    "CharLoginFailure": {
+      "type": "u8",
+      "doc": "Motivo de SMSG_CHARACTER_LOGIN_FAILED (R28-R30).",
+      "values": [
+        "LOGIN_NO_CHARACTER",
+        "LOGIN_CHARACTER_BANNED",
+        "LOGIN_RENAME_REQUIRED",
+        "LOGIN_TIMEOUT",
+        "LOGIN_ERROR"
+      ]
+    },
+    "LogoutResult": {
+      "type": "u8",
+      "doc": "Resultado de CMSG_LOGOUT_REQUEST (R36-R38).",
+      "values": [
+        "LOGOUT_OK",
+        "LOGOUT_IN_COMBAT",
+        "LOGOUT_BUSY"
+      ]
+    },
+    "LogoutCancelReason": {
+      "type": "u8",
+      "doc": "Motivo de SMSG_LOGOUT_CANCEL_ACK (R39).",
+      "values": [
+        "REQUESTED",
+        "COMBAT"
+      ]
+    },
+    "ObjectType": {
+      "type": "u8",
+      "doc": "Tipo de objeto del mundo en SMSG_OBJECT_CREATE (propuesta para la spec 21, movimiento y visibilidad).",
+      "values": [
+        "OBJECT_PLAYER",
+        "OBJECT_NPC",
+        "OBJECT_CREATURE",
+        "OBJECT_GAMEOBJECT"
       ]
     }
   },
@@ -65,19 +176,15 @@
       "state": "unauthenticated",
       "fields": [
         {
+          "name": "ticket",
+          "type": "bytes"
+        },
+        {
           "name": "client_version",
           "type": "u32"
-        },
-        {
-          "name": "realm_id",
-          "type": "u32"
-        },
-        {
-          "name": "ticket",
-          "type": "string"
         }
       ],
-      "doc": "Primer paquete en el worldserver: el pase de un solo uso del authserver (64 caracteres hex). Ver docs/sistemas/23-protocolo-de-red.md."
+      "doc": "Primer paquete al worldserver: el pase del authserver y la versión (01, R24-R26)."
     },
     {
       "opcode": "0x0011",
@@ -89,14 +196,33 @@
         {
           "name": "result",
           "type": "u8",
-          "enum": "AuthResponse"
+          "enum": "AuthResult"
         },
         {
-          "name": "account_id",
-          "type": "u32"
+          "name": "access_level",
+          "type": "u8"
+        },
+        {
+          "name": "reconnect_ticket",
+          "type": "bytes"
         }
       ],
-      "doc": "Resultado de CMSG_AUTH_SESSION. Con AUTH_OK la sesión pasa a authenticated; con cualquier otro, el servidor cierra la conexión."
+      "doc": "Resultado de CMSG_AUTH_SESSION. Con AUTH_OK la sesión pasa a authenticated (R27)."
+    },
+    {
+      "opcode": "0x0012",
+      "name": "SMSG_SESSION_CLOSED",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "unauthenticated",
+      "fields": [
+        {
+          "name": "reason",
+          "type": "u8",
+          "enum": "SessionCloseReason"
+        }
+      ],
+      "doc": "El servidor cierra la sesión y dice por qué (R29)."
     },
     {
       "opcode": "0x0020",
@@ -113,8 +239,210 @@
       "service": "worldserver",
       "direction": "server_to_client",
       "state": "authenticated",
-      "fields": [],
-      "doc": "Lista de personajes. Campos pendientes de docs/sistemas/02-personajes.md."
+      "fields": [
+        {
+          "name": "characters",
+          "type": "array",
+          "of": [
+            {
+              "name": "guid",
+              "type": "u64"
+            },
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "race_id",
+              "type": "u8"
+            },
+            {
+              "name": "class_id",
+              "type": "u8"
+            },
+            {
+              "name": "level",
+              "type": "u8"
+            },
+            {
+              "name": "zone_id",
+              "type": "u16"
+            },
+            {
+              "name": "body_type",
+              "type": "u8"
+            },
+            {
+              "name": "skin_tone",
+              "type": "u8"
+            },
+            {
+              "name": "head",
+              "type": "u8"
+            },
+            {
+              "name": "hair_style",
+              "type": "u8"
+            },
+            {
+              "name": "hair_color",
+              "type": "u8"
+            },
+            {
+              "name": "beard",
+              "type": "u8"
+            },
+            {
+              "name": "at_login",
+              "type": "u32"
+            },
+            {
+              "name": "banned",
+              "type": "u8"
+            },
+            {
+              "name": "purge_at",
+              "type": "u64"
+            }
+          ]
+        },
+        {
+          "name": "last_guid",
+          "type": "u64"
+        }
+      ],
+      "doc": "Personajes de la cuenta en el reino, en orden (02, R1-R2). purge_at > 0: borrado recuperable hasta esa fecha (Unix UTC)."
+    },
+    {
+      "opcode": "0x0022",
+      "name": "CMSG_CHAR_NAME_CHECK",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "authenticated",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "doc": "Comprueba un nombre sin reservarlo (R17)."
+    },
+    {
+      "opcode": "0x0023",
+      "name": "SMSG_CHAR_NAME_CHECK",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "authenticated",
+      "fields": [
+        {
+          "name": "result",
+          "type": "u8",
+          "enum": "CharCreateResult"
+        }
+      ],
+      "doc": "Resultado de CMSG_CHAR_NAME_CHECK."
+    },
+    {
+      "opcode": "0x0024",
+      "name": "CMSG_CHAR_CREATE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "authenticated",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "race_id",
+          "type": "u8"
+        },
+        {
+          "name": "class_id",
+          "type": "u8"
+        },
+        {
+          "name": "body_type",
+          "type": "u8"
+        },
+        {
+          "name": "skin_tone",
+          "type": "u8"
+        },
+        {
+          "name": "head",
+          "type": "u8"
+        },
+        {
+          "name": "hair_style",
+          "type": "u8"
+        },
+        {
+          "name": "hair_color",
+          "type": "u8"
+        },
+        {
+          "name": "beard",
+          "type": "u8"
+        }
+      ],
+      "doc": "Crea un personaje (R5-R16). Nunca lleva facción, nivel ni posición."
+    },
+    {
+      "opcode": "0x0025",
+      "name": "SMSG_CHAR_CREATE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "authenticated",
+      "fields": [
+        {
+          "name": "result",
+          "type": "u8",
+          "enum": "CharCreateResult"
+        },
+        {
+          "name": "guid",
+          "type": "u64"
+        }
+      ],
+      "doc": "Resultado de CMSG_CHAR_CREATE y guid nuevo."
+    },
+    {
+      "opcode": "0x0026",
+      "name": "CMSG_CHAR_DELETE",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "authenticated",
+      "fields": [
+        {
+          "name": "guid",
+          "type": "u64"
+        },
+        {
+          "name": "confirmation",
+          "type": "string"
+        }
+      ],
+      "doc": "Borra un personaje; confirmation debe ser BORRAR (R18)."
+    },
+    {
+      "opcode": "0x0027",
+      "name": "SMSG_CHAR_DELETE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "authenticated",
+      "fields": [
+        {
+          "name": "result",
+          "type": "u8",
+          "enum": "CharDeleteResult"
+        },
+        {
+          "name": "purge_at",
+          "type": "u64"
+        }
+      ],
+      "doc": "Resultado del borrado; purge_at > 0 si se puede recuperar hasta esa fecha (R19)."
     },
     {
       "opcode": "0x0030",
@@ -122,8 +450,13 @@
       "service": "worldserver",
       "direction": "client_to_server",
       "state": "authenticated",
-      "fields": [],
-      "doc": "Entra al mundo con un personaje. Campos pendientes de la spec de personajes."
+      "fields": [
+        {
+          "name": "guid",
+          "type": "u64"
+        }
+      ],
+      "doc": "Entra al mundo con un personaje (R28)."
     },
     {
       "opcode": "0x0031",
@@ -131,8 +464,58 @@
       "service": "worldserver",
       "direction": "server_to_client",
       "state": "authenticated",
-      "fields": [],
-      "doc": "Confirma la entrada al mundo. Campos pendientes de la spec de personajes."
+      "fields": [
+        {
+          "name": "map_id",
+          "type": "u16"
+        },
+        {
+          "name": "x",
+          "type": "f32"
+        },
+        {
+          "name": "y",
+          "type": "f32"
+        },
+        {
+          "name": "facing",
+          "type": "u8"
+        }
+      ],
+      "doc": "Personaje cargado: mapa, posición libre en casillas (x, y con decimales) y dirección de mirada 0 abajo, 1 izquierda, 2 derecha, 3 arriba (R33, decisión 14)."
+    },
+    {
+      "opcode": "0x0032",
+      "name": "SMSG_CHARACTER_LOGIN_FAILED",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "authenticated",
+      "fields": [
+        {
+          "name": "reason",
+          "type": "u8",
+          "enum": "CharLoginFailure"
+        }
+      ],
+      "doc": "No se pudo entrar al mundo; la sesión sigue en la selección (R30)."
+    },
+    {
+      "opcode": "0x0033",
+      "name": "SMSG_FIRST_LOGIN_INTRO",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "race_id",
+          "type": "u8"
+        },
+        {
+          "name": "intro_text_id",
+          "type": "u32"
+        }
+      ],
+      "doc": "Introducción al lore en el primer login (R34)."
     },
     {
       "opcode": "0x0040",
@@ -141,7 +524,7 @@
       "direction": "client_to_server",
       "state": "in_world",
       "fields": [],
-      "doc": "Pide salir del mundo."
+      "doc": "Pide salir a la selección de personaje (R36)."
     },
     {
       "opcode": "0x0041",
@@ -150,7 +533,341 @@
       "direction": "server_to_client",
       "state": "in_world",
       "fields": [],
-      "doc": "Confirma la salida del mundo."
+      "doc": "La salida ha terminado: la sesión vuelve a authenticated."
+    },
+    {
+      "opcode": "0x0042",
+      "name": "SMSG_LOGOUT_RESPONSE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "result",
+          "type": "u8",
+          "enum": "LogoutResult"
+        },
+        {
+          "name": "instant",
+          "type": "u8"
+        },
+        {
+          "name": "wait_seconds",
+          "type": "u8"
+        }
+      ],
+      "doc": "Respuesta a CMSG_LOGOUT_REQUEST (R36-R38)."
+    },
+    {
+      "opcode": "0x0043",
+      "name": "CMSG_LOGOUT_CANCEL",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [],
+      "doc": "Cancela la cuenta atrás de salida (R39)."
+    },
+    {
+      "opcode": "0x0044",
+      "name": "SMSG_LOGOUT_CANCEL_ACK",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "reason",
+          "type": "u8",
+          "enum": "LogoutCancelReason"
+        }
+      ],
+      "doc": "Cuenta atrás cancelada (R39)."
+    },
+    {
+      "opcode": "0x0050",
+      "name": "SMSG_CHUNK_AVAILABLE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "map_id",
+          "type": "u16"
+        },
+        {
+          "name": "chunks",
+          "type": "array",
+          "of": [
+            {
+              "name": "cx",
+              "type": "i32"
+            },
+            {
+              "name": "cy",
+              "type": "i32"
+            },
+            {
+              "name": "version",
+              "type": "u32"
+            }
+          ]
+        }
+      ],
+      "doc": "Propuesta del cliente para la spec 22 (mundo por semilla): trozos de 64 × 64 casillas que el jugador tiene cerca, con su versión. El cliente pide solo los que no tiene en caché con esa versión."
+    },
+    {
+      "opcode": "0x0051",
+      "name": "CMSG_CHUNK_REQUEST",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "map_id",
+          "type": "u16"
+        },
+        {
+          "name": "chunks",
+          "type": "array",
+          "of": [
+            {
+              "name": "cx",
+              "type": "i32"
+            },
+            {
+              "name": "cy",
+              "type": "i32"
+            }
+          ]
+        }
+      ],
+      "doc": "Propuesta del cliente para la spec 22 (mundo por semilla): pide los trozos que le faltan. El servidor solo responde los que están en el radio del jugador."
+    },
+    {
+      "opcode": "0x0052",
+      "name": "SMSG_CHUNK_DATA",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "map_id",
+          "type": "u16"
+        },
+        {
+          "name": "cx",
+          "type": "i32"
+        },
+        {
+          "name": "cy",
+          "type": "i32"
+        },
+        {
+          "name": "version",
+          "type": "u32"
+        },
+        {
+          "name": "decal_seed",
+          "type": "u32"
+        },
+        {
+          "name": "corners",
+          "type": "bytes"
+        },
+        {
+          "name": "objects",
+          "type": "array",
+          "of": [
+            {
+              "name": "kind",
+              "type": "u16"
+            },
+            {
+              "name": "x",
+              "type": "f32"
+            },
+            {
+              "name": "y",
+              "type": "f32"
+            }
+          ]
+        }
+      ],
+      "doc": "Propuesta del cliente para la spec 22 (mundo por semilla): un trozo. corners = 65 × 65 bytes, el id de terreno (shared/data/terrain.json) de cada esquina de casilla, fila a fila; objects = objetos fijos (árboles, rocas) con su posición en casillas; decal_seed = semilla de las calcomanías de suelo."
+    },
+    {
+      "opcode": "0x0060",
+      "name": "SMSG_OBJECT_CREATE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "guid",
+          "type": "u64"
+        },
+        {
+          "name": "type",
+          "type": "u8",
+          "enum": "ObjectType"
+        },
+        {
+          "name": "template_id",
+          "type": "u32"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "level",
+          "type": "u8"
+        },
+        {
+          "name": "faction",
+          "type": "u8"
+        },
+        {
+          "name": "race_id",
+          "type": "u8"
+        },
+        {
+          "name": "class_id",
+          "type": "u8"
+        },
+        {
+          "name": "body_type",
+          "type": "u8"
+        },
+        {
+          "name": "skin_tone",
+          "type": "u8"
+        },
+        {
+          "name": "head",
+          "type": "u8"
+        },
+        {
+          "name": "hair_style",
+          "type": "u8"
+        },
+        {
+          "name": "hair_color",
+          "type": "u8"
+        },
+        {
+          "name": "beard",
+          "type": "u8"
+        },
+        {
+          "name": "x",
+          "type": "f32"
+        },
+        {
+          "name": "y",
+          "type": "f32"
+        },
+        {
+          "name": "facing",
+          "type": "u8"
+        },
+        {
+          "name": "speed",
+          "type": "f32"
+        }
+      ],
+      "doc": "Propuesta del cliente para la spec 21 (movimiento y visibilidad): algo entra en el radio de visión (también el propio personaje, el primero). Posición en casillas; speed en casillas por segundo."
+    },
+    {
+      "opcode": "0x0061",
+      "name": "SMSG_OBJECT_DESTROY",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "guid",
+          "type": "u64"
+        }
+      ],
+      "doc": "Propuesta del cliente para la spec 21 (movimiento y visibilidad): algo sale del radio de visión o desaparece."
+    },
+    {
+      "opcode": "0x0062",
+      "name": "SMSG_MOVE_UPDATE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "guid",
+          "type": "u64"
+        },
+        {
+          "name": "x",
+          "type": "f32"
+        },
+        {
+          "name": "y",
+          "type": "f32"
+        },
+        {
+          "name": "facing",
+          "type": "u8"
+        },
+        {
+          "name": "moving",
+          "type": "u8"
+        },
+        {
+          "name": "server_tick",
+          "type": "u32"
+        }
+      ],
+      "doc": "Propuesta del cliente para la spec 21 (movimiento y visibilidad): posición de otra entidad en un tick del servidor. El cliente la interpola unos 100 ms por detrás."
+    },
+    {
+      "opcode": "0x0070",
+      "name": "CMSG_MOVE_INPUT",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "sequence",
+          "type": "u32"
+        },
+        {
+          "name": "direction",
+          "type": "u8"
+        }
+      ],
+      "doc": "Propuesta del cliente para la spec 21 (movimiento y visibilidad): la entrada del jugador en un tick (unas 20 por segundo, canal no fiable). direction: 0 quieto; 1-8 = N, NE, E, SE, S, SO, O, NO. Nunca la posición."
+    },
+    {
+      "opcode": "0x0071",
+      "name": "SMSG_MOVE_ACK",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "sequence",
+          "type": "u32"
+        },
+        {
+          "name": "x",
+          "type": "f32"
+        },
+        {
+          "name": "y",
+          "type": "f32"
+        },
+        {
+          "name": "speed",
+          "type": "f32"
+        }
+      ],
+      "doc": "Propuesta del cliente para la spec 21 (movimiento y visibilidad): la posición buena del propio personaje tras simular hasta la entrada sequence. El cliente reaplica las entradas posteriores (reconciliación)."
     }
   ]
 }

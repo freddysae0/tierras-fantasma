@@ -3,6 +3,7 @@
 //   wire level  -> real HTTP authserver + real ENet worldserver + MockClient
 #include "auth/auth_server.hpp"
 #include "auth/auth_service.hpp"
+#include "common/crypto.hpp"
 #include "common/db/migrations.hpp"
 #include "common/net/enet_transport.hpp"
 #include "tests/support/mock_client.hpp"
@@ -28,9 +29,14 @@ std::unique_ptr<db::Database> auth_db_at(const std::string& path) {
 std::string result_of(const auth::AuthService::Reply& reply) { return reply.body.value("result", std::string()); }
 std::string result_of(const json& body) { return body.value("result", std::string()); }
 
-AuthResponse auth_result(const Packet& packet) {
+AuthResult auth_result(const Packet& packet) {
     ByteBuffer copy(std::span(packet.payload.data()));
-    return static_cast<AuthResponse>(copy.read_u8().value_or(0xFF));
+    return static_cast<AuthResult>(copy.read_u8().value_or(0xFF));
+}
+
+void write_auth_session(ByteBuffer& b, const std::string& ticket_hex, std::uint32_t version = 1) {
+    b.write_bytes(crypto::from_hex(ticket_hex).value_or(crypto::Bytes{}));
+    b.write_u32(version);
 }
 
 }  // namespace
@@ -64,7 +70,7 @@ TF_TEST(auth_register_logon_ticket_flow) {
     auto ticket = service.realm_ticket(token, {{"realm_id", 1}});
     TF_CHECK_EQ(ticket.body["result"], "TICKET_OK");
     TF_CHECK_EQ(ticket.body["ticket"].get<std::string>().size(), 64u);
-    TF_CHECK_EQ(result_of(service.realm_ticket(token, {{"realm_id", 99}})), std::string("TICKET_REALM_UNAVAILABLE"));
+    TF_CHECK_EQ(result_of(service.realm_ticket(token, {{"realm_id", 99}})), std::string("TICKET_UNKNOWN_REALM"));
 }
 
 TF_TEST(world_accepts_a_valid_ticket_once) {
@@ -72,28 +78,20 @@ TF_TEST(world_accepts_a_valid_ticket_once) {
     const auto ticket = tw.make_ticket("aldara");
 
     auto first = tw.connect();
-    first.send(Opcode::CMSG_AUTH_SESSION, [&](ByteBuffer& b) {
-        b.write_u32(1);
-        b.write_u32(1);
-        b.write_string(ticket);
-    });
+    first.send(Opcode::CMSG_AUTH_SESSION, [&](ByteBuffer& b) { write_auth_session(b, ticket); });
     tw.tick();
     auto reply = first.expect(Opcode::SMSG_AUTH_RESPONSE);
     TF_CHECK(reply.has_value());
-    if (reply) TF_CHECK(auth_result(*reply) == AuthResponse::AUTH_OK);
+    if (reply) TF_CHECK(auth_result(*reply) == AuthResult::AUTH_OK);
     TF_CHECK(first.session().state() == SessionState::authenticated);
     TF_CHECK(first.session().account_id() != 0u);
 
     auto second = tw.connect();  // same ticket again: rejected and closed
-    second.send(Opcode::CMSG_AUTH_SESSION, [&](ByteBuffer& b) {
-        b.write_u32(1);
-        b.write_u32(1);
-        b.write_string(ticket);
-    });
+    second.send(Opcode::CMSG_AUTH_SESSION, [&](ByteBuffer& b) { write_auth_session(b, ticket); });
     tw.tick();
     auto rejected = second.expect(Opcode::SMSG_AUTH_RESPONSE);
     TF_CHECK(rejected.has_value());
-    if (rejected) TF_CHECK(auth_result(*rejected) == AuthResponse::AUTH_TICKET_INVALID);
+    if (rejected) TF_CHECK(auth_result(*rejected) == AuthResult::AUTH_INVALID_TICKET);
     TF_CHECK(second.session().close_requested());
     TF_CHECK(second.session().state() == SessionState::unauthenticated);
 }
@@ -101,24 +99,16 @@ TF_TEST(world_accepts_a_valid_ticket_once) {
 TF_TEST(world_rejects_wrong_version_and_garbage_tickets) {
     test::TestWorld tw;
     auto client = tw.connect();
-    client.send(Opcode::CMSG_AUTH_SESSION, [&](ByteBuffer& b) {
-        b.write_u32(99);
-        b.write_u32(1);
-        b.write_string(tw.make_ticket());
-    });
+    client.send(Opcode::CMSG_AUTH_SESSION, [&](ByteBuffer& b) { write_auth_session(b, tw.make_ticket(), 99); });
     tw.tick();
     auto reply = client.expect(Opcode::SMSG_AUTH_RESPONSE);
-    TF_CHECK(reply && auth_result(*reply) == AuthResponse::AUTH_VERSION_INVALID);
+    TF_CHECK(reply && auth_result(*reply) == AuthResult::AUTH_VERSION_INVALID);
 
     auto other = tw.connect();
-    other.send(Opcode::CMSG_AUTH_SESSION, [&](ByteBuffer& b) {
-        b.write_u32(1);
-        b.write_u32(1);
-        b.write_string("not-hex");
-    });
+    other.send(Opcode::CMSG_AUTH_SESSION, [&](ByteBuffer& b) { write_auth_session(b, "abcd"); });  // too short
     tw.tick();
     auto garbage = other.expect(Opcode::SMSG_AUTH_RESPONSE);
-    TF_CHECK(garbage && auth_result(*garbage) == AuthResponse::AUTH_TICKET_INVALID);
+    TF_CHECK(garbage && auth_result(*garbage) == AuthResult::AUTH_INVALID_TICKET);
 }
 
 TF_TEST(world_drops_in_world_opcodes_before_authentication) {
@@ -169,10 +159,10 @@ TF_TEST(e2e_register_logon_ticket_and_enter_world_over_http_and_enet) {
     if (!ticket) return;
 
     TF_CHECK(client.connect_world(ticket->address, ticket->port, pump));
-    client.auth_session(1, ticket->ticket);
+    client.auth_session(ticket->ticket);
     auto reply = client.wait_for(Opcode::SMSG_AUTH_RESPONSE, pump);
     TF_CHECK(reply.has_value());
-    if (reply) TF_CHECK(auth_result(*reply) == AuthResponse::AUTH_OK);
+    if (reply) TF_CHECK(auth_result(*reply) == AuthResult::AUTH_OK);
 
     client.send(Opcode::CMSG_PING, [](ByteBuffer& b) { b.write_u32(77); });
     auto pong = client.wait_for(Opcode::SMSG_PONG, pump);

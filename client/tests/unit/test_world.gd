@@ -1,0 +1,204 @@
+extends GutTest
+## C3 and C4: terrain rule, movement, prediction and reconciliation, chunk
+## cache and the world messages, against the simulated server.
+
+const MockWorld := preload("res://dev/mock_world.gd")
+const MockServer := preload("res://dev/mock_server.gd")
+const TransportMock := preload("res://dev/transport_mock.gd")
+const CASES := "../shared/protocol/movement_cases.json"
+
+var grass: int
+var dirt: int
+var water: int
+
+
+func before_all() -> void:
+	for id in TerrainData.ids():
+		match TerrainData.code(id):
+			"grass": grass = id
+			"dirt": dirt = id
+			"water_deep": water = id
+
+
+# --- Terrain ------------------------------------------------------------------
+
+func test_four_equal_corners_use_the_texture() -> void:
+	assert_eq(TerrainData.resolve(grass, grass, grass, grass), {"terrain": grass})
+
+
+func test_two_terrains_with_a_pair_use_the_corner_mask() -> void:
+	# grass over dirt: TL and BR are grass -> 1 + 8 = 9.
+	var r := TerrainData.resolve(grass, dirt, dirt, grass)
+	assert_eq(r["mask"], 9)
+	assert_eq(TerrainData.pair(r["pair"])["art"], "grass_dirt")
+	# The same tile seen from the other terrain gives the complementary mask.
+	assert_eq(TerrainData.resolve(dirt, grass, grass, dirt)["mask"], 6)
+
+
+func test_pairs_without_art_fall_back_to_the_most_common_corner() -> void:
+	assert_eq(TerrainData.resolve(grass, water, water, water), {"terrain": water})
+
+
+func test_atlas_cell_continues_the_texture_across_tiles() -> void:
+	assert_eq(TerrainTileSet.atlas_cell(5, 2), Vector2i(1, 2))
+	assert_eq(TerrainTileSet.atlas_cell(-1, -5), Vector2i(3, 3))
+
+
+func test_tileset_creates_sources_on_demand_and_reuses_them() -> void:
+	var tiles := TerrainTileSet.new()
+	var a := tiles.source_for({"terrain": grass})
+	var b := tiles.source_for({"terrain": grass})
+	var c := tiles.source_for(TerrainData.resolve(grass, dirt, dirt, dirt))
+	assert_eq(a, b)
+	assert_ne(a, c)
+	assert_eq(tiles.source_count(), 2)
+
+
+# --- Movement (shared cases) -------------------------------------------------
+
+func test_shared_movement_cases() -> void:
+	var path := ProjectSettings.globalize_path("res://").path_join(CASES).simplify_path()
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	assert_eq(data["tick_seconds"], Movement.TICK_SECONDS)
+	var rows: Array = data["map"]
+	var walkable := func(tx: int, ty: int) -> bool:
+		return ty >= 0 and ty < rows.size() and tx >= 0 and tx < rows[ty].length() and rows[ty][tx] == "."
+	for case in data["cases"]:
+		var pos := Vector2(case["start"][0], case["start"][1])
+		for direction in case["inputs"]:
+			pos = Movement.step(pos, int(direction), case["speed"], walkable)
+		assert_almost_eq(pos.x, float(case["expected"][0]), 0.0001, case["name"] + " x")
+		assert_almost_eq(pos.y, float(case["expected"][1]), 0.0001, case["name"] + " y")
+
+
+func test_direction_from_vector() -> void:
+	assert_eq(Movement.direction_from_vector(Vector2(0, -1)), 1)
+	assert_eq(Movement.direction_from_vector(Vector2(1, 0)), 3)
+	assert_eq(Movement.direction_from_vector(Vector2(1, 1)), 4)
+	assert_eq(Movement.direction_from_vector(Vector2(-1, -1)), 8)
+	assert_eq(Movement.direction_from_vector(Vector2.ZERO), 0)
+
+
+# --- Prediction and reconciliation ------------------------------------------
+
+func test_prediction_moves_at_once_and_sends_inputs() -> void:
+	var sent: Array = []
+	var p := LocalPlayer.new(Vector2(10, 10), 4.0)
+	p.send = func(op: int, f: Dictionary, ch: int) -> void: sent.append([op, f, ch])
+	p.tick(3)
+	p.tick(3)
+	assert_almost_eq(p.position.x, 10.4, 0.0001)
+	assert_eq(sent.size(), 2)
+	assert_eq(sent[1][1], {"sequence": 2, "direction": 3})
+	assert_eq(sent[1][2], Transport.CHANNEL_MOVEMENT)
+
+
+func test_standing_still_sends_one_stop_then_nothing() -> void:
+	var sent: Array = []
+	var p := LocalPlayer.new(Vector2(10, 10), 4.0)
+	p.send = func(op: int, f: Dictionary, ch: int) -> void: sent.append(f)
+	p.tick(3)
+	p.tick(0)
+	p.tick(0)
+	p.tick(0)
+	assert_eq(sent.size(), 2, "the stop is sent once")
+
+
+func test_reconciliation_replays_unacknowledged_inputs() -> void:
+	var p := LocalPlayer.new(Vector2(10, 10), 4.0)
+	for i in 5:
+		p.tick(3)  # predicted x = 11.0
+	# The server processed only the first 2 inputs and agrees with them.
+	p.acknowledge(2, Vector2(10.4, 10), 4.0)
+	assert_almost_eq(p.position.x, 11.0, 0.0001)
+	assert_eq(p.pending.size(), 3)
+	assert_eq(p.corrections, 0)
+
+
+func test_reconciliation_corrects_a_wrong_prediction() -> void:
+	var p := LocalPlayer.new(Vector2(10, 10), 4.0)
+	for i in 3:
+		p.tick(3)
+	# The server says we were blocked at 10.2 after input 3.
+	p.acknowledge(3, Vector2(10.2, 10), 4.0)
+	assert_almost_eq(p.position.x, 10.2, 0.0001)
+	assert_eq(p.corrections, 1)
+	assert_eq(p.pending.size(), 0)
+
+
+# --- Chunks -------------------------------------------------------------------
+
+func test_mock_world_is_deterministic_and_the_start_is_walkable() -> void:
+	var a := MockWorld.new(1347, [Vector2(32.5, 32.5)])
+	var b := MockWorld.new(1347, [Vector2(32.5, 32.5)])
+	assert_eq(a.chunk(1, 0, 0)["corners"], b.chunk(1, 0, 0)["corners"])
+	assert_eq(a.chunk(1, 0, 0)["corners"].size(), 65 * 65)
+	assert_true(a.is_walkable(1, 32, 32))
+
+
+func test_chunk_cache_round_trip_and_version() -> void:
+	var cache := ChunkCache.new("user://test_chunk_cache")
+	cache.clear()
+	var fields := MockWorld.new().chunk(1, 2, -1)
+	cache.save_chunk(fields)
+	assert_eq(cache.load_chunk(1, 2, -1, fields["version"])["corners"], fields["corners"])
+	assert_null(cache.load_chunk(1, 2, -1, fields["version"] + 1), "another version is not reused")
+	assert_null(cache.load_chunk(1, 9, 9, 1))
+	cache.clear()
+
+
+func test_world_messages_against_the_mock() -> void:
+	var server := MockServer.new()
+	var world := TransportMock.new(server)
+	world.connect_to("127.0.0.1", 7410)
+	world.poll()
+	# Skip the auth steps: the mock trusts conn state set here.
+	world.conn["account"] = "prueba"
+	world.conn["state"] = Opcodes.STATE_AUTHENTICATED
+	var cache := ChunkCache.new("user://test_chunk_cache")
+	cache.clear()
+	var controller := WorldController.new(world, cache)
+	var chunks: Array = []
+	var created: Array = []
+	controller.chunk_ready.connect(func(f: Dictionary) -> void: chunks.append(f))
+	controller.object_created.connect(func(f: Dictionary) -> void: created.append(f))
+	world.send_fields(Opcodes.CMSG_PLAYER_LOGIN, {"guid": 1})
+	for i in 3:
+		world.poll()
+	assert_eq(chunks.size(), 9, "3 × 3 chunks around the player")
+	assert_eq(controller.chunks_downloaded, 9)
+	assert_eq(created[0]["guid"], 1, "our character is created first")
+	assert_gt(created.size(), 1, "and the entities around")
+	# Second login: everything comes from the cache.
+	world.send_fields(Opcodes.CMSG_LOGOUT_REQUEST, {})
+	world.poll()
+	chunks.clear()
+	world.send_fields(Opcodes.CMSG_PLAYER_LOGIN, {"guid": 1})
+	for i in 3:
+		world.poll()
+	assert_eq(chunks.size(), 9)
+	assert_eq(controller.chunks_from_cache, 9)
+	cache.clear()
+
+
+func test_server_moves_us_with_the_same_rule() -> void:
+	var server := MockServer.new()
+	var conn := {"account": "prueba", "state": Opcodes.STATE_AUTHENTICATED}
+	server.handle(Opcodes.CMSG_PLAYER_LOGIN, {"guid": 1}, conn)
+	var start := Vector2(conn["character"]["x"], conn["character"]["y"])
+	var p := LocalPlayer.new(start, MockServer.PLAYER_SPEED)
+	p.is_walkable = func(tx: int, ty: int) -> bool: return server.world.is_walkable(1, tx, ty)
+	p.send = func(op: int, f: Dictionary, _ch: int) -> void: server.handle(op, f, conn)
+	for i in 6:
+		p.tick(3)
+	var acks: Array = []
+	var now := 0
+	server.update(conn, now)
+	for i in 6:
+		now += 50
+		for reply in server.update(conn, now):
+			if reply[0] == Opcodes.SMSG_MOVE_ACK:
+				acks.append(reply[1])
+	assert_eq(acks.size(), 6)
+	p.acknowledge(acks.back()["sequence"], Vector2(acks.back()["x"], acks.back()["y"]), acks.back()["speed"])
+	assert_eq(p.corrections, 0, "prediction and server agree")

@@ -1,0 +1,65 @@
+class_name UiKit
+extends RefCounted
+## Small helpers to build the provisional screens in code until the design
+## system (C5) exists. Texts are i18n keys; Godot translates them.
+
+const ERROR_COLOR := Color(1.0, 0.45, 0.4)
+const FACTION_COLORS := {1: Color(0.55, 0.75, 1.0), 2: Color(1.0, 0.55, 0.45)}
+
+
+static func label(text_key: String, node_name: String = "") -> Label:
+	var l := Label.new()
+	l.text = text_key
+	if node_name != "":
+		l.name = node_name
+	return l
+
+
+## A label whose text is built in code with tr(): automatic translation off.
+static func dynamic_label(node_name: String = "") -> Label:
+	var l := Label.new()
+	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	if node_name != "":
+		l.name = node_name
+	return l
+
+
+static func button(text_key: String, on_pressed: Callable, node_name: String = "") -> Button:
+	var b := Button.new()
+	b.text = text_key
+	b.pressed.connect(on_pressed)
+	if node_name != "":
+		b.name = node_name
+	return b
+
+
+## A button whose text is built in code (names, numbers): no translation.
+static func dynamic_button(text: String, on_pressed: Callable) -> Button:
+	var b := Button.new()
+	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	b.text = text
+	b.pressed.connect(on_pressed)
+	return b
+
+
+static func vbox(separation: int = 6) -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", separation)
+	return box
+
+
+static func hbox(separation: int = 6) -> HBoxContainer:
+	var box := HBoxContainer.new()
+	box.add_theme_constant_override("separation", separation)
+	return box
+
+
+## Shows a status message (an i18n key) in white or in the error colour.
+static func show_status(status: Label, text_key: String, is_error: bool) -> void:
+	status.text = text_key
+	status.modulate = ERROR_COLOR if is_error else Color.WHITE
+
+
+static func full_rect(control: Control) -> Control:
+	control.set_anchors_preset(Control.PRESET_FULL_RECT)
+	return control

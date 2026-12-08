@@ -1,0 +1,336 @@
+{
+  "notes": "Terrenos del mundo, compartidos por servidor y cliente. id = el número que viaja en las esquinas de cada trozo (SMSG_CHUNK_DATA); no se cambia el id de un terreno existente. code = el del catálogo de arte (terrain.<code>). walkable: si se puede andar por encima (el agua somera y la de pantano se vadean). color: minimapa y textura provisional. transitions: parejas de terrenos (top encima de bottom) con el nombre de su arte, terrain.t.<art>@<máscara> (16 formas de esquina con índice TL + 2·TR + 4·BL + 8·BR). frames: fotogramas de animación.",
+  "chunk_size": 64,
+  "tile_pixels": 32,
+  "terrains": [
+    {
+      "id": 0,
+      "code": "water_deep",
+      "walkable": false,
+      "color": "1f4e79",
+      "frames": 4
+    },
+    {
+      "id": 1,
+      "code": "water_shallow",
+      "walkable": true,
+      "color": "3a7cb8",
+      "frames": 4
+    },
+    {
+      "id": 2,
+      "code": "sand",
+      "walkable": true,
+      "color": "e3cf8e",
+      "frames": 1
+    },
+    {
+      "id": 3,
+      "code": "grass",
+      "walkable": true,
+      "color": "5f9e3f",
+      "frames": 1
+    },
+    {
+      "id": 4,
+      "code": "dirt",
+      "walkable": true,
+      "color": "9a7148",
+      "frames": 1
+    },
+    {
+      "id": 5,
+      "code": "rock",
+      "walkable": true,
+      "color": "7d7a76",
+      "frames": 1
+    },
+    {
+      "id": 6,
+      "code": "cobble",
+      "walkable": true,
+      "color": "a49c8e",
+      "frames": 1
+    },
+    {
+      "id": 7,
+      "code": "farmland",
+      "walkable": true,
+      "color": "8a6a3a",
+      "frames": 1
+    },
+    {
+      "id": 8,
+      "code": "breach_ground",
+      "walkable": true,
+      "color": "6b3f7d",
+      "frames": 1
+    },
+    {
+      "id": 9,
+      "code": "grass_dry",
+      "walkable": true,
+      "color": "a8a24f",
+      "frames": 1
+    },
+    {
+      "id": 10,
+      "code": "moss",
+      "walkable": true,
+      "color": "6f8a4c",
+      "frames": 1
+    },
+    {
+      "id": 11,
+      "code": "mud",
+      "walkable": true,
+      "color": "5e4a33",
+      "frames": 1
+    },
+    {
+      "id": 12,
+      "code": "water_swamp",
+      "walkable": true,
+      "color": "4d5e3a",
+      "frames": 4
+    },
+    {
+      "id": 13,
+      "code": "snow",
+      "walkable": true,
+      "color": "eef3f6",
+      "frames": 1
+    },
+    {
+      "id": 14,
+      "code": "ice",
+      "walkable": true,
+      "color": "bfe3f0",
+      "frames": 1
+    },
+    {
+      "id": 15,
+      "code": "desert",
+      "walkable": true,
+      "color": "e8c27a",
+      "frames": 1
+    },
+    {
+      "id": 16,
+      "code": "ash",
+      "walkable": true,
+      "color": "5a5552",
+      "frames": 1
+    },
+    {
+      "id": 17,
+      "code": "lava",
+      "walkable": false,
+      "color": "e2571e",
+      "frames": 4
+    },
+    {
+      "id": 18,
+      "code": "flagstone",
+      "walkable": true,
+      "color": "8e8a83",
+      "frames": 1
+    },
+    {
+      "id": 19,
+      "code": "floor_wood",
+      "walkable": true,
+      "color": "9b6b3f",
+      "frames": 1
+    },
+    {
+      "id": 20,
+      "code": "floor_stone",
+      "walkable": true,
+      "color": "8a8580",
+      "frames": 1
+    },
+    {
+      "id": 21,
+      "code": "cave",
+      "walkable": true,
+      "color": "4e463f",
+      "frames": 1
+    },
+    {
+      "id": 22,
+      "code": "white_stone",
+      "walkable": true,
+      "color": "e6e3da",
+      "frames": 1
+    },
+    {
+      "id": 23,
+      "code": "basalt",
+      "walkable": true,
+      "color": "3b3838",
+      "frames": 1
+    },
+    {
+      "id": 24,
+      "code": "planks_ship",
+      "walkable": true,
+      "color": "7a5634",
+      "frames": 1
+    },
+    {
+      "id": 25,
+      "code": "otherworld",
+      "walkable": true,
+      "color": "3d2a5c",
+      "frames": 1
+    }
+  ],
+  "transitions": [
+    {
+      "top": "grass",
+      "bottom": "dirt",
+      "art": "grass_dirt"
+    },
+    {
+      "top": "grass",
+      "bottom": "sand",
+      "art": "grass_sand"
+    },
+    {
+      "top": "sand",
+      "bottom": "water_shallow",
+      "art": "sand_water_shallow"
+    },
+    {
+      "top": "water_shallow",
+      "bottom": "water_deep",
+      "art": "water_shallow_deep"
+    },
+    {
+      "top": "grass",
+      "bottom": "rock",
+      "art": "grass_rock"
+    },
+    {
+      "top": "grass",
+      "bottom": "cobble",
+      "art": "grass_cobble"
+    },
+    {
+      "top": "grass",
+      "bottom": "farmland",
+      "art": "grass_farmland"
+    },
+    {
+      "top": "grass",
+      "bottom": "breach_ground",
+      "art": "grass_breach"
+    },
+    {
+      "top": "grass",
+      "bottom": "water_shallow",
+      "art": "grass_water_shallow"
+    },
+    {
+      "top": "grass",
+      "bottom": "grass_dry",
+      "art": "grass_grass_dry"
+    },
+    {
+      "top": "grass",
+      "bottom": "moss",
+      "art": "grass_moss"
+    },
+    {
+      "top": "grass",
+      "bottom": "mud",
+      "art": "grass_mud"
+    },
+    {
+      "top": "mud",
+      "bottom": "water_swamp",
+      "art": "mud_water_swamp"
+    },
+    {
+      "top": "snow",
+      "bottom": "grass",
+      "art": "snow_grass"
+    },
+    {
+      "top": "snow",
+      "bottom": "rock",
+      "art": "snow_rock"
+    },
+    {
+      "top": "snow",
+      "bottom": "moss",
+      "art": "snow_moss"
+    },
+    {
+      "top": "ice",
+      "bottom": "water_deep",
+      "art": "ice_water_deep"
+    },
+    {
+      "top": "grass_dry",
+      "bottom": "desert",
+      "art": "grass_dry_desert"
+    },
+    {
+      "top": "desert",
+      "bottom": "rock",
+      "art": "desert_rock"
+    },
+    {
+      "top": "ash",
+      "bottom": "rock",
+      "art": "ash_rock"
+    },
+    {
+      "top": "ash",
+      "bottom": "lava",
+      "art": "ash_lava"
+    },
+    {
+      "top": "moss",
+      "bottom": "rock",
+      "art": "moss_rock"
+    },
+    {
+      "top": "grass",
+      "bottom": "flagstone",
+      "art": "grass_flagstone"
+    },
+    {
+      "top": "dirt",
+      "bottom": "cobble",
+      "art": "dirt_cobble"
+    },
+    {
+      "top": "cave",
+      "bottom": "rock",
+      "art": "cave_rock"
+    },
+    {
+      "top": "grass",
+      "bottom": "white_stone",
+      "art": "grass_white_stone"
+    },
+    {
+      "top": "ash",
+      "bottom": "basalt",
+      "art": "ash_basalt"
+    },
+    {
+      "top": "sand",
+      "bottom": "planks_ship",
+      "art": "sand_planks_ship"
+    },
+    {
+      "top": "breach_ground",
+      "bottom": "otherworld",
+      "art": "breach_otherworld"
+    }
+  ]
+}

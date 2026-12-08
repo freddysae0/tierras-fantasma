@@ -124,6 +124,8 @@ std::optional<std::uint32_t> AuthService::account_for_token(const std::string& b
     return static_cast<std::uint32_t>(stmt.column_int(0));
 }
 
+// Realm list: the fields of SMSG_REALM_LIST (shared/protocol/opcodes.json
+// enums RealmStatus and RealmPopulation), as JSON with the enum names.
 AuthService::Reply AuthService::realms(const std::string& bearer) {
     const auto account_id = account_for_token(bearer);
     if (!account_id) return unauthorized();
@@ -134,10 +136,18 @@ AuthService::Reply AuthService::realms(const std::string& bearer) {
         " WHERE a.id = ?1 AND r.allowed_access_level <= a.access_level ORDER BY r.id");
     stmt.bind(1, *account_id);
     while (stmt.step()) {
+        const double population = stmt.column_double(3);
+        const char* level = population < 0.25 ? "POPULATION_LOW"
+                            : population < 0.6 ? "POPULATION_MEDIUM"
+                            : population < 0.95 ? "POPULATION_HIGH"
+                                                : "POPULATION_FULL";
+        const bool online = stmt.column_int(2) != 0;
         list.push_back({{"id", stmt.column_int(0)},
                         {"name", stmt.column_text(1)},
-                        {"online", stmt.column_int(2) != 0},
-                        {"population", stmt.column_double(3)}});
+                        {"status", !online ? "REALM_OFFLINE" : population >= 0.95 ? "REALM_FULL" : "REALM_ONLINE"},
+                        {"region", "ES"},
+                        {"population", level},
+                        {"characters", 0}});  // system 02 fills it (realmcharacters)
     }
     return {200, {{"realms", list}}};
 }
@@ -152,11 +162,15 @@ AuthService::Reply AuthService::realm_ticket(const std::string& bearer, const js
 
     std::lock_guard lock(mutex_);
     auto realm = db_->prepare(
-        "SELECT r.address, r.port FROM realmlist r, account a"
+        "SELECT r.address, r.port, r.online FROM realmlist r, account a"
         " WHERE r.id = ?1 AND a.id = ?2 AND r.allowed_access_level <= a.access_level");
     realm.bind(1, realm_id).bind(2, *account_id);
-    if (!realm.step()) return {200, {{"result", "TICKET_REALM_UNAVAILABLE"}}};
+    if (!realm.step()) return {200, {{"result", "TICKET_UNKNOWN_REALM"}}};
+    if (realm.column_int(2) == 0) return {200, {{"result", "TICKET_REALM_OFFLINE"}}};
+    const std::string address = realm.column_text(0);
+    const auto port = realm.column_int(1);
 
+    // 32 random bytes. JSON carries them in hex; CMSG_AUTH_SESSION carries the raw bytes.
     const std::string ticket = crypto::to_hex(crypto::random_bytes(32));
     const auto now = db::unix_now();
     db_->prepare(
@@ -172,8 +186,8 @@ AuthService::Reply AuthService::realm_ticket(const std::string& bearer, const js
     return {200,
             {{"result", "TICKET_OK"},
              {"ticket", ticket},
-             {"address", realm.column_text(0)},
-             {"port", realm.column_int(1)},
+             {"address", address},
+             {"port", port},
              {"expires_in", settings_.ticket_seconds}}};
 }
 

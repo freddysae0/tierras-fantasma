@@ -1,5 +1,6 @@
 #include "tests/support/mock_client.hpp"
 
+#include "common/crypto.hpp"
 #include "common/tls_init.hpp"
 
 #include <httplib.h>
@@ -74,11 +75,11 @@ void MockClient::send(Opcode opcode, const std::function<void(ByteBuffer&)>& wri
     world_.send(packet, channel);
 }
 
-void MockClient::auth_session(std::uint32_t realm_id, const std::string& ticket) {
+void MockClient::auth_session(const std::string& ticket_hex) {
+    const auto ticket = crypto::from_hex(ticket_hex).value_or(crypto::Bytes{});
     send(Opcode::CMSG_AUTH_SESSION, [&](ByteBuffer& b) {
+        b.write_bytes(ticket);
         b.write_u32(client_version_);
-        b.write_u32(realm_id);
-        b.write_string(ticket);
     });
 }
 

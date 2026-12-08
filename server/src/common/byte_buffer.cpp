@@ -70,4 +70,25 @@ std::optional<std::string> ByteBuffer::read_string(std::size_t max_length) {
     return value;
 }
 
+void ByteBuffer::write_bytes(std::span<const std::uint8_t> value) {
+    const auto length = value.size() > std::numeric_limits<std::uint16_t>::max()
+                            ? std::numeric_limits<std::uint16_t>::max()
+                            : static_cast<std::uint16_t>(value.size());
+    write_u16(length);
+    data_.insert(data_.end(), value.begin(), value.begin() + length);
+}
+
+std::optional<std::vector<std::uint8_t>> ByteBuffer::read_bytes(std::size_t max_length) {
+    const std::size_t start = read_pos_;
+    const auto length = read_u16();
+    if (!length || *length > max_length || remaining() < *length) {
+        read_pos_ = start;  // a failed read consumes nothing
+        return std::nullopt;
+    }
+    std::vector<std::uint8_t> value(data_.begin() + static_cast<std::ptrdiff_t>(read_pos_),
+                                    data_.begin() + static_cast<std::ptrdiff_t>(read_pos_ + *length));
+    read_pos_ += *length;
+    return value;
+}
+
 }  // namespace tf

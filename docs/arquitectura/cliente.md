@@ -34,7 +34,7 @@ Copiamos esos flujos y esa estructura; nunca su arte, sus nombres ni su código.
 | Movimiento | **Libre** (no por casillas), en 8 direcciones con velocidad fija; el personaje LPC usa la más cercana de sus 4 direcciones de animación | Decisión de la persona (2026-12-08) |
 | Protocolo | Opcodes `CMSG_*` / `SMSG_*` con la cabecera del servidor: opcode `u16` + longitud `u16`, little-endian | El mismo formato que `server/` (ver `odd/tasks/esqueleto-del-servidor.md`, S5) |
 | Contenido | Razas, clases y textos se leen de **datos compartidos** con el servidor, nunca escritos en el código | Contenido por datos (`AGENTS.md`) |
-| Textos | Todo lo que ve el jugador sale de `client/i18n/es.csv` (traducciones de Godot); en el código solo claves | Convención del proyecto: textos en español fuera del código |
+| Textos | Todo lo que ve el jugador sale de `client/i18n/es.json` (`{"CLAVE": "Texto"}`), que se carga como traducción de Godot al arrancar; en el código y las escenas solo claves | Convención del proyecto: textos en español fuera del código. JSON y no CSV, porque Godot importa los CSV por su cuenta y deja archivos generados |
 | Tests | **GUT** (Godot Unit Test, MIT), en modo sin ventana (`--headless`) | El runner de tests más usado de Godot; corre sin abrir ventana |
 | Plataforma | Windows (después Linux y macOS si hace falta). Sin versión web | ENet no funciona en el navegador |
 
@@ -48,7 +48,6 @@ client/
 ├── net/
 │   ├── transport.gd           interfaz común (connect, send, poll, señales)
 │   ├── transport_enet.gd      ENetConnection + DTLS
-│   ├── transport_mock.gd      servidor simulado (solo desarrollo y tests, fuera de la exportación)
 │   ├── byte_buffer.gd         lectura y escritura little-endian, con límites
 │   ├── packet.gd              cabecera opcode + longitud
 │   ├── opcodes.gd             tabla de opcodes (generada, ver "Protocolo compartido")
@@ -60,7 +59,8 @@ client/
 │   ├── theme/                 tokens.json → theme.tres (design system, vídeo 10)
 │   ├── hud/                   unit_frame, target_frame, minimap, chat, xp_bar, action_bar, battle_panel, error_text
 │   └── windows/               bolsas, personaje, profesiones, mapa, opciones, teclas, menú
-├── i18n/es.csv                todos los textos del jugador
+├── dev/                       servidor y transporte simulados (--mock); export_presets.cfg los excluye
+├── i18n/es.json               todos los textos del jugador
 ├── assets/                    lo exportado de art/: tilesets, sprites, LPC, fuente, sonido
 ├── tests/                     tests de GUT
 └── CREDITOS.md                autores de todas las piezas LPC (obligatorio)
@@ -148,7 +148,7 @@ Pantalla completa o ventana, escala del píxel (×1 a ×4, automática por defec
 | Personajes (cuerpo, cabezas, pelo, ropa, animaciones) | Generador LPC con el filtro CC0 + CC-BY + OGA-BY | Creación de personaje |
 | Terreno, naturaleza, pueblo, Brechas | Claude, pixel a pixel (`art/` + script de render) | Mundo |
 | Marcos, botones, barras, retratos, iconos | Claude | Interfaz |
-| Fuente pixel con todos los caracteres del español (á, é, í, ó, ú, ü, ñ, ¿, ¡, «, ») | **Claude**, como fuente bitmap propia en estilo LPC (decisión de 2026-12-08). Hasta que esté, el cliente usa la fuente por defecto de Godot | Desde la primera pantalla |
+| Fuente pixel con todos los caracteres del español (á, é, í, ó, ú, ü, ñ, ¿, ¡, «, ») | **Claude**, como fuente bitmap propia en estilo LPC (decisión de 2026-12-08), en **BMFont de texto (`.fnt`) + PNG**, que Godot importa como `FontFile`: `ui.font_small` (12 px, v0.1) y `ui.font_large` (16 px, v0.2). Ver `docs/arte/catalogo-de-assets.md` (rama de assets). Hasta que esté, el cliente usa la fuente por defecto de Godot | Desde la primera pantalla |
 | Música y efectos | Pendiente; la regla de licencias de siempre | Más adelante |
 
 Hasta que exista el arte, el cliente usa **piezas provisionales** (cuadrados de color con su contorno) generadas por script, para no bloquear el código.

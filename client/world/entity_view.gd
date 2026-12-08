@@ -1,0 +1,84 @@
+class_name EntityView
+extends Node2D
+## A character or creature in the world (provisional look until C6).
+## Remote entities are drawn about 100 ms behind the server, interpolating
+## between the last positions received, so they move smoothly even with
+## irregular packets. The local player is moved by LocalPlayer instead.
+
+const INTERPOLATION_DELAY_MS := 100
+const MAX_SNAPSHOTS := 20
+
+var guid := 0
+var fields := {}
+var is_local := false
+var _preview: CharacterPreview
+var _name_label: Label
+var _snapshots: Array = []  # [msec, Vector2 tiles, facing]
+
+
+func setup(create_fields: Dictionary, local: bool) -> void:
+	fields = create_fields
+	guid = create_fields["guid"]
+	is_local = local
+	name = "Entity_%d" % guid
+	var tiles := Vector2(create_fields["x"], create_fields["y"])
+	position = tiles * TerrainData.TILE_PIXELS
+	_snapshots.append([Time.get_ticks_msec(), tiles, create_fields["facing"]])
+	_preview = CharacterPreview.new()
+	_preview.spin = false
+	_preview.pixel_scale = 1
+	if create_fields["type"] == Opcodes.ObjectType.OBJECT_CREATURE:
+		_preview.race_id = 6  # provisional creature look
+		_preview.modulate = Color(0.75, 0.55, 0.4)
+	else:
+		_preview.setup(create_fields["race_id"], create_fields)
+	_preview.facing = create_fields["facing"]
+	add_child(_preview)
+	_name_label = Label.new()
+	_name_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_name_label.text = create_fields["name"]
+	_name_label.add_theme_font_size_override("font_size", 8)
+	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name_label.size = Vector2(80, 10)
+	_name_label.position = Vector2(-40, -36)
+	var faction: int = create_fields["faction"]
+	_name_label.modulate = UiKit.FACTION_COLORS.get(faction, Color(1.0, 0.9, 0.5))
+	add_child(_name_label)
+
+
+## A new server position (SMSG_MOVE_UPDATE).
+func push_snapshot(x: float, y: float, facing: int) -> void:
+	_snapshots.append([Time.get_ticks_msec(), Vector2(x, y), facing])
+	if _snapshots.size() > MAX_SNAPSHOTS:
+		_snapshots.pop_front()
+
+
+## Local player: placed directly from the prediction.
+func set_local_position(tiles: Vector2, facing: int) -> void:
+	position = (tiles * TerrainData.TILE_PIXELS).round()
+	_preview.facing = facing
+
+
+func _process(_delta: float) -> void:
+	if is_local or _snapshots.is_empty():
+		return
+	var render_time := Time.get_ticks_msec() - INTERPOLATION_DELAY_MS
+	var from: Array = _snapshots[0]
+	var to: Array = _snapshots[0]
+	for s in _snapshots:
+		if s[0] <= render_time:
+			from = s
+		else:
+			to = s
+			break
+	if to == from or to[0] == from[0]:
+		to = from
+	var t := 0.0 if to == from else clampf(float(render_time - from[0]) / float(to[0] - from[0]), 0.0, 1.0)
+	var tiles: Vector2 = (from[1] as Vector2).lerp(to[1], t)
+	position = (tiles * TerrainData.TILE_PIXELS).round()
+	_preview.facing = to[2]
+
+
+## The position in tiles where it is drawn now.
+func tile_position() -> Vector2:
+	return position / TerrainData.TILE_PIXELS

@@ -4,7 +4,8 @@ Fuente:  shared/protocol/opcodes.json           (núcleo: 0x0001-0x00FF)
          shared/protocol/opcodes/NN-sistema.json (uno por sistema de docs/sistemas/,
                                                   cada uno con su rango 0xNN00-0xNNFF)
 Salidas: server/src/common/opcodes.hpp   (C++)
-         (el cliente añadirá client/net/opcodes.gd como otro destino)
+         client/net/opcodes.gd            (GDScript, clase Opcodes)
+         client/data/*.json               (copias de shared/data/ para el cliente)
 
 Uso: python tools/protocol/gen.py          regenera los archivos
      python tools/protocol/gen.py --check  falla si alguno está desactualizado (lo usan los tests)
@@ -20,12 +21,45 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "shared" / "protocol" / "opcodes.json"
 SYSTEMS_DIR = ROOT / "shared" / "protocol" / "opcodes"
 
-TYPES = {"u8", "u16", "u32", "u64", "i32", "f32", "string"}
+TYPES = {"u8", "u16", "u32", "u64", "i32", "f32", "string", "bytes", "array"}
+# bytes: u16 de longitud + bytes. array: u8 con el número de elementos y, para
+# cada uno, los campos de "of" (que no pueden ser otro array).
 STATES = ["unauthenticated", "authenticated", "in_world"]
 DIRECTIONS = {"client_to_server", "server_to_client"}
 SERVICES = {"authserver", "worldserver"}
 ENUM_TYPES = {"u8", "u16", "u32"}
 NAME_RE = re.compile(r"^(CMSG|SMSG)_[A-Z0-9_]+$")
+
+
+def check_fields(fields, enums, problems, nested):
+    for field in fields:
+        if field["type"] not in TYPES:
+            problems.append(f"tipo desconocido en {field['name']}: {field['type']}")
+        if field["type"] == "array":
+            if nested:
+                problems.append(f"{field['name']}: un array no puede ir dentro de otro")
+            elif not field.get("of"):
+                problems.append(f"{field['name']}: un array necesita sus campos en \"of\"")
+            else:
+                check_fields(field["of"], enums, problems, nested=True)
+        if "enum" in field:
+            enum = enums.get(field["enum"])
+            if enum is None:
+                problems.append(f"enum desconocido en {field['name']}: {field['enum']}")
+            elif enum["type"] != field["type"]:
+                problems.append(f"{field['name']}: el tipo no coincide con el de su enum {field['enum']}")
+
+
+def field_summary(field):
+    if field["type"] == "array":
+        return f"{field['name']}:[" + ", ".join(field_summary(f) for f in field["of"]) + "]"
+    return f"{field['name']}:{field.get('enum', field['type'])}"
+
+
+def gd_field(field):
+    if field["type"] == "array":
+        return f'["{field["name"]}", "array", [' + ", ".join(gd_field(f) for f in field["of"]) + "]]"
+    return f'["{field["name"]}", "{field["type"]}"]'
 
 
 def read_sources():
@@ -76,15 +110,7 @@ def load():
             problems.append(f"service desconocido: {op.get('service')}")
         if op["state"] not in STATES:
             problems.append(f"estado desconocido: {op['state']}")
-        for field in op.get("fields", []):
-            if field["type"] not in TYPES:
-                problems.append(f"tipo desconocido en {field['name']}: {field['type']}")
-            if "enum" in field:
-                enum = enums.get(field["enum"])
-                if enum is None:
-                    problems.append(f"enum desconocido en {field['name']}: {field['enum']}")
-                elif enum["type"] != field["type"]:
-                    problems.append(f"{field['name']}: el tipo no coincide con el de su enum {field['enum']}")
+        check_fields(op.get("fields", []), enums, problems, nested=False)
         if problems:
             raise SystemExit(f"opcodes.json, {name}: " + "; ".join(problems))
         seen_names.add(name)
@@ -106,7 +132,7 @@ def cpp_header(data):
         lines.append("")
     lines.append("enum class Opcode : std::uint16_t {")
     for op in data["opcodes"]:
-        fields = ", ".join(f"{f['name']}:{f.get('enum', f['type'])}" for f in op.get("fields", [])) or "sin campos"
+        fields = ", ".join(field_summary(f) for f in op.get("fields", [])) or "sin campos"
         service = op.get("service", "worldserver")
         lines.append(f"    {op['name']} = 0x{int(op['opcode'], 16):04X},  // {service} · {fields}")
     lines.append("};")
@@ -133,10 +159,73 @@ def cpp_header(data):
     return "\n".join(lines) + "\n"
 
 
+TAB = "\t"  # GDScript indents with tabs
+
+
+def gdscript(data):
+    """client/net/opcodes.gd: constantes, enums y el esquema de campos de cada
+    opcode, que PacketCodec usa para leer y escribir los paquetes."""
+    lines = [
+        "# GENERADO por tools/protocol/gen.py a partir de shared/protocol/opcodes.json. No lo edites a mano.",
+        "class_name Opcodes",
+        "extends RefCounted",
+        "",
+        f"const PROTOCOL_VERSION := {data['version']}",
+        "",
+        "## Session states, lowest to highest (as declared in opcodes.json).",
+    ]
+    for i, state in enumerate(STATES):
+        lines.append(f"const STATE_{state.upper()} := {i}")
+    lines.append("")
+    for enum_name, enum in data.get("enums", {}).items():
+        if enum.get("doc"):
+            lines.append(f"## {enum['doc']}")
+        values = ", ".join(f"{v} = {i}" for i, v in enumerate(enum["values"]))
+        lines.append(f"enum {enum_name} {{ {values} }}")
+        lines.append("")
+    for op in data["opcodes"]:
+        service = op.get("service", "worldserver")
+        lines.append(f"const {op['name']} := 0x{int(op['opcode'], 16):04X}  # {service}")
+    lines.append("")
+
+    def table(title, const, value_of):
+        lines.append(f"## {title}")
+        lines.append(f"const {const} := {{")
+        for op in data["opcodes"]:
+            lines.append(f"{TAB}{op['name']}: {value_of(op)},")
+        lines.append("}")
+        lines.append("")
+
+    table("Opcode -> name.", "NAMES", lambda op: f'"{op["name"]}"')
+    table("Opcode -> minimum session state in which it is accepted.", "MIN_STATE",
+          lambda op: f"STATE_{op['state'].upper()}")
+    table("Opcode -> service that handles it.", "SERVICE", lambda op: f'"{op.get("service", "worldserver")}"')
+    table("Opcode -> fields in wire order: [name, type] or [name, \"array\", [element fields]].", "FIELDS",
+          lambda op: "[" + ", ".join(gd_field(f) for f in op.get("fields", [])) + "]")
+    lines.append("")
+    lines.append("static func name_of(opcode: int) -> String:")
+    lines.append(TAB + 'return NAMES.get(opcode, "UNKNOWN_0x%04X" % opcode)')
+    lines.append("")
+    lines.append("")
+    lines.append("static func is_known(opcode: int) -> bool:")
+    lines.append(TAB + "return NAMES.has(opcode)")
+    return "\n".join(lines) + "\n"
+
+
+def shared_copy(name):
+    """El proyecto Godot no puede leer fuera de client/: copia de un archivo de
+    shared/data/ en client/data/ (el --check comprueba que es idéntica)."""
+    def render(_data):
+        return (ROOT / "shared" / "data" / name).read_text(encoding="utf-8")
+    return render
+
+
 # Destinos: ruta relativa a la raíz -> función que genera su contenido.
-# El cliente añadirá aquí "client/net/opcodes.gd".
 TARGETS = {
     "server/src/common/opcodes.hpp": cpp_header,
+    "client/net/opcodes.gd": gdscript,
+    "client/data/characters.json": shared_copy("characters.json"),
+    "client/data/terrain.json": shared_copy("terrain.json"),
 }
 
 

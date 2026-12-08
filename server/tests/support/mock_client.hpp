@@ -7,7 +7,7 @@
 //     client.logon("aldara", "secreto123");
 //     auto ticket = client.request_ticket(1);
 //     client.connect_world(ticket->address, ticket->port);
-//     client.auth_session(1, ticket->ticket);
+//     client.auth_session(ticket->ticket);
 //     auto reply = client.wait_for(tf::Opcode::SMSG_AUTH_RESPONSE, pump);
 #pragma once
 
@@ -49,7 +49,8 @@ public:
                        std::chrono::milliseconds timeout = std::chrono::milliseconds(3000));
     void send(Opcode opcode, const std::function<void(ByteBuffer&)>& write = {},
               net::Channel channel = net::Channel::reliable);
-    void auth_session(std::uint32_t realm_id, const std::string& ticket);
+    // CMSG_AUTH_SESSION with the ticket the authserver returned (hex in JSON, raw bytes on the wire).
+    void auth_session(const std::string& ticket_hex);
     std::optional<Packet> wait_for(Opcode opcode, const Pump& pump = {},
                                    std::chrono::milliseconds timeout = std::chrono::milliseconds(3000));
     bool disconnected() const { return world_.disconnected(); }
