@@ -32,6 +32,12 @@ public:
     virtual std::uint32_t equipped_item(const Player& player, std::uint8_t slot) const = 0;  // 0 = empty
     // Average item level of the equipment (18 uses it for the battle power summary).
     virtual float average_item_level(const Player& player) const = 0;
+
+    // --- added by 09 ---
+    // Instance guid (IItems::instance) in an equipment slot; 0 = empty. 09 uses
+    // it for the durability loss on death. Default body so existing fakes keep
+    // compiling: 10 must override it.
+    virtual std::uint64_t equipped_item_guid(const Player& /*player*/, std::uint8_t /*slot*/) const { return 0; }
 };
 
 }  // namespace tf
