@@ -1,0 +1,33 @@
+###############################################################################
+# s11_economy.conf.dist · Moneda, vendedores y comercio
+# (docs/sistemas/11-moneda-vendedores-y-comercio.md)
+# Distancias en casillas de 32 x 32 entre las posiciones del servidor.
+###############################################################################
+
+# Distancia máxima al vendedor para abrirlo, comprar, vender o reparar (R6).
+Economy.VendorRange = 4
+
+# Distancia máxima entre los dos que comercian; si se alejan más, se cancela (R15, R24).
+Economy.TradeRange = 6
+
+# Distancia máxima al buzón (R27).
+Economy.MailboxRange = 3
+
+# Tras cualquier cambio en la ventana de comercio, aceptar queda bloqueado
+# este tiempo en los dos lados (R19, anti-cambiazo).
+Economy.TradeAcceptLockMs = 2000
+
+# La ventana de comercio se cancela tras este tiempo sin cambios (R24).
+Economy.TradeIdleTimeoutSeconds = 300
+
+# Tiempo mínimo entre dos propuestas de comercio del mismo jugador.
+Economy.TradeProposalCooldownMs = 3000
+
+# Aura "Buen precio" de los goblins (decisión C3, la da el sistema 06): con
+# ella, comprar cuesta un GoodPricePercent % menos y vender paga un
+# GoodPricePercent % más. 0 = desactivada hasta que el 06 le dé un id.
+Economy.GoodPriceSpellId = 0
+Economy.GoodPricePercent = 10
+
+# Días hasta que caduca una carta (R32).
+Economy.MailExpireDays = 30
