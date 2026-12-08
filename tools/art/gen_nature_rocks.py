@@ -140,29 +140,62 @@ def standing_stone(seed: int) -> Canvas:
 
 # ------------------------------------------------------------------ troll stones
 
+TROLL_FACE = [            # brow ridge, sunken eyes, a big bulbous nose, wide mouth with tusks
+    "..hhhhhhh..",
+    ".hmmmmmmmh.",
+    "dddddmddddd",
+    ".oo.hnm.oo.",
+    ".do.hnm.od.",
+    "...hnnmm...",
+    "..hnnnmmd..",
+    ".d.ddddd.d.",
+    ".dw.....wd.",
+    "..ddddddd..",
+]
+
+
+def moss_in_cracks(layer: Canvas, seed: int, skip: tuple[int, int, int, int]) -> None:
+    """Moss grows in some cracks of the body, below the head (never over the face)."""
+    x0, y0, x1, y1 = skip
+    for y in range(1, layer.height - 1):
+        for x in range(1, layer.width - 1):
+            if y < y1:     # the head and face stay clean
+                continue
+            if layer.get(x, y) != "rock.1" or hash01(seed, x, y) > 0.2:
+                continue
+            if any(layer.get(x + dx, y + dy) in (CLEAR, None) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                continue   # a crack inside the stone, not the outline
+            near = [layer.get(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+            if sum(n.startswith("rock.") and int(n[-1]) >= 2 for n in near) < 2:
+                continue   # inside a dark facet, not a thin crack line
+            layer.set(x, y, "nature_moss.2")
+            if layer.get(x, y - 1) not in (CLEAR, None, "rock.0", "rock.1"):
+                layer.set(x, y - 1, "nature_moss.3")
+
+
 def troll(seed: int) -> Canvas:
     """A troll turned to stone by the sun of Sol Caído: rough body parts as faceted blobs."""
     c = Canvas(64, 96)
     shadow_ellipse(c, 34, 88, 27, 6)
     B = lambda cx, cy, rx, ry, k, flat=9.0: Blob(cx, cy, rx, ry, seed * 20 + k, bumps=0.07, lobe=7, flat_bottom=flat)
     if seed == 0:     # crouching, knuckles on the ground
-        parts = [B(34, 62, 22, 22, 1, 1.15), B(14, 76, 6, 13, 2, 0.95), B(52, 77, 6, 12, 3, 0.95),
-                 B(30, 40, 12, 11, 4), B(22, 46, 5, 4, 5)]
-        face = (24, 38)
+        parts = [B(34, 57, 22, 24, 1, 1.25), B(14, 76, 6, 13, 2, 0.95), B(52, 77, 6, 12, 3, 0.95),
+                 B(30, 31, 12, 11, 9)]
+        face = (25, 26)
     elif seed == 1:   # standing, an arm raised against the sunrise
         parts = [B(26, 82, 6, 9, 1, 0.75), B(40, 82, 6, 9, 2, 0.75), B(33, 60, 15, 18, 3),
-                 B(45, 46, 7, 8, 4), B(50, 30, 5, 12, 8), B(17, 58, 5, 13, 5), B(31, 34, 10, 10, 6),
-                 B(24, 38, 4, 3, 7)]
-        face = (26, 32)
+                 B(45, 46, 7, 8, 4), B(50, 30, 5, 12, 8), B(17, 58, 5, 13, 5), B(31, 34, 11, 10, 6)]
+        face = (26, 29)
     else:             # sitting, knees up and head on its hand
         parts = [B(32, 74, 24, 13, 1, 0.95), B(28, 54, 14, 16, 2), B(46, 62, 8, 10, 3),
-                 B(42, 42, 6, 9, 4), B(30, 32, 10, 10, 5), B(22, 35, 4, 3, 6)]
-        face = (24, 30)
+                 B(42, 42, 6, 9, 4), B(30, 32, 11, 10, 5)]
+        face = (25, 27)
     layer = rock_layer(64, 96, parts, f"troll{seed}", facets_per_blob=4, cracks=0.35)
-    fx, fy = face   # a heavy brow, deep eyes and a long nose
-    layer.stamp(fx, fy, ["hhhhh..", "doo.d..", ".d..d..", "...hd..", "...md..", "..dd..."],
-                {"h": "rock.4", "d": "rock.1", "o": "rock.0", "m": "rock.3"})
-    lichen(layer, [(28, 44), (40, 50), (20, 60), (44, 66)][: 3 + seed % 2])
+    fx, fy = face
+    moss_in_cracks(layer, seed, (fx, fy, fx + 11, fy + 10))
+    layer.stamp(fx, fy, TROLL_FACE, {"h": "rock.4", "m": "rock.3", "n": "rock.5", "d": "rock.1",
+                                     "o": "rock.0", "w": "rock.5"})
+    lichen(layer, [(28, 48), (40, 52), (20, 62), (44, 68)][: 3 + seed % 2])
     paint_over(c, layer)
     return c
 
