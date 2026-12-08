@@ -8,7 +8,7 @@
 - **Servidores:** propios, en **C++** (`server/`), con la autoridad sobre todo. Dos programas, como en WoW:
   - **authserver:** registro, login, contraseñas, sesiones y lista de reinos.
   - **worldserver:** el reino. Lista de personajes, creación y todo el juego.
-- **Conexión:** protocolo propio con **opcodes** sobre **ENet** (`ENetConnection` de Godot en el cliente, ENet estándar en el servidor), cifrado con DTLS. El multijugador de alto nivel de Godot (RPCs, `MultiplayerSynchronizer`, `MultiplayerSpawner`) **no se usa**: solo funciona si el servidor también es Godot.
+- **Conexión:** protocolo propio con **opcodes** sobre **ENet** (`ENetConnection` de Godot en el cliente, ENet estándar en el servidor). Sin DTLS: la ENet estándar no habla el DTLS de Godot, así que el login va por HTTPS y el juego se cifra dentro del protocolo (AES-256-CBC + HMAC-SHA256 con claves derivadas del pase, ver [`23-protocolo-de-red.md`](../sistemas/23-protocolo-de-red.md)). El multijugador de alto nivel de Godot (RPCs, `MultiplayerSynchronizer`, `MultiplayerSpawner`) **no se usa**: solo funciona si el servidor también es Godot.
 
 ```
  Cliente Godot ──(1) login, TLS──► authserver ──► token de sesión + lista de reinos
