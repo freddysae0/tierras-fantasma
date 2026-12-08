@@ -148,7 +148,7 @@ Pantalla completa o ventana, escala del píxel (×1 a ×4, automática por defec
 | Personajes (cuerpo, cabezas, pelo, ropa, animaciones) | Generador LPC con el filtro CC0 + CC-BY + OGA-BY | Creación de personaje |
 | Terreno, naturaleza, pueblo, Brechas | Claude, pixel a pixel (`art/` + script de render) | Mundo |
 | Marcos, botones, barras, retratos, iconos | Claude | Interfaz |
-| Fuente pixel con todos los caracteres del español (á, ñ, ¿, ¡) | **Pendiente de decidir** (ver abajo) | Desde la primera pantalla |
+| Fuente pixel con todos los caracteres del español (á, é, í, ó, ú, ü, ñ, ¿, ¡, «, ») | **Claude**, como fuente bitmap propia en estilo LPC (decisión de 2026-12-08). Hasta que esté, el cliente usa la fuente por defecto de Godot | Desde la primera pantalla |
 | Música y efectos | Pendiente; la regla de licencias de siempre | Más adelante |
 
 Hasta que exista el arte, el cliente usa **piezas provisionales** (cuadrados de color con su contorno) generadas por script, para no bloquear el código.
@@ -192,7 +192,7 @@ Antes de abrir una ventana del juego, **se pregunta** (`AGENTS.md`). Los tests d
 | Plantillas de exportación 4.7.2 | Instaladas |
 | GUT (tests, MIT) | Permiso dado (2026-12-08); se descarga del repositorio oficial al empezar C0, en `client/addons/gut/` |
 | Python | Instalado (ya lo usa `tools/agentes/sync.py`); para el render del pixel art y el generador de opcodes |
-| Fuente pixel | Pendiente de decidir |
+| Fuente pixel | La dibuja Claude (no se descarga nada) |
 
 ## Por fases
 
@@ -207,5 +207,3 @@ Antes de abrir una ventana del juego, **se pregunta** (`AGENTS.md`). Los tests d
 | C6 · Personajes LPC | Importación, composición de capas, paletas, animaciones, `CREDITOS.md` | Propio |
 | C7 · Exportación | Build de Windows | Pequeño |
 
-## Pendiente de decidir
-- **Fuente:** casi todas las fuentes pixel buenas son **OFL**, que no está en la lista de licencias permitidas (CC0, CC-BY, OGA-BY). O se permite OFL solo para fuentes, o la genera Claude como el resto del arte.

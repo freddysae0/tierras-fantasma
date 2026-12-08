@@ -27,7 +27,7 @@ S10. Script de uso: `tools/client.ps1` con `check`, `test`, `run` y `shots`, que
     Aceptación: los cuatro comandos funcionan desde una terminal normal de PowerShell.
 
 ## Tasks
-- T0 | — | Decisiones de la persona: ENet (L5), opcodes compartidos y permiso para GUT (L6) decididos; falta la fuente | en curso | commit: —
+- T0 | — | Decisiones de la persona: ENet (L5), opcodes compartidos y permiso para GUT (L6) decididos; la fuente la dibuja Claude (L7) | hecho | commit: —
 - T1 | S1, S2, S10 | principal: proyecto Godot, carpetas, ajustes de píxel, `tools/client.ps1`, GUT en `addons/` | pendiente | commit: —
 - T2 | S3, S4 | principal: autoloads Log, Settings y Game; traducciones (tests primero) | pendiente | commit: —
 - T3 | S5, S6, S6b | principal: ByteBuffer, paquetes, opcodes, Transport y mock (tests primero); test de bytes fijos compartido con el servidor · verificador (contrato de red) | pendiente | commit: —
@@ -41,3 +41,4 @@ L3. Comprobado: Godot 4.7.2 instalado con winget y plantillas de exportación 4.
 L4. La carpeta está en la rama `feature/esqueleto-del-servidor`, con trabajo del servidor sin commitear de otra sesión. No se cambia de rama ni se hace commit hasta que el servidor esté commiteado.
 L5. Corrección de la persona, palabra por palabra: "El movimiento no será por casillas, el movimiento será bastante libre. Y quiero Net, no quiero WebSocket." ("Net" = ENet). Se actualizan `cliente.md`, `multijugador.md`, `idea.md` y `AGENTS.md`. Sin versión web.
 L6. Respuesta de la persona, palabra por palabra: "Sí, parallels opcodes usa un archivo compartido. Sí, te doy permiso para descargar el add-on de test." Se decide la fuente única `shared/protocol/opcodes.json` con generador para C++ y GDScript, y la descarga de GUT. Se avisa a la sesión del servidor.
+L7. Respuesta de la persona sobre la fuente, palabra por palabra: "Que la dibuje Claude". No se permite OFL. La fuente bitmap propia es trabajo de arte; este esqueleto usa la fuente por defecto de Godot hasta que exista.

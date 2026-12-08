@@ -52,6 +52,7 @@ El pixel art no se dibuja con una herramienta: se **escribe**.
 | Criaturas y enemigos (si el generador LPC no los cubre) | ~6 | ~60 |
 | Iconos de objetos, materiales y habilidades | ~80 | ~600 |
 | Interfaz (marcos, botones, barras, retratos) | ~30 | ~100 |
+| Fuente bitmap con todos los caracteres del español (no se usan fuentes de terceros, ni siquiera OFL) | 1 fuente, ~110 caracteres | 2 tamaños |
 | Piezas de personaje que falten en LPC | ~5 | ~30 |
 
 ## Personajes LPC: piezas comprobadas por raza
