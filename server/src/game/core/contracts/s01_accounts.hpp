@@ -97,6 +97,13 @@ public:
     // Account flag PROTECTED (minor, decision B3 / 14-chat.md R44): only
     // mutual friends, group and guild may whisper it. False until 01 stores it.
     virtual bool is_protected(std::uint32_t /*account_id*/) const { return false; }
+
+    // Added by 19 (.desilenciar): lifts the account's active mute early (permission
+    // account.mute, target level lower). Not pure so 01 keeps compiling until it
+    // overrides it; the default answers error.
+    virtual void lift_mute(std::uint32_t /*actor_account_id*/, std::uint32_t /*target_account_id*/, SanctionCallback done) {
+        if (done) done(SanctionResult::error);
+    }
 };
 
 }  // namespace tf

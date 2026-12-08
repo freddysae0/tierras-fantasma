@@ -1,0 +1,135 @@
+{
+  "system": "19-gm-y-moderacion",
+  "range": ["0x1300", "0x13FF"],
+  "enums": {
+    "GmTicketCategory": {
+      "type": "u8",
+      "doc": "Categoría de un ticket de ayuda (19-gm-y-moderacion.md R18). AUTO_REPORT solo lo usa el servidor.",
+      "values": ["TICKET_CAT_STUCK", "TICKET_CAT_BUG", "TICKET_CAT_HARASSMENT", "TICKET_CAT_CHEATING", "TICKET_CAT_ACCOUNT", "TICKET_CAT_CHILD_SAFETY", "TICKET_CAT_OTHER", "TICKET_CAT_AUTO_REPORT"]
+    },
+    "GmTicketResult": {
+      "type": "u8",
+      "doc": "Respuesta a las peticiones de ticket del jugador (R18-R22).",
+      "values": ["GMTICKET_OK", "GMTICKET_ALREADY_OPEN", "GMTICKET_DAILY_LIMIT", "GMTICKET_INVALID_TEXT", "GMTICKET_INVALID_CATEGORY", "GMTICKET_NOT_FOUND"]
+    },
+    "GmTicketStatus": {
+      "type": "u8",
+      "doc": "Estado de un ticket (R21).",
+      "values": ["TICKET_STATUS_OPEN", "TICKET_STATUS_ASSIGNED", "TICKET_STATUS_ANSWERED", "TICKET_STATUS_ESCALATED", "TICKET_STATUS_CLOSED"]
+    },
+    "ReportCategory": {
+      "type": "u8",
+      "doc": "Categoría de un reporte de jugador (fuera del chat; los del chat van por CMSG_CHAT_REPORT de 14).",
+      "values": ["REPORT_CAT_OFFENSIVE_NAME", "REPORT_CAT_CHEATING", "REPORT_CAT_HARASSMENT", "REPORT_CAT_BOT", "REPORT_CAT_CHILD_SAFETY", "REPORT_CAT_OTHER"]
+    },
+    "ReportResult": {
+      "type": "u8",
+      "doc": "Respuesta a CMSG_REPORT_PLAYER.",
+      "values": ["REPORT_RECEIVED", "REPORT_INVALID_TARGET", "REPORT_ALREADY_REPORTED", "REPORT_THROTTLED", "REPORT_INVALID_CATEGORY"]
+    },
+    "GmCommandResult": {
+      "type": "u8",
+      "doc": "Resultado de un comando de GM (SMSG_GM_COMMAND_RESULT). Un comando sin permiso responde UNKNOWN, igual que uno que no existe (R4).",
+      "values": ["GM_COMMAND_OK", "GM_COMMAND_UNKNOWN", "GM_COMMAND_FAILED"]
+    },
+    "GmMessageKind": {
+      "type": "u8",
+      "doc": "Tipo de SMSG_GM_MESSAGE: anuncio a todo el reino, aviso al jugador, alerta para el equipo, aviso de teletransporte o de que un GM respondió.",
+      "values": ["GM_MESSAGE_ANNOUNCEMENT", "GM_MESSAGE_WARNING", "GM_MESSAGE_STAFF_ALERT", "GM_MESSAGE_INFO"]
+    },
+    "SanctionKindWire": {
+      "type": "u8",
+      "doc": "Tipo de sanción (SMSG_SANCTION_NOTICE).",
+      "values": ["SANCTION_WARNING", "SANCTION_MUTE", "SANCTION_SUSPENSION", "SANCTION_BAN", "SANCTION_KICK"]
+    }
+  },
+  "opcodes": [
+    {
+      "opcode": "0x1300", "name": "CMSG_GMTICKET_CREATE", "direction": "client_to_server", "state": "in_world",
+      "fields": [{"name": "category", "type": "u8", "enum": "GmTicketCategory"}, {"name": "text", "type": "string"}],
+      "doc": "Abrir un ticket de ayuda: texto de 10 a 1000 caracteres; uno abierto por personaje y 3 por cuenta y día (R18-R19)."
+    },
+    {
+      "opcode": "0x1301", "name": "SMSG_GMTICKET_RESULT", "direction": "server_to_client", "state": "in_world",
+      "fields": [{"name": "result", "type": "u8", "enum": "GmTicketResult"}, {"name": "ticket_id", "type": "u32"}],
+      "doc": "Respuesta a crear, editar, cerrar o pedir más ayuda en un ticket."
+    },
+    {
+      "opcode": "0x1302", "name": "CMSG_GMTICKET_UPDATE_TEXT", "direction": "client_to_server", "state": "in_world",
+      "fields": [{"name": "text", "type": "string"}],
+      "doc": "Cambiar el texto del ticket abierto (R19)."
+    },
+    {
+      "opcode": "0x1303", "name": "CMSG_GMTICKET_DELETE", "direction": "client_to_server", "state": "in_world",
+      "fields": [],
+      "doc": "El jugador cierra su ticket abierto (R19)."
+    },
+    {
+      "opcode": "0x1304", "name": "CMSG_GMTICKET_GET", "direction": "client_to_server", "state": "in_world",
+      "fields": [],
+      "doc": "Pedir el estado del ticket propio. Ritmo: 1 cada 10 s."
+    },
+    {
+      "opcode": "0x1305", "name": "SMSG_GMTICKET_STATUS", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        {"name": "has_ticket", "type": "u8"},
+        {"name": "ticket_id", "type": "u32"},
+        {"name": "status", "type": "u8", "enum": "GmTicketStatus"},
+        {"name": "category", "type": "u8", "enum": "GmTicketCategory"},
+        {"name": "position_in_queue", "type": "u16"},
+        {"name": "created_at", "type": "u64"}
+      ],
+      "doc": "Estado del ticket propio (created_at en segundos unix). has_ticket = 0 si no hay ninguno abierto."
+    },
+    {
+      "opcode": "0x1306", "name": "SMSG_GMTICKET_RESPONSE", "direction": "server_to_client", "state": "in_world",
+      "fields": [{"name": "ticket_id", "type": "u32"}, {"name": "response", "type": "string"}],
+      "doc": "Respuesta de un GM al ticket (al momento o al conectarse) (R22)."
+    },
+    {
+      "opcode": "0x1307", "name": "CMSG_GMTICKET_NEED_MORE_HELP", "direction": "client_to_server", "state": "in_world",
+      "fields": [{"name": "ticket_id", "type": "u32"}],
+      "doc": "El jugador no quedó satisfecho con la respuesta: el ticket vuelve a abierto (R22)."
+    },
+    {
+      "opcode": "0x1310", "name": "CMSG_REPORT_PLAYER", "direction": "client_to_server", "state": "in_world",
+      "fields": [{"name": "target_guid", "type": "u64"}, {"name": "category", "type": "u8", "enum": "ReportCategory"}, {"name": "comment", "type": "string"}],
+      "doc": "Reportar a un jugador conectado (nombre ofensivo, trampas, acoso, bot, peligro para menor). Comentario de 200 caracteres como máximo; 10 reportes por hora."
+    },
+    {
+      "opcode": "0x1311", "name": "SMSG_REPORT_RESULT", "direction": "server_to_client", "state": "in_world",
+      "fields": [{"name": "result", "type": "u8", "enum": "ReportResult"}],
+      "doc": "Respuesta a CMSG_REPORT_PLAYER."
+    },
+    {
+      "opcode": "0x1320", "name": "SMSG_GM_MESSAGE", "direction": "server_to_client", "state": "in_world",
+      "fields": [{"name": "kind", "type": "u8", "enum": "GmMessageKind"}, {"name": "text", "type": "string"}],
+      "doc": "Mensaje del equipo de moderación: anuncio (.anunciar), aviso al jugador, alerta para el equipo o información (te ha traído un GM...)."
+    },
+    {
+      "opcode": "0x1321", "name": "SMSG_GM_COMMAND_RESULT", "direction": "server_to_client", "state": "in_world",
+      "fields": [{"name": "command", "type": "string"}, {"name": "result", "type": "u8", "enum": "GmCommandResult"}, {"name": "text", "type": "string"}],
+      "doc": "Resultado de un comando de GM enviado por el chat; solo lo ve quien lo ejecutó."
+    },
+    {
+      "opcode": "0x1322", "name": "SMSG_SANCTION_NOTICE", "direction": "server_to_client", "state": "in_world",
+      "fields": [{"name": "kind", "type": "u8", "enum": "SanctionKindWire"}, {"name": "player_reason", "type": "string"}, {"name": "ends_at", "type": "u64"}],
+      "doc": "Sanción al jugador con el motivo para él (nunca la nota interna). ends_at en segundos unix; 0 = permanente o sin duración."
+    },
+    {
+      "opcode": "0x1323", "name": "SMSG_FROZEN_STATE", "direction": "server_to_client", "state": "in_world",
+      "fields": [{"name": "frozen", "type": "u8"}],
+      "doc": "Un GM te ha congelado (1) o descongelado (0): el cliente bloquea el movimiento."
+    },
+    {
+      "opcode": "0x1324", "name": "SMSG_GM_SUMMON_REQUEST", "direction": "server_to_client", "state": "in_world",
+      "fields": [{"name": "gm_name", "type": "string"}, {"name": "expires_in_s", "type": "u16"}],
+      "doc": "Un GM quiere traerte junto a él: el jugador acepta o rechaza (R9)."
+    },
+    {
+      "opcode": "0x1325", "name": "CMSG_GM_SUMMON_RESPONSE", "direction": "client_to_server", "state": "in_world",
+      "fields": [{"name": "accept", "type": "u8"}],
+      "doc": "Respuesta a SMSG_GM_SUMMON_REQUEST."
+    }
+  ]
+}

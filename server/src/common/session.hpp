@@ -61,6 +61,10 @@ public:
     // Guid of the character in the world (0 = none). See game/core/entity.hpp.
     std::uint64_t player_guid() const { return player_guid_; }
     void set_player_guid(std::uint64_t guid) { player_guid_ = guid; }
+    // auth.account.access_level, loaded with CMSG_AUTH_SESSION: 0 player,
+    // 1 moderator, 2 GM, 3 administrator (docs/sistemas/19-gm-y-moderacion.md).
+    std::uint8_t access_level() const { return access_level_; }
+    void set_access_level(std::uint8_t level) { access_level_ = level; }
 
     // Asks the transport to close this connection after sending the outbox.
     void request_close() { close_requested_ = true; }
@@ -82,6 +86,7 @@ private:
     SessionState state_ = SessionState::unauthenticated;
     std::uint32_t account_id_ = 0;
     std::uint64_t player_guid_ = 0;
+    std::uint8_t access_level_ = 0;
     bool close_requested_ = false;
     std::deque<Packet> inbox_;
     std::vector<Packet> outbox_;
