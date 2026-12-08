@@ -123,6 +123,12 @@ enum MailAction { MAIL_ACTION_TAKE_ITEM = 0, MAIL_ACTION_TAKE_MONEY = 1, MAIL_AC
 ## Resultado de una acción del correo (11, R30-R31).
 enum MailResult { MAIL_OK = 0, MAIL_NOT_FOUND = 1, MAIL_INV_FULL = 2, MAIL_MONEY_CAP = 3, MAIL_NOT_EMPTY = 4, MAIL_TOO_FAR = 5, MAIL_BUSY = 6 }
 
+## Resultado de abrir un botín o de recoger una entrada (docs/sistemas/12-botin.md, R9-R13).
+enum LootResult { LOOT_OK = 0, LOOT_NOT_FOUND = 1, LOOT_TOO_FAR = 2, LOOT_NO_RIGHTS = 3, LOOT_DEAD = 4, LOOT_NOT_OPEN = 5, LOOT_ALREADY_TAKEN = 6, LOOT_INV_FULL = 7, LOOT_FAILED = 8 }
+
+## Estado de una entrada del botín (12-botin.md, R11). ROLLING y ASSIGNED llegan con el reparto en grupo (v0.2).
+enum LootSlotState { LOOT_SLOT_AVAILABLE = 0, LOOT_SLOT_TAKING = 1, LOOT_SLOT_TAKEN = 2, LOOT_SLOT_ROLLING = 3, LOOT_SLOT_ASSIGNED = 4 }
+
 ## Resultado de aprender u olvidar una profesión, un rango o una receta (docs/sistemas/13-profesiones-y-fabricacion.md, R1-R7).
 enum ProfessionResult { PROF_OK = 0, PROF_UNKNOWN = 1, PROF_NOT_AVAILABLE = 2, PROF_TOO_MANY = 3, PROF_NO_TRAINER = 4, PROF_LEVEL_TOO_LOW = 5, PROF_SKILL_TOO_LOW = 6, PROF_NOT_ENOUGH_MONEY = 7, PROF_MAX_RANK = 8, PROF_NOT_LEARNED = 9, PROF_CANNOT_UNLEARN = 10, PROF_ALREADY_KNOWN = 11, PROF_NOT_CONFIRMED = 12, PROF_UNAVAILABLE = 13 }
 
@@ -269,6 +275,19 @@ const CMSG_MAIL_TAKE_MONEY := 0x0B43  # worldserver
 const CMSG_MAIL_DELETE := 0x0B44  # worldserver
 const SMSG_MAIL_RESULT := 0x0B45  # worldserver
 const SMSG_NEW_MAIL := 0x0B46  # worldserver
+const CMSG_LOOT := 0x0C00  # worldserver
+const SMSG_LOOT_RESPONSE := 0x0C01  # worldserver
+const CMSG_AUTOSTORE_LOOT_ITEM := 0x0C02  # worldserver
+const CMSG_LOOT_MONEY := 0x0C03  # worldserver
+const CMSG_LOOT_RELEASE := 0x0C04  # worldserver
+const SMSG_LOOT_REMOVED := 0x0C05  # worldserver
+const SMSG_LOOT_RELEASE := 0x0C06  # worldserver
+const SMSG_LOOT_MONEY_CLEARED := 0x0C07  # worldserver
+const SMSG_LOOT_MONEY_NOTIFY := 0x0C08  # worldserver
+const SMSG_LOOT_ACTION_FAILED := 0x0C09  # worldserver
+const CMSG_AUTOLOOT_ALL := 0x0C0A  # worldserver
+const SMSG_LOOT_AVAILABLE := 0x0C0B  # worldserver
+const SMSG_LOOT_PENDING := 0x0C0C  # worldserver
 const CMSG_LEARN_PROFESSION := 0x0D01  # worldserver
 const SMSG_LEARN_PROFESSION_RESULT := 0x0D02  # worldserver
 const CMSG_UNLEARN_PROFESSION := 0x0D03  # worldserver
@@ -416,6 +435,19 @@ const NAMES := {
 	CMSG_MAIL_DELETE: "CMSG_MAIL_DELETE",
 	SMSG_MAIL_RESULT: "SMSG_MAIL_RESULT",
 	SMSG_NEW_MAIL: "SMSG_NEW_MAIL",
+	CMSG_LOOT: "CMSG_LOOT",
+	SMSG_LOOT_RESPONSE: "SMSG_LOOT_RESPONSE",
+	CMSG_AUTOSTORE_LOOT_ITEM: "CMSG_AUTOSTORE_LOOT_ITEM",
+	CMSG_LOOT_MONEY: "CMSG_LOOT_MONEY",
+	CMSG_LOOT_RELEASE: "CMSG_LOOT_RELEASE",
+	SMSG_LOOT_REMOVED: "SMSG_LOOT_REMOVED",
+	SMSG_LOOT_RELEASE: "SMSG_LOOT_RELEASE",
+	SMSG_LOOT_MONEY_CLEARED: "SMSG_LOOT_MONEY_CLEARED",
+	SMSG_LOOT_MONEY_NOTIFY: "SMSG_LOOT_MONEY_NOTIFY",
+	SMSG_LOOT_ACTION_FAILED: "SMSG_LOOT_ACTION_FAILED",
+	CMSG_AUTOLOOT_ALL: "CMSG_AUTOLOOT_ALL",
+	SMSG_LOOT_AVAILABLE: "SMSG_LOOT_AVAILABLE",
+	SMSG_LOOT_PENDING: "SMSG_LOOT_PENDING",
 	CMSG_LEARN_PROFESSION: "CMSG_LEARN_PROFESSION",
 	SMSG_LEARN_PROFESSION_RESULT: "SMSG_LEARN_PROFESSION_RESULT",
 	CMSG_UNLEARN_PROFESSION: "CMSG_UNLEARN_PROFESSION",
@@ -564,6 +596,19 @@ const MIN_STATE := {
 	CMSG_MAIL_DELETE: STATE_IN_WORLD,
 	SMSG_MAIL_RESULT: STATE_IN_WORLD,
 	SMSG_NEW_MAIL: STATE_IN_WORLD,
+	CMSG_LOOT: STATE_IN_WORLD,
+	SMSG_LOOT_RESPONSE: STATE_IN_WORLD,
+	CMSG_AUTOSTORE_LOOT_ITEM: STATE_IN_WORLD,
+	CMSG_LOOT_MONEY: STATE_IN_WORLD,
+	CMSG_LOOT_RELEASE: STATE_IN_WORLD,
+	SMSG_LOOT_REMOVED: STATE_IN_WORLD,
+	SMSG_LOOT_RELEASE: STATE_IN_WORLD,
+	SMSG_LOOT_MONEY_CLEARED: STATE_IN_WORLD,
+	SMSG_LOOT_MONEY_NOTIFY: STATE_IN_WORLD,
+	SMSG_LOOT_ACTION_FAILED: STATE_IN_WORLD,
+	CMSG_AUTOLOOT_ALL: STATE_IN_WORLD,
+	SMSG_LOOT_AVAILABLE: STATE_IN_WORLD,
+	SMSG_LOOT_PENDING: STATE_IN_WORLD,
 	CMSG_LEARN_PROFESSION: STATE_IN_WORLD,
 	SMSG_LEARN_PROFESSION_RESULT: STATE_IN_WORLD,
 	CMSG_UNLEARN_PROFESSION: STATE_IN_WORLD,
@@ -712,6 +757,19 @@ const SERVICE := {
 	CMSG_MAIL_DELETE: "worldserver",
 	SMSG_MAIL_RESULT: "worldserver",
 	SMSG_NEW_MAIL: "worldserver",
+	CMSG_LOOT: "worldserver",
+	SMSG_LOOT_RESPONSE: "worldserver",
+	CMSG_AUTOSTORE_LOOT_ITEM: "worldserver",
+	CMSG_LOOT_MONEY: "worldserver",
+	CMSG_LOOT_RELEASE: "worldserver",
+	SMSG_LOOT_REMOVED: "worldserver",
+	SMSG_LOOT_RELEASE: "worldserver",
+	SMSG_LOOT_MONEY_CLEARED: "worldserver",
+	SMSG_LOOT_MONEY_NOTIFY: "worldserver",
+	SMSG_LOOT_ACTION_FAILED: "worldserver",
+	CMSG_AUTOLOOT_ALL: "worldserver",
+	SMSG_LOOT_AVAILABLE: "worldserver",
+	SMSG_LOOT_PENDING: "worldserver",
 	CMSG_LEARN_PROFESSION: "worldserver",
 	SMSG_LEARN_PROFESSION_RESULT: "worldserver",
 	CMSG_UNLEARN_PROFESSION: "worldserver",
@@ -860,6 +918,19 @@ const FIELDS := {
 	CMSG_MAIL_DELETE: [["request_id", "u32"], ["mailbox_guid", "u64"], ["mail_id", "u64"]],
 	SMSG_MAIL_RESULT: [["request_id", "u32"], ["action", "u8"], ["result", "u8"], ["mail_id", "u64"]],
 	SMSG_NEW_MAIL: [["unread", "u32"]],
+	CMSG_LOOT: [["target_guid", "u64"]],
+	SMSG_LOOT_RESPONSE: [["target_guid", "u64"], ["loot_id", "u32"], ["result", "u8"], ["money", "u32"], ["items", "array", [["loot_slot", "u8"], ["entry", "u32"], ["count", "u32"], ["state", "u8"]]]],
+	CMSG_AUTOSTORE_LOOT_ITEM: [["request_id", "u32"], ["loot_id", "u32"], ["loot_slot", "u8"]],
+	CMSG_LOOT_MONEY: [["request_id", "u32"], ["loot_id", "u32"]],
+	CMSG_LOOT_RELEASE: [["loot_id", "u32"]],
+	SMSG_LOOT_REMOVED: [["loot_id", "u32"], ["loot_slot", "u8"]],
+	SMSG_LOOT_RELEASE: [["loot_id", "u32"]],
+	SMSG_LOOT_MONEY_CLEARED: [["loot_id", "u32"]],
+	SMSG_LOOT_MONEY_NOTIFY: [["amount", "u32"], ["shared", "u8"]],
+	SMSG_LOOT_ACTION_FAILED: [["request_id", "u32"], ["loot_id", "u32"], ["loot_slot", "u8"], ["result", "u8"]],
+	CMSG_AUTOLOOT_ALL: [["loot_id", "u32"]],
+	SMSG_LOOT_AVAILABLE: [["target_guid", "u64"], ["lootable", "u8"]],
+	SMSG_LOOT_PENDING: [["items", "u32"], ["money", "u32"]],
 	CMSG_LEARN_PROFESSION: [["trainer_guid", "u64"], ["profession_id", "u32"]],
 	SMSG_LEARN_PROFESSION_RESULT: [["result", "u8"], ["profession_id", "u32"], ["rank", "u8"], ["recipes", "array", [["recipe_id", "u32"]]]],
 	CMSG_UNLEARN_PROFESSION: [["profession_id", "u32"], ["confirm", "u8"]],

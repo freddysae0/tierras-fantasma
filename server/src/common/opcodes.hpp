@@ -428,6 +428,28 @@ enum class MailResult : std::uint8_t {
     MAIL_BUSY = 6,
 };
 
+// Resultado de abrir un botín o de recoger una entrada (docs/sistemas/12-botin.md, R9-R13).
+enum class LootResult : std::uint8_t {
+    LOOT_OK = 0,
+    LOOT_NOT_FOUND = 1,
+    LOOT_TOO_FAR = 2,
+    LOOT_NO_RIGHTS = 3,
+    LOOT_DEAD = 4,
+    LOOT_NOT_OPEN = 5,
+    LOOT_ALREADY_TAKEN = 6,
+    LOOT_INV_FULL = 7,
+    LOOT_FAILED = 8,
+};
+
+// Estado de una entrada del botín (12-botin.md, R11). ROLLING y ASSIGNED llegan con el reparto en grupo (v0.2).
+enum class LootSlotState : std::uint8_t {
+    LOOT_SLOT_AVAILABLE = 0,
+    LOOT_SLOT_TAKING = 1,
+    LOOT_SLOT_TAKEN = 2,
+    LOOT_SLOT_ROLLING = 3,
+    LOOT_SLOT_ASSIGNED = 4,
+};
+
 // Resultado de aprender u olvidar una profesión, un rango o una receta (docs/sistemas/13-profesiones-y-fabricacion.md, R1-R7).
 enum class ProfessionResult : std::uint8_t {
     PROF_OK = 0,
@@ -651,6 +673,19 @@ enum class Opcode : std::uint16_t {
     CMSG_MAIL_DELETE = 0x0B44,  // worldserver · request_id:u32, mailbox_guid:u64, mail_id:u64
     SMSG_MAIL_RESULT = 0x0B45,  // worldserver · request_id:u32, action:MailAction, result:MailResult, mail_id:u64
     SMSG_NEW_MAIL = 0x0B46,  // worldserver · unread:u32
+    CMSG_LOOT = 0x0C00,  // worldserver · target_guid:u64
+    SMSG_LOOT_RESPONSE = 0x0C01,  // worldserver · target_guid:u64, loot_id:u32, result:LootResult, money:u32, items:[loot_slot:u8, entry:u32, count:u32, state:LootSlotState]
+    CMSG_AUTOSTORE_LOOT_ITEM = 0x0C02,  // worldserver · request_id:u32, loot_id:u32, loot_slot:u8
+    CMSG_LOOT_MONEY = 0x0C03,  // worldserver · request_id:u32, loot_id:u32
+    CMSG_LOOT_RELEASE = 0x0C04,  // worldserver · loot_id:u32
+    SMSG_LOOT_REMOVED = 0x0C05,  // worldserver · loot_id:u32, loot_slot:u8
+    SMSG_LOOT_RELEASE = 0x0C06,  // worldserver · loot_id:u32
+    SMSG_LOOT_MONEY_CLEARED = 0x0C07,  // worldserver · loot_id:u32
+    SMSG_LOOT_MONEY_NOTIFY = 0x0C08,  // worldserver · amount:u32, shared:u8
+    SMSG_LOOT_ACTION_FAILED = 0x0C09,  // worldserver · request_id:u32, loot_id:u32, loot_slot:u8, result:LootResult
+    CMSG_AUTOLOOT_ALL = 0x0C0A,  // worldserver · loot_id:u32
+    SMSG_LOOT_AVAILABLE = 0x0C0B,  // worldserver · target_guid:u64, lootable:u8
+    SMSG_LOOT_PENDING = 0x0C0C,  // worldserver · items:u32, money:u32
     CMSG_LEARN_PROFESSION = 0x0D01,  // worldserver · trainer_guid:u64, profession_id:u32
     SMSG_LEARN_PROFESSION_RESULT = 0x0D02,  // worldserver · result:ProfessionResult, profession_id:u32, rank:u8, recipes:[recipe_id:u32]
     CMSG_UNLEARN_PROFESSION = 0x0D03,  // worldserver · profession_id:u32, confirm:u8
@@ -801,6 +836,19 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::CMSG_MAIL_DELETE: return 2;
         case Opcode::SMSG_MAIL_RESULT: return 2;
         case Opcode::SMSG_NEW_MAIL: return 2;
+        case Opcode::CMSG_LOOT: return 2;
+        case Opcode::SMSG_LOOT_RESPONSE: return 2;
+        case Opcode::CMSG_AUTOSTORE_LOOT_ITEM: return 2;
+        case Opcode::CMSG_LOOT_MONEY: return 2;
+        case Opcode::CMSG_LOOT_RELEASE: return 2;
+        case Opcode::SMSG_LOOT_REMOVED: return 2;
+        case Opcode::SMSG_LOOT_RELEASE: return 2;
+        case Opcode::SMSG_LOOT_MONEY_CLEARED: return 2;
+        case Opcode::SMSG_LOOT_MONEY_NOTIFY: return 2;
+        case Opcode::SMSG_LOOT_ACTION_FAILED: return 2;
+        case Opcode::CMSG_AUTOLOOT_ALL: return 2;
+        case Opcode::SMSG_LOOT_AVAILABLE: return 2;
+        case Opcode::SMSG_LOOT_PENDING: return 2;
         case Opcode::CMSG_LEARN_PROFESSION: return 2;
         case Opcode::SMSG_LEARN_PROFESSION_RESULT: return 2;
         case Opcode::CMSG_UNLEARN_PROFESSION: return 2;
@@ -951,6 +999,19 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::CMSG_MAIL_DELETE: return "CMSG_MAIL_DELETE";
         case Opcode::SMSG_MAIL_RESULT: return "SMSG_MAIL_RESULT";
         case Opcode::SMSG_NEW_MAIL: return "SMSG_NEW_MAIL";
+        case Opcode::CMSG_LOOT: return "CMSG_LOOT";
+        case Opcode::SMSG_LOOT_RESPONSE: return "SMSG_LOOT_RESPONSE";
+        case Opcode::CMSG_AUTOSTORE_LOOT_ITEM: return "CMSG_AUTOSTORE_LOOT_ITEM";
+        case Opcode::CMSG_LOOT_MONEY: return "CMSG_LOOT_MONEY";
+        case Opcode::CMSG_LOOT_RELEASE: return "CMSG_LOOT_RELEASE";
+        case Opcode::SMSG_LOOT_REMOVED: return "SMSG_LOOT_REMOVED";
+        case Opcode::SMSG_LOOT_RELEASE: return "SMSG_LOOT_RELEASE";
+        case Opcode::SMSG_LOOT_MONEY_CLEARED: return "SMSG_LOOT_MONEY_CLEARED";
+        case Opcode::SMSG_LOOT_MONEY_NOTIFY: return "SMSG_LOOT_MONEY_NOTIFY";
+        case Opcode::SMSG_LOOT_ACTION_FAILED: return "SMSG_LOOT_ACTION_FAILED";
+        case Opcode::CMSG_AUTOLOOT_ALL: return "CMSG_AUTOLOOT_ALL";
+        case Opcode::SMSG_LOOT_AVAILABLE: return "SMSG_LOOT_AVAILABLE";
+        case Opcode::SMSG_LOOT_PENDING: return "SMSG_LOOT_PENDING";
         case Opcode::CMSG_LEARN_PROFESSION: return "CMSG_LEARN_PROFESSION";
         case Opcode::SMSG_LEARN_PROFESSION_RESULT: return "SMSG_LEARN_PROFESSION_RESULT";
         case Opcode::CMSG_UNLEARN_PROFESSION: return "CMSG_UNLEARN_PROFESSION";

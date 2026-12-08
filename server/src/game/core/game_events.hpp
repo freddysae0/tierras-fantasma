@@ -92,4 +92,9 @@ struct GossipOptionSelected { ObjectGuid player; ObjectGuid npc; std::uint8_t ac
 // A creature started to evade (R11): its threat and tap are gone (05 may log the encounter).
 struct CreatureEvaded { ObjectGuid creature; std::uint32_t entry; };  // 08
 
+// --- Loot (12) -------------------------------------------------------------
+// The loot of a corpse is gone: emptied (and every window closed) or expired.
+// 08 decides when the corpse disappears.
+struct LootCleared { ObjectGuid corpse; bool expired; };                 // 12
+
 }  // namespace tf

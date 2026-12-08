@@ -1,0 +1,63 @@
+{
+  "notes": "Tablas compartidas (reference_loot_template de docs/sistemas/12-botin.md). Una entrada con \"reference\" procesa la tabla entera tantas veces como su \"max\". chance en milésimas de porcentaje (100000 = 100 %). Ids de objeto de server/data/s09_items/items.json.",
+  "tables": [
+    {
+      "loot_id": 10001, "source": "REFERENCE", "comment": "Chatarra común: uno de estos, a partes iguales",
+      "entries": [
+        { "item": 600, "chance": 0, "group": 1 },
+        { "item": 602, "chance": 0, "group": 1 },
+        { "item": 603, "chance": 0, "group": 1 },
+        { "item": 604, "chance": 0, "group": 1 },
+        { "item": 605, "chance": 0, "group": 1 },
+        { "item": 606, "chance": 0, "group": 1, "max": 3 }
+      ]
+    },
+    {
+      "loot_id": 10002, "source": "REFERENCE", "comment": "Equipo poco común de nivel bajo: uno de estos",
+      "entries": [
+        { "item": 140, "chance": 0, "group": 1 },
+        { "item": 141, "chance": 0, "group": 1 },
+        { "item": 142, "chance": 0, "group": 1 },
+        { "item": 143, "chance": 0, "group": 1 },
+        { "item": 144, "chance": 0, "group": 1 },
+        { "item": 145, "chance": 0, "group": 1 },
+        { "item": 146, "chance": 0, "group": 1 },
+        { "item": 147, "chance": 0, "group": 1 },
+        { "item": 148, "chance": 0, "group": 1 },
+        { "item": 240, "chance": 0, "group": 1 },
+        { "item": 241, "chance": 0, "group": 1 },
+        { "item": 242, "chance": 0, "group": 1 },
+        { "item": 243, "chance": 0, "group": 1 },
+        { "item": 250, "chance": 0, "group": 1 },
+        { "item": 251, "chance": 0, "group": 1 },
+        { "item": 252, "chance": 0, "group": 1 },
+        { "item": 253, "chance": 0, "group": 1 },
+        { "item": 254, "chance": 0, "group": 1 },
+        { "item": 255, "chance": 0, "group": 1 },
+        { "item": 258, "chance": 0, "group": 1 }
+      ]
+    },
+    {
+      "loot_id": 10003, "source": "REFERENCE", "comment": "Tela de humanoides (Sastrería): lino o lana",
+      "entries": [
+        { "item": 409, "chance": 60000, "group": 1, "min": 1, "max": 2 },
+        { "item": 410, "chance": 40000, "group": 1, "min": 1, "max": 3 }
+      ]
+    },
+    {
+      "loot_id": 10004, "source": "REFERENCE", "comment": "Equipo común de nivel bajo: uno de estos",
+      "entries": [
+        { "item": 200, "chance": 0, "group": 1 },
+        { "item": 202, "chance": 0, "group": 1 },
+        { "item": 204, "chance": 0, "group": 1 },
+        { "item": 210, "chance": 0, "group": 1 },
+        { "item": 212, "chance": 0, "group": 1 },
+        { "item": 214, "chance": 0, "group": 1 },
+        { "item": 220, "chance": 0, "group": 1 },
+        { "item": 224, "chance": 0, "group": 1 },
+        { "item": 102, "chance": 0, "group": 1 },
+        { "item": 106, "chance": 0, "group": 1 }
+      ]
+    }
+  ]
+}

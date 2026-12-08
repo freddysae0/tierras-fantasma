@@ -23,6 +23,11 @@ public:
     virtual std::vector<LootItem> roll(std::uint32_t loot_table_id, std::uint64_t seed) const = 0;
     // Gives items/money straight to a player (breach rewards, quests): mail if bags are full.
     virtual void grant(Player& player, const std::vector<LootItem>& items, std::uint64_t money) = 0;
+    // True if `corpse` has loot that `player` may open (21 uses it for the "lootable" sparkle).
+    // Not pure, so fakes written by other systems keep compiling.
+    virtual bool is_lootable_by(ObjectGuid /*corpse*/, const Player& /*player*/) const { return false; }
+    // Rewards from grant() still waiting for bag space (items + 1 if there is money).
+    virtual std::size_t pending_count(const Player& /*player*/) const { return 0; }
 };
 
 }  // namespace tf
