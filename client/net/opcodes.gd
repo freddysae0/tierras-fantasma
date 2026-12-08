@@ -123,6 +123,15 @@ enum MailAction { MAIL_ACTION_TAKE_ITEM = 0, MAIL_ACTION_TAKE_MONEY = 1, MAIL_AC
 ## Resultado de una acción del correo (11, R30-R31).
 enum MailResult { MAIL_OK = 0, MAIL_NOT_FOUND = 1, MAIL_INV_FULL = 2, MAIL_MONEY_CAP = 3, MAIL_NOT_EMPTY = 4, MAIL_TOO_FAR = 5, MAIL_BUSY = 6 }
 
+## Resultado de aprender u olvidar una profesión, un rango o una receta (docs/sistemas/13-profesiones-y-fabricacion.md, R1-R7).
+enum ProfessionResult { PROF_OK = 0, PROF_UNKNOWN = 1, PROF_NOT_AVAILABLE = 2, PROF_TOO_MANY = 3, PROF_NO_TRAINER = 4, PROF_LEVEL_TOO_LOW = 5, PROF_SKILL_TOO_LOW = 6, PROF_NOT_ENOUGH_MONEY = 7, PROF_MAX_RANK = 8, PROF_NOT_LEARNED = 9, PROF_CANNOT_UNLEARN = 10, PROF_ALREADY_KNOWN = 11, PROF_NOT_CONFIRMED = 12, PROF_UNAVAILABLE = 13 }
+
+## Resultado de recolectar un nodo (13 R22-R25 y 12-botin.md R29-R31).
+enum GatherResult { GATHER_OK = 0, GATHER_NO_NODE = 1, GATHER_DEPLETED = 2, GATHER_TOO_FAR = 3, GATHER_NOT_LEARNED = 4, GATHER_SKILL_TOO_LOW = 5, GATHER_NO_TOOL = 6, GATHER_NO_VIGOR = 7, GATHER_INV_FULL = 8, GATHER_INTERRUPTED = 9, GATHER_BUSY = 10, GATHER_UNAVAILABLE = 11 }
+
+## Resultado de fabricar una unidad (13 R12-R19). CRAFT_FAILED = la tirada falló y se perdió la mitad de los materiales.
+enum CraftResult { CRAFT_OK = 0, CRAFT_FAILED = 1, CRAFT_UNKNOWN_RECIPE = 2, CRAFT_SKILL_TOO_LOW = 3, CRAFT_MISSING_REAGENTS = 4, CRAFT_NO_TOOL = 5, CRAFT_NO_STATION = 6, CRAFT_INV_FULL = 7, CRAFT_INTERRUPTED = 8, CRAFT_IN_COMBAT = 9, CRAFT_BUSY = 10, CRAFT_DEAD = 11, CRAFT_UNAVAILABLE = 12 }
+
 ## Estado del ciclo de batalla (R3).
 enum BattleStatus { BATTLE_OPEN = 0, BATTLE_LOCKED = 1, BATTLE_RESOLVING = 2, BATTLE_PUBLISHED = 3 }
 
@@ -260,6 +269,20 @@ const CMSG_MAIL_TAKE_MONEY := 0x0B43  # worldserver
 const CMSG_MAIL_DELETE := 0x0B44  # worldserver
 const SMSG_MAIL_RESULT := 0x0B45  # worldserver
 const SMSG_NEW_MAIL := 0x0B46  # worldserver
+const CMSG_LEARN_PROFESSION := 0x0D01  # worldserver
+const SMSG_LEARN_PROFESSION_RESULT := 0x0D02  # worldserver
+const CMSG_UNLEARN_PROFESSION := 0x0D03  # worldserver
+const CMSG_LEARN_RECIPE := 0x0D04  # worldserver
+const SMSG_LEARN_RECIPE_RESULT := 0x0D05  # worldserver
+const SMSG_PROFESSIONS := 0x0D06  # worldserver
+const SMSG_SKILL_UPDATE := 0x0D07  # worldserver
+const CMSG_GATHER := 0x0D10  # worldserver
+const SMSG_GATHER_START := 0x0D11  # worldserver
+const SMSG_GATHER_RESULT := 0x0D12  # worldserver
+const CMSG_CRAFT := 0x0D20  # worldserver
+const SMSG_CRAFT_START := 0x0D21  # worldserver
+const SMSG_CRAFT_RESULT := 0x0D22  # worldserver
+const CMSG_CRAFT_CANCEL := 0x0D23  # worldserver
 const CMSG_BATTLE_STATE_QUERY := 0x1201  # worldserver
 const SMSG_BATTLE_STATE := 0x1202  # worldserver
 const CMSG_BATTLE_CHOOSE := 0x1203  # worldserver
@@ -393,6 +416,20 @@ const NAMES := {
 	CMSG_MAIL_DELETE: "CMSG_MAIL_DELETE",
 	SMSG_MAIL_RESULT: "SMSG_MAIL_RESULT",
 	SMSG_NEW_MAIL: "SMSG_NEW_MAIL",
+	CMSG_LEARN_PROFESSION: "CMSG_LEARN_PROFESSION",
+	SMSG_LEARN_PROFESSION_RESULT: "SMSG_LEARN_PROFESSION_RESULT",
+	CMSG_UNLEARN_PROFESSION: "CMSG_UNLEARN_PROFESSION",
+	CMSG_LEARN_RECIPE: "CMSG_LEARN_RECIPE",
+	SMSG_LEARN_RECIPE_RESULT: "SMSG_LEARN_RECIPE_RESULT",
+	SMSG_PROFESSIONS: "SMSG_PROFESSIONS",
+	SMSG_SKILL_UPDATE: "SMSG_SKILL_UPDATE",
+	CMSG_GATHER: "CMSG_GATHER",
+	SMSG_GATHER_START: "SMSG_GATHER_START",
+	SMSG_GATHER_RESULT: "SMSG_GATHER_RESULT",
+	CMSG_CRAFT: "CMSG_CRAFT",
+	SMSG_CRAFT_START: "SMSG_CRAFT_START",
+	SMSG_CRAFT_RESULT: "SMSG_CRAFT_RESULT",
+	CMSG_CRAFT_CANCEL: "CMSG_CRAFT_CANCEL",
 	CMSG_BATTLE_STATE_QUERY: "CMSG_BATTLE_STATE_QUERY",
 	SMSG_BATTLE_STATE: "SMSG_BATTLE_STATE",
 	CMSG_BATTLE_CHOOSE: "CMSG_BATTLE_CHOOSE",
@@ -527,6 +564,20 @@ const MIN_STATE := {
 	CMSG_MAIL_DELETE: STATE_IN_WORLD,
 	SMSG_MAIL_RESULT: STATE_IN_WORLD,
 	SMSG_NEW_MAIL: STATE_IN_WORLD,
+	CMSG_LEARN_PROFESSION: STATE_IN_WORLD,
+	SMSG_LEARN_PROFESSION_RESULT: STATE_IN_WORLD,
+	CMSG_UNLEARN_PROFESSION: STATE_IN_WORLD,
+	CMSG_LEARN_RECIPE: STATE_IN_WORLD,
+	SMSG_LEARN_RECIPE_RESULT: STATE_IN_WORLD,
+	SMSG_PROFESSIONS: STATE_IN_WORLD,
+	SMSG_SKILL_UPDATE: STATE_IN_WORLD,
+	CMSG_GATHER: STATE_IN_WORLD,
+	SMSG_GATHER_START: STATE_IN_WORLD,
+	SMSG_GATHER_RESULT: STATE_IN_WORLD,
+	CMSG_CRAFT: STATE_IN_WORLD,
+	SMSG_CRAFT_START: STATE_IN_WORLD,
+	SMSG_CRAFT_RESULT: STATE_IN_WORLD,
+	CMSG_CRAFT_CANCEL: STATE_IN_WORLD,
 	CMSG_BATTLE_STATE_QUERY: STATE_IN_WORLD,
 	SMSG_BATTLE_STATE: STATE_IN_WORLD,
 	CMSG_BATTLE_CHOOSE: STATE_IN_WORLD,
@@ -661,6 +712,20 @@ const SERVICE := {
 	CMSG_MAIL_DELETE: "worldserver",
 	SMSG_MAIL_RESULT: "worldserver",
 	SMSG_NEW_MAIL: "worldserver",
+	CMSG_LEARN_PROFESSION: "worldserver",
+	SMSG_LEARN_PROFESSION_RESULT: "worldserver",
+	CMSG_UNLEARN_PROFESSION: "worldserver",
+	CMSG_LEARN_RECIPE: "worldserver",
+	SMSG_LEARN_RECIPE_RESULT: "worldserver",
+	SMSG_PROFESSIONS: "worldserver",
+	SMSG_SKILL_UPDATE: "worldserver",
+	CMSG_GATHER: "worldserver",
+	SMSG_GATHER_START: "worldserver",
+	SMSG_GATHER_RESULT: "worldserver",
+	CMSG_CRAFT: "worldserver",
+	SMSG_CRAFT_START: "worldserver",
+	SMSG_CRAFT_RESULT: "worldserver",
+	CMSG_CRAFT_CANCEL: "worldserver",
 	CMSG_BATTLE_STATE_QUERY: "worldserver",
 	SMSG_BATTLE_STATE: "worldserver",
 	CMSG_BATTLE_CHOOSE: "worldserver",
@@ -795,6 +860,20 @@ const FIELDS := {
 	CMSG_MAIL_DELETE: [["request_id", "u32"], ["mailbox_guid", "u64"], ["mail_id", "u64"]],
 	SMSG_MAIL_RESULT: [["request_id", "u32"], ["action", "u8"], ["result", "u8"], ["mail_id", "u64"]],
 	SMSG_NEW_MAIL: [["unread", "u32"]],
+	CMSG_LEARN_PROFESSION: [["trainer_guid", "u64"], ["profession_id", "u32"]],
+	SMSG_LEARN_PROFESSION_RESULT: [["result", "u8"], ["profession_id", "u32"], ["rank", "u8"], ["recipes", "array", [["recipe_id", "u32"]]]],
+	CMSG_UNLEARN_PROFESSION: [["profession_id", "u32"], ["confirm", "u8"]],
+	CMSG_LEARN_RECIPE: [["trainer_guid", "u64"], ["recipe_id", "u32"]],
+	SMSG_LEARN_RECIPE_RESULT: [["result", "u8"], ["recipe_id", "u32"]],
+	SMSG_PROFESSIONS: [["vigor", "u16"], ["max_vigor", "u16"], ["professions", "array", [["profession_id", "u32"], ["skill", "u16"], ["max_skill", "u16"], ["rank", "u8"]]], ["recipes", "array", [["recipe_id", "u32"]]]],
+	SMSG_SKILL_UPDATE: [["profession_id", "u32"], ["skill", "u16"], ["max_skill", "u16"], ["rank", "u8"]],
+	CMSG_GATHER: [["node_guid", "u64"]],
+	SMSG_GATHER_START: [["node_guid", "u64"], ["cast_ms", "u32"]],
+	SMSG_GATHER_RESULT: [["result", "u8"], ["node_guid", "u64"], ["items", "array", [["item_id", "u32"], ["count", "u32"]]], ["vigor", "u16"]],
+	CMSG_CRAFT: [["recipe_id", "u32"], ["count", "u8"]],
+	SMSG_CRAFT_START: [["recipe_id", "u32"], ["cast_ms", "u32"], ["remaining", "u8"]],
+	SMSG_CRAFT_RESULT: [["result", "u8"], ["recipe_id", "u32"], ["item_id", "u32"], ["count", "u32"], ["skill_after", "u16"]],
+	CMSG_CRAFT_CANCEL: [],
 	CMSG_BATTLE_STATE_QUERY: [],
 	SMSG_BATTLE_STATE: [["battle_id", "u32"], ["status", "u8"], ["bell_at_utc", "u64"], ["seconds_left", "u32"], ["brechas", "array", [["brecha_id", "u32"], ["region_id", "u32"], ["owner", "u8"], ["category_id", "u16"], ["in_grace", "u8"], ["can_attack", "u8"], ["can_defend", "u8"], ["own_estimate", "u8"]]], ["choice_brecha_id", "u32"], ["choice_side", "u8"], ["choice_mode", "u8"], ["choice_supplies", "array", [["item_id", "u32"]]]],
 	CMSG_BATTLE_CHOOSE: [["brecha_id", "u32"], ["side", "u8"], ["druid_mode", "u8"], ["supplies", "array", [["item_id", "u32"]]]],
