@@ -55,6 +55,17 @@ public:
     SessionState state() const { return state_; }
     void set_state(SessionState state) { state_ = state; }
 
+    // Set by CMSG_AUTH_SESSION once the ticket is valid (0 = none yet).
+    std::uint32_t account_id() const { return account_id_; }
+    void set_account_id(std::uint32_t id) { account_id_ = id; }
+    // Guid of the character in the world (0 = none). See game/core/entity.hpp.
+    std::uint64_t player_guid() const { return player_guid_; }
+    void set_player_guid(std::uint64_t guid) { player_guid_ = guid; }
+
+    // Asks the transport to close this connection after sending the outbox.
+    void request_close() { close_requested_ = true; }
+    bool close_requested() const { return close_requested_; }
+
     void queue(Packet packet) { inbox_.push_back(std::move(packet)); }
     std::size_t pending() const { return inbox_.size(); }
 
@@ -69,6 +80,9 @@ public:
 private:
     std::uint64_t id_;
     SessionState state_ = SessionState::unauthenticated;
+    std::uint32_t account_id_ = 0;
+    std::uint64_t player_guid_ = 0;
+    bool close_requested_ = false;
     std::deque<Packet> inbox_;
     std::vector<Packet> outbox_;
 };

@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "notes": "Fuente única de los opcodes. No edites los archivos generados: edita este y ejecuta python tools/protocol/gen.py. Tipos: u8, u16, u32, u64, i32, f32 (IEEE 754), string (u16 de longitud + UTF-8). Todo little-endian. Cabecera: opcode u16 + longitud del contenido u16. Estados: unauthenticated < authenticated < in_world (en el authserver, unauthenticated = conectado y authenticated = con login hecho). service: authserver o worldserver (por defecto worldserver). Rangos: 0x0001-0x00FF worldserver básico, 0x0100-0x01FF authserver. Un campo puede declarar \"enum\": nombre de un enum de la sección enums (sus valores van de 0 en adelante, en orden).",
+  "notes": "Fuente única de los opcodes. No edites los archivos generados: edita este y ejecuta python tools/protocol/gen.py. Tipos: u8, u16, u32, u64, i32, f32 (IEEE 754), string (u16 de longitud + UTF-8). Todo little-endian. Cabecera: opcode u16 + longitud del contenido u16. Estados: unauthenticated < authenticated < in_world (en el authserver, unauthenticated = conectado y authenticated = con login hecho). service: authserver o worldserver (por defecto worldserver). Rangos: 0x0001-0x00FF núcleo (este archivo); 0xNN00-0xNNFF el sistema NN de docs/sistemas/, en shared/protocol/opcodes/NN-nombre.json. El authserver va por HTTPS y no usa opcodes. Un campo puede declarar \"enum\": nombre de un enum de la sección enums (sus valores van de 0 en adelante, en orden).",
   "enums": {
     "LogonResult": {
       "type": "u8",
-      "doc": "Resultado de CMSG_AUTH_LOGON (docs/sistemas/01-cuentas-y-acceso.md, R11-R18).",
+      "doc": "Resultados del login HTTPS del authserver (POST /v1/logon). Viajan por nombre en JSON; el enum existe para que servidor y cliente compartan la lista.",
       "values": [
         "LOGON_OK",
         "LOGON_INVALID_CREDENTIALS",
@@ -13,6 +13,18 @@
         "LOGON_RATE_LIMITED",
         "LOGON_VERSION_INVALID",
         "LOGON_SERVER_BUSY"
+      ]
+    },
+    "AuthResponse": {
+      "type": "u8",
+      "doc": "Resultado de CMSG_AUTH_SESSION (docs/sistemas/23-protocolo-de-red.md).",
+      "values": [
+        "AUTH_OK",
+        "AUTH_TICKET_INVALID",
+        "AUTH_VERSION_INVALID",
+        "AUTH_ALREADY_ONLINE",
+        "AUTH_BANNED",
+        "AUTH_SERVER_BUSY"
       ]
     }
   },
@@ -51,8 +63,21 @@
       "service": "worldserver",
       "direction": "client_to_server",
       "state": "unauthenticated",
-      "fields": [],
-      "doc": "Presenta al worldserver el pase de sesión del authserver. Campos pendientes de docs/sistemas/01-cuentas-y-acceso.md."
+      "fields": [
+        {
+          "name": "client_version",
+          "type": "u32"
+        },
+        {
+          "name": "realm_id",
+          "type": "u32"
+        },
+        {
+          "name": "ticket",
+          "type": "string"
+        }
+      ],
+      "doc": "Primer paquete en el worldserver: el pase de un solo uso del authserver (64 caracteres hex). Ver docs/sistemas/23-protocolo-de-red.md."
     },
     {
       "opcode": "0x0011",
@@ -60,8 +85,18 @@
       "service": "worldserver",
       "direction": "server_to_client",
       "state": "unauthenticated",
-      "fields": [],
-      "doc": "Resultado de CMSG_AUTH_SESSION. Campos pendientes de la spec de cuentas."
+      "fields": [
+        {
+          "name": "result",
+          "type": "u8",
+          "enum": "AuthResponse"
+        },
+        {
+          "name": "account_id",
+          "type": "u32"
+        }
+      ],
+      "doc": "Resultado de CMSG_AUTH_SESSION. Con AUTH_OK la sesión pasa a authenticated; con cualquier otro, el servidor cierra la conexión."
     },
     {
       "opcode": "0x0020",
@@ -116,63 +151,6 @@
       "state": "in_world",
       "fields": [],
       "doc": "Confirma la salida del mundo."
-    },
-    {
-      "opcode": "0x0100",
-      "name": "CMSG_AUTH_LOGON",
-      "service": "authserver",
-      "direction": "client_to_server",
-      "state": "unauthenticated",
-      "fields": [
-        {
-          "name": "username",
-          "type": "string"
-        },
-        {
-          "name": "password",
-          "type": "string"
-        },
-        {
-          "name": "client_version",
-          "type": "u32"
-        },
-        {
-          "name": "locale",
-          "type": "string"
-        }
-      ],
-      "doc": "Login con usuario y contraseña (R11). Viaja cifrado por DTLS. La contraseña nunca se registra en logs."
-    },
-    {
-      "opcode": "0x0101",
-      "name": "SMSG_AUTH_LOGON_RESULT",
-      "service": "authserver",
-      "direction": "server_to_client",
-      "state": "unauthenticated",
-      "fields": [
-        {
-          "name": "result",
-          "type": "u8",
-          "enum": "LogonResult"
-        },
-        {
-          "name": "wait_seconds",
-          "type": "u32"
-        },
-        {
-          "name": "suspended_until",
-          "type": "u64"
-        },
-        {
-          "name": "reason",
-          "type": "string"
-        },
-        {
-          "name": "deletion_cancelled",
-          "type": "u8"
-        }
-      ],
-      "doc": "Respuesta a CMSG_AUTH_LOGON. wait_seconds para LOGON_RATE_LIMITED; suspended_until (segundos Unix UTC) para LOGON_SUSPENDED; reason es el motivo pensado para el jugador (nunca la nota interna); deletion_cancelled = 1 si el login canceló un borrado de cuenta pendiente."
     }
   ]
 }

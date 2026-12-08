@@ -2,6 +2,7 @@
 
 #include "common/log.hpp"
 
+#include <algorithm>
 #include <charconv>
 #include <filesystem>
 #include <iostream>
@@ -54,6 +55,21 @@ bool load_config_and_logging(const std::string& service, const AppOptions& optio
             loaded = path.string();
             break;
         }
+    }
+
+    // Per-system defaults: <service>.d/*.conf.dist next to the main file (one
+    // file per system, so systems never edit the same config file). The main
+    // file is read again afterwards so that it always wins.
+    if (!loaded.empty()) {
+        const fs::path fragments = fs::path(loaded).parent_path() / (service + ".d");
+        std::error_code ec;
+        std::vector<fs::path> files;
+        for (const auto& entry : fs::directory_iterator(fragments, ec)) {
+            if (entry.is_regular_file() && entry.path().string().ends_with(".conf.dist")) files.push_back(entry.path());
+        }
+        std::sort(files.begin(), files.end());
+        for (const auto& file : files) config.load_file(file.string());
+        if (!files.empty()) config.load_file(loaded);
     }
 
     const auto level = log::parse_level(config.get_string("Log.Level", "info")).value_or(log::Level::info);

@@ -1,0 +1,247 @@
+#include "game/world.hpp"
+
+#include "common/log.hpp"
+#include "common/metrics.hpp"
+#include "common/shutdown.hpp"
+#include "game/core/core_handlers.hpp"
+#include "game/core/game_events.hpp"
+
+#include <algorithm>
+#include <cctype>
+#include <thread>
+
+namespace tf {
+
+World::World(WorldSettings settings, WorldDeps deps)
+    : settings_(settings), deps_(deps), character_store_(deps.characters_db) {
+    install_core(*this);
+}
+
+World::~World() = default;
+
+bool World::install_systems(std::vector<std::unique_ptr<System>> systems) {
+    systems_ = std::move(systems);
+    for (auto& system : systems_) {
+        if (!system->install(*this)) {
+            log::error("world.system_install_failed", {{"system", std::string(system->name())}});
+            return false;
+        }
+        log::debug("world.system_installed", {{"system", std::string(system->name())}});
+    }
+    if (deps_.content && !deps_.content->errors().empty()) {
+        for (const auto& error : deps_.content->errors()) log::error("content.error", {{"error", error}});
+        return false;
+    }
+    log::info("world.systems_installed", {{"count", systems_.size()}});
+    return true;
+}
+
+// --------------------------------------------------------------- loop ---
+
+void World::update(std::chrono::milliseconds elapsed) {
+    now_ms_ += static_cast<std::uint64_t>(elapsed.count());
+    poll_network();
+
+    for (auto& [id, session] : sessions_) {
+        session->update(opcodes_, settings_.max_packets_per_update);
+    }
+    for (auto& system : systems_) system->update(*this, elapsed);
+
+    if (deps_.auth_db) deps_.auth_db->process_callbacks();
+    if (deps_.characters_db) deps_.characters_db->process_callbacks();
+    flush_network();
+}
+
+void World::run(std::optional<std::chrono::seconds> run_for) {
+    using namespace std::chrono;
+    const auto loop_start = SteadyClock::now();
+    auto tick_start = loop_start;
+    auto last_summary = loop_start;
+    auto previous_tick = loop_start;
+
+    while (!shutdown_requested()) {
+        const auto now = SteadyClock::now();
+        if (run_for && now - loop_start >= *run_for) break;
+
+        update(duration_cast<milliseconds>(now - previous_tick));
+        previous_tick = now;
+
+        const auto finished = SteadyClock::now();
+        const auto plan = plan_next_tick(tick_start, finished, settings_.tick);
+        // Work is measured from when the loop actually woke up; how late it
+        // woke up (OS timer granularity, ~15 ms on Windows) is tracked apart.
+        tick_stats_.record(finished - now, plan.overrun);
+        if (now - tick_start > max_wake_delay_) max_wake_delay_ = now - tick_start;
+        if (plan.overrun) metrics().increment("world.tick_overruns");
+
+        if (finished - last_summary >= settings_.summary_interval) {
+            log_summary();
+            last_summary = finished;
+        }
+
+        std::this_thread::sleep_until(plan.next_start);
+        tick_start = plan.next_start;
+    }
+    shutdown();
+    log_summary();
+}
+
+void World::shutdown() {
+    for (auto& system : systems_) system->shutdown(*this);
+    // Every player still online is saved (and the queue drained) before exit.
+    for (auto& [guid, player] : players_) character_store_.save(*player);
+    if (deps_.characters_db) {
+        deps_.characters_db->drain();
+        deps_.characters_db->process_callbacks();
+    }
+}
+
+void World::log_summary() {
+    using namespace std::chrono;
+    log::info("world.tick_summary",
+              {{"ticks", tick_stats_.ticks()},
+               {"tick_ms", static_cast<std::int64_t>(settings_.tick.count())},
+               {"avg_us", static_cast<std::int64_t>(duration_cast<microseconds>(tick_stats_.average()).count())},
+               {"max_us", static_cast<std::int64_t>(duration_cast<microseconds>(tick_stats_.max()).count())},
+               {"overruns", tick_stats_.overruns()},
+               {"max_wake_delay_us", static_cast<std::int64_t>(duration_cast<microseconds>(max_wake_delay_).count())},
+               {"sessions", sessions_.size()},
+               {"players", players_.size()}});
+    tick_stats_.reset();
+    max_wake_delay_ = {};
+
+    for (const auto& [name, value] : metrics().take()) {
+        log::info("metrics.counter", {{"name", name}, {"value", value}});
+    }
+}
+
+// ------------------------------------------------------------ network ---
+
+void World::poll_network() {
+    if (!deps_.network) return;
+    net::ServerEvents events;
+    events.on_connect = [this](net::ConnectionId connection, const std::string&) {
+        Session& session = add_session();
+        session_by_connection_[connection] = session.id();
+        connection_by_session_[session.id()] = connection;
+    };
+    events.on_packet = [this](net::ConnectionId connection, Packet packet) {
+        auto it = session_by_connection_.find(connection);
+        if (it == session_by_connection_.end()) return;
+        if (Session* session = find_session(it->second)) session->queue(std::move(packet));
+    };
+    events.on_disconnect = [this](net::ConnectionId connection) {
+        auto it = session_by_connection_.find(connection);
+        if (it == session_by_connection_.end()) return;
+        const auto session_id = it->second;
+        session_by_connection_.erase(it);
+        connection_by_session_.erase(session_id);
+        remove_session(session_id);
+    };
+    events.on_malformed = [](net::ConnectionId) { metrics().increment("net.malformed_frames"); };
+    deps_.network->poll(events);
+}
+
+void World::flush_network() {
+    // Without network (tests with FakeClient) the packets stay in each
+    // session's outbox, where the test reads them.
+    if (!deps_.network) return;
+    for (auto& [id, session] : sessions_) {
+        auto it = connection_by_session_.find(id);
+        if (it == connection_by_session_.end()) continue;
+        for (const auto& packet : session->take_outbox()) deps_.network->send(it->second, packet);
+        if (session->close_requested()) deps_.network->disconnect(it->second);
+    }
+    deps_.network->flush();
+}
+
+// ----------------------------------------------------------- sessions ---
+
+Session& World::add_session() {
+    const auto id = next_session_id_++;
+    auto& slot = sessions_[id];
+    slot = std::make_unique<Session>(id);
+    events_.publish(SessionOpened{id});
+    return *slot;
+}
+
+void World::remove_session(std::uint64_t session_id) {
+    auto it = sessions_.find(session_id);
+    if (it == sessions_.end()) return;
+    events_.publish(SessionClosed{session_id, ObjectGuid{it->second->player_guid()}});
+    sessions_.erase(it);
+}
+
+Session* World::find_session(std::uint64_t session_id) {
+    auto it = sessions_.find(session_id);
+    return it == sessions_.end() ? nullptr : it->second.get();
+}
+
+// ----------------------------------------------------------- entities ---
+
+std::uint64_t World::next_counter(GuidType type) { return ++next_counters_[static_cast<std::uint8_t>(type)]; }
+
+Player& World::add_player(std::unique_ptr<Player> player) {
+    auto& slot = players_[player->guid()];
+    slot = std::move(player);
+    return *slot;
+}
+
+void World::remove_player(ObjectGuid guid) { players_.erase(guid); }
+
+Player* World::find_player(ObjectGuid guid) {
+    auto it = players_.find(guid);
+    return it == players_.end() ? nullptr : it->second.get();
+}
+
+Player* World::find_player_by_name(std::string_view name) {
+    auto lower = [](std::string_view s) {
+        std::string out(s);
+        std::transform(out.begin(), out.end(), out.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+        return out;
+    };
+    const auto wanted = lower(name);
+    for (auto& [guid, player] : players_) {
+        if (lower(player->name) == wanted) return player.get();
+    }
+    return nullptr;
+}
+
+Player* World::player_of(const Session& session) {
+    return session.player_guid() ? find_player(ObjectGuid{session.player_guid()}) : nullptr;
+}
+
+Creature& World::add_creature(std::unique_ptr<Creature> creature) {
+    auto& slot = creatures_[creature->guid()];
+    slot = std::move(creature);
+    return *slot;
+}
+
+void World::remove_creature(ObjectGuid guid) { creatures_.erase(guid); }
+
+Creature* World::find_creature(ObjectGuid guid) {
+    auto it = creatures_.find(guid);
+    return it == creatures_.end() ? nullptr : it->second.get();
+}
+
+Entity* World::find_entity(ObjectGuid guid) {
+    switch (guid.type()) {
+        case GuidType::player: return find_player(guid);
+        case GuidType::creature: return find_creature(guid);
+        default: return nullptr;
+    }
+}
+
+void World::for_each_player(const std::function<void(Player&)>& fn) {
+    for (auto& [guid, player] : players_) fn(*player);
+}
+
+void World::for_each_creature(const std::function<void(Creature&)>& fn) {
+    for (auto& [guid, creature] : creatures_) fn(*creature);
+}
+
+void World::send_to(const Player& player, Packet packet) {
+    if (Session* session = find_session(player.session_id)) session->send(std::move(packet));
+}
+
+}  // namespace tf

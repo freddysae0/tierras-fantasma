@@ -6,8 +6,23 @@
 # ejecutable y cambia lo que necesites. authserver.conf no se sube a git.
 ###############################################################################
 
-# Cada cuántos segundos se resume el estado del servidor en el log.
-Auth.SummaryIntervalSeconds = 30
 
 # Nivel mínimo de los logs: debug, info, warn, error.
 Log.Level = info
+
+# --- Red (HTTPS + JSON, docs/sistemas/23-protocolo-de-red.md) ---------------
+Auth.BindAddress = 127.0.0.1
+Auth.Port = 7400
+# Certificado y clave TLS en PEM. Vacíos = sin TLS (solo con AllowPlainHttp).
+Auth.TlsCertFile =
+Auth.TlsKeyFile =
+# HTTP sin cifrar: SOLO para desarrollo en 127.0.0.1. En producción, 0.
+Auth.AllowPlainHttp = 1
+
+# --- Cuentas y pases --------------------------------------------------------
+Auth.ClientVersion = 1
+Auth.SessionIdleSeconds = 300
+Auth.TicketSeconds = 60
+
+# --- Base de datos (SQLite; ruta relativa al ejecutable) --------------------
+Database.Auth = auth.db

@@ -35,20 +35,25 @@ inline void report_failure(const char* file, int line, const std::string& what) 
     std::cerr << "    " << file << ":" << line << ": " << what << "\n";
 }
 
-inline int run_all() {
+// filter: run only tests whose name contains it (tf_tests.exe <filter>).
+inline int run_all(const char* filter = nullptr) {
     int failed_tests = 0;
+    int run = 0;
     for (const auto& test : registry()) {
+        if (filter && std::string(test.name).find(filter) == std::string::npos) continue;
         failures_in_current_test() = 0;
+        ++run;
+        std::cout << "  ..    " << test.name << "\r" << std::flush;  // a crash still shows which test
         try {
             test.fn();
         } catch (const std::exception& e) {
             report_failure(test.name, 0, std::string("unexpected exception: ") + e.what());
         }
         const bool ok = failures_in_current_test() == 0;
-        std::cout << (ok ? "  ok    " : "  FAIL  ") << test.name << "\n";
+        std::cout << (ok ? "  ok    " : "  FAIL  ") << test.name << std::endl;
         if (!ok) ++failed_tests;
     }
-    std::cout << registry().size() - failed_tests << " passed, " << failed_tests << " failed\n";
+    std::cout << run - failed_tests << " passed, " << failed_tests << " failed\n";
     return failed_tests == 0 ? 0 : 1;
 }
 
@@ -69,8 +74,9 @@ inline int run_all() {
 
 #define TF_CHECK_EQ(actual, expected)                                                 \
     do {                                                                              \
-        const auto& tf_a = (actual);                                                  \
-        const auto& tf_e = (expected);                                                \
+        /* copies, not references: (actual) may be part of a temporary */            \
+        const auto tf_a = (actual);                                                   \
+        const auto tf_e = (expected);                                                 \
         if (!(tf_a == tf_e)) {                                                        \
             std::ostringstream tf_msg;                                                \
             tf_msg << "CHECK_EQ(" #actual ", " #expected "): got [" << tf_a           \
