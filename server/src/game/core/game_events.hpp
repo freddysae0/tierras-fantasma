@@ -68,4 +68,10 @@ struct AccountSanctioned { std::uint32_t account_id; std::uint8_t kind; };  // 1
 // --- Breaches (18) ---------------------------------------------------------
 struct BreachBattleResolved { std::uint64_t battle_id; };               // 18
 
+// --- World entities appearing and disappearing (08, 13; read by 21) --------
+// Published right after the entity is in the world (World::add_creature...)
+// and right before it is removed: 21 sends SMSG_OBJECT_CREATE/DESTROY.
+struct EntitySpawned { ObjectGuid entity; };    // 08 creatures, 13 nodes
+struct EntityDespawned { ObjectGuid entity; };  // 08 creatures, 13 nodes
+
 }  // namespace tf
