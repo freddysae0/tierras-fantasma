@@ -218,6 +218,8 @@ func _process(delta: float) -> void:
 		if corpse == null or player.position.distance_to(corpse.tile_position()) > LootController.CLOSE_RANGE:
 			hud.loot_window.close()  # walked away: the window closes by itself (12)
 	hud.map_window.player_position = player.position
+	view.hovered_guid = _entity_at(view.get_global_mouse_position() / TerrainData.TILE_PIXELS)
+	view.target_guid = hud.target_frame.guid
 	_update_status()
 
 

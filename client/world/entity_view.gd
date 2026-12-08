@@ -30,6 +30,17 @@ var swimming := false
 ## Height of the body hidden under the water, in pixels.
 const SUBMERGE_PX := 14
 var _clip := Control.new()
+## Under the mouse or targeted: the name shows its title (<Banquera>) and a
+## gathering node shows its name at all (set by the world every frame).
+var highlighted := false:
+	set(on):
+		if on != highlighted:
+			highlighted = on
+			_refresh_label()
+var _base_name := ""
+var _title := ""
+## Bottom of the name, in pixels above the feet.
+const NAME_BOTTOM := -54
 
 
 func setup(create_fields: Dictionary, local: bool) -> void:
@@ -65,14 +76,49 @@ func setup(create_fields: Dictionary, local: bool) -> void:
 	_clip.add_child(_preview)
 	_name_label = Label.new()
 	_name_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_name_label.text = create_fields["name"]
+	_name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_name_label.add_theme_font_size_override("font_size", UiTheme.size("font_small"))
+	# Dark outline: the name reads on sand, stone and water alike.
+	_name_label.add_theme_constant_override("outline_size", 4)
+	_name_label.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.03, 0.9))
 	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name_label.size = Vector2(120, 12)
-	_name_label.position = Vector2(-60, -66)
+	_name_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_name_label.size = Vector2(200, 32)
+	_name_label.position = Vector2(-100, NAME_BOTTOM - 32)
+	# Names go above every body, not behind the next character (y-sort).
+	_name_label.z_index = 50
 	var faction: int = create_fields["faction"]
 	_name_label.modulate = UiKit.FACTION_COLORS.get(faction, Color(1.0, 0.9, 0.5))
 	add_child(_name_label)
+	_base_name = create_fields["name"]
+	_refresh_label()
+
+
+## Whether this unit wants its name on screen (the world hides the ones that
+## overlap a closer name). Our own name is not shown (as in WoW); gathering
+## nodes only under the mouse.
+func wants_label() -> bool:
+	if is_local:
+		return false
+	if fields.get("type") == Opcodes.ObjectType.OBJECT_GAMEOBJECT:
+		return highlighted
+	return true
+
+
+## Name rectangle in world pixels (the text, not the whole label box).
+func label_rect() -> Rect2:
+	var text_size := _name_label.get_minimum_size()
+	return Rect2(position + Vector2(-text_size.x / 2.0, NAME_BOTTOM - text_size.y), text_size)
+
+
+func set_label_visible(on: bool) -> void:
+	_name_label.visible = on
+
+
+func _refresh_label() -> void:
+	if _name_label == null:
+		return
+	_name_label.text = _base_name + ("\n" + _title if highlighted and _title != "" else "")
 
 
 ## A new server position (SMSG_MOVE_UPDATE).
@@ -152,14 +198,15 @@ func apply_creature_template(t: Dictionary) -> void:
 		(_preview as MobSprite).setup(fields["template_id"], sprite_key)
 	else:
 		return
-	var name_text: String = t["name"]
+	_base_name = t["name"]
+	var parts: Array[String] = []
 	if String(t.get("subname", "")) != "":
-		name_text += "
-<%s>" % t["subname"]
+		parts.append("<%s>" % t["subname"])
 	var rank_key: String = CreatureCache.RANK_KEYS.get(int(t.get("rank", 0)), "")
 	if rank_key != "":
-		name_text += " (%s)" % tr(rank_key)
-	_name_label.text = name_text
+		parts.append("(%s)" % tr(rank_key))
+	_title = " ".join(parts)
+	_refresh_label()
 
 
 ## Dead units lie grey (07); a corpse we can loot sparkles (12).
