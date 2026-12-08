@@ -34,7 +34,7 @@ S7. Producción por lotes, en el orden del catálogo ("Orden de producción"): c
 - T11 | S7, S6 | principal: lote 6 · interfaz y fuente v0.1 (incluye el exportador BMFont) | pendiente | commit: —
 - T12 | S7 | principal: lote 7 · criaturas y piezas de personaje v0.1 | pendiente | commit: —
 - T13 | S7 | principal: lote 8 · efectos v0.1 | pendiente | commit: —
-- T15 | S8 | principal: texturas de 128 × 128, transiciones recortadas de ellas, calcomanías de suelo (`gen_decals.py`), campo arado nuevo y hoja de revisión como mundo simulado | hecho | commit: ver Log L13
+- T15 | S8 | principal: texturas de 128 × 128, transiciones recortadas de ellas, calcomanías de suelo (`gen_decals.py`), campo arado nuevo y hoja de revisión como mundo simulado | hecho | commit: 00ec89e
 - T14 | S1-S7 | principal: exportar tilesets y hojas para Godot (`client/assets/`), cuando exista el proyecto del cliente | pendiente | commit: —
 
 ## Log
