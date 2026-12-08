@@ -148,7 +148,7 @@ TF_TEST(death_persistence_weakness_keeps_remaining_time) {
     f.death().kill_player(player, a_creature());
     client.send(Opcode::CMSG_REPOP_REQUEST);
     f.tw.tick();
-    auto& healer = f.creature_at(1, 40, 7001);
+    auto& healer = f.creature_at(1, 40, 120);
     client.send(Opcode::CMSG_SPIRIT_HEALER_ACTIVATE, [&](ByteBuffer& b) { b.write_u64(healer.guid().raw); });
     f.tw.tick();
     f.tw.advance(6min, 1s);  // 4 minutes left

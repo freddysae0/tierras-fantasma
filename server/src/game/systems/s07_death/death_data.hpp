@@ -35,7 +35,7 @@ struct DeathConfig {
     std::uint32_t return_breath_ms = 5'000;
     std::uint32_t repop_min_interval_ms = 1'000;
     float spirit_healer_range = 5.0f;
-    std::uint32_t spirit_healer_entry = 7001;  // creature template of the plañidera (08)
+    std::uint32_t spirit_healer_entry = 120;  // creature template of the plañidera (08)
     bool spawn_spirit_healers = true;          // 07 places one at each graveyard if 08 is installed
 };
 

@@ -215,7 +215,7 @@ TF_TEST(death_reclaim_pvp_delays_grow_and_window_resets) {
 
 TF_TEST(death_spirit_healer_weakness_by_level_and_durability) {
     Fixture f;
-    auto healer_entry = 7001u;
+    auto healer_entry = 120u;  // the plañidera of 08
     struct Case { std::uint8_t level; std::uint64_t minutes; };
     const Case cases[] = {{10, 0}, {15, 5}, {25, 10}};
     int n = 0;
@@ -248,7 +248,7 @@ TF_TEST(death_spirit_healer_rejects_far_wrong_npc_and_the_living) {
     Fixture f;
     auto client = f.tw.connect();
     auto& player = f.spawn(client, "Aldara");
-    auto& healer = f.creature_at(0, 2, 7001);
+    auto& healer = f.creature_at(0, 2, 120);
     auto& wolf = f.creature_at(0, 1, 42);
     auto activate = [&](ObjectGuid npc) {
         client.send(Opcode::CMSG_SPIRIT_HEALER_ACTIVATE, [&](ByteBuffer& b) { b.write_u64(npc.raw); });
@@ -273,7 +273,7 @@ TF_TEST(death_weakness_persists_through_death) {
     f.death().kill_player(player, a_creature());
     client.send(Opcode::CMSG_REPOP_REQUEST);
     f.tw.tick();
-    auto& healer = f.creature_at(1, 40, 7001);
+    auto& healer = f.creature_at(1, 40, 120);
     client.send(Opcode::CMSG_SPIRIT_HEALER_ACTIVATE, [&](ByteBuffer& b) { b.write_u64(healer.guid().raw); });
     f.tw.tick();
     f.death().kill_player(player, a_creature());
