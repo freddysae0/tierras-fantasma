@@ -35,6 +35,12 @@ def save(sprite_id: str, sheet: Sheet, name: str) -> None:
 
 # ---------------------------------------------------------------- dwarf beards
 
+# Beards and troll hair are painted in the LPC hair base colors (the "orange"
+# hair of the generator): the client swaps them for the player's hair color,
+# the same way it recolors the LPC hair styles.
+HAIR = "char_hair_lpc"
+HAIR_OUTLINE = "char_hair_lpc.0"
+
 BEARD_FRONT_TOP = [
     "##.........",
     "###........",
@@ -159,7 +165,7 @@ BEARD_BACK = Glyph(20, 28, [
 ])
 
 BEARD_COLORS = {"g": "char_gold.3", "G": "char_gold.4", "k": "char_gold.1",
-                "a": "char_beard.1", "b": "char_beard.2", "c": "char_beard.3"}
+                "a": "char_hair_lpc.2", "b": "char_hair_lpc.3", "c": "char_hair_lpc.4", "o": "char_hair_lpc.0"}
 
 # The braid hangs under the beard: twisted strands, a gold ring and a tuft.
 BRAID = [
@@ -191,7 +197,7 @@ def beard(style: str) -> Sheet:
         pixels = glyph.pixels()
         if style == "braided" and row != BACK:
             pixels.update((BRAID_FRONT if row == FRONT else BRAID_SIDE).pixels())
-        by_dir[row] = resolve(pixels, "char_beard", INK, BEARD_COLORS, style="hair", levels=(1, 2, 3, 4))
+        by_dir[row] = resolve(pixels, HAIR, HAIR_OUTLINE, BEARD_COLORS, style="hair", levels=(2, 3, 4, 5))
     return Sheet().head_piece(by_dir)
 
 
@@ -530,7 +536,6 @@ def undead_head(sex: str) -> Sheet:
 
 # ---------------------------------------------------------------- troll hair
 
-HAIR = "char_troll_hair"
 
 TROLL_HAIR = {
     # A tall crest from the forehead to the nape, in spikes.
@@ -708,7 +713,7 @@ def troll_hair(style: str) -> Sheet:
         front = radial_hair(31.5, 25.5, 10.5, (-62, 62, 3), [(a, 9, 15) for a in (-50, -17, 17, 50)])
         glyphs = {FRONT: front, BACK: front,
                   LEFT: radial_hair(32.5, 25.5, 10.5, (-50, 110, 3), [(a, 9, 15) for a in (-25, 10, 45, 80)], sweep=2.5)}
-    by_dir = {row: resolve(glyph.pixels(), HAIR, INK, style="hair") for row, glyph in glyphs.items()}
+    by_dir = {row: resolve(glyph.pixels(), HAIR, HAIR_OUTLINE, style="hair", levels=(2, 3, 4, 5)) for row, glyph in glyphs.items()}
     # hair hanging down the back must not cover the near arm in the side rows
     clip = near_arm if style == "mane" else None
     return Sheet().head_piece(fit(by_dir, TROLL_HAIR_FIT), clip, template="troll")

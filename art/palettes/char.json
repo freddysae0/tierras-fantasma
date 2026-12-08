@@ -1,7 +1,7 @@
 {
   "_comment": "Ramps of the character pieces (docs/arte/catalogo-de-assets.md, section 7). Dark to light; shadows lean to purple, lights to yellow. char_skin_lpc + char_skin_lpc_glint are the exact six skin colors of the LPC light body (the glint bends back to pink, so it lives in its own one-color ramp to keep the ramp rule). Our skin pieces (ears, nose, undead head) are painted with them, so the palette-swap shader recolors body and pieces together. The six char_skin_<race> ramps are its targets, index by index: see 'swap' below.",
   "swap": {
-    "_comment": "Palette-swap shader table: source color i (LPC light skin, also used by our pieces) -> char_skin_<race>[i]. Index 0 is the outline.",
+    "_comment": "Palette-swap shader table: source color i (LPC light skin, also used by our pieces) -> char_skin_<race>[i]. Index 0 is the outline. Beards and troll hair use char_hair_lpc: the exact LPC hair base colors (art/lpc/manifest.json palettes.hair_from), so the client's hair swap gives them the player's hair color.",
     "source": ["#271920", "#99423c", "#cc8665", "#e4a47c", "#f9d5ba", "#faece7"],
     "targets": ["char_skin_orc", "char_skin_troll", "char_skin_undead", "char_skin_gnome", "char_skin_goblin", "char_skin_elf"]
   },
@@ -15,8 +15,7 @@
     "char_skin_goblin":    ["#1e1a20", "#3e5a2a", "#6a8a30", "#9ab23a", "#cad860", "#f0f0a0"],
     "char_skin_elf":       ["#221a2a", "#8a5a6a", "#c09088", "#dcb4a0", "#f2d8c4", "#fff4e4"],
     "char_ink":            ["#24161e"],
-    "char_beard":          ["#2e1620", "#5a2a26", "#84422c", "#a86034", "#cc8a48"],
-    "char_troll_hair":     ["#1a1e3a", "#24407a", "#2e6e9a", "#3ea0b0", "#7ad4c4"],
+    "char_hair_lpc":       ["#260d14", "#6a1108", "#a42600", "#bf4000", "#e55600", "#ff8a00"],
     "char_bone":           ["#3a2a3a", "#7a6a6a", "#b0a48e", "#dcd2b2", "#f8f2d8"],
     "char_seal_cloth":     ["#1e1e40", "#2a3a7a", "#3a5aa8", "#5a84c8", "#8ab4e0"],
     "char_veil_cloth":     ["#22143a", "#4a1e5a", "#6e2a80", "#9a44a4", "#c470c4"],

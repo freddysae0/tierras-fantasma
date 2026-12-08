@@ -65,6 +65,28 @@ def fetch(generator: Path, folders: list[str]) -> None:
     subprocess.run(["git", "-C", str(generator), "sparse-checkout", "set", *wanted], check=True)
 
 
+# The LPC orc, troll and goblin heads come painted in green instead of the base
+# "light" skin, so the client's skin swap would leave them green on a body of
+# another tone. We rebase them to the light skin (tone by tone, dark to light);
+# then the race tone applies to head and body alike.
+GREEN_SKIN_TO_LIGHT = {
+    "#09320b": "#271920", "#0e2f15": "#271920", "#19541d": "#99423c", "#228236": "#cc8665",
+    "#39aa4e": "#e4a47c", "#53bf71": "#f9d5ba", "#a1c7a6": "#faece7",
+}
+
+
+def rebase_skin(sheet: Image.Image) -> Image.Image:
+    mapping = {tuple(int(k[i:i + 2], 16) for i in (1, 3, 5)): tuple(int(v[i:i + 2], 16) for i in (1, 3, 5))
+               for k, v in GREEN_SKIN_TO_LIGHT.items()}
+    pixels = sheet.load()
+    for y in range(sheet.height):
+        for x in range(sheet.width):
+            c = pixels[x, y]
+            if c[3] and c[:3] in mapping:
+                pixels[x, y] = (*mapping[c[:3]], c[3])
+    return sheet
+
+
 def universal_sheet(generator: Path, path: str, animations: list[str]) -> Image.Image:
     sheet = Image.new("RGBA", UNIVERSAL)
     for animation in animations:
@@ -113,7 +135,10 @@ def main() -> int:
         out_name = f"{layer['slot']}/{name}_{body_names[str(body_type)]}.png"
         target = LPC / "sheets" / out_name
         target.parent.mkdir(parents=True, exist_ok=True)
-        universal_sheet(generator, path, selection["animations"]).save(target)
+        sheet = universal_sheet(generator, path, selection["animations"])
+        if layer.get("rebase_skin"):
+            sheet = rebase_skin(sheet)
+        sheet.save(target)
         for race in layer["races"] or [0]:
             manifest_layers.append({
                 "race_id": race, "slot": layer["slot"], "option": layer["option"], "body_type": body_type,
