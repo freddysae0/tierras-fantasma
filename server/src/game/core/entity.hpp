@@ -38,8 +38,10 @@ struct ObjectGuidHash {
     std::size_t operator()(ObjectGuid g) const { return std::hash<std::uint64_t>{}(g.raw); }
 };
 
-// Facing for the LPC animations (docs/sistemas/21-movimiento-y-visibilidad.md).
-enum class Facing : std::uint8_t { south = 0, west = 1, north = 2, east = 3 };
+// Facing for the LPC animations, in the order of the protocol (the `facing`
+// u8 of SMSG_LOGIN_VERIFY_WORLD, SMSG_OBJECT_CREATE...): 0 down, 1 left,
+// 2 right, 3 up.
+enum class Facing : std::uint8_t { south = 0, west = 1, east = 2, north = 3 };
 
 // Continuous position: 1 unit = 1 tile of 32 x 32 pixels.
 struct Position {
