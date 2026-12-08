@@ -1,0 +1,8 @@
+{
+  "_doc": "Cementerios provisionales (07, decisión 3). Los definitivos los colocará el generador según 17-mundo-zonas-y-viaje.md (R34-R37). faction: none (neutral: manda el dueño de la zona si existe IZones), seal o veil. Solo se usan si el generador (22, ITerrain::nearest_poi) no devuelve ningún cementerio.",
+  "graveyards": [
+    {"id": 1, "name": "Cementerio de la Encrucijada", "map_id": 0, "x": 0.0, "y": 40.0, "faction": "none"},
+    {"id": 2, "name": "Cementerio del Sello", "map_id": 0, "x": -120.0, "y": 60.0, "faction": "seal"},
+    {"id": 3, "name": "Cementerio del Velo", "map_id": 0, "x": 120.0, "y": -60.0, "faction": "veil"}
+  ]
+}

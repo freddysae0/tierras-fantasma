@@ -67,6 +67,7 @@ public:
     float threat(const Entity& creature, ObjectGuid source) const override;
     void clear_threat(Entity& creature) override;
     void remove_threat(Entity& creature, ObjectGuid source) override;
+    void stop_combat(Entity& unit) override;
 
     // --- opcode handlers and tick (system.cpp wires them) ---
     void handle_set_selection(Player& player, ObjectGuid target);

@@ -490,6 +490,15 @@ bool Combat::on_any_threat_table(ObjectGuid unit) const {
     return false;
 }
 
+// 07 (death): the unit stops attacking, nobody keeps attacking it, it leaves
+// every threat table and its combat flag drops at once.
+void Combat::stop_combat(Entity& unit) {
+    stop_attack(unit);
+    stop_attacks_on(unit.guid());
+    remove_from_threat_tables(unit.guid());
+    if (auto* state = unit.get<CombatState>(); state && state->in_combat) leave_combat(unit, *state);
+}
+
 void Combat::stop_attacks_on(ObjectGuid victim) {
     for (ObjectGuid guid : std::vector<ObjectGuid>(active_.begin(), active_.end())) {
         Entity* attacker = world_.find_entity(guid);

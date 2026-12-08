@@ -1,0 +1,158 @@
+{
+  "system": "07-muerte-y-resurreccion",
+  "range": ["0x0700", "0x07FF"],
+  "enums": {
+    "KillerType": {
+      "type": "u8",
+      "doc": "Quién mató al personaje (07, R2): de él depende la durabilidad y el retraso JcJ.",
+      "values": ["KILLER_CREATURE", "KILLER_PLAYER", "KILLER_ENVIRONMENT"]
+    },
+    "ResurrectSource": {
+      "type": "u8",
+      "doc": "Cómo volvió a la vida el personaje (07, SMSG_RESURRECTED).",
+      "values": ["RESURRECT_CORPSE", "RESURRECT_SPIRIT_HEALER", "RESURRECT_SPELL"]
+    },
+    "DeathActionError": {
+      "type": "u8",
+      "doc": "Motivo por el que el servidor rechaza una acción de muerte (SMSG_DEATH_ACTION_FAILED).",
+      "values": [
+        "DEATH_ERR_NOT_CORPSE",
+        "DEATH_ERR_NOT_GHOST",
+        "DEATH_ERR_NOT_DEAD",
+        "DEATH_ERR_TOO_FAR",
+        "DEATH_ERR_RECLAIM_DELAY",
+        "DEATH_ERR_NO_SPIRIT_HEALER",
+        "DEATH_ERR_NO_REQUEST",
+        "DEATH_ERR_REQUEST_EXPIRED",
+        "DEATH_ERR_RATE_LIMITED"
+      ]
+    }
+  },
+  "opcodes": [
+    {
+      "opcode": "0x0700",
+      "name": "SMSG_PLAYER_DIED",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "killer_guid", "type": "u64"},
+        {"name": "killer_type", "type": "u8", "enum": "KillerType"},
+        {"name": "durability_lost_pct", "type": "u8"},
+        {"name": "auto_release_in_ms", "type": "u32"}
+      ],
+      "doc": "Al muerto: su personaje es un cadáver. Puede liberar el espíritu; si no, se libera solo en auto_release_in_ms (07, R1, R5)."
+    },
+    {
+      "opcode": "0x0701",
+      "name": "SMSG_UNIT_DIED",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "guid", "type": "u64"},
+        {"name": "killer_guid", "type": "u64"}
+      ],
+      "doc": "A quien ve al muerto: animación de muerte. killer_guid 0 si lo mató el entorno (07, R17)."
+    },
+    {
+      "opcode": "0x0702",
+      "name": "CMSG_REPOP_REQUEST",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [],
+      "doc": "Liberar el espíritu. Solo como cadáver y una vez por segundo como mucho (07, R4)."
+    },
+    {
+      "opcode": "0x0703",
+      "name": "SMSG_DEATH_RELEASE_LOC",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "map_id", "type": "u32"},
+        {"name": "x", "type": "f32"},
+        {"name": "y", "type": "f32"}
+      ],
+      "doc": "El personaje es ahora un ánima en este cementerio (07, R4)."
+    },
+    {
+      "opcode": "0x0704",
+      "name": "SMSG_CORPSE_LOCATION",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "map_id", "type": "u32"},
+        {"name": "x", "type": "f32"},
+        {"name": "y", "type": "f32"},
+        {"name": "reclaim_in_ms", "type": "u32"}
+      ],
+      "doc": "Dónde está el cadáver y cuánto falta para poder recuperarlo (retraso JcJ). Al liberar y al entrar en el mundo como ánima (07, R7-R8)."
+    },
+    {
+      "opcode": "0x0705",
+      "name": "CMSG_RECLAIM_CORPSE",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [],
+      "doc": "Recuperar el cadáver: estado ánima, a 3 casillas o menos (posición del servidor) y pasado el retraso (07, R7)."
+    },
+    {
+      "opcode": "0x0706",
+      "name": "CMSG_SPIRIT_HEALER_ACTIVATE",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "npc_guid", "type": "u64"}
+      ],
+      "doc": "Pedir a la plañidera que resucite al ánima allí mismo, con Debilidad del retorno desde nivel 11 y 25 % de durabilidad (07, R9)."
+    },
+    {
+      "opcode": "0x0707",
+      "name": "SMSG_RESURRECT_REQUEST",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "caster_guid", "type": "u64"},
+        {"name": "caster_name", "type": "string"},
+        {"name": "spell_id", "type": "u32"},
+        {"name": "expires_in_ms", "type": "u32"}
+      ],
+      "doc": "Otro jugador quiere resucitarte. Una sola petición pendiente: la nueva sustituye a la anterior (07, R12-R13)."
+    },
+    {
+      "opcode": "0x0708",
+      "name": "CMSG_RESURRECT_RESPONSE",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "caster_guid", "type": "u64"},
+        {"name": "accept", "type": "u8"}
+      ],
+      "doc": "Aceptar (1) o rechazar (0) la petición de resurrección de ese lanzador, antes de que caduque (07, R12)."
+    },
+    {
+      "opcode": "0x0709",
+      "name": "SMSG_RESURRECTED",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "map_id", "type": "u32"},
+        {"name": "x", "type": "f32"},
+        {"name": "y", "type": "f32"},
+        {"name": "health", "type": "u32"},
+        {"name": "power", "type": "u32"},
+        {"name": "source", "type": "u8", "enum": "ResurrectSource"}
+      ],
+      "doc": "El personaje vuelve a estar vivo en esa posición (07)."
+    },
+    {
+      "opcode": "0x070A",
+      "name": "SMSG_DEATH_ACTION_FAILED",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "error", "type": "u8", "enum": "DeathActionError"},
+        {"name": "wait_ms", "type": "u32"}
+      ],
+      "doc": "El servidor rechaza liberar, recuperar, la plañidera o la respuesta a una resurrección. wait_ms: cuánto falta si el motivo es un retraso."
+    }
+  ]
+}
