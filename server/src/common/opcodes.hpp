@@ -119,6 +119,26 @@ enum class ObjectType : std::uint8_t {
     OBJECT_GAMEOBJECT = 3,
 };
 
+// Motivo de SMSG_INVENTORY_ERROR (10-inventario-y-equipo.md, R25). Los textos para el jugador van en la tabla de textos del cliente.
+enum class InventoryError : std::uint8_t {
+    INV_ITEM_NOT_FOUND = 0,
+    INV_INVALID_SLOT = 1,
+    INV_WRONG_SLOT = 2,
+    INV_NOT_EQUIPPABLE = 3,
+    INV_CANT_EQUIP_LEVEL = 4,
+    INV_CANT_EQUIP_PROFICIENCY = 5,
+    INV_CANT_EQUIP_IN_COMBAT = 6,
+    INV_CANT_DUAL_WIELD = 7,
+    INV_FULL = 8,
+    INV_BAG_NOT_EMPTY = 9,
+    INV_NOT_A_BAG = 10,
+    INV_INVALID_COUNT = 11,
+    INV_CANT_STACK = 12,
+    INV_CONFIRM_REQUIRED = 13,
+    INV_DEAD = 14,
+    INV_INTERNAL_ERROR = 15,
+};
+
 enum class Opcode : std::uint16_t {
     CMSG_PING = 0x0001,  // worldserver · sequence:u32
     SMSG_PONG = 0x0002,  // worldserver · sequence:u32
@@ -150,6 +170,14 @@ enum class Opcode : std::uint16_t {
     SMSG_MOVE_UPDATE = 0x0062,  // worldserver · guid:u64, x:f32, y:f32, facing:u8, moving:u8, server_tick:u32
     CMSG_MOVE_INPUT = 0x0070,  // worldserver · sequence:u32, direction:u8
     SMSG_MOVE_ACK = 0x0071,  // worldserver · sequence:u32, x:f32, y:f32, speed:f32
+    SMSG_INVENTORY_FULL = 0x0A00,  // worldserver · containers:[container:u8, size:u8], slots:[container:u8, slot:u8, item_guid:u64, item_id:u32, count:u32]
+    SMSG_INVENTORY_UPDATE = 0x0A01,  // worldserver · request_id:u32, containers:[container:u8, size:u8], slots:[container:u8, slot:u8, item_guid:u64, item_id:u32, count:u32]
+    SMSG_INVENTORY_ERROR = 0x0A02,  // worldserver · request_id:u32, error:InventoryError
+    CMSG_SWAP_ITEM = 0x0A10,  // worldserver · request_id:u32, src_container:u8, src_slot:u8, src_item_guid:u64, dst_container:u8, dst_slot:u8, dst_item_guid:u64
+    CMSG_SPLIT_ITEM = 0x0A11,  // worldserver · request_id:u32, src_container:u8, src_slot:u8, src_item_guid:u64, dst_container:u8, dst_slot:u8, count:u32
+    CMSG_EQUIP_ITEM = 0x0A12,  // worldserver · request_id:u32, src_container:u8, src_slot:u8, src_item_guid:u64
+    CMSG_AUTOSTORE_ITEM = 0x0A13,  // worldserver · request_id:u32, src_container:u8, src_slot:u8, src_item_guid:u64
+    CMSG_DESTROY_ITEM = 0x0A14,  // worldserver · request_id:u32, container:u8, slot:u8, item_guid:u64, count:u32, confirm:u8
 };
 
 // Minimum session state, as declared in opcodes.json:
@@ -186,6 +214,14 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::SMSG_MOVE_UPDATE: return 2;
         case Opcode::CMSG_MOVE_INPUT: return 2;
         case Opcode::SMSG_MOVE_ACK: return 2;
+        case Opcode::SMSG_INVENTORY_FULL: return 2;
+        case Opcode::SMSG_INVENTORY_UPDATE: return 2;
+        case Opcode::SMSG_INVENTORY_ERROR: return 2;
+        case Opcode::CMSG_SWAP_ITEM: return 2;
+        case Opcode::CMSG_SPLIT_ITEM: return 2;
+        case Opcode::CMSG_EQUIP_ITEM: return 2;
+        case Opcode::CMSG_AUTOSTORE_ITEM: return 2;
+        case Opcode::CMSG_DESTROY_ITEM: return 2;
     }
     return 0xFF;
 }
@@ -222,6 +258,14 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::SMSG_MOVE_UPDATE: return "SMSG_MOVE_UPDATE";
         case Opcode::CMSG_MOVE_INPUT: return "CMSG_MOVE_INPUT";
         case Opcode::SMSG_MOVE_ACK: return "SMSG_MOVE_ACK";
+        case Opcode::SMSG_INVENTORY_FULL: return "SMSG_INVENTORY_FULL";
+        case Opcode::SMSG_INVENTORY_UPDATE: return "SMSG_INVENTORY_UPDATE";
+        case Opcode::SMSG_INVENTORY_ERROR: return "SMSG_INVENTORY_ERROR";
+        case Opcode::CMSG_SWAP_ITEM: return "CMSG_SWAP_ITEM";
+        case Opcode::CMSG_SPLIT_ITEM: return "CMSG_SPLIT_ITEM";
+        case Opcode::CMSG_EQUIP_ITEM: return "CMSG_EQUIP_ITEM";
+        case Opcode::CMSG_AUTOSTORE_ITEM: return "CMSG_AUTOSTORE_ITEM";
+        case Opcode::CMSG_DESTROY_ITEM: return "CMSG_DESTROY_ITEM";
     }
     return "UNKNOWN";
 }

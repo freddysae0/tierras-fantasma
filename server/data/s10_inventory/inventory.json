@@ -1,0 +1,39 @@
+{
+  "notes": "Reglas de inventario y equipo inicial (docs/sistemas/10-inventario-y-equipo.md). equipment_slots = tabla equipment_slot_rule: qué inventory_type acepta cada ranura (1 cabeza ... 20 bolsa; 13 una mano, 14 mano principal, 15 dos manos, 16 escudo, 17 sostenido en mano izquierda, 18 a distancia, 19 arrojadiza). armor = true si no se puede cambiar en combate. dual_wield_classes = class_id con can_dual_wield. starting_items: item_id de las plantillas de server/data/s09_items/ (provisionales hasta que existan); equip = true intenta equiparlo al entregarlo.",
+  "backpack_size": 16,
+  "dual_wield_classes": [1, 3, 4, 10],
+  "two_hand_inventory_type": 15,
+  "one_hand_inventory_type": 13,
+  "bag_inventory_type": 20,
+  "equipment_slots": [
+    {"slot": 0, "code": "head", "accepts": [1], "armor": true},
+    {"slot": 1, "code": "neck", "accepts": [2], "armor": true},
+    {"slot": 2, "code": "shoulders", "accepts": [3], "armor": true},
+    {"slot": 3, "code": "back", "accepts": [4], "armor": true},
+    {"slot": 4, "code": "chest", "accepts": [5], "armor": true},
+    {"slot": 5, "code": "wrists", "accepts": [6], "armor": true},
+    {"slot": 6, "code": "hands", "accepts": [7], "armor": true},
+    {"slot": 7, "code": "waist", "accepts": [8], "armor": true},
+    {"slot": 8, "code": "legs", "accepts": [9], "armor": true},
+    {"slot": 9, "code": "feet", "accepts": [10], "armor": true},
+    {"slot": 10, "code": "finger1", "accepts": [11], "armor": true},
+    {"slot": 11, "code": "finger2", "accepts": [11], "armor": true},
+    {"slot": 12, "code": "trinket1", "accepts": [12], "armor": true},
+    {"slot": 13, "code": "trinket2", "accepts": [12], "armor": true},
+    {"slot": 14, "code": "main_hand", "accepts": [13, 14, 15], "armor": false},
+    {"slot": 15, "code": "off_hand", "accepts": [13, 16, 17], "armor": false},
+    {"slot": 16, "code": "ranged", "accepts": [18, 19], "armor": false}
+  ],
+  "starting_items": [
+    {"class_id": 1, "items": [{"item_id": 1001, "count": 1, "equip": true}, {"item_id": 1050, "count": 1, "equip": true}, {"item_id": 1051, "count": 1, "equip": true}, {"item_id": 1100, "count": 4}]},
+    {"class_id": 2, "items": [{"item_id": 1004, "count": 1, "equip": true}, {"item_id": 1050, "count": 1, "equip": true}, {"item_id": 1051, "count": 1, "equip": true}, {"item_id": 1100, "count": 4}]},
+    {"class_id": 3, "items": [{"item_id": 1003, "count": 1, "equip": true}, {"item_id": 1010, "count": 1, "equip": true}, {"item_id": 1052, "count": 1, "equip": true}, {"item_id": 1100, "count": 4}]},
+    {"class_id": 4, "items": [{"item_id": 1002, "count": 1, "equip": true}, {"item_id": 1052, "count": 1, "equip": true}, {"item_id": 1053, "count": 1, "equip": true}, {"item_id": 1100, "count": 4}]},
+    {"class_id": 5, "items": [{"item_id": 1004, "count": 1, "equip": true}, {"item_id": 1054, "count": 1, "equip": true}, {"item_id": 1101, "count": 4}]},
+    {"class_id": 6, "items": [{"item_id": 1004, "count": 1, "equip": true}, {"item_id": 1052, "count": 1, "equip": true}, {"item_id": 1101, "count": 4}]},
+    {"class_id": 7, "items": [{"item_id": 1005, "count": 1, "equip": true}, {"item_id": 1054, "count": 1, "equip": true}, {"item_id": 1101, "count": 4}]},
+    {"class_id": 8, "items": [{"item_id": 1002, "count": 1, "equip": true}, {"item_id": 1054, "count": 1, "equip": true}, {"item_id": 1101, "count": 4}]},
+    {"class_id": 9, "items": [{"item_id": 1005, "count": 1, "equip": true}, {"item_id": 1052, "count": 1, "equip": true}, {"item_id": 1101, "count": 4}]},
+    {"class_id": 10, "items": [{"item_id": 1005, "count": 1, "equip": true}, {"item_id": 1052, "count": 1, "equip": true}, {"item_id": 1100, "count": 4}]}
+  ]
+}

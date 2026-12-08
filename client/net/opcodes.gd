@@ -45,6 +45,9 @@ enum LogoutCancelReason { REQUESTED = 0, COMBAT = 1 }
 ## Tipo de objeto del mundo en SMSG_OBJECT_CREATE (propuesta para la spec 21, movimiento y visibilidad).
 enum ObjectType { OBJECT_PLAYER = 0, OBJECT_NPC = 1, OBJECT_CREATURE = 2, OBJECT_GAMEOBJECT = 3 }
 
+## Motivo de SMSG_INVENTORY_ERROR (10-inventario-y-equipo.md, R25). Los textos para el jugador van en la tabla de textos del cliente.
+enum InventoryError { INV_ITEM_NOT_FOUND = 0, INV_INVALID_SLOT = 1, INV_WRONG_SLOT = 2, INV_NOT_EQUIPPABLE = 3, INV_CANT_EQUIP_LEVEL = 4, INV_CANT_EQUIP_PROFICIENCY = 5, INV_CANT_EQUIP_IN_COMBAT = 6, INV_CANT_DUAL_WIELD = 7, INV_FULL = 8, INV_BAG_NOT_EMPTY = 9, INV_NOT_A_BAG = 10, INV_INVALID_COUNT = 11, INV_CANT_STACK = 12, INV_CONFIRM_REQUIRED = 13, INV_DEAD = 14, INV_INTERNAL_ERROR = 15 }
+
 const CMSG_PING := 0x0001  # worldserver
 const SMSG_PONG := 0x0002  # worldserver
 const CMSG_AUTH_SESSION := 0x0010  # worldserver
@@ -75,6 +78,14 @@ const SMSG_OBJECT_DESTROY := 0x0061  # worldserver
 const SMSG_MOVE_UPDATE := 0x0062  # worldserver
 const CMSG_MOVE_INPUT := 0x0070  # worldserver
 const SMSG_MOVE_ACK := 0x0071  # worldserver
+const SMSG_INVENTORY_FULL := 0x0A00  # worldserver
+const SMSG_INVENTORY_UPDATE := 0x0A01  # worldserver
+const SMSG_INVENTORY_ERROR := 0x0A02  # worldserver
+const CMSG_SWAP_ITEM := 0x0A10  # worldserver
+const CMSG_SPLIT_ITEM := 0x0A11  # worldserver
+const CMSG_EQUIP_ITEM := 0x0A12  # worldserver
+const CMSG_AUTOSTORE_ITEM := 0x0A13  # worldserver
+const CMSG_DESTROY_ITEM := 0x0A14  # worldserver
 
 ## Opcode -> name.
 const NAMES := {
@@ -108,6 +119,14 @@ const NAMES := {
 	SMSG_MOVE_UPDATE: "SMSG_MOVE_UPDATE",
 	CMSG_MOVE_INPUT: "CMSG_MOVE_INPUT",
 	SMSG_MOVE_ACK: "SMSG_MOVE_ACK",
+	SMSG_INVENTORY_FULL: "SMSG_INVENTORY_FULL",
+	SMSG_INVENTORY_UPDATE: "SMSG_INVENTORY_UPDATE",
+	SMSG_INVENTORY_ERROR: "SMSG_INVENTORY_ERROR",
+	CMSG_SWAP_ITEM: "CMSG_SWAP_ITEM",
+	CMSG_SPLIT_ITEM: "CMSG_SPLIT_ITEM",
+	CMSG_EQUIP_ITEM: "CMSG_EQUIP_ITEM",
+	CMSG_AUTOSTORE_ITEM: "CMSG_AUTOSTORE_ITEM",
+	CMSG_DESTROY_ITEM: "CMSG_DESTROY_ITEM",
 }
 
 ## Opcode -> minimum session state in which it is accepted.
@@ -142,6 +161,14 @@ const MIN_STATE := {
 	SMSG_MOVE_UPDATE: STATE_IN_WORLD,
 	CMSG_MOVE_INPUT: STATE_IN_WORLD,
 	SMSG_MOVE_ACK: STATE_IN_WORLD,
+	SMSG_INVENTORY_FULL: STATE_IN_WORLD,
+	SMSG_INVENTORY_UPDATE: STATE_IN_WORLD,
+	SMSG_INVENTORY_ERROR: STATE_IN_WORLD,
+	CMSG_SWAP_ITEM: STATE_IN_WORLD,
+	CMSG_SPLIT_ITEM: STATE_IN_WORLD,
+	CMSG_EQUIP_ITEM: STATE_IN_WORLD,
+	CMSG_AUTOSTORE_ITEM: STATE_IN_WORLD,
+	CMSG_DESTROY_ITEM: STATE_IN_WORLD,
 }
 
 ## Opcode -> service that handles it.
@@ -176,6 +203,14 @@ const SERVICE := {
 	SMSG_MOVE_UPDATE: "worldserver",
 	CMSG_MOVE_INPUT: "worldserver",
 	SMSG_MOVE_ACK: "worldserver",
+	SMSG_INVENTORY_FULL: "worldserver",
+	SMSG_INVENTORY_UPDATE: "worldserver",
+	SMSG_INVENTORY_ERROR: "worldserver",
+	CMSG_SWAP_ITEM: "worldserver",
+	CMSG_SPLIT_ITEM: "worldserver",
+	CMSG_EQUIP_ITEM: "worldserver",
+	CMSG_AUTOSTORE_ITEM: "worldserver",
+	CMSG_DESTROY_ITEM: "worldserver",
 }
 
 ## Opcode -> fields in wire order: [name, type] or [name, "array", [element fields]].
@@ -210,6 +245,14 @@ const FIELDS := {
 	SMSG_MOVE_UPDATE: [["guid", "u64"], ["x", "f32"], ["y", "f32"], ["facing", "u8"], ["moving", "u8"], ["server_tick", "u32"]],
 	CMSG_MOVE_INPUT: [["sequence", "u32"], ["direction", "u8"]],
 	SMSG_MOVE_ACK: [["sequence", "u32"], ["x", "f32"], ["y", "f32"], ["speed", "f32"]],
+	SMSG_INVENTORY_FULL: [["containers", "array", [["container", "u8"], ["size", "u8"]]], ["slots", "array", [["container", "u8"], ["slot", "u8"], ["item_guid", "u64"], ["item_id", "u32"], ["count", "u32"]]]],
+	SMSG_INVENTORY_UPDATE: [["request_id", "u32"], ["containers", "array", [["container", "u8"], ["size", "u8"]]], ["slots", "array", [["container", "u8"], ["slot", "u8"], ["item_guid", "u64"], ["item_id", "u32"], ["count", "u32"]]]],
+	SMSG_INVENTORY_ERROR: [["request_id", "u32"], ["error", "u8"]],
+	CMSG_SWAP_ITEM: [["request_id", "u32"], ["src_container", "u8"], ["src_slot", "u8"], ["src_item_guid", "u64"], ["dst_container", "u8"], ["dst_slot", "u8"], ["dst_item_guid", "u64"]],
+	CMSG_SPLIT_ITEM: [["request_id", "u32"], ["src_container", "u8"], ["src_slot", "u8"], ["src_item_guid", "u64"], ["dst_container", "u8"], ["dst_slot", "u8"], ["count", "u32"]],
+	CMSG_EQUIP_ITEM: [["request_id", "u32"], ["src_container", "u8"], ["src_slot", "u8"], ["src_item_guid", "u64"]],
+	CMSG_AUTOSTORE_ITEM: [["request_id", "u32"], ["src_container", "u8"], ["src_slot", "u8"], ["src_item_guid", "u64"]],
+	CMSG_DESTROY_ITEM: [["request_id", "u32"], ["container", "u8"], ["slot", "u8"], ["item_guid", "u64"], ["count", "u32"], ["confirm", "u8"]],
 }
 
 
