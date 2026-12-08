@@ -10,6 +10,8 @@ const EQUIPMENT_ORDER: Array[int] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1
 const QUALITY_TOKENS := ["text_dim", "text", "success", "faction_seal", "power_mana"]
 
 var inventory: InventoryState
+var economy: EconomyController  # to sell while a vendor is open (11)
+var _money := UiKit.dynamic_label("Money")
 var _equipment := GridContainer.new()
 var _backpack := GridContainer.new()
 var _slot_views := {}  # Vector2i -> InventorySlotView
@@ -43,6 +45,8 @@ func _ready() -> void:
 		_add_slot(_equipment, Vector2i(0, slot), "EQUIP_SLOT_%d" % slot)
 	for i in InventoryState.BACKPACK_SIZE:
 		_add_slot(_backpack, Vector2i(0, InventoryState.BACKPACK_START + i), "")
+	_money.modulate = UiTheme.color("gold")
+	right.add_child(_money)
 
 
 func _add_slot(parent: Container, at: Vector2i, hint_key: String) -> void:
@@ -64,6 +68,21 @@ func _refresh() -> void:
 		return
 	for at in _slot_views:
 		_slot_views[at].show_item(inventory.item_at(at.x, at.y), inventory)
+	_money.text = LootController.format_money(economy.money) if economy != null else ""
+
+
+func _process(_delta: float) -> void:
+	if visible and economy != null:
+		_money.text = LootController.format_money(economy.money)
+
+
+## Right click: sell to the open vendor, or equip / take off.
+func use(at: Vector2i) -> void:
+	var item := inventory.item_at(at.x, at.y)
+	if economy != null and economy.is_vendor_open() and not item.is_empty() and not (at.x == 0 and at.y < InventoryState.EQUIPMENT_SLOTS):
+		economy.sell(item["item_id"], item["count"])
+	else:
+		inventory.use_slot(at)
 
 
 func ask_destroy(at: Vector2i) -> void:

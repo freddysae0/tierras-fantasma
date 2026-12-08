@@ -27,6 +27,8 @@ var death: DeathController
 var loot: LootController
 var gossip: GossipController
 var spells: SpellState
+var quests: QuestController
+var economy: EconomyController
 var hud := Hud.new()
 
 var _dispatcher := PacketDispatcher.new()
@@ -74,6 +76,13 @@ func _ready() -> void:
 	hud.setup_death_and_loot(death, loot, gossip)
 	spells = SpellState.new(Game.world, my_guid)
 	hud.setup_spells(spells, func(spell_id: int) -> void: spells.cast(spell_id, hud.target_frame.guid))
+	quests = QuestController.new(Game.world)
+	quests.giver_status_changed.connect(func(guid: int, status: int) -> void:
+		var e: EntityView = view.views.get(guid)
+		if e != null:
+			e.set_quest_marker(QuestController.marker(status)))
+	economy = EconomyController.new(Game.world)
+	hud.setup_quests_and_economy(quests, economy)
 	hud.map_window.cache = controller.cache
 	hud.logout_requested.connect(func() -> void: Game.world.send_fields(Opcodes.CMSG_LOGOUT_REQUEST, {}))
 	hud.quit_requested.connect(func() -> void: Game.quit(0, "menu_quit"))
@@ -141,6 +150,8 @@ func _on_object_created(fields: Dictionary) -> void:
 	var local: bool = fields["guid"] == my_guid
 	var entity := view.create_entity(fields, local)
 	units.add_unit(fields)
+	if fields["type"] == Opcodes.ObjectType.OBJECT_NPC:
+		quests.query_status(fields["guid"])
 	if fields["type"] == Opcodes.ObjectType.OBJECT_CREATURE:
 		entity.apply_creature_template(creatures.get_template(fields["template_id"]))
 		if loot.lootable.has(fields["guid"]):
@@ -263,7 +274,10 @@ func _right_click(at: Vector2) -> void:
 			hud.errors.show_message("LOOT_TOO_FAR")
 	elif type == Opcodes.ObjectType.OBJECT_NPC:
 		_set_target(clicked)
-		gossip.hello(clicked)  # also the spirit healer, as a ghost (07)
+		if quests.is_quest_giver(clicked):
+			quests.hello(clicked)
+		else:
+			gossip.hello(clicked)  # also vendors, trainers and the spirit healer as a ghost
 	elif type == Opcodes.ObjectType.OBJECT_CREATURE and not e.dead and death.state == DeathController.State.ALIVE:
 		hud.set_target(clicked)
 		combat.attack(clicked)

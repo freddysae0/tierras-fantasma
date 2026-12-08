@@ -114,6 +114,32 @@ func handle(opcode: int, fields: Dictionary, conn: Dictionary) -> Array:
 			return []
 		Opcodes.CMSG_CAST_SPELL:
 			return _cast(fields, conn)
+		Opcodes.CMSG_QUESTGIVER_STATUS_QUERY:
+			return [[Opcodes.SMSG_QUESTGIVER_STATUS, {"npc_guid": fields["npc_guid"], "status": _giver_status(fields["npc_guid"], conn)}]]
+		Opcodes.CMSG_QUESTGIVER_HELLO:
+			return _quest_hello(fields, conn)
+		Opcodes.CMSG_QUESTGIVER_QUERY_QUEST:
+			return [[Opcodes.SMSG_QUEST_DETAILS, _quest_details(fields["npc_guid"])]]
+		Opcodes.CMSG_QUESTGIVER_ACCEPT_QUEST:
+			return _quest_accept(fields, conn)
+		Opcodes.CMSG_QUESTGIVER_COMPLETE_QUEST:
+			return [[Opcodes.SMSG_QUESTGIVER_OFFER_REWARD, {"npc_guid": fields["npc_guid"], "quest_id": QUEST_ID,
+				"completion_text": "Que Dios te lo pague. Toma, para el camino.", "reward_xp": 250, "reward_money": 150,
+				"reward_items": [{"choice": 1, "item_id": 102, "count": 1}, {"choice": 1, "item_id": 103, "count": 5}], "reward_reputation": []}]]
+		Opcodes.CMSG_QUESTGIVER_CHOOSE_REWARD:
+			return _quest_reward(fields, conn)
+		Opcodes.CMSG_QUESTLOG_REMOVE_QUEST:
+			conn["character"].erase("quest")
+			return [[Opcodes.SMSG_QUEST_RESULT, {"quest_id": QUEST_ID, "result": Opcodes.QuestResult.QUEST_RESULT_ABANDONED, "slot": 0}],
+				[Opcodes.SMSG_QUEST_LOG, _quest_log(conn["character"])]]
+		Opcodes.CMSG_GOSSIP_HELLO:
+			if _npc(fields["npc_guid"]).get("vendor", false):
+				return [[Opcodes.SMSG_LIST_INVENTORY, {"vendor_guid": fields["npc_guid"], "can_repair": 1, "items": [
+					{"item_entry": 103, "price": 25, "stock": -1, "batch": 5}, {"item_entry": 105, "price": 80, "stock": 3, "batch": 1}]}],
+					[Opcodes.SMSG_BUYBACK_LIST, {"items": []}]]
+			return []
+		Opcodes.CMSG_BUY_ITEM, Opcodes.CMSG_SELL_ITEM:
+			return _vendor(opcode, fields, conn)
 		Opcodes.CMSG_REPOP_REQUEST:
 			return _repop(conn)
 		Opcodes.CMSG_RECLAIM_CORPSE:
@@ -315,6 +341,8 @@ func _player_login(fields: Dictionary, conn: Dictionary) -> Array:
 	replies.append([Opcodes.SMSG_UNIT_STATS, _stats(c)])
 	replies.append_array(_inventory_full(c))
 	replies.append([Opcodes.SMSG_SPELLBOOK, _spellbook(c)])
+	replies.append([Opcodes.SMSG_QUEST_LOG, _quest_log(c)])
+	replies.append(_money(c, 0, Opcodes.MoneyReasonCode.MONEY_OTHER))
 	if npcs.is_empty():
 		_spawn_npcs(c["map_id"], Vector2(c["x"], c["y"]))
 	replies.append_array(_world_updates(conn))
@@ -352,7 +380,7 @@ func _tick(conn: Dictionary) -> Array:
 		c["facing"] = Movement.facing_for(input[1], c["facing"])
 		replies.append([Opcodes.SMSG_MOVE_ACK, {"sequence": input[0], "x": pos.x, "y": pos.y, "speed": PLAYER_SPEED}])
 	for npc in npcs:
-		if not npc.get("dead", false) and npc.get("fighting", 0) == 0:
+		if not npc.get("dead", false) and npc.get("fighting", 0) == 0 and not npc.get("fixed", false):
 			_move_npc(npc, conn["tick"])
 	replies.append_array(_combat_tick(conn))
 	replies.append_array(_world_updates(conn))
@@ -410,13 +438,18 @@ func _spawn_npcs(map_id: int, around: Vector2) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	# [name, type, race, class, template_id] (creature templates are provisional until spec 08 data exists)
-	var specs := [["Bruma", Opcodes.ObjectType.OBJECT_PLAYER, 3, 9, 0], ["Jabalí", Opcodes.ObjectType.OBJECT_CREATURE, 0, 0, 1],
+	var specs := [["Bruma", Opcodes.ObjectType.OBJECT_PLAYER, 3, 9, 0], ["Hermano Anselmo", Opcodes.ObjectType.OBJECT_NPC, 1, 5, 0],
+		["Mercadera Inés", Opcodes.ObjectType.OBJECT_NPC, 1, 4, 0], ["Jabalí", Opcodes.ObjectType.OBJECT_CREATURE, 0, 0, 1],
 		["Jabalí", Opcodes.ObjectType.OBJECT_CREATURE, 0, 0, 1], ["Lobo gris", Opcodes.ObjectType.OBJECT_CREATURE, 0, 0, 2]]
 	for spec in specs:
 		var pos := around + Vector2(rng.randf_range(-6, 6), rng.randf_range(-6, 6))
 		npcs.append({"guid": next_npc_guid, "name": spec[0], "type": spec[1], "race_id": spec[2], "class_id": spec[3], "template_id": spec[4],
 			"level": rng.randi_range(1, 4), "map_id": map_id, "x": pos.x, "y": pos.y, "facing": 0, "direction": 0,
 			"home": pos, "body_type": 0, "skin_tone": 1, "head": 0, "hair_style": 2, "hair_color": 3, "beard": 0})
+		if spec[1] == Opcodes.ObjectType.OBJECT_NPC:
+			npcs.back()["fixed"] = true  # NPCs stay put
+			npcs.back()["vendor"] = spec[0].begins_with("Mercadera")
+			npcs.back()["quest_giver"] = spec[0].begins_with("Hermano")
 		next_npc_guid += 1
 
 
@@ -873,6 +906,7 @@ func _creature_died(conn: Dictionary, npc: Dictionary) -> Array:
 		[Opcodes.SMSG_LOOT_AVAILABLE, {"target_guid": npc["guid"], "lootable": 1}],
 		[Opcodes.SMSG_COMBAT_STATE, {"in_combat": 0}]]
 	replies.append_array(_give_xp(c, 40 + npc["level"] * 10, Opcodes.XpGainSource.XP_SOURCE_CREATURE))
+	replies.append_array(_quest_kill(c, npc))
 	return replies
 
 
@@ -911,6 +945,7 @@ func _loot_take(opcode: int, f: Dictionary, conn: Dictionary) -> Array:
 	if opcode == Opcodes.CMSG_LOOT_MONEY or opcode == Opcodes.CMSG_AUTOLOOT_ALL:
 		if loot["money"] > 0:
 			replies.append([Opcodes.SMSG_LOOT_MONEY_NOTIFY, {"amount": loot["money"], "shared": 0}])
+			replies.append(_money(conn["character"], loot["money"], Opcodes.MoneyReasonCode.MONEY_LOOT))
 			replies.append([Opcodes.SMSG_LOOT_MONEY_CLEARED, {"loot_id": loot["loot_id"]}])
 			loot["money"] = 0
 	if opcode == Opcodes.CMSG_AUTOSTORE_LOOT_ITEM or opcode == Opcodes.CMSG_AUTOLOOT_ALL:
@@ -1016,3 +1051,113 @@ func _cast(f: Dictionary, conn: Dictionary) -> Array:
 			"stacks": 1, "duration_ms": 10000, "remaining_ms": 10000, "flags": 2}])
 	replies.append([Opcodes.SMSG_COOLDOWN, {"spell_id": f["spell_id"], "duration_ms": 0, "category_id": 0, "gcd_ms": 1500}])
 	return replies
+
+
+# --- Quests (16) and money (11) -------------------------------------------------
+
+const QUEST_ID := 501
+const QUEST_KILLS := 3
+
+
+func _giver_status(npc_guid: int, conn: Dictionary) -> int:
+	var npc := _npc(npc_guid)
+	if not npc.get("quest_giver", false) or not conn.has("character"):
+		return Opcodes.QuestGiverStatus.QUESTGIVER_NONE
+	var q: Dictionary = conn["character"].get("quest", {})
+	if q.is_empty():
+		return Opcodes.QuestGiverStatus.QUESTGIVER_NONE if conn["character"].get("quest_done", false) else Opcodes.QuestGiverStatus.QUESTGIVER_AVAILABLE
+	return Opcodes.QuestGiverStatus.QUESTGIVER_REWARD_READY if q["kills"] >= QUEST_KILLS else Opcodes.QuestGiverStatus.QUESTGIVER_INCOMPLETE
+
+
+func _quest_hello(f: Dictionary, conn: Dictionary) -> Array:
+	var status := _giver_status(f["npc_guid"], conn)
+	var quests := [] if status == Opcodes.QuestGiverStatus.QUESTGIVER_NONE else [{"quest_id": QUEST_ID, "title": "Jabalíes en el camino", "status": status}]
+	return [[Opcodes.SMSG_QUESTGIVER_QUEST_LIST, {"npc_guid": f["npc_guid"], "greeting": "La paz sea contigo, viajero.", "quests": quests}]]
+
+
+func _quest_details(npc_guid: int) -> Dictionary:
+	return {"npc_guid": npc_guid, "quest_id": QUEST_ID, "quest_level": 2, "title": "Jabalíes en el camino",
+		"details": "Los jabalíes han vuelto a destrozar los sembrados de la abadía. Si no los ahuyentamos, este invierno pasaremos hambre.",
+		"objectives_text": "Mata 3 jabalíes cerca del camino.",
+		"objectives": [{"type": Opcodes.QuestObjectiveType.OBJECTIVE_KILL, "target": 1, "count": QUEST_KILLS, "text": "Jabalíes muertos"}],
+		"reward_xp": 250, "reward_money": 150, "reward_items": [{"choice": 1, "item_id": 102, "count": 1}, {"choice": 1, "item_id": 103, "count": 5}],
+		"reward_reputation": []}
+
+
+func _quest_accept(f: Dictionary, conn: Dictionary) -> Array:
+	var c: Dictionary = conn["character"]
+	c["quest"] = {"kills": 0}
+	return [[Opcodes.SMSG_QUEST_RESULT, {"quest_id": QUEST_ID, "result": Opcodes.QuestResult.QUEST_RESULT_ACCEPTED, "slot": 0}],
+		[Opcodes.SMSG_QUEST_LOG, _quest_log(c)],
+		[Opcodes.SMSG_QUESTGIVER_STATUS, {"npc_guid": f["npc_guid"], "status": _giver_status(f["npc_guid"], conn)}]]
+
+
+func _quest_kill(c: Dictionary, npc: Dictionary) -> Array:
+	var q: Dictionary = c.get("quest", {})
+	if q.is_empty() or npc.get("template_id", 0) != 1 or q["kills"] >= QUEST_KILLS:
+		return []
+	q["kills"] += 1
+	var replies := [[Opcodes.SMSG_QUESTUPDATE_PROGRESS, {"quest_id": QUEST_ID, "index": 0, "current": q["kills"], "required": QUEST_KILLS}],
+		[Opcodes.SMSG_QUEST_LOG, _quest_log(c)]]
+	if q["kills"] >= QUEST_KILLS:
+		replies.append([Opcodes.SMSG_QUESTUPDATE_COMPLETE, {"quest_id": QUEST_ID}])
+		for n in npcs:
+			if n.get("quest_giver", false):
+				replies.append([Opcodes.SMSG_QUESTGIVER_STATUS, {"npc_guid": n["guid"], "status": Opcodes.QuestGiverStatus.QUESTGIVER_REWARD_READY}])
+	return replies
+
+
+func _quest_reward(f: Dictionary, conn: Dictionary) -> Array:
+	var c: Dictionary = conn["character"]
+	if c.get("quest", {}).get("kills", 0) < QUEST_KILLS:
+		return [[Opcodes.SMSG_QUEST_RESULT, {"quest_id": QUEST_ID, "result": Opcodes.QuestResult.QUEST_RESULT_NOT_COMPLETE, "slot": 0}]]
+	c.erase("quest")
+	c["quest_done"] = true
+	var item_id: int = [102, 103][clampi(f["choice_index"], 0, 1)]
+	var replies := [[Opcodes.SMSG_QUEST_REWARD, {"quest_id": QUEST_ID, "xp": 250, "money": 150, "items": [{"item_id": item_id, "count": 1}], "next_quest_id": 0}],
+		_money(c, 150, Opcodes.MoneyReasonCode.MONEY_QUEST), [Opcodes.SMSG_QUEST_LOG, _quest_log(c)],
+		[Opcodes.SMSG_QUESTGIVER_STATUS, {"npc_guid": f["npc_guid"], "status": Opcodes.QuestGiverStatus.QUESTGIVER_NONE}]]
+	replies.append_array(_give_xp(c, 250, Opcodes.XpGainSource.XP_SOURCE_QUEST))
+	return replies
+
+
+func _quest_log(c: Dictionary) -> Dictionary:
+	var entries := []
+	var q: Dictionary = c.get("quest", {})
+	if not q.is_empty():
+		entries.append({"slot": 0, "quest_id": QUEST_ID, "title": "Jabalíes en el camino",
+			"state": Opcodes.QuestState.QUEST_COMPLETE if q["kills"] >= QUEST_KILLS else Opcodes.QuestState.QUEST_INCOMPLETE,
+			"seconds_left": 0, "progress0": q["kills"], "progress1": 0, "progress2": 0, "progress3": 0})
+	return {"max_entries": 20, "entries": entries}
+
+
+func _money(c: Dictionary, delta: int, reason: int) -> Array:
+	c["money"] = maxi(0, c.get("money", 2500) + delta)
+	return [Opcodes.SMSG_MONEY_UPDATE, {"money": c["money"], "delta": absi(delta), "delta_negative": int(delta < 0), "reason": reason}]
+
+
+func _vendor(opcode: int, f: Dictionary, conn: Dictionary) -> Array:
+	var c: Dictionary = conn["character"]
+	var inv := _inventory_of(c)
+	var action := Opcodes.VendorAction.VENDOR_ACTION_BUY if opcode == Opcodes.CMSG_BUY_ITEM else Opcodes.VendorAction.VENDOR_ACTION_SELL
+	var done := func(res: int, money_delta: int) -> Array:
+		var out := [[Opcodes.SMSG_VENDOR_RESULT, {"request_id": f["request_id"], "action": action, "result": res, "item_entry": f["item_entry"], "count": f["count"], "money": c.get("money", 2500)}]]
+		if res == Opcodes.VendorResult.VENDOR_OK:
+			out.append(_money(c, money_delta, Opcodes.MoneyReasonCode.MONEY_VENDOR_BUY if money_delta < 0 else Opcodes.MoneyReasonCode.MONEY_VENDOR_SELL))
+		return out
+	if opcode == Opcodes.CMSG_BUY_ITEM:
+		var price: int = f["expected_total"]
+		if c.get("money", 2500) < price:
+			return done.call(Opcodes.VendorResult.VENDOR_NOT_ENOUGH_MONEY, 0)
+		for slot in range(BACKPACK_START, BACKPACK_END + 1):
+			if not inv.has(slot):
+				next_item_guid += 1
+				inv[slot] = {"slot": slot, "item_guid": next_item_guid, "entry": f["item_entry"], "count": f["count"], "durability": 0, "max_durability": 0}
+				return done.call(Opcodes.VendorResult.VENDOR_OK, -price) + [[Opcodes.SMSG_INVENTORY_UPDATE, {"request_id": 0, "containers": [], "slots": [_wire(inv[slot], slot)]}]]
+		return done.call(Opcodes.VendorResult.VENDOR_INV_FULL, 0)
+	for slot in inv:
+		if slot >= BACKPACK_START and inv[slot]["entry"] == f["item_entry"]:
+			var price: int = ITEMS[f["item_entry"]]["sell_price"] * inv[slot]["count"]
+			inv.erase(slot)
+			return done.call(Opcodes.VendorResult.VENDOR_OK, price) + [[Opcodes.SMSG_INVENTORY_UPDATE, {"request_id": 0, "containers": [], "slots": [_wire({}, slot)]}]]
+	return done.call(Opcodes.VendorResult.VENDOR_ITEM_NOT_FOUND, 0)

@@ -26,6 +26,9 @@ var map_window := WorldMapWindow.new()
 var loot_window := LootWindow.new()
 var gossip_window := GossipWindow.new()
 var spellbook_window := SpellbookWindow.new()
+var quest_window := QuestWindow.new()
+var quest_log_window := QuestLogWindow.new()
+var vendor_window := VendorWindow.new()
 var trainer_window := TrainerWindow.new()
 var action_bar := ActionBar.new()
 var cast_bar := CastBar.new()
@@ -148,7 +151,7 @@ func _ready() -> void:
 	bottom_right.add_child(UiKit.button("HUD_BAGS", func() -> void: bags_window.toggle(), "BagsButton"))
 	add_child(bottom_right)
 
-	for w in [battle_window, character_window, options_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window]:
+	for w in [battle_window, character_window, options_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window, quest_window, quest_log_window, vendor_window]:
 		add_child(w)
 	_death_panel.name = "DeathPanel"
 	_death_panel.visible = false
@@ -265,10 +268,22 @@ func set_in_combat(on: bool) -> void:
 
 
 func any_window_open() -> bool:
-	for w in [options_window, battle_window, character_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window]:
+	for w in [options_window, battle_window, character_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window, quest_window, quest_log_window, vendor_window]:
 		if w.visible:
 			return true
 	return menu.visible
+
+
+## Quests and vendors arrive after setup (they need the world connection).
+func setup_quests_and_economy(quests: QuestController, economy: EconomyController) -> void:
+	quest_window.setup(quests, inventory)
+	quest_log_window.setup(quests)
+	quests.message.connect(func(text: String, token: String) -> void: errors.show_message(text, token))
+	vendor_window.setup(economy, inventory)
+	bags_window.economy = economy
+	economy.money_changed.connect(func(_m: int, delta: int) -> void:
+		if delta > 0:
+			system_line(tr("LOOT_MONEY_RECEIVED").format({"money": LootController.format_money(delta)})))
 
 
 ## Spells arrive after setup (they need the world connection and our guid).
@@ -291,7 +306,7 @@ func set_target(guid: int) -> void:
 
 func handle_key(event: InputEvent) -> bool:
 	if event.is_action_pressed("ui_cancel"):
-		for w in [options_window, battle_window, character_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window]:
+		for w in [options_window, battle_window, character_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window, quest_window, quest_log_window, vendor_window]:
 			if w.visible:
 				w.close()
 				return true
@@ -313,6 +328,9 @@ func handle_key(event: InputEvent) -> bool:
 		return true
 	if event.is_action_pressed("open_spellbook"):
 		spellbook_window.toggle()
+		return true
+	if event.is_action_pressed("open_quest_log"):
+		quest_log_window.toggle()
 		return true
 	if action_bar.handle_key(event):
 		return true

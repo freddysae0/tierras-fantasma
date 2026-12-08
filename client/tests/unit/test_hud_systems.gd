@@ -355,3 +355,59 @@ func test_spellbook_and_casting_on_a_creature() -> void:
 	spells.cast(castable[0], boar["guid"])
 	world.poll()
 	assert_eq(errors.back(), "SPELL_FAILED_GCD_ACTIVE")
+
+
+# --- Quests (16) and vendors (11) ------------------------------------------------
+
+func test_quest_accept_progress_and_reward() -> void:
+	var quests := QuestController.new(world)
+	var economy := EconomyController.new(world)
+	_login()
+	var giver: Dictionary = server.npcs.filter(func(n: Dictionary) -> bool: return n.get("quest_giver", false))[0]
+	quests.query_status(giver["guid"])
+	world.poll()
+	assert_eq(QuestController.marker(quests.giver_status[giver["guid"]]), ["!", "gold"])
+	var opened: Array = []
+	quests.details_opened.connect(func(f: Dictionary) -> void: opened.append(f))
+	quests.list_opened.connect(func(f: Dictionary) -> void: quests.open_quest(giver["guid"], f["quests"][0]))
+	quests.hello(giver["guid"])
+	world.poll()
+	world.poll()
+	assert_eq(opened[0]["title"], "Jabalíes en el camino")
+	quests.accept(giver["guid"], opened[0]["quest_id"])
+	world.poll()
+	assert_eq(quests.log_entries.size(), 1)
+	assert_eq(QuestController.marker(quests.giver_status[giver["guid"]]), ["?", "text_dim"])
+	# Kill 3 boars (by hand on the mock).
+	var me: Dictionary = world.conn["character"]
+	for i in 3:
+		var boar := {"guid": 99000 + i, "template_id": 1, "level": 1, "x": 0.0, "y": 0.0, "type": Opcodes.ObjectType.OBJECT_CREATURE}
+		for reply in server._quest_kill(me, boar):
+			quests._dispatcher.dispatch(reply[0], PacketCodec.write_fields(reply[0], reply[1]))
+	assert_eq(QuestController.marker(quests.giver_status[giver["guid"]]), ["?", "gold"])
+	var money_before := economy.money
+	var offered: Array = []
+	quests.reward_offered.connect(func(f: Dictionary) -> void: offered.append(f))
+	quests.open_quest(giver["guid"], {"quest_id": opened[0]["quest_id"], "status": Opcodes.QuestGiverStatus.QUESTGIVER_REWARD_READY})
+	world.poll()
+	quests.choose_reward(giver["guid"], offered[0]["quest_id"], 1)
+	world.poll()
+	assert_eq(quests.log_entries.size(), 0)
+	assert_eq(economy.money, money_before + 150)
+
+
+func test_vendor_buy_and_sell() -> void:
+	var economy := EconomyController.new(world)
+	var gossip := GossipController.new(world)
+	_login()
+	var vendor: Dictionary = server.npcs.filter(func(n: Dictionary) -> bool: return n.get("vendor", false))[0]
+	gossip.hello(vendor["guid"])
+	world.poll()
+	assert_true(economy.is_vendor_open())
+	var start := economy.money
+	economy.buy(economy.vendor["items"][0])
+	world.poll()
+	assert_eq(economy.money, start - 25)
+	economy.sell(104, 12)
+	world.poll()
+	assert_eq(economy.money, start - 25 + 24, "12 ores at 2 c")

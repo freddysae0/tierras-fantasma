@@ -22,6 +22,8 @@ var _last_moved_msec := -100000
 var dead := false
 var lootable := false
 var ghost := false
+## Quest giver marker ("!" or "?", colour token), empty if none (16).
+var quest_marker: Array = []
 
 
 func setup(create_fields: Dictionary, local: bool) -> void:
@@ -132,7 +134,15 @@ func set_ghost(is_ghost: bool) -> void:
 	_preview.modulate = Color(0.75, 0.85, 1.0, 0.55) if ghost else Color.WHITE
 
 
+func set_quest_marker(marker: Array) -> void:
+	quest_marker = marker
+	queue_redraw()
+
+
 func _draw() -> void:
+	if not quest_marker.is_empty():
+		var font: Font = UiTheme.title_font() if UiTheme.title_font() != null else ThemeDB.fallback_font
+		draw_string(font, Vector2(-6, -70), quest_marker[0], HORIZONTAL_ALIGNMENT_CENTER, 12, UiTheme.size("font_title"), UiTheme.color(quest_marker[1]))
 	if lootable:
 		var pulse := 0.6 + 0.4 * sin(Time.get_ticks_msec() / 200.0)
 		draw_circle(Vector2(0, -8), 3, Color(1.0, 0.9, 0.4, pulse))
