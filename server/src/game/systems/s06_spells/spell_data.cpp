@@ -165,6 +165,8 @@ SpellEffect parse_effect(const json& e, Parser& p) {
     effect.trigger_spell_id = number<std::uint32_t>(e, "trigger_spell_id", 0);
     // misc, by meaning (readable names instead of raw numbers):
     if (e.contains("stat")) effect.misc = static_cast<std::int32_t>(p.name(e["stat"], kStats, "stat"));
+    // Codes of 03 (stat_mod in s03_stats.hpp: armor, attack power...) for MOD_STAT.
+    if (e.contains("stat_mod")) effect.misc = number<std::int32_t>(e, "stat_mod", 0);
     if (e.contains("power")) effect.misc = static_cast<std::int32_t>(p.name(e["power"], kPowers, "power"));
     if (e.contains("dispel")) {
         std::int32_t m = 0;
