@@ -101,9 +101,11 @@
 	"CREATE_LORE_TROLL": "Seres de montaña y bosque que el sol convierte en piedra, señores de los pinares de Buss.",
 	"CREATE_LORE_GOBLIN": "Comerciantes y mercenarios que ocupan las Siete Ciudades de la Antilia.",
 	"CREATE_LORE_UNDEAD": "Los muertos de la peste que se levantaron en la Isla de los Demonios.",
-	"WORLD_PLACEHOLDER": "{name} está en el mundo {map}, en ({x}, {y}).",
 	"WORLD_LOGOUT": "Volver a la selección",
 	"WORLD_LOGOUT_LOGOUT_IN_COMBAT": "No puedes salir en combate.",
 	"WORLD_LOGOUT_LOGOUT_BUSY": "Termina lo que estás haciendo antes de salir.",
-	"WORLD_LOGOUT_WAIT": "Saliendo…"
+	"WORLD_LOGOUT_WAIT": "Saliendo…",
+	"WORLD_LOADING": "Cargando el mundo…",
+	"WORLD_QUIT": "Salir del juego",
+	"WORLD_RESUME": "Volver al juego"
 }

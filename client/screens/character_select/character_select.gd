@@ -90,6 +90,7 @@ func _select(c: Dictionary) -> void:
 
 
 func _on_entered_world(character: Dictionary, position: Dictionary) -> void:
+	Game.start_world_backlog()
 	Game.session["character"] = character
 	Game.session["position"] = position
 	Settings.set_value("realm", "last_character", character["name"])

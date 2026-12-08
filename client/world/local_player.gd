@@ -1,0 +1,59 @@
+class_name LocalPlayer
+extends RefCounted
+## Our own character: client-side prediction and server reconciliation
+## (docs/arquitectura/cliente.md, "Movimiento libre").
+##
+## Every 50 ms tick: read the direction, apply Movement.step at once
+## (prediction), remember the input with its sequence number and send it.
+## When SMSG_MOVE_ACK arrives: start from the server's position and re-apply
+## the inputs it has not processed yet (reconciliation).
+
+## Corrections smaller than this (tiles) are not counted.
+const CORRECTION_EPSILON := 0.02
+
+var position := Vector2.ZERO
+var speed := 4.0
+var facing := 0
+var sequence := 0
+## Inputs sent and not yet acknowledged: [sequence, direction].
+var pending: Array = []
+var corrections := 0
+var last_correction := 0.0
+## func(tile_x, tile_y) -> bool
+var is_walkable: Callable = func(_x: int, _y: int) -> bool: return true
+## func(opcode, fields, channel) used to send inputs.
+var send: Callable = func(_opcode: int, _fields: Dictionary, _channel: int) -> void: pass
+
+var _last_direction := 0
+
+
+func _init(start: Vector2, move_speed: float, start_facing: int = 0) -> void:
+	position = start
+	speed = move_speed
+	facing = start_facing
+
+
+## One fixed tick with the current input direction (0-8).
+func tick(direction: int) -> void:
+	if direction == 0 and _last_direction == 0:
+		return  # standing still: nothing to send
+	_last_direction = direction
+	sequence += 1
+	pending.append([sequence, direction])
+	send.call(Opcodes.CMSG_MOVE_INPUT, {"sequence": sequence, "direction": direction}, Transport.CHANNEL_MOVEMENT)
+	position = Movement.step(position, direction, speed, is_walkable)
+	facing = Movement.facing_for(direction, facing)
+
+
+func acknowledge(ack_sequence: int, server_position: Vector2, server_speed: float) -> void:
+	speed = server_speed
+	while not pending.is_empty() and pending[0][0] <= ack_sequence:
+		pending.pop_front()
+	var predicted := position
+	var replayed := server_position
+	for input in pending:
+		replayed = Movement.step(replayed, input[1], speed, is_walkable)
+	position = replayed
+	last_correction = predicted.distance_to(replayed)
+	if last_correction > CORRECTION_EPSILON:
+		corrections += 1

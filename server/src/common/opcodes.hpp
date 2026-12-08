@@ -111,6 +111,14 @@ enum class LogoutCancelReason : std::uint8_t {
     COMBAT = 1,
 };
 
+// Tipo de objeto del mundo en SMSG_OBJECT_CREATE (propuesta para la spec 21, movimiento y visibilidad).
+enum class ObjectType : std::uint8_t {
+    OBJECT_PLAYER = 0,
+    OBJECT_NPC = 1,
+    OBJECT_CREATURE = 2,
+    OBJECT_GAMEOBJECT = 3,
+};
+
 enum class Opcode : std::uint16_t {
     CMSG_PING = 0x0001,  // worldserver · sequence:u32
     SMSG_PONG = 0x0002,  // worldserver · sequence:u32
@@ -134,6 +142,14 @@ enum class Opcode : std::uint16_t {
     SMSG_LOGOUT_RESPONSE = 0x0042,  // worldserver · result:LogoutResult, instant:u8, wait_seconds:u8
     CMSG_LOGOUT_CANCEL = 0x0043,  // worldserver · sin campos
     SMSG_LOGOUT_CANCEL_ACK = 0x0044,  // worldserver · reason:LogoutCancelReason
+    SMSG_CHUNK_AVAILABLE = 0x0050,  // worldserver · map_id:u16, chunks:[cx:i32, cy:i32, version:u32]
+    CMSG_CHUNK_REQUEST = 0x0051,  // worldserver · map_id:u16, chunks:[cx:i32, cy:i32]
+    SMSG_CHUNK_DATA = 0x0052,  // worldserver · map_id:u16, cx:i32, cy:i32, version:u32, decal_seed:u32, corners:bytes, objects:[kind:u16, x:f32, y:f32]
+    SMSG_OBJECT_CREATE = 0x0060,  // worldserver · guid:u64, type:ObjectType, template_id:u32, name:string, level:u8, faction:u8, race_id:u8, class_id:u8, body_type:u8, skin_tone:u8, head:u8, hair_style:u8, hair_color:u8, beard:u8, x:f32, y:f32, facing:u8, speed:f32
+    SMSG_OBJECT_DESTROY = 0x0061,  // worldserver · guid:u64
+    SMSG_MOVE_UPDATE = 0x0062,  // worldserver · guid:u64, x:f32, y:f32, facing:u8, moving:u8, server_tick:u32
+    CMSG_MOVE_INPUT = 0x0070,  // worldserver · sequence:u32, direction:u8
+    SMSG_MOVE_ACK = 0x0071,  // worldserver · sequence:u32, x:f32, y:f32, speed:f32
     CMSG_AUTH_LOGON = 0x0100,  // authserver · username:string, password:string, client_version:u32, locale:string
     SMSG_AUTH_LOGON_RESULT = 0x0101,  // authserver · result:LogonResult, wait_seconds:u32, suspended_until:u64, reason:string, deletion_cancelled:u8
     CMSG_REALM_LIST = 0x0102,  // authserver · sin campos
@@ -168,6 +184,14 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::SMSG_LOGOUT_RESPONSE: return 2;
         case Opcode::CMSG_LOGOUT_CANCEL: return 2;
         case Opcode::SMSG_LOGOUT_CANCEL_ACK: return 2;
+        case Opcode::SMSG_CHUNK_AVAILABLE: return 2;
+        case Opcode::CMSG_CHUNK_REQUEST: return 2;
+        case Opcode::SMSG_CHUNK_DATA: return 2;
+        case Opcode::SMSG_OBJECT_CREATE: return 2;
+        case Opcode::SMSG_OBJECT_DESTROY: return 2;
+        case Opcode::SMSG_MOVE_UPDATE: return 2;
+        case Opcode::CMSG_MOVE_INPUT: return 2;
+        case Opcode::SMSG_MOVE_ACK: return 2;
         case Opcode::CMSG_AUTH_LOGON: return 0;
         case Opcode::SMSG_AUTH_LOGON_RESULT: return 0;
         case Opcode::CMSG_REALM_LIST: return 1;
@@ -202,6 +226,14 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::SMSG_LOGOUT_RESPONSE: return "SMSG_LOGOUT_RESPONSE";
         case Opcode::CMSG_LOGOUT_CANCEL: return "CMSG_LOGOUT_CANCEL";
         case Opcode::SMSG_LOGOUT_CANCEL_ACK: return "SMSG_LOGOUT_CANCEL_ACK";
+        case Opcode::SMSG_CHUNK_AVAILABLE: return "SMSG_CHUNK_AVAILABLE";
+        case Opcode::CMSG_CHUNK_REQUEST: return "CMSG_CHUNK_REQUEST";
+        case Opcode::SMSG_CHUNK_DATA: return "SMSG_CHUNK_DATA";
+        case Opcode::SMSG_OBJECT_CREATE: return "SMSG_OBJECT_CREATE";
+        case Opcode::SMSG_OBJECT_DESTROY: return "SMSG_OBJECT_DESTROY";
+        case Opcode::SMSG_MOVE_UPDATE: return "SMSG_MOVE_UPDATE";
+        case Opcode::CMSG_MOVE_INPUT: return "CMSG_MOVE_INPUT";
+        case Opcode::SMSG_MOVE_ACK: return "SMSG_MOVE_ACK";
         case Opcode::CMSG_AUTH_LOGON: return "CMSG_AUTH_LOGON";
         case Opcode::SMSG_AUTH_LOGON_RESULT: return "SMSG_AUTH_LOGON_RESULT";
         case Opcode::CMSG_REALM_LIST: return "CMSG_REALM_LIST";

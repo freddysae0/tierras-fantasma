@@ -42,6 +42,9 @@ enum LogoutResult { LOGOUT_OK = 0, LOGOUT_IN_COMBAT = 1, LOGOUT_BUSY = 2 }
 ## Motivo de SMSG_LOGOUT_CANCEL_ACK (R39).
 enum LogoutCancelReason { REQUESTED = 0, COMBAT = 1 }
 
+## Tipo de objeto del mundo en SMSG_OBJECT_CREATE (propuesta para la spec 21, movimiento y visibilidad).
+enum ObjectType { OBJECT_PLAYER = 0, OBJECT_NPC = 1, OBJECT_CREATURE = 2, OBJECT_GAMEOBJECT = 3 }
+
 const CMSG_PING := 0x0001  # worldserver
 const SMSG_PONG := 0x0002  # worldserver
 const CMSG_AUTH_SESSION := 0x0010  # worldserver
@@ -64,6 +67,14 @@ const SMSG_LOGOUT_COMPLETE := 0x0041  # worldserver
 const SMSG_LOGOUT_RESPONSE := 0x0042  # worldserver
 const CMSG_LOGOUT_CANCEL := 0x0043  # worldserver
 const SMSG_LOGOUT_CANCEL_ACK := 0x0044  # worldserver
+const SMSG_CHUNK_AVAILABLE := 0x0050  # worldserver
+const CMSG_CHUNK_REQUEST := 0x0051  # worldserver
+const SMSG_CHUNK_DATA := 0x0052  # worldserver
+const SMSG_OBJECT_CREATE := 0x0060  # worldserver
+const SMSG_OBJECT_DESTROY := 0x0061  # worldserver
+const SMSG_MOVE_UPDATE := 0x0062  # worldserver
+const CMSG_MOVE_INPUT := 0x0070  # worldserver
+const SMSG_MOVE_ACK := 0x0071  # worldserver
 const CMSG_AUTH_LOGON := 0x0100  # authserver
 const SMSG_AUTH_LOGON_RESULT := 0x0101  # authserver
 const CMSG_REALM_LIST := 0x0102  # authserver
@@ -95,6 +106,14 @@ const NAMES := {
 	SMSG_LOGOUT_RESPONSE: "SMSG_LOGOUT_RESPONSE",
 	CMSG_LOGOUT_CANCEL: "CMSG_LOGOUT_CANCEL",
 	SMSG_LOGOUT_CANCEL_ACK: "SMSG_LOGOUT_CANCEL_ACK",
+	SMSG_CHUNK_AVAILABLE: "SMSG_CHUNK_AVAILABLE",
+	CMSG_CHUNK_REQUEST: "CMSG_CHUNK_REQUEST",
+	SMSG_CHUNK_DATA: "SMSG_CHUNK_DATA",
+	SMSG_OBJECT_CREATE: "SMSG_OBJECT_CREATE",
+	SMSG_OBJECT_DESTROY: "SMSG_OBJECT_DESTROY",
+	SMSG_MOVE_UPDATE: "SMSG_MOVE_UPDATE",
+	CMSG_MOVE_INPUT: "CMSG_MOVE_INPUT",
+	SMSG_MOVE_ACK: "SMSG_MOVE_ACK",
 	CMSG_AUTH_LOGON: "CMSG_AUTH_LOGON",
 	SMSG_AUTH_LOGON_RESULT: "SMSG_AUTH_LOGON_RESULT",
 	CMSG_REALM_LIST: "CMSG_REALM_LIST",
@@ -127,6 +146,14 @@ const MIN_STATE := {
 	SMSG_LOGOUT_RESPONSE: STATE_IN_WORLD,
 	CMSG_LOGOUT_CANCEL: STATE_IN_WORLD,
 	SMSG_LOGOUT_CANCEL_ACK: STATE_IN_WORLD,
+	SMSG_CHUNK_AVAILABLE: STATE_IN_WORLD,
+	CMSG_CHUNK_REQUEST: STATE_IN_WORLD,
+	SMSG_CHUNK_DATA: STATE_IN_WORLD,
+	SMSG_OBJECT_CREATE: STATE_IN_WORLD,
+	SMSG_OBJECT_DESTROY: STATE_IN_WORLD,
+	SMSG_MOVE_UPDATE: STATE_IN_WORLD,
+	CMSG_MOVE_INPUT: STATE_IN_WORLD,
+	SMSG_MOVE_ACK: STATE_IN_WORLD,
 	CMSG_AUTH_LOGON: STATE_UNAUTHENTICATED,
 	SMSG_AUTH_LOGON_RESULT: STATE_UNAUTHENTICATED,
 	CMSG_REALM_LIST: STATE_AUTHENTICATED,
@@ -159,6 +186,14 @@ const SERVICE := {
 	SMSG_LOGOUT_RESPONSE: "worldserver",
 	CMSG_LOGOUT_CANCEL: "worldserver",
 	SMSG_LOGOUT_CANCEL_ACK: "worldserver",
+	SMSG_CHUNK_AVAILABLE: "worldserver",
+	CMSG_CHUNK_REQUEST: "worldserver",
+	SMSG_CHUNK_DATA: "worldserver",
+	SMSG_OBJECT_CREATE: "worldserver",
+	SMSG_OBJECT_DESTROY: "worldserver",
+	SMSG_MOVE_UPDATE: "worldserver",
+	CMSG_MOVE_INPUT: "worldserver",
+	SMSG_MOVE_ACK: "worldserver",
 	CMSG_AUTH_LOGON: "authserver",
 	SMSG_AUTH_LOGON_RESULT: "authserver",
 	CMSG_REALM_LIST: "authserver",
@@ -191,6 +226,14 @@ const FIELDS := {
 	SMSG_LOGOUT_RESPONSE: [["result", "u8"], ["instant", "u8"], ["wait_seconds", "u8"]],
 	CMSG_LOGOUT_CANCEL: [],
 	SMSG_LOGOUT_CANCEL_ACK: [["reason", "u8"]],
+	SMSG_CHUNK_AVAILABLE: [["map_id", "u16"], ["chunks", "array", [["cx", "i32"], ["cy", "i32"], ["version", "u32"]]]],
+	CMSG_CHUNK_REQUEST: [["map_id", "u16"], ["chunks", "array", [["cx", "i32"], ["cy", "i32"]]]],
+	SMSG_CHUNK_DATA: [["map_id", "u16"], ["cx", "i32"], ["cy", "i32"], ["version", "u32"], ["decal_seed", "u32"], ["corners", "bytes"], ["objects", "array", [["kind", "u16"], ["x", "f32"], ["y", "f32"]]]],
+	SMSG_OBJECT_CREATE: [["guid", "u64"], ["type", "u8"], ["template_id", "u32"], ["name", "string"], ["level", "u8"], ["faction", "u8"], ["race_id", "u8"], ["class_id", "u8"], ["body_type", "u8"], ["skin_tone", "u8"], ["head", "u8"], ["hair_style", "u8"], ["hair_color", "u8"], ["beard", "u8"], ["x", "f32"], ["y", "f32"], ["facing", "u8"], ["speed", "f32"]],
+	SMSG_OBJECT_DESTROY: [["guid", "u64"]],
+	SMSG_MOVE_UPDATE: [["guid", "u64"], ["x", "f32"], ["y", "f32"], ["facing", "u8"], ["moving", "u8"], ["server_tick", "u32"]],
+	CMSG_MOVE_INPUT: [["sequence", "u32"], ["direction", "u8"]],
+	SMSG_MOVE_ACK: [["sequence", "u32"], ["x", "f32"], ["y", "f32"], ["speed", "f32"]],
 	CMSG_AUTH_LOGON: [["username", "string"], ["password", "string"], ["client_version", "u32"], ["locale", "string"]],
 	SMSG_AUTH_LOGON_RESULT: [["result", "u8"], ["wait_seconds", "u32"], ["suspended_until", "u64"], ["reason", "string"], ["deletion_cancelled", "u8"]],
 	CMSG_REALM_LIST: [],

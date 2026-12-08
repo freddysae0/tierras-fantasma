@@ -24,6 +24,9 @@ var debug_overlay: CanvasLayer
 var _started_msec := 0
 var _stopping := false
 var _shots_taken: Array[String] = []
+var _world_backlog: Array = []
+## Extra lines for the F3 panel, filled by the world screen.
+var debug_info := {}
 
 
 func _ready() -> void:
@@ -40,6 +43,7 @@ func _ready() -> void:
 	})
 	for problem in args.errors:
 		Log.warn("client.bad_argument", {"problem": problem})
+	_add_default_keys()
 	_apply_window_options()
 	if args.quit_after_seconds > 0.0:
 		get_tree().create_timer(args.quit_after_seconds).timeout.connect(quit.bind(0, "quit_after"))
@@ -99,6 +103,27 @@ func logout_to_login() -> void:
 	close_auth()
 	session = {}
 	change_screen("res://screens/login/login_screen.tscn")
+
+
+## Keeps the world packets that arrive while the screen changes (right after
+## SMSG_LOGIN_VERIFY_WORLD the server already sends chunks and entities).
+func start_world_backlog() -> void:
+	_world_backlog.clear()
+	if world != null and not world.packet_received.is_connected(_keep_world_packet):
+		world.packet_received.connect(_keep_world_packet)
+
+
+## Returns the kept packets ([opcode, payload]) and stops keeping them.
+func take_world_backlog() -> Array:
+	if world != null and world.packet_received.is_connected(_keep_world_packet):
+		world.packet_received.disconnect(_keep_world_packet)
+	var packets := _world_backlog.duplicate()
+	_world_backlog.clear()
+	return packets
+
+
+func _keep_world_packet(opcode: int, payload: PackedByteArray) -> void:
+	_world_backlog.append([opcode, payload])
 
 
 ## Packets sent and received by both connections (for the F3 panel).
@@ -164,3 +189,19 @@ func _apply_window_options() -> void:
 		AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), true)
 	if args.has_window_position and DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_position(args.window_position)
+
+
+## Default keys (WoW-like). Players will change them in Options (C5).
+func _add_default_keys() -> void:
+	var keys := {
+		"move_up": [KEY_W, KEY_UP], "move_down": [KEY_S, KEY_DOWN],
+		"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
+	}
+	for action in keys:
+		if InputMap.has_action(action):
+			continue
+		InputMap.add_action(action)
+		for key in keys[action]:
+			var event := InputEventKey.new()
+			event.physical_keycode = key
+			InputMap.action_add_event(action, event)

@@ -111,6 +111,6 @@ static func read_value(buffer: ByteBuffer, type: String) -> Variant:
 		"i32": return buffer.read_i32()
 		"f32": return buffer.read_f32()
 		"string": return buffer.read_string()
-		"bytes": return buffer.read_blob()
+		"bytes": return buffer.read_blob(MAX_PAYLOAD_SIZE)
 	assert(false, "Unknown field type %s" % type)
 	return null

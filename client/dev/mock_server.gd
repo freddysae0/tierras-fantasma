@@ -13,6 +13,7 @@ extends RefCounted
 ## dictionary ("conn"): account, session state, character in the world.
 
 const NameRules := preload("res://dev/name_rules.gd")
+const MockWorld := preload("res://dev/mock_world.gd")
 
 const MAX_FAILED_LOGONS := 5
 const RATE_LIMIT_SECONDS := 300
@@ -42,6 +43,13 @@ var next_guid := 1
 var tickets := {}  # ticket hex -> {account, realm_id}
 ## Extra responders for tests: opcode -> func(fields, conn) -> Array of [opcode, fields].
 var overrides := {}
+var world := MockWorld.new(1347, [Vector2(32.5, 32.5)])
+const PLAYER_SPEED := 4.0  # tiles per second
+const VIEW_CHUNKS := 1  # chunks around the player's chunk that the client gets
+const VIEW_RADIUS := 40.0  # tiles: entities closer than this are visible
+## Wandering creatures and a fake player, so the world is not empty.
+var npcs: Array[Dictionary] = []
+var next_npc_guid := 1000000
 
 
 func _init() -> void:
@@ -76,6 +84,12 @@ func handle(opcode: int, fields: Dictionary, conn: Dictionary) -> Array:
 			return [[Opcodes.SMSG_CHAR_DELETE, _char_delete(fields, conn)]]
 		Opcodes.CMSG_PLAYER_LOGIN:
 			return _player_login(fields, conn)
+		Opcodes.CMSG_CHUNK_REQUEST:
+			return _chunk_request(fields, conn)
+		Opcodes.CMSG_MOVE_INPUT:
+			if conn.get("state", 0) == Opcodes.STATE_IN_WORLD:
+				conn["inputs"].append([fields["sequence"], fields["direction"]])
+			return []
 		Opcodes.CMSG_LOGOUT_REQUEST:
 			conn["guid"] = 0
 			conn["state"] = Opcodes.STATE_AUTHENTICATED
@@ -217,11 +231,131 @@ func _player_login(fields: Dictionary, conn: Dictionary) -> Array:
 	conn["guid"] = c["guid"]
 	conn["state"] = Opcodes.STATE_IN_WORLD
 	last_guid[conn["account"]] = c["guid"]
+	conn["character"] = c
+	conn["inputs"] = []
+	conn["visible"] = {}
+	conn["last_tick_msec"] = -1
+	conn["chunk"] = Vector2i(-99999, -99999)
 	var replies := [[Opcodes.SMSG_LOGIN_VERIFY_WORLD, {"map_id": c["map_id"], "x": c["x"], "y": c["y"], "facing": c["facing"]}]]
 	if c["first_login"]:
 		c["first_login"] = false
 		replies.append([Opcodes.SMSG_FIRST_LOGIN_INTRO, {"race_id": c["race_id"], "intro_text_id": c["race_id"]}])
+	replies.append([Opcodes.SMSG_OBJECT_CREATE, _create_fields(c, Opcodes.ObjectType.OBJECT_PLAYER)])
+	if npcs.is_empty():
+		_spawn_npcs(c["map_id"], Vector2(c["x"], c["y"]))
+	replies.append_array(_world_updates(conn))
 	return replies
+
+
+## Called by the simulated transport every poll: runs the 50 ms ticks that
+## have passed and returns what the server would send to this connection.
+func update(conn: Dictionary, now_msec: int) -> Array:
+	if conn.get("state", 0) != Opcodes.STATE_IN_WORLD or not conn.has("character"):
+		return []
+	if conn["last_tick_msec"] < 0:
+		conn["last_tick_msec"] = now_msec
+	var tick_ms := int(Movement.TICK_SECONDS * 1000)
+	var replies := []
+	while now_msec - conn["last_tick_msec"] >= tick_ms:
+		conn["last_tick_msec"] += tick_ms
+		conn["tick"] = conn.get("tick", 0) + 1
+		replies.append_array(_tick(conn))
+	return replies
+
+
+func _tick(conn: Dictionary) -> Array:
+	var c: Dictionary = conn["character"]
+	var replies := []
+	var walkable := func(tx: int, ty: int) -> bool: return world.is_walkable(c["map_id"], tx, ty)
+	# One input per tick, in order, like the real server.
+	if not conn["inputs"].is_empty():
+		var input: Array = conn["inputs"].pop_front()
+		var pos := Movement.step(Vector2(c["x"], c["y"]), input[1], PLAYER_SPEED, walkable)
+		c["x"] = pos.x
+		c["y"] = pos.y
+		c["facing"] = Movement.facing_for(input[1], c["facing"])
+		replies.append([Opcodes.SMSG_MOVE_ACK, {"sequence": input[0], "x": pos.x, "y": pos.y, "speed": PLAYER_SPEED}])
+	for npc in npcs:
+		_move_npc(npc, conn["tick"])
+	replies.append_array(_world_updates(conn))
+	for npc in npcs:
+		if conn["visible"].has(npc["guid"]):
+			replies.append([Opcodes.SMSG_MOVE_UPDATE, {"guid": npc["guid"], "x": npc["x"], "y": npc["y"],
+				"facing": npc["facing"], "moving": int(npc["direction"] != 0), "server_tick": conn["tick"]}])
+	return replies
+
+
+## New chunks when the player changes chunk; create and destroy blocks when
+## entities enter or leave the view radius.
+func _world_updates(conn: Dictionary) -> Array:
+	var c: Dictionary = conn["character"]
+	var replies := []
+	var here := Vector2i(floori(c["x"] / MockWorld.CHUNK), floori(c["y"] / MockWorld.CHUNK))
+	if here != conn["chunk"]:
+		conn["chunk"] = here
+		var list := []
+		for dy in range(-VIEW_CHUNKS, VIEW_CHUNKS + 1):
+			for dx in range(-VIEW_CHUNKS, VIEW_CHUNKS + 1):
+				list.append({"cx": here.x + dx, "cy": here.y + dy, "version": MockWorld.VERSION})
+		replies.append([Opcodes.SMSG_CHUNK_AVAILABLE, {"map_id": c["map_id"], "chunks": list}])
+	var me := Vector2(c["x"], c["y"])
+	for npc in npcs:
+		var near: bool = npc["map_id"] == c["map_id"] and me.distance_to(Vector2(npc["x"], npc["y"])) < VIEW_RADIUS
+		if near and not conn["visible"].has(npc["guid"]):
+			conn["visible"][npc["guid"]] = true
+			replies.append([Opcodes.SMSG_OBJECT_CREATE, _create_fields(npc, npc["type"])])
+		elif not near and conn["visible"].has(npc["guid"]):
+			conn["visible"].erase(npc["guid"])
+			replies.append([Opcodes.SMSG_OBJECT_DESTROY, {"guid": npc["guid"]}])
+	return replies
+
+
+func _chunk_request(fields: Dictionary, conn: Dictionary) -> Array:
+	var replies := []
+	if not conn.has("chunk"):
+		return replies
+	for wanted in fields["chunks"]:
+		var near: bool = absi(wanted["cx"] - conn["chunk"].x) <= VIEW_CHUNKS and absi(wanted["cy"] - conn["chunk"].y) <= VIEW_CHUNKS
+		if near:  # only chunks in the player's radius, like the real server
+			replies.append([Opcodes.SMSG_CHUNK_DATA, world.chunk(fields["map_id"], wanted["cx"], wanted["cy"])])
+	return replies
+
+
+func _spawn_npcs(map_id: int, around: Vector2) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var specs := [["Bruma", Opcodes.ObjectType.OBJECT_PLAYER, 3, 9], ["Jabalí", Opcodes.ObjectType.OBJECT_CREATURE, 0, 0],
+		["Jabalí", Opcodes.ObjectType.OBJECT_CREATURE, 0, 0], ["Lobo gris", Opcodes.ObjectType.OBJECT_CREATURE, 0, 0]]
+	for spec in specs:
+		var pos := around + Vector2(rng.randf_range(-6, 6), rng.randf_range(-6, 6))
+		npcs.append({"guid": next_npc_guid, "name": spec[0], "type": spec[1], "race_id": spec[2], "class_id": spec[3],
+			"level": rng.randi_range(1, 4), "map_id": map_id, "x": pos.x, "y": pos.y, "facing": 0, "direction": 0,
+			"home": pos, "body_type": 0, "skin_tone": 1, "head": 0, "hair_style": 2, "hair_color": 3, "beard": 0})
+		next_npc_guid += 1
+
+
+## Wander: walk a few seconds in a random direction, rest, stay near home.
+func _move_npc(npc: Dictionary, tick: int) -> void:
+	if tick % 40 == npc["guid"] % 40:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = npc["guid"] * 31 + tick
+		npc["direction"] = 0 if rng.randf() < 0.4 else rng.randi_range(1, 8)
+		if Vector2(npc["x"], npc["y"]).distance_to(npc["home"]) > 8.0:
+			npc["direction"] = Movement.direction_from_vector(npc["home"] - Vector2(npc["x"], npc["y"]))
+	if npc["direction"] != 0:
+		var walkable := func(tx: int, ty: int) -> bool: return world.is_walkable(npc["map_id"], tx, ty)
+		var pos := Movement.step(Vector2(npc["x"], npc["y"]), npc["direction"], 2.0, walkable)
+		npc["x"] = pos.x
+		npc["y"] = pos.y
+		npc["facing"] = Movement.facing_for(npc["direction"], npc["facing"])
+
+
+func _create_fields(o: Dictionary, type: int) -> Dictionary:
+	var faction := GameData.faction_of(o["race_id"]) if o["race_id"] > 0 else 0
+	return {"guid": o["guid"], "type": type, "template_id": 0, "name": o["name"], "level": o["level"], "faction": faction,
+		"race_id": o["race_id"], "class_id": o["class_id"], "body_type": o["body_type"], "skin_tone": o["skin_tone"],
+		"head": o["head"], "hair_style": o["hair_style"], "hair_color": o["hair_color"], "beard": o["beard"],
+		"x": o["x"], "y": o["y"], "facing": o["facing"], "speed": PLAYER_SPEED if type == Opcodes.ObjectType.OBJECT_PLAYER else 2.0}
 
 
 func _add_character(account: String, name: String, race_id: int, class_id: int, level: int) -> Dictionary:

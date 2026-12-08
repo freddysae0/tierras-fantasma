@@ -198,6 +198,7 @@ TARGETS = {
     "server/src/common/opcodes.hpp": cpp_header,
     "client/net/opcodes.gd": gdscript,
     "client/data/characters.json": shared_copy("characters.json"),
+    "client/data/terrain.json": shared_copy("terrain.json"),
 }
 
 

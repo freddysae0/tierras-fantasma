@@ -3,6 +3,7 @@ extends RefCounted
 ## Handler table for incoming packets, like the server's WorldSession table:
 ## each opcode has one handler and is only accepted from the minimum session
 ## state declared in opcodes.json. Anything else is dropped and logged.
+## Several dispatchers can listen to one connection, each with its handlers.
 
 enum Result { HANDLED, DROPPED_STATE, DROPPED_UNKNOWN, DROPPED_MALFORMED, NO_HANDLER }
 
@@ -29,7 +30,8 @@ func dispatch(opcode: int, payload: PackedByteArray) -> Result:
 		log_event.call("net.packet_dropped", {"opcode": name, "reason": "state", "state": state})
 		return Result.DROPPED_STATE
 	if not _handlers.has(opcode):
-		log_event.call("net.packet_dropped", {"opcode": name, "reason": "no_handler"})
+		# Not an error: several dispatchers (one per screen or system) listen to
+		# the same connection and each handles its own opcodes.
 		return Result.NO_HANDLER
 	var fields: Variant = PacketCodec.read_fields(opcode, payload)
 	if fields == null:

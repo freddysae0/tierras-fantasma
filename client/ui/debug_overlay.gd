@@ -37,6 +37,8 @@ func _process(delta: float) -> void:
 		tr("DEBUG_PING"),
 		tr("DEBUG_PACKETS"), (sent - _last_sent) / _elapsed, (received - _last_received) / _elapsed,
 	]
+	for key in Game.debug_info:
+		_label.text += "\n%s %s" % [key, Game.debug_info[key]]
 	_last_sent = sent
 	_last_received = received
 	_elapsed = 0.0

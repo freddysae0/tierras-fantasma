@@ -47,6 +47,9 @@ func poll() -> void:
 		_pending_connect = false
 		_open = true
 		connected.emit()
+	if _open and server.has_method("update"):
+		for reply in server.update(conn, Time.get_ticks_msec()):
+			_inbox.append(PacketCodec.encode(reply[0], PacketCodec.write_fields(reply[0], reply[1])))
 	while _open and not _inbox.is_empty():
 		var packet := PacketCodec.decode(_inbox.pop_front())
 		packets_received += 1

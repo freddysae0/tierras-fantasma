@@ -127,6 +127,16 @@
         "REQUESTED",
         "COMBAT"
       ]
+    },
+    "ObjectType": {
+      "type": "u8",
+      "doc": "Tipo de objeto del mundo en SMSG_OBJECT_CREATE (propuesta para la spec 21, movimiento y visibilidad).",
+      "values": [
+        "OBJECT_PLAYER",
+        "OBJECT_NPC",
+        "OBJECT_CREATURE",
+        "OBJECT_GAMEOBJECT"
+      ]
     }
   },
   "opcodes": [
@@ -571,6 +581,293 @@
         }
       ],
       "doc": "Cuenta atrás cancelada (R39)."
+    },
+    {
+      "opcode": "0x0050",
+      "name": "SMSG_CHUNK_AVAILABLE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "map_id",
+          "type": "u16"
+        },
+        {
+          "name": "chunks",
+          "type": "array",
+          "of": [
+            {
+              "name": "cx",
+              "type": "i32"
+            },
+            {
+              "name": "cy",
+              "type": "i32"
+            },
+            {
+              "name": "version",
+              "type": "u32"
+            }
+          ]
+        }
+      ],
+      "doc": "Propuesta del cliente para la spec 22 (mundo por semilla): trozos de 64 × 64 casillas que el jugador tiene cerca, con su versión. El cliente pide solo los que no tiene en caché con esa versión."
+    },
+    {
+      "opcode": "0x0051",
+      "name": "CMSG_CHUNK_REQUEST",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "map_id",
+          "type": "u16"
+        },
+        {
+          "name": "chunks",
+          "type": "array",
+          "of": [
+            {
+              "name": "cx",
+              "type": "i32"
+            },
+            {
+              "name": "cy",
+              "type": "i32"
+            }
+          ]
+        }
+      ],
+      "doc": "Propuesta del cliente para la spec 22 (mundo por semilla): pide los trozos que le faltan. El servidor solo responde los que están en el radio del jugador."
+    },
+    {
+      "opcode": "0x0052",
+      "name": "SMSG_CHUNK_DATA",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "map_id",
+          "type": "u16"
+        },
+        {
+          "name": "cx",
+          "type": "i32"
+        },
+        {
+          "name": "cy",
+          "type": "i32"
+        },
+        {
+          "name": "version",
+          "type": "u32"
+        },
+        {
+          "name": "decal_seed",
+          "type": "u32"
+        },
+        {
+          "name": "corners",
+          "type": "bytes"
+        },
+        {
+          "name": "objects",
+          "type": "array",
+          "of": [
+            {
+              "name": "kind",
+              "type": "u16"
+            },
+            {
+              "name": "x",
+              "type": "f32"
+            },
+            {
+              "name": "y",
+              "type": "f32"
+            }
+          ]
+        }
+      ],
+      "doc": "Propuesta del cliente para la spec 22 (mundo por semilla): un trozo. corners = 65 × 65 bytes, el id de terreno (shared/data/terrain.json) de cada esquina de casilla, fila a fila; objects = objetos fijos (árboles, rocas) con su posición en casillas; decal_seed = semilla de las calcomanías de suelo."
+    },
+    {
+      "opcode": "0x0060",
+      "name": "SMSG_OBJECT_CREATE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "guid",
+          "type": "u64"
+        },
+        {
+          "name": "type",
+          "type": "u8",
+          "enum": "ObjectType"
+        },
+        {
+          "name": "template_id",
+          "type": "u32"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "level",
+          "type": "u8"
+        },
+        {
+          "name": "faction",
+          "type": "u8"
+        },
+        {
+          "name": "race_id",
+          "type": "u8"
+        },
+        {
+          "name": "class_id",
+          "type": "u8"
+        },
+        {
+          "name": "body_type",
+          "type": "u8"
+        },
+        {
+          "name": "skin_tone",
+          "type": "u8"
+        },
+        {
+          "name": "head",
+          "type": "u8"
+        },
+        {
+          "name": "hair_style",
+          "type": "u8"
+        },
+        {
+          "name": "hair_color",
+          "type": "u8"
+        },
+        {
+          "name": "beard",
+          "type": "u8"
+        },
+        {
+          "name": "x",
+          "type": "f32"
+        },
+        {
+          "name": "y",
+          "type": "f32"
+        },
+        {
+          "name": "facing",
+          "type": "u8"
+        },
+        {
+          "name": "speed",
+          "type": "f32"
+        }
+      ],
+      "doc": "Propuesta del cliente para la spec 21 (movimiento y visibilidad): algo entra en el radio de visión (también el propio personaje, el primero). Posición en casillas; speed en casillas por segundo."
+    },
+    {
+      "opcode": "0x0061",
+      "name": "SMSG_OBJECT_DESTROY",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "guid",
+          "type": "u64"
+        }
+      ],
+      "doc": "Propuesta del cliente para la spec 21 (movimiento y visibilidad): algo sale del radio de visión o desaparece."
+    },
+    {
+      "opcode": "0x0062",
+      "name": "SMSG_MOVE_UPDATE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "guid",
+          "type": "u64"
+        },
+        {
+          "name": "x",
+          "type": "f32"
+        },
+        {
+          "name": "y",
+          "type": "f32"
+        },
+        {
+          "name": "facing",
+          "type": "u8"
+        },
+        {
+          "name": "moving",
+          "type": "u8"
+        },
+        {
+          "name": "server_tick",
+          "type": "u32"
+        }
+      ],
+      "doc": "Propuesta del cliente para la spec 21 (movimiento y visibilidad): posición de otra entidad en un tick del servidor. El cliente la interpola unos 100 ms por detrás."
+    },
+    {
+      "opcode": "0x0070",
+      "name": "CMSG_MOVE_INPUT",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "sequence",
+          "type": "u32"
+        },
+        {
+          "name": "direction",
+          "type": "u8"
+        }
+      ],
+      "doc": "Propuesta del cliente para la spec 21 (movimiento y visibilidad): la entrada del jugador en un tick (unas 20 por segundo, canal no fiable). direction: 0 quieto; 1-8 = N, NE, E, SE, S, SO, O, NO. Nunca la posición."
+    },
+    {
+      "opcode": "0x0071",
+      "name": "SMSG_MOVE_ACK",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "sequence",
+          "type": "u32"
+        },
+        {
+          "name": "x",
+          "type": "f32"
+        },
+        {
+          "name": "y",
+          "type": "f32"
+        },
+        {
+          "name": "speed",
+          "type": "f32"
+        }
+      ],
+      "doc": "Propuesta del cliente para la spec 21 (movimiento y visibilidad): la posición buena del propio personaje tras simular hasta la entrada sequence. El cliente reaplica las entradas posteriores (reconciliación)."
     },
     {
       "opcode": "0x0100",
