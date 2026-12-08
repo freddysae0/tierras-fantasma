@@ -1,0 +1,16 @@
+{
+  "notes": "class_item_proficiency de docs/sistemas/09-objetos.md, en forma compacta por clase. armor: subclases de armadura (1 tela, 2 cuero, 3 malla, 4 placas, 5 escudo) desde el nivel 1; armor_at_upgrade: las que se ganan en armor_upgrade_level. weapons: subclases de arma (0 espada, 1 mandoble, 2 hacha, 3 hacha de batalla, 4 maza, 5 martillo, 6 daga, 7 asta, 8 bastón, 9 arco, 10 arco largo, 11 ballesta, 12 honda, 13 arrojadiza). La armadura 'varios' (subclase 0: cuello, anillos, abalorios) la lleva cualquiera; held_off_hand dice si la clase puede llevar un objeto sostenido en la mano izquierda (inventory_type 17).",
+  "armor_upgrade_level": 40,
+  "classes": [
+    { "class_id": 1, "code": "warrior", "armor": [1, 2, 3, 5], "armor_at_upgrade": [4], "weapons": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13], "held_off_hand": false },
+    { "class_id": 2, "code": "paladin", "armor": [1, 2, 3, 5], "armor_at_upgrade": [4], "weapons": [0, 1, 2, 3, 4, 5, 7, 13], "held_off_hand": true },
+    { "class_id": 3, "code": "hunter", "armor": [1, 2], "armor_at_upgrade": [3], "weapons": [0, 2, 3, 6, 7, 8, 9, 10, 11, 13], "held_off_hand": false },
+    { "class_id": 4, "code": "rogue", "armor": [1, 2], "armor_at_upgrade": [], "weapons": [0, 4, 6, 9, 11, 12, 13], "held_off_hand": false },
+    { "class_id": 5, "code": "priest", "armor": [1], "armor_at_upgrade": [], "weapons": [4, 6, 8, 12], "held_off_hand": true },
+    { "class_id": 6, "code": "shaman", "armor": [1, 2, 5], "armor_at_upgrade": [3], "weapons": [2, 3, 4, 5, 6, 8, 13], "held_off_hand": true },
+    { "class_id": 7, "code": "mage", "armor": [1], "armor_at_upgrade": [], "weapons": [0, 6, 8, 12], "held_off_hand": true },
+    { "class_id": 8, "code": "warlock", "armor": [1], "armor_at_upgrade": [], "weapons": [0, 6, 8, 12], "held_off_hand": true },
+    { "class_id": 9, "code": "druid", "armor": [1, 2], "armor_at_upgrade": [], "weapons": [4, 5, 6, 7, 8, 12], "held_off_hand": true },
+    { "class_id": 10, "code": "monk", "armor": [1, 2], "armor_at_upgrade": [], "weapons": [0, 2, 4, 7, 8, 13], "held_off_hand": false }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "notes": "Durabilidad y reparación (docs/sistemas/09-objetos.md). coste = puntos perdidos x cost_per_point(calidad, nivel de objeto) x factor de ranura / 1000, redondeado hacia arriba, en cornados. Las pérdidas son porcentajes de la durabilidad máxima, redondeados hacia arriba.",
+  "death_loss_pct": 10,
+  "spirit_healer_loss_pct": 25,
+  "repair_cost": [
+    { "quality": 0, "item_level_from": 1, "item_level_to": 60, "cost_per_point": 1 },
+    { "quality": 1, "item_level_from": 1, "item_level_to": 10, "cost_per_point": 1 },
+    { "quality": 1, "item_level_from": 11, "item_level_to": 20, "cost_per_point": 2 },
+    { "quality": 1, "item_level_from": 21, "item_level_to": 40, "cost_per_point": 4 },
+    { "quality": 1, "item_level_from": 41, "item_level_to": 60, "cost_per_point": 8 },
+    { "quality": 2, "item_level_from": 1, "item_level_to": 10, "cost_per_point": 2 },
+    { "quality": 2, "item_level_from": 11, "item_level_to": 20, "cost_per_point": 3 },
+    { "quality": 2, "item_level_from": 21, "item_level_to": 40, "cost_per_point": 6 },
+    { "quality": 2, "item_level_from": 41, "item_level_to": 60, "cost_per_point": 12 },
+    { "quality": 3, "item_level_from": 1, "item_level_to": 60, "cost_per_point": 15 },
+    { "quality": 4, "item_level_from": 1, "item_level_to": 60, "cost_per_point": 25 }
+  ],
+  "repair_slot_factor": [
+    { "inventory_type": 1, "factor": 1000 },
+    { "inventory_type": 3, "factor": 1000 },
+    { "inventory_type": 5, "factor": 1200 },
+    { "inventory_type": 6, "factor": 800 },
+    { "inventory_type": 7, "factor": 800 },
+    { "inventory_type": 8, "factor": 800 },
+    { "inventory_type": 9, "factor": 1100 },
+    { "inventory_type": 10, "factor": 900 },
+    { "inventory_type": 13, "factor": 1000 },
+    { "inventory_type": 14, "factor": 1000 },
+    { "inventory_type": 15, "factor": 1300 },
+    { "inventory_type": 16, "factor": 1000 },
+    { "inventory_type": 18, "factor": 1000 },
+    { "inventory_type": 19, "factor": 900 }
+  ],
+  "default_slot_factor": 1000
+}

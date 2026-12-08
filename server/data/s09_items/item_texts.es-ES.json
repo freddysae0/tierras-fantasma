@@ -1,0 +1,465 @@
+{
+ "locale": "es-ES",
+ "items": {
+  "100": {
+   "name": "Espada corta de hierro",
+   "description": "Hoja recta y sin adornos, forjada en cualquier aldea."
+  },
+  "101": {
+   "name": "Montante desgastado",
+   "description": "Un espadón de dos manos que ha visto demasiados inviernos."
+  },
+  "102": {
+   "name": "Hacha de mano",
+   "description": "Sirve igual para la leña que para un salteador."
+  },
+  "103": {
+   "name": "Hacha danesa mellada",
+   "description": "Hoja ancha en un mango largo, al estilo de los antiguos invasores del norte."
+  },
+  "104": {
+   "name": "Maza claveteada",
+   "description": "Un tronco de roble con clavos de herrador."
+  },
+  "105": {
+   "name": "Martillo de cantero",
+   "description": "Pensado para partir piedra. También parte yelmos."
+  },
+  "106": {
+   "name": "Daga de rondel oxidada",
+   "description": "Daga de empuñadura con discos, buena para buscar las juntas de una armadura."
+  },
+  "107": {
+   "name": "Lanza de pastor",
+   "description": "Asta de fresno con una punta de hierro para espantar lobos."
+  },
+  "108": {
+   "name": "Bordón de peregrino",
+   "description": "El cayado de los caminantes que van a los santuarios."
+  },
+  "109": {
+   "name": "Arco de olmo",
+   "description": "Arco corto de cazador furtivo."
+  },
+  "110": {
+   "name": "Arco largo de fresno",
+   "description": "Más alto que su dueño. Hace falta brazo para tensarlo."
+  },
+  "111": {
+   "name": "Ballesta de caza",
+   "description": "Se carga despacio, pero cualquiera acierta con ella."
+  },
+  "112": {
+   "name": "Honda de cuero",
+   "description": "Una tira de cuero y un puñado de piedras de río."
+  },
+  "113": {
+   "name": "Jabalinas de caza",
+   "description": "Un haz de venablos ligeros para lanzar."
+  },
+  "120": {
+   "name": "Espada de armas",
+   "description": "La espada de una mano de cualquier hombre de armas."
+  },
+  "121": {
+   "name": "Hacha de abordaje",
+   "description": "Hacha corta de los marinos del Atlántico."
+  },
+  "122": {
+   "name": "Mangual de milicia",
+   "description": "Una bola de hierro con cadena. Difícil de parar con un escudo."
+  },
+  "123": {
+   "name": "Alabarda de milicia",
+   "description": "Hacha, gancho y punta en una sola asta."
+  },
+  "124": {
+   "name": "Daga de misericordia",
+   "description": "La que remata al caído que no se rinde."
+  },
+  "125": {
+   "name": "Bastón de serbal",
+   "description": "Dicen que el serbal aleja a los espíritus del Velo."
+  },
+  "126": {
+   "name": "Ballesta de pie de cabra",
+   "description": "Ballesta de guerra que se arma con una palanca."
+  },
+  "140": {
+   "name": "Espada de armas templada",
+   "description": "Acero templado en aceite por un buen herrero."
+  },
+  "141": {
+   "name": "Hacha danesa de la guardia",
+   "description": "La que llevan los guardias de las puertas de la ciudad."
+  },
+  "142": {
+   "name": "Maza de cabeza de bronce",
+   "description": "Bronce fundido en forma de flor de hierro."
+  },
+  "143": {
+   "name": "Daga de rondel afilada",
+   "description": "Cada disco de la empuñadura está grabado con una oración."
+  },
+  "144": {
+   "name": "Bastón del ermitaño",
+   "description": "Tallado por un ermitaño que hablaba con las ánimas."
+  },
+  "145": {
+   "name": "Arco largo de tejo",
+   "description": "El tejo de los cementerios da los mejores arcos."
+  },
+  "146": {
+   "name": "Ballesta de estribo",
+   "description": "Se arma apoyando el pie en el estribo. Atraviesa una cota de malla."
+  },
+  "147": {
+   "name": "Martillo de guerra de la milicia",
+   "description": "Pico por un lado, mazo por el otro."
+  },
+  "148": {
+   "name": "Honda trenzada de crin",
+   "description": "Crin de caballo trenzada: no se rompe nunca."
+  },
+  "200": {
+   "name": "Capucha de lana",
+   "description": "Lana basta de oveja, teñida de pardo."
+  },
+  "201": {
+   "name": "Túnica de lana",
+   "description": "La ropa de cualquier aprendiz de clérigo."
+  },
+  "202": {
+   "name": "Calzas de lana",
+   "description": "Abrigan, y poco más."
+  },
+  "203": {
+   "name": "Escarpines de paño",
+   "description": "Zapatos blandos de paño cosido."
+  },
+  "204": {
+   "name": "Guantes de lana",
+   "description": "Tejidos a mano por alguna abuela."
+  },
+  "205": {
+   "name": "Cordón de cáñamo",
+   "description": "Un cordón trenzado para ceñirse la túnica."
+  },
+  "206": {
+   "name": "Capa de lana",
+   "description": "Una capa sencilla contra la lluvia del Atlántico."
+  },
+  "210": {
+   "name": "Caperuza de cuero",
+   "description": "Cuero de cabra con la costura por fuera."
+  },
+  "211": {
+   "name": "Jubón de cuero",
+   "description": "Ceñido y flexible, para quien se mueve rápido."
+  },
+  "212": {
+   "name": "Calzas de cuero",
+   "description": "Cuero curtido con corteza de roble."
+  },
+  "213": {
+   "name": "Botas de cuero",
+   "description": "Suela gruesa para los caminos de piedra."
+  },
+  "214": {
+   "name": "Guantes de cuero",
+   "description": "Con los dedos libres para la cuerda del arco."
+  },
+  "215": {
+   "name": "Cinturón de cuero",
+   "description": "Con hebilla de hierro y sitio para una bolsa."
+  },
+  "216": {
+   "name": "Brazales de cuero",
+   "description": "Protegen el antebrazo de la cuerda y del filo."
+  },
+  "220": {
+   "name": "Almófar de anillas",
+   "description": "Capucha de malla que cubre cabeza y cuello."
+  },
+  "221": {
+   "name": "Loriga corta",
+   "description": "Camisa de malla hasta la cintura."
+  },
+  "222": {
+   "name": "Calzas de malla",
+   "description": "Pesan, pero paran un tajo."
+  },
+  "223": {
+   "name": "Escarpes de malla",
+   "description": "Malla sobre cuero para los pies."
+  },
+  "224": {
+   "name": "Manoplas de malla",
+   "description": "Sin dedos separados: agarran, pero no escriben."
+  },
+  "225": {
+   "name": "Cinto de malla",
+   "description": "Una banda de anillas sobre un cinturón de cuero."
+  },
+  "250": {
+   "name": "Sobreveste del novicio",
+   "description": "Lino blanco con el sello bordado en el pecho."
+  },
+  "251": {
+   "name": "Capucha de peregrino",
+   "description": "La capucha de quien ha caminado hasta los confines."
+  },
+  "252": {
+   "name": "Jubón de cuero cocido",
+   "description": "Cuero hervido en cera hasta quedar duro como la madera."
+  },
+  "253": {
+   "name": "Brazales de cuero cocido",
+   "description": "Duros y ligeros."
+  },
+  "254": {
+   "name": "Brigantina ligera",
+   "description": "Placas pequeñas remachadas por dentro de un jubón de tela."
+  },
+  "255": {
+   "name": "Hombreras de malla",
+   "description": "Dos piezas de malla doblada sobre los hombros."
+  },
+  "256": {
+   "name": "Hombreras de cuero",
+   "description": "Cuero doble con remaches."
+  },
+  "257": {
+   "name": "Hombreras acolchadas",
+   "description": "Lana acolchada en capas."
+  },
+  "258": {
+   "name": "Capa de viaje forrada",
+   "description": "Forrada de piel: el viento del norte no la atraviesa."
+  },
+  "260": {
+   "name": "Bacinete de hierro",
+   "description": "Yelmo redondo de placas, el de los caballeros de este siglo."
+  },
+  "230": {
+   "name": "Rodela de madera",
+   "description": "Un escudo redondo de tablas y cuero."
+  },
+  "231": {
+   "name": "Escudo de lágrima",
+   "description": "Escudo alargado, terminado en punta, que cubre de la barbilla a la rodilla."
+  },
+  "235": {
+   "name": "Libro de horas",
+   "description": "Oraciones para cada hora del día, con miniaturas de santos."
+  },
+  "240": {
+   "name": "Amuleto de azabache",
+   "description": "Piedra negra contra el mal de ojo."
+  },
+  "241": {
+   "name": "Anillo de cobre",
+   "description": "Un aro sencillo de cobre batido."
+  },
+  "242": {
+   "name": "Anillo de plata labrada",
+   "description": "Plata con una inscripción que nadie sabe leer."
+  },
+  "243": {
+   "name": "Relicario de hueso",
+   "description": "Guarda una astilla de hueso de algún santo. O eso dicen."
+  },
+  "10": {
+   "name": "Faltriquera de lana",
+   "description": "Una bolsa pequeña que se cuelga del cinturón."
+  },
+  "11": {
+   "name": "Saquete de lino",
+   "description": "Lino doble con cordón."
+  },
+  "12": {
+   "name": "Alforja de cuero",
+   "description": "Dos bolsas unidas para llevar al hombro."
+  },
+  "13": {
+   "name": "Zurrón de cuero cocido",
+   "description": "Un zurrón de pastor, duro y resistente."
+  },
+  "1": {
+   "name": "Insignia de peregrino",
+   "description": "Insignia de plomo de un santuario. Un posadero la bendice para su posada y te devuelve allí."
+  },
+  "300": {
+   "name": "Pan de centeno",
+   "description": "Pan oscuro y denso. Llena el estómago."
+  },
+  "301": {
+   "name": "Queso curado",
+   "description": "Queso de oveja curado en cueva."
+  },
+  "302": {
+   "name": "Odre de agua de manantial",
+   "description": "Agua fresca para recuperar el aliento."
+  },
+  "303": {
+   "name": "Sidra aguada",
+   "description": "Sidra rebajada con agua, la bebida de las posadas."
+  },
+  "304": {
+   "name": "Poción de sangría menor",
+   "description": "Hierbas en vino tinto. Cierra heridas."
+  },
+  "305": {
+   "name": "Poción de vigor menor",
+   "description": "Devuelve las fuerzas a quien las ha gastado."
+  },
+  "306": {
+   "name": "Elixir de corteza de roble",
+   "description": "Endurece la piel durante un rato."
+  },
+  "307": {
+   "name": "Venda de lino",
+   "description": "Una tira limpia de lino para vendar heridas."
+  },
+  "308": {
+   "name": "Aceite de afilar tosco",
+   "description": "Aceite y arenilla para dar filo a una hoja."
+  },
+  "309": {
+   "name": "Ungüento de caléndula",
+   "description": "Calma quemaduras y picaduras."
+  },
+  "400": {
+   "name": "Mineral de cobre",
+   "description": "Piedra verdosa con vetas de cobre."
+  },
+  "401": {
+   "name": "Mineral de estaño",
+   "description": "Piedra gris y pesada. Con cobre, da bronce."
+  },
+  "402": {
+   "name": "Lingote de cobre",
+   "description": "Cobre fundido y colado en un molde."
+  },
+  "403": {
+   "name": "Piedra tosca",
+   "description": "Piedra común, buena para afilar y para construir."
+  },
+  "404": {
+   "name": "Ruda",
+   "description": "Hierba amarga que espanta la peste, según los boticarios."
+  },
+  "405": {
+   "name": "Salvia",
+   "description": "Hierba de olor fuerte para infusiones."
+  },
+  "406": {
+   "name": "Caléndula",
+   "description": "Flor naranja de los huertos de los monasterios."
+  },
+  "407": {
+   "name": "Piel de lobo raída",
+   "description": "Una piel en mal estado, pero aprovechable."
+  },
+  "408": {
+   "name": "Cuero ligero",
+   "description": "Cuero curtido, listo para coser."
+  },
+  "409": {
+   "name": "Rollo de lino",
+   "description": "Lino tejido en una pieza larga."
+  },
+  "410": {
+   "name": "Retal de lana",
+   "description": "Un trozo de lana sin teñir."
+  },
+  "411": {
+   "name": "Ámbar en bruto",
+   "description": "Resina antigua con algo atrapado dentro."
+  },
+  "412": {
+   "name": "Carne de jabalí",
+   "description": "Carne roja y dura. Mejor guisada."
+  },
+  "413": {
+   "name": "Trucha de río",
+   "description": "Pescada al amanecer."
+  },
+  "414": {
+   "name": "Tinta de agallas",
+   "description": "Tinta negra de agallas de roble y hierro."
+  },
+  "415": {
+   "name": "Pergamino de vitela",
+   "description": "Piel de ternero raspada y lisa."
+  },
+  "416": {
+   "name": "Rueda dentada de bronce",
+   "description": "Pieza de un mecanismo de relojería."
+  },
+  "417": {
+   "name": "Ceniza del Velo",
+   "description": "Polvo gris que brilla un instante al tocarlo."
+  },
+  "500": {
+   "name": "Pico de minero",
+   "description": "Pico de hierro para arrancar mineral de la roca."
+  },
+  "501": {
+   "name": "Cuchillo de desollar",
+   "description": "Hoja curva para separar la piel de la carne."
+  },
+  "502": {
+   "name": "Hoz de herbolario",
+   "description": "Una hoz pequeña para cortar hierbas sin arrancar la raíz."
+  },
+  "503": {
+   "name": "Martillo de herrero",
+   "description": "El martillo de la fragua."
+  },
+  "504": {
+   "name": "Caña de pescar de avellano",
+   "description": "Vara de avellano, sedal de crin y anzuelo de hueso."
+  },
+  "505": {
+   "name": "Útiles de escriba",
+   "description": "Cálamo, cortaplumas y tintero."
+  },
+  "506": {
+   "name": "Caja de herramientas de ingenio",
+   "description": "Limas, tenazas y pequeños tornillos."
+  },
+  "600": {
+   "name": "Hebilla rota",
+   "description": "No cierra nada, pero el hierro vale algo."
+  },
+  "601": {
+   "name": "Diente de lobo astillado",
+   "description": "Algún buhonero lo comprará como amuleto."
+  },
+  "602": {
+   "name": "Jirón de tela manchada",
+   "description": "Mejor no preguntar de qué es la mancha."
+  },
+  "603": {
+   "name": "Hueso roído",
+   "description": "Un hueso limpio. Demasiado limpio."
+  },
+  "604": {
+   "name": "Herradura torcida",
+   "description": "Ya no da suerte."
+  },
+  "605": {
+   "name": "Moneda de vellón recortada",
+   "description": "Alguien le ha limado los bordes. No vale lo que dice."
+  },
+  "606": {
+   "name": "Cuenta de rosario partida",
+   "description": "Media cuenta de madera de olivo."
+  },
+  "607": {
+   "name": "Colmillo de jabalí mellado",
+   "description": "Un colmillo roto en la pelea."
+  }
+ }
+}
