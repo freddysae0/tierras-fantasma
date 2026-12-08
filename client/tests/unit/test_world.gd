@@ -35,8 +35,20 @@ func test_two_terrains_with_a_pair_use_the_corner_mask() -> void:
 	assert_eq(TerrainData.resolve(dirt, grass, grass, dirt)["mask"], 6)
 
 
-func test_pairs_without_art_fall_back_to_the_most_common_corner() -> void:
-	assert_eq(TerrainData.resolve(grass, water, water, water), {"terrain": water})
+func test_pairs_without_art_are_blended_by_layers_not_a_whole_tile() -> void:
+	# grass next to deep water has no drawn transition: no stair steps.
+	assert_eq(TerrainData.resolve(grass, water, water, water), {"blend": [grass, water, water, water]})
+	var tiles := TerrainTileSet.new()
+	var a := tiles.source_for(TerrainData.resolve(grass, water, water, water))
+	assert_eq(a, tiles.source_for(TerrainData.resolve(grass, water, water, water)), "cached")
+	assert_ne(a, tiles.source_for({"terrain": water}))
+
+
+func test_blend_layers_go_from_water_up() -> void:
+	var tiles := TerrainTileSet.new()
+	assert_eq(tiles.layers_for([grass, water, dirt, water]), [water, dirt, grass])
+	# The mask of a layer covers its corners and those of every layer above it.
+	assert_eq(TerrainTileSet.layer_mask([grass, water, dirt, water], [water, dirt, grass], 1), 1 + 4)
 
 
 func test_atlas_cell_continues_the_texture_across_tiles() -> void:

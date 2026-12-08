@@ -92,11 +92,10 @@ static func resolve(tl: int, tr: int, bl: int, br: int) -> Dictionary:
 				var top: int = top_bottom[0]
 				var mask := int(tl == top) + 2 * int(tr == top) + 4 * int(bl == top) + 8 * int(br == top)
 				return {"pair": _pairs[key], "mask": mask}
-	var best := tl
-	for id in [tl, tr, bl, br]:
-		if counts[id] > counts[best]:
-			best = id
-	return {"terrain": best}
+	# No drawn transition for these terrains (or three or four meet here): the
+	# tileset composes the tile by layers, never a whole tile of one terrain
+	# (that gave stair-step coasts).
+	return {"blend": [tl, tr, bl, br]}
 
 
 ## Terrain id of corner (x, y) of a chunk's corner grid (65 × 65 bytes, row by row).
