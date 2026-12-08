@@ -1,6 +1,6 @@
 # GM y moderación
 
-> **Estado:** spec, sin implementar. · **Versión del juego:** v0.1 (comandos de GM y consola, tickets, auditoría, reportes de chat, avisos y sanciones) / v0.2 (panel de moderación con colas, revisión por pares) / más adelante (detección automática de bots) · **Depende de:** cuentas y acceso (`01-cuentas-y-acceso.md`: niveles, permisos, baneos, suspensiones, silencios, `gm_action_log`), personajes (`02-personajes.md`: renombrado forzado), chat (`14-chat.md`: reportes y registro de moderación), social (`15-social-grupos-y-hermandades.md`), mundo (`17-mundo-zonas-y-viaje.md`), Brechas (`18-brechas-y-jcj.md`)
+> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 (comandos de GM y consola, tickets, auditoría, reportes de chat, avisos y sanciones) / v0.2 (panel de moderación con colas, revisión por pares) / más adelante (detección automática de bots) · **Depende de:** cuentas y acceso (`01-cuentas-y-acceso.md`: niveles, permisos, baneos, suspensiones, silencios, `gm_action_log`), personajes (`02-personajes.md`: renombrado forzado), chat (`14-chat.md`: reportes y registro de moderación), social (`15-social-grupos-y-hermandades.md`), mundo (`17-mundo-zonas-y-viaje.md`), Brechas (`18-brechas-y-jcj.md`)
 
 ## Qué es
 Las herramientas del equipo para cuidar el reino: **comandos de GM** dentro del juego y en la consola del servidor (teletransportar, expulsar, silenciar, suspender y banear, invocar, dar objetos, ver información de un jugador), **tickets de ayuda** que abren los jugadores, una **auditoría** de cada acción privilegiada que nadie puede borrar, y herramientas contra el abuso (reportes, avisos, sanciones escalonadas). Como el juego lo juega una comunidad de YouTube que puede incluir menores, la moderación existe desde el primer día y el propio poder de los GM también está vigilado.
@@ -61,6 +61,20 @@ Las herramientas del equipo para cuidar el reino: **comandos de GM** dentro del 
 | `.batalla repetir <battle_id>` | `battle.replay` | 3 | Repetir una batalla sin escribir (`18-brechas-y-jcj.md` R25) |
 | `.filtro recargar` | `chat.filter_reload` | 3 | Recargar las listas del filtro (`14-chat.md` R19) |
 | `.reporte peso <cuenta> <0-100>` | `moderation.report_weight` | 2 | Bajar el peso de los reportes de una cuenta que abusa de ellos |
+
+### Decisiones de la implementación v0.1 (2026-12-08)
+Documento de trabajo: [`odd/tasks/sistema-19-moderation.md`](../../odd/tasks/sistema-19-moderation.md).
+- **Niveles, permisos, silencios, suspensiones, baneos y `gm_action_log` son del 01** (`IAccounts`). El 19 decide qué permiso pide cada comando, comprueba el motivo (R6) y el nivel del objetivo (R5), y escribe una fila de auditoría por comando ejecutado o denegado. Los permisos nuevos del 19 se añaden a `auth.access_permission` con su migración (`19_001_moderation.sql`, ids 1900+), y `character.teleport` pasa a nivel 1 como dice la tabla de comandos.
+- **`gm_command` en datos:** `server/data/s19_moderation/commands.json` (permiso, nivel de reserva, alias, motivo obligatorio, ayuda). Un sistema registra su comando con `ICommands::register_command`; los alias y permisos del JSON también se le aplican. Reglas de tickets, reportes y escalera de sanciones en `moderation.json`; todos los textos en `texts.json`.
+- **`.ayuda`** (alias `help`) lista solo lo que puede usar quien la pide.
+- **La consola** tiene nivel 4 (`kConsoleAccessLevel`) y su `actor` en la auditoría es 0. Lee stdin en un hilo (`game/core/console_input`); `Console.Enabled = 0` la apaga.
+- **Opcodes** con el prefijo `GMTICKET` (`CMSG_GMTICKET_CREATE`…), más `CMSG_REPORT_PLAYER`/`SMSG_REPORT_RESULT` (reportes fuera del chat, por guid), `SMSG_GM_MESSAGE` (anuncios, avisos, alertas para el equipo) y `SMSG_GM_COMMAND_RESULT`. La respuesta a un comando la envía el 19; el 14 no la repite.
+- **Tickets en memoria** mientras viven (como el TicketMgr de los emuladores) y escritos en el hilo de la base de datos. La hora de tickets y sanciones es la hora unix al arrancar más el reloj del juego.
+- **Reportes de jugador:** 10 por hora y uno por objetivo y hora. Los de `peligro_para_menor` abren siempre un ticket del sistema con prioridad 255; los de nombre ofensivo, un ticket `auto_report` (R32). Un ticket del sistema abierto sobre el mismo personaje se actualiza en vez de duplicarse (R25).
+- **Seguridad infantil:** `log::warn("moderation.child_safety_alert")` (sin texto), `SMSG_GM_MESSAGE` a los administradores conectados, `hold_evidence_until` = cierre + 90 días, y `log::error("moderation.child_safety_unassigned")` con un segundo aviso si a los 15 minutos sigue sin asignar.
+- **`PvpKillTradeSuspected`** (18) abre un ticket `trampas` del sistema (una vez al día por pareja) y avisa al equipo conectado.
+- **`.dar objeto|moneda`** van por el correo del sistema (`IMail`, `correlation_id` = id de acción que consta en la auditoría); sin correo, directos al inventario o la bolsa si el personaje está conectado. **`.dar nivel`** usa `IExperience::set_level`. **`.batalla repetir`** usa `IBreaches::replay_battle`.
+- **Pendiente:** `.desilenciar` necesita `IAccounts::lift_mute` (añadido al contrato, lo implementa el 01); `.tele <lugar>` (lugares del 17), `.renombrar`, `.renombrar_hermandad`, `.chatlog`, `.buscar`, `.brecha info`, `.filtro recargar`, `.reporte peso`, revisión por pares (v0.2).
 
 ## Requisitos
 
