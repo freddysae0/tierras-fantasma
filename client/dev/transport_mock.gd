@@ -54,7 +54,7 @@ func close() -> void:
 	if _open:
 		_open = false
 		_inbox.clear()
-		disconnected.emit("closed")
+		disconnected.emit(LOCAL_CLOSE)
 
 
 func is_open() -> bool:

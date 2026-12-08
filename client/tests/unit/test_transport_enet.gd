@@ -72,7 +72,7 @@ func test_server_disconnect_is_reported() -> void:
 	_pump_until(func() -> bool: return client.is_open() and server_peer != null)
 	server_peer.peer_disconnect()
 	_pump_until(func() -> bool: return not client_disconnects.is_empty())
-	assert_eq(client_disconnects, ["closed"])
+	assert_eq(client_disconnects, ["server_closed"])
 
 
 ## Runs both ends until [param done] is true (or about 5 seconds pass).

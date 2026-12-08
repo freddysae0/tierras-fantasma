@@ -5,10 +5,11 @@ extends RefCounted
 ## TransportMock (development and tests, never exported).
 ##
 ## Call poll() every frame: signals are emitted from poll(), except
-## close(), which emits disconnected("closed") at once.
+## close(), which emits disconnected(LOCAL_CLOSE) at once.
 
 signal connected
-## [param reason]: "closed", "timeout", "refused", "protocol_error"…
+## [param reason]: LOCAL_CLOSE (we called close()), "server_closed", "timeout",
+## "refused", "protocol_error"…
 signal disconnected(reason: String)
 signal packet_received(opcode: int, payload: PackedByteArray)
 
@@ -16,6 +17,9 @@ signal packet_received(opcode: int, payload: PackedByteArray)
 const CHANNEL_RELIABLE := 0  # ordered and reliable: login, chat, inventory…
 const CHANNEL_MOVEMENT := 1  # unreliable, sequenced: movement input
 const CHANNEL_COUNT := 2
+
+## Reason given when the client itself closes the connection.
+const LOCAL_CLOSE := "local_close"
 
 ## Counters for the F3 overlay and the logs.
 var packets_sent := 0

@@ -6,8 +6,13 @@ extends Node
 const CLIENT_VERSION := "0.0.1"
 const LOCALE := "es"
 const DEBUG_OVERLAY_SCENE := "res://ui/debug_overlay.tscn"
+## Only loaded with --mock, by path: dev/ is not exported, so the release
+## build must never reference it by class name.
+const MOCK_TRANSPORT_SCRIPT := "res://dev/transport_mock.gd"
 
 var args: LaunchArgs
+## The connection in use (authserver for now), or null.
+var transport: Transport
 var _started_msec := 0
 var _stopping := false
 
@@ -33,6 +38,12 @@ func _ready() -> void:
 		add_child(load(DEBUG_OVERLAY_SCENE).instantiate())
 
 
+func _process(_delta: float) -> void:
+	# One place polls the connection; its signals reach the screens from here.
+	if transport != null:
+		transport.poll()
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		quit(0, "window_closed")
@@ -44,11 +55,49 @@ func change_screen(scene_path: String) -> void:
 	get_tree().change_scene_to_file.call_deferred(scene_path)
 
 
+## Creates the connection: the simulated one with --mock, ENet + DTLS otherwise.
+## Its connect and disconnect events go to the log.
+func open_transport() -> Transport:
+	close_transport()
+	if args.use_mock:
+		transport = load(MOCK_TRANSPORT_SCRIPT).new()
+	else:
+		var enet := TransportEnet.new(TLSOptions.client())
+		enet.log_event = Log.warn
+		transport = enet
+	transport.connected.connect(func() -> void: Log.info("net.connected", {"mock": args.use_mock}))
+	transport.disconnected.connect(func(reason: String) -> void: Log.info("net.disconnected", {"reason": reason}))
+	return transport
+
+
+func close_transport() -> void:
+	if transport != null:
+		transport.close()
+		transport = null
+
+
+## With --shots, saves a capture of the current screen as <name>.png.
+## Returns false when not in shots mode or when there is nothing to capture
+## (headless runs have no real viewport texture).
+func take_shot(shot_name: String) -> bool:
+	if args.shots_directory.is_empty():
+		return false
+	if DisplayServer.get_name() == "headless":
+		Log.warn("client.shot_skipped", {"shot": shot_name, "why": "headless"})
+		return false
+	await RenderingServer.frame_post_draw
+	var path := args.shots_directory.path_join(shot_name + ".png")
+	var err := get_viewport().get_texture().get_image().save_png(path)
+	Log.info("client.shot_saved", {"shot": shot_name, "ok": err == OK})
+	return err == OK
+
+
 ## Logs client.stopped and closes the game.
 func quit(exit_code: int = 0, reason: String = "") -> void:
 	if _stopping:
 		return
 	_stopping = true
+	close_transport()
 	Log.info("client.stopped", {
 		"exit_code": exit_code,
 		"reason": reason,

@@ -76,7 +76,7 @@ func poll() -> void:
 				_connecting_since = -1.0
 				connected.emit()
 			ENetConnection.EVENT_DISCONNECT:
-				_drop("closed" if _open else "refused")
+				_drop("server_closed" if _open else "refused")
 			ENetConnection.EVENT_RECEIVE:
 				_receive(event[1])
 
@@ -87,7 +87,7 @@ func close() -> void:
 	var was_open := _open
 	_reset()
 	if was_open:
-		disconnected.emit("closed")
+		disconnected.emit(LOCAL_CLOSE)
 
 
 func is_open() -> bool:
