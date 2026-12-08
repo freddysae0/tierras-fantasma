@@ -1,0 +1,13 @@
+{
+  "notes": "Posición inicial por raza (02-personajes.md, R14; como playercreateinfo). PROVISIONAL: mapa 1 = Sello, 2 = Velo, casilla 32.5, 32.5, igual que el simulador del cliente (client/dev/mock_server.gd), hasta que los sistemas 17 y 22 den las zonas iniciales reales. facing: 0 abajo, 1 izquierda, 2 derecha, 3 arriba. intro_text_id: texto de la introducción al lore de la raza (SMSG_FIRST_LOGIN_INTRO).",
+  "start_positions": [
+    { "race_id": 1, "map_id": 1, "zone_id": 1, "x": 32.5, "y": 32.5, "facing": 0, "intro_text_id": 1 },
+    { "race_id": 2, "map_id": 1, "zone_id": 2, "x": 32.5, "y": 32.5, "facing": 0, "intro_text_id": 2 },
+    { "race_id": 3, "map_id": 1, "zone_id": 3, "x": 32.5, "y": 32.5, "facing": 0, "intro_text_id": 3 },
+    { "race_id": 4, "map_id": 1, "zone_id": 4, "x": 32.5, "y": 32.5, "facing": 0, "intro_text_id": 4 },
+    { "race_id": 5, "map_id": 2, "zone_id": 5, "x": 32.5, "y": 32.5, "facing": 0, "intro_text_id": 5 },
+    { "race_id": 6, "map_id": 2, "zone_id": 6, "x": 32.5, "y": 32.5, "facing": 0, "intro_text_id": 6 },
+    { "race_id": 7, "map_id": 2, "zone_id": 7, "x": 32.5, "y": 32.5, "facing": 0, "intro_text_id": 7 },
+    { "race_id": 8, "map_id": 2, "zone_id": 8, "x": 32.5, "y": 32.5, "facing": 0, "intro_text_id": 8 }
+  ]
+}

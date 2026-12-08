@@ -1,6 +1,6 @@
 # Personajes
 
-> **Estado:** spec, sin implementar. · **Versión del juego:** v0.1 · **Depende de:** cuentas y acceso ([`01-cuentas-y-acceso.md`](01-cuentas-y-acceso.md)), esqueleto del servidor (sesiones y opcodes), mundo por semilla y zonas (`17-mundo-zonas-y-viaje.md`), movimiento libre (ver [`cliente.md`](../arquitectura/cliente.md)), cliente ([`cliente.md`](../arquitectura/cliente.md): selección, creación y carga), contenido de razas y clases ([`razas.md`](../lore/razas.md)).
+> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 · **Depende de:** cuentas y acceso ([`01-cuentas-y-acceso.md`](01-cuentas-y-acceso.md)), esqueleto del servidor (sesiones y opcodes), mundo por semilla y zonas (`17-mundo-zonas-y-viaje.md`), movimiento libre (ver [`cliente.md`](../arquitectura/cliente.md)), cliente ([`cliente.md`](../arquitectura/cliente.md): selección, creación y carga), contenido de razas y clases ([`razas.md`](../lore/razas.md)).
 
 ## Qué es
 Todo lo que pasa entre entrar al reino y estar jugando, y de vuelta: la **lista de personajes** de la cuenta (hasta 10 por reino), la **creación** (raza, y con ella facción; clase; aspecto con capas LPC; nombre), el **borrado** y su recuperación, el **renombrado**, la **entrada al mundo** en la zona inicial de la raza o donde se quedó, el **cierre de sesión** con temporizador como en WoW, la **reconexión** tras un corte y el **guardado periódico**.
@@ -152,7 +152,7 @@ R51. Cada guardado aumenta `save_revision`. Un guardado con una revisión menor 
 | `level` | entero | 1 al crear |
 | `xp` | entero | |
 | `map_id` | entero | Continente |
-| `tile_x`, `tile_y` | entero | Casilla |
+| `position_x`, `position_y` | real | Posición libre en casillas (con decimales) |
 | `facing` | entero | 0 abajo, 1 izquierda, 2 derecha, 3 arriba |
 | `zone_id` | entero | Para la lista de personajes |
 | `online` | booleano | |
@@ -185,7 +185,7 @@ Los demás sistemas (inventario, profesiones, Brechas…) cuelgan sus tablas del
 | `class_template` | `class_id`, `code` (`warrior`, `paladin`, `hunter`, `rogue`, `priest`, `shaman`, `mage`, `warlock`, `druid`, `monk`), `name_text_id`, `enabled` | Clases y cuáles están activas en esta versión |
 | `race_class_allowed` | `race_id`, `class_id`, `reason_text_id` | La tabla de `razas.md`, con el porqué para el tooltip del cliente |
 | `race_appearance_option` | `race_id`, `body_type`, `slot` (`body`, `skin_tone`, `head`, `hair_style`, `hair_color`, `beard`), `option_id`, `asset_ref`, `enabled` | Opciones de aspecto válidas por raza y cuerpo |
-| `player_create_info` | `race_id`, `class_id` (0 = cualquiera), `map_id`, `zone_id`, `tile_x`, `tile_y`, `facing` | Posición inicial (como `playercreateinfo`) |
+| `player_create_info` | `race_id`, `class_id` (0 = cualquiera), `map_id`, `zone_id`, `x`, `y` (reales, en casillas), `facing` | Posición inicial (como `playercreateinfo`) |
 | `rest_area` | `id`, `map_id`, `zone_id`, `kind` (`capital`, `inn`), `x1`, `y1`, `x2`, `y2` | Zonas de salida instantánea |
 | `reserved_name` | `name_key`, `reason` | Nombres reservados |
 | `name_filter_word` | `id`, `pattern_key`, `match` (`exact`, `contains`) | Filtro de nombres (lo mantienen los moderadores) |
@@ -214,7 +214,7 @@ Estados del worldserver: `authenticated` (selección de personaje) e `in_world`.
 | `SMSG_CHAR_RENAME` | servidor → cliente | — | resultado (códigos de nombre o `CHAR_RENAME_NOT_ALLOWED`), nombre final | — |
 | `CMSG_PLAYER_LOGIN` | cliente → servidor | `authenticated` | guid | R28-R29; la sesión antigua de la cuenta ya terminó de guardar (01, R30) |
 | `SMSG_CHARACTER_LOGIN_FAILED` | servidor → cliente | — | motivo: `LOGIN_NO_CHARACTER`, `LOGIN_CHARACTER_BANNED`, `LOGIN_RENAME_REQUIRED`, `LOGIN_TIMEOUT`, `LOGIN_ERROR` | — |
-| `SMSG_LOGIN_VERIFY_WORLD` | servidor → cliente | — | `map_id`, `tile_x`, `tile_y`, `facing` | — |
+| `SMSG_LOGIN_VERIFY_WORLD` | servidor → cliente | — | `map_id` (u16), `x`, `y` (f32, en casillas), `facing` (u8) | — |
 | `SMSG_FIRST_LOGIN_INTRO` | servidor → cliente | — | `race_id`, id del texto de introducción | — |
 | `CMSG_LOGOUT_REQUEST` | cliente → servidor | `in_world` | — | R36-R37; ignora repetidos si ya está en `logging_out` |
 | `SMSG_LOGOUT_RESPONSE` | servidor → cliente | — | resultado: `LOGOUT_OK`, `LOGOUT_IN_COMBAT`, `LOGOUT_BUSY`; `instant`; segundos de espera | — |
@@ -303,6 +303,18 @@ Formato del esqueleto. Solo identificadores internos (`account_id`, `guid`); **n
 - Guardado que llega con una revisión antigua: descartado.
 - Base de datos caída durante un guardado: reintentos, el personaje no sale del mundo sin guardar y salta la alerta.
 - 11 creaciones en una hora: la undécima, `CHAR_CREATE_RATE_LIMITED`.
+
+## Implementación (v0.1)
+
+Código en `server/src/game/systems/s02_characters/` y documento ODD en [`odd/tasks/sistema-02-personajes.md`](../../odd/tasks/sistema-02-personajes.md). Decisiones tomadas al implementar:
+- **Datos:** razas, clases y `race_class_allowed` se leen de `shared/data/characters.json` (el mismo archivo que el cliente; `World.SharedDataDir`). Posiciones iniciales en `server/data/s02_characters/start_positions.json` (provisionales hasta 17 y 22) y nombres reservados y filtro en `server/data/s02_characters/names.json`. Configuración en `worldserver.d/s02_characters.conf.dist` (`Characters.*`).
+- **Tabla:** la `characters` del núcleo se amplía con `02_001_characters.sql` (`name_key` con índice único, aspecto, `faction`, `zone_id`, `at_login`, `state`, `purge_at`, `online`, `save_revision`…) y se añade `account_character_meta` (último personaje y ventana de creaciones). La posición es `position_x`, `position_y` reales.
+- **Aspecto:** componente público `Appearance` en `core/contracts/s02_characters.hpp`, que el 21 lee para `SMSG_OBJECT_CREATE`. `Player::gender` = `body_type`. El contrato `ICharacters` dice si un personaje está en la cuenta atrás de salida (`is_logging_out`) para rechazar movimiento (R38).
+- **Nombres:** tres letras iguales seguidas se miran en minúsculas con tildes, como el simulador del cliente.
+- **Paquete de creación** truncado o con campos de más: la sesión se cierra con `PROTOCOL_ERROR`. Un índice de aspecto fuera de rango responde `CHAR_CREATE_INVALID_APPEARANCE`.
+- **Un personaje por cuenta:** si la cuenta ya está en el mundo desde otra conexión, esa se cierra con `DUPLICATE_LOGIN`, su personaje se guarda y la carga nueva empieza al terminar el guardado.
+- **Los guids** del protocolo son `ObjectGuid` completos (tipo en los 8 bits altos).
+- **Fuera de la v0.1:** recuperar y renombrar (sin opcode todavía), reconexión y permanencia de 20 s tras un corte (R42-R45: al desconectar sale al momento), salida e inactividad (R4, R46), baneo de personaje, reintentos del guardado (R50), `auth.realm_characters` (R16, R24), salida instantánea por permiso (R37), `LOGOUT_BUSY` y los rechazos de borrado por orden o batalla (faltan contratos de 11, 15 y 18).
 
 ## Preguntas abiertas
 1. **Las dos facciones en la misma cuenta:** propongo permitirlo (no hay PvP en tiempo real). Pero un jugador con personajes en los dos bandos puede pasar información de un lado a otro antes de la campana. ¿Lo permitimos, o una cuenta = una facción por reino, como en los reinos PvP de WoW?
