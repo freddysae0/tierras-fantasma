@@ -1,0 +1,10 @@
+{
+  "notes": "Multiplicadores de salud por rango de criatura (docs/sistemas/08-criaturas-y-pnj.md, decisión 5). 08 tiene la tabla completa (daño, experiencia, reaparición); aquí solo lo que afecta a la salud y al maná.",
+  "ranks": [
+    {"rank": 0, "code": "normal", "health_mult": 1.0, "mana_mult": 1.0},
+    {"rank": 1, "code": "elite", "health_mult": 3.0, "mana_mult": 1.5},
+    {"rank": 2, "code": "rare_elite", "health_mult": 4.0, "mana_mult": 1.8},
+    {"rank": 3, "code": "boss", "health_mult": 15.0, "mana_mult": 3.0},
+    {"rank": 4, "code": "rare", "health_mult": 1.5, "mana_mult": 1.2}
+  ]
+}
