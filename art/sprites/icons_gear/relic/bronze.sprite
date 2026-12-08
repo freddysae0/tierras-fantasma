@@ -1,0 +1,52 @@
+id: icon.relic@bronze
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = gear_blue.2
+  b = gear_blue.3
+  c = gear_blue.4
+  d = gear_bronze.0
+  e = gear_bronze.1
+  f = gear_bronze.2
+  g = gear_bronze.3
+  h = gear_bronze.4
+  i = gear_bronze.5
+  j = gear_crimson.1
+  k = gear_crimson.2
+  l = gear_crimson.3
+  m = gear_crimson.4
+  n = gear_crimson.5
+---
+................................
+................................
+...............d................
+..............did...............
+.............dighd..............
+............dddhddddddd.........
+..........ddihhhhhhhhhhdd.......
+........ddihggggggggggghhdd.....
+......ddihggggggggggggggghhdd...
+.....dihfffffffffffffffffffhhd..
+.....deeeeeeeeeeeeeeeeeeeeeeed..
+.....dihhhhhhhhhhhhhhhhhhhhhhd..
+.....dhfnmhggggggggggggfnmhgfd..
+.....dhfmkhggggggggggggfmkhgfd..
+.....dhghhggfffffffffggghhggfd..
+.....dhggggfccccccccchggggggfd..
+.....dhggggfcbbaicbbahgggggffd..
+.....dhggggfcbaiiicbahgggffffd..
+.....dhggggfcbbcicbbahggfffffd..
+.....dhggggfcbbaicbbahfffffffd..
+.....dhggggfcaaacaaaahfffffffd..
+.....dgfeeffgggggggggeeeeeeeed..
+.....dgemlgffffffeeeeeeemlgeed..
+.....dgeljgfffffeeeeeeeeljgeed..
+.....dgeggeeeeeeeeeeeeeeggeeed..
+.....deeeeeeeeeeeeeeeeeeeeeeed..
+....dhggdddddddddddddddddhggd...
+....dgeed...............dgeed...
+.....ddd.................ddd....
+................................
+................................
+................................

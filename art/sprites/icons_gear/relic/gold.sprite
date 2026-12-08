@@ -1,0 +1,52 @@
+id: icon.relic@gold
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = gear_blue.2
+  b = gear_blue.3
+  c = gear_blue.4
+  d = gear_crimson.1
+  e = gear_crimson.2
+  f = gear_crimson.3
+  g = gear_crimson.4
+  h = gear_crimson.5
+  i = gear_gold.0
+  j = gear_gold.1
+  k = gear_gold.2
+  l = gear_gold.3
+  m = gear_gold.4
+  n = gear_gold.5
+---
+................................
+................................
+...............i................
+..............ini...............
+.............inlmi..............
+............iiimiiiiiii.........
+..........iinmmmmmmmmmmii.......
+........iinmlllllllllllmmii.....
+......iinmlllllllllllllllmmii...
+.....inmkkkkkkkkkkkkkkkkkkkmmi..
+.....ijjjjjjjjjjjjjjjjjjjjjjji..
+.....inmmmmmmmmmmmmmmmmmmmmmmi..
+.....imkhgmllllllllllllkhgmlki..
+.....imkgemllllllllllllkgemlki..
+.....imlmmllkkkkkkkkklllmmllki..
+.....imllllkcccccccccmllllllki..
+.....imllllkcbbancbbamlllllkki..
+.....imllllkcbannncbamlllkkkki..
+.....imllllkcbbcncbbamllkkkkki..
+.....imllllkcbbancbbamkkkkkkki..
+.....imllllkcaaacaaaamkkkkkkki..
+.....ilkjjkkllllllllljjjjjjjji..
+.....iljgflkkkkkkjjjjjjjgfljji..
+.....iljfdlkkkkkjjjjjjjjfdljji..
+.....iljlljjjjjjjjjjjjjjlljjji..
+.....ijjjjjjjjjjjjjjjjjjjjjjji..
+....imlliiiiiiiiiiiiiiiiimlli...
+....iljji...............iljji...
+.....iii.................iii....
+................................
+................................
+................................
