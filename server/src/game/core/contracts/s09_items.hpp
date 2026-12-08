@@ -29,6 +29,10 @@ struct ItemInfo {  // read-only view of item_template
     std::uint32_t max_durability = 0;
     std::uint8_t bonding = 0;  // 0 none, 1 on pickup, 2 on equip, 3 quest
     std::uint8_t bag_slots = 0;  // > 0 if it is a bag
+    // --- Added by system 05 (combat): weapons and shields ---
+    std::uint32_t damage_min = 0, damage_max = 0;  // weapons only
+    std::uint32_t weapon_speed_ms = 0;             // 0 = not a weapon
+    std::uint32_t block_value = 0;                 // shields
 };
 
 class IItems {

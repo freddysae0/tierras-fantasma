@@ -119,6 +119,24 @@ enum class ObjectType : std::uint8_t {
     OBJECT_GAMEOBJECT = 3,
 };
 
+// Resultado de un golpe en SMSG_DAMAGE_LOG (05-combate.md, decisión 13). Los hechizos usan NORMAL o CRIT.
+enum class AttackHitResult : std::uint8_t {
+    HIT_MISS = 0,
+    HIT_DODGE = 1,
+    HIT_PARRY = 2,
+    HIT_BLOCK = 3,
+    HIT_CRIT = 4,
+    HIT_NORMAL = 5,
+};
+
+// Motivo de SMSG_ATTACK_SWING_ERROR (05-combate.md). NOT_IN_RANGE se envía como mucho una vez por segundo.
+enum class AttackSwingError : std::uint8_t {
+    SWING_NOT_IN_RANGE = 0,
+    SWING_DEAD_TARGET = 1,
+    SWING_CANT_ATTACK = 2,
+    SWING_NO_RANGED_WEAPON = 3,
+};
+
 // Motivo de SMSG_INVENTORY_ERROR (10-inventario-y-equipo.md, R25). Los textos para el jugador van en la tabla de textos del cliente.
 enum class InventoryError : std::uint8_t {
     INV_ITEM_NOT_FOUND = 0,
@@ -170,6 +188,14 @@ enum class Opcode : std::uint16_t {
     SMSG_MOVE_UPDATE = 0x0062,  // worldserver · guid:u64, x:f32, y:f32, facing:u8, moving:u8, server_tick:u32
     CMSG_MOVE_INPUT = 0x0070,  // worldserver · sequence:u32, direction:u8
     SMSG_MOVE_ACK = 0x0071,  // worldserver · sequence:u32, x:f32, y:f32, speed:f32
+    CMSG_SET_SELECTION = 0x0500,  // worldserver · target_guid:u64
+    CMSG_ATTACK_START = 0x0501,  // worldserver · target_guid:u64, ranged:u8
+    CMSG_ATTACK_STOP = 0x0502,  // worldserver · sin campos
+    SMSG_ATTACK_START = 0x0503,  // worldserver · attacker_guid:u64, victim_guid:u64
+    SMSG_ATTACK_STOP = 0x0504,  // worldserver · attacker_guid:u64, victim_guid:u64
+    SMSG_DAMAGE_LOG = 0x0505,  // worldserver · attacker_guid:u64, victim_guid:u64, spell_id:u32, amount:u32, school:u8, hit_result:AttackHitResult, critical:u8, blocked:u32, overkill:u32
+    SMSG_ATTACK_SWING_ERROR = 0x0506,  // worldserver · reason:AttackSwingError
+    SMSG_COMBAT_STATE = 0x0507,  // worldserver · in_combat:u8
     SMSG_INVENTORY_FULL = 0x0A00,  // worldserver · containers:[container:u8, size:u8], slots:[container:u8, slot:u8, item_guid:u64, item_id:u32, count:u32]
     SMSG_INVENTORY_UPDATE = 0x0A01,  // worldserver · request_id:u32, containers:[container:u8, size:u8], slots:[container:u8, slot:u8, item_guid:u64, item_id:u32, count:u32]
     SMSG_INVENTORY_ERROR = 0x0A02,  // worldserver · request_id:u32, error:InventoryError
@@ -214,6 +240,14 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::SMSG_MOVE_UPDATE: return 2;
         case Opcode::CMSG_MOVE_INPUT: return 2;
         case Opcode::SMSG_MOVE_ACK: return 2;
+        case Opcode::CMSG_SET_SELECTION: return 2;
+        case Opcode::CMSG_ATTACK_START: return 2;
+        case Opcode::CMSG_ATTACK_STOP: return 2;
+        case Opcode::SMSG_ATTACK_START: return 2;
+        case Opcode::SMSG_ATTACK_STOP: return 2;
+        case Opcode::SMSG_DAMAGE_LOG: return 2;
+        case Opcode::SMSG_ATTACK_SWING_ERROR: return 2;
+        case Opcode::SMSG_COMBAT_STATE: return 2;
         case Opcode::SMSG_INVENTORY_FULL: return 2;
         case Opcode::SMSG_INVENTORY_UPDATE: return 2;
         case Opcode::SMSG_INVENTORY_ERROR: return 2;
@@ -258,6 +292,14 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::SMSG_MOVE_UPDATE: return "SMSG_MOVE_UPDATE";
         case Opcode::CMSG_MOVE_INPUT: return "CMSG_MOVE_INPUT";
         case Opcode::SMSG_MOVE_ACK: return "SMSG_MOVE_ACK";
+        case Opcode::CMSG_SET_SELECTION: return "CMSG_SET_SELECTION";
+        case Opcode::CMSG_ATTACK_START: return "CMSG_ATTACK_START";
+        case Opcode::CMSG_ATTACK_STOP: return "CMSG_ATTACK_STOP";
+        case Opcode::SMSG_ATTACK_START: return "SMSG_ATTACK_START";
+        case Opcode::SMSG_ATTACK_STOP: return "SMSG_ATTACK_STOP";
+        case Opcode::SMSG_DAMAGE_LOG: return "SMSG_DAMAGE_LOG";
+        case Opcode::SMSG_ATTACK_SWING_ERROR: return "SMSG_ATTACK_SWING_ERROR";
+        case Opcode::SMSG_COMBAT_STATE: return "SMSG_COMBAT_STATE";
         case Opcode::SMSG_INVENTORY_FULL: return "SMSG_INVENTORY_FULL";
         case Opcode::SMSG_INVENTORY_UPDATE: return "SMSG_INVENTORY_UPDATE";
         case Opcode::SMSG_INVENTORY_ERROR: return "SMSG_INVENTORY_ERROR";
