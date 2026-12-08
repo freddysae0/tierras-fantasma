@@ -38,7 +38,8 @@ private:
     ScheduleSettings settings_;
 };
 
-// Parses "0,6,12,18" into hours; ignores invalid entries.
-std::vector<int> parse_hour_list(const std::string& text);
+// Parses "0,6,12,18" into integers in [low, high]; ignores invalid entries.
+std::vector<int> parse_int_list(const std::string& text, int low, int high);
+inline std::vector<int> parse_hour_list(const std::string& text) { return parse_int_list(text, 0, 23); }
 
 }  // namespace tf::breaches

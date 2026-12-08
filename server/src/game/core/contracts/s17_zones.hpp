@@ -31,6 +31,9 @@ public:
     virtual bool pvp_allowed(const Player& attacker, const Player& victim) const = 0;
     // Server-side teleport (hearthstone, GM, graveyard). Publishes EntityMoved.
     virtual bool teleport(Player& player, const Position& destination) = 0;
+    // Added by 18 (R7: only discovered regions can be chosen). Not pure so 17
+    // keeps compiling until it overrides it; the default lets everything through.
+    virtual bool region_discovered(const Player& /*player*/, std::uint32_t /*region_id*/) const { return true; }
 };
 
 }  // namespace tf

@@ -70,14 +70,14 @@ std::string BellSchedule::local_hhmm(std::int64_t utc) const {
     return text;
 }
 
-std::vector<int> parse_hour_list(const std::string& text) {
+std::vector<int> parse_int_list(const std::string& text, int low, int high) {
     std::vector<int> hours;
     std::stringstream stream(text);
     std::string item;
     while (std::getline(stream, item, ',')) {
         try {
             const int hour = std::stoi(item);
-            if (hour >= 0 && hour < 24) hours.push_back(hour);
+            if (hour >= low && hour <= high) hours.push_back(hour);
         } catch (...) {
         }
     }

@@ -67,5 +67,8 @@ struct AccountSanctioned { std::uint32_t account_id; std::uint8_t kind; };  // 1
 
 // --- Breaches (18) ---------------------------------------------------------
 struct BreachBattleResolved { std::uint64_t battle_id; };               // 18
+struct HonorableKill { ObjectGuid killer; ObjectGuid victim; std::uint32_t honor; };  // 18 (honor may be 0 by diminishing returns)
+// Two characters killed each other too often (18 R44): 19 may turn it into a moderation alert.
+struct PvpKillTradeSuspected { ObjectGuid a; ObjectGuid b; std::uint32_t kills_24h; };  // 18
 
 }  // namespace tf

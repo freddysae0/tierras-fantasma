@@ -1,0 +1,35 @@
+###############################################################################
+# s18_breaches.conf.dist · Brechas y JcJ (docs/sistemas/18-brechas-y-jcj.md)
+###############################################################################
+
+# Horas locales de las campanas, separadas por comas (decidido: 0,6,12,18).
+Breaches.BellHours = 0,6,12,18
+
+# Zona horaria de las campanas: desplazamiento de invierno respecto a UTC, en
+# minutos, y si se aplica el horario de verano de la UE (último domingo de
+# marzo y de octubre a la 01:00 UTC). Europe/Madrid = 60 y 1.
+Breaches.UtcOffsetMinutes = 60
+Breaches.EuSummerTime = 1
+
+# Minutos antes de la campana en los que se bloquean las elecciones (R3).
+Breaches.LockMinutes = 5
+
+# Avisos de campana, en minutos antes (R4).
+Breaches.WarningMinutes = 30,15,5
+
+# Nivel mínimo para elegir (R5).
+Breaches.MinLevel = 10
+
+# Segundos entre dos cambios de elección y entre dos consultas de estado (R5).
+Breaches.ChoiceCooldownSeconds = 10
+Breaches.StateCooldownSeconds = 5
+
+# Minutos en el mundo en las 24 horas anteriores para cobrar recompensas (R30).
+Breaches.MinOnlineMinutes = 10
+
+# Batallas cuya crónica se puede pedir desde el juego (R33).
+Breaches.ChronicleHistory = 28
+
+# Semilla del mundo para el azar de las batallas. 0 = la del generador del
+# mundo (ITerrain, mapa 0).
+Breaches.WorldSeed = 0

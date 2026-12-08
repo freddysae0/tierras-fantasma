@@ -1,5 +1,5 @@
 {
-  "notes": "Plantillas de la crónica v0.1 (R31). situation: intro, flip, hold, close_call, no_attack, turnout, names. side: any, seal o veil (para flip, el bando que gana). Huecos: {hora}, {brecha}, {ganador}, {perdedor}, {sello}, {velo}, {nombres}. Se elige con la semilla de la batalla según weight.",
+  "notes": "Plantillas de la crónica v0.1 (R31). situation: intro, flip, hold, close_call, no_attack, turnout, names, bell_warning (aviso por el chat, R4). side: any, seal o veil (para flip, el bando que gana). Huecos: {hora}, {brecha}, {ganador}, {perdedor}, {sello}, {velo}, {nombres}, {minutos}. Se elige con la semilla de la batalla según weight.",
   "factions": { "seal": "el Sello", "veil": "el Velo" },
   "phrases": [
     { "situation": "intro", "side": "any", "weight": 3, "text": "Sonó la campana de las {hora} y el Velo tembló en toda la frontera." },
@@ -15,6 +15,7 @@
     { "situation": "no_attack", "side": "any", "weight": 1, "text": "Ninguna Brecha fue atacada: los campos callaron hasta la próxima campana." },
     { "situation": "turnout", "side": "any", "weight": 2, "text": "Acudieron {sello} del Sello y {velo} del Velo." },
     { "situation": "turnout", "side": "any", "weight": 1, "text": "Se contaron {sello} estandartes del Sello y {velo} del Velo en la frontera." },
-    { "situation": "names", "side": "any", "weight": 1, "text": "Entre los que quisieron ser nombrados: {nombres}." }
+    { "situation": "names", "side": "any", "weight": 1, "text": "Entre los que quisieron ser nombrados: {nombres}." },
+    { "situation": "bell_warning", "side": "any", "weight": 1, "text": "Faltan {minutos} minutos para la campana de las Brechas." }
   ]
 }
