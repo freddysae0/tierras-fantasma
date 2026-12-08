@@ -42,21 +42,22 @@ class Pair:
     b_shadow: str | None  # B right under A
     b_edge: str | None = None  # B next to A on the other sides
     fringe: str | None = None  # blades of A that stick out over B (grass)
+    name: str | None = None    # catalog id when it is not "<upper>_<lower>"
 
     @property
     def id(self) -> str:
-        return f"{self.upper}_{self.lower}"
+        return self.name or f"{self.upper}_{self.lower}"
 
 
 PAIRS = [
     Pair("grass", "dirt", ["grass.1"], "grass.3", "dirt.2", fringe="grass.1"),
     Pair("grass", "sand", ["grass.1"], "grass.3", "sand.1", fringe="grass.1"),
     Pair("sand", "water_shallow", ["sand.1"], "sand.4", "water.2", "water.4"),
-    Pair("water_shallow", "water_deep", ["water.4"], "water.4", "water.0"),
+    Pair("water_shallow", "water_deep", ["water.4"], "water.4", "water.0", name="water_shallow_deep"),
     Pair("grass", "rock", ["grass.1"], "grass.3", "rock.1", fringe="grass.1"),
     Pair("grass", "cobble", ["grass.1"], "grass.3", "rock.1", fringe="grass.1"),
     Pair("grass", "farmland", ["grass.1"], "grass.3", "dirt.1", fringe="grass.1"),
-    Pair("grass", "breach_ground", ["grass.1"], "grass.3", "dirt.0", fringe="grass.1"),
+    Pair("grass", "breach_ground", ["grass.1"], "grass.3", "dirt.0", fringe="grass.1", name="grass_breach"),
     Pair("grass", "water_shallow", ["dirt.3", "dirt.1"], "grass.3", "water.2", "water.4"),
 ]
 

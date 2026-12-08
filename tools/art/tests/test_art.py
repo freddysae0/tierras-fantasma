@@ -118,6 +118,11 @@ class Catalog(unittest.TestCase):
         self.assertEqual(count_done("nature.oak", passing), 2)
         self.assertEqual(count_done("terrain.water", passing), 1)
 
+    def test_animated_variants_count_once_unless_the_row_counts_frames(self):
+        passing = ["terrain.t.x@0#0", "terrain.t.x@0#1", "terrain.t.x@1#0", "terrain.t.x@1#1"]
+        self.assertEqual(count_done("terrain.t.x", passing, frames_count=False), 2)
+        self.assertEqual(count_done("terrain.t.x", passing, frames_count=True), 4)
+
 
 if __name__ == "__main__":
     unittest.main()

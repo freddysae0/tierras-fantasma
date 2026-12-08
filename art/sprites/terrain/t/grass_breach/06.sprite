@@ -1,0 +1,46 @@
+id: terrain.t.grass_breach@6
+size: 32x32
+kind: tile
+tags: transition
+legend:
+  a = dirt.0
+  b = dirt.1
+  c = dirt.2
+  d = grass.1
+  e = grass.2
+  f = grass.3
+  g = veil.2
+  h = veil.3
+---
+bbcccccccccbbbbbbbfeeeeeeeeeeeee
+bbbbcccccbbbbbbbbdfeeeeeeeeeeeee
+bbbbbbbbbbbbbbbbbbfeeeeeeeeeeeee
+bbbbbbbbbbbbbbbbbbfeeeeeeeeeeeee
+bbbbbbbbbbbbbbbbbbfeeeeeeeeeeeee
+bbbbbbbbbbbbbbbbbdfeeeeeeeeeeeee
+bbbbbbbbbbbbbbbbbffeeefeeeeeeeee
+bbbbbbbbbbbbbbbdfeefefeeeeeeeeee
+bbbbbbbbbbbbbbbfeeeedeeeeeeeeeee
+bbbbbbbbbbbbbbfeeeeeeeeeeeeeeeee
+bbbbbbbbbbbbbfeeeeeeeeeeeeeeeeee
+bbbbbbbbbbbbbfeeeeeeeeeeeeeeeeee
+bbbbbbbbbbbbfeeeeeeeeeeeeeeeeeee
+bbbbbbbbbbbbfeeeeeeeeeeeeeeeeddd
+bbbbbbbbbbdfeeeeeeeeeeeeeeeedada
+bbbbbbbbbbbfeeeeeeeeeeeeeeedabbb
+bcccccbbbbbfeeeeeeeeeeeeeefabbbb
+cccccccbbdfeeeeeeeeeeeeeeedbbbbb
+ccccccccbbfeeeeeeeeeeeedddabbbbb
+ccccccffbfeeeeeeeeeeeefdaabbbbbc
+ffffffeefeeeeeeeeeeeeedbbbbbbbbc
+eeedeeeeeeeeeeeeeeeeefabbbbbbbbb
+eeeeeeeeeeeeeeeeeeeeefdbbbbbbbbb
+eeeeeeeeeeeeeeeeeeeeedbbbbbbbbbb
+eeeeeeeeeeeeeeeeeeeefabbbbbbbbbb
+eeeeeeeeeeeeeeeeeeeefdbbbbbbbbbb
+eefeeefeeeeeeeeeeeeedbbbbbbbbbbb
+eeefefeeeeeeeeeeeeddabbbbbbbbbbb
+eeeedeeeeeeeeeeeddaabbbbbbbbbbbb
+eeeeeeeeeeeeeeedadbbbbbbbbbbbbbb
+eeeeeeeeeeeeeedahhgbbbbbbbbbbbbb
+eeeeeeeeeeeeedabbahgbbbbbbbbbbbb

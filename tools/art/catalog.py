@@ -28,6 +28,7 @@ class Row:
     units: int
     version: str   # "0.1", "0.2", "0.3" or "+"
     units_v01: int  # how many of the units are needed already in v0.1
+    frames_count: bool = False  # the units column counts animation frames
 
 
 def parse_catalog(text: str) -> list[Row]:
@@ -47,7 +48,7 @@ def parse_catalog(text: str) -> list[Row]:
         units_v01 = 0
         if version == "0.1":
             units_v01 = int(partial.group(1)) if partial else units
-        rows.append(Row(group, cells[0], cells[1], units, version, units_v01))
+        rows.append(Row(group, cells[0], cells[1], units, version, units_v01, "fotograma" in cells[3]))
     return rows
 
 
@@ -60,9 +61,14 @@ def done_outputs() -> dict[str, int]:
     return {"__all__": passing}  # resolved per row in count_done
 
 
-def count_done(row_id: str, passing: list[str]) -> int:
+def count_done(row_id: str, passing: list[str], frames_count: bool = True) -> int:
+    """Passing outputs of a catalog row. Frames (#n) count as units only when the
+    row counts frames ("4 fotogramas"); otherwise an animated tile counts once."""
     pattern = re.compile(rf"^{re.escape(row_id)}([@#].*)?$")
-    return sum(1 for name in passing if pattern.match(name))
+    names = [n for n in passing if pattern.match(n)]
+    if not frames_count:
+        names = {n.split("#")[0] for n in names}
+    return len(names)
 
 
 def main() -> int:
@@ -74,8 +80,8 @@ def main() -> int:
 
     if "--todo" in sys.argv:
         for row in rows:
-            if row.units_v01 and count_done(row.id, passing) < row.units_v01:
-                print(f"{row.id:32} {count_done(row.id, passing):>3}/{row.units_v01:<3} {row.description}")
+            if row.units_v01 and count_done(row.id, passing, row.frames_count) < row.units_v01:
+                print(f"{row.id:32} {count_done(row.id, passing, row.frames_count):>3}/{row.units_v01:<3} {row.description}")
         return 0
 
     print(f"{'Grupo':34} {'v0.1':>6} {'hecho':>6} {'total':>7} {'hecho':>6}")
@@ -83,8 +89,8 @@ def main() -> int:
     for group, items in groups.items():
         v01 = sum(r.units_v01 for r in items)
         total = sum(r.units for r in items)
-        done_v01 = sum(min(count_done(r.id, passing), r.units_v01) for r in items)
-        done = sum(min(count_done(r.id, passing), r.units) for r in items)
+        done_v01 = sum(min(count_done(r.id, passing, r.frames_count), r.units_v01) for r in items)
+        done = sum(min(count_done(r.id, passing, r.frames_count), r.units) for r in items)
         sums = [a + b for a, b in zip(sums, (v01, done_v01, total, done))]
         print(f"{group:34} {v01:>6} {done_v01:>6} {total:>7} {done:>6}")
     print(f"{'Total':34} {sums[0]:>6} {sums[1]:>6} {sums[2]:>7} {sums[3]:>6}")
