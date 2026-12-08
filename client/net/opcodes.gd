@@ -210,6 +210,30 @@ enum BattleChoiceResult { BATTLE_CHOICE_OK = 0, BATTLE_CHOICE_LOCKED = 1, BATTLE
 ## Motivo de un cambio de honor en SMSG_HONOR_UPDATE.
 enum HonorSource { HONOR_SOURCE_NONE = 0, HONOR_SOURCE_BATTLE = 1, HONOR_SOURCE_KILL = 2, HONOR_SOURCE_DISHONOR = 3, HONOR_SOURCE_OTHER = 4 }
 
+## Categoría de un ticket de ayuda (19-gm-y-moderacion.md R18). AUTO_REPORT solo lo usa el servidor.
+enum GmTicketCategory { TICKET_CAT_STUCK = 0, TICKET_CAT_BUG = 1, TICKET_CAT_HARASSMENT = 2, TICKET_CAT_CHEATING = 3, TICKET_CAT_ACCOUNT = 4, TICKET_CAT_CHILD_SAFETY = 5, TICKET_CAT_OTHER = 6, TICKET_CAT_AUTO_REPORT = 7 }
+
+## Respuesta a las peticiones de ticket del jugador (R18-R22).
+enum GmTicketResult { GMTICKET_OK = 0, GMTICKET_ALREADY_OPEN = 1, GMTICKET_DAILY_LIMIT = 2, GMTICKET_INVALID_TEXT = 3, GMTICKET_INVALID_CATEGORY = 4, GMTICKET_NOT_FOUND = 5 }
+
+## Estado de un ticket (R21).
+enum GmTicketStatus { TICKET_STATUS_OPEN = 0, TICKET_STATUS_ASSIGNED = 1, TICKET_STATUS_ANSWERED = 2, TICKET_STATUS_ESCALATED = 3, TICKET_STATUS_CLOSED = 4 }
+
+## Categoría de un reporte de jugador (fuera del chat; los del chat van por CMSG_CHAT_REPORT de 14).
+enum ReportCategory { REPORT_CAT_OFFENSIVE_NAME = 0, REPORT_CAT_CHEATING = 1, REPORT_CAT_HARASSMENT = 2, REPORT_CAT_BOT = 3, REPORT_CAT_CHILD_SAFETY = 4, REPORT_CAT_OTHER = 5 }
+
+## Respuesta a CMSG_REPORT_PLAYER.
+enum ReportResult { REPORT_RECEIVED = 0, REPORT_INVALID_TARGET = 1, REPORT_ALREADY_REPORTED = 2, REPORT_THROTTLED = 3, REPORT_INVALID_CATEGORY = 4 }
+
+## Resultado de un comando de GM (SMSG_GM_COMMAND_RESULT). Un comando sin permiso responde UNKNOWN, igual que uno que no existe (R4).
+enum GmCommandResult { GM_COMMAND_OK = 0, GM_COMMAND_UNKNOWN = 1, GM_COMMAND_FAILED = 2 }
+
+## Tipo de SMSG_GM_MESSAGE: anuncio a todo el reino, aviso al jugador, alerta para el equipo, aviso de teletransporte o de que un GM respondió.
+enum GmMessageKind { GM_MESSAGE_ANNOUNCEMENT = 0, GM_MESSAGE_WARNING = 1, GM_MESSAGE_STAFF_ALERT = 2, GM_MESSAGE_INFO = 3 }
+
+## Tipo de sanción (SMSG_SANCTION_NOTICE).
+enum SanctionKindWire { SANCTION_WARNING = 0, SANCTION_MUTE = 1, SANCTION_SUSPENSION = 2, SANCTION_BAN = 3, SANCTION_KICK = 4 }
+
 ## Resultado de CMSG_SET_TITLE (20-progresion-extra.md, R11).
 enum TitleResult { TITLE_OK = 0, TITLE_NOT_OWNED = 1, TITLE_RATE_LIMITED = 2 }
 
@@ -451,6 +475,22 @@ const SMSG_BATTLE_CHRONICLE := 0x1208  # worldserver
 const SMSG_HONOR_UPDATE := 0x1209  # worldserver
 const SMSG_BATTLE_BELL_WARNING := 0x120A  # worldserver
 const CMSG_SET_CHRONICLE_OPT_IN := 0x120B  # worldserver
+const CMSG_GMTICKET_CREATE := 0x1300  # worldserver
+const SMSG_GMTICKET_RESULT := 0x1301  # worldserver
+const CMSG_GMTICKET_UPDATE_TEXT := 0x1302  # worldserver
+const CMSG_GMTICKET_DELETE := 0x1303  # worldserver
+const CMSG_GMTICKET_GET := 0x1304  # worldserver
+const SMSG_GMTICKET_STATUS := 0x1305  # worldserver
+const SMSG_GMTICKET_RESPONSE := 0x1306  # worldserver
+const CMSG_GMTICKET_NEED_MORE_HELP := 0x1307  # worldserver
+const CMSG_REPORT_PLAYER := 0x1310  # worldserver
+const SMSG_REPORT_RESULT := 0x1311  # worldserver
+const SMSG_GM_MESSAGE := 0x1320  # worldserver
+const SMSG_GM_COMMAND_RESULT := 0x1321  # worldserver
+const SMSG_SANCTION_NOTICE := 0x1322  # worldserver
+const SMSG_FROZEN_STATE := 0x1323  # worldserver
+const SMSG_GM_SUMMON_REQUEST := 0x1324  # worldserver
+const CMSG_GM_SUMMON_RESPONSE := 0x1325  # worldserver
 const CMSG_ACHIEVEMENT_LIST_QUERY := 0x1401  # worldserver
 const SMSG_ALL_ACHIEVEMENTS := 0x1402  # worldserver
 const SMSG_CRITERIA_UPDATE := 0x1403  # worldserver
@@ -699,6 +739,22 @@ const NAMES := {
 	SMSG_HONOR_UPDATE: "SMSG_HONOR_UPDATE",
 	SMSG_BATTLE_BELL_WARNING: "SMSG_BATTLE_BELL_WARNING",
 	CMSG_SET_CHRONICLE_OPT_IN: "CMSG_SET_CHRONICLE_OPT_IN",
+	CMSG_GMTICKET_CREATE: "CMSG_GMTICKET_CREATE",
+	SMSG_GMTICKET_RESULT: "SMSG_GMTICKET_RESULT",
+	CMSG_GMTICKET_UPDATE_TEXT: "CMSG_GMTICKET_UPDATE_TEXT",
+	CMSG_GMTICKET_DELETE: "CMSG_GMTICKET_DELETE",
+	CMSG_GMTICKET_GET: "CMSG_GMTICKET_GET",
+	SMSG_GMTICKET_STATUS: "SMSG_GMTICKET_STATUS",
+	SMSG_GMTICKET_RESPONSE: "SMSG_GMTICKET_RESPONSE",
+	CMSG_GMTICKET_NEED_MORE_HELP: "CMSG_GMTICKET_NEED_MORE_HELP",
+	CMSG_REPORT_PLAYER: "CMSG_REPORT_PLAYER",
+	SMSG_REPORT_RESULT: "SMSG_REPORT_RESULT",
+	SMSG_GM_MESSAGE: "SMSG_GM_MESSAGE",
+	SMSG_GM_COMMAND_RESULT: "SMSG_GM_COMMAND_RESULT",
+	SMSG_SANCTION_NOTICE: "SMSG_SANCTION_NOTICE",
+	SMSG_FROZEN_STATE: "SMSG_FROZEN_STATE",
+	SMSG_GM_SUMMON_REQUEST: "SMSG_GM_SUMMON_REQUEST",
+	CMSG_GM_SUMMON_RESPONSE: "CMSG_GM_SUMMON_RESPONSE",
 	CMSG_ACHIEVEMENT_LIST_QUERY: "CMSG_ACHIEVEMENT_LIST_QUERY",
 	SMSG_ALL_ACHIEVEMENTS: "SMSG_ALL_ACHIEVEMENTS",
 	SMSG_CRITERIA_UPDATE: "SMSG_CRITERIA_UPDATE",
@@ -948,6 +1004,22 @@ const MIN_STATE := {
 	SMSG_HONOR_UPDATE: STATE_IN_WORLD,
 	SMSG_BATTLE_BELL_WARNING: STATE_IN_WORLD,
 	CMSG_SET_CHRONICLE_OPT_IN: STATE_IN_WORLD,
+	CMSG_GMTICKET_CREATE: STATE_IN_WORLD,
+	SMSG_GMTICKET_RESULT: STATE_IN_WORLD,
+	CMSG_GMTICKET_UPDATE_TEXT: STATE_IN_WORLD,
+	CMSG_GMTICKET_DELETE: STATE_IN_WORLD,
+	CMSG_GMTICKET_GET: STATE_IN_WORLD,
+	SMSG_GMTICKET_STATUS: STATE_IN_WORLD,
+	SMSG_GMTICKET_RESPONSE: STATE_IN_WORLD,
+	CMSG_GMTICKET_NEED_MORE_HELP: STATE_IN_WORLD,
+	CMSG_REPORT_PLAYER: STATE_IN_WORLD,
+	SMSG_REPORT_RESULT: STATE_IN_WORLD,
+	SMSG_GM_MESSAGE: STATE_IN_WORLD,
+	SMSG_GM_COMMAND_RESULT: STATE_IN_WORLD,
+	SMSG_SANCTION_NOTICE: STATE_IN_WORLD,
+	SMSG_FROZEN_STATE: STATE_IN_WORLD,
+	SMSG_GM_SUMMON_REQUEST: STATE_IN_WORLD,
+	CMSG_GM_SUMMON_RESPONSE: STATE_IN_WORLD,
 	CMSG_ACHIEVEMENT_LIST_QUERY: STATE_IN_WORLD,
 	SMSG_ALL_ACHIEVEMENTS: STATE_IN_WORLD,
 	SMSG_CRITERIA_UPDATE: STATE_IN_WORLD,
@@ -1197,6 +1269,22 @@ const SERVICE := {
 	SMSG_HONOR_UPDATE: "worldserver",
 	SMSG_BATTLE_BELL_WARNING: "worldserver",
 	CMSG_SET_CHRONICLE_OPT_IN: "worldserver",
+	CMSG_GMTICKET_CREATE: "worldserver",
+	SMSG_GMTICKET_RESULT: "worldserver",
+	CMSG_GMTICKET_UPDATE_TEXT: "worldserver",
+	CMSG_GMTICKET_DELETE: "worldserver",
+	CMSG_GMTICKET_GET: "worldserver",
+	SMSG_GMTICKET_STATUS: "worldserver",
+	SMSG_GMTICKET_RESPONSE: "worldserver",
+	CMSG_GMTICKET_NEED_MORE_HELP: "worldserver",
+	CMSG_REPORT_PLAYER: "worldserver",
+	SMSG_REPORT_RESULT: "worldserver",
+	SMSG_GM_MESSAGE: "worldserver",
+	SMSG_GM_COMMAND_RESULT: "worldserver",
+	SMSG_SANCTION_NOTICE: "worldserver",
+	SMSG_FROZEN_STATE: "worldserver",
+	SMSG_GM_SUMMON_REQUEST: "worldserver",
+	CMSG_GM_SUMMON_RESPONSE: "worldserver",
 	CMSG_ACHIEVEMENT_LIST_QUERY: "worldserver",
 	SMSG_ALL_ACHIEVEMENTS: "worldserver",
 	SMSG_CRITERIA_UPDATE: "worldserver",
@@ -1446,6 +1534,22 @@ const FIELDS := {
 	SMSG_HONOR_UPDATE: [["honor_total", "u32"], ["honor_season", "u32"], ["honorable_kills_total", "u32"], ["honorable_kills_today", "u32"], ["delta", "i32"], ["source", "u8"], ["victim_name", "string"], ["dr_percent", "u8"]],
 	SMSG_BATTLE_BELL_WARNING: [["minutes_left", "u8"]],
 	CMSG_SET_CHRONICLE_OPT_IN: [["enabled", "u8"]],
+	CMSG_GMTICKET_CREATE: [["category", "u8"], ["text", "string"]],
+	SMSG_GMTICKET_RESULT: [["result", "u8"], ["ticket_id", "u32"]],
+	CMSG_GMTICKET_UPDATE_TEXT: [["text", "string"]],
+	CMSG_GMTICKET_DELETE: [],
+	CMSG_GMTICKET_GET: [],
+	SMSG_GMTICKET_STATUS: [["has_ticket", "u8"], ["ticket_id", "u32"], ["status", "u8"], ["category", "u8"], ["position_in_queue", "u16"], ["created_at", "u64"]],
+	SMSG_GMTICKET_RESPONSE: [["ticket_id", "u32"], ["response", "string"]],
+	CMSG_GMTICKET_NEED_MORE_HELP: [["ticket_id", "u32"]],
+	CMSG_REPORT_PLAYER: [["target_guid", "u64"], ["category", "u8"], ["comment", "string"]],
+	SMSG_REPORT_RESULT: [["result", "u8"]],
+	SMSG_GM_MESSAGE: [["kind", "u8"], ["text", "string"]],
+	SMSG_GM_COMMAND_RESULT: [["command", "string"], ["result", "u8"], ["text", "string"]],
+	SMSG_SANCTION_NOTICE: [["kind", "u8"], ["player_reason", "string"], ["ends_at", "u64"]],
+	SMSG_FROZEN_STATE: [["frozen", "u8"]],
+	SMSG_GM_SUMMON_REQUEST: [["gm_name", "string"], ["expires_in_s", "u16"]],
+	CMSG_GM_SUMMON_RESPONSE: [["accept", "u8"]],
 	CMSG_ACHIEVEMENT_LIST_QUERY: [["character_guid", "u64"]],
 	SMSG_ALL_ACHIEVEMENTS: [["character_guid", "u64"], ["total_points", "u32"], ["final", "u8"], ["achievements", "array", [["achievement_id", "u32"], ["earned_at", "u64"]]]],
 	SMSG_CRITERIA_UPDATE: [["criteria", "array", [["criteria_id", "u32"], ["counter", "u32"]]]],

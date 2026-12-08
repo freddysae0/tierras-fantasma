@@ -772,6 +772,80 @@ enum class HonorSource : std::uint8_t {
     HONOR_SOURCE_OTHER = 4,
 };
 
+// Categoría de un ticket de ayuda (19-gm-y-moderacion.md R18). AUTO_REPORT solo lo usa el servidor.
+enum class GmTicketCategory : std::uint8_t {
+    TICKET_CAT_STUCK = 0,
+    TICKET_CAT_BUG = 1,
+    TICKET_CAT_HARASSMENT = 2,
+    TICKET_CAT_CHEATING = 3,
+    TICKET_CAT_ACCOUNT = 4,
+    TICKET_CAT_CHILD_SAFETY = 5,
+    TICKET_CAT_OTHER = 6,
+    TICKET_CAT_AUTO_REPORT = 7,
+};
+
+// Respuesta a las peticiones de ticket del jugador (R18-R22).
+enum class GmTicketResult : std::uint8_t {
+    GMTICKET_OK = 0,
+    GMTICKET_ALREADY_OPEN = 1,
+    GMTICKET_DAILY_LIMIT = 2,
+    GMTICKET_INVALID_TEXT = 3,
+    GMTICKET_INVALID_CATEGORY = 4,
+    GMTICKET_NOT_FOUND = 5,
+};
+
+// Estado de un ticket (R21).
+enum class GmTicketStatus : std::uint8_t {
+    TICKET_STATUS_OPEN = 0,
+    TICKET_STATUS_ASSIGNED = 1,
+    TICKET_STATUS_ANSWERED = 2,
+    TICKET_STATUS_ESCALATED = 3,
+    TICKET_STATUS_CLOSED = 4,
+};
+
+// Categoría de un reporte de jugador (fuera del chat; los del chat van por CMSG_CHAT_REPORT de 14).
+enum class ReportCategory : std::uint8_t {
+    REPORT_CAT_OFFENSIVE_NAME = 0,
+    REPORT_CAT_CHEATING = 1,
+    REPORT_CAT_HARASSMENT = 2,
+    REPORT_CAT_BOT = 3,
+    REPORT_CAT_CHILD_SAFETY = 4,
+    REPORT_CAT_OTHER = 5,
+};
+
+// Respuesta a CMSG_REPORT_PLAYER.
+enum class ReportResult : std::uint8_t {
+    REPORT_RECEIVED = 0,
+    REPORT_INVALID_TARGET = 1,
+    REPORT_ALREADY_REPORTED = 2,
+    REPORT_THROTTLED = 3,
+    REPORT_INVALID_CATEGORY = 4,
+};
+
+// Resultado de un comando de GM (SMSG_GM_COMMAND_RESULT). Un comando sin permiso responde UNKNOWN, igual que uno que no existe (R4).
+enum class GmCommandResult : std::uint8_t {
+    GM_COMMAND_OK = 0,
+    GM_COMMAND_UNKNOWN = 1,
+    GM_COMMAND_FAILED = 2,
+};
+
+// Tipo de SMSG_GM_MESSAGE: anuncio a todo el reino, aviso al jugador, alerta para el equipo, aviso de teletransporte o de que un GM respondió.
+enum class GmMessageKind : std::uint8_t {
+    GM_MESSAGE_ANNOUNCEMENT = 0,
+    GM_MESSAGE_WARNING = 1,
+    GM_MESSAGE_STAFF_ALERT = 2,
+    GM_MESSAGE_INFO = 3,
+};
+
+// Tipo de sanción (SMSG_SANCTION_NOTICE).
+enum class SanctionKindWire : std::uint8_t {
+    SANCTION_WARNING = 0,
+    SANCTION_MUTE = 1,
+    SANCTION_SUSPENSION = 2,
+    SANCTION_BAN = 3,
+    SANCTION_KICK = 4,
+};
+
 // Resultado de CMSG_SET_TITLE (20-progresion-extra.md, R11).
 enum class TitleResult : std::uint8_t {
     TITLE_OK = 0,
@@ -1042,6 +1116,22 @@ enum class Opcode : std::uint16_t {
     SMSG_HONOR_UPDATE = 0x1209,  // worldserver · honor_total:u32, honor_season:u32, honorable_kills_total:u32, honorable_kills_today:u32, delta:i32, source:HonorSource, victim_name:string, dr_percent:u8
     SMSG_BATTLE_BELL_WARNING = 0x120A,  // worldserver · minutes_left:u8
     CMSG_SET_CHRONICLE_OPT_IN = 0x120B,  // worldserver · enabled:u8
+    CMSG_GMTICKET_CREATE = 0x1300,  // worldserver · category:GmTicketCategory, text:string
+    SMSG_GMTICKET_RESULT = 0x1301,  // worldserver · result:GmTicketResult, ticket_id:u32
+    CMSG_GMTICKET_UPDATE_TEXT = 0x1302,  // worldserver · text:string
+    CMSG_GMTICKET_DELETE = 0x1303,  // worldserver · sin campos
+    CMSG_GMTICKET_GET = 0x1304,  // worldserver · sin campos
+    SMSG_GMTICKET_STATUS = 0x1305,  // worldserver · has_ticket:u8, ticket_id:u32, status:GmTicketStatus, category:GmTicketCategory, position_in_queue:u16, created_at:u64
+    SMSG_GMTICKET_RESPONSE = 0x1306,  // worldserver · ticket_id:u32, response:string
+    CMSG_GMTICKET_NEED_MORE_HELP = 0x1307,  // worldserver · ticket_id:u32
+    CMSG_REPORT_PLAYER = 0x1310,  // worldserver · target_guid:u64, category:ReportCategory, comment:string
+    SMSG_REPORT_RESULT = 0x1311,  // worldserver · result:ReportResult
+    SMSG_GM_MESSAGE = 0x1320,  // worldserver · kind:GmMessageKind, text:string
+    SMSG_GM_COMMAND_RESULT = 0x1321,  // worldserver · command:string, result:GmCommandResult, text:string
+    SMSG_SANCTION_NOTICE = 0x1322,  // worldserver · kind:SanctionKindWire, player_reason:string, ends_at:u64
+    SMSG_FROZEN_STATE = 0x1323,  // worldserver · frozen:u8
+    SMSG_GM_SUMMON_REQUEST = 0x1324,  // worldserver · gm_name:string, expires_in_s:u16
+    CMSG_GM_SUMMON_RESPONSE = 0x1325,  // worldserver · accept:u8
     CMSG_ACHIEVEMENT_LIST_QUERY = 0x1401,  // worldserver · character_guid:u64
     SMSG_ALL_ACHIEVEMENTS = 0x1402,  // worldserver · character_guid:u64, total_points:u32, final:u8, achievements:[achievement_id:u32, earned_at:u64]
     SMSG_CRITERIA_UPDATE = 0x1403,  // worldserver · criteria:[criteria_id:u32, counter:u32]
@@ -1293,6 +1383,22 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::SMSG_HONOR_UPDATE: return 2;
         case Opcode::SMSG_BATTLE_BELL_WARNING: return 2;
         case Opcode::CMSG_SET_CHRONICLE_OPT_IN: return 2;
+        case Opcode::CMSG_GMTICKET_CREATE: return 2;
+        case Opcode::SMSG_GMTICKET_RESULT: return 2;
+        case Opcode::CMSG_GMTICKET_UPDATE_TEXT: return 2;
+        case Opcode::CMSG_GMTICKET_DELETE: return 2;
+        case Opcode::CMSG_GMTICKET_GET: return 2;
+        case Opcode::SMSG_GMTICKET_STATUS: return 2;
+        case Opcode::SMSG_GMTICKET_RESPONSE: return 2;
+        case Opcode::CMSG_GMTICKET_NEED_MORE_HELP: return 2;
+        case Opcode::CMSG_REPORT_PLAYER: return 2;
+        case Opcode::SMSG_REPORT_RESULT: return 2;
+        case Opcode::SMSG_GM_MESSAGE: return 2;
+        case Opcode::SMSG_GM_COMMAND_RESULT: return 2;
+        case Opcode::SMSG_SANCTION_NOTICE: return 2;
+        case Opcode::SMSG_FROZEN_STATE: return 2;
+        case Opcode::SMSG_GM_SUMMON_REQUEST: return 2;
+        case Opcode::CMSG_GM_SUMMON_RESPONSE: return 2;
         case Opcode::CMSG_ACHIEVEMENT_LIST_QUERY: return 2;
         case Opcode::SMSG_ALL_ACHIEVEMENTS: return 2;
         case Opcode::SMSG_CRITERIA_UPDATE: return 2;
@@ -1544,6 +1650,22 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::SMSG_HONOR_UPDATE: return "SMSG_HONOR_UPDATE";
         case Opcode::SMSG_BATTLE_BELL_WARNING: return "SMSG_BATTLE_BELL_WARNING";
         case Opcode::CMSG_SET_CHRONICLE_OPT_IN: return "CMSG_SET_CHRONICLE_OPT_IN";
+        case Opcode::CMSG_GMTICKET_CREATE: return "CMSG_GMTICKET_CREATE";
+        case Opcode::SMSG_GMTICKET_RESULT: return "SMSG_GMTICKET_RESULT";
+        case Opcode::CMSG_GMTICKET_UPDATE_TEXT: return "CMSG_GMTICKET_UPDATE_TEXT";
+        case Opcode::CMSG_GMTICKET_DELETE: return "CMSG_GMTICKET_DELETE";
+        case Opcode::CMSG_GMTICKET_GET: return "CMSG_GMTICKET_GET";
+        case Opcode::SMSG_GMTICKET_STATUS: return "SMSG_GMTICKET_STATUS";
+        case Opcode::SMSG_GMTICKET_RESPONSE: return "SMSG_GMTICKET_RESPONSE";
+        case Opcode::CMSG_GMTICKET_NEED_MORE_HELP: return "CMSG_GMTICKET_NEED_MORE_HELP";
+        case Opcode::CMSG_REPORT_PLAYER: return "CMSG_REPORT_PLAYER";
+        case Opcode::SMSG_REPORT_RESULT: return "SMSG_REPORT_RESULT";
+        case Opcode::SMSG_GM_MESSAGE: return "SMSG_GM_MESSAGE";
+        case Opcode::SMSG_GM_COMMAND_RESULT: return "SMSG_GM_COMMAND_RESULT";
+        case Opcode::SMSG_SANCTION_NOTICE: return "SMSG_SANCTION_NOTICE";
+        case Opcode::SMSG_FROZEN_STATE: return "SMSG_FROZEN_STATE";
+        case Opcode::SMSG_GM_SUMMON_REQUEST: return "SMSG_GM_SUMMON_REQUEST";
+        case Opcode::CMSG_GM_SUMMON_RESPONSE: return "CMSG_GM_SUMMON_RESPONSE";
         case Opcode::CMSG_ACHIEVEMENT_LIST_QUERY: return "CMSG_ACHIEVEMENT_LIST_QUERY";
         case Opcode::SMSG_ALL_ACHIEVEMENTS: return "SMSG_ALL_ACHIEVEMENTS";
         case Opcode::SMSG_CRITERIA_UPDATE: return "SMSG_CRITERIA_UPDATE";

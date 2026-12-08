@@ -141,6 +141,7 @@ void handle_auth_session(World& world, Session& session, Packet& packet) {
                 return;
             }
             target->set_account_id(result->account_id);
+            target->set_access_level(result->access_level);
             target->set_state(SessionState::authenticated);
             if (gate) gate->on_authenticated(*target, result->gate);
             metrics().increment("auth_session.accepted");

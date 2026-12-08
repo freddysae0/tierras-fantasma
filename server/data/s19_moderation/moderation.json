@@ -1,0 +1,49 @@
+{
+  "doc": "Reglas de tickets, reportes y sanciones de docs/sistemas/19-gm-y-moderacion.md. Las categorías van en el orden del enum GmTicketCategory y ReportCategory del protocolo.",
+  "ticket_categories": [
+    {"code": "atascado",           "priority": 10,  "retention_days_after_close": 90},
+    {"code": "error",              "priority": 10,  "retention_days_after_close": 90},
+    {"code": "acoso",              "priority": 50,  "retention_days_after_close": 365},
+    {"code": "trampas",            "priority": 20,  "retention_days_after_close": 90},
+    {"code": "cuenta",             "priority": 20,  "retention_days_after_close": 90},
+    {"code": "peligro_para_menor", "priority": 255, "retention_days_after_close": 365, "child_safety": true},
+    {"code": "otro",               "priority": 5,   "retention_days_after_close": 90},
+    {"code": "auto_report",        "priority": 40,  "retention_days_after_close": 90}
+  ],
+  "report_categories": [
+    {"code": "nombre_ofensivo"},
+    {"code": "trampas"},
+    {"code": "acoso"},
+    {"code": "bot"},
+    {"code": "peligro_para_menor", "child_safety": true},
+    {"code": "otro"}
+  ],
+  "tickets": {
+    "min_text": 10,
+    "max_text": 1000,
+    "per_account_per_day": 3,
+    "status_request_seconds": 10,
+    "child_safety_evidence_days": 90,
+    "child_safety_unassigned_alert_minutes": 15
+  },
+  "reports": {
+    "per_hour": 10,
+    "max_comment": 200,
+    "duplicate_window_minutes": 60
+  },
+  "commands": {
+    "min_reason": 10,
+    "summon_expires_seconds": 60
+  },
+  "sanction_ladder": {
+    "window_days": 180,
+    "steps": [
+      {"step": 1, "kind": "warn",    "duration_minutes": 0,     "name": "aviso"},
+      {"step": 2, "kind": "mute",    "duration_minutes": 60,    "name": "silencio de 1 hora"},
+      {"step": 3, "kind": "mute",    "duration_minutes": 1440,  "name": "silencio de 24 horas"},
+      {"step": 4, "kind": "suspend", "duration_minutes": 4320,  "name": "suspensión de 3 días"},
+      {"step": 5, "kind": "suspend", "duration_minutes": 20160, "name": "suspensión de 14 días"},
+      {"step": 6, "kind": "ban",     "duration_minutes": 0,     "name": "baneo permanente"}
+    ]
+  }
+}
