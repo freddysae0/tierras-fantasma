@@ -26,16 +26,21 @@ S10. Integración: salud y armadura vía `IUnitStats`; muerte de jugador → `ID
 S11. Observabilidad: métricas `combat.swings`, `combat.kills.creature`, `combat.kills.player`, `combat.rate_limited`, `combat.selection_rejected`, `combat.attack_rejected`; log `combat.pvp_kill` (killer, victim, level_diff) y `combat.rate_limited`.
 
 ## Tasks
-- T1 | S4-S5 | Matemática pura: tabla de ataque, armadura, orden del daño, daño de arma (tests primero) · principal | hecho | commit: ver Log
-- T2 | S1-S3, S10 | Opcodes 0x0500, datos, configuración, sistema, selección, ataque automático, alcance, daño de arma y registro de daño · principal | hecho | commit: ver Log
-- T3 | S6-S9 | Estado de combate, amenaza, tap, muerte y JcJ · principal | hecho | commit: ver Log
-- T4 | S1-S11 | Spec a "implementado (v0.1)", decisiones y cierre · principal | hecho | commit: ver Log
+- T1 | S4-S5 | Matemática pura: tabla de ataque, armadura, orden del daño, daño de arma (tests primero) · principal | hecho | commit: 0e26e2d
+- T2 | S1-S3, S10 | Opcodes 0x0500, datos, configuración, sistema, selección, ataque automático, alcance, daño de arma y registro de daño · principal | hecho | commit: a2b834a, 163fe9b
+- T3 | S6-S9 | Estado de combate, amenaza, tap, muerte y JcJ · principal | hecho | commit: 163fe9b
+- T4 | S1-S11 | Spec a "implementado (v0.1)", decisiones y cierre · principal | hecho | commit: (este)
 
 ## Cambios fuera de mi sistema
-- `contracts/s05_combat.hpp` (mío): añadidos al final, con implementación por defecto para no romper falsos ajenos: `start_attack`, `stop_attack`, `selection`, `tapped_by`, `clear_threat`, `remove_threat`, `threat`.
-- `contracts/s03_stats.hpp`: añadido al final `struct UnitCombatChances` y `IUnitStats::combat_chances()` (virtual con valor por defecto: crítico 5 %, esquiva 5 %, parada 5 %, sin bloqueo, sin PA). El 03 debe sobrescribirlo con su tabla de derivados.
-- `contracts/s08_creatures.hpp`: añadido al final `struct CreatureAttack` y `ICreatures::attack_info()` (virtual con valor por defecto: 1-2 de daño cada 2 s) y `ICreatures::combat_radius_of` no hace falta: se usa `Entity::radius`.
+- `contracts/s05_combat.hpp` (mío): añadidos al final, con implementación por defecto para no romper falsos ajenos: `start_attack`, `stop_attack`, `victim_of`, `selection`, `tapped_by`, `threat`, `clear_threat` (evadir: borra amenaza y tap) y `remove_threat`.
+- `contracts/s03_stats.hpp`: añadido `struct UnitCombatChances` (antes de `IUnitStats`) y `IUnitStats::combat_chances()` (virtual con valor por defecto: crítico 5 %, esquiva 5 %, parada 5 %, sin bloqueo, sin PA). El 03 debe sobrescribirlo con su tabla de derivados.
+- `contracts/s08_creatures.hpp`: añadido `struct CreatureAttack` (antes de `ICreatures`) y `ICreatures::attack_info()` al final (virtual con valor por defecto: 1-2 de daño cada 2 s). El radio de combate es `Entity::radius`: el 08 debe ponerle el `combat_radius` de la plantilla.
 - `contracts/s09_items.hpp`: añadidos al final de `ItemInfo` `damage_min`, `damage_max`, `weapon_speed_ms` y `block_value` (nombres de la tabla de la spec 09).
+
+- Núcleo: nada. Eventos: ninguno nuevo; se publican `DamageDealt`, `HealingDone`, `EnteredCombat`, `LeftCombat` y `CreatureKilled`, y se escuchan `PlayerLeavingWorld`, `EntityDespawned` y `PlayerDied`.
+- Para el 06: `deal_damage` ya manda `SMSG_DAMAGE_LOG` (con `spell_id`); no hace falta otro registro de daño para lo que pase por ahí.
+- Para el 08: la IA usa `start_attack`/`stop_attack`, `top_threat` y `clear_threat` al evadir; `CreatureKilled` lo publica el 05 y el 08 decide cadáver o despawn.
+- Para el 03: la ranura del escudo y su `ItemInfo::block_value` alimentan `UnitCombatChances::block_value`.
 
 ## Peticiones al cliente
 - Opcodes nuevos en `shared/protocol/opcodes/05-combat.json`: mandar `CMSG_SET_SELECTION` al seleccionar, `CMSG_ATTACK_START` (con `ranged` = 1 para el disparo automático) y `CMSG_ATTACK_STOP`; mostrar `SMSG_ATTACK_START/STOP` (animación de ataque), `SMSG_DAMAGE_LOG` (números flotantes; `hit_result` MISS/DODGE/PARRY/BLOCK/CRIT/NORMAL), `SMSG_ATTACK_SWING_ERROR` (texto "fuera de alcance"…) y `SMSG_COMBAT_STATE` (indicador de combate).
@@ -47,3 +52,4 @@ L3. Decisión: `deal_damage` manda siempre `SMSG_DAMAGE_LOG` (con `spell_id`), a
 L4. Decisión: el disparo automático se pide con `CMSG_ATTACK_START.ranged = 1` y exige arma a distancia equipada (ranura 16); usa la velocidad de esa arma y el alcance `LONG`.
 L5. Decisión: los jugadores atacan a criaturas sin facción o de otra facción; las criaturas de su facción no son atacables. Jugador contra jugador: facciones distintas, ambos de nivel ≥ 10 y `IZones::pvp_allowed`.
 L6. El worktree original se perdió tras un corte por límite de uso antes del primer commit; se rehízo en `.claude/worktrees/sistema-05-combate` desde la punta de `feature/esqueleto-del-servidor` (54406f2, con 02, 10, 21 y 22 ya unidos).
+L7. Pruebas: `tools/server.ps1 test` en verde (188 tests, 23 de combate) y `protocol_generated_up_to_date`.
