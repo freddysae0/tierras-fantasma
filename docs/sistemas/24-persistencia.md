@@ -68,6 +68,7 @@ R20. Se conservan las `Persistence.BackupKeep` copias más recientes de cada bas
 
 **Herramienta y contenido**
 R21. `tf_dbtool` aplica migraciones (`migrate`), enseña el estado (`status`: aplicadas, pendientes y cambiadas), hace una copia (`backup`), la restaura (`restore`, con el servidor parado) y comprueba la integridad (`check`, `PRAGMA integrity_check`).
+    Se compila con el servidor (`server/build/bin/tf_dbtool.exe`) y escribe un objeto JSON por orden; sale con 0 si todo va bien, 1 si falla y 2 si el uso es incorrecto.
 R22. El contenido se valida al arrancar con `validate_records`: campos requeridos, tipos e identificadores únicos. Un error de contenido aborta el arranque.
 
 ## Datos
@@ -95,6 +96,12 @@ Las interfaces (`Database`, `Statement`, `Transaction`, `DbWorker`, `CharacterSt
 - Nada de `rowid`, `PRAGMA`, `COLLATE NOCASE` nuevos (en Postgres, índice sobre `lower(name)`), `GLOB` ni `AUTOINCREMENT` fuera de `characters`.
 - Una sola sentencia DDL por concepto y sin `ALTER TABLE … DROP COLUMN` (SQLite lo limita): para cambiar una tabla, tabla nueva y copia.
 - Los `PRAGMA`, la copia en línea y `integrity_check` son de SQLite y viven solo en `database.cpp`, `backup` y `tf_dbtool`.
+
+### Dónde está el código
+- `server/src/common/db/`: `database`, `db_worker`, `migrations`, `backup`, `open`.
+- `server/src/game/core/`: `character_store`, `guid_generator`, `content` y `content_schema`; contrato `contracts/s24_persistence.hpp` (`IPersistence`).
+- `server/src/game/systems/s24_persistence/`: `SaveScheduler`, purga y el sistema (guardados, purga, copias y `db.stats`). Configuración en `server/config/worldserver.d/s24_persistence.conf.dist`.
+- `server/tools/dbtool/`: `tf_dbtool`.
 
 ## Mensajes cliente-servidor
 Ninguno: la persistencia no habla con el cliente.
