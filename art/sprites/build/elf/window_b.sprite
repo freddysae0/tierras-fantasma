@@ -1,0 +1,46 @@
+id: build.elf@window_b
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_glass.1
+  b = bld_glass.2
+  c = bld_whitestone.1
+  d = bld_whitestone.2
+  e = bld_whitestone.3
+  f = bld_whitestone.4
+  g = bld_whitestone.5
+---
+gdggggggggggggggggdggggggggggggg
+edgffffffffffffffedgffffffffffff
+edgffffffffffffffedgffffffffffff
+edgffffffffffffffedgffffffffffff
+edgffffffffffccccccgffffffffffff
+edgffffffffccggggggccfffffffffff
+edgffffffccggggggggggccfffffffff
+edgfffffcgggddddddddggecffffffff
+edeeeeeecggdffbbbbffdeeceeeeeeee
+dddddddcggdbffbbbbffbdeecddddddd
+gggdgggcgdbbbffbbffbbbdecggggggg
+eeddgfcggdbbbbfbbfbbbbdeeceeeeee
+eeddgfcggdbbbbffffbbbadeeceeeeee
+eeddgfcggdffffffffffffdeeceeeeee
+eeddgfcggdffffffffffffdeeceeeeee
+eeddgfcggdbbbbffffaaaadeeceeeeee
+eeddgfcggdbbbbfbbfaaaadeeceeeeee
+eeddgffcgdbbbffbaffaaadeceeeeeee
+eeddgffcggdbffbaaaffadeeceeeeeee
+ddddeeeecgedffaaaaffdeecdddddddd
+ddddddddceeeddddddddeeecdddddddd
+gggdgggggcceeeeeeeeeeccggggggggg
+eeddgffffffcceeeeeeccedfeeeeeeee
+eeddgffffffffccccccffedfeeeeeeee
+eeddgffffffffffffffffedfeeeeeeee
+eeddgffffffffffffffffedfeeeeeeee
+eeddgffffffffffffffffedfeeeeeeee
+eeddgffffffffffffffffedfeeeeeeee
+eeddgffffffffffffffffedfeeeeeeee
+eeddgffffffffffffffffedfeeeeeeee
+ddddeeeeeeeeeeeeeeeeeedddddddddd
+dddddddddddddddddddddddddddddddd

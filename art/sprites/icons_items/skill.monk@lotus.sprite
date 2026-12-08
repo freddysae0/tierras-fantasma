@@ -1,0 +1,53 @@
+id: icon.skill.monk@lotus
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_monk.0
+  b = it_c_monk.1
+  c = it_c_monk.2
+  d = it_c_monk.3
+  e = it_jade.0
+  f = it_jade.1
+  g = it_jade.2
+  h = it_jade.3
+  i = it_jade.4
+  j = it_silk.0
+  k = it_silk.1
+  l = it_silk.2
+  m = it_silk.3
+  n = it_silk.4
+  o = it_silk.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddddddddddddddddddaa.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddkjddddddddddddda.
+.addddddddddddkonjdddddddddddda.
+.addddddddddddkonjdddddddddddda.
+.addddddddjddkonnjjddjdddddddda.
+.adddddddkojdkonnljdkjjddddddda.
+.accccccjoonnoonmlkknnjjcccccca.
+.accccccconnnonmmlknnnjccccccca.
+.acccccckonnmonmmlknmmjjcccccca.
+.accccccjonmmonmmlknmmjjcccccca.
+.acccjcjcknmmonmmlkmmmjcjcjccca.
+.accckkkkknmmnnmlkkmlkkkkkjccca.
+.accckonnnnmmlnmlklllkoommjccca.
+.acccjonmmkkllllkklkkkmmmmjccca.
+.accccnnmmmlkkjjjjkknnmmmjcccca.
+.accccjjllmlljccccjnnnlljjcccca.
+.acccccjlliiiiffffiiiflljccccca.
+.abbbbfiiiiiiiiiiiiiiiiiiebbbba.
+.abbbfiiiihhhhhhhhhhhhhhhhebbba.
+.abbbehhhhhhhhhhhhhhhggggeebbba.
+.abbbbeeeeggggggggggggeeeebbbba.
+.abbbbbbbbeeeeeeeeeeeebbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

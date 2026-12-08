@@ -1,0 +1,26 @@
+id: ui.minimap_ring@map_hover
+size: 16x16
+kind: ui
+legend:
+  . = clear
+  a = ui_brass.3
+  b = ui_brass.4
+  c = ui_brass.5
+  d = ui_wood.0
+---
+.......dd.......
+....dddccddd....
+...dcccccccbd...
+..dcccccccbbbd..
+.dccccbbbbbbbbd.
+.dcccdbdbdbbbad.
+.dccbddddddbaad.
+dcccbdbdbddbaaad
+dcccbddddddbaaad
+.dccbdbdbdbbaad.
+.dcbbddddddaaad.
+.dbbbbbbbbaaaad.
+..dbbbaaaaaaad..
+...dbaaaaaaad...
+....dddaaddd....
+.......dd.......

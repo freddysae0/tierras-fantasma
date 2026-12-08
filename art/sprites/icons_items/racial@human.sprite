@@ -1,0 +1,54 @@
+id: icon.racial@human
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_blue.0
+  b = it_blue.1
+  c = it_blue.2
+  d = it_blue.3
+  e = it_bronze.0
+  f = it_bronze.1
+  g = it_bronze.5
+  h = it_holy.5
+  i = it_iron.0
+  j = it_iron.1
+  k = it_steel.0
+  l = it_steel.1
+  m = it_steel.2
+  n = it_steel.3
+  o = it_steel.4
+  p = it_steel.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddddddddddddddddddaa.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddlkddddddddddddda.
+.addddddddddddlpkkdddddddddddda.
+.addddddddddddlpnkdddddddddddda.
+.addddddddddddlpnkdddddddddddda.
+.addddddddddddlpnkdddddddddddda.
+.addddddddddddlpmkdddddddddddda.
+.addddddddddddlomkdddddddddddda.
+.acccccccccccclomkcccccccccccca.
+.acccccccccccclomkcccccccccccca.
+.acccccccccccclomkcccccccccccca.
+.acccccccccccclomkcccccccccccca.
+.acccccccccccclomkcccccccccccca.
+.acccccccccccclomkcccccccccccca.
+.acccccccccccclmmkcccccccccccca.
+.accccjjjicccclmmkccccjjjicccca.
+.acccjiiiicfffggggffffiiiiiccca.
+.accjicccccfeeghhfeeeeccccjicca.
+.accjiccccjicchhhhccjiccccjicca.
+.abbjibbbbjibbhhhhbbjibbbbjibba.
+.abbiibbbbjibbbhhebbiibbbbjibba.
+.abbbijjjjibbbbffebbbijjjjibbba.
+.abbbbiiiibbbbbffebbbbiiiibbbba.
+.abbbbbbbbbbbbbfeebbbbbbbbbbbba.
+.abbbbbbbbbbbbbeeebbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

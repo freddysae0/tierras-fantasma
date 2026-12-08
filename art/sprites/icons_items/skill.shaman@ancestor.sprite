@@ -1,0 +1,49 @@
+id: icon.skill.shaman@ancestor
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_shaman.0
+  b = it_c_shaman.1
+  c = it_c_shaman.2
+  d = it_c_shaman.3
+  e = it_eye_glow.5
+  f = it_jade.0
+  g = it_jade.1
+  h = it_jade.2
+  i = it_jade.3
+  j = it_jade.4
+  k = it_jade.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.addddddgggggggggggggggfdddddda.
+.addddddgkkkkkkkgkkkkkjfdddddda.
+.adddddgkkkkkkkkgkkkkkjfdddddda.
+.adddddgkkkjjjjjgjjjjjihfddddda.
+.adddddgkkjjjjjjgjjjjjihfddddda.
+.adddddgkkjjjjjjgjjjjjihfddddda.
+.acccccgkkjjjjjjjjjjiiihfccccca.
+.accccgkkkeeeejjjjeeeeihfccccca.
+.accccgkkjeeeejjiieeeeihhfcccca.
+.accccgkkjeeeeiiiieeeeihhfcccca.
+.accccfkkjjiiiiiiiiiiihhhfcccca.
+.acccccgkiiiiiiiiiiiiihhfccccca.
+.acccccgkjiiiiiiiiiiihhhfccccca.
+.acccccfkjiiiiiiiiiiihhhfccccca.
+.acccccckjiiiiiiiiiihhhfcccccca.
+.accccccfjjiiiiiiiiihhhfcccccca.
+.acccccccjjiffffffffhhfccccccca.
+.abbbbbbbfjiffffffffhhfbbbbbbba.
+.abbbbbbbbgiiiiiiihhhfbbbbbbbba.
+.abbbbbbbbgihhhhhhhhhfbbbbbbbba.
+.abbbbbbbbfhhhhhhhhhhfbbbbbbbba.
+.abbbbbbbbbffffffffffbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

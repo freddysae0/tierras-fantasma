@@ -1,0 +1,48 @@
+id: build.undead@window_b
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_gloom.0
+  b = bld_sail.2
+  c = bld_sail.3
+  d = bld_shipwood.0
+  e = bld_shipwood.1
+  f = bld_shipwood.2
+  g = bld_shipwood.3
+  h = bld_shipwood.4
+  i = iron.1
+---
+ehfdeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ehfdhhhhhhhhhhhhehhhhhhhhhhhhehh
+ehfdggggggggggggeifffffffffffeig
+ehfdggggggggggggeffffffffffffegg
+ehhdggggggggggggeffffffffffffegg
+ehfdggggddddddddddddddddfffffeig
+ehfdffffdccbcccbcccbcccdeeeeeeff
+ehfdffffdccbcccbcccbcccdeeeeeeff
+ehfdeeeedccbcccbcccbcccdeeeeeeee
+ehfdhhhhdccbcccbcccbcccdhhhhhehh
+ehfdgggghhcacccacccacacdfffffeig
+ehfdgggggihhcccacccacachhffffegg
+ehfdgggegggghhcacccaahhggffffegg
+ehfdggggeegggghhccahhgiggffffeig
+ehfdffffdaeegggghhhggggeeeeeeeff
+ehfdffffdaaaeeghhggggeedeeeeeeff
+ehfdeeeedaaaahhggggeehadeeeeeeee
+ehfdhhhhdaahhggggeeggghhhhhhhehh
+ehfdggggdhhggggeeaeegggghffffeig
+ehfdggghhggggeeaaaaaeegggffffegg
+ehhdgggggggeeaaaaaaaaaiegffffegg
+ehfdgggggieaaaaaaaaaaaadeffffeig
+ehfdfffeeaaaaaaaaaaaaaadeeeeeeff
+ehfdffffddddddddddddddddeeeeeeff
+ehfdeeehhhhhhhhhhhhhhhhhheeeeeee
+ehfdhhhhhhhhhhhhhhhhhhhhhhhhhehh
+ehfdgggeeeeeeeeeeeeeeeeeeffffeig
+ehfdggggggggggggeffffffffffffegg
+ehfdggggggggggggeffffffffffffegg
+ehfdggggggggggggeifffffffffffeig
+ehfdffffffffffffeeeeeeeeeeeeeeff
+ehfdffffffffffffeeeeeeeeeeeeeeff

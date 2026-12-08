@@ -1,0 +1,25 @@
+{
+  "_comment": "Fixed palette for all our pixel art. Each ramp goes from darkest to lightest. Rule (LPC style guide): shadows shift toward the nearest purple, lights toward the nearest yellow. tools/art/checks.py checks it.",
+  "shadow": "#322125",
+  "shadow_alpha": 153,
+  "ramps": {
+    "grass":        ["#14403a", "#1f6146", "#2f8136", "#499231", "#6aa632", "#9cc04a"],
+    "dirt":         ["#4a2f2e", "#6e4536", "#946140", "#b88751", "#c39753", "#d8b46e"],
+    "sand":         ["#7a5a4f", "#a88466", "#cfae7e", "#e3c88f", "#f0dca6"],
+    "water":        ["#1d2f5c", "#1d4f84", "#156c99", "#1f8fb0", "#3fb8c8", "#8fe0de"],
+    "rock":         ["#352a48", "#4a4656", "#6b6874", "#8d8b92", "#b0aeac", "#d2cfc4"],
+    "wood":         ["#33202a", "#55302a", "#74472f", "#996b4a", "#b98a5a", "#d6ae78"],
+    "leaf":         ["#123c3a", "#1a5a44", "#2a7a3a", "#4f9a2f", "#7fb232", "#b2cc4c"],
+    "leaf_autumn":  ["#3a1f30", "#6a2a2a", "#a24a24", "#d0742a", "#e8a63a", "#f4d26a"],
+    "leaf_snow":    ["#3a4058", "#5a6a88", "#8aa0b8", "#bccfdc", "#e4eef0", "#ffffff"],
+    "veil":         ["#2a1840", "#4b2366", "#7a33a0", "#b45cd0", "#e8a0e8", "#ffe0f0"],
+    "seal":         ["#2a3050", "#4a5a8a", "#8aa0c8", "#c8d8f0", "#fff8e0"],
+    "iron":         ["#262433", "#45455a", "#6e7286", "#9aa0b0", "#c8ccd4", "#f0f0ea"],
+    "copper":       ["#3a1c2a", "#6a2e2a", "#a4502e", "#d07a3e", "#eaa862", "#f8d49a"],
+    "fire":         ["#5a1f2a", "#a8322a", "#e0662a", "#f4a83a", "#ffe080", "#fff8d8"],
+    "flower":       ["#4a1f4a", "#8a2a4a", "#d04a5a", "#f08a7a", "#ffd0a0"],
+    "bloom_white":  ["#58507a", "#9a9ab8", "#d8dce8", "#ffffff"],
+    "bloom_yellow": ["#7a4a2a", "#c8862a", "#f0c03a", "#fff090"],
+    "bloom_blue":   ["#2a2a6a", "#3a4ab0", "#5a8ae0", "#a8d0ff"]
+  }
+}

@@ -1,0 +1,52 @@
+id: build.goblin@roof_eave_right
+size: 32x32
+kind: tile
+tags: blocks, building, overlay
+collision: rect 0,0,32,32
+legend:
+  . = clear
+  a = bld_canvas.1
+  b = bld_canvas.2
+  c = bld_canvas.3
+  d = bld_canvas.4
+  e = bld_cloth.0
+  f = bld_cloth.1
+  g = bld_cloth.2
+  h = bld_cloth.3
+  i = bld_cloth.4
+  j = bld_ochre.1
+  k = bld_ochre.3
+  l = bld_ochre.4
+---
+iffggffidaabbaadiffggffidaabbkkj
+giiffiihdddaaddcgiiffiihdddaakkj
+ghhiihhhdccddcccghhiihhhdccddkkj
+ghhhhhhhdcccccccghhhhhhhdcccckkj
+ghhhhhhhdcccccccghhhhhhhdcccckkj
+ghhhhhhhdcccccccghhhhhhhdcccckkj
+ghhhhhhhdcccccccghhhhhhhdcccckkj
+ghhhhhhhdcccccccghhhhhhhdcccckkj
+ghhhhhhhdcccccccghhhhhhhdcccckkj
+ghhhhhhhdcccccccghhhhhhhdcccckkj
+ghhhhhhhdcccccccghhhhhhhdcccckkj
+ghhhhhhhdcccccccghhhhhhhdcccckkj
+ghhhhhhgbccccccbghhhhhhgbcccckkj
+ggghhgggbbbccbbbggghhgggbbbcckkj
+ggggggggbbbbbbbbggggggggbbbbbkkj
+fggggggfabbbbbbafggggggfabbbbkkj
+iffggffidaabbaadiffggffidaabbkkj
+giiffiihdddaaddcgiiffiihdddaakkj
+ghhiihhhdccddcccghhiihhhdccddkkj
+ghhhhhhhdcccccccghhhhhhhdcccckkj
+ghhhhhhhdcccccccghhhhhhhdcccckkj
+lllllllllllllllllllllllllllllkkj
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkj
+jjjjjjjjjjjjjjjjjjjjjjjjjjjjjkkj
+iiiiddddiiiiddddiiiiddddiiiidkkj
+hhhhddddhhhhddddhhhhddddhhhhdkkj
+hhhhddddhhhhddddhhhhddddhhhhdkkj
+hhhhddddhhhhddddhhhhddddhhhhdkkj
+hhhhddddhhhhddddhhhhddddhhhhdkkj
+fhhhdddffhhhdddffhhhdddffhhhdkk.
+effhdffeeffhdffeeffhdffeeffhdkk.
+eeeffeeeeeeffeeeeeeffeeeeeeffkk.

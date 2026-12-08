@@ -1,0 +1,1831 @@
+{
+ "_comment": "Real size of each interface piece inside its PNG (region x, y, w, h: the rest is transparent padding to reach multiples of 16) and the 9-slice margins (left, top, right, bottom) for StyleBoxTexture / NinePatchRect in Godot. Written by tools/art/gen_ui.py.",
+ "pieces": {
+  "ui.action_bar@center": {
+   "region": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "tile_x": true,
+   "slot_band": [
+    0,
+    20,
+    64,
+    40
+   ]
+  },
+  "ui.action_bar@left": {
+   "region": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "slot_band": [
+    0,
+    20,
+    64,
+    40
+   ]
+  },
+  "ui.action_bar@right": {
+   "region": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "slot_band": [
+    0,
+    20,
+    64,
+    40
+   ]
+  },
+  "ui.action_slot@cooldown": {
+   "region": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "icon_rect": [
+    4,
+    4,
+    32,
+    32
+   ],
+   "overlay": true
+  },
+  "ui.action_slot@empty": {
+   "region": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "icon_rect": [
+    4,
+    4,
+    32,
+    32
+   ]
+  },
+  "ui.action_slot@hover": {
+   "region": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "icon_rect": [
+    4,
+    4,
+    32,
+    32
+   ],
+   "overlay": true
+  },
+  "ui.action_slot@pressed": {
+   "region": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "icon_rect": [
+    4,
+    4,
+    32,
+    32
+   ],
+   "overlay": true
+  },
+  "ui.bag_slot@bag": {
+   "region": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "icon_rect": [
+    2,
+    2,
+    32,
+    32
+   ]
+  },
+  "ui.bag_slot@item": {
+   "region": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "icon_rect": [
+    2,
+    2,
+    32,
+    32
+   ]
+  },
+  "ui.bar@back": {
+   "region": [
+    0,
+    0,
+    32,
+    8
+   ],
+   "nine_slice": [
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  "ui.bar@cast": {
+   "region": [
+    0,
+    0,
+    32,
+    8
+   ],
+   "nine_slice": [
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  "ui.bar@energy": {
+   "region": [
+    0,
+    0,
+    32,
+    8
+   ],
+   "nine_slice": [
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  "ui.bar@health": {
+   "region": [
+    0,
+    0,
+    32,
+    8
+   ],
+   "nine_slice": [
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  "ui.bar@reputation": {
+   "region": [
+    0,
+    0,
+    32,
+    8
+   ],
+   "nine_slice": [
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  "ui.bar@xp": {
+   "region": [
+    0,
+    0,
+    32,
+    8
+   ],
+   "nine_slice": [
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  "ui.battle_timer@bell": {
+   "region": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "pivot": [
+    32,
+    36
+   ]
+  },
+  "ui.battle_timer@hand": {
+   "region": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "pivot": [
+    31.5,
+    36
+   ],
+   "note": "rota alrededor de pivot; apunta arriba en 0 grados"
+  },
+  "ui.breach_status@contested": {
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ]
+  },
+  "ui.breach_status@neutral": {
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ]
+  },
+  "ui.breach_status@seal": {
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ]
+  },
+  "ui.breach_status@veil": {
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ]
+  },
+  "ui.button@disabled": {
+   "region": [
+    0,
+    0,
+    48,
+    24
+   ],
+   "nine_slice": [
+    6,
+    6,
+    6,
+    6
+   ]
+  },
+  "ui.button@hover": {
+   "region": [
+    0,
+    0,
+    48,
+    24
+   ],
+   "nine_slice": [
+    6,
+    6,
+    6,
+    6
+   ]
+  },
+  "ui.button@normal": {
+   "region": [
+    0,
+    0,
+    48,
+    24
+   ],
+   "nine_slice": [
+    6,
+    6,
+    6,
+    6
+   ]
+  },
+  "ui.button@pressed": {
+   "region": [
+    0,
+    0,
+    48,
+    24
+   ],
+   "nine_slice": [
+    6,
+    6,
+    6,
+    6
+   ]
+  },
+  "ui.button_close@hover": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.button_close@normal": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.button_close@pressed": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.button_small@down_hover": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.button_small@down_normal": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.button_small@down_pressed": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.button_small@gear_hover": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.button_small@gear_normal": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.button_small@gear_pressed": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.button_small@left_hover": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.button_small@left_normal": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.button_small@left_pressed": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.button_small@minus_hover": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.button_small@minus_normal": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.button_small@minus_pressed": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.button_small@plus_hover": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.button_small@plus_normal": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.button_small@plus_pressed": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.button_small@right_hover": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.button_small@right_normal": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.button_small@right_pressed": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.cast_bar": {
+   "region": [
+    0,
+    0,
+    160,
+    24
+   ],
+   "nine_slice": [
+    10,
+    8,
+    10,
+    8
+   ],
+   "fill_rect": [
+    10,
+    8,
+    140,
+    8
+   ]
+  },
+  "ui.char_select@pedestal": {
+   "region": [
+    0,
+    0,
+    128,
+    64
+   ],
+   "stand_point": [
+    64,
+    26
+   ]
+  },
+  "ui.char_select@plate": {
+   "region": [
+    0,
+    0,
+    128,
+    64
+   ],
+   "name_rect": [
+    10,
+    7,
+    108,
+    18
+   ],
+   "info_rect": [
+    10,
+    32,
+    108,
+    24
+   ]
+  },
+  "ui.chat@background": {
+   "region": [
+    0,
+    0,
+    24,
+    24
+   ],
+   "nine_slice": [
+    4,
+    4,
+    4,
+    4
+   ]
+  },
+  "ui.chat@tab_active": {
+   "region": [
+    0,
+    0,
+    24,
+    24
+   ],
+   "nine_slice": [
+    4,
+    7,
+    4,
+    2
+   ]
+  },
+  "ui.chat@tab_inactive": {
+   "region": [
+    0,
+    0,
+    24,
+    24
+   ],
+   "nine_slice": [
+    4,
+    11,
+    4,
+    2
+   ]
+  },
+  "ui.checkbox@checked": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.checkbox@empty": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.chronicle@border": {
+   "region": [
+    0,
+    0,
+    128,
+    64
+   ],
+   "tile_x": true
+  },
+  "ui.chronicle@initial": {
+   "region": [
+    0,
+    0,
+    128,
+    64
+   ],
+   "letter_box": [
+    0,
+    0,
+    60,
+    60
+   ]
+  },
+  "ui.cursor@attack": {
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "hotspot": [
+    1,
+    1
+   ]
+  },
+  "ui.cursor@denied": {
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "hotspot": [
+    8,
+    8
+   ]
+  },
+  "ui.cursor@gather": {
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "hotspot": [
+    6,
+    1
+   ]
+  },
+  "ui.cursor@loading": {
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "hotspot": [
+    6,
+    7
+   ]
+  },
+  "ui.cursor@loot": {
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "hotspot": [
+    6,
+    1
+   ]
+  },
+  "ui.cursor@mine": {
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "hotspot": [
+    1,
+    3
+   ]
+  },
+  "ui.cursor@normal": {
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "hotspot": [
+    1,
+    1
+   ]
+  },
+  "ui.cursor@skin": {
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "hotspot": [
+    6,
+    1
+   ]
+  },
+  "ui.cursor@talk": {
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "hotspot": [
+    2,
+    2
+   ]
+  },
+  "ui.equip_slot@back": {
+   "region": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "icon_rect": [
+    2,
+    2,
+    32,
+    32
+   ]
+  },
+  "ui.equip_slot@chest": {
+   "region": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "icon_rect": [
+    2,
+    2,
+    32,
+    32
+   ]
+  },
+  "ui.equip_slot@feet": {
+   "region": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "icon_rect": [
+    2,
+    2,
+    32,
+    32
+   ]
+  },
+  "ui.equip_slot@hands": {
+   "region": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "icon_rect": [
+    2,
+    2,
+    32,
+    32
+   ]
+  },
+  "ui.equip_slot@head": {
+   "region": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "icon_rect": [
+    2,
+    2,
+    32,
+    32
+   ]
+  },
+  "ui.equip_slot@legs": {
+   "region": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "icon_rect": [
+    2,
+    2,
+    32,
+    32
+   ]
+  },
+  "ui.equip_slot@main_hand": {
+   "region": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "icon_rect": [
+    2,
+    2,
+    32,
+    32
+   ]
+  },
+  "ui.equip_slot@neck": {
+   "region": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "icon_rect": [
+    2,
+    2,
+    32,
+    32
+   ]
+  },
+  "ui.equip_slot@off_hand": {
+   "region": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "icon_rect": [
+    2,
+    2,
+    32,
+    32
+   ]
+  },
+  "ui.equip_slot@ranged": {
+   "region": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "icon_rect": [
+    2,
+    2,
+    32,
+    32
+   ]
+  },
+  "ui.equip_slot@ring": {
+   "region": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "icon_rect": [
+    2,
+    2,
+    32,
+    32
+   ]
+  },
+  "ui.equip_slot@shoulders": {
+   "region": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "icon_rect": [
+    2,
+    2,
+    32,
+    32
+   ]
+  },
+  "ui.equip_slot@waist": {
+   "region": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "icon_rect": [
+    2,
+    2,
+    32,
+    32
+   ]
+  },
+  "ui.frame_parchment": {
+   "region": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "nine_slice": [
+    16,
+    16,
+    16,
+    16
+   ]
+  },
+  "ui.frame_quality": {
+   "region": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "nine_slice": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "quality_names": {
+    "ui.frame_quality": "común",
+    "@uncommon": "poco común",
+    "@rare": "raro",
+    "@epic": "épico"
+   }
+  },
+  "ui.frame_quality@epic": {
+   "region": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "nine_slice": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "quality_names": {
+    "ui.frame_quality": "común",
+    "@uncommon": "poco común",
+    "@rare": "raro",
+    "@epic": "épico"
+   }
+  },
+  "ui.frame_quality@rare": {
+   "region": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "nine_slice": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "quality_names": {
+    "ui.frame_quality": "común",
+    "@uncommon": "poco común",
+    "@rare": "raro",
+    "@epic": "épico"
+   }
+  },
+  "ui.frame_quality@uncommon": {
+   "region": [
+    0,
+    0,
+    36,
+    36
+   ],
+   "nine_slice": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "quality_names": {
+    "ui.frame_quality": "común",
+    "@uncommon": "poco común",
+    "@rare": "raro",
+    "@epic": "épico"
+   }
+  },
+  "ui.frame_tooltip": {
+   "region": [
+    0,
+    0,
+    24,
+    24
+   ],
+   "nine_slice": [
+    8,
+    8,
+    8,
+    8
+   ]
+  },
+  "ui.frame_window": {
+   "region": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "nine_slice": [
+    16,
+    16,
+    16,
+    16
+   ]
+  },
+  "ui.guild@heater": {
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "note": "campo claro para teñir con modulate al componer el escudo de la orden"
+  },
+  "ui.guild@iberian": {
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "note": "campo claro para teñir con modulate al componer el escudo de la orden"
+  },
+  "ui.guild@kite": {
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "note": "campo claro para teñir con modulate al componer el escudo de la orden"
+  },
+  "ui.guild@lozenge": {
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "note": "campo claro para teñir con modulate al componer el escudo de la orden"
+  },
+  "ui.guild@notched": {
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "note": "campo claro para teñir con modulate al componer el escudo de la orden"
+  },
+  "ui.guild@oval": {
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "note": "campo claro para teñir con modulate al componer el escudo de la orden"
+  },
+  "ui.guild@pavise": {
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "note": "campo claro para teñir con modulate al componer el escudo de la orden"
+  },
+  "ui.guild@round": {
+   "region": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "note": "campo claro para teñir con modulate al componer el escudo de la orden"
+  },
+  "ui.input@focus": {
+   "region": [
+    0,
+    0,
+    24,
+    24
+   ],
+   "nine_slice": [
+    6,
+    6,
+    6,
+    6
+   ]
+  },
+  "ui.input@normal": {
+   "region": [
+    0,
+    0,
+    24,
+    24
+   ],
+   "nine_slice": [
+    6,
+    6,
+    6,
+    6
+   ]
+  },
+  "ui.login_frame": {
+   "region": [
+    0,
+    0,
+    256,
+    128
+   ],
+   "content_rect": [
+    16,
+    48,
+    224,
+    72
+   ]
+  },
+  "ui.logo": {
+   "region": [
+    0,
+    0,
+    320,
+    96
+   ]
+  },
+  "ui.loot_window": {
+   "region": [
+    0,
+    0,
+    160,
+    40
+   ],
+   "nine_slice": [
+    40,
+    6,
+    6,
+    6
+   ],
+   "icon_rect": [
+    4,
+    4,
+    32,
+    32
+   ],
+   "text_rect": [
+    44,
+    8,
+    104,
+    24
+   ]
+  },
+  "ui.map_frame@compass": {
+   "region": [
+    0,
+    0,
+    64,
+    64
+   ]
+  },
+  "ui.map_frame@frame": {
+   "region": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "nine_slice": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "axis_stretch": "tile"
+  },
+  "ui.menu_bar@bags_hover": {
+   "region": [
+    0,
+    0,
+    24,
+    24
+   ]
+  },
+  "ui.menu_bar@bags_normal": {
+   "region": [
+    0,
+    0,
+    24,
+    24
+   ]
+  },
+  "ui.menu_bar@character_hover": {
+   "region": [
+    0,
+    0,
+    24,
+    24
+   ]
+  },
+  "ui.menu_bar@character_normal": {
+   "region": [
+    0,
+    0,
+    24,
+    24
+   ]
+  },
+  "ui.menu_bar@faction_hover": {
+   "region": [
+    0,
+    0,
+    24,
+    24
+   ]
+  },
+  "ui.menu_bar@faction_normal": {
+   "region": [
+    0,
+    0,
+    24,
+    24
+   ]
+  },
+  "ui.menu_bar@map_hover": {
+   "region": [
+    0,
+    0,
+    24,
+    24
+   ]
+  },
+  "ui.menu_bar@map_normal": {
+   "region": [
+    0,
+    0,
+    24,
+    24
+   ]
+  },
+  "ui.menu_bar@options_hover": {
+   "region": [
+    0,
+    0,
+    24,
+    24
+   ]
+  },
+  "ui.menu_bar@options_normal": {
+   "region": [
+    0,
+    0,
+    24,
+    24
+   ]
+  },
+  "ui.menu_bar@professions_hover": {
+   "region": [
+    0,
+    0,
+    24,
+    24
+   ]
+  },
+  "ui.menu_bar@professions_normal": {
+   "region": [
+    0,
+    0,
+    24,
+    24
+   ]
+  },
+  "ui.menu_bar@quests_hover": {
+   "region": [
+    0,
+    0,
+    24,
+    24
+   ]
+  },
+  "ui.menu_bar@quests_normal": {
+   "region": [
+    0,
+    0,
+    24,
+    24
+   ]
+  },
+  "ui.menu_bar@spells_hover": {
+   "region": [
+    0,
+    0,
+    24,
+    24
+   ]
+  },
+  "ui.menu_bar@spells_normal": {
+   "region": [
+    0,
+    0,
+    24,
+    24
+   ]
+  },
+  "ui.minimap_ring@calendar_hover": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.minimap_ring@calendar_normal": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.minimap_ring@calendar_pressed": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.minimap_ring@map_hover": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.minimap_ring@map_normal": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.minimap_ring@map_pressed": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.minimap_ring@ring": {
+   "region": [
+    0,
+    0,
+    160,
+    160
+   ],
+   "map_center": [
+    80,
+    84
+   ],
+   "map_radius": 63,
+   "zone_text_rect": [
+    26,
+    3,
+    108,
+    12
+   ],
+   "buttons": {
+    "zoom": [
+     12,
+     134
+    ],
+    "map": [
+     2,
+     108
+    ],
+    "calendar": [
+     134,
+     140
+    ]
+   }
+  },
+  "ui.minimap_ring@zoom_hover": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.minimap_ring@zoom_normal": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.minimap_ring@zoom_pressed": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.nameplate": {
+   "region": [
+    0,
+    0,
+    64,
+    8
+   ],
+   "nine_slice": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "reaction": {
+    "ui.nameplate": "amistoso",
+    "@neutral": "neutral",
+    "@hostile": "hostil"
+   }
+  },
+  "ui.nameplate@hostile": {
+   "region": [
+    0,
+    0,
+    64,
+    8
+   ],
+   "nine_slice": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "reaction": {
+    "ui.nameplate": "amistoso",
+    "@neutral": "neutral",
+    "@hostile": "hostil"
+   }
+  },
+  "ui.nameplate@neutral": {
+   "region": [
+    0,
+    0,
+    64,
+    8
+   ],
+   "nine_slice": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "reaction": {
+    "ui.nameplate": "amistoso",
+    "@neutral": "neutral",
+    "@hostile": "hostil"
+   }
+  },
+  "ui.portrait_ring@elite": {
+   "region": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "portrait_center": [
+    32,
+    34
+   ],
+   "portrait_radius": 22
+  },
+  "ui.portrait_ring@party": {
+   "region": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "portrait_center": [
+    32,
+    32
+   ],
+   "portrait_radius": 16
+  },
+  "ui.portrait_ring@player": {
+   "region": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "portrait_center": [
+    32,
+    32
+   ],
+   "portrait_radius": 24
+  },
+  "ui.portrait_ring@target": {
+   "region": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "portrait_center": [
+    32,
+    32
+   ],
+   "portrait_radius": 24
+  },
+  "ui.realm_list@full": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.realm_list@high": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.realm_list@low": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.realm_list@medium": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.realm_list@recommended": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.scrollbar@down": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.scrollbar@thumb": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "nine_slice": [
+    0,
+    3,
+    0,
+    3
+   ]
+  },
+  "ui.scrollbar@track": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "nine_slice": [
+    0,
+    2,
+    0,
+    2
+   ]
+  },
+  "ui.scrollbar@up": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.slider@thumb": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ]
+  },
+  "ui.slider@track": {
+   "region": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "nine_slice": [
+    2,
+    0,
+    2,
+    0
+   ]
+  },
+  "ui.tab@active": {
+   "region": [
+    0,
+    0,
+    48,
+    24
+   ],
+   "nine_slice": [
+    6,
+    6,
+    6,
+    2
+   ]
+  },
+  "ui.tab@inactive": {
+   "region": [
+    0,
+    0,
+    48,
+    24
+   ],
+   "nine_slice": [
+    6,
+    8,
+    6,
+    4
+   ]
+  },
+  "ui.target_ring": {
+   "region": [
+    0,
+    0,
+    64,
+    32
+   ],
+   "frames": 4,
+   "fps": 6,
+   "reaction": {
+    "ui.target_ring": "amistoso",
+    "@neutral": "neutral",
+    "@hostile": "hostil"
+   }
+  },
+  "ui.target_ring@hostile": {
+   "region": [
+    0,
+    0,
+    64,
+    32
+   ],
+   "frames": 4,
+   "fps": 6,
+   "reaction": {
+    "ui.target_ring": "amistoso",
+    "@neutral": "neutral",
+    "@hostile": "hostil"
+   }
+  },
+  "ui.target_ring@neutral": {
+   "region": [
+    0,
+    0,
+    64,
+    32
+   ],
+   "frames": 4,
+   "fps": 6,
+   "reaction": {
+    "ui.target_ring": "amistoso",
+    "@neutral": "neutral",
+    "@hostile": "hostil"
+   }
+  },
+  "ui.unit_frame@party": {
+   "region": [
+    0,
+    0,
+    128,
+    48
+   ],
+   "name_rect": [
+    24,
+    3,
+    82,
+    12
+   ],
+   "health_rect": [
+    22,
+    17,
+    86,
+    7
+   ],
+   "energy_rect": [
+    22,
+    25,
+    86,
+    7
+   ],
+   "plate_size": [
+    112,
+    36
+   ],
+   "ring_offset": [
+    -32,
+    -14
+   ]
+  },
+  "ui.unit_frame@player": {
+   "region": [
+    0,
+    0,
+    128,
+    48
+   ],
+   "name_rect": [
+    24,
+    4,
+    98,
+    12
+   ],
+   "health_rect": [
+    22,
+    19,
+    102,
+    8
+   ],
+   "energy_rect": [
+    22,
+    29,
+    102,
+    8
+   ],
+   "ring_offset": [
+    -40,
+    -8
+   ]
+  },
+  "ui.unit_frame@target": {
+   "region": [
+    0,
+    0,
+    128,
+    48
+   ],
+   "name_rect": [
+    6,
+    4,
+    98,
+    12
+   ],
+   "health_rect": [
+    4,
+    19,
+    102,
+    8
+   ],
+   "energy_rect": [
+    4,
+    29,
+    102,
+    8
+   ],
+   "ring_offset": [
+    104,
+    -8
+   ]
+  }
+ }
+}

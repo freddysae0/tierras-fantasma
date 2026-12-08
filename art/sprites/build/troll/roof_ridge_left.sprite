@@ -1,0 +1,45 @@
+id: build.troll@roof_ridge_left
+size: 32x32
+kind: tile
+tags: building, overlay
+legend:
+  . = clear
+  a = bld_moss.0
+  b = bld_moss.1
+  c = bld_moss.2
+  d = bld_moss.3
+  e = bld_moss.4
+  f = bld_moss.5
+---
+................................
+................................
+................................
+................................
+.a...e...e..e...e..........e....
+ad...d...d..d...d.....d...dd....
+aedbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aedeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+aedeeeddddddeeeeeeddddddeeeeeedd
+aeddddddddddddddddddcccdeeeedddd
+aeddddeeeddddddddddddddeeeeeeedd
+aedddeeeeeddddddddddddddeeeeeddd
+aeddddeeeddddddddddfdddddddddddd
+aeddddddddddddddddedddccdddddddd
+aeddddddddddddddddededdccccddccc
+aedddccdddccddddddcccdddcccccccd
+aeddddcccccddddddddddddddddddddd
+aedddddddddddddddddddddddddeeeee
+aeddddddddddddddddddddddddeeeeee
+aeddfddddddddddddddddddddddeeeed
+aededdddddeeeddddddddddfdddddddd
+aedededddeeeeeddddddddeddccddddd
+aedcccddddeeedddddddddededccdddd
+aeddddddddddddddddddddcccddccccc
+aedddddddcdddddcdddddddddddddddd
+aedddddddcccddccdddddddddddddddd
+aeddddddddcccccddddddddddddddddd
+aeddddddfddddddddddddddddddfdddd
+aedddddedddddddeeeddddddddeddddd
+aedddddededdddeeeeedddddddededdd
+aedddddcccdddddeeeddddddddcccddd
+aedddddddddddddddddddddddddddddd

@@ -1,0 +1,45 @@
+id: build.troll@roof_slope_right
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_moss.0
+  b = bld_moss.1
+  c = bld_moss.2
+  d = bld_moss.3
+  e = bld_moss.4
+  f = bld_moss.5
+---
+dddddddddddddccdddddccdddddddcba
+ddddddddddddddfccccccddddddddcba
+ddeeeddddddddedddddddddddddddcba
+eeeeeedddddddededdddeeeddddddcba
+deeeeddddddddcccddeeeeeedddddcba
+dddddddddcdddddddddeeeeddddddcba
+cddddddddcdddddddddddddddddddcba
+cccccccccdddddddddcdddddddcddcba
+ddccccddddddddddddcccccdccdddcba
+ddddddddddddddddddddcccdeeeedcba
+ddddddeeeddddddddddddddeeeeeecba
+dddddeeeeeddddddddddddddeeeeecba
+cdddddeeeddddddddddfdddddddddcba
+cdddddddddddddddddedddccdddddcba
+ddddddddddddddddddededdccccddcba
+dddddccdddccddddddcccdddccccccba
+ddddddcccccddddddddddddddddddcba
+dddddddddddddddddddddddddddeecba
+ddddddddddddddddddddddddddeeecba
+ddddfddddddddddddddddddddddeecba
+dddeddddddeeeddddddddddfdddddcba
+dddededddeeeeeddddddddeddccddcba
+dcccccddddeeedddddddddededccdcba
+ccddddddddddddddddddddcccddcccba
+dddddddddcdddddcdddddddddddddcba
+dddddddddcccddccdddddddddddddcba
+ddddddddddcccccddddddddddddddcba
+ddddddddfddddddddddddddddddfdcba
+dddddddedddddddeeeddddddddeddcba
+dddddddededdddeeeeedddddddedecba
+dddddddcccdddddeeeddddddddccccba
+dddddddddddddddddddddddddddddcba

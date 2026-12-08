@@ -1,0 +1,47 @@
+id: build.elf@roof_ridge_mid
+size: 32x32
+kind: tile
+tags: building, overlay
+legend:
+  . = clear
+  a = bld_elfleaf.1
+  b = bld_elfleaf.2
+  c = bld_elfleaf.3
+  d = bld_elfleaf.4
+  e = bld_whitestone.1
+  f = bld_whitestone.2
+  g = bld_whitestone.4
+  h = bld_whitestone.5
+---
+................................
+....d.......d.......d.......d...
+...db......db......db......db...
+...dbb.....dbb.....dbb.....dbb..
+..dbb.....dbb.....dbb.....dbb...
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+gggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggg
+ffffffffffffffffffffffffffffffff
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bbbaaccabbbaaddbcccaaddbcccaacca
+bbbaaccabbbaaddbcccaaddbcccaacca
+bbaaaacabbaaaadbccaaaadbccaaaaca
+bbaaaacabbaaaadbccaaaadbccaaaaca
+baaaaaabbaaaaaaccaaaaaaccaaaaaab
+accbbbbaaccbbbbaaddccccaaddcccca
+cccabbbbcccabbbbdddbccccdddbcccc
+cccabbbbcccabbbbdddbccccdddbcccc
+accabbbaaccabbbaaddbcccaaddbccca
+accabbbaaccabbbaaddbcccaaddbccca
+aacabbaaaacabbaaaadbccaaaadbccaa
+aacabbaaaacabbaaaadbccaaaadbccaa
+aaabbaaaaaabbaaaaaaccaaaaaaccaaa
+bbbaaccbbbbaaddccccaaddccccaaccb
+bbbbcccabbbbdddbccccdddbccccccca
+bbbbcccabbbbdddbccccdddbccccccca
+bbbaaccabbbaaddbcccaaddbcccaacca
+bbbaaccabbbaaddbcccaaddbcccaacca
+bbaaaacabbaaaadbccaaaadbccaaaaca
+bbaaaacabbaaaadbccaaaadbccaaaaca

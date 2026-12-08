@@ -1,0 +1,31 @@
+id: icon.buff@poison
+size: 16x16
+kind: icon
+legend:
+  . = clear
+  a = it_bad.0
+  b = it_bad.1
+  c = it_bad.2
+  d = it_bad.3
+  e = it_poison_green.0
+  f = it_poison_green.1
+  g = it_poison_green.3
+  h = it_poison_green.4
+  i = it_poison_green.5
+---
+................
+..aaaaaaaaaaaa..
+.adddddddddddda.
+.adddddfeddddda.
+.adddddfeddddda.
+.adddddfeddddda.
+.accccfihecccca.
+.accccfihecccca.
+.acccfhhhgeccca.
+.acccfhhhgeccca.
+.acccehhheeccca.
+.abbbbeeeebbbba.
+.abbbbbeebbbbba.
+.abbbbbbbbbbbba.
+..aaaaaaaaaaaa..
+................

@@ -1,0 +1,50 @@
+id: icon.skill.paladin@healing_light
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_paladin.0
+  b = it_c_paladin.1
+  c = it_c_paladin.2
+  d = it_c_paladin.3
+  e = it_holy.4
+  f = it_holy.5
+  g = it_skin_human.0
+  h = it_skin_human.1
+  i = it_skin_human.2
+  j = it_skin_human.3
+  k = it_skin_human.4
+  l = it_skin_human.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddeeddddddeeddddddddaa.
+.adddddddddeeeeddeeeeddddddddda.
+.addddddddddeeeeeeeedddddddddda.
+.addddddddddeeffffeedddddddddda.
+.adddddddddddeffffeddddddddddda.
+.adddddddddddeffffeddddddddddda.
+.addddddddddeeffffeedddddddddda.
+.addddddddddeeeeeeeedddddddddda.
+.adddddddddeeeeddeeeeddddddddda.
+.accccccccceecccccceeccccccccca.
+.accccccchhllhhhhhhhhecccccccca.
+.accccccchlllllllllhgccccccccca.
+.accccccchlllllllljjgccccccccca.
+.accccccchllkkkhkkjjgccccccccca.
+.accccccchllkkkhkkhjgcchhgcccca.
+.accccccchllhkkhkkhkgchjjgcccca.
+.accccccchllhkkhkkhjjjjjjgcccca.
+.accccccchllkkkkjjjjjiiigccccca.
+.accccccchllkkjjjjjjjiiigccccca.
+.accccccchlkjjjjjjjjiiigcccccca.
+.abbbbbbbhlkjjjjjjjiiigbbbbbbba.
+.abbbbbbbhlkjjjjjjjiiigbbbbbbba.
+.abbbbbbbhlkjjjjjjjiigbbbbbbbba.
+.abbbbbbbhlkjjjjjjjiigbbbbbbbba.
+.abbbbbbbhlkjjjjjiiiigbbbbbbbba.
+.abbbbbbbgggiiiiiiiiigbbbbbbbba.
+.abbbbbbbbggiiiiiiiggbbbbbbbbba.
+.aabbbbbbbbbgggggggbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

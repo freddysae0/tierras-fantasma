@@ -1,0 +1,20 @@
+{
+  "_comment": "Ramps for the weapon and armor icons (catalog 5.3 and 5.4, tools/art/gen_icons_gear*.py). Dark to light; shadows lean to purple, lights to yellow. Metals: copper and iron come from lpc.json, the rest are here. The gear_ prefix keeps them apart from the material icons.",
+  "ramps": {
+    "gear_bronze":  ["#2e1c2a", "#5c3a2c", "#8c5e30", "#b88a3c", "#dab45a", "#f4e09c"],
+    "gear_steel":   ["#22243a", "#3a4462", "#5c6c8c", "#8a9cb6", "#bccada", "#eef4f0"],
+    "gear_silver":  ["#3a3452", "#64607e", "#9492aa", "#bebece", "#e2e4e8", "#fffff4"],
+    "gear_gold":    ["#3c2028", "#7c4626", "#b87e2a", "#e0ae3a", "#f4d862", "#fff4b4"],
+    "gear_leather": ["#2a1826", "#4c2a2c", "#70402e", "#905838", "#b07646", "#ca9862"],
+    "gear_tan":     ["#3a2230", "#663e2e", "#906036", "#b88848", "#d4aa62", "#ecd090"],
+    "gear_oxblood": ["#201224", "#3a1a2c", "#562432", "#763238", "#984a42", "#b8705a"],
+    "gear_yew":     ["#2e1826", "#5a2a2a", "#8a442e", "#b46838", "#d68e4a", "#eebe78"],
+    "gear_ash":     ["#3a2c38", "#6a5248", "#987a5c", "#bea074", "#dac08e", "#f2e4b6"],
+    "gear_linen":   ["#3c3240", "#6a5a5a", "#968470", "#bcac88", "#d8cca2", "#f2eac6"],
+    "gear_blue":    ["#1e1c40", "#283670", "#36569c", "#4e7ebe", "#80aad4", "#c0dae6"],
+    "gear_crimson": ["#2e1232", "#5a1838", "#8e2438", "#bc3c3c", "#de6a50", "#f6a47a"],
+    "gear_green":   ["#162a36", "#1e4640", "#2c6644", "#4a8848", "#7aaa58", "#b4ce7e"],
+    "gear_bone":    ["#463a4a", "#76686c", "#a6988a", "#ccc0a6", "#e8dec2", "#fefae6"],
+    "gear_dark":    ["#1e1430", "#2c2442", "#3e3a52", "#545262", "#6e6c74", "#8c8a86"]
+  }
+}

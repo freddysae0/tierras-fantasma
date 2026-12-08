@@ -1,0 +1,49 @@
+id: icon.skill.warlock@fear
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_warlock.0
+  b = it_c_warlock.1
+  c = it_c_warlock.2
+  d = it_c_warlock.3
+  e = it_mist.0
+  f = it_mist.1
+  g = it_mist.2
+  h = it_mist.3
+  i = it_mist.4
+  j = it_mist.5
+  k = it_shadow.1
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddddddddddddddddddaa.
+.adddddddddddddddddddddddddddda.
+.adddddddddddfffffeddddddddddda.
+.adddddddddffjjjjjjjeddddddddda.
+.addddddddfjjjjjjjjjjedddddddda.
+.adddddddfjjjjjiiiiiiieddddddda.
+.addddddfjjjjiiiiiiiihhedddddda.
+.addddddfjjjiiiiiiiiiihedddddda.
+.adddddfjjjkkkiiiikkkhhgeddddda.
+.acccccfjjikkkiiiikkkhhgeccccca.
+.acccccfjjikkkiiihkkkhhgeccccca.
+.acccccfjjikkkihhhkkkhhggecccca.
+.acccccfjjiiihhhhhhhhhhggecccca.
+.acccccfjiihhhhhhhhhhhhggecccca.
+.acccccfjihhhhhkkhhhhhhggecccca.
+.acccccfjihhhhkkkkhhhhhggecccca.
+.acccccfjihhhhkkkkhhhhhggecccca.
+.acccccfjihhhhkkkkhhhhhggecccca.
+.acccccfjihhhhkkkkhhhggggecccca.
+.acccccfjigghhhkkghhhggggecccca.
+.abbbbbejgggghhgggghgggeeebbbba.
+.abbbbbbgggeeegggeeegggebbbbbba.
+.abbbbbbegeebbegeebbegeebbbbbba.
+.abbbbbbbeebbbegebbbegebbbbbbba.
+.abbbbbbbeebbbbeebbbbeebbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

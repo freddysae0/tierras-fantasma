@@ -1,0 +1,46 @@
+id: terrain.cliff_dirt@ramp_face
+size: 32x32
+kind: tile
+tags: overlay
+legend:
+  a = dirt.0
+  b = dirt.1
+  c = dirt.2
+  d = dirt.3
+  e = dirt.4
+  f = grass.1
+  g = grass.2
+  h = grass.3
+---
+hhhhhhbccccccccccccccccccahhhhhh
+ggggggbddddddddddddddddddagggggg
+ggggggbddddddddddddddddddagggggg
+ggggggbddddddddddddddddddagggggg
+ggggggbddddddddddddddddddagggggg
+ggggggbeeeeeeeeeeeeeeeeeeaffgggg
+ffffffbccccccccccccccccccabbffff
+fffbbbbddddddddddddddddddaccbbff
+bbbcccbddddddddddddddddddaccccbb
+ccccccbddddddddddddddddddabccccc
+ccccccbddddddddddddddddddabccccc
+ccccccbeeeeeeeeeeeeeeeeeeabccccc
+ccccccbccccccccccccccccccabccccc
+ccccccbddddddddddddddddddabbcccc
+ccccccbddddddddddddddddddabccccc
+ccccccbddddddddddddddddddacccccc
+ccccccbddddddddddddddddddacccccc
+ccccccbeeeeeeeeeeeeeeeeeeacccccc
+ccccccbccccccccccccccccccacccccc
+ccccccbddddddddddddddddddacccccc
+ccccccbddddddddddddddddddacccccc
+ccccccbddddddddddddddddddacccccc
+ccccccbddddddddddddddddddacccccc
+ccccccbeeeeeeeeeeeeeeeeeeacccccc
+ccccccbccccccccccccccccccacccccc
+ccccccbddddddddddddddddddacccccc
+ccccccbddddddddddddddddddacccccc
+ccccccbddddddddddddddddddacccccc
+ccccccbddddddddddddddddddacccccc
+bbbbbbbeeeeeeeeeeeeeeeeeeabbbbbb
+bbbbbbbccccccccccccccccccabbbbbb
+aaaaaabddddddddddddddddddaaaaaaa

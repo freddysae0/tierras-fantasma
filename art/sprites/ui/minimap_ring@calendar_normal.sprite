@@ -1,0 +1,26 @@
+id: ui.minimap_ring@calendar_normal
+size: 16x16
+kind: ui
+legend:
+  . = clear
+  a = ui_brass.2
+  b = ui_brass.3
+  c = ui_brass.4
+  d = ui_wood.0
+---
+.......dd.......
+....dddccddd....
+...dcccccccbd...
+..dcccccccbbbd..
+.dccccbbbbbbbbd.
+.dcccbbddbbbbad.
+.dccbbddddbbaad.
+dcccbbddddbbaaad
+dcccbbddddbbaaad
+.dccbddddddbaad.
+.dcbbbbddbbaaad.
+.dbbbbbbbbaaaad.
+..dbbbaaaaaaad..
+...dbaaaaaaad...
+....dddaaddd....
+.......dd.......

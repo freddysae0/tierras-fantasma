@@ -1,0 +1,34 @@
+id: icon.buff@slow
+size: 16x16
+kind: icon
+legend:
+  . = clear
+  a = it_bad.0
+  b = it_bad.1
+  c = it_bad.2
+  d = it_bad.3
+  e = it_flux.4
+  f = it_glass.0
+  g = it_glass.1
+  h = it_glass.5
+  i = it_wood.0
+  j = it_wood.1
+  k = it_wood.3
+  l = it_wood.4
+---
+................
+..aaaaaaaaaaaa..
+.adddddddddddda.
+.addjjjjjjjidda.
+.addiikkkjiidda.
+.adddfhhffdddda.
+.accccfffccccca.
+.acccccfeccccca.
+.acccccfcccccca.
+.accccggfccccca.
+.acccggeeecccca.
+.abbjlllljjibba.
+.abbiiiiiiiibba.
+.abbbbbbbbbbbba.
+..aaaaaaaaaaaa..
+................

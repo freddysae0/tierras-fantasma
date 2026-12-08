@@ -1,0 +1,25 @@
+{
+  "_comment": "Ramps of the effects (docs/arte/catalogo-de-assets.md, section 8). Luminous and never black: even the darkest step is a saturated mid tone. Dark to light; shadows lean to purple, lights to yellow. fx_loot*, fx_breach* and fx_capture* are palette-swap sets (same length, same role per index).",
+  "ramps": {
+    "fx_gold":         ["#a24a3a", "#d0782e", "#f0b43a", "#ffe07a", "#fffbe0"],
+    "fx_frost":        ["#3a3a9a", "#3a6ac8", "#5aa8e8", "#9adcf4", "#e4fcf8"],
+    "fx_shadow":       ["#4a1e6a", "#6e2a96", "#9a48c0", "#c47ade", "#ecc0f0"],
+    "fx_chi":          ["#22607a", "#2a9a8a", "#4ac8a0", "#8ae8b4", "#dcffe0"],
+    "fx_smoke":        ["#5a466e", "#7a6e8a", "#9e92a6", "#bebac0", "#e4e2d6"],
+    "fx_dust":         ["#7a5a5a", "#a07c66", "#c4a07c", "#e0c49a"],
+    "fx_spirit":       ["#2a4a8a", "#3a7ab0", "#5ab0c8", "#9ae0dc", "#e0fcec"],
+    "fx_soul":         ["#5a6aa8", "#7a96c8", "#a8c8e0", "#d4ecf0", "#f8fff4"],
+    "fx_loot":         ["#7a7a96", "#a8aabc", "#d0d4dc", "#f0f2ec", "#fffff4"],
+    "fx_loot_rare":    ["#2a4aa8", "#3a78d8", "#62aaf0", "#a4d8fa", "#e8f8ff"],
+    "fx_loot_epic":    ["#6a2aa0", "#9a3ad0", "#c068e8", "#e0a8f4", "#fce4f8"],
+    "fx_breach":       ["#2a5a8a", "#2e8a9a", "#46b8a6", "#8ae4c0", "#e0fce4"],
+    "fx_breach_seal":  ["#3a4a9a", "#5a7ac8", "#8ab0e8", "#c4dcf8", "#fff8e4"],
+    "fx_breach_veil":  ["#7a2a9a", "#a83ac0", "#d460d8", "#f0a0e8", "#ffe4f4"],
+    "fx_capture":      ["#3a4a9a", "#5a7ac8", "#8ab0e8", "#c4dcf8", "#fff8e4"],
+    "fx_capture_veil": ["#7a2a9a", "#a83ac0", "#d460d8", "#f0a0e8", "#ffe4f4"],
+    "fx_mist":         ["#a8a8cc", "#c4c8dc", "#ecebe2"],
+    "fx_rain":         ["#6a8ac8", "#9abce4", "#d0ecf8"],
+    "fx_quest":        ["#a0582a", "#e09a2a", "#ffd848", "#fff4a8"],
+    "fx_quest_grey":   ["#6a6a86", "#9a9cb0", "#c8cad4", "#eeeeea"]
+  }
+}

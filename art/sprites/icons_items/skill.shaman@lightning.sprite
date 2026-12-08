@@ -1,0 +1,48 @@
+id: icon.skill.shaman@lightning
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_shaman.0
+  b = it_c_shaman.1
+  c = it_c_shaman.2
+  d = it_c_shaman.3
+  e = it_storm.0
+  f = it_storm.1
+  g = it_storm.3
+  h = it_storm.4
+  i = it_storm.5
+  j = it_white.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.adddddddddddddddffffffedddddda.
+.addddddddddddddfiiiifeddddddda.
+.addddddddddddddfiiigfeddddddda.
+.adddddddddddddfiiiggedddddddda.
+.adddddddddddddfiiggeedddddddda.
+.addddddddddddfiiiggeddddddddda.
+.addddddddddddfiiggeeddddddddda.
+.adddddddddddfiiiggedddddddddda.
+.adddddddddddfiiigeedddddddddda.
+.accccccccccfiiiiheccccccccccca.
+.accccccccccfiiihheccccccccccca.
+.acccccccccfiiiihhhfffeccccccca.
+.accccccccfiiiihhhgggfeccccccca.
+.acccccccceeeeehhgggeecccccccca.
+.acccccccccccccfhggeeccccccccca.
+.acccccccccccccfhgeecccccccccca.
+.accccccccccccfiggeccccccccccca.
+.accccccccccccfigeeccccccccccca.
+.accccccccccccfffecccccccccccca.
+.acccccccccccfffeccccccccccccca.
+.abbbbbbbbbbbffebbbbbbbbbbbbbba.
+.abbbbbbbbbbbfebbbbbbbbbbbbbbba.
+.abbbbbbjjbbffebbbbbbbbjjbbbbba.
+.abbbbbjjjjbfebbbbbbbbbjjbbbbba.
+.abbbbbjjjjbebbbbbbbbbbbbbbbbba.
+.abbbbbbjjbebbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

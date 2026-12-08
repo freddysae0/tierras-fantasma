@@ -1,0 +1,51 @@
+id: build.gnome@door_closed
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_brass.1
+  b = bld_brass.3
+  c = bld_brick.0
+  d = bld_brick.1
+  e = bld_brick.2
+  f = bld_brick.3
+  g = bld_brick.4
+  h = bld_glass.2
+  i = bld_glass.4
+  j = wood.1
+  k = wood.2
+  l = wood.3
+---
+gggggggdgggggccccccggggdgggggggd
+gfffffedgfcccegggeecccddfeeeeedd
+eeeeeeedecceeegggeeggccddddddddd
+ddddddddcggeeegggeegggecdddddddd
+gggdgggcggggejlkkkjgggeecggdgggg
+ffedgfccegggkjlkkkjlgeeeccddgfff
+eeedeeceeeekkjlkkkjlkeeggcddeeee
+ddddddcgeekkkjlkkkjlkkgggcdddddd
+gggggcggglkkkjlkkkjlkkkgggcggggd
+gffffcggglkkkbbbbbblkkkeeecfffed
+eeeeeceeelkkkbhhhhalkkkeeeceeeed
+dddddceeelkkbbihhhaakkkeeecddddd
+gggdgceeelkkbhhhhhhakkkeeecdgggg
+eeddgcggglkkbbhhhhaakkkeeecdfeee
+ddddecggglkkkbhhhhalkkkgggcddddd
+dddddcggelkkkaaaaaalkkkgggcddddd
+gggggceeelkkkjlkkkjlkkkgggcggggd
+gffffceeelkkkjlkkkjlkkkeegceeeed
+eeeeeceeglkkkjlkkkjlkkkeeecddddd
+dddddceggbbbbbbkkkjlkkkeeecddddd
+gggdgcgggaaaaaakkkjbkkkeeecdgggg
+ffedfcggglkkkjlkkkjbkkkgeecdgfff
+gggggcggglkkkjlkkkjlkkkggecggggg
+fffffcggglkkkjlkkkjlkkkgggcffffc
+feeeecggelkkkjlkkkjlkkkgggceeedc
+dddddcggelkkkjlkkkjlkkkgggcddddc
+ccccccgeebbbbbbkkkjlkkkgggcccccc
+fffcfcgeeaaaaaakkkjlkkkgggccffff
+eedceceeelkkkjlkkkjlkkkgggccfeee
+eedceceeelkkkjlkkkjlkkkgggccfeee
+dddccceeelkkkjlkkkjlkkkgggccdddd
+cccccceeelkkkjlkkkjlkkkeggcccccc

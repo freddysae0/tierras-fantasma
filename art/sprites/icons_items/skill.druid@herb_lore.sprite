@@ -1,0 +1,53 @@
+id: icon.skill.druid@herb_lore
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_druid.0
+  b = it_c_druid.1
+  c = it_c_druid.2
+  d = it_c_druid.3
+  e = it_flower_violet.0
+  f = it_flower_violet.1
+  g = it_flower_violet.3
+  h = it_flower_violet.5
+  i = it_holy.5
+  j = it_leaf.0
+  k = it_leaf.1
+  l = it_leaf.2
+  m = it_leaf.3
+  n = it_leaf.4
+  o = it_leaf.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddffedddddiiddda.
+.addddddddddddddfhheedddiiiidda.
+.addddddddddddddfhggedddiiiidda.
+.addddddddddddddeggeeddddiiddda.
+.adddiiddddddddddffedddddddddda.
+.adddiiddddddddddkjddddddddddda.
+.adddddddkkjdddddkjddkkjdddddda.
+.acccccccknnjccccjccknnjcccccca.
+.acccccccknnnnjckkkkknnjcccccca.
+.acccccccjjmmljckkookkjjcccccca.
+.acccccccccjlljckkookjcccccccca.
+.accccccccccjjjcjcjjjccccccccca.
+.accccccccccccckjccccccccccccca.
+.acccccckkjcccckjccccccccccccca.
+.acccccjoonjcccjccckkjcccccccca.
+.accccccnnnnkkkjccknnjjccccccca.
+.accccccjjmmmkjckkknnjcccccccca.
+.accccccccjllkjckkkkjjcccccccca.
+.abbbbbbbbbjkjbjjjkjbbbbbbbbbba.
+.abbbbbbbbbbkjbbjjjbbbbbbbbbbba.
+.abbbbbbbbbbjbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbkjbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbjbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbkjbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbjbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

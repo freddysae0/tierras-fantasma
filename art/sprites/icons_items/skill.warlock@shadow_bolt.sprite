@@ -1,0 +1,49 @@
+id: icon.skill.warlock@shadow_bolt
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_warlock.0
+  b = it_c_warlock.1
+  c = it_c_warlock.2
+  d = it_c_warlock.3
+  e = it_fel.4
+  f = it_shadow.0
+  g = it_shadow.1
+  h = it_shadow.2
+  i = it_shadow.3
+  j = it_shadow.4
+  k = it_shadow.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddddddddddddddddddaa.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.addddddddddddddgggggfdddddddda.
+.addddddddddddggkkkkkkkfdddddda.
+.adddddddddddgkkkkkkkkkjfddddda.
+.addddddddddgkkkkjjjjjjjffdddda.
+.addddddddddgkkkjjjjjjjihfdddda.
+.adddddddddgkkkjjeeeeiiihhfddda.
+.acccccccccgkkjjeeeeeeiihhfccca.
+.acccccccccgkkjjeeeeeeiihhfccca.
+.acccccccccgkjiieeeeeeiihhfccca.
+.acccccccccgkjiieeeeeeihhhfccca.
+.acccccccccfkjiiieeeeiihhffccca.
+.accccccccccgjiiiiiiiihhhfcccca.
+.acccccccccggjiiiiiihhhhffcccca.
+.accccccccgjjjhhhhhhhhhffccccca.
+.accccccccgjiiffhhhhhfffcccccca.
+.acccccccgggggfcffffffcccccccca.
+.accccccggggffcccccccccccccccca.
+.abbbbbbgggfbbbbbbbbbbbbbbbbbba.
+.abbbbbggffbbbbbbbbbbbbbbbbbbba.
+.abbbbggfbbbbbbbbbbbbbbbbbbbbba.
+.abbbbffbbbbbbbbbbbbbbbbbbbbbba.
+.abbbfbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbfbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

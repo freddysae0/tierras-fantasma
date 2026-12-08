@@ -1,0 +1,49 @@
+id: build.goblin@roof_slope_right
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_canvas.1
+  b = bld_canvas.2
+  c = bld_canvas.3
+  d = bld_canvas.4
+  e = bld_cloth.1
+  f = bld_cloth.2
+  g = bld_cloth.3
+  h = bld_cloth.4
+  i = bld_ochre.1
+  j = bld_ochre.3
+---
+heeffeehdaabbaadheeffeehdaabbjji
+fhheehhgdddaaddcfhheehhgdddaajji
+fgghhgggdccddcccfgghhgggdccddjji
+fgggggggdcccccccfgggggggdccccjji
+fgggggggdcccccccfgggggggdccccjji
+fgggggggdcccccccfgggggggdccccjji
+fgggggggdcccccccfgggggggdccccjji
+fgggggggdcccccccfgggggggdccccjji
+fgggggggdcccccccfgggggggdccccjji
+fgggggggdcccccccfgggggggdccccjji
+fgggggggdcccccccfgggggggdccccjji
+fgggggggdcccccccfgggggggdccccjji
+fggggggfbccccccbfggggggfbccccjji
+fffggfffbbbccbbbfffggfffbbbccjji
+ffffffffbbbbbbbbffffffffbbbbbjji
+effffffeabbbbbbaeffffffeabbbbjji
+heeffeehdaabbaadheeffeehdaabbjji
+fhheehhgdddaaddcfhheehhgdddaajji
+fgghhgggdccddcccfgghhgggdccddjji
+fgggggggdcccccccfgggggggdccccjji
+fgggggggdcccccccfgggggggdccccjji
+fgggggggdcccccccfgggggggdccccjji
+fgggggggdcccccccfgggggggdccccjji
+fgggggggdcccccccfgggggggdccccjji
+fgggggggdcccccccfgggggggdccccjji
+fgggggggdcccccccfgggggggdccccjji
+fgggggggdcccccccfgggggggdccccjji
+fgggggggdcccccccfgggggggdccccjji
+fggggggfbccccccbfggggggfbccccjji
+fffggfffbbbccbbbfffggfffbbbccjji
+ffffffffbbbbbbbbffffffffbbbbbjji
+effffffeabbbbbbaeffffffeabbbbjji

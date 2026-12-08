@@ -1,0 +1,50 @@
+id: icon.skill.rogue@stealth
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_rogue.0
+  b = it_c_rogue.1
+  c = it_c_rogue.2
+  d = it_c_rogue.3
+  e = it_coal.1
+  f = it_coal.2
+  g = it_gold.5
+  h = it_shadow.0
+  i = it_shadow.1
+  j = it_shadow.2
+  k = it_shadow.3
+  l = it_shadow.4
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.adddddddddddddddddddddddddddda.
+.adddddddddddiiiiihddddddddddda.
+.adddddddddiilllllllhddddddddda.
+.adddddddiillllllllllhhddddddda.
+.addddddillllllkkkkkkkkhdddddda.
+.adddddilllllkkkkkkkkkkjhddddda.
+.adddddilllkkkkkkkkkkkkjhddddda.
+.addddilllkkkkkkkkkkkkkjihdddda.
+.addddillkkkkkfffekkkjjjihdddda.
+.acccilllkkkfffffffejjjjiihccca.
+.acccillkkkffffeeeeeejjjiihccca.
+.acccillkkfffeeeeeeeeejjiihccca.
+.acccillkkffeeeeeeeeeejjiihccca.
+.acccillkkffeeeeeeeeeejjiihccca.
+.acccilkkjffggeeeeggeejjiihccca.
+.acccilkjjfeeeeeeeeeeejiiihccca.
+.accchlkjjfeeeeeeeeeeejiiihccca.
+.acccchkjjfeeeeeeeeeeeiiihcccca.
+.acccchkkjeeeeeeeeeeeeiiihcccca.
+.accccckkjjeeeeeeeeeeiiihccccca.
+.abbbbbhkjjjeeeeeeeeiiiihbbbbba.
+.abbbbbbhiijjjeeeeiiiiihbbbbbba.
+.abbbbbbbhhhjjjjiiiiihhbbbbbbba.
+.abbbbbbbbbhhjiiiiihhbbbbbbbbba.
+.abbbbbbbbbbbhiiiihbbbbbbbbbbba.
+.abbbbbbbbbbbbhiihbbbbbbbbbbbba.
+.abbbbbbbbbbbbbhhbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

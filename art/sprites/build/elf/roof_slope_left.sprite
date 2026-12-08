@@ -1,0 +1,47 @@
+id: build.elf@roof_slope_left
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_elfleaf.1
+  b = bld_elfleaf.2
+  c = bld_elfleaf.3
+  d = bld_elfleaf.4
+  e = bld_whitestone.1
+  f = bld_whitestone.2
+  g = bld_whitestone.4
+  h = bld_whitestone.5
+---
+ehgfaaabbaaaaaaccaaaaaaccaaaaaab
+ehgfbbbaaccbbbbaaddccccaaddcccca
+ehgfbbbbcccabbbbdddbccccdddbcccc
+ehgfbbbbcccabbbbdddbccccdddbcccc
+ehgfbbbaaccabbbaaddbcccaaddbccca
+ehgfbbbaaccabbbaaddbcccaaddbccca
+ehgfbbaaaacabbaaaadbccaaaadbccaa
+ehgfbbaaaacabbaaaadbccaaaadbccaa
+ehgfbaaaaaabbaaaaaaccaaaaaaccaaa
+ehgfaccbbbbaaddccccaaddccccaaccb
+ehgfcccabbbbdddbccccdddbccccccca
+ehgfcccabbbbdddbccccdddbccccccca
+ehgfaccabbbaaddbcccaaddbcccaacca
+ehgfaccabbbaaddbcccaaddbcccaacca
+ehgfaacabbaaaadbccaaaadbccaaaaca
+ehgfaacabbaaaadbccaaaadbccaaaaca
+ehgfaaabbaaaaaaccaaaaaaccaaaaaab
+ehgfbbbaaccbbbbaaddccccaaddcccca
+ehgfbbbbcccabbbbdddbccccdddbcccc
+ehgfbbbbcccabbbbdddbccccdddbcccc
+ehgfbbbaaccabbbaaddbcccaaddbccca
+ehgfbbbaaccabbbaaddbcccaaddbccca
+ehgfbbaaaacabbaaaadbccaaaadbccaa
+ehgfbbaaaacabbaaaadbccaaaadbccaa
+ehgfbaaaaaabbaaaaaaccaaaaaaccaaa
+ehgfaccbbbbaaddccccaaddccccaaccb
+ehgfcccabbbbdddbccccdddbccccccca
+ehgfcccabbbbdddbccccdddbccccccca
+ehgfaccabbbaaddbcccaaddbcccaacca
+ehgfaccabbbaaddbcccaaddbcccaacca
+ehgfaacabbaaaadbccaaaadbccaaaaca
+ehgfaacabbaaaadbccaaaadbccaaaaca

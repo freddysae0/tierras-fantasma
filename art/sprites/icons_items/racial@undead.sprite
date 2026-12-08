@@ -1,0 +1,54 @@
+id: icon.racial@undead
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_eye_glow.0
+  b = it_eye_glow.1
+  c = it_eye_glow.3
+  d = it_eye_glow.4
+  e = it_eye_glow.5
+  f = it_mist.0
+  g = it_mist.1
+  h = it_mist.3
+  i = it_mist.4
+  j = it_mist.5
+  k = it_veil.0
+  l = it_veil.1
+  m = it_veil.2
+  n = it_veil.3
+  o = it_water.0
+  p = it_water.1
+---
+................................
+..kkkkkkkkkkkkkkkkkkkkkkkkkkkk..
+.knnnnnnnnnnnnnnnnnnnnnnnnnnnnk.
+.knnnnnnnnnnnnnnnnnnnnnnnnnnnnk.
+.knnnnnnnnnnnnnnnnnnnnnnnnnnnnk.
+.knnnnnnnnnnnnnnnnnnnnnnnnnnnnk.
+.knnnnnnnnnnnnnnnnnnnnnnnnnnnnk.
+.knnnnnnnnnnnggbbgfnnnnnnnnnnnk.
+.knnnnnnnngggeeeeebggfnnnnnnnnk.
+.knnnnnnngjjeeeeeeebiifnnnnnnnk.
+.knnnnnggjjeeeeeeeedbiiifnnnnnk.
+.kmmmmgjjiieeeeeddddbiiiifmmmmk.
+.kmmmmgjiieeeedaadddbbiihfmmmmk.
+.kmmmmgiiibeeddaaddcbbiihfmmmmk.
+.kmmmmfiiiieeddddddcbihhffmmmmk.
+.kmmmmmffiibedddddbbbggffmmmmmk.
+.kmmmmmmmfhhbdddccbbhgfmmmmmmmk.
+.kmmmmmmmmfffbbbbbbfffmmmmmmmmk.
+.kmmmmmmmmmmmffaaffmmmmmmmmmmmk.
+.kmmmmmmmmmmmmmmmmmmmmmmmmmmmmk.
+.kmmmmmmmmmmmmmmmmmmmmmmmmmmmmk.
+.kmmmmmmmmmmmmmmmmmmpommmmmmmmk.
+.kllllpooolllllllllpooolllllllk.
+.kllllollollllllllpollpollllllk.
+.kllllollolllllllloollpollllllk.
+.klllloooolllpolllloppolllllllk.
+.kllllllllllpppolllloolllpolllk.
+.klllllllllloppollllllllloolllk.
+.kllllllllllloolllllllllllllllk.
+.kllllllllllllllllllllllllllllk.
+..kkkkkkkkkkkkkkkkkkkkkkkkkkkk..
+................................

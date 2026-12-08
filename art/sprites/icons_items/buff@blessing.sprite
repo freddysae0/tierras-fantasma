@@ -1,0 +1,29 @@
+id: icon.buff@blessing
+size: 16x16
+kind: icon
+legend:
+  . = clear
+  a = it_good.0
+  b = it_good.1
+  c = it_good.2
+  d = it_good.3
+  e = it_holy.0
+  f = it_holy.1
+  g = it_holy.5
+---
+................
+..aaaaaaaaaaaa..
+.adddddddddddda.
+.addddfffedddda.
+.addffeeeeeedda.
+.addfeddddeedda.
+.acfeccccccfeca.
+.acfeccccccfeca.
+.acfecccgccfeca.
+.aceeccccccfeca.
+.acceeccccfecca.
+.abbeeffffeebba.
+.abbbbeeeebbbba.
+.abbbbbbbbbbbba.
+..aaaaaaaaaaaa..
+................

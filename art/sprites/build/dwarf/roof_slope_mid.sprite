@@ -1,0 +1,44 @@
+id: build.dwarf@roof_slope_mid
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_slate.0
+  b = bld_slate.1
+  c = bld_slate.2
+  d = bld_slate.3
+  e = bld_slate.4
+---
+aaaaaeeeeeceeeecaaaaaaaaaaaaaaaa
+dccccbdcccbedddddbeddddbdccccccb
+dccccbdcccbedddddbeddddbdccccccb
+dccccbdcccbedddddbeddddbdccccccb
+dccccbdcccbedddddbeddddbdccccccb
+dccccbdcccbedddddbeddddbdccccccb
+dbbbbbdbbbbedddddbeddddbdbbbbbbb
+eeeeeceeeececccccbeccccbeeeeeeec
+aaaaaaaaaaaeeeeeeceeeeecaaaaaaaa
+cbdcccccbeddddbeddddddbdccccbdcc
+cbdcccccbeddddbeddddddbdccccbdcc
+cbdcccccbeddddbeddddddbdccccbdcc
+cbdcccccbeddddbeddddddbdccccbdcc
+cbdcccccbeddddbeddddddbdccccbdcc
+bbdbbbbbbeddddbeddddddbdbbbbbdbb
+eceeeeeececcccbeccccccbeeeeeceee
+aaaaaaaaaeeeeeceeeeeeecaaaaaaaaa
+bdccccbedddbeddddbdccccccbdccccc
+bdccccbedddbeddddbdccccccbdccccc
+bdccccbedddbeddddbdccccccbdccccc
+bdccccbedddbeddddbdccccccbdccccc
+bdccccbedddbeddddbdccccccbdccccc
+bdbbbbbedddbeddddbdbbbbbbbdbbbbb
+ceeeeececccbeccccbeeeeeeeceeeeee
+aaaaaaaeeeeceeeeecaaaaaaaaaaaaaa
+ccccbeddddbedddbdcccccbdccccbdcc
+ccccbeddddbedddbdcccccbdccccbdcc
+ccccbeddddbedddbdcccccbdccccbdcc
+ccccbeddddbedddbdcccccbdccccbdcc
+ccccbeddddbedddbdcccccbdccccbdcc
+bbbbbeddddbedddbdbbbbbbdbbbbbdbb
+eeeececcccbecccbeeeeeeceeeeeceee

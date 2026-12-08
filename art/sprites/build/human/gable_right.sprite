@@ -1,0 +1,51 @@
+id: build.human@gable_right
+size: 32x32
+kind: tile
+tags: blocks, building, overlay
+collision: rect 0,0,32,32
+legend:
+  . = clear
+  a = bld_plaster.3
+  b = bld_plaster.4
+  c = bld_thatch.1
+  d = bld_thatch.2
+  e = bld_thatch.3
+  f = bld_thatch.4
+  g = bld_thatch.5
+  h = wood.0
+  i = wood.1
+  j = wood.2
+  k = wood.3
+---
+eedcceeccccdeeeedeeedccceeeeddee
+eeedeefedddeeeeefeeeedddeefeeeee
+eeeedefededefeeefeeeedfedefeeeee
+eeeedefededefeeefeeeddeeddfeddee
+deeedeeededefedeeededdeeddeeddde
+deeffeeegffeeedeeededffffdeeddde
+defccfggcccfeedffedegccccfffffde
+ffcdecccdddcfffccfggcdddecccccff
+ccdeeeeeeeedcccedcccdeeeeeeeddcc
+ddeeeefeeeefeeeeedddefeeefeeefdd
+eeeeeefedeefeeefeeefefedefeeefef
+kkeedefedeeeeeefddefefedefedefef
+jjkedeeedeeeedefddefeeedeeedeeef
+jjjkkeeegfffedeeddeeeefffeedfeee
+hhjjjkggccccfdeeffeeefcccfffcfge
+ikhjjjkkddddcfffccgggceedccceccg
+ikjhhjjjkkeeecccddcccfeeedddeedc
+ikjiahjjjjkeeeeeeeddefeeeeeeeeed
+ikjiabhhjjjkkeeeeeeeefeeefeeefef
+ikjiabbbhhjjjkeeedeeeeeeefedefef
+ikjiabbbbbhjjjkkedeeeeedefedefee
+ikjiabbbbbbhhjjjkdgggfedeeedeeee
+ikjiabbbbbbbbhjjjkkcccfdeeffeeeg
+ikjiabbbbbbbbbhhjjjk..cfffccffgc
+ikjiabbbbbbbbbbbhjjjkkffgggggggg
+ikjiabbbbbbbbbbbbhhjjjkeedeeeded
+ikjiabbbbbbbbbbbaaahjjjkkdeeeded
+ikjiabbbbbbbbbbbbbaahhjjjkkfffff
+ikjiabbbbbbbbbbbbbbbbbhjjjjkeded
+ikjiabbbbbbbbbbbbbbbbbbhhjjjkked
+ikjiabbbbbbbbbbbbbbbbbbbbhhjjjkc
+ikjiabbbbbbbbbbbbbbbbbbbbbbhjjjk

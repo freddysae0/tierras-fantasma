@@ -1,0 +1,51 @@
+id: build.goblin@door_closed
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_cloth.1
+  b = bld_cloth.3
+  c = bld_cloth.4
+  d = bld_ochre.1
+  e = bld_ochre.2
+  f = bld_ochre.3
+  g = bld_ochre.4
+  h = bld_teal.0
+  i = bld_teal.1
+  j = bld_teal.2
+  k = bld_teal.3
+  l = bld_teal.4
+---
+lkkkkilkkkikjjjjjhlkkkkilkkkkkki
+lkkkkilddddddddddddddddddkkkkkki
+lkkkkildggggggggggggggggdkkkkkki
+lkkkkildffffffffffffffffdkkkkkki
+lkkkkildffcbbacbbacbbaffdkkkkkki
+lkkkkildffcbbacbbacbbaffdkkkkkki
+lkkkkildffcbbacbbacbbaffdkkkkkki
+lkkkkildffcgbagbbgcbgaffdkkkkkki
+lkkkkildffcbbacbbacbbaffdkkkkkki
+lkkkkildffcbbacbbacbbaffdkkkkkki
+lkkkkildffcbbacbbacbbaffdkkkkkki
+lkkkkildffcbbacbbacbbaffdkkkkkki
+lkkkkildffcbbacbbacbbaffdkkkkkki
+lkkkkildffcbbacbbacbbaffdkkkkkki
+lkkkkildffcbbacbbacbbaffdkkkkkki
+lkkkkildffcbbacbbacbbaffdkkkkkki
+lkkkkildffaaaaaaaaaaaaffdkkkkkki
+lkkkkildfggggggggggggggfdkkkkkki
+lkkkkildffcbbacbbacbbaffdkkkkkki
+lkkkkildffcbbacbbagggaffdkkkkkki
+lkkkkildffcbbacbbagggaffdkkkkkki
+lkkkkildffcbbacbbagagaffdkkkkkki
+lkkkkildffcbbacbbagggaffdkkkkkki
+lkkkkildffcbbacbbacbbaffdkkkkkki
+gggggggdffcbbacbbacbbaffdggggggg
+fffffffdffcgbagbbgcbgaffdfffffff
+fffdfffdffcbbacbbacbbaffdffdffff
+fffffffdffcbbacbbacbbaffdfffffff
+fffffffdffcbbacbbacbbaffdfffffff
+eeeeeeedffcbbacbbacbbaffdeeeeeee
+ddddddddffcbbacbbacbbaffdddddddd
+ddddddddffcbbacbbacbbaffdddddddd

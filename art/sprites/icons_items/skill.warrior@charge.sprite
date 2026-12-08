@@ -1,0 +1,50 @@
+id: icon.skill.warrior@charge
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_warrior.0
+  b = it_c_warrior.1
+  c = it_c_warrior.2
+  d = it_c_warrior.3
+  e = it_c_warrior.5
+  f = it_leather_light.0
+  g = it_leather_light.1
+  h = it_leather_light.3
+  i = it_leather_light.4
+  j = it_leather_light.5
+  k = it_steel.0
+  l = it_steel.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddddddddddddddddddaa.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.addddddddddddggggggfddddddddda.
+.addddddddddddgjjjjgfddddddddda.
+.addddddddddddgjiiihfddddddddda.
+.adeeeeeeeeeedgjiiihfddddddddda.
+.addddddddddddgjiiihfddddddddda.
+.accccccccccccgjiiihfccccccccca.
+.accccccccccccgjiiihfccccccccca.
+.accccccccccccgjiiihfccccccccca.
+.aceeeeeeeeeecgiihhhfccccccccca.
+.accccccccccccgihhhhfccccccccca.
+.accccccccccccgihhhhhfcccccccca.
+.accccccccccccgihhhhhhfccccccca.
+.accccccccccccgihhhhhhhhfccccca.
+.aceeeeeeeeeecgihhhhhhhhhfcccca.
+.accccccccccccgihhhhhhhhhffccca.
+.accccccccccccgllllllllllkkccca.
+.abbbbbbbbbbbbfkkkkkkkkkkkkbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

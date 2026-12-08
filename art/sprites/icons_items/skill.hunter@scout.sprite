@@ -1,0 +1,54 @@
+id: icon.skill.hunter@scout
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_bronze.0
+  b = it_bronze.1
+  c = it_bronze.2
+  d = it_bronze.4
+  e = it_c_hunter.0
+  f = it_c_hunter.1
+  g = it_c_hunter.2
+  h = it_c_hunter.3
+  i = it_paper.1
+  j = it_paper.3
+  k = it_paper.4
+  l = it_paper.5
+  m = it_red.1
+  n = it_red.5
+  o = it_white.1
+  p = it_white.4
+---
+................................
+..eeeeeeeeeeeeeeeeeeeeeeeeeeee..
+.ehhhhhhhhhhhhhhhhhhhhhhhhhhhhe.
+.ehhhhhhhhhhhhhhhhhhhhhhhhhhhhe.
+.ehhhhhhhhhhhbbbbbahhhhhhhhhhhe.
+.ehhhhhhhhbbbddddddbbahhhhhhhhe.
+.ehhhhhhhbddddddddddddahhhhhhhe.
+.ehhhhhhbdddlllllllidddahhhhhhe.
+.ehhhhhbddllllllilllliddahhhhhe.
+.ehhhhbddllllkkkkkkmmkiddahhhhe.
+.ehhhbddllikkkkkkknmkkiidcahhhe.
+.egggbddllkkkkkkknmmkkkidcaggge.
+.egggbdllkkkkkkknnmkkkkjicaggge.
+.eggbddllkkkkkknnnmmkkkjiccagge.
+.eggbddllkkkkkknnnmkkkkjiccagge.
+.eggbddllkkkkkoncmmkkkkjiccagge.
+.eggbddlikkkkppccckkkkkjiccagge.
+.eggbddlkkkkkpppckkkkkkjiccagge.
+.eggaddlkkkkoppookkkkkkjiccagge.
+.egggbdikkkkkoookkkkkkjiicaggge.
+.egggbddkkkkpookkkkkkjjiccaggge.
+.egggaddikkkookkkkkkjjiiccaggge.
+.effffaddiiookkkkkjjjiiccaffffe.
+.efffffaddiijjjjjjjiiiccafffffe.
+.effffffaccdiiiiiiiicccaffffffe.
+.efffffffaccccccccccccafffffffe.
+.effffffffaaaccccccaaaffffffffe.
+.efffffffffffaaaaaafffffffffffe.
+.effffffffffffffffffffffffffffe.
+.eeffffffffffffffffffffffffffee.
+..eeeeeeeeeeeeeeeeeeeeeeeeeeee..
+................................

@@ -1,0 +1,50 @@
+id: build.human@gable_left
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_plaster.3
+  b = bld_plaster.4
+  c = bld_thatch.1
+  d = bld_thatch.2
+  e = bld_thatch.3
+  f = bld_thatch.4
+  g = bld_thatch.5
+  h = wood.0
+  i = wood.1
+  j = wood.2
+  k = wood.4
+---
+eedcceeccccdeeeedeeedccceeeeddee
+eeedeefedddeeeeefeeeedddeefeeeee
+eeeedefededefeeefeeeedfedefeeeee
+eeeedefededefeeefeeeddeeddfeddee
+deeedeeededefedeeededdeeddeeddde
+deeffeeegffeeedeeededffffdeeddde
+defccfggcccfeedffedegccccfffffde
+ffcdecccdddcfffccfggcdddecccccff
+ccdeeeeeeeedcccedcccdeeeeeeeddcc
+ddeeeefeeeefeeeeedddefeeefeeefdd
+eeeeeefedeefeeefeeefefedefeeefef
+eeeedefedeeeeeefddefefedefedefkk
+deeedeeedeeeedefddefeeedeeedekjj
+deeedeeegfffedeeddeeeefffeekkjjj
+deefffggccccfdeeffeeefcccfkjjjhh
+fffcccccddddcfffccgggceekkjjjhii
+cccdeeeeeeeeecccddcccfkkjjjhhaaa
+dddeeeeeeeeeeeeeeeddekjjjjhbbbbb
+deeeeeeeeeeeeeeeeeekkjjjhhbbbbbb
+deeedeeedeeeedeeedkjjjhhbbbbbbbb
+deeedeeedeeeedeekkjjjhbbbbbbbbbb
+fffedeeedeeeedfkjjjhhbbbbbbbbbbb
+cccfffgggeeeekkjjjhbbbbbbbbbbbbb
+dddccccccfffkjjjhhbbbbbbbbbbbbbb
+ggggggffffkkjjjhbbbbbbbbbbbbbbbb
+eeedeeedekjjjhhbbbaaabbbbbbbbbbb
+eeedeeekkjjjhbbbaaaaaaabbbbbbbbb
+fffffkkjjjhhbbbbbbaaabbbbbbbbbbb
+ededkjjjjhbbbbbbbbbbbbbbbbbbbbbb
+edkkjjjhhbbbbbbbbbbbbbbbbbbbbbbb
+ckjjjhhbbbbbbbbbbbbbbbbbbbbbbbbb
+kjjjhbbbbbbbbbbbbbbbbbbbbbbbbbbb

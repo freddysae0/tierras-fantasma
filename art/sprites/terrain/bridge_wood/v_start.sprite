@@ -1,0 +1,44 @@
+id: terrain.bridge_wood@v_start
+size: 32x32
+kind: tile
+tags: overlay
+legend:
+  . = clear
+  a = shadow
+  b = wood.1
+  c = wood.2
+  d = wood.3
+  e = wood.4
+---
+....ecbbbbbbbbbbbbbbbbbbbdcbaa..
+..eccccbddddddddddddddddecccca..
+..eccccbddddddddddddddddecccca..
+..ebbbbbddddddddddddddddebbbba..
+....ecbbbbbbbbbbbbbbbbbbbdcbaa..
+....ecbbeeeeeeeeeeeeeeeebdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbbbbbbbbbbbbbbbbbbdcbaa..
+....ecbbeeeeeeeeeeeeeeeebdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbbbbbbbbbbbbbbbbbbdcbaa..
+....ecbbeeeeeeeeeeeeeeeebdcbaa..
+..eccccbddddddddddddddddecccca..
+..eccccbddddddddddddddddecccca..
+..ebbbbbddddddddddddddddebbbba..
+....ecbbbbbbbbbbbbbbbbbbbdcbaa..
+....ecbbeeeeeeeeeeeeeeeebdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbbbbbbbbbbbbbbbbbbdcbaa..
+....ecbbeeeeeeeeeeeeeeeebdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbbbbbbbbbbbbbbbbbbdcbaa..
+....ecbbeeeeeeeeeeeeeeeebdcbaa..
+....ecbbddddddddddddddddbdcbaa..

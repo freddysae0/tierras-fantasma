@@ -1,0 +1,52 @@
+id: icon.skill.monk@flying_kick
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_monk.0
+  b = it_c_monk.1
+  c = it_c_monk.2
+  d = it_c_monk.3
+  e = it_jade.5
+  f = it_linen.0
+  g = it_linen.1
+  h = it_linen.2
+  i = it_linen.4
+  j = it_linen.5
+  k = it_skin_human.0
+  l = it_skin_human.1
+  m = it_skin_human.3
+  n = it_skin_human.4
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddddddddddddddddddaa.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.addddddddddddddddddddddllkddda.
+.addddddddddddddddddddllnnkddda.
+.adddddddddddddddddddglnnnkkdda.
+.addddddddddddddddddgjjnmllkdda.
+.addddddddddddddddddgjjnmlkddda.
+.adddddddddddddddddgjjjllkdddda.
+.acccceeecccccccccgjjhhgkccccca.
+.acccceeeeeeccccccgjhhhfcccccca.
+.accccccceeeeecccgjjhhfccccccca.
+.accccccccceeeecgjjhhfcccccccca.
+.accccccccccceegjjhhhfcccccccca.
+.accccccccccccgjjhhhfccccccccca.
+.acccceeccccccgjjhhfcccccccccca.
+.acccceeeecccgjjhhgfcccccccccca.
+.accccccceecgjjhhggecccccccccca.
+.accccccccegjjhhhgeecccccccccca.
+.accccccccfiiihhhfeeeccccccccca.
+.abbbbbbbbbffhhhfbbeebbbbbbbbba.
+.abbbbbbbbbbbegfbbbeebbbbbbbbba.
+.abbbbbbbbbbbbebbbbbeebbbbbbbba.
+.abbbbbbbbbbbbeebbbbeebbbbbbbba.
+.abbbbbbbbbbbbeebbbbeebbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

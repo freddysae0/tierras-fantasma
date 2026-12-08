@@ -1,0 +1,54 @@
+id: icon.skill.rogue@backstab
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_blood.0
+  b = it_blood.1
+  c = it_blood.4
+  d = it_c_rogue.0
+  e = it_c_rogue.1
+  f = it_c_rogue.2
+  g = it_c_rogue.3
+  h = it_leather.0
+  i = it_leather.1
+  j = it_leather.3
+  k = it_steel.0
+  l = it_steel.1
+  m = it_steel.2
+  n = it_steel.3
+  o = it_steel.4
+  p = it_steel.5
+---
+................................
+..dddddddddddddddddddddddddddd..
+.dggggggggggggggggggggggggggggd.
+.dgggggggiiiiiiiiiiiiiihggggggd.
+.dgggggggijjjjjjjjjjjjhhggggggd.
+.dggggggghiiiiiiiiiiiihhggggggd.
+.dggggggggkppppppppnkkggggggggd.
+.dggggggggglppppmoonkgggggggggd.
+.dggggggggglpooomonnkgggggggggd.
+.dgggggggggkpooomonnkgggggggggd.
+.dgggggggggglpoomnnkggggggggggd.
+.dfffffffffflpoomnnkffffffffffd.
+.dffffffffffkpoomnnkffffffffffd.
+.dfffffffffffloomnkfffffffffffd.
+.dffffffffffflpomnkfffffffffffd.
+.dffffffffffflpomnkfffffffffffd.
+.dfffffffffffkpomnkfffffffffffd.
+.dfffffffffffflomkffffffffffffd.
+.dfffffffffffflomkffffffffffffd.
+.dffffffffffffkomkffffffffffffd.
+.dffffffffffffflmfffffffffffffd.
+.dffffffbaffffflmfffffffffffffd.
+.deeeeeebaeeeeekkeeeeebaeeeeeed.
+.deeeeebccaeeeeeeeeeeebaeeeeeed.
+.deeeeeaccaeeeeeeeeeebccaeeeeed.
+.deeeeeeaaeeeeeeeeeeebccaeeeeed.
+.deeeeeeeeeeeeeeeeeeebccaeeeeed.
+.deeeeeeeeeeeeeeeeeeeaaaaeeeeed.
+.deeeeeeeeeeeeeeeeeeeeeeeeeeeed.
+.deeeeeeeeeeeeeeeeeeeeeeeeeeeed.
+..dddddddddddddddddddddddddddd..
+................................

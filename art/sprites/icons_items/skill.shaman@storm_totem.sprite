@@ -1,0 +1,51 @@
+id: icon.skill.shaman@storm_totem
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_shaman.0
+  b = it_c_shaman.1
+  c = it_c_shaman.2
+  d = it_c_shaman.3
+  e = it_storm.0
+  f = it_storm.1
+  g = it_storm.4
+  h = it_storm.5
+  i = it_wood.0
+  j = it_wood.1
+  k = it_wood.2
+  l = it_wood.3
+  m = it_wood.4
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.adddddddddddddddddddddddddddda.
+.adddddddddjidddddddddffffeddda.
+.addddddddjmmiddddddddfhhfeddda.
+.adddddddjmmmmiddddddfhhhedddda.
+.addddddjmmmmlkidddddfhheedddda.
+.addddddjmmmllkkidddfhhheddddda.
+.addddddjmmlllllidddfhgeeddddda.
+.adddjjjmmmlllkkkiifhhgedddddda.
+.adddjmmmmllllkjjjjhhhgedddddda.
+.accciiimlllllkjjjhhhgggffeccca.
+.accccccjllllkjjjeeeegggfecccca.
+.accccccjllkkkjjiccccfggeccccca.
+.accccccjiikkkiiiccccfgeeccccca.
+.accccccjiikkkiiicccfffecccccca.
+.accccccjmlkkkjjicccffeccccccca.
+.accccccjmlkkkjjicccfecccccccca.
+.accccccjmlkkkjjiccfeccccccccca.
+.accccccjmlkkkjjiccfeccccccccca.
+.accccccjmlkkkjjiccecccccccccca.
+.accccccjmlkkkjjiceccccccccccca.
+.abbbbbbjmlkkkjjibbbbbbbbbbbbba.
+.abbbbbbjmlkkkjjibbbbbbbbbbbbba.
+.abbbbbbjmlkkkjjibbbbbbbbbbbbba.
+.abbbbbbjkkjjjjjibbbbbbbbbbbbba.
+.abbbbbbjkjjjjjjibbbbbbbbbbbbba.
+.abbbbbbiiiiiiiiibbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

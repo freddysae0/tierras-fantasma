@@ -1,0 +1,78 @@
+id: build.wall_stone@esw
+size: 32x64
+kind: object
+tags: autotile, blocks
+collision: rect 0,42,32,15; rect 8,57,16,7
+legend:
+  . = clear
+  a = shadow
+  b = bld_castle.1
+  c = bld_castle.2
+  d = bld_castle.3
+  e = bld_castle.4
+  f = bld_castle.5
+---
+................................
+................................
+................................
+ccccc...ccccc...ccccc...ccccc...
+fffff...fffff...fffff...fffff...
+edddc...edddc...edddc...edddc...
+edddc...edddc...edddc...edddc...
+edddccccedddccccedddccccedddcccc
+edddcfffedddcfffedddcfffedddcfff
+eddddddddddddddbeddddddddddddddb
+eccccccccccccccbeccccccccccccccb
+dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+dddddddcdddddddcdddddddcdddddddc
+dddddddcdddddddcdddddddcdddddddc
+dddddddcdddddddcdddddddcdddddddc
+dddddddcdddddddcdddddddcdddddddc
+cccccccccccccccccccccccccccccccc
+fffffddcdddddddcdddddddcfffffddc
+edddcddcccdddddcddddddccedddcddc
+edddcddcdddddddcdddddddcedddcddc
+edddccccdddddddcdddddddcedddcccc
+edddcfffffdddddcddddddffedddcfff
+eddddddceccccccccccccceceddddddb
+eccccccbecdddddcddddddececcccccb
+dbbbbbbbecdddddcddddddecdbbbbbbb
+eeeeeeebccdddddcddddddcceeeeeeed
+eddddddbdddddddcdddddddceddddddc
+eddddddbccdddddcddddddcceddddddc
+eddddddbddccccccccccccdceddddddc
+eddddddbffdddddcddddddffeddddddc
+eddddddbecdddddcddddddeceddddddc
+eccccccbecdddddcddddddececcccccb
+dbbbbbbbecdddddcddddddecbbbbbbbb
+eeeeeeeeccdddddcddddddcceeeeeeeb
+edddddddddccccccccccccdcdddddddb
+eddddddddddddddcdddddddcdddddddb
+eddddddddddddddcdddddddcdddddddb
+edddddddffdddddcddddddffdddddddb
+edddddddecdddddcddddddecdddddddb
+ecccccccecdddddcddddddeccccccccb
+dbbbbbbbecccccccccccccecbbbbbbbb
+eeeeeeebccdddddcddddddcceeeeeeed
+eddddddbdddddddcdddddddceddddddc
+eddddddbdddddddcdddddddceddddddc
+eddddddbdddddddcdddddddceddddddc
+eddddddbffdddddcddddddffeddddddc
+eddddddbeccccccccccccceceddddddc
+eccccccbecdddddcddddddececcccccb
+dbbbbbbbecdddddcddddddecbbbbbbbb
+eeeeeeeeccdddddcddddddcceeeeeeeb
+eddddddddddddddcdddddddcdddddddb
+edddddddccdddddcddddddccdddddddb
+edddddddddccccccccccccdcdddddddb
+edddddddffdddddcddddddffdddddddb
+edddddddecdddddcddddddecdddddddb
+ccccccccecdddddcddddddeccccccccb
+bbbbbbbbecdddddcddddddecbbbbbbbb
+aaaaaaaaccdddddcddddddccaaaaaaaa
+aaaaaaaaddccccccccccccffaaaaaaaa
+........dddddddcddddddec........
+........ffdddddcddddddec........
+........ecdddddcddddddec........
+........ecdddddcddddddec........
+........ecdddddcdddddddc........

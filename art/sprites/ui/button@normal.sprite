@@ -1,0 +1,44 @@
+id: ui.button@normal
+size: 48x32
+kind: ui
+legend:
+  . = clear
+  a = ui_brass.2
+  b = ui_brass.4
+  c = ui_wood.0
+  d = ui_wood.2
+  e = ui_wood.3
+  f = ui_wood.4
+---
+.cccccccccccccccccccccccccccccccccccccccccccccc.
+cbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc
+cbffffffffffffffffffffffffffffffffffffffffffffac
+cbebeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeeac
+cbeeceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeceac
+cbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeac
+cbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeac
+cbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeac
+cbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeac
+cbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeac
+cbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeac
+cbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeac
+cbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeac
+cbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeac
+cbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeac
+cbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeac
+cbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeac
+cbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeac
+cbeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeac
+cbebeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeebeeac
+cbeeceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeceac
+cbddddddddddddddddddddddddddddddddddddddddddddac
+caaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac
+.cccccccccccccccccccccccccccccccccccccccccccccc.
+................................................
+................................................
+................................................
+................................................
+................................................
+................................................
+................................................
+................................................

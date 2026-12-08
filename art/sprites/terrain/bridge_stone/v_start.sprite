@@ -1,0 +1,44 @@
+id: terrain.bridge_stone@v_start
+size: 32x32
+kind: tile
+tags: overlay
+legend:
+  . = clear
+  a = shadow
+  b = flagstone.0
+  c = flagstone.1
+  d = flagstone.2
+  e = flagstone.4
+---
+....ecbbbbbbbbbbbbbbbbbbbdcbaa..
+..eccccbddddddddddddddddecccca..
+..eccccbddddddddddddddddecccca..
+..ebbbbbddddddddddddddddebbbba..
+....ecbbbbbbbbbbbbbbbbbbbdcbaa..
+....ecbbeeeeeeeeeeeeeeeebdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbbbbbbbbbbbbbbbbbbdcbaa..
+....ecbbeeeeeeeeeeeeeeeebdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbbbbbbbbbbbbbbbbbbdcbaa..
+....ecbbeeeeeeeeeeeeeeeebdcbaa..
+..eccccbddddddddddddddddecccca..
+..eccccbddddddddddddddddecccca..
+..ebbbbbddddddddddddddddebbbba..
+....ecbbbbbbbbbbbbbbbbbbbdcbaa..
+....ecbbeeeeeeeeeeeeeeeebdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbbbbbbbbbbbbbbbbbbdcbaa..
+....ecbbeeeeeeeeeeeeeeeebdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbddddddddddddddddbdcbaa..
+....ecbbbbbbbbbbbbbbbbbbbdcbaa..
+....ecbbeeeeeeeeeeeeeeeebdcbaa..
+....ecbbddddddddddddddddbdcbaa..

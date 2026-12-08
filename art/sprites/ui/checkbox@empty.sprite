@@ -1,0 +1,26 @@
+id: ui.checkbox@empty
+size: 16x16
+kind: ui
+legend:
+  . = clear
+  a = iron.1
+  b = iron.3
+  c = ui_wood.0
+  d = ui_wood.1
+---
+.cccccccccccccc.
+caaaaaaaaaaaaaac
+caccccccccccccbc
+cacdddddddddddbc
+cacdddddddddddbc
+cacdddddddddddbc
+cacdddddddddddbc
+cacdddddddddddbc
+cacdddddddddddbc
+cacdddddddddddbc
+cacdddddddddddbc
+cacdddddddddddbc
+cacdddddddddddbc
+cacdddddddddddbc
+cbbbbbbbbbbbbbbc
+.cccccccccccccc.

@@ -5,4 +5,11 @@
 
 Guía de estilo y reglas en [`docs/arte/guia-de-arte.md`](../docs/arte/guia-de-arte.md).
 
-**Estado:** vacío.
+Estructura:
+- `palettes/lpc.json`: la paleta fija.
+- `sprites/<grupo>/*.sprite`: las piezas como texto (formato en `tools/art/sprite.py`).
+- `build/`: PNG y hojas de revisión generadas por `tools/art/` (no se versiona).
+
+Qué hay que pintar: [`docs/arte/catalogo-de-assets.md`](../docs/arte/catalogo-de-assets.md).
+
+**Estado:** lotes 1a y 1b hechos: texturas de terreno v0.1 (9 texturas de 128 × 128), transiciones v0.1 (9 parejas × 16 formas) y 26 calcomanías de suelo.

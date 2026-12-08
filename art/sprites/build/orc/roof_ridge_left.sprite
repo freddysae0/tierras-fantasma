@@ -1,0 +1,50 @@
+id: build.orc@roof_ridge_left
+size: 32x32
+kind: tile
+tags: building, overlay
+legend:
+  . = clear
+  a = bld_bone.2
+  b = bld_bone.3
+  c = bld_bone.4
+  d = bld_hide.1
+  e = bld_hide.2
+  f = bld_hide.3
+  g = bld_hide.4
+  h = wood.1
+  i = wood.2
+  j = wood.3
+  k = wood.4
+---
+.jh......jh.....................
+..jh....jh......................
+..jh....jh......................
+...jh..jh.......................
+....jccc........................
+.....aaa.ccc.............ccc....
+hkikkccckaaakkkkkkkkkkkkkaaakkkk
+hkijjhjhjcccjjjjjjjjjjjjjcccjjjj
+hkijhjjjhaaajjjjjjjjjjjjjaaajjjj
+hkjhiiiijhcciiiiiiiiiiiiiccciiii
+hkjhhhhhjhaahhhhhhhhhhhhhaaahhhh
+hjhddddddjhcdddddddddddddcccdddd
+hkifffeeeefffffdggggggffffgggggd
+hkieeeeeeeeeeffbgggffffffffffggb
+hkieeeddddeeeffdgggfffddddfffggd
+hkiddddddddddeedgffddddddddddffd
+hkiddddddddddeebgffddddddddddffb
+hkieeeebfffffddddddffffbeeeeeddd
+hkiffffdgggggggggggggggdgfffffff
+hkiffffdgggggggggggggggdgfffffff
+hkiffffbgggggggggggggggbgfffffff
+hkiffffdgggggggggggggggdgfffffff
+hkiefffegggggggggggfgggfgfffffff
+hkiefffegggggggggggfgggfgfffffff
+hkiffffdgggggggggggggggdgfffffff
+hkiffffdgggggggggggggggdgfffffff
+hkiffffbgggggggggggggggbgfffffff
+hkiffffdgggggggggggggggdgfffffff
+hkiffffdggggggffffgggggdgfffffee
+hkieeffbgggffffffffffggbgffeeeee
+hkieeffdgggfffddddfffggdgffeeedd
+hkiddeedgffddddddddddffdgeeddddd

@@ -1,0 +1,44 @@
+id: prop.dock@straight_h
+size: 32x32
+kind: tile
+tags: overlay
+legend:
+  . = clear
+  a = wood.0
+  b = wood.1
+  c = wood.2
+  d = wood.3
+  e = wood.4
+---
+................................
+................................
+................................
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+adddbedddbedddbedddbedddbedddbea
+adddbedddbedddbedddbedddbedddbea
+adddbedddbbbbbbedddbedddbccccbea
+adddbedddbedddbedddbedddbedddbea
+adddbedddbedddbedddbedddbedddbea
+acccbedddbedddbedddbedddbedddbea
+adddbedddbedddbedddbedddbedddbea
+adddbedddbedddbedddbedddbedddbea
+adddbedddbedddbedddbbbbbbedddbea
+adddbedddbedddbedddbccccbedddbea
+adddbedddbedddbedddbedddbedddbea
+adddbedddbedddbedddbedddbedddbea
+adddbedddbedddbedddbedddbedddbea
+adddbedddbedddbedddbedddbedddbea
+adddbedddbedddbedddbedddbedddbba
+adddbbbbbbedddbedddbedddbedddbea
+adddbedddbedddbccccbedddbedddbea
+adddbedddbedddbedddbedddbedddbea
+adddbedddbedddbedddbedddbedddbea
+adddbedddbedddbedddbedddbedddbea
+adddbedddbedddbedddbedddbedddbea
+adddddddddddddddddddddddddddddda
+acccccccccccccccccccccccccccccca
+aabbbaaaaaaaaaaaaaaaaaaaaaabbbaa
+..aca......................aca..
+..aca......................aca..
+..aaa......................aaa..
+................................

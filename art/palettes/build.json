@@ -1,0 +1,193 @@
+{
+  "_comment": "Ramps of the modular buildings and fortifications (catalog 3.1-3.3, tools/art/gen_build*.py). Dark to light; shadows lean to purple, lights to yellow. All names start with bld_ so they never clash with other groups.",
+  "ramps": {
+    "bld_plaster": [
+      "#4e3f52",
+      "#7d6a6e",
+      "#a8957f",
+      "#cbb994",
+      "#e3d5ad",
+      "#f2e9c8"
+    ],
+    "bld_thatch": [
+      "#4a3328",
+      "#6e4c2c",
+      "#9a6e34",
+      "#c49a44",
+      "#dcc064",
+      "#efe09a"
+    ],
+    "bld_terracotta": [
+      "#4a1f2e",
+      "#7a2e30",
+      "#a8442e",
+      "#c86a3a",
+      "#e09650",
+      "#f0c078"
+    ],
+    "bld_slate": [
+      "#1e1e34",
+      "#2e3248",
+      "#44495e",
+      "#5e6676",
+      "#7d8790",
+      "#a3aaa8"
+    ],
+    "bld_granite": [
+      "#2c2638",
+      "#463e4e",
+      "#635a64",
+      "#84797a",
+      "#a59a90",
+      "#c8bfaa"
+    ],
+    "bld_rune": [
+      "#6a3a1e",
+      "#b8702a",
+      "#f0b040",
+      "#fff0a0"
+    ],
+    "bld_whitestone": [
+      "#5a5a78",
+      "#8a8ea8",
+      "#b4b8c4",
+      "#d6d8d4",
+      "#ecebdc",
+      "#fffdf0"
+    ],
+    "bld_elfleaf": [
+      "#1a3a40",
+      "#2a5a4e",
+      "#43795a",
+      "#66985e",
+      "#94b870",
+      "#c4d890"
+    ],
+    "bld_brick": [
+      "#3e1a2a",
+      "#6a2830",
+      "#96392f",
+      "#b85538",
+      "#d07a48",
+      "#e8a868"
+    ],
+    "bld_brass": [
+      "#3a2a1e",
+      "#6a4a22",
+      "#a07a2a",
+      "#d0a83a",
+      "#f0d870"
+    ],
+    "bld_glass": [
+      "#1a2a4a",
+      "#24507a",
+      "#3a86a8",
+      "#74c4d0",
+      "#c8f0e8"
+    ],
+    "bld_verdigris": [
+      "#1a3438",
+      "#245048",
+      "#3a7660",
+      "#5a9a74",
+      "#8ac090",
+      "#c0e0b0"
+    ],
+    "bld_basalt": [
+      "#1a1622",
+      "#2a2432",
+      "#3c3442",
+      "#524858",
+      "#6c6070",
+      "#8a8088"
+    ],
+    "bld_hide": [
+      "#3a2228",
+      "#5e3a30",
+      "#86583e",
+      "#ab7c52",
+      "#c9a06c",
+      "#e2c690"
+    ],
+    "bld_bone": [
+      "#5a4a52",
+      "#8a7e7a",
+      "#b8ae9c",
+      "#dcd4b8",
+      "#f4f0c8"
+    ],
+    "bld_moss": [
+      "#182e30",
+      "#22463a",
+      "#33603e",
+      "#4f7c40",
+      "#77984a",
+      "#a6b866"
+    ],
+    "bld_teal": [
+      "#182a3a",
+      "#1e4a56",
+      "#2a6e6e",
+      "#3e9480",
+      "#6cb894",
+      "#a8d8a8"
+    ],
+    "bld_ochre": [
+      "#4a2a1e",
+      "#7a4a22",
+      "#b07a2a",
+      "#d8a83a",
+      "#f0d060"
+    ],
+    "bld_cloth": [
+      "#3e1428",
+      "#6e1e30",
+      "#a42e34",
+      "#d04a3a",
+      "#ec7a4e",
+      "#f8b07a"
+    ],
+    "bld_canvas": [
+      "#5a4a50",
+      "#8e8078",
+      "#c0b49a",
+      "#e2d8b8",
+      "#f6f0d8"
+    ],
+    "bld_shipwood": [
+      "#1e2228",
+      "#2e3434",
+      "#444a46",
+      "#5e6458",
+      "#7c806c",
+      "#9c9c84"
+    ],
+    "bld_sail": [
+      "#3a3a44",
+      "#5e6060",
+      "#868a7e",
+      "#aeb09c",
+      "#d0d0b8"
+    ],
+    "bld_ghost": [
+      "#1e4a44",
+      "#2e7a5e",
+      "#56b07a",
+      "#9ae0a0",
+      "#dcffd0"
+    ],
+    "bld_gloom": [
+      "#1a1420",
+      "#2a1e2c",
+      "#3e2c36"
+    ],
+    "bld_castle": [
+      "#2e2434",
+      "#4a3e48",
+      "#6a5c62",
+      "#8c7e7c",
+      "#aea096",
+      "#d0c6b2"
+    ]
+  }
+}

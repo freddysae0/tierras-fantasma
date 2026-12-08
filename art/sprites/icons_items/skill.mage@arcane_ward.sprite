@@ -1,0 +1,47 @@
+id: icon.skill.mage@arcane_ward
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_arcane.0
+  b = it_arcane.1
+  c = it_arcane.4
+  d = it_arcane.5
+  e = it_c_mage.0
+  f = it_c_mage.1
+  g = it_c_mage.2
+  h = it_c_mage.3
+  i = it_white.5
+---
+................................
+..eeeeeeeeeeeeeeeeeeeeeeeeeeee..
+.ehhhhhhhhhhhhhhhhhhhhhhhhhhhhe.
+.ehhhhhhhhhhhhhbahhhhhhhhhhhhhe.
+.ehhhhhhhhhhhbbdddahhhhhhhhhhhe.
+.ehhhhhhhhhbbbbaadddahhhhhhhhhe.
+.ehhhhhhhhbddbahhaaddahhhhhhhhe.
+.ehhhhhhbbbbaahhhhaaaaaahhhhhhe.
+.ehhhhbbbbaahhhhhhhhaadddahhhhe.
+.ehhhbddbahhhhhhhhhhhhaadaahhhe.
+.ehhhbddahhhhhhhhhhhhhhadaahhhe.
+.egggbdaggggggbbbaggggggbcaggge.
+.egggbdaggggbbaaaaaaggggbcaggge.
+.egggbdaggggbaggggaaggggbcaggge.
+.egggbdagggbaggiiggbagggbcaggge.
+.egggbdagggbagiiiigbagggbcaggge.
+.egggbdagggbagiiiigbagggbcaggge.
+.egggbdagggaaggiiggbagggbcaggge.
+.egggbdaggggaaggggbaggggbcaggge.
+.egggbdaggggaabbbbaaggggbcaggge.
+.egggbdaggggggaaaaggggggbcaggge.
+.egggbdcaggggggggggggggbbbaggge.
+.efffadccaffffffffffffbbbbafffe.
+.effffaaaaaaffffffffbbbbaaffffe.
+.effffffaaaaaaffffbbbbaaffffffe.
+.effffffffacccaffbbbbaffffffffe.
+.efffffffffaaaabbbbaafffffffffe.
+.efffffffffffaabbaafffffffffffe.
+.efffffffffffffaafffffffffffffe.
+.effffffffffffffffffffffffffffe.
+..eeeeeeeeeeeeeeeeeeeeeeeeeeee..
+................................
