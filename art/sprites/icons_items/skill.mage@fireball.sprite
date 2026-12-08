@@ -1,0 +1,48 @@
+id: icon.skill.mage@fireball
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_mage.0
+  b = it_c_mage.1
+  c = it_c_mage.2
+  d = it_c_mage.3
+  e = it_fire.0
+  f = it_fire.1
+  g = it_fire.3
+  h = it_fire.4
+  i = it_fire.5
+  j = it_white.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddddddddddddddddddaa.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.addddddddddddddfffffedddddddda.
+.addddddddddddffiiiiiiiedddddda.
+.adddddddddddfiiiiiiiiiieddddda.
+.addddddddddfiijjjjiiiiieedddda.
+.addddddddddfijjjjjjiiihgedddda.
+.adddddddddfiijjjjjjihhhggeddda.
+.acccccccccfiijjjjjjhhhhggeccca.
+.accccccccfiiijjjjjjhhhhggeccca.
+.acccccccffiiihjjjjhhhhhggeccca.
+.accccccfhgiiihhhhhhhhhgggeccca.
+.acccccfhhggiihhhhhhhhhgggeccca.
+.accccffggggiihhhhhhhhgggecccca.
+.acccfffeegggihhhhhhgggggecccca.
+.accfeeeccggggggggggggggeccccca.
+.aceeccccfggggggggggggeecccccca.
+.accccccffgffeeceeeeeecccccccca.
+.accccccffffeccccccccccccccccca.
+.abbbbbfffeebbbbbbbbbbbbbbbbbba.
+.abbbbbffebbbbbbbbbbbbbbbbbbbba.
+.abbbbfeebbbbbbbbbbbbbbbbbbbbba.
+.abbbbebbbbbbbbbbbbbbbbbbbbbbba.
+.abbbebbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

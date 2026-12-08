@@ -1,0 +1,44 @@
+id: build.orc@wall_mid_mid
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_basalt.0
+  b = bld_basalt.1
+  c = bld_basalt.2
+  d = bld_basalt.3
+  e = bld_basalt.4
+---
+eeeeeaaaeeeeaaaeeeeeeaaaeeeaaaee
+dddddcadccccbadccccccbadcccbaedd
+dddddcadccccbadccccccbadcccbaedd
+dccddcadccccbadcbbcccbadcccbaedd
+dddddcadccccbadccccccbadcccbaedd
+cccccaaabbbbaaabbbbbbaaabbbaaacc
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+eeaaaeeeeeeaaaeeeeeaaaeeeeeeaaae
+ddcaeddddddcaedddddcaeddddddcaed
+ddcaeddddddcaedddddcaeddddddcaed
+ddcaeddddddcaedddddcaeddddddcaed
+ddcaeddddddcaedccddcaeddddddcaed
+ddcaeddddddcaedddddcaeddddddcaed
+ddcaeddddddcaedddddcaeddddddcaed
+ccaaaccccccaaacccccaaaccccccaaac
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+eeeaaaeeeeeeeaaaeeeeaaaeeeaaaeee
+cccbaedddddddcaeddddcaedddcadccc
+cccbaedddddddcaeddddcaedddcadccc
+cccbaedddddddcaeddddcaedddcadccc
+cccbaedccddddcaeddddcaedddcadccc
+cccbaedddddddcaeddddcaedddcadccc
+bbbaaacccccccaaaccccaaacccaaabbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aeeeeeeeeeeeaaaeeeeaaaeeeeeeeeaa
+edddddddddddcaeddddcaeddddddddca
+edddddddddddcaeddddcaeddddddddca
+edddddddddddcaedccdcaeddddddddca
+edddddddddddcaeddddcaeddddddddca
+edddddddddddcaeddddcaeddddddddca
+acccccccccccaaaccccaaaccccccccaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

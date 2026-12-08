@@ -1,0 +1,45 @@
+id: build.human@door_top_open
+size: 32x32
+kind: tile
+tags: building
+legend:
+  a = bld_gloom.0
+  b = bld_plaster.3
+  c = bld_plaster.4
+  d = bld_plaster.5
+  e = wood.1
+  f = wood.2
+  g = wood.3
+---
+egfebccccccccccccccccccccccccccc
+egfebccccccccccccccccccccccccccc
+egfebccccccccccccccccccccccccccc
+egfebccccccccccccccccccccccccccc
+egfebccccccccccccccccccccccccccc
+egfebccccccccccccccccccccccccccc
+egfebccccccccccccccccccccccccccc
+egfebcccccccccdddddccccccccccccc
+egfebccccccccdddddddcccccccccccc
+egfebcccccccccdddddccccccccccccc
+egfebccccccccccccccccccccccccccc
+egfebcccccccceeeeeeccccccccccccc
+egfegggggggeeggggggeeggggggggggg
+egeeffffffeggggggggggeffffffffff
+egeefffffegggaaaaaagggefffffffff
+egfeeeeeegggaaaaaaaagggeeeeeeeee
+egfebbbbeggeaaaaaaaaaggebbbbbbbb
+egfebcceggfeaaaaaaaaaaggeccccccc
+egfebcceggfeaaaaaaaaaaageccccccc
+egfebcceggfeaaaaaaaaaaageccccccc
+egfebcceggfeaaaaaaaaaaageccccccc
+egfebcceggfeaaaaaaaaaaageccccccc
+egfebcceggfeaaaaaaaaaaageccccccc
+egfebcceggfeaaaaaaaaaaageccccccc
+egfebcceggfeaaaaaaaaaaageccccccc
+egfebcceggfeaaaaaaaaaaageccccccc
+egfebcceggfeaaaaaaaaaaageccccccc
+egfebcceggfeaaaaaaaaaaageccccccc
+egfebcceggfeaaaaaaaaaaageccccccc
+egfebcceggfeaaaaaaaaaaageccccccc
+egfebcceggfeaaaaaaaaaaageccccccc
+egfebcceggfeaaaaaaaaaaageccccccc

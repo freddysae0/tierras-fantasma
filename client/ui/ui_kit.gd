@@ -3,8 +3,7 @@ extends RefCounted
 ## Small helpers to build the provisional screens in code until the design
 ## system (C5) exists. Texts are i18n keys; Godot translates them.
 
-const ERROR_COLOR := Color(1.0, 0.45, 0.4)
-const FACTION_COLORS := {1: Color(0.55, 0.75, 1.0), 2: Color(1.0, 0.55, 0.45)}
+const FACTION_COLORS := {1: Color("8cc0ff"), 2: Color("ff8c72")}  # same as tokens faction_seal / faction_veil
 
 
 static func label(text_key: String, node_name: String = "") -> Label:
@@ -27,6 +26,7 @@ static func dynamic_label(node_name: String = "") -> Label:
 static func button(text_key: String, on_pressed: Callable, node_name: String = "") -> Button:
 	var b := Button.new()
 	b.text = text_key
+	b.focus_mode = Control.FOCUS_NONE  # Space must not press the last clicked button
 	b.pressed.connect(on_pressed)
 	if node_name != "":
 		b.name = node_name
@@ -38,6 +38,7 @@ static func dynamic_button(text: String, on_pressed: Callable) -> Button:
 	var b := Button.new()
 	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(on_pressed)
 	return b
 
@@ -57,7 +58,12 @@ static func hbox(separation: int = 6) -> HBoxContainer:
 ## Shows a status message (an i18n key) in white or in the error colour.
 static func show_status(status: Label, text_key: String, is_error: bool) -> void:
 	status.text = text_key
-	status.modulate = ERROR_COLOR if is_error else Color.WHITE
+	status.modulate = UiTheme.color("error") if is_error else Color.WHITE
+
+
+## Enter (main or keypad), pressed now. Not "ui_accept": that one includes Space.
+static func is_enter(event: InputEvent) -> bool:
+	return event is InputEventKey and event.pressed and not event.echo 		and (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER)
 
 
 static func full_rect(control: Control) -> Control:

@@ -1,0 +1,53 @@
+id: icon.skill.shaman@earth_shock
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_shaman.0
+  b = it_c_shaman.1
+  c = it_c_shaman.2
+  d = it_c_shaman.3
+  e = it_root.0
+  f = it_root.1
+  g = it_root.2
+  h = it_root.3
+  i = it_root.5
+  j = it_stone.0
+  k = it_stone.1
+  l = it_stone.2
+  m = it_stone.3
+  n = it_stone.4
+  o = it_stone.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddddddddddddddddddaa.
+.adddddddddddddkkkjddddddddddda.
+.addddddddddddkooonjdddddddddda.
+.adddddddddddkoonnnjjddddddddda.
+.adddddddddddkoommmljddddddddda.
+.adddddddddddknmmmmljddddddddda.
+.adddddddddddjnmmmmjjddddddddda.
+.adddddkkkjdddjllljjdddddddddda.
+.addddkooojjdddjjjjddddddddddda.
+.acccckoomljcccccccccckkkjcccca.
+.acccckmmmljccccccccckooojjccca.
+.accccjmllljccccciccckoomljccca.
+.acccccjjjjcccccciccckmmmljccca.
+.acccccccccccccccicccjmllljccca.
+.accccccccccccccciccccjjjjcccca.
+.acccccccciccccccicccccccccccca.
+.acccccccciicccccicccccicccccca.
+.acccccccccicccccicccciicccccca.
+.acccccccccicccccicccciccccccca.
+.accccccccciicccciccciiccccccca.
+.abbbbbbbbbbibbbbibbbibbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.affffffffffffffeffffffffffffea.
+.afhhhhhhhhhhhhehhhhhhhhhhhhfea.
+.afhhhhhhhhhhhheggggggggggggfea.
+.afhggggggggggegggggggggggggfea.
+.afffffffffffffeeffffffffffffea.
+.aeeeeeeeeeeeeeeeeeeeeeeeeeeeea.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

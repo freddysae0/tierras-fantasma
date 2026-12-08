@@ -4,9 +4,10 @@ extends GutTest
 
 const TransportMock := preload("res://dev/transport_mock.gd")
 const MockServer := preload("res://dev/mock_server.gd")
+const AuthApiMock := preload("res://dev/auth_api_mock.gd")
 
 var server: RefCounted
-var auth: Transport
+var api: AuthApi
 var world: Transport
 var statuses: Array = []
 
@@ -14,12 +15,10 @@ var statuses: Array = []
 func before_each() -> void:
 	statuses = []
 	server = MockServer.new()
-	auth = TransportMock.new(server)
+	api = AuthApiMock.new(server)
+	add_child_autofree(api)
 	world = null
-	auth.connect_to("127.0.0.1", 7400)
-	auth.poll()
-	auth.send_fields(Opcodes.CMSG_AUTH_LOGON, {"username": "prueba", "password": "prueba", "client_version": Opcodes.PROTOCOL_VERSION, "locale": "es"})
-	auth.poll()
+	await api.logon("prueba", "prueba")
 
 
 func _open_world() -> Transport:
@@ -29,26 +28,23 @@ func _open_world() -> Transport:
 
 func _pump() -> void:
 	for i in 4:
-		auth.poll()
 		if world != null:
 			world.poll()
 
 
 func _join_realm() -> RealmListController:
-	var realms := RealmListController.new(auth, _open_world)
+	var realms := RealmListController.new(api, _open_world)
 	realms.status_changed.connect(func(key: String, is_error: bool) -> void: statuses.append([key, is_error]))
-	realms.refresh()
-	_pump()
-	realms.choose(realms.realms[0])
+	await realms.refresh()
+	await realms.choose(realms.realms[0])
 	_pump()
 	return realms
 
 
 func test_realm_list_arrives_with_character_counts() -> void:
-	var realms := RealmListController.new(auth, _open_world)
+	var realms := RealmListController.new(api, _open_world)
 	watch_signals(realms)
-	realms.refresh()
-	_pump()
+	await realms.refresh()
 	assert_signal_emitted(realms, "realms_received")
 	assert_eq(realms.realms.size(), 2)
 	assert_eq(realms.realms[0]["name"], "Brumaria")
@@ -56,11 +52,10 @@ func test_realm_list_arrives_with_character_counts() -> void:
 
 
 func test_choosing_a_realm_opens_an_authenticated_world_session() -> void:
-	var realms := RealmListController.new(auth, _open_world)
+	var realms := RealmListController.new(api, _open_world)
 	watch_signals(realms)
-	realms.refresh()
-	_pump()
-	realms.choose(realms.realms[0])
+	await realms.refresh()
+	await realms.choose(realms.realms[0])
 	_pump()
 	assert_signal_emitted(realms, "entered_realm")
 	assert_true(world.is_open())
@@ -69,12 +64,10 @@ func test_choosing_a_realm_opens_an_authenticated_world_session() -> void:
 
 
 func test_offline_realm_is_refused() -> void:
-	var realms := RealmListController.new(auth, _open_world)
+	var realms := RealmListController.new(api, _open_world)
 	realms.status_changed.connect(func(key: String, is_error: bool) -> void: statuses.append([key, is_error]))
-	realms.refresh()
-	_pump()
-	realms.choose(realms.realms[1])
-	_pump()
+	await realms.refresh()
+	await realms.choose(realms.realms[1])
 	assert_eq(statuses.back(), ["REALM_OFFLINE", true])
 	assert_null(world)
 
@@ -85,11 +78,11 @@ func test_reused_ticket_is_rejected() -> void:
 		stolen = fields["ticket"]
 		server.overrides.erase(Opcodes.CMSG_AUTH_SESSION)
 		return server.handle(Opcodes.CMSG_AUTH_SESSION, fields, conn)
-	_join_realm()
+	await _join_realm()
 	var other := TransportMock.new(server)
 	var replies: Array = []
 	other.packet_received.connect(func(op: int, payload: PackedByteArray) -> void: replies.append(PacketCodec.read_fields(op, payload)))
-	other.connect_to("127.0.0.1", 7410)
+	other.connect_to("127.0.0.1", 7401)
 	other.poll()
 	other.send_fields(Opcodes.CMSG_AUTH_SESSION, {"ticket": stolen, "client_version": Opcodes.PROTOCOL_VERSION})
 	other.poll()
@@ -97,12 +90,12 @@ func test_reused_ticket_is_rejected() -> void:
 
 
 func test_character_list_preselects_the_last_used() -> void:
-	_join_realm()
+	await _join_realm()
 	var select := CharacterSelectController.new(world)
 	var got: Array = []
 	select.characters_received.connect(func(list: Array, last: int) -> void: got.append([list, last]))
 	server.last_guid["prueba"] = 2
-	select.refresh()
+	await select.refresh()
 	_pump()
 	assert_eq(got[0][0].size(), 2)
 	assert_eq(got[0][0][0]["name"], "Peña")
@@ -110,7 +103,7 @@ func test_character_list_preselects_the_last_used() -> void:
 
 
 func test_create_character_and_see_it_in_the_list() -> void:
-	_join_realm()
+	await _join_realm()
 	var create := CharacterCreateController.new(world)
 	var created: Array = []
 	create.created.connect(func(guid: int) -> void: created.append(guid))
@@ -127,7 +120,7 @@ func test_create_character_and_see_it_in_the_list() -> void:
 
 
 func test_create_reports_name_errors_from_the_server() -> void:
-	_join_realm()
+	await _join_realm()
 	var create := CharacterCreateController.new(world)
 	create.status_changed.connect(func(key: String, is_error: bool) -> void: statuses.append([key, is_error]))
 	for case in [["Aaaron", "CHAR_NAME_THREE_CONSECUTIVE"], ["Pe1ña", "CHAR_NAME_INVALID_CHARACTERS"],
@@ -138,7 +131,7 @@ func test_create_reports_name_errors_from_the_server() -> void:
 
 
 func test_client_only_checks_the_length_before_sending() -> void:
-	_join_realm()
+	await _join_realm()
 	var create := CharacterCreateController.new(world)
 	create.status_changed.connect(func(key: String, is_error: bool) -> void: statuses.append([key, is_error]))
 	var sent_before: int = world.packets_sent
@@ -148,7 +141,7 @@ func test_client_only_checks_the_length_before_sending() -> void:
 
 
 func test_class_follows_the_race_rules() -> void:
-	_join_realm()
+	await _join_realm()
 	var create := CharacterCreateController.new(world)
 	create.set_race(5)  # orc
 	create.set_class(2)  # paladin: not allowed for orcs
@@ -160,10 +153,10 @@ func test_class_follows_the_race_rules() -> void:
 
 
 func test_delete_needs_the_word() -> void:
-	_join_realm()
+	await _join_realm()
 	var select := CharacterSelectController.new(world)
 	select.status_changed.connect(func(key: String, is_error: bool) -> void: statuses.append([key, is_error]))
-	select.refresh()
+	await select.refresh()
 	_pump()
 	var sent_before: int = world.packets_sent
 	select.delete(select.characters[0], "borrar")
@@ -172,28 +165,32 @@ func test_delete_needs_the_word() -> void:
 
 
 func test_delete_high_level_is_restorable_low_level_is_gone() -> void:
-	_join_realm()
+	await _join_realm()
 	var select := CharacterSelectController.new(world)
 	select.status_changed.connect(func(key: String, is_error: bool) -> void: statuses.append([key, is_error]))
-	select.refresh()
+	await select.refresh()
 	_pump()
 	select.delete(select.characters[0], "BORRAR")  # Peña, level 12
+	_pump()
+	await wait_seconds(2.3)
 	_pump()
 	assert_eq(statuses.back(), ["CHAR_DELETED_RESTORABLE", false])
 	assert_gt(select.characters[0]["purge_at"], 0)
 	assert_false(select.playable(select.characters[0]))
 	select.delete(select.characters[1], "BORRAR")  # Gorza, level 3
 	_pump()
+	await wait_seconds(2.3)
+	_pump()
 	assert_eq(statuses.back(), ["CHAR_DELETED", false])
 	assert_eq(select.characters.size(), 1)
 
 
 func test_enter_world_and_log_out() -> void:
-	_join_realm()
+	await _join_realm()
 	var select := CharacterSelectController.new(world)
 	var entered: Array = []
 	select.entered_world.connect(func(c: Dictionary, pos: Dictionary) -> void: entered.append([c, pos]))
-	select.refresh()
+	await select.refresh()
 	_pump()
 	select.enter(select.characters[1])
 	_pump()
@@ -205,7 +202,7 @@ func test_enter_world_and_log_out() -> void:
 
 
 func test_first_login_sends_the_intro() -> void:
-	_join_realm()
+	await _join_realm()
 	var create := CharacterCreateController.new(world)
 	var guid := [0]
 	create.created.connect(func(g: int) -> void: guid[0] = g)
@@ -214,10 +211,18 @@ func test_first_login_sends_the_intro() -> void:
 	var select := CharacterSelectController.new(world)
 	var intros: Array = []
 	select.first_login_intro.connect(func(race: int, text: int) -> void: intros.append(race))
-	select.refresh()
+	await select.refresh()
 	_pump()
 	for c in select.characters:
 		if c["guid"] == guid[0]:
 			select.enter(c)
 	_pump()
 	assert_eq(intros, [1])
+
+
+func test_expired_session_sends_back_to_login() -> void:
+	api.session_token = "caducado"
+	var realms := RealmListController.new(api, _open_world)
+	watch_signals(realms)
+	await realms.refresh()
+	assert_signal_emitted(realms, "session_expired")

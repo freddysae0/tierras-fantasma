@@ -1,0 +1,34 @@
+id: icon.buff@food
+size: 16x16
+kind: icon
+legend:
+  . = clear
+  a = it_bone.0
+  b = it_bone.1
+  c = it_crust.0
+  d = it_crust.1
+  e = it_crust.2
+  f = it_crust.3
+  g = it_crust.4
+  h = it_crust.5
+  i = it_good.0
+  j = it_good.1
+  k = it_good.2
+  l = it_good.3
+---
+................
+..iiiiiiiiiiii..
+.illlllllllllai.
+.illllllllllbai.
+.illlllllllbbai.
+.illllddddbbali.
+.ikkddhhhhbakki.
+.ikdhhgggeckkki.
+.ikdhggffeckkki.
+.ikdgffffeckkki.
+.ikcgffeeeckkki.
+.ijjccccccjjjji.
+.ijjjjccjjjjjji.
+.ijjjjjjjjjjjji.
+..iiiiiiiiiiii..
+................

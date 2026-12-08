@@ -1,0 +1,44 @@
+id: build.dwarf@wall_corner_right
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_granite.0
+  b = bld_granite.1
+  c = bld_granite.2
+  d = bld_granite.3
+  e = bld_granite.4
+---
+eeeeeeeeeeaeeeeeeeeeeeeeedadddcc
+dddddddddcaedddddddddddddbadccbb
+dddddddddcaedddddddddddddbadccbb
+dddddddddcaedddddddddddddbadccbb
+dddddddddcaedddddddddddddbadccbb
+dddddddddcaedddddddddddddbadccbb
+ccccccccccaccccccccccccccbabbbaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+eeeaeeeeeeeeeaeeeeeeeeaeedddddcc
+ddcaedddddddcaeddddddcaedcccccbb
+ddcaedddddddcaeddddddcaedcccccbb
+ddcaedddddddcaeddddddcaedcccccbb
+ddcaedddddddcaeddddddcaedcccccbb
+ddcaedddddddcaeddddddcaedcccccbb
+cccacccccccccaccccccccaccbbbbbaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+eeeeeeaeeeeeeeeeeaeeeeeeeddaddcc
+cccccbaeddddddddcaeddddddcbacbaa
+cccccbaeddddddddcaeddddddcbacbaa
+cccccbaeddddddddcaeddddddcbacbaa
+cccccbaeddddddddcaeddddddcbacbaa
+cccccbaeddddddddcaeddddddcbacbaa
+bbbbbbaccccccccccacccccccbbaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+eeeeeeeeeeeeaeeeeeeeeeaeedddddcc
+dddddddddddcadcccccccbaedcccccbb
+dddddddddddcadcccccccbaedcccccbb
+dddddddddddcadcccccccbaedcccccbb
+dddddddddddcadcccccccbaedcccccbb
+dddddddddddcadcccccccbaedcccccbb
+ccccccccccccabbbbbbbbbaccbbbbbaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

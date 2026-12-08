@@ -1,0 +1,50 @@
+id: icon.skill.paladin@aegis
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_paladin.0
+  b = it_c_paladin.1
+  c = it_c_paladin.2
+  d = it_c_paladin.3
+  e = it_holy.0
+  f = it_holy.1
+  g = it_silver.0
+  h = it_silver.1
+  i = it_silver.2
+  j = it_silver.3
+  k = it_silver.4
+  l = it_silver.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddfffffeddddddddddda.
+.adddddddddffeeeeeeeeddddddddda.
+.adddddddffeeddddddeeeeddddddda.
+.addddddffedddhhgddddeeedddddda.
+.adddddffedhhhlllhhgddeeeddddda.
+.accccffechllllllllgggceeecccca.
+.accccfecchllllkkkkjjgcceecccca.
+.acccfeccchllkkkkkkiigccceeccca.
+.acccfeccchllkkkkjjiigccceeccca.
+.accfecccchllkkjjjjiigccccfecca.
+.accfecccchlkjjjjjiiigccccfecca.
+.accfeccccglkjjjjiiiggcccceecca.
+.acfeccccccgkjjjiiiggccccccfeca.
+.acfecccccccgjjjiiggcccccccfeca.
+.acfeccccccccjjiiigccccccccfeca.
+.acfeccccccccgjiiggccccccccfeca.
+.abeebbbbbbbbbgiggbbbbbbbbbeeba.
+.abbbbbbbbbbbbbggbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abfffffffffffffffffffffffffeba.
+.abeeeeeeeeeeeeeeeeeeeeeeeeeeba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

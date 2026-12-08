@@ -1,0 +1,32 @@
+id: icon.buff@fury
+size: 16x16
+kind: icon
+legend:
+  . = clear
+  a = it_fire.0
+  b = it_fire.1
+  c = it_fire.2
+  d = it_fire.3
+  e = it_fire.4
+  f = it_fire.5
+  g = it_good.0
+  h = it_good.1
+  i = it_good.2
+  j = it_good.3
+---
+................
+..gggggggggggg..
+.gjjjjjjjjjjjjg.
+.gjjjjjjajjjjjg.
+.gjjjjjbajjjjjg.
+.gjjjjjbeajjajg.
+.giiiiibeaibaig.
+.giiaibbedddaig.
+.gibfffeeddcaig.
+.gibfeeedddcaig.
+.gibeddddddcaig.
+.ghaedddddccahg.
+.ghhacccccccahg.
+.ghhaaaaaaaahhg.
+..gggggggggggg..
+................

@@ -1,0 +1,49 @@
+id: icon.skill.monk@meditation
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_monk.0
+  b = it_c_monk.1
+  c = it_c_monk.2
+  d = it_c_monk.3
+  e = it_jade.5
+  f = it_linen.0
+  g = it_linen.1
+  h = it_linen.2
+  i = it_linen.3
+  j = it_linen.4
+  k = it_skin_human.3
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddeeeeeeddddddddddda.
+.addddddddeeeeeeeeeeeedddddddda.
+.adddddddeeeddddddddeeeddddddda.
+.addddddeeddddddddddddeedddddda.
+.adddddeedddddgggfdddddeeddddda.
+.addddeedddddgkkkkfdddddeedddda.
+.addddeddddddgkkkkfddddddedddda.
+.adddeeddddddgkkkkfddddddeeddda.
+.adddedddddddfkkkkfdddddddeddda.
+.acceeccccccccffffcccccccceecca.
+.acceecccccccccccccccccccceecca.
+.acceeccccccgggggggfcccccceecca.
+.acceeccccccgjjjjjifcccccceecca.
+.acceecccccgjjjjjjihfccccceecca.
+.acceecccccgjjjiiiihfccccceecca.
+.acceecccccgjjjiiiihfccccceecca.
+.acceecccccgjjiiiiihfccccceecca.
+.accceccccgjjjiiiiiiffcccceccca.
+.accceecccgjjjiiiiiiifccceeccca.
+.accccecggjjjiiiiiiiihffcecccca.
+.abbbbegjjjjjiiiiiihhhhhfebbbba.
+.abbbbbfjjiihhhhhhhhhhhffbbbbba.
+.abbbbbbffhhhhhhhhhhhggfbbbbbba.
+.abbbbbbbeggggggggggggebbbbbbba.
+.abbbbbbbbeeeeeeeeeeeebbbbbbbba.
+.abbbbbbbbbbbeeeeeebbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

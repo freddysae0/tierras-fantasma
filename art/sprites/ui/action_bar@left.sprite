@@ -1,0 +1,85 @@
+id: ui.action_bar@left
+size: 64x64
+kind: ui
+legend:
+  . = clear
+  a = iron.1
+  b = iron.2
+  c = iron.3
+  d = iron.4
+  e = seal.4
+  f = ui_brass.2
+  g = ui_brass.4
+  h = ui_wood.0
+  i = ui_wood.1
+  j = ui_wood.2
+  k = ui_wood.3
+  l = ui_wood.4
+  m = water.2
+  n = water.4
+  o = water.5
+---
+............................hhhhhh..............................
+...........................hggggffh.............................
+..........................hggffffffh............................
+..........................hhhhhhhhhh............................
+.........................hggffffffffh...........................
+................................................................
+..........................hhhhhhhhhhhh..........................
+..........................hlkkkkkkkjih..........................
+..........................hlkkkkkkkjih..........................
+..........hhhhhhhhhhhhhhhhhlkkkkkkkjih..........................
+..........ccccccccccccccccclkkkkkkkjih..........................
+..........hhhhhhhhhhhhhhhhhlkkkkkkkjih..........................
+................hcch......hlkkkkkkkjih..........................
+...............hhhhh......hlkkkkkkkjih..........................
+...........h.............hhhhhhhhhhhhhh.........................
+.............hhhhhhhhhh..hccccdbcccccch.........................
+............hcccccccccch.hbbbbbhbbbbbbhhhhhhhhhhhhhhhhhhhhhhhhhh
+............hahhhhhhhhhh.hhhhhhhhhhhhhhcccccgfcccccccccccccccccc
+............hahmmnoomhah..hlkkkkkkkjihbbbbbbfhbbbbbbbbbbbbbbbbbb
+............hahmnnoomhah..hlkkkkkkkjihhhhhhhhhhhhhhhhhhhhhhhhhhh
+............hahmneeemhah..hlkkkkkkkjihiiiiiiiiiiiiiiiiiiiiiiiiii
+............hahmneeemhah..hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+............hahmnnenmhah..hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+............hahmmnnmmhah..hlkkkkkkkjihkkkkkjjjjjjjjjjkkkkkkjjjjj
+............hahmmmmmm.....hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+...........hah............hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+............hahhhhhhhhhh..hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+............hcccccccccch..hlkkkkkkkjihjiiiiiijjjjjjjjjjiiiiiijjj
+.............haaaaaaaah...hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+..............hhhhhhhh....hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+................haah......hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+.................hh.......hlkkkkkkkjihjjjkkkkkkjjjjjjjjjjkkkkkkj
+..........................hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+..........................hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+..........................hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+..........................hlkkkkkkkjihjjjjjiiiiiijjjjjjjjjjiiiii
+..........................hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+..........................hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+..........................hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+..........................hlkkkkkkkjihjjjjjjjkkkkkkjjjjjjjjjjkkk
+..........................hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+..........................hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+..........................hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+..........................hlkkkkkkkjihjjjjjjjjjiiiiiijjjjjjjjjji
+..........................hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+..........................hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+..........................hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+..........................hlkkkkkkkjihkjjjjjjjjjjkkkkkkjjjjjjjjj
+..........................hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+..........................hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+..........................hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+..........................hlkkkkkkkjihiiijjjjjjjjjjiiiiiijjjjjjj
+..........................hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+..........................hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+.........................hhhhhhhhhhhhhhjjjjjjjjjjjjjjjjjjjjjjjjj
+.........................hccccdbcccccchkkkkjjjjjjjjjjkkkkkkjjjjj
+.........................hbbbbbhbbbbbbhjjjjjjjjjjjjjjjjjjjjjjjjj
+.........................hhhhhhhhhhhhhhjjjjjjjjjjjjjjjjjjjjjjjjj
+..........................hlkkkkkkkjihjjjjjjjjjjjjjjjjjjjjjjjjjj
+..........................hlkkkkkkkjihiiiiiiiiiiiiiiiiiiiiiiiiii
+..........................hlkkkkkkkjihhhhhhhhhhhhhhhhhhhhhhhhhhh
+..........................hlkkkkkkkjihbbbbbbgfbbbbbbbbbbbbbbbbbb
+..........................hlkkkkkkkjihaaaaaafhaaaaaaaaaaaaaaaaaa
+..........................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh

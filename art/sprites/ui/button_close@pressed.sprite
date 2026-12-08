@@ -1,0 +1,29 @@
+id: ui.button_close@pressed
+size: 16x16
+kind: ui
+legend:
+  . = clear
+  a = ui_blood.0
+  b = ui_blood.1
+  c = ui_blood.2
+  d = ui_brass.2
+  e = ui_brass.4
+  f = ui_parchment.4
+  g = ui_wood.0
+---
+.gggggggggggggg.
+gddddddddddddddg
+gdbbbbbbbbbbbbeg
+gdbbbbbbbbbbbbeg
+gdbbbbbbbbbbbbeg
+gdbbbbbbbbbbbbeg
+gdbbbffbbbffbbeg
+gdbbbbffbffaabeg
+gdbbbbbfffaabbeg
+gdbbbbffaffbbbeg
+gdbbbffaabffbbeg
+gdbbbbaabbbaabeg
+gdbbbbbbbbbbbbeg
+gdcccccccccccceg
+geeeeeeeeeeeeeeg
+.gggggggggggggg.

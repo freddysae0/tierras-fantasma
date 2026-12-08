@@ -1,0 +1,45 @@
+id: terrain.cliff_rock@face_left
+size: 32x32
+kind: tile
+tags: overlay
+legend:
+  . = clear
+  a = rock.0
+  b = rock.1
+  c = rock.2
+  d = rock.3
+  e = rock.4
+  f = rock.5
+---
+........ceeeeeeeeeeeeeeeeeeeeeee
+........cddddddddddddddddddddddd
+.......cdddddddddddddddddddddddd
+.......cdddddddddddddddddddddddd
+......cddddddccccccccddddddddddd
+.....cddddcccbbbbbbbbcccccccdddd
+.....cccccbbbccccccccbbbbbbbcccc
+.....bcccccbcccccccccccccbccbbcc
+....bcbbbbcbdbcccccccccccbccccbb
+....bcccccccbbccccccccccccbccccc
+....bcccccccbbccccccccccccbccccc
+.....bcdbccbdbcccccccccccbcccccc
+...bdbcdbccbcdbccccccccccccccccc
+...bdbcdbcccdbcccfeccccccccccccc
+.....bcdbcccdbccfeebcccccccccccc
+.....bccdbcccccccbbccccccccccccc
+....bdbfeccccccccccccccccccccccc
+.....bfeebcccccccccccccccccccccc
+.....bcbbccccccccccccccccccccccc
+....bbcccccccccccccccccccccccccc
+...bdbcccccccccccccccccccccccccc
+...bcccccccccccccccccccccccccccc
+...bcccccccccccccccccccccccccccc
+....bcccccccccccccccccccccfecccc
+...bcccccccccccccccccccccfeebccc
+...bccccccccccccccccccccccbbcccc
+.....bcccccccccccccccccccccccccc
+....bccccccccccccccccccccccccccc
+.....bcccccccccccccccccccccccccc
+......bbbbbbbbbbbbbbbbbbbbbbbbbb
+......bbbbbbbbbbbbbbbbbbbbbbbbbb
+......baaaaaaaaaaaaaaaaaaaaaaaaa

@@ -1,0 +1,54 @@
+id: icon.skill.warrior@whirlwind
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_warrior.0
+  b = it_c_warrior.1
+  c = it_c_warrior.2
+  d = it_c_warrior.3
+  e = it_c_warrior.5
+  f = it_steel.0
+  g = it_steel.1
+  h = it_steel.2
+  i = it_steel.3
+  j = it_steel.4
+  k = it_steel.5
+  l = it_wood.0
+  m = it_wood.1
+  n = it_wood.3
+  o = it_wood.4
+  p = it_wood.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddgggfddddddddddddaa.
+.addddddddddgkkkkffddddddddddda.
+.addddddddddgkjjjjjgeddddddddda.
+.addddddddegkjjjjiigeeeddddddda.
+.adddddddeekkjiiiiiifdeedddddda.
+.addddddeegkjiiiiiiiffdeeddddda.
+.adddddeeppkjiiiiiiifdldeedddda.
+.addddeelppgiiiihhhggflldeeddda.
+.adddeeddlooghhffffgpppmfdeedda.
+.acccecccclooggfcfcmpnkkkggecca.
+.acccecccccloolcccmmnkkkjjjjfca.
+.accccccccccloolcmmmkkkjjjjjffa.
+.acccccccccccloooomlkkjjjiiihfa.
+.accccccccccccmnnnlcfkjiiiiihfa.
+.accccccccccccmmnnlcckjiiiihhfa.
+.acccccccccccmmmnnnmgkjiiiihfca.
+.accccccccccmmmlclnnmjjiihhhfca.
+.acccccccccmmmlccclnnmihhhffcca.
+.accceccccmmmlccccclnnmhhfcecca.
+.acccecccmmmlccccccclnnmfccecca.
+.abbbeebmmmlbbbbbbbbblmmleeebba.
+.abbbbemmmlbbbbbbbbbbblmmeebbba.
+.abbbbbemlbbbbbbbbbbbbbleebbbba.
+.abbbbbbeebbbbbbbbbbbbbeebbbbba.
+.abbbbbbbeebbbbbbbbbbbeebbbbbba.
+.abbbbbbbbeeeebbbbbeeeebbbbbbba.
+.abbbbbbbbbbeeeeeeeeebbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

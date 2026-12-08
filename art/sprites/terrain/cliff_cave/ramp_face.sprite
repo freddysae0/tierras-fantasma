@@ -1,0 +1,43 @@
+id: terrain.cliff_cave@ramp_face
+size: 32x32
+kind: tile
+tags: overlay
+legend:
+  a = cave.1
+  b = cave.2
+  c = cave.3
+  d = cave.4
+  e = cave.5
+---
+ccccccbccccccccccccccccccacccccc
+bbbbbbbddddddddddddddddddabbbbbb
+bbbbbbbddddddddddddddddddabbbbbb
+bbbbbbbddddddddddddddddddabbbbbb
+bbbbbbbddddddddddddddddddabbbbbb
+bbbbbbbeeeeeeeeeeeeeeeeeeaaabbbb
+aaaaaabccccccccccccccccccabbaaaa
+aaabbbbddddddddddddddddddaccbbaa
+bbbcccbddddddddddddddddddaccccbb
+ccccccbddddddddddddddddddabccccc
+ccccccbddddddddddddddddddabccccc
+ccccccbeeeeeeeeeeeeeeeeeeabccccc
+ccccccbccccccccccccccccccabccccc
+ccccccbddddddddddddddddddabbcccc
+ccccccbddddddddddddddddddabccccc
+ccccccbddddddddddddddddddacccccc
+ccccccbddddddddddddddddddacccccc
+ccccccbeeeeeeeeeeeeeeeeeeacccccc
+ccccccbccccccccccccccccccacccccc
+ccccccbddddddddddddddddddacccccc
+ccccccbddddddddddddddddddacccccc
+ccccccbddddddddddddddddddacccccc
+ccccccbddddddddddddddddddacccccc
+ccccccbeeeeeeeeeeeeeeeeeeacccccc
+ccccccbccccccccccccccccccacccccc
+ccccccbddddddddddddddddddacccccc
+ccccccbddddddddddddddddddacccccc
+ccccccbddddddddddddddddddacccccc
+ccccccbddddddddddddddddddacccccc
+bbbbbbbeeeeeeeeeeeeeeeeeeabbbbbb
+bbbbbbbccccccccccccccccccabbbbbb
+aaaaaabddddddddddddddddddaaaaaaa

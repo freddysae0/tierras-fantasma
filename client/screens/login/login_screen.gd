@@ -11,17 +11,25 @@ var _password: LineEdit
 var _remember: CheckBox
 var _submit: Button
 var _status: Label
+var _repeat: LineEdit
+var _mode_button: Button
+var _registering := false
 
 
 func _ready() -> void:
 	_build()
-	controller = LoginController.new(Game.open_auth(), Game.args.server_host, Game.args.server_port)
+	controller = LoginController.new(Game.auth_api())
 	controller.log_event = Log.info
+	controller.registered.connect(func() -> void: _set_registering(false))
 	controller.status_changed.connect(_on_status_changed)
 	controller.logged_in.connect(_on_logged_in)
 	_remember.button_pressed = Settings.get_value("account", "remember")
 	_account.text = Settings.get_value("account", "name") if _remember.button_pressed else ""
 	(_password if not _account.text.is_empty() else _account).grab_focus()
+	var notice: String = Game.session.get("notice", "")
+	if notice != "":
+		UiKit.show_status(_status, notice, true)
+		Game.session.erase("notice")
 	if not Game.args.autologin_account.is_empty():
 		_account.text = Game.args.autologin_account
 		_password.text = Game.args.autologin_password
@@ -42,15 +50,29 @@ func _ready() -> void:
 
 func _on_submit() -> void:
 	var password := _password.text
-	_password.text = ""  # the field never keeps the password after sending
-	controller.submit(_account.text, password)
+	var repeated := _repeat.text
+	_password.text = ""  # the fields never keep the password after sending
+	_repeat.text = ""
+	if _registering:
+		controller.register(_account.text, password, repeated)
+	else:
+		controller.submit(_account.text, password)
+
+
+## Switches between "log in" and "create account" (same fields plus the
+## repeated password).
+func _set_registering(on: bool) -> void:
+	_registering = on
+	_repeat.visible = on
+	_remember.visible = not on
+	_submit.text = "REGISTER_SUBMIT" if on else "LOGIN_SUBMIT"
+	_mode_button.text = "REGISTER_BACK" if on else "REGISTER_OPEN"
 
 
 func _on_status_changed(text_key: String, is_error: bool) -> void:
 	_status.text = text_key
 	_status.modulate = Color(1.0, 0.45, 0.4) if is_error else Color.WHITE
-	_submit.disabled = controller.step == LoginController.Step.CONNECTING \
-		or controller.step == LoginController.Step.WAITING
+	_submit.disabled = controller.step == LoginController.Step.WAITING
 
 
 func _on_logged_in() -> void:
@@ -75,6 +97,7 @@ func _build() -> void:
 	title.name = "Title"
 	title.text = "GAME_TITLE"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UiTheme.style_title(title)
 	box.add_child(title)
 
 	_account = LineEdit.new()
@@ -92,6 +115,15 @@ func _build() -> void:
 	box.add_child(_password)
 	_account.text_submitted.connect(func(_text: String) -> void: _password.grab_focus())
 
+	_repeat = LineEdit.new()
+	_repeat.name = "Repeat"
+	_repeat.placeholder_text = "REGISTER_REPEAT"
+	_repeat.secret = true
+	_repeat.max_length = 128
+	_repeat.visible = false
+	_repeat.text_submitted.connect(func(_text: String) -> void: _on_submit())
+	box.add_child(_repeat)
+
 	_remember = CheckBox.new()
 	_remember.name = "Remember"
 	_remember.text = "LOGIN_REMEMBER"
@@ -102,6 +134,11 @@ func _build() -> void:
 	_submit.text = "LOGIN_SUBMIT"
 	_submit.pressed.connect(_on_submit)
 	box.add_child(_submit)
+
+	_mode_button = UiKit.button("REGISTER_OPEN", func() -> void: _set_registering(not _registering), "Register")
+	box.add_child(_mode_button)
+
+	box.add_child(UiKit.button("CREDITS_OPEN", _show_credits, "Credits"))
 
 	var quit := Button.new()
 	quit.name = "Quit"
@@ -123,3 +160,17 @@ func _build() -> void:
 		notice.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 		notice.position = Vector2(8, -24)
 		add_child(notice)
+
+
+## Authors of every LPC piece (their licences require showing them).
+func _show_credits() -> void:
+	var window := AcceptDialog.new()
+	window.title = "CREDITS_TITLE"
+	var text := RichTextLabel.new()
+	text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	text.custom_minimum_size = Vector2(560, 360)
+	text.text = Credits.read()
+	window.add_child(text)
+	window.visibility_changed.connect(func() -> void: if not window.visible: window.queue_free())
+	add_child(window)
+	window.popup_centered()

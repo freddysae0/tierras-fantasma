@@ -1,0 +1,44 @@
+id: build.gnome@roof_slope_right
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_verdigris.0
+  b = bld_verdigris.1
+  c = bld_verdigris.2
+  d = bld_verdigris.3
+  e = bld_verdigris.4
+---
+ebeeeeeeeeeeeeeeebdddddddddddcba
+ebeeeeeeeeeeeeccebdddddddddddcba
+ebddddddddddddccebdddddddddddcba
+ebddddddddddddccebdddddddddddcba
+ebddddddddddddccebdddddddddddcba
+ebddddddddddddccebdddddddddddcba
+ebddddddddddddccebdddddddddddcba
+ebddddddddddddccebbbbbbbbbbbbcba
+ebddddddddddddccebeeeeeeeeeeecba
+ebddddddddddddccebeeeeeeeeeeecba
+ebddddddddddddccebdddddddddddcba
+ebddddddddddddccebdddddddddddcba
+ebddddddddddddccebdddddddddddcba
+ebddddddddddddccebdddddddddddcba
+ebddddddddddddccebdddddddddddcba
+ebbbbbbbbbbbbbbbebdddddddddddcba
+ebeeeeeeeeeeeeeeebdddddddddddcba
+ebeeeeeeeeeeeeccebdddddddddddcba
+ebddddddddddddccebdddddddddddcba
+ebddddddddddddccebdddddddddddcba
+ebddddddddddddccebdddddddddddcba
+ebddddddddddddccebdddddddddddcba
+ebddddddddddddccebdddddddddddcba
+ebddddddddddddccebbbbbbbbbbbbcba
+ebddddddddddddccebeeeeeeeeeeecba
+ebddddddddddddccebeeeeeeeeeeecba
+ebddddddddddddccebdddddddddddcba
+ebddddddddddddccebdddddddddddcba
+ebddddddddddddccebdddddddddddcba
+ebddddddddddddccebdddddddddddcba
+ebddddddddddddccebdddddddddddcba
+ebbbbbbbbbbbbbbbebdddddddddddcba

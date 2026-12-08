@@ -1,0 +1,141 @@
+{
+  "_comment": "Extra ramps for the terrain of v0.2 and later (biomes, interiors, race capitals). Dark to light; shadows lean to purple, lights to yellow. Interiors and caves are cooler and lower in contrast (LPC guide).",
+  "ramps": {
+    "grass_dry": [
+      "#4a392a",
+      "#6e5534",
+      "#94783e",
+      "#b39d4c",
+      "#cfc46a",
+      "#e6e690"
+    ],
+    "moss": [
+      "#1c3036",
+      "#2a4a3e",
+      "#3e6446",
+      "#5a7e4c",
+      "#7c9a5a",
+      "#a6b876"
+    ],
+    "mud": [
+      "#2a1f2a",
+      "#3e2c2c",
+      "#574036",
+      "#6e5440",
+      "#866a4e",
+      "#a08660"
+    ],
+    "swamp": [
+      "#1a2632",
+      "#24383a",
+      "#30503e",
+      "#466848",
+      "#628454",
+      "#90a868"
+    ],
+    "snow": [
+      "#5a5a88",
+      "#8088b4",
+      "#a8b7d6",
+      "#ccdaea",
+      "#e8f1f6",
+      "#f4fafc"
+    ],
+    "ice": [
+      "#2a4a78",
+      "#3e6c9e",
+      "#5e94c0",
+      "#8cbcdc",
+      "#bcdcec",
+      "#e8f6f4"
+    ],
+    "desert": [
+      "#7a4a3e",
+      "#a86e4e",
+      "#c8925c",
+      "#dcae6e",
+      "#ecca8a",
+      "#f6e2b0"
+    ],
+    "ash": [
+      "#29252d",
+      "#37333f",
+      "#484454",
+      "#5a566a",
+      "#6f6e86",
+      "#8a8ba0"
+    ],
+    "lava": [
+      "#4a1a2e",
+      "#8a2230",
+      "#c8402a",
+      "#ec7a2a",
+      "#fcb840",
+      "#fff090"
+    ],
+    "flagstone": [
+      "#3e3745",
+      "#5a5268",
+      "#766e8c",
+      "#918da5",
+      "#abaabc",
+      "#cacbd6"
+    ],
+    "floor_wood": [
+      "#2e2030",
+      "#46303a",
+      "#5e4440",
+      "#76584c",
+      "#8e6e5a",
+      "#a88a70"
+    ],
+    "floor_stone": [
+      "#322e44",
+      "#434260",
+      "#585c78",
+      "#6d7791",
+      "#8895a6",
+      "#a5b2bb"
+    ],
+    "cave": [
+      "#241f29",
+      "#312c3a",
+      "#3f3a4c",
+      "#4c4860",
+      "#5b5977",
+      "#6e6f92"
+    ],
+    "white_stone": [
+      "#746d91",
+      "#9594b2",
+      "#b8bacc",
+      "#d6d9e0",
+      "#e7eaed",
+      "#f0f7fc"
+    ],
+    "basalt": [
+      "#1e1a26",
+      "#2c2634",
+      "#3c3442",
+      "#4e4652",
+      "#665c64",
+      "#82767a"
+    ],
+    "ship_wood": [
+      "#262430",
+      "#38343e",
+      "#4c4648",
+      "#625a56",
+      "#7a7066",
+      "#948a7a"
+    ],
+    "otherworld": [
+      "#1a2240",
+      "#22406a",
+      "#2e6a8a",
+      "#46a0a6",
+      "#7ad0b8",
+      "#c4f4d8"
+    ]
+  }
+}

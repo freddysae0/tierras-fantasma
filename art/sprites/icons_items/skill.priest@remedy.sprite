@@ -1,0 +1,54 @@
+id: icon.skill.priest@remedy
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_priest.0
+  b = it_c_priest.1
+  c = it_c_priest.2
+  d = it_c_priest.3
+  e = it_glass.0
+  f = it_glass.1
+  g = it_glass.3
+  h = it_glass.4
+  i = it_glass.5
+  j = it_holy.5
+  k = it_nature.1
+  l = it_nature.2
+  m = it_nature.3
+  n = it_nature.4
+  o = it_nature.5
+  p = it_wood.1
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddddddddddddddddddaa.
+.adddddddddddddddddddddddddddda.
+.adddddddddddppppppddddddddddda.
+.adddddddddddppppppddddddddddda.
+.adddddddddddppppppddddjjddddda.
+.adddddddddddppppppdddjjjjdddda.
+.adddddddddddfiiiiedddjjjjdddda.
+.adddddddddddfiiiheddddjjddddda.
+.adddddddddddfiihheddddddddddda.
+.acccccccccccfiihheccccccccccca.
+.acccccccccccfiihheccccccccccca.
+.accccccccccfiiihhhecccccccccca.
+.acccccccccfiiihhhhheccccccccca.
+.accccccccfiiihhhhhhhecccccccca.
+.acccccccfiiioooookhhheccccccca.
+.accccccfiiioooooonkhggecccccca.
+.accccccfiiooonnnnnnkggecccccca.
+.accccccfiooonnnnmmmmkgecccccca.
+.accccccfioonnmmmmmmlkgecccccca.
+.accccccfionmmmmmmmmlkgecccccca.
+.abbbbbbeiknmmmmmmmmkkeebbbbbba.
+.abbbbbbbehkmmmmmmmkkfebbbbbbba.
+.abbbbbbbbegklllllkkfebbbbbbbba.
+.abbbbbbbbbegkkkkkkfebbbbbbbbba.
+.abbbbbbbbbbeeeeeeeebbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

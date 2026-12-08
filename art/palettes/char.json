@@ -1,0 +1,31 @@
+{
+  "_comment": "Ramps of the character pieces (docs/arte/catalogo-de-assets.md, section 7). Dark to light; shadows lean to purple, lights to yellow. char_skin_lpc + char_skin_lpc_glint are the exact six skin colors of the LPC light body (the glint bends back to pink, so it lives in its own one-color ramp to keep the ramp rule). Our skin pieces (ears, nose, undead head) are painted with them, so the palette-swap shader recolors body and pieces together. The six char_skin_<race> ramps are its targets, index by index: see 'swap' below.",
+  "swap": {
+    "_comment": "Palette-swap shader table: source color i (LPC light skin, also used by our pieces) -> char_skin_<race>[i]. Index 0 is the outline. Beards and troll hair use char_hair_lpc: the exact LPC hair base colors (art/lpc/manifest.json palettes.hair_from), so the client's hair swap gives them the player's hair color.",
+    "source": ["#271920", "#99423c", "#cc8665", "#e4a47c", "#f9d5ba", "#faece7"],
+    "targets": ["char_skin_orc", "char_skin_troll", "char_skin_undead", "char_skin_gnome", "char_skin_goblin", "char_skin_elf"]
+  },
+  "ramps": {
+    "char_skin_lpc":       ["#271920", "#99423c", "#cc8665", "#e4a47c", "#f9d5ba"],
+    "char_skin_lpc_glint": ["#faece7"],
+    "char_skin_orc":       ["#161424", "#1f4a3a", "#2f7a3e", "#4f9a3e", "#86c056", "#c8e08a"],
+    "char_skin_troll":     ["#1a1a2e", "#3a4a6a", "#56708e", "#7894a8", "#a8c0c8", "#dce8e0"],
+    "char_skin_undead":    ["#201a2a", "#4e4a5e", "#7a7c86", "#a0a8a4", "#c8d0c0", "#eef0dc"],
+    "char_skin_gnome":     ["#2a1824", "#9a4a52", "#c87a70", "#e4a088", "#f6cbb0", "#fff0d8"],
+    "char_skin_goblin":    ["#1e1a20", "#3e5a2a", "#6a8a30", "#9ab23a", "#cad860", "#f0f0a0"],
+    "char_skin_elf":       ["#221a2a", "#8a5a6a", "#c09088", "#dcb4a0", "#f2d8c4", "#fff4e4"],
+    "char_ink":            ["#24161e"],
+    "char_hair_lpc":       ["#260d14", "#6a1108", "#a42600", "#bf4000", "#e55600", "#ff8a00"],
+    "char_bone":           ["#3a2a3a", "#7a6a6a", "#b0a48e", "#dcd2b2", "#f8f2d8"],
+    "char_seal_cloth":     ["#1e1e40", "#2a3a7a", "#3a5aa8", "#5a84c8", "#8ab4e0"],
+    "char_veil_cloth":     ["#22143a", "#4a1e5a", "#6e2a80", "#9a44a4", "#c470c4"],
+    "char_gold":           ["#4a2a1e", "#8a5a24", "#c89030", "#f0c848", "#fff0a0"],
+    "char_cross_red":      ["#3a1222", "#7a1a26", "#b82a2a", "#e0503a", "#f88a5a"],
+    "char_cross_green":    ["#142a26", "#1e5032", "#2e7a36", "#52a03a", "#8ac45a"],
+    "char_cross_white":    ["#4c4670", "#8a8aa6", "#c0c4d0", "#e8ecec", "#fffff4"],
+    "char_rune":           ["#1a3a5a", "#2a6a9a", "#3aa0d0", "#7ad8f0", "#d0f8ff"],
+    "char_plague":         ["#2a1424", "#4e1e34", "#78304a", "#a04e5a", "#c8a050"],
+    "char_wood":           ["#2e1a26", "#55302a", "#7a4a30", "#a06e44", "#c49a62"],
+    "char_feather":        ["#3a1a2a", "#8a2a2a", "#c8502e", "#ec8a3a", "#f8c870"]
+  }
+}

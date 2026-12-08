@@ -21,10 +21,16 @@ var corrections := 0
 var last_correction := 0.0
 ## func(tile_x, tile_y) -> bool
 var is_walkable: Callable = func(_x: int, _y: int) -> bool: return true
+## func(tile_x, tile_y) -> bool: water tile (rules v2).
+var is_water: Callable = Callable()
+## Running (Shift); only used with rules v2.
+var running := false
 ## func(opcode, fields, channel) used to send inputs.
 var send: Callable = func(_opcode: int, _fields: Dictionary, _channel: int) -> void: pass
 
 var _last_direction := 0
+var _last_acknowledged := 0
+var _ignore_until_sequence := 0
 
 
 func _init(start: Vector2, move_speed: float, start_facing: int = 0) -> void:
@@ -39,20 +45,44 @@ func tick(direction: int) -> void:
 		return  # standing still: nothing to send
 	_last_direction = direction
 	sequence += 1
-	pending.append([sequence, direction])
-	send.call(Opcodes.CMSG_MOVE_INPUT, {"sequence": sequence, "direction": direction}, Transport.CHANNEL_MOVEMENT)
-	position = Movement.step(position, direction, speed, is_walkable)
+	var v2 := Movement.rules_v2()
+	var flags := Movement.FLAG_RUN if running and v2 else 0
+	pending.append([sequence, direction, flags])
+	# Reliable channel (21): ENet drops unreliable packets at the source when it
+	# detects congestion, and a lost input is a correction later. At 20 per
+	# second the cost is nothing (WoW sends movement over TCP).
+	var fields := {"sequence": sequence, "direction": direction}
+	if v2:
+		fields["flags"] = flags
+	send.call(Opcodes.CMSG_MOVE_INPUT, fields, Transport.CHANNEL_RELIABLE)
+	position = Movement.step(position, direction, speed, is_walkable, Movement.TICK_SECONDS, flags, is_water if v2 else Callable())
 	facing = Movement.facing_for(direction, facing)
 
 
+## A teleport: new position, no pending inputs, prediction starts again.
+## Acknowledgements of older inputs that still arrive are ignored.
+func teleport(to: Vector2, new_facing: int) -> void:
+	position = to
+	facing = new_facing
+	pending.clear()
+	_ignore_until_sequence = sequence
+	_last_direction = 0
+
+
 func acknowledge(ack_sequence: int, server_position: Vector2, server_speed: float) -> void:
+	# An ACK older than the last one applied (it can come by the unreliable
+	# channel, 21) or from before a teleport: ignore it.
+	if ack_sequence <= _last_acknowledged or ack_sequence <= _ignore_until_sequence:
+		return
+	_last_acknowledged = ack_sequence
 	speed = server_speed
 	while not pending.is_empty() and pending[0][0] <= ack_sequence:
 		pending.pop_front()
 	var predicted := position
 	var replayed := server_position
+	var water: Callable = is_water if Movement.rules_v2() else Callable()
 	for input in pending:
-		replayed = Movement.step(replayed, input[1], speed, is_walkable)
+		replayed = Movement.step(replayed, input[1], speed, is_walkable, Movement.TICK_SECONDS, input[2], water)
 	position = replayed
 	last_correction = predicted.distance_to(replayed)
 	if last_correction > CORRECTION_EPSILON:

@@ -1,0 +1,52 @@
+id: icon.armor_plate@pauldrons_master
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = gear_crimson.0
+  b = gear_crimson.2
+  c = gear_crimson.3
+  d = gear_crimson.4
+  e = gear_gold.0
+  f = gear_gold.2
+  g = gear_gold.3
+  h = gear_gold.4
+  i = gear_silver.0
+  j = gear_silver.1
+  k = gear_silver.2
+  l = gear_silver.3
+  m = gear_silver.4
+  n = gear_silver.5
+---
+................................
+................................
+................................
+................................
+..............eeee..............
+.........aaaaehhhheaaaa.........
+...iiiiiadddddhddhdddddaiiiii...
+..imnnmmllcccchccfccccnnmmmkki..
+.imnnnmmmlllbbhbbfbbmmnnnmmkkki.
+.immnnmmllllkihfffilmmnnmmmkkki.
+.immmmmmllllkkeeeellmmmmmmkkkki.
+.immmmmlllllkki..illlmmmmmkkkki.
+.illlllllhhggge..ehhhhhlllkkkki.
+.illllhhhmmmlli..immmmmhhgkkkki.
+.illlhmmmmmmkli..imlmmmmmmgkkki.
+.ilhhmmlllllkki..illlllllmlggki.
+.ehmmllllkkkjji..ikkkkklllkllge.
+.immllkkkmmmlli..immmmmkkkkklli.
+.imllkmmmmmmkli..imlmmmmmmjkkli.
+.ilkkmmlllllkki..illlllllmljjki.
+.ikmmllllkkkjji..ikkkkklllkllji.
+..imllkkkiiiiii..iiiiiikkkkkli..
+..illkiiiiiiiii..iiiiiiiiijkki..
+..ikkiiiiiiiii....iiiiiiiiijji..
+...iiiiii..............iiiiii...
+...iii....................iii...
+....i......................i....
+................................
+................................
+................................
+................................
+................................

@@ -1,0 +1,49 @@
+id: build.dwarf@roof_ridge_right
+size: 32x32
+kind: tile
+tags: building, overlay
+legend:
+  . = clear
+  a = bld_granite.0
+  b = bld_granite.1
+  c = bld_granite.2
+  d = bld_granite.3
+  e = bld_granite.4
+  f = bld_slate.0
+  g = bld_slate.1
+  h = bld_slate.2
+  i = bld_slate.3
+  j = bld_slate.4
+---
+................................
+................................
+................................
+................................
+................................
+aaaaaaaaaaaaaaaaaaaaaaaaaaaadcf.
+eeeeeeebeeeeeeebeeeeeeebeeeedcbf
+eeeeeeebeeeeeeebeeeeeeebeeeedbba
+dddddddbdddddddbdddddddbdddddcba
+dddddddbdddddddbdddddddbdddddcba
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbdcba
+ffffffffffffffffffffffffffffdcba
+hhhhhhhhgiiiiiigiiiighhhhhhgdcba
+hhhhhhhhgiiiiiigiiiighhhhhhgdcba
+hhhhhhhhghhhhhhghhhhghhhhhhgdcba
+gggggggggjjjjjjhjjjjhhhhhhhgdbba
+jjjjjjjjhffffffffffffgggggggdcba
+igihhhhgjiiigihhhhhgjjjjjjjhdcba
+igihhhhgjiiigihhhhhgjiigihhhdcba
+igihhhhgjiiigihhhhhgjiigihhhdcba
+ighhhhhgiiiighhhhhhgiiighhhhdcba
+ighhhhhgiiiighhhhhhgiiighhhhdcba
+ighhhhhghhhhghhhhhhghhhghhhhdcba
+hgggggggjjjjhhhhhhhgjjjhhhhhdbba
+jhjjjjjhfffffgggggggffffggggdcba
+igihhhhgjiiiijjjjjjhiiiijjjjdcba
+igihhhhgjiiiiigihhgjiiiiiiigdcba
+igihhhhgjiiiiigihhgjiiiiiiigdcba
+ighhhhhgiiiiiighhhgiiiiiiiigdcba
+ighhhhhgiiiiiighhhgiiiiiiiigdcba
+hghhhhhgiiiiiighhhghhhhhhhhgdcba
+jhhhhhhghhhhhhgggggjjjjjjjjhdbba

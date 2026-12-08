@@ -1,0 +1,50 @@
+id: icon.skill.warlock@summon_helper
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_warlock.0
+  b = it_c_warlock.1
+  c = it_c_warlock.2
+  d = it_c_warlock.3
+  e = it_c_warlock.4
+  f = it_c_warlock.5
+  g = it_fel.5
+  h = it_linen.0
+  i = it_linen.1
+  j = it_linen.2
+  k = it_linen.3
+  l = it_linen.4
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddddddddddddddddddaa.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddadddddddddda.
+.addddddddddddddddaadddddddddda.
+.addddddddddddddddaddddddddddda.
+.adddddaadddddddddaddddddddddda.
+.adddddaaaddddddeaaddddddddddda.
+.addddddbfbbbbbfeadddddddddddda.
+.addddddbfeeffffeadddddddddddda.
+.accccccbfeeeeeeeacccccccccccca.
+.acccccbffedddddccaccccccccccca.
+.acccccbffggdddggcaccccccccccca.
+.acccccbfeggdddggcaccccccccccca.
+.accccccfeddddccccaccccccccccca.
+.accccccaacccccccccccccccccccca.
+.accccccaacccccbbbiiiiihcccccca.
+.acccccccccccccbllllllllhhcccca.
+.accccccccbeeeeeblkkkkkkkhcccca.
+.accccccccbeeeeebkkkkkkkkjhccca.
+.accccccccbedddcbkkkkkkkkjhccca.
+.abbbbbbbbbedddcbkkkkkkkkjhbbba.
+.abbbbbbbbbddddcbkkkkkkkjhhbbba.
+.abbbbbbbbbddddcbkkkkkkjjhbbbba.
+.abbbbbbbbbdccccbhjjjjjhhhbbbba.
+.abbbbbbbbaaaaaaabhhhhhhbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

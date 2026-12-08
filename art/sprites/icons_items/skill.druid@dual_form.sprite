@@ -1,0 +1,54 @@
+id: icon.skill.druid@dual_form
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_blood.0
+  b = it_blood.1
+  c = it_blood.2
+  d = it_blood.3
+  e = it_blood.4
+  f = it_blood.5
+  g = it_c_druid.0
+  h = it_c_druid.1
+  i = it_c_druid.2
+  j = it_c_druid.3
+  k = it_leaf.0
+  l = it_leaf.1
+  m = it_leaf.2
+  n = it_leaf.3
+  o = it_leaf.4
+  p = it_leaf.5
+---
+................................
+..gggggggggggggggggggggggggggg..
+.gjjjjjjjjjjjjjjjjjjjjjjjjjjjjg.
+.gjjjjjjjjjjjjjjjjjjjjjjjjjjjjg.
+.gjjjjjjjjjjjlllbbajjjjjjjjjjjg.
+.gjjjjjjjjlllpppeeebbajjjjjjjjg.
+.gjjjjjjjlppppppeeeeeeajjjjjjjg.
+.gjjjjjjlppppppoeeeeeeeajjjjjjg.
+.gjjjjjlppppooooeeeeeeeeajjjjjg.
+.gjjjjlppppoooooeeeeeeeedajjjjg.
+.gjjjlppppooooooeeeeeeeedcajjjg.
+.giiilpppoooooooeeeeeeeedcaiiig.
+.giiilppooppooooeeeeeeeddcaiiig.
+.giilpppooppoloneeeeeedddccaiig.
+.giilppoopppllnnefeedddddccaiig.
+.giilppooppolnnneefffddddccaiig.
+.giilpoopppolnnneeeffffddccaiig.
+.giilponppollnnneeedffffcccaiig.
+.giikponnoolnnnneeeddfdffccaiig.
+.giiilonnlllnnnneeedddfdfcaiiig.
+.giiiloonnnnnnnneeeddddccfaiiig.
+.giiikoonnnnnnnneeedddccccaiiig.
+.ghhhhkonnnnnnnneeeddccccahhhhg.
+.ghhhhhknnnnnnnneeedccccahhhhhg.
+.ghhhhhhkmmnnnnneecccccahhhhhhg.
+.ghhhhhhhkmmmmmmecccccahhhhhhhg.
+.ghhhhhhhhkkkmmmeccaaahhhhhhhhg.
+.ghhhhhhhhhhhkkkaaahhhhhhhhhhhg.
+.ghhhhhhhhhhhhhhhhhhhhhhhhhhhhg.
+.gghhhhhhhhhhhhhhhhhhhhhhhhhhgg.
+..gggggggggggggggggggggggggggg..
+................................

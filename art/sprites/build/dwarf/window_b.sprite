@@ -1,0 +1,48 @@
+id: build.dwarf@window_b
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_gloom.0
+  b = bld_gloom.1
+  c = bld_granite.0
+  d = bld_granite.1
+  e = bld_granite.2
+  f = bld_granite.3
+  g = bld_granite.4
+  h = iron.1
+  i = iron.3
+---
+ggggggggggcgggggggggggggggcggggg
+fffffffffecgfffffffffffffecgffff
+fffffffffecgfffffffffffffecgffff
+fffffffffecgfffffffffffffecgffff
+fffffffffecgfccccccffffffecgffff
+fffffffffecccgggcggccffffecgffff
+eeeeeeeeeccgggggcggggcceeeceeeee
+cccccccccccgggggcgggggcccccccccc
+gggcggggcgccgaaihaaggcccgggggggg
+ffecgffcgggaaaaihaaaaceecfffffff
+ffecgffcgggaaaaihaaaaeeecfffffff
+ffecgfcgggaaaaaihaaaaaeeecffffff
+ffecgfcgggaaaaaihaaaaaeeecffffff
+ffecgfcccciiiiiiiiiiiieeecffffff
+eeeceecggghhhhhihhhhhhcccceeeeee
+cccccccgggaaaaaihaaaaaeeeccccccc
+ggggggcgggbbbbbihbbbbbeeecgcgggg
+eeeeedccgggbbbbihbbbbeeecfecfeee
+eeeeedccggcbbbbihbbbbeeecfecfeee
+eeeeedcgccceebbihbbeccecffecfeee
+eeeeedcgcceeeeeceeeeecccffecfedd
+eeeeedcgfcceeeeceeeeeccfffecfeee
+ddddddceeeecceeceeecceeeeeecdddd
+cccccccccccccccccccccccccccccccc
+ggggggggggggcgggggggggcggggggggg
+fffffffffffecfeeeeeeedcgffffffff
+fffffffffffecfeeeeeeedcgffffffff
+fffffffffffecfeeeeeeedcgffffffff
+fffffffffffecfeeeeeeedcgffffffff
+fffffffffffecfeeeeeeedcgffffffff
+eeeeeeeeeeeecdddddddddceeeeeeeee
+cccccccccccccccccccccccccccccccc

@@ -1,0 +1,44 @@
+id: build.undead@roof_slope_left
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = iron.0
+  b = wood.0
+  c = wood.1
+  d = wood.2
+  e = wood.3
+---
+bedbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+beddddddddddddddddddbddddbdddddd
+beddddddddddddddddddbadddbaddddd
+beddddddddddddddddddbddddbdddddd
+beddddddddddddddddddbddddbdddddd
+beddddddddddddddddddbadddbaddddd
+bedcccccccccccccccccbccccbcccccc
+bedcccccccccccccccccbccccbcccccc
+bedbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+beddddddddddddddddddbddddbdddddd
+beddddddddddddddddddbadddbaddddd
+beddddddddddddddddddbddddbdddddd
+beddddddddddddddddddbddddbdddddd
+beddddddddddddddddddbadddbaddddd
+bedcccccccccccccccccbccccbcccccc
+bedcccccccccccccccccbccccbcccccc
+bedbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+beddddddddddddddddddbddddbdddddd
+beddddddddddddddddddbadddbaddddd
+beddddddddddddddddddbddddbdddddd
+beddddddddddddddddddbddddbdddddd
+beddddddddddddddddddbadddbaddddd
+bedcccccccccccccccccbccccbcccccc
+bedcccccccccccccccccbccccbcccccc
+bedbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+beddddddddddddddddddbddddbdddddd
+beddddddddddddddddddbadddbaddddd
+beddddddddddddddddddbddddbdddddd
+beddddddddddddddddddbddddbdddddd
+beddddddddddddddddddbadddbaddddd
+bedcccccccccccccccccbccccbcccccc
+bedcccccccccccccccccbccccbcccccc

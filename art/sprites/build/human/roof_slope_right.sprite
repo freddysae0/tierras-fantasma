@@ -1,0 +1,46 @@
+id: build.human@roof_slope_right
+size: 32x32
+kind: tile
+tags: blocks, building, overlay
+collision: rect 0,0,32,32
+legend:
+  . = clear
+  a = bld_thatch.0
+  b = bld_thatch.1
+  c = bld_thatch.2
+  d = bld_thatch.3
+  e = bld_thatch.4
+  f = bld_thatch.5
+---
+ddcbbddbbbbcddddcdddcbbbddddccba
+dddcddedcccdddddeddddcccddeddcba
+ddddcdedcdcdedddeddddcedcdeddcba
+ddddcdedcdcdedddedddccddccedccba
+cdddcdddcdcdedcdddcdccddccddccba
+cddeedddfeedddcdddcdceeeecddccba
+cdebbeffbbbeddceedcdfbbbbeeeecba
+eebcdbbbcccbeeebbeffbcccdbbbbcba
+bbcddddddddcbbbdcbbbcdddddddccba
+ccddddeddddedddddcccdedddedddcba
+ddddddedcddedddedddededcdedddcba
+ddddcdedcddddddeccdededcdedcdcba
+cdddcdddcddddcdeccdedddcdddcdcba
+cdddcdddfeeedcddccddddeeeddcecba
+cddeeeffbbbbecddeedddebbbeeebcba
+eeebbbbbccccbeeebbfffbddcbbbdcba
+bbbcdddddddddbbbccbbbedddcccdcba
+cccdddddddddddddddccdedddddddcba
+cddddddddddddddddddddedddedddcba
+cdddcdddcddddcdddcdddddddedcdcba
+cdddcdddcddddcdddcdddddcdedcdcba
+eeedcdddcddddceedcfffedcdddcdcba
+bbbeeefffddddebbeebbbbecddeedcba
+cccbbbbbbeeeebddbbccddbeeebbecba
+dddcddddcbbbbdddccdddddbbbccbcba
+ddddddeddcccedddedddddddccdddcba
+cdddddedddddedcdedcdddeddddddcba
+cdddddedddddddcdedcdcdedcdddccba
+cdddcdddcdcdddcdddcdcdedcdddccba
+eeddcdddcdcdeeeddeffcdddcdddccba
+bbedcefdcdcebbbeebbbfdddeeeeecba
+ccbeebbffeeb...bbcccbeeebbbbbcba

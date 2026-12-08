@@ -25,6 +25,20 @@ const DEFAULTS := {
 		"music": 0.8,
 		"sfx": 1.0,
 	},
+	"keys": {  # action -> physical key code (WoW-like defaults)
+		"move_up": KEY_W,
+		"move_down": KEY_S,
+		"move_left": KEY_A,
+		"move_right": KEY_D,
+		"open_battle": KEY_B,
+		"open_bags": KEY_I,
+		"open_character": KEY_C,
+		"open_map": KEY_M,
+		"open_spellbook": KEY_P,
+		"open_quest_log": KEY_L,
+		"target_next": KEY_TAB,
+		"toggle_debug_overlay": KEY_F3,
+	},
 }
 
 var path: String

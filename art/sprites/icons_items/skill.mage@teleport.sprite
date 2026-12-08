@@ -1,0 +1,46 @@
+id: icon.skill.mage@teleport
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_arcane.0
+  b = it_arcane.1
+  c = it_arcane.4
+  d = it_c_mage.0
+  e = it_c_mage.1
+  f = it_c_mage.2
+  g = it_c_mage.3
+  h = it_white.5
+---
+................................
+..dddddddddddddddddddddddddddd..
+.ddggggggggggggggggggggggggggdd.
+.dggggggggggggggggggggggggggggd.
+.dggggggggggggggggggggggggggggd.
+.dggggggggggggggggggggggggggggd.
+.dggggggggggggggggggggggggggggd.
+.dggggggggggbbbbbbbaggggggggggd.
+.dgggggggbbaaaaaaaaaaaagggggggd.
+.dggggggbaaggggggggggaaaggggggd.
+.dgggggbagggbbaaaaaagggaagggggd.
+.dffffbaffbbaaffffaaaaffaaffffd.
+.dfffbaffbaaffbbbaffaaaffaafffd.
+.dffbbafbaffbbbbbaaaffbafaaaffd.
+.dffbaffbafbbafhhfaaafbaffbaffd.
+.dffbaffbafbafhhhhfbafbaffbaffd.
+.dffbaffbafbafhhhhfbafbaffbaffd.
+.dffbaffbafaaafhhfbbafbaffbaffd.
+.dffaaafaaffaaaccaaaffbafbbaffd.
+.dfffaaffaaaffaaaaffbbaffbafffd.
+.dffffaaffaaaaffffbbaaffbaffffd.
+.dfffffaafffaaaaaaaafffbafffffd.
+.deeeeeeaaaeeeeeeeeeebbaeeeeeed.
+.deeeeeeeaaabbbbbbbbaaaeeeeeeed.
+.deeeeeeeeeeaaaaaaaaeeeeeeeeeed.
+.deeeeeeeeeeeeeeeeeeeeeeeeeeeed.
+.deeeeeeeeeeeeeeeeeeeeeeeeeeeed.
+.deeeeeeeeeeeeeeeeeeeeeeeeeeeed.
+.deeeeeeeeeeeeeeeeeeeeeeeeeeeed.
+.ddeeeeeeeeeeeeeeeeeeeeeeeeeedd.
+..dddddddddddddddddddddddddddd..
+................................

@@ -1,0 +1,54 @@
+id: icon.skill.monk@deflect
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_monk.0
+  b = it_c_monk.1
+  c = it_c_monk.2
+  d = it_c_monk.3
+  e = it_jade.5
+  f = it_skin_human.0
+  g = it_skin_human.1
+  h = it_skin_human.2
+  i = it_skin_human.3
+  j = it_skin_human.4
+  k = it_skin_human.5
+  l = it_steel.0
+  m = it_steel.1
+  n = it_white.1
+  o = it_wood.0
+  p = it_wood.1
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddndddda.
+.adddddddddddddddddddddddnnndda.
+.addddddddddddddddddddddnnpodda.
+.addddddddddddddddddddddnpoonda.
+.addddddddddddddddddddddpodddda.
+.adddddddddddddddddddddpoddddda.
+.addgfddgfddddddddmlddpodddddda.
+.adgkkggkkgeeeddddmmmpoddddddda.
+.acgkjjkkjgeeeegfcmmmocccccccca.
+.agkkjjjjjjfccekkgmmllcccccccca.
+.agkjjjjjjjifcgkigmlcccccccccca.
+.agkjjjjjjjifcgkigeccccccccccca.
+.agkjjjjjjjjjjjjigeccccccccccca.
+.agkjjjjjjjiijjjigeecccccccccca.
+.agkjjjjiiiiiiiiigeecccccccccca.
+.agkjjiiiiiiiiiiiggecccccccccca.
+.affiiiiiiiiiiiiigeecccccccccca.
+.acfiiiiiiiiiiiiiigecccccccccca.
+.accjjiiiiiiiiiiiihfcccccccccca.
+.abbfjiiiiiiiiiiihhfbbbbbbbbbba.
+.abbbfiiiiiiiiiiihgfbbbbbbbbbba.
+.abbbbfiiiiiiiiihhgebbbbbbbbbba.
+.abbbbbiiiiiiiihhhfbbbbbbbbbbba.
+.abbbbbfhhhhhhhhhfbbbbbbbbbbbba.
+.abbbbbbfffffffffbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

@@ -1,0 +1,49 @@
+id: build.elf@door_closed
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_whitestone.1
+  b = bld_whitestone.2
+  c = bld_whitestone.3
+  d = bld_whitestone.4
+  e = bld_whitestone.5
+  f = iron.5
+  g = wood.1
+  h = wood.2
+  i = wood.3
+  j = wood.4
+---
+ebeeeaaddjihhhhgjihhhhgccaaeeeee
+cbeddaaddjihhhhgjihhhhgccaaddddd
+cbeddaaddjihhhhgjihhhhgccaaddddd
+cbeddaaddjihhhhgjihhhhgccaaddddd
+cbeddaaddjihhhhgjihhhhgccaaddddd
+cbeddaaddjihhhhgjihhhhgccaaddddd
+cbeddaaddjihhhhgjihhhhgccaaddddd
+cbeddaaddjihhhhgjihhhhgccaaddddd
+cbcccaaddjihhhhgjihhhhgccaaccccc
+bbbbbaaddjihhhhgjihhhhgccaabbbbb
+eeebeaaddjihhhhgjihhhhgccaaeeeee
+ccbbeaaddjihhhhgjihhhhgccaaccccc
+ccbbeaaddjihhhhgjihhhhgccaaccccc
+ccbbeaaddjihhhhgjihhhhgccaaccccc
+ccbbeaaddjihhhhgjihhhhgccaaccccc
+ccbbeaaddjihhhhgjihfhhgccaaccccc
+ccbbeaaddjihhhhgjffhhhgccaaccccc
+ccbbeaaddjihhhhffihhhhgccaaccccc
+ccbbeaaddffffffgjihhhhgccaaccccc
+bbbbcaaddggggghfjihhhhgccaabbbbb
+bbbbbaaddjihhhhgfihhhhgccaabbbbb
+eeebeaadejihhhhgjihhhhgccaaeeeee
+ccbbeaadejihhhhgjihhhhgccaaccccc
+eeeeeaadejihhhhgjihhhhgccaaeeeee
+dddddaadejihhhhgjihhhhgccaaddddd
+dddddaaeejihhhhgjihhhhgccaaddddd
+cccccaaeejihhhhgjihhhhgccaaccccc
+bbbbbaaeejihhhhgjihhhhgccaabbbbb
+dddddaaeejihhhhgjihhhhgccaadddda
+dccccaaeejihhhhgjihhhhgccaacccba
+bbbbbaaeejihhhhgjihhhhgccaabbbba
+aaaaaaaeejihhhhgjihhhhgccaaaaaaa

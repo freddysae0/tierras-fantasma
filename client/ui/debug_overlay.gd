@@ -32,9 +32,9 @@ func _process(delta: float) -> void:
 	var counts := Game.packet_counts()
 	var sent := counts.x
 	var received := counts.y
-	_label.text = "%s %d\n%s —\n%s ↑%.0f ↓%.0f" % [
+	_label.text = "%s %d\n%s %s\n%s ↑%.0f ↓%.0f" % [
 		tr("DEBUG_FPS"), Engine.get_frames_per_second(),
-		tr("DEBUG_PING"),
+		tr("DEBUG_PING"), ("%d ms" % Game.ping_ms) if Game.ping_ms >= 0 else "—",
 		tr("DEBUG_PACKETS"), (sent - _last_sent) / _elapsed, (received - _last_received) / _elapsed,
 	]
 	for key in Game.debug_info:

@@ -1,0 +1,53 @@
+id: icon.skill.warrior@bloodrage
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_blood.1
+  b = it_blood.2
+  c = it_blood.3
+  d = it_blood.4
+  e = it_blood.5
+  f = it_c_warrior.0
+  g = it_c_warrior.1
+  h = it_c_warrior.2
+  i = it_c_warrior.3
+  j = it_fire.0
+  k = it_fire.1
+  l = it_fire.2
+  m = it_fire.3
+  n = it_fire.4
+  o = it_fire.5
+---
+................................
+..ffffffffffffffffffffffffffff..
+.ffiiiiiiiiiiiiiiiiiiiiiiiiiiff.
+.fiiiiiiiiiiiiiiiiiiiiiiiiiiiif.
+.fiiiiiiiiiiiiiiiiiiiiiiiiiiiif.
+.fiiiiiiiiiiiiiijiiiiiiiiiiiiif.
+.fiiiiiiiiiiiiikjiiiiiiiiiiiiif.
+.fiiiiiiiiiiiiikojiiiiiiiiiiiif.
+.fiiiiiiiiiiiiikojiiiiiiiiiiiif.
+.fiiiiiiiiiiiikoojjiiiiiiiiiiif.
+.fiiiiiiiiiiiikeanjiiiiijiiiiif.
+.fhhhhhhhhhhhhkeanjjhhhhjhhhhhf.
+.fhhhhhhhhhhhhaedamjhhhkjhhhhhf.
+.fhhhhhhhhhhhkeedammjhkkjjhhhhf.
+.fhhhhhhhjhhhaeddcamjhknmjhhhhf.
+.fhhhhhhkojhhaeddcammmnnmjhhhhf.
+.fhhhhhkoookaedccccammnmljhhhhf.
+.fhhhhhkoonneedccccammmmljhhhhf.
+.fhhhhkoooneedcccccbammmlljhhhf.
+.fhhhkooonmeedcccccbammmlljhhhf.
+.fhhhjoonnmedccccccbammllljhhhf.
+.fhhhhonnmmadcccccbaamlllljhhhf.
+.fggggjnmmmmdcccbbbammllljggggf.
+.fgggggknmmmaabbbaaamlllljggggf.
+.fgggggknmmmmmaaaammmllljgggggf.
+.fgggggjnmlllllllllllllljgggggf.
+.fggggggjlllllllllllllljggggggf.
+.fggggggjjjjjjjjjjjjjjjjggggggf.
+.fggggggggggggggggggggggggggggf.
+.ffggggggggggggggggggggggggggff.
+..ffffffffffffffffffffffffffff..
+................................

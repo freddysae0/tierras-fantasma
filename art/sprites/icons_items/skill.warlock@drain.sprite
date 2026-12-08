@@ -1,0 +1,54 @@
+id: icon.skill.warlock@drain
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_warlock.0
+  b = it_c_warlock.1
+  c = it_c_warlock.2
+  d = it_c_warlock.3
+  e = it_fel.0
+  f = it_fel.1
+  g = it_fel.2
+  h = it_fel.3
+  i = it_fel.4
+  j = it_fel.5
+  k = it_red.0
+  l = it_red.1
+  m = it_red.2
+  n = it_red.3
+  o = it_red.4
+  p = it_red.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddddddddddddddddddaa.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddfffffeddda.
+.addddddddddddddddddfjjjjjeedda.
+.addddddddddddddddddfjiiiigedda.
+.addddddddddddddddddfjihhhgedda.
+.addddddddddddddddddffhhhhgedda.
+.addddddddddddddddddffhhhhgedda.
+.accccccccccccccccccfffgggeecca.
+.accccccccccccccccccfeeeeeeccca.
+.acccccccccccceccccfeccccccccca.
+.acccccccccccfeeeccfeccccccccca.
+.acccccccccccfeeeffecccccccccca.
+.accccccccccfecceefecccccccccca.
+.accccccccccfecccceccccccccccca.
+.acccllllllfeccccccccccccccccca.
+.acclpppppffeccccccccccccccccca.
+.acclpoooomecccccccccccccccccca.
+.acclponnnmkcccccccccccccccccca.
+.abblonnnnmkbbbbbbbbbbbbbbbbbba.
+.abblonnnnmkbbbbbbbbbbbbbbbbbba.
+.abbkkmmmmmkbbbbbbbbbbbbbbbbbba.
+.abbbkkkkkkbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

@@ -1,0 +1,50 @@
+id: build.gnome@roof_eave_mid
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_brass.1
+  b = bld_brass.3
+  c = bld_verdigris.0
+  d = bld_verdigris.1
+  e = bld_verdigris.2
+  f = bld_verdigris.3
+  g = bld_verdigris.4
+  h = copper.1
+  i = copper.2
+  j = copper.3
+  k = copper.4
+---
+gdgggggggggggggggdffffffffffffee
+gdggggggggggggeegdffffffffffffee
+gdffffffffffffeegdffffffffffffee
+gdffffffffffffeegdffffffffffffee
+gdffffffffffffeegdffffffffffffee
+gdffffffffffffeegdffffffffffffee
+gdffffffffffffeegdffffffffffffee
+gdffffffffffffeegddddddddddddddd
+gdffffffffffffeegdgggggggggggggg
+gdffffffffffffeegdggggggggggggee
+gdffffffffffffeegdffffffffffffee
+gdffffffffffffeegdffffffffffffee
+gdffffffffffffeegdffffffffffffee
+gdffffffffffffeegdffffffffffffee
+gdffffffffffffeegdffffffffffffee
+gdddddddddddddddgdffffffffffffee
+gdgggggggggggggggdffffffffffffee
+gdggggggggggggeegdffffffffffffee
+gdffffffffffffeegdffffffffffffee
+gdffffffffffffeegdffffffffffffee
+gdffffffffffffeegdffffffffffffee
+gdffffffffffffeegdffffffffffffee
+gdffffffffffffeegdffffffffffffee
+dddddddddddddddddddddddddddddddd
+hhhhbahhhhhhhhhhhhhhbahhhhhhhhhh
+kkkkbakkkkkkkkkkkkkkbakkkkkkkkkk
+jjjjbajjjjjjjjjjjjjjbajjjjjjjjjj
+jjjjbajjjjjjjjjjjjjjbajjjjjjjjjj
+iiiibaiiiiiiiiiiiiiibaiiiiiiiiii
+hhhhbahhhhhhhhhhhhhhbahhhhhhhhhh
+ccccbaccccccccccccccbacccccccccc
+cccccccccccccccccccccccccccccccc

@@ -1,0 +1,52 @@
+id: icon.armor_leather@spaulders_officer
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = gear_bronze.0
+  b = gear_bronze.2
+  c = gear_bronze.4
+  d = gear_bronze.5
+  e = gear_green.0
+  f = gear_green.2
+  g = gear_green.3
+  h = gear_green.4
+  i = gear_leather.0
+  j = gear_leather.1
+  k = gear_leather.2
+  l = gear_leather.3
+  m = gear_leather.4
+  n = gear_leather.5
+---
+................................
+................................
+................................
+................................
+..............aaaa..............
+.........eeeeaccccaeeee.........
+...iiiiiehhhhhchhchhhhheiiiii...
+..imnnmmllggggcggbggggnnmmmkki..
+.imnnnmmmlllffcffbffmmnnnmmkkki.
+.immnnmmllllkicbbbilmmnnmmmkkki.
+.immmddmllddkkaaaalddmmmddkkkki.
+.immmmmlllllkki..illlmmmmmkkkki.
+.illlllllhhggge..ehhhhhlllkkkki.
+.illllhhhmmmlli..immmmmhhgkkkki.
+.illlhmmmmmmkli..imlmmmmmmgkkki.
+.ilhhmmlllllkki..illlllllmlggki.
+.ehmmllllkkkjji..ikkkkklllkllge.
+.immllkkkmmmlli..immmmmkkkkklli.
+.imllkmmmmmmkli..imlmmmmmmjkkli.
+.ilkkmmlllllkki..illlllllmljjki.
+.ikmmllllkkkjji..ikkkkklllkllji.
+..imllkkkiiiiii..iiiiiikkkkkli..
+..illkiiiiiiiii..iiiiiiiiijkki..
+..ikkiiiiiiiii....iiiiiiiiijji..
+...iiiiii..............iiiiii...
+...iii....................iii...
+....i......................i....
+................................
+................................
+................................
+................................
+................................

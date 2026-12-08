@@ -42,8 +42,18 @@ func _init(world_connection: Transport) -> void:
 	world.packet_received.connect(_dispatcher.dispatch)
 
 
+## The server answers CMSG_CHAR_ENUM at most once every 2 s (02, R1) and
+## ignores the rest, so a refresh too soon after the last one waits.
+const ENUM_INTERVAL_MS := 2100
+static var _last_enum_msec := -100000
+
+
 func refresh() -> void:
 	_dispatcher.log_event = log_event
+	var wait := _last_enum_msec + ENUM_INTERVAL_MS - Time.get_ticks_msec()
+	if wait > 0:
+		await Engine.get_main_loop().create_timer(wait / 1000.0).timeout
+	_last_enum_msec = Time.get_ticks_msec()
 	world.send_fields(Opcodes.CMSG_CHAR_ENUM, {})
 
 

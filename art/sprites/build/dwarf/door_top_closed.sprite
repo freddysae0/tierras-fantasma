@@ -1,0 +1,50 @@
+id: build.dwarf@door_top_closed
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_granite.0
+  b = bld_granite.1
+  c = bld_granite.2
+  d = bld_granite.3
+  e = bld_granite.4
+  f = bld_rune.2
+  g = iron.1
+  h = iron.3
+  i = wood.1
+  j = wood.2
+  k = wood.3
+---
+eeeeeeeeeeaeeeeeeeeeeeeeeeaeeeee
+dddddddddeeeeeeeeeeeeeaddcaedddd
+dddddddddedddddfddddddaddcaedddd
+dddddddddeddddfffdddddaddcaedddd
+dddddddddedddfdfdfddddaddcaedddd
+dddddddddedddddfddddddaddcaedddd
+cccccccccedddddfddddddacccaccccc
+aaaaaaaaaeaaaaaaaaaaaaaaaaaaaaaa
+eeeaeeeeeeeeeaeeeeeeeeaeeeeeeeee
+ddcaeddddddaaaaaaaaaacaedddddddd
+ddcaedddddaaaaaaaaaaaaaedddddddd
+ddcaeddddaaaddddddddaaaedddddddd
+ddcaedddaaaeddddddddcaaadddddddd
+ddcaeddaaaeedikjjjidccaaaddddddd
+cccaccaaaeeejikjjjikcccaaacccccc
+aaaaaaaaeeejjikjjjikjcccaaaaaaaa
+eeeeeaaeeejjjikjjjikjjcccaaaeeee
+cccccaaeekjjjikjjjikjjjccaaadccc
+cccccaaeekjjjikjjjikjjjccaaadccc
+cccccaaeekjjjikjjjikjjjccaaadccc
+cccccaaeekjjjikjjjikjjjccaaadcbb
+cccccaaeehghhhghhhghhghccaaadccc
+bbbbbaaeeggggggggggggggccaaabbbb
+aaaaaaaeekjjjikjjjikjjjccaaaaaaa
+eeeeeaaeekjjjikjjjikjjjccaaeeeee
+dddddaaeekjjjikjjjikjjjccaaddddd
+dddddaaeekjjjikjjjikjjjccaaddddd
+dddddaaeekjjjikjjjikjjjccaaddddd
+dddddaaeekjjjikjjjikjjjccaaddddd
+dddddaaeekjjjikjjjikjjjccaaddddd
+cccccaaeekjjjikjjjikjjjccaaccccc
+aaaaaaaeekjjjikjjjikjjjccaaaaaaa

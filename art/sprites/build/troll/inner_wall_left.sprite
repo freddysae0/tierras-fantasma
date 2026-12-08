@@ -1,0 +1,46 @@
+id: build.troll@inner_wall_left
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_moss.0
+  b = bld_moss.1
+  c = bld_moss.2
+  d = wood.0
+  e = wood.1
+  f = wood.2
+  g = wood.3
+---
+ddeddddddddddddddddddddddddddddd
+ddedeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ddedeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ddeeffffffffffffffffffffffffffff
+ddedeeeeeeeedddeeeeeeeeeeedfddde
+ddedeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ddedeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ddeddddddddddddddddddddddddddddd
+ddeabbbbbbbbbbbbbbbbbbccbbbbbbbb
+ddefgggggcccgggggggggcccgggggggg
+ddeeffffffffffffffffffffffffffff
+ddeefffffffffffffffdefffffffffff
+ddeeffffffffeeeffffegfffffffeeef
+ddedeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ddedeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ddeddddddddddddddddddddddddddddd
+ddeabbbbbbbbbbbbbbbbbbccbbbbbbbb
+ddefgggggcccgggggggggcccgggggggg
+ddeeffffffffffffffffffffffffffff
+ddedefffffffffffffffffffffffffff
+ddedgfffffffeeefffffffffffffeeef
+ddedeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ddedeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ddeddddddddddddddddddddddddddddd
+ddeabbbbbbccbbbbbbbbbcbbbbbbbbbb
+ddefgggggcccgggggggggcccgggggggg
+ddeeffffffffffffffffffffffffffff
+ddeeffffffffffdeffffffffffffffff
+ddeeffffffffeeegffffffffffffeeef
+ddedeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ddedeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ddeddddddddddddddddddddddddddddd

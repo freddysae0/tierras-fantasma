@@ -1,0 +1,49 @@
+id: icon.skill.monk@palm_strike
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_monk.0
+  b = it_c_monk.1
+  c = it_c_monk.2
+  d = it_c_monk.3
+  e = it_jade.4
+  f = it_skin_human.0
+  g = it_skin_human.1
+  h = it_skin_human.2
+  i = it_skin_human.3
+  j = it_skin_human.4
+  k = it_skin_human.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aadddddddddeeeeeeeedddddddddda.
+.addddddddeeeeddddeeeedddddddda.
+.addddddeeeddddddddddeeedddddda.
+.adddddeeddddddggfdddddeeddddda.
+.addddeeddddgggkkfddddddeedddda.
+.adddeedddddgkkkkkggfddddeeddda.
+.adddeddddddgkkkjjihfdddddeddda.
+.addeedddgggkkkjjjihfdddddeedda.
+.addeddddgkkkkjjjjihfddddddedda.
+.aceeccccgkkkjjjjjihfcccccceeca.
+.aceeccccgkkjjjgjjiifcccccceeca.
+.acecccccgkkjjjgjigifccggfcceca.
+.acecccccgkkgjjgiigifcgggfcceca.
+.acecccccgkkgjigiigiiiihgfcceca.
+.acecccccgkjiiiiiiiiihhhfccceca.
+.aceeccccgkjiiiiiiiihhhhfcceeca.
+.aceeccccgkjiiiiiiiihhhfccceeca.
+.acceccccgkjiiiiiiihhhfccccecca.
+.acceecccgkjiiiiiiihhhfccceecca.
+.acccecccgkjiiiiiiihhfcccceccca.
+.abbbeebbgkjiiiiiiihhfbbbeebbba.
+.abbbbeebgkjiiiiihhhhfbbeebbbba.
+.abbbbbeeggghhhhhhhhgfbeebbbbba.
+.abbbbbbeegghhhhhhgggeeebbbbbba.
+.abbbbbbbbeegggggggeeebbbbbbbba.
+.abbbbbbbbbbeeeeeeeebbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

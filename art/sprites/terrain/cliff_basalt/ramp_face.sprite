@@ -1,0 +1,46 @@
+id: terrain.cliff_basalt@ramp_face
+size: 32x32
+kind: tile
+tags: overlay
+legend:
+  a = ash.2
+  b = ash.3
+  c = ash.4
+  d = basalt.0
+  e = basalt.1
+  f = basalt.2
+  g = basalt.3
+  h = basalt.4
+---
+cccccceffffffffffffffffffdcccccc
+bbbbbbeggggggggggggggggggdbbbbbb
+bbbbbbeggggggggggggggggggdbbbbbb
+bbbbbbeggggggggggggggggggdbbbbbb
+bbbbbbeggggggggggggggggggdbbbbbb
+bbbbbbehhhhhhhhhhhhhhhhhhdaabbbb
+aaaaaaeffffffffffffffffffdeeaaaa
+aaaeeeeggggggggggggggggggdffeeaa
+eeefffeggggggggggggggggggdffffee
+ffffffeggggggggggggggggggdefffff
+ffffffeggggggggggggggggggdefffff
+ffffffehhhhhhhhhhhhhhhhhhdefffff
+ffffffeffffffffffffffffffdefffff
+ffffffeggggggggggggggggggdeeffff
+ffffffeggggggggggggggggggdefffff
+ffffffeggggggggggggggggggdffffff
+ffffffeggggggggggggggggggdffffff
+ffffffehhhhhhhhhhhhhhhhhhdffffff
+ffffffeffffffffffffffffffdffffff
+ffffffeggggggggggggggggggdffffff
+ffffffeggggggggggggggggggdffffff
+ffffffeggggggggggggggggggdffffff
+ffffffeggggggggggggggggggdffffff
+ffffffehhhhhhhhhhhhhhhhhhdffffff
+ffffffeffffffffffffffffffdffffff
+ffffffeggggggggggggggggggdffffff
+ffffffeggggggggggggggggggdffffff
+ffffffeggggggggggggggggggdffffff
+ffffffeggggggggggggggggggdffffff
+eeeeeeehhhhhhhhhhhhhhhhhhdeeeeee
+eeeeeeeffffffffffffffffffdeeeeee
+ddddddeggggggggggggggggggddddddd

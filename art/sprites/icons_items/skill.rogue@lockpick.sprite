@@ -1,0 +1,53 @@
+id: icon.skill.rogue@lockpick
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_bronze.0
+  b = it_bronze.1
+  c = it_bronze.2
+  d = it_bronze.3
+  e = it_bronze.4
+  f = it_c_rogue.0
+  g = it_c_rogue.1
+  h = it_c_rogue.2
+  i = it_c_rogue.3
+  j = it_silver.0
+  k = it_silver.1
+  l = it_steel.0
+  m = it_steel.1
+  n = it_steel.2
+  o = it_steel.3
+---
+................................
+..ffffffffffffffffffffffffffff..
+.fiiiiiiiiiiiiiiiiiiiiiiiiiiiif.
+.fiiiiiiiiiiiiiiiiiiiiiiiiiiiif.
+.fiiiiiiiiiiiiiiiiiiiiiiiiiiiif.
+.fiiiiiiiiimmmliiiiiiiiiiiiiiif.
+.fiiiiiiimmmllllliiiiiiiiiiiiif.
+.fiiiiiimmmliilloliiiiiiiiiiiif.
+.fiiiiiimmliiiiloliiiiiiiiiiiif.
+.fiiiiimmliiiiiimnliiiiiiikjiif.
+.fiiiiimmliiiiiimnliiiiiikjiiif.
+.fhhhhhmmlhhhhhhlnlhhhhhkjhhhhf.
+.fhhhhbeeebbbbbbeeeeahhjjhhhhhf.
+.fhhhhbeeeeeeeeeeeeeckjhhhhhhhf.
+.fhhhhbeeeeeeeeeeeeckjhhhhhhhhf.
+.fhhhhbeedddaaddddckjhhhhhkjhhf.
+.fhhhhbeeddaaaacckkbahhhkjjhhhf.
+.fhhhhbeeddaaaackkbbahkjjhhhhhf.
+.fhhhhbedcccaackkcbbkjjhhhhhhhf.
+.fhhhhbedcccaakkcckkjhhhhhhhhhf.
+.fhhhhbedcccaacckkkbahhhhhhhhhf.
+.fhhhhbedcccccckkcbbahhhhhhhhhf.
+.fggggbccbbbbbbbbbbbagggggggggf.
+.fggggbcbbbbbbbbbbbbagggggggggf.
+.fggggaaaaaaaaaaaaaaagggggggggf.
+.fggggggggggggggggggggggggggggf.
+.fggggggggggggggggggggggggggggf.
+.fggggggggggggggggggggggggggggf.
+.fggggggggggggggggggggggggggggf.
+.fggggggggggggggggggggggggggggf.
+..ffffffffffffffffffffffffffff..
+................................

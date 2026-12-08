@@ -1,0 +1,50 @@
+id: icon.skill.warrior@heavy_strike
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_bronze.0
+  b = it_bronze.1
+  c = it_c_warrior.0
+  d = it_c_warrior.1
+  e = it_c_warrior.2
+  f = it_c_warrior.3
+  g = it_holy.5
+  h = it_steel.0
+  i = it_steel.1
+  j = it_steel.2
+  k = it_steel.4
+  l = it_steel.5
+---
+................................
+..cccccccccccccccccccccccccccc..
+.ccffffffffffffffffffffffffffcc.
+.cffffffffffffffffffffffffffffc.
+.cfffffffffffffffgffffffffgfffc.
+.cffffffffffffffffggfggfggffffc.
+.cffffffffffffffffgggiggggffffc.
+.cfffffffffffffffffglliggfffffc.
+.cffffffffffffffffglliigggffffc.
+.cffffffffffffffffilliigggffffc.
+.cfffffffffffffffiijjigggfffffc.
+.ceeeeeeeeeeeeeeeiiiiiggggeeeec.
+.ceeeeeeeeeeeeeeiiiihggeggeeeec.
+.ceeeeeeeeeeeeeiiiiheeeeeegeeec.
+.ceeeeeeeeeeeeeiiiheeeeeeeeeeec.
+.ceeeeeeeeeeeeiiiiheeeeeeeeeeec.
+.ceeeeeeeeeeeiiiiheeeeeeeeeeeec.
+.ceeeeeeebaeeiiiheeeeeeeeeeeeec.
+.ceeeeeeeaabbkiiheeeeeeeeeeeeec.
+.ceeeeeeeeeabbiheeeeeeeeeeeeeec.
+.ceeeeeeeeeebbaeeeeeeeeeeeeeeec.
+.ceeeeeeeeebbbaaaeeeeeeeeeeeeec.
+.cddddddddbbbadaaaddddddddddddc.
+.cddddddddbbadddaaddddddddddddc.
+.cdddddddbbaddddddddddddddddddc.
+.cddddddbbbaddddddddddddddddddc.
+.cddddddaaadddddddddddddddddddc.
+.cddddddddddddddddddddddddddddc.
+.cddddddddddddddddddddddddddddc.
+.ccddddddddddddddddddddddddddcc.
+..cccccccccccccccccccccccccccc..
+................................

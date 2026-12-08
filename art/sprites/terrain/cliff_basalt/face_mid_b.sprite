@@ -1,0 +1,48 @@
+id: terrain.cliff_basalt@face_mid_b
+size: 32x32
+kind: tile
+tags: overlay
+legend:
+  a = ash.2
+  b = ash.3
+  c = ash.4
+  d = basalt.0
+  e = basalt.1
+  f = basalt.2
+  g = basalt.3
+  h = basalt.4
+  i = basalt.5
+  j = lava.2
+---
+cccccccccccccccccccccccccccccccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbaaaaaaaabbbbbbbbbbb
+bbbbbbbbbbaaaeeeeeeeeaaaaaaabbbb
+aaaaaaaaaaeeefffjffffeeeeeeeaaaa
+aaaeeeaaaaffffffjeffffffffffeeaa
+eeejffeeeegeffffgjffffffffffffee
+fffjgeffffgeffffgeffffffffffffff
+ffffjeffffgefgefgeffffffffffffff
+ffffjeffffgefgeffgefffffffffffff
+fffjihfffffgegefgeffffffffffffff
+fffjhhefffgefgefgefffffffihfffff
+ffffeeffffgeffgegeffffffihheffff
+ffffgefffihefgefgefffffffeefffff
+ffffgeffihhefgeffgefffffffffffff
+ffffgefffeeffgefffffffffffffffff
+fffffgeffffffgefffffffffffffffff
+ffffgeffffffffgeffffffffffffffff
+ffffgefffffffgefffffffffffffffff
+fffffffffffffgefffffffffffffffff
+ffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffff
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+dddddddddddddddddddddddddddddddd

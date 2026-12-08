@@ -1,0 +1,52 @@
+id: icon.skill.priest@ward
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_priest.0
+  b = it_c_priest.1
+  c = it_c_priest.2
+  d = it_c_priest.3
+  e = it_holy.0
+  f = it_holy.1
+  g = it_holy.3
+  h = it_holy.4
+  i = it_holy.5
+  j = it_white.0
+  k = it_white.1
+  l = it_white.2
+  m = it_white.3
+  n = it_white.4
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddddddddddddddddddaa.
+.adddddddddddddddddddddddddddda.
+.adddddddddddfffffeddddddddddda.
+.addddddddfffiiiiiiffedddddddda.
+.adddddddfiifeeeeeeiiieddddddda.
+.addddddfffeeddddddeeeiedddddda.
+.adddddfffeddddddddddeiieddddda.
+.addddfffeddddkkkjddddeiiedddda.
+.adddfifeddddknnnnjddddeiheddda.
+.acccfiecccccknnnnjccccchheccca.
+.acccffecccccknnlljccccceeeccca.
+.accfieccccccjnnljjccccccfhecca.
+.accfiecccccccjjjjcccccccfhecca.
+.accfieccccccccccccccccccfhecca.
+.accfiecccccckkkkkjccccccfhecca.
+.accfieccccccknnnnjccccccfhecca.
+.acceiecccccknnmmmljcccccffecca.
+.acccfeeccccknmmmmljccccffeccca.
+.acccfieccccknmmmmljccccffeccca.
+.accceihecccknmmmmljcccfffeccca.
+.abbbbehhebkkjlllllljbfffebbbba.
+.abbbbbehhfkkjjjjjjkkfffebbbbba.
+.abbbbbbehhhebbbbbbfhhfebbbbbba.
+.abbbbbbbehhhffffffhheebbbbbbba.
+.abbbbbbbbeeegghhffeeebbbbbbbba.
+.abbbbbbbbbbbeeeeeebbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

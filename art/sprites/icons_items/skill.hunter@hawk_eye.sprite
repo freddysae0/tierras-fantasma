@@ -1,0 +1,53 @@
+id: icon.skill.hunter@hawk_eye
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_hunter.0
+  b = it_c_hunter.1
+  c = it_c_hunter.2
+  d = it_c_hunter.3
+  e = it_gold.0
+  f = it_gold.1
+  g = it_gold.2
+  h = it_gold.3
+  i = it_gold.4
+  j = it_gold.5
+  k = it_white.0
+  l = it_white.1
+  m = it_white.3
+  n = it_white.4
+  o = it_white.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.accccccccclllffffllkccccccccca.
+.acccccccllljjjjjjifkkkccccccca.
+.accccccloonjjiiiiifnnnkcccccca.
+.acccclloonjjioeehhgfnnnkkcccca.
+.accccllnnnjjieeeehgfnnnmkcccca.
+.acccclnnnnjiheeeehgfnnmmkcccca.
+.acccckknnnfihheehgffnllkkcccca.
+.accccccknnnihhhhggfmmlkcccccca.
+.accccccckkkffgggfffkkkccccccca.
+.accccccccckkkeeeekkkccccccccca.
+.acccccccccccccccccccccccccccca.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbba.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

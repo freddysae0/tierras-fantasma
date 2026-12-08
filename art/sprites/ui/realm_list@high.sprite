@@ -1,0 +1,25 @@
+id: ui.realm_list@high
+size: 16x16
+kind: ui
+legend:
+  . = clear
+  a = fire.2
+  b = fire.4
+  c = ui_wood.0
+---
+................
+................
+................
+..........cccc..
+..........cbbc..
+..........caac..
+......cccccaac..
+......cbbccaac..
+......caaccaac..
+..cccccaaccaac..
+..cbbccaaccaac..
+..caaccaaccaac..
+..caaccaaccaac..
+..caaccaaccaac..
+..cccccccccccc..
+................

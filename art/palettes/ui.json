@@ -1,0 +1,18 @@
+{
+  "_comment": "Ramps of the interface (catalog section 6) and the font (section 9). Dark to light; shadows lean to purple, lights to yellow. Dark wood and aged brass for frames, parchment for long texts, bar fills, item qualities and unit reactions.",
+  "ramps": {
+    "ui_wood":      ["#1e1219", "#2e1b22", "#43282a", "#5c3a30", "#78503a", "#946a46"],
+    "ui_brass":     ["#2e2028", "#4e3a30", "#7a5c3a", "#a8844a", "#d0b060", "#f0dc90"],
+    "ui_parchment": ["#4e3430", "#7e5e48", "#ab8c64", "#cdb282", "#e6d4a2", "#f6ecc6"],
+    "ui_blood":     ["#3a1424", "#6a1a2a", "#a02a2e", "#d0463a", "#f07a5a"],
+    "ui_mana":      ["#1e1c4a", "#22337a", "#2c55b0", "#4a86d8", "#86c0f0"],
+    "ui_q_common":   ["#3a3644", "#6e6a78", "#a8a6ae", "#e0dede"],
+    "ui_q_uncommon": ["#14402c", "#1f7a34", "#3ab840", "#8ae86a"],
+    "ui_q_rare":     ["#1a2458", "#1f4fa0", "#2f86e0", "#8ac8ff"],
+    "ui_q_epic":     ["#2a1446", "#5a2296", "#9a40d8", "#dca0ff"],
+    "ui_friendly":  ["#163c30", "#1f7038", "#3aa848", "#86e070"],
+    "ui_neutral":   ["#4a3020", "#a07020", "#e0b830", "#fff07a"],
+    "ui_hostile":   ["#3a1424", "#8a1e2a", "#d0383a", "#ff8a6a"],
+    "ui_font":      ["#1c1420", "#f8f4ea"]
+  }
+}

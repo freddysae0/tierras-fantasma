@@ -6,7 +6,7 @@ extends Control
 const SELECT := "res://screens/character_select/character_select.tscn"
 
 var controller: CharacterCreateController
-var _preview: CharacterPreview
+var _preview: LpcCharacter
 var _race_buttons := {}
 var _class_buttons := {}
 var _slot_labels := {}
@@ -71,8 +71,9 @@ func _build() -> void:
 	stage.custom_minimum_size = Vector2(0, 150)
 	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	middle.add_child(stage)
-	_preview = CharacterPreview.new()
-	_preview.pixel_scale = 5
+	_preview = LpcCharacter.new()
+	_preview.spin = true
+	_preview.scale = Vector2(3, 3)
 	stage.resized.connect(func() -> void: _preview.position = Vector2(stage.size.x / 2, stage.size.y * 0.9))
 	stage.add_child(_preview)
 

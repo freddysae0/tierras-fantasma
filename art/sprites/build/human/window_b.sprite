@@ -1,0 +1,47 @@
+id: build.human@window_b
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_gloom.1
+  b = bld_gloom.2
+  c = bld_plaster.3
+  d = bld_plaster.4
+  e = wood.1
+  f = wood.2
+  g = wood.3
+  h = wood.4
+---
+egfecddddddddddddddddddddddddddd
+egfecddddddddddddddddddddddddddd
+egfecddddddddddddddddddddddddddd
+egfecddddddddddddddddddddddddddd
+egfecdddeeeeeeeddeeeeeeedddddddd
+egfecdddeaafaaeddeaafaaedddddddd
+egfecddeaaafaaaeeaaafaaaeddddddd
+egfecddeaaafaaaeeaaafaaaeddddddd
+egfecddeaaafaaaeeaaafaaaeddddddd
+egfecddeaaafaaaeeaaafaaaeddddddd
+egfecddeaaafaaaeeaaafaaaeddddddd
+egfecddefffffffeefffffffeddddddd
+egfegggeaaafaaaeeaaafaaaeggggggg
+egeefffeaaafaaaeeaaafaaaefffffff
+egeefffeaaafaaaeeaaafaaaefffffff
+egfeeeeeaaafaaaeeaaafaaaeeeeeeee
+egfecccefffffffeefffffffeccccccc
+egfecddebbbfbbbeebbbfbbbeddddddd
+egfecddebbbfbbbeebbbfbbbeddddddd
+egfecddebbbfbbbeebbbfbbbeddddddd
+egfecddebbbfbbbeebbbfbbbeddddddd
+egfecddebbbfbbbeebbbfbbbeddddddd
+egfecddeeeeeeeeeeeeeeeeeeddddddd
+egfecdhhhhhhhhhhhhhhhhhhhhdddddd
+egfecdggggggggggggggggggggdddddd
+egfecdeeeeeeeeeeeeeeeeeeeedddddd
+egfecdddddddddddcccccccddddddddd
+egfecdddddddddddddcccddddddddddd
+egfecddddddddddddddddddddddddddd
+egfecddddddddddddddddddddddddddd
+egfecddddddddddddddddddddddddddd
+egfecddddddddddddddddddddddddddd

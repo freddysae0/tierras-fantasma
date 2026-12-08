@@ -1,0 +1,48 @@
+id: build.palisade@ew
+size: 32x32
+kind: object
+tags: autotile, blocks
+collision: rect 0,21,32,5
+legend:
+  . = clear
+  a = shadow
+  b = bld_hide.1
+  c = bld_hide.3
+  d = wood.1
+  e = wood.2
+  f = wood.3
+  g = wood.4
+  h = wood.5
+---
+................................
+................................
+................................
+................................
+................................
+...............hf...............
+f.........hf..ggfe........hf...h
+fe..hf...ggfedgffed.hf...ggfe.gg
+fedggfe.dgffedgffedggfe.dgffedgf
+fedgffeddgffedgffedgffeddgffedgf
+fedgffeddgffedgffedgffeddgffedgf
+fedgffeddgffedgffedgffeddgffedgf
+fedgffeddgffedgffedgffeddgffedgf
+fedgffeddgffedgffedgffeddgffedgf
+fedgffeddgffedgffedgffeddgffedgf
+fedgffeddgffedgffedgffeddgffedgf
+fedgffeddgffedgffedgffeddgffedgf
+bcbccbccbccbcbccbcbccbccbccbcbcc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+fedgffeddgffedgffedgffeddgffedgf
+fedgffeddgffedgffedgffeddgffedgf
+fedgffeddgffedgffedgffeddgffedgf
+fedgffeddgffedgffedgffeddgffedgf
+fedgffeddgffedgffedgffeddgffedgf
+dddddddddddddddddddddddddddddddd
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+................................
+................................
+................................
+................................
+................................

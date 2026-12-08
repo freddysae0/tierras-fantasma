@@ -1,0 +1,46 @@
+id: build.human@roof_ridge_mid
+size: 32x32
+kind: tile
+tags: building, overlay
+legend:
+  . = clear
+  a = bld_thatch.0
+  b = bld_thatch.1
+  c = bld_thatch.2
+  d = bld_thatch.3
+  e = bld_thatch.4
+  f = bld_thatch.5
+  g = wood.2
+---
+................................
+................................
+................................
+................................
+................................
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+ffffffffffffffffffffffffffffffff
+egegeeeeegegeeeeegegeeeeegegeeee
+ddgdddddddgdddddddgdddddddgddddd
+dgdgdddddgdgdddddgdgdddddgdgdddd
+gdddgdddgdddgdddgdddgdddgdddgddd
+cccccccccccccccccccccccccccccccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cdddcdddfeeedcddccddddeeeddceddd
+cddeeeffbbbbecddeedddebbbeeebefd
+eeebbbbbccccbeeebbfffbddcbbbdbbf
+bbbcdddddddddbbbccbbbedddcccddcb
+cccdddddddddddddddccdedddddddddc
+cddddddddddddddddddddedddedddede
+cdddcdddcddddcdddcdddddddedcdede
+cdddcdddcddddcdddcdddddcdedcdedd
+eeedcdddcddddceedcfffedcdddcdddd
+bbbeeefffddddebbeebbbbecddeedddf
+cccbbbbbbeeeebddbbccddbeeebbeefb
+dddcddddcbbbbdddccdddddbbbccbbbd
+ddddddeddcccedddedddddddccdddddd
+cdddddedddddedcdedcdddedddddddcd
+cdddddedddddddcdedcdcdedcdddcdcd
+cdddcdddcdcdddcdddcdcdedcdddcdcd
+eeddcdddcdcdeeeddeffcdddcdddcdee
+bbedcefdcdcebbbeebbbfdddeeeeeebb
+ccbeebbffeeb...bbcccbeeebbbbbbcc

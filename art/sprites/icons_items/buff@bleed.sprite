@@ -1,0 +1,30 @@
+id: icon.buff@bleed
+size: 16x16
+kind: icon
+legend:
+  . = clear
+  a = it_bad.0
+  b = it_bad.1
+  c = it_bad.2
+  d = it_bad.3
+  e = it_heal.0
+  f = it_heal.1
+  g = it_heal.4
+  h = it_heal.5
+---
+................
+..aaaaaaaaaaaa..
+.aaddddddddddaa.
+.adddddddddddda.
+.adddddddddddda.
+.adddfedddfedda.
+.acccfecccfecca.
+.accfhgecffeeca.
+.accfhgeceeeeca.
+.acffggeeceecca.
+.aceggffeccccca.
+.abbeefebbbbbba.
+.abbbeebbbbbbba.
+.aabbbbbbbbbbaa.
+..aaaaaaaaaaaa..
+................

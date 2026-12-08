@@ -1,0 +1,52 @@
+id: icon.armor_leather@spaulders_apprentice
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = gear_leather.0
+  b = gear_leather.2
+  c = gear_leather.3
+  d = gear_leather.4
+  e = gear_tan.0
+  f = gear_tan.1
+  g = gear_tan.2
+  h = gear_tan.3
+  i = gear_tan.4
+  j = gear_tan.5
+  k = iron.0
+  l = iron.2
+  m = iron.4
+  n = iron.5
+---
+................................
+................................
+................................
+................................
+..............kkkk..............
+.........aaaakmmmmkaaaa.........
+...eeeeeadddddmddmdddddaeeeee...
+..eijjiihhccccmcclccccjjiiigge..
+.eijjjiiihhhbbmbblbbiijjjiiggge.
+.eiijjiihhhhgemlllehiijjiiiggge.
+.eiiinnihhnnggkkkkhnniiinngggge.
+.eiiiiihhhhhgge..ehhhiiiiigggge.
+.ehhhhhhhddccca..adddddhhhgggge.
+.ehhhhdddiiihhe..eiiiiiddcgggge.
+.ehhhdiiiiiighe..eihiiiiiicggge.
+.ehddiihhhhhgge..ehhhhhhhihccge.
+.adiihhhhgggffe..eggggghhhghhca.
+.eiihhgggiiihhe..eiiiiiggggghhe.
+.eihhgiiiiiighe..eihiiiiiifgghe.
+.ehggiihhhhhgge..ehhhhhhhihffge.
+.egiihhhhgggffe..eggggghhhghhfe.
+..eihhgggeeeeee..eeeeeeggggghe..
+..ehhgeeeeeeeee..eeeeeeeeefgge..
+..eggeeeeeeeee....eeeeeeeeeffe..
+...eeeeee..............eeeeee...
+...eee....................eee...
+....e......................e....
+................................
+................................
+................................
+................................
+................................

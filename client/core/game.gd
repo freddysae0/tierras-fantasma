@@ -10,10 +10,11 @@ const DEBUG_OVERLAY_SCENE := "res://ui/debug_overlay.tscn"
 ## build must never reference it by class name.
 const MOCK_TRANSPORT_SCRIPT := "res://dev/transport_mock.gd"
 const MOCK_SERVER_SCRIPT := "res://dev/mock_server.gd"
+const MOCK_AUTH_SCRIPT := "res://dev/auth_api_mock.gd"
 
 var args: LaunchArgs
-## Connection to the authserver (login, realm list, ticket), or null.
-var auth: Transport
+## The authserver (HTTPS + JSON): login, realm list, ticket.
+var auth: AuthApi
 ## Connection to the worldserver of the chosen realm, or null.
 var world: Transport
 ## With --mock, the simulated server shared by both connections.
@@ -27,6 +28,14 @@ var _shots_taken: Array[String] = []
 var _world_backlog: Array = []
 ## Extra lines for the F3 panel, filled by the world screen.
 var debug_info := {}
+## Keep-alive (01): the server closes idle sessions (900 s choosing a
+## character, 120 s in the world), so a CMSG_PING goes every 30 s. Its answer
+## gives the latency shown in the F3 panel.
+const PING_SECONDS := 30.0
+var ping_ms := -1
+var _ping_sequence := 0
+var _ping_sent_msec := {}
+var _ping_elapsed := 0.0
 
 
 func _ready() -> void:
@@ -43,7 +52,13 @@ func _ready() -> void:
 	})
 	for problem in args.errors:
 		Log.warn("client.bad_argument", {"problem": problem})
-	_add_default_keys()
+	if args.use_mock and not ResourceLoader.exists(MOCK_SERVER_SCRIPT):
+		# Release builds do not ship dev/: the simulated server is not there.
+		Log.warn("client.bad_argument", {"problem": "--mock is only available in development builds"})
+		args.use_mock = false
+	get_tree().root.theme = UiTheme.build()  # the design tokens, for every screen
+	apply_key_bindings()
+	apply_video_audio()
 	_apply_window_options()
 	if args.quit_after_seconds > 0.0:
 		get_tree().create_timer(args.quit_after_seconds).timeout.connect(quit.bind(0, "quit_after"))
@@ -54,10 +69,14 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	# One place polls the connections; their signals reach the screens from here.
-	if auth != null:
-		auth.poll()
 	if world != null:
 		world.poll()
+		_ping_elapsed += _delta
+		if _ping_elapsed >= PING_SECONDS and world.is_open():
+			_ping_elapsed = 0.0
+			_ping_sequence += 1
+			_ping_sent_msec[_ping_sequence] = Time.get_ticks_msec()
+			world.send_fields(Opcodes.CMSG_PING, {"sequence": _ping_sequence})
 
 
 func _notification(what: int) -> void:
@@ -71,10 +90,17 @@ func change_screen(scene_path: String) -> void:
 	get_tree().change_scene_to_file.call_deferred(scene_path)
 
 
-## Opens a new connection to the authserver (closing the old one).
-func open_auth() -> Transport:
-	close_auth()
-	auth = _new_transport("auth")
+## The authserver client (simulated with --mock). Created once.
+func auth_api() -> AuthApi:
+	if auth == null:
+		if args.use_mock:
+			auth = load(MOCK_AUTH_SCRIPT).new(_mock())
+		else:
+			var http := AuthApiHttp.new(args.auth_url)
+			http.log_event = Log.info
+			auth = http
+		auth.name = "AuthApi"
+		add_child(auth)
 	return auth
 
 
@@ -85,10 +111,10 @@ func open_world() -> Transport:
 	return world
 
 
-func close_auth() -> void:
-	if auth != null:
-		auth.close()
-		auth = null
+func _mock() -> RefCounted:
+	if mock_server == null:
+		mock_server = load(MOCK_SERVER_SCRIPT).new()
+	return mock_server
 
 
 func close_world() -> void:
@@ -97,10 +123,26 @@ func close_world() -> void:
 		world = null
 
 
+func _on_packet_for_ping(opcode: int, payload: PackedByteArray) -> void:
+	if opcode != Opcodes.SMSG_PONG:
+		return
+	var fields: Variant = PacketCodec.read_fields(opcode, payload)
+	if fields != null and _ping_sent_msec.has(fields["sequence"]):
+		ping_ms = Time.get_ticks_msec() - _ping_sent_msec[fields["sequence"]]
+		_ping_sent_msec.erase(fields["sequence"])
+
+
+## Back to the login screen with a message (e.g. why the server closed the session).
+func logout_with_notice(text_key: String) -> void:
+	logout_to_login()
+	session["notice"] = text_key
+
+
 ## Back to the login screen: closes everything and forgets the session.
 func logout_to_login() -> void:
 	close_world()
-	close_auth()
+	if auth != null:
+		auth.forget_session()
 	session = {}
 	change_screen("res://screens/login/login_screen.tscn")
 
@@ -129,9 +171,8 @@ func _keep_world_packet(opcode: int, payload: PackedByteArray) -> void:
 ## Packets sent and received by both connections (for the F3 panel).
 func packet_counts() -> Vector2i:
 	var counts := Vector2i.ZERO
-	for t in [auth, world]:
-		if t != null:
-			counts += Vector2i(t.packets_sent, t.packets_received)
+	if world != null:
+		counts += Vector2i(world.packets_sent, world.packets_received)
 	return counts
 
 
@@ -140,14 +181,13 @@ func packet_counts() -> Vector2i:
 func _new_transport(label: String) -> Transport:
 	var t: Transport
 	if args.use_mock:
-		if mock_server == null:
-			mock_server = load(MOCK_SERVER_SCRIPT).new()
-		t = load(MOCK_TRANSPORT_SCRIPT).new(mock_server)
+		t = load(MOCK_TRANSPORT_SCRIPT).new(_mock())
 	else:
-		var enet := TransportEnet.new(TLSOptions.client())
+		var enet := TransportEnet.new()
 		enet.log_event = Log.warn
 		t = enet
 	t.connected.connect(func() -> void: Log.info("net.connected", {"server": label, "mock": args.use_mock}))
+	t.packet_received.connect(_on_packet_for_ping)
 	t.disconnected.connect(func(reason: String) -> void: Log.info("net.disconnected", {"server": label, "reason": reason}))
 	return t
 
@@ -175,7 +215,6 @@ func quit(exit_code: int = 0, reason: String = "") -> void:
 		return
 	_stopping = true
 	close_world()
-	close_auth()
 	Log.info("client.stopped", {
 		"exit_code": exit_code,
 		"reason": reason,
@@ -191,17 +230,31 @@ func _apply_window_options() -> void:
 		DisplayServer.window_set_position(args.window_position)
 
 
-## Default keys (WoW-like). Players will change them in Options (C5).
-func _add_default_keys() -> void:
-	var keys := {
-		"move_up": [KEY_W, KEY_UP], "move_down": [KEY_S, KEY_DOWN],
-		"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
-	}
-	for action in keys:
-		if InputMap.has_action(action):
-			continue
-		InputMap.add_action(action)
-		for key in keys[action]:
-			var event := InputEventKey.new()
-			event.physical_keycode = key
-			InputMap.action_add_event(action, event)
+## Keys from the player's options (defaults are WoW-like). The arrows always
+## move too. Called again when the player rebinds a key.
+func apply_key_bindings() -> void:
+	var extra := {"move_up": KEY_UP, "move_down": KEY_DOWN, "move_left": KEY_LEFT, "move_right": KEY_RIGHT}
+	for action in SettingsStore.DEFAULTS["keys"]:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
+		InputMap.action_erase_events(action)
+		for key in [Settings.get_value("keys", action), extra.get(action, 0)]:
+			if key != 0:
+				var event := InputEventKey.new()
+				event.physical_keycode = key
+				InputMap.action_add_event(action, event)
+
+
+## Fullscreen and volumes from the player's options.
+func apply_video_audio() -> void:
+	if DisplayServer.get_name() != "headless":
+		var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if Settings.get_value("video", "fullscreen") else DisplayServer.WINDOW_MODE_WINDOWED
+		if DisplayServer.window_get_mode() != mode:
+			DisplayServer.window_set_mode(mode)
+	for bus_name in ["Music", "SFX"]:
+		if AudioServer.get_bus_index(bus_name) == -1:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus_name)
+	for pair in [["Master", "master"], ["Music", "music"], ["SFX", "sfx"]]:
+		var volume: float = Settings.get_value("audio", pair[1])
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(pair[0]), linear_to_db(maxf(volume, 0.0001)))

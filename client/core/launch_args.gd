@@ -4,18 +4,23 @@ extends RefCounted
 ## They go after "--":  godot --path client -- --mock --autologin=prueba
 ## See docs/arquitectura/cliente.md, "Modos de prueba".
 
-const DEFAULT_HOST := "127.0.0.1"
-const DEFAULT_PORT := 7400  # authserver; the worldserver port comes in the realm ticket
+## The authserver (HTTPS + JSON; plain HTTP only on loopback in development).
+## The worldserver address comes in the realm ticket.
+const DEFAULT_AUTH_URL := "http://127.0.0.1:7400"
 const PASSWORD_ENV := "TF_PASSWORD"
 
 var use_mock := false
-var server_host := DEFAULT_HOST
-var server_port := DEFAULT_PORT
+var auth_url := DEFAULT_AUTH_URL
 var autologin_account := ""
 ## Read from the TF_PASSWORD environment variable, never from the command line
 ## (command lines end up in shell history and process lists).
 var autologin_password := ""
 var autochar := ""
+## --autocreate=Name:race_id:class_id creates that character if it is missing
+## (with --autochar=Name it then enters with it).
+var autocreate := {}
+## --autowalk=N walks east for N seconds once in the world (movement tests).
+var autowalk_seconds := 0.0
 var shots_directory := ""
 var quit_after_seconds := 0.0
 var mute := false
@@ -54,12 +59,26 @@ func _parse_one(arg: String) -> void:
 			use_mock = true
 		"--mute":
 			mute = true
-		"--server":
-			_parse_server(value)
+		"--auth":
+			if value.begins_with("http://") or value.begins_with("https://"):
+				auth_url = value.trim_suffix("/")
+			else:
+				errors.append("--auth needs an http:// or https:// address")
 		"--autologin":
 			autologin_account = _required(name, value)
 		"--autochar":
 			autochar = _required(name, value)
+		"--autocreate":
+			var parts := value.split(":")
+			if parts.size() == 3 and parts[1].is_valid_int() and parts[2].is_valid_int():
+				autocreate = {"name": parts[0], "race_id": parts[1].to_int(), "class_id": parts[2].to_int()}
+			else:
+				errors.append("--autocreate needs Name:race_id:class_id")
+		"--autowalk":
+			if value.is_valid_float() and value.to_float() > 0.0:
+				autowalk_seconds = value.to_float()
+			else:
+				errors.append("--autowalk needs a positive number of seconds")
 		"--shots":
 			shots_directory = _required(name, value)
 		"--quit-after":
@@ -76,19 +95,6 @@ func _parse_one(arg: String) -> void:
 				errors.append("--window-position needs x,y")
 		_:
 			errors.append("Unknown option %s" % name)
-
-
-func _parse_server(value: String) -> void:
-	var colon := value.rfind(":")
-	if colon <= 0:
-		errors.append("--server needs host:port")
-		return
-	var port_text := value.substr(colon + 1)
-	if not port_text.is_valid_int() or port_text.to_int() < 1 or port_text.to_int() > 65535:
-		errors.append("--server needs a port between 1 and 65535")
-		return
-	server_host = value.substr(0, colon)
-	server_port = port_text.to_int()
 
 
 func _required(name: String, value: String) -> String:

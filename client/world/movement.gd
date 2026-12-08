@@ -20,14 +20,26 @@ const FEET_HALF_WIDTH := 0.3
 const FEET_HALF_HEIGHT := 0.15
 ## Fixed simulation step (the server tick): 50 ms.
 const TICK_SECONDS := 0.05
+## Rules v2 (proposed to the server, 21): running (Shift) multiplies the speed;
+## in water the speed is halved and there is no running. A tile is water when
+## its four corners are "swim" terrains (shared/data/terrain.json). The client
+## only uses them when the protocol has the "flags" field in CMSG_MOVE_INPUT,
+## i.e. when the server applies the same rule.
+const RUN_FACTOR := 1.6
+const SWIM_FACTOR := 0.5
+const FLAG_RUN := 1
 
 
 ## Returns the new position after one tick. [param is_walkable] answers
 ## func(tile_x: int, tile_y: int) -> bool.
-static func step(position: Vector2, direction: int, speed: float, is_walkable: Callable, dt: float = TICK_SECONDS) -> Vector2:
+## [param flags]: FLAG_RUN. [param is_water]: func(tile_x, tile_y) -> bool
+## (rules v2; leave it empty for v1).
+static func step(position: Vector2, direction: int, speed: float, is_walkable: Callable, dt: float = TICK_SECONDS,
+		flags: int = 0, is_water: Callable = Callable()) -> Vector2:
 	if direction <= 0 or direction >= DIRECTIONS.size():
 		return position
-	var delta: Vector2 = DIRECTIONS[direction] * speed * dt
+	var effective := speed_for(position, speed, flags, is_water)
+	var delta: Vector2 = DIRECTIONS[direction] * effective * dt
 	var result := position
 	var try_x := Vector2(result.x + delta.x, result.y)
 	if is_free(try_x, is_walkable):
@@ -36,6 +48,20 @@ static func step(position: Vector2, direction: int, speed: float, is_walkable: C
 	if is_free(try_y, is_walkable):
 		result = try_y
 	return result
+
+
+## The speed for this tick: halved in water (no running there), × RUN_FACTOR running.
+static func speed_for(position: Vector2, speed: float, flags: int, is_water: Callable) -> float:
+	if is_water.is_valid() and is_water.call(floori(position.x), floori(position.y)):
+		return speed * SWIM_FACTOR
+	if flags & FLAG_RUN:
+		return speed * RUN_FACTOR
+	return speed
+
+
+## Whether the protocol (and so the server) already has rules v2.
+static func rules_v2() -> bool:
+	return Opcodes.FIELDS[Opcodes.CMSG_MOVE_INPUT].any(func(f: Array) -> bool: return f[0] == "flags")
 
 
 static func is_free(position: Vector2, is_walkable: Callable) -> bool:

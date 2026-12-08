@@ -5,20 +5,18 @@ extends GutTest
 func test_defaults() -> void:
 	var args := LaunchArgs.parse(PackedStringArray())
 	assert_false(args.use_mock)
-	assert_eq(args.server_host, LaunchArgs.DEFAULT_HOST)
-	assert_eq(args.server_port, LaunchArgs.DEFAULT_PORT)
+	assert_eq(args.auth_url, LaunchArgs.DEFAULT_AUTH_URL)
 	assert_eq(args.errors, [] as Array[String])
 
 
 func test_all_options() -> void:
 	var args := LaunchArgs.parse(PackedStringArray([
-		"--mock", "--mute", "--server=juego.local:7500", "--autologin=prueba", "--autochar=Ana",
+		"--mock", "--mute", "--auth=https://juego.local:7500/", "--autologin=prueba", "--autochar=Ana",
 		"--shots=C:/capturas", "--quit-after=3.5", "--window-position=-1920,40",
 	]), "clave")
 	assert_true(args.use_mock)
 	assert_true(args.mute)
-	assert_eq(args.server_host, "juego.local")
-	assert_eq(args.server_port, 7500)
+	assert_eq(args.auth_url, "https://juego.local:7500")
 	assert_eq(args.autologin_account, "prueba")
 	assert_eq(args.autologin_password, "clave")
 	assert_eq(args.autochar, "Ana")
@@ -36,7 +34,7 @@ func test_password_only_comes_from_the_environment() -> void:
 
 func test_bad_values_are_reported() -> void:
 	var args := LaunchArgs.parse(PackedStringArray([
-		"--server=sinpuerto", "--quit-after=-1", "--window-position=1", "--autochar=", "--nada",
+		"--auth=juego.local", "--quit-after=-1", "--window-position=1", "--autochar=", "--nada",
 	]))
 	assert_eq(args.errors.size(), 5)
-	assert_eq(args.server_port, LaunchArgs.DEFAULT_PORT, "a bad --server keeps the default")
+	assert_eq(args.auth_url, LaunchArgs.DEFAULT_AUTH_URL, "a bad --auth keeps the default")

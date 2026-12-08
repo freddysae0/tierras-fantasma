@@ -1,0 +1,54 @@
+id: icon.skill.paladin@bless_gear
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_paladin.0
+  b = it_c_paladin.1
+  c = it_c_paladin.2
+  d = it_c_paladin.3
+  e = it_gold.0
+  f = it_gold.1
+  g = it_gold.2
+  h = it_gold.3
+  i = it_gold.5
+  j = it_holy.5
+  k = it_silver.0
+  l = it_silver.1
+  m = it_silver.2
+  n = it_silver.3
+  o = it_silver.4
+  p = it_silver.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.addddddddkdddddddddddjjdddddda.
+.adddddjjlpkddddddddddjjdddddda.
+.addddjjjjpokddddddddddddddddda.
+.addddjjjjpookdddddddddddddddda.
+.adddddjjdkoonkddddddddddddddda.
+.acccccccckoonkccccccccccccccca.
+.acccccccccknnnkcccccccccccccca.
+.accccccccccknnnkccccccccccccca.
+.acccccccccccnnnkccccccccccccca.
+.acccccccccccknnnkcccccccccccca.
+.accccccccccccknnmkcccfecccccca.
+.acccccccccccccnnmkccffecccccca.
+.accccccccccccckmmmffeeccccccca.
+.acccccccccccccckmiihccjjccccca.
+.acccccccccccccccfihhejjjjcccca.
+.acccccccccccccffeehhhjjjjcccca.
+.abbbbbbbbbbbbefebbehhgjjbbbbba.
+.abbbbbbbbbbbbbebbbbehhebbbbbba.
+.abbbbbbbbbbbbbbbbbbbggebbbbbba.
+.abbbbbbbbbbbbbbbbbbbegeebbbbba.
+.abbbbbbbbbbbbbbbbbbbbeebbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

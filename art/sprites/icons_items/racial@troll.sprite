@@ -1,0 +1,52 @@
+id: icon.racial@troll
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_leaf.0
+  b = it_leaf.1
+  c = it_leaf.4
+  d = it_leaf.5
+  e = it_nature.0
+  f = it_nature.1
+  g = it_nature.2
+  h = it_nature.3
+  i = it_nature.4
+  j = it_nature.5
+  k = it_veil.0
+  l = it_veil.1
+  m = it_veil.2
+  n = it_veil.3
+---
+................................
+..kkkkkkkkkkkkkkkkkkkkkkkkkkkk..
+.knnnnnnnnnnnnnnnnnnnnnnnnnnnnk.
+.knnnnnnnnnnnnnnnnnnnnnnnnnnnnk.
+.knnnnnnnnnniiiiiiiiinbannnnnnk.
+.knnnnnnnniiiinnnnniibbbannnnnk.
+.knnnnnnniinnnnnnnnaddbannnnnnk.
+.knnnnniiinnnnnnnnnnccbabinnnnk.
+.knnnnniinnnnnnnnnnacaaniinnnnk.
+.knnnniinnnnnnnnnnnnbannniinnnk.
+.knnniinnfffffennfffjjennniinnk.
+.kmmmimmmfjjjjjffjjjjjemmmmimmk.
+.kmmiimmfjjjjjjjjjjjjjeemmmiimk.
+.kmmiimmfjjiiiiiiiiigggemmmiimk.
+.kmmimmmfjjiiiiiiihhgggemmmmimk.
+.kmmimmmejjiiiihhhhgggeemmmmimk.
+.kmmimmmmeehhhhhhhgggeemmmmmimk.
+.kmmimmmmmehhhhhhgggeemmmmmmimk.
+.kmmimmmmmmehhhhgggeemmmmmmmimk.
+.kmmiimmmmmmehhgggeemmmmmmmiimk.
+.kmmiimmmmmmmegggeemmmmmmmmiimk.
+.kmmmimmmmmmmmegeemmmmmmmmmimmk.
+.kllliilllllllleellllllllliillk.
+.kllllllllllllllllllllllliilllk.
+.klllllllllllllllllllllliillllk.
+.kllllllllllllllllllllliiillllk.
+.klllllllllllllllllllliillllllk.
+.kllllllllllllllllllllilllllllk.
+.kllllllllllllllllllllllllllllk.
+.kllllllllllllllllllllllllllllk.
+..kkkkkkkkkkkkkkkkkkkkkkkkkkkk..
+................................

@@ -1,0 +1,46 @@
+id: build.human@tile@roof_eave_right
+size: 32x32
+kind: tile
+tags: blocks, building, overlay
+collision: rect 0,0,32,32
+legend:
+  . = clear
+  a = bld_terracotta.0
+  b = bld_terracotta.1
+  c = bld_terracotta.2
+  d = bld_terracotta.3
+  e = bld_terracotta.4
+  f = bld_terracotta.5
+---
+abbbbbbaabbbbbbaabbbbbbaabbbbcba
+bdefedcbbdefedcbbdefedcbbcdedcba
+bdefedcbbdefedcbbdefedcbbcdedcba
+bdefedcbbdefedcbbdefedcbbcdedcba
+bdefedcbbdefedcbbdefedcbbcdedcba
+bdefedcbbdefedcbbdefedcbbcdedcba
+bdefedcbbdefedcbbdefedcbbcdedcba
+befffecbbefffecbbefffecbbdefecba
+abbbbbbaabbbbbbaabbbbbbaabbbbcba
+bdefedcbbdefedcbbdefedcbbcdedcba
+bdefedcbbdefedcbbdefedcbbcdedcba
+bdefedcbbdefedcbbdefedcbbcdedcba
+bdefedcbbdefedcbbdefedcbbcdedcba
+bdefedcbbdefedcbbdefedcbbcdedcba
+bdefedcbbdefedcbbdefedcbbcdedcba
+befffecbbefffecbbefffecbbdefecba
+abbbbbbaabbbbbbaabbbbbbaabbbbcba
+bdefedcbbdefedcbbdefedcbbcdedcba
+bdefedcbbdefedcbbdefedcbbcdedcba
+bdefedcbbdefedcbbdefedcbbcdedcba
+bdefedcbbdefedcbbdefedcbbcdedcba
+bdefedcbbdefedcbbdefedcbbcdedcba
+bdefedcbbdefedcbbdefedcbbcdedcba
+befffecbbefffecbbefffecbbdefecba
+bdefedcbbdefedcbbdefedcbbdefecba
+bdefedcbbdefedcbbdefedcbbdefecba
+bdefedcbbdefedcbbdefedcbbdefecba
+bdefedcbbdefedcbbdefedcbbdefecba
+befffecbbefffecbbefffecbbefffcba
+ccaaaaccccaaaaccccaaaaccccaaacba
+ccaaaaccccaaaaccccaaaaccccaaacba
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaca.

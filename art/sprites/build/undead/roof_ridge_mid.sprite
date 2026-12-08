@@ -1,0 +1,45 @@
+id: build.undead@roof_ridge_mid
+size: 32x32
+kind: tile
+tags: building, overlay
+legend:
+  . = clear
+  a = iron.0
+  b = iron.3
+  c = wood.0
+  d = wood.1
+  e = wood.2
+  f = wood.3
+---
+................................
+................................
+................................
+................................
+................................
+cccccccccccccccccccccccccccccccc
+ffffffffffffffffffffffffffffffff
+eeeebeeeeeeeebeeeeeeeebeeeeeeeeb
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+dddddddddddddddddddddddddddddddd
+cccccccccccccccccccccccccccccccc
+eceeeeeeeeeeeecddddddddddddddddd
+eceeeeeeeeeeeecddddddddddddddddd
+ecaeeeeeeeeeeecadddddddddddddddd
+dcddddddddddddcccccccccccccccccc
+dcddddddddddddcccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+eceeeeeeeeeeeeceeeeeeeeeeeeeeeee
+ecaeeeeeeeeeeecadddddddddddddddd
+eceeeeeeeeeeeecddddddddddddddddd
+eceeeeeeeeeeeecddddddddddddddddd
+ecaeeeeeeeeeeecadddddddddddddddd
+dcddddddddddddcccccccccccccccccc
+dcddddddddddddcccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+eceeeeeeeeeeeeceeeeeeeeeeeeeeeee
+ecaeeeeeeeeeeecadddddddddddddddd
+eceeeeeeeeeeeecddddddddddddddddd
+eceeeeeeeeeeeecddddddddddddddddd
+ecaeeeeeeeeeeecadddddddddddddddd
+dcddddddddddddcccccccccccccccccc
+dcddddddddddddcccccccccccccccccc

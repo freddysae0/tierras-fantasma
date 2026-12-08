@@ -2,7 +2,7 @@
 
 Proyecto Godot 4.7 en GDScript. Solo dibuja, anima, lee la entrada y enseña la interfaz: toda la lógica que importa la decide el servidor. La spec completa está en [`docs/arquitectura/cliente.md`](../docs/arquitectura/cliente.md).
 
-**Estado:** fase C0 (esqueleto): arranque, logs, ajustes, textos, red con ENet + DTLS, servidor simulado y un login provisional sin arte. Ver [`odd/tasks/esqueleto-del-cliente.md`](../odd/tasks/esqueleto-del-cliente.md).
+**Estado (2026-12-08):** fases C0 a C5 hechas y C6-C7 en código: login y registro por HTTP, reinos, selección, creación y borrado de personajes, mundo por trozos con caché, movimiento libre con predicción, HUD (marcos, minimapa, chat, Brechas, personaje, equipo y mochila, opciones) y exportación a Windows (`client/build/windows/`). Probado contra los servidores reales hasta AUTH_OK; lo demás, contra el servidor simulado (`--mock`). Documentos ODD en `odd/tasks/cliente-*.md` y `esqueleto-del-cliente.md`.
 
 ## Uso (Windows, PowerShell)
 

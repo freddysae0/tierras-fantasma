@@ -66,10 +66,20 @@ func _pair_source(index: int, mask: int) -> int:
 	if _sources.has(key):
 		return _sources[key]
 	var pair := TerrainData.pair(index)
-	var art := _load_art("terrain.t.%s@%d" % [pair["art"], mask])
-	if art == null:
-		art = _provisional_transition(_id_of(pair["top"]), _id_of(pair["bottom"]), mask)
-	return _add_source(key, [art])
+	var name := "terrain.t.%s@%d" % [pair["art"], mask]
+	var frames: Array[Image] = []
+	var single := _load_art(name)
+	if single != null:
+		frames.append(single)
+	else:
+		for f in 4:  # animated water edges: @mask#0..3
+			var frame := _load_art("%s#%d" % [name, f])
+			if frame == null:
+				break
+			frames.append(frame)
+	if frames.is_empty():
+		frames.append(_provisional_transition(_id_of(pair["top"]), _id_of(pair["bottom"]), mask))
+	return _add_source(key, frames)
 
 
 func _add_source(key: String, frames: Array[Image]) -> int:

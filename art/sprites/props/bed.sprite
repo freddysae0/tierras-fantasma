@@ -1,0 +1,87 @@
+id: prop.bed
+size: 32x64
+kind: object
+tags: blocks
+collision: rect 3,10,26,48
+legend:
+  . = clear
+  a = shadow
+  b = prop_red.0
+  c = prop_red.2
+  d = prop_red.3
+  e = prop_red.4
+  f = prop_straw.0
+  g = prop_straw.3
+  h = prop_white.0
+  i = prop_white.2
+  j = prop_white.3
+  k = prop_white.4
+  l = prop_white.5
+  m = wood.0
+  n = wood.2
+  o = wood.3
+---
+................................
+................................
+................................
+................................
+................................
+................................
+...mmmmmmmmmmmmmmmmmmmmmmmmmm...
+...moooooooooooooooooooooooom...
+...moooooooooooooooooooooooom...
+...moooooooooooooooooooooooom...
+...moooooooooooooooooooooooom...
+...moooooooooooooooooooooooom...
+...mnffffffffffffffffffffffnmaa.
+...mnfgggggglllllkkjggggggfnmaa.
+...mnfgggglllllllkkkjiggggfnmaa.
+...mnfggglllllllkkkjjiigggfnmaa.
+...mnfggklllllkkkkjjjiiiggfnmaa.
+...mnfggjkkkkkkjjjjiiiiiggfnmaa.
+...mnfgggjjjjjjjiiiiiiigggfnmaa.
+...mnfggggiiiiiiiiiiiiggggfnmaa.
+...mnfggggggiiiiiiiiggggggfnmaa.
+...mnfggggggggggggggggggggfnmaa.
+...mnfggggggggggggggggggggfnmaa.
+...mnfggggggggggggggggggggfnmaa.
+...mnfggggggggggggggggggggfnmaa.
+...mnfggggggggggggggggggggfnmaa.
+...mnbeeeeeeeeeeeeeeeeeeeebnmaa.
+...mnhkkkkkkkkkkkkkkkkkkkkhnmaa.
+...mnbddddddccccccccccccccbnmaa.
+...mnbddddddccccccccccccccbnmaa.
+...mnbddddddccccccccccccccbnmaa.
+...mnbddddddccccccccccccccbnmaa.
+...mnbddddddccccccccccccccbnmaa.
+...mnbeeeeeeddddddddddddddbnmaa.
+...mnbddddddccccccccccccccbnmaa.
+...mnbddddddccccccccccccccbnmaa.
+...mnbddddddccccccccccccccbnmaa.
+...mnbddddddccccccccccccccbnmaa.
+...mnbddddddccccccccccccccbnmaa.
+...mnbddddddccccccccccccccbnmaa.
+...mnbeeeeeeddddddddddddddbnmaa.
+...mnbddddddccccccccccccccbnmaa.
+...mnbddddddccccccccccccccbnmaa.
+...mnbddddddccccccccccccccbnmaa.
+...mnbddddddccccccccccccccbnmaa.
+...mnbddddddccccccccccccccbnmaa.
+...mnbddddddccccccccccccccbnmaa.
+...mnbeeeeeeddddddddddddddbnmaa.
+...mnbddddddccccccccccccccbnmaa.
+...mnbddddddccccccccccccccbnmaa.
+...mnbddddddccccccccccccccbnmaa.
+...mnbddddddccccccccccccccbnmaa.
+...mnbddddddccccccccccccccbnmaa.
+...mnbbbbbbbbbbbbbbbbbbbbbbnmaa.
+...moooooooooooooooooooooooomaa.
+...moooooooooooooooooooooooomaa.
+...moooooooooooooooooooooooomaa.
+...mmmmmmmmmmmmmmmmmmmmmmmmmmaa.
+.......aaaaaaaaaaaaaaaaaaaaaaaa.
+.......aaaaaaaaaaaaaaaaaaaaaaaa.
+.......aaaaaaaaaaaaaaaaaaaaaaaa.
+.......aaaaaaaaaaaaaaaaaaaaaaaa.
+................................
+................................

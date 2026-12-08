@@ -1,0 +1,47 @@
+id: build.orc@roof_slope_left
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_bone.3
+  b = bld_hide.1
+  c = bld_hide.2
+  d = bld_hide.3
+  e = bld_hide.4
+  f = wood.1
+  g = wood.2
+  h = wood.4
+---
+fhgbbccaeddbbbbbbbbbbddaeccbbbbb
+fhgccbbbbbbccccadddddbbbbbbdddda
+fhgddddddddddddbeeeeeeeeeeeeeeeb
+fhgddddddddddddbeeeeeeeeeeeeeeeb
+fhgddddddddddddaeeeeeeeeeeeeeeea
+fhgddddddddddddbeeeeeeeeeeeeeeeb
+fhgdddcddddddddbeedeeedeeeeeeeeb
+fhgdddcddddddcdaeedeeedeeeeeedea
+fhgddddddddddcdbeeeeeeeeeeeeedeb
+fhgddddddddddddbeeeeeeeeeeeeeeeb
+fhgddddddddddddaeeeeeeeeeeeeeeea
+fhgddddddddddddbeeeeeeeeeeeeeeeb
+fhgdddccccdddddbeeeeeeddddeeeeeb
+fhgccccccccccddaeeeddddddddddeea
+fhgcccbbbbcccddbeeedddbbbbdddeeb
+fhgbbbbbbbbbbccbeddbbbbbbbbbbddb
+fhgbbbbbbbbbbccaeddbbbbbbbbbbdda
+fhgccccadddddbbbbbbddddacccccbbb
+fhgddddbeeeeeeeeeeeeeeebeddddddd
+fhgddddbeeeeeeeeeeeeeeebeddddddd
+fhgddddaeeeeeeeeeeeeeeeaeddddddd
+fhgddddbeeeeeeeeeeeeeeebeddddddd
+fhgcdddceeeeeeeeeeedeeededdddddd
+fhgcdddceeeeeeeeeeedeeededdddddd
+fhgddddbeeeeeeeeeeeeeeebeddddddd
+fhgddddbeeeeeeeeeeeeeeebeddddddd
+fhgddddaeeeeeeeeeeeeeeeaeddddddd
+fhgddddbeeeeeeeeeeeeeeebeddddddd
+fhgddddbeeeeeeddddeeeeebedddddcc
+fhgccddaeeeddddddddddeeaeddccccc
+fhgccddbeeedddbbbbdddeebeddcccbb
+fhgbbccbeddbbbbbbbbbbddbeccbbbbb

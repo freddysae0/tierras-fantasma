@@ -1,0 +1,45 @@
+id: prop.dock@end_w
+size: 32x32
+kind: tile
+tags: overlay
+legend:
+  . = clear
+  a = shadow
+  b = wood.0
+  c = wood.1
+  d = wood.2
+  e = wood.3
+  f = wood.4
+---
+................................
+................................
+................................
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbb...
+beeecfeeecfeeecfeeecfeeecfedb...
+beeecfeeecfeeecfeeecfeeecfedbaa.
+beeecfeeeccccccfeeecfeeecdddbaa.
+beeecfeeecfeeecfeeecfeeecfedbaa.
+beeecfeeecfeeecfeeecfeeecfedbaa.
+bdddcfeeecfeeecfeeecfeeecfedbaa.
+beeecfeeecfeeecfeeecfeeecfedbaa.
+beeecfeeecfeeecfeeecfeeecfedbaa.
+beeecfeeecfeeecfeeeccccccfedbaa.
+beeecfeeecfeeecfeeecddddcfedbaa.
+beeecfeeecfeeecfeeecfeeecfedbaa.
+beeecfeeecfeeecfeeecfeeecfedbaa.
+beeecfeeecfeeecfeeecfeeecfedbaa.
+beeecfeeecfeeecfeeecfeeecfedbaa.
+beeecfeeecfeeecfeeecfeeecfedbaa.
+beeeccccccfeeecfeeecfeeecfedbaa.
+beeecfeeecfeeecddddcfeeecfedbaa.
+beeecfeeecfeeecfeeecfeeecfedbaa.
+beeecfeeecfeeecfeeecfeeecfedbaa.
+beeecfeeecfeeecfeeecfeeecfedbaa.
+beeecfeeecfeeecfeeecfeeecfedbaa.
+beeeeeeeeeeeeeeeeeeeeeeeeeeebaa.
+bdddddddddddddddddddddddddddbaa.
+bbcccbbbbbbbbbbbbbbbbbbbcccbbaa.
+..bdb...................bdb..aa.
+..bdb...................bdb.....
+..bbb...................bbb.....
+................................

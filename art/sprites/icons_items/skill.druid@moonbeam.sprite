@@ -1,0 +1,48 @@
+id: icon.skill.druid@moonbeam
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_druid.0
+  b = it_c_druid.1
+  c = it_c_druid.2
+  d = it_c_druid.3
+  e = it_frost.3
+  f = it_white.0
+  g = it_white.1
+  h = it_white.3
+  i = it_white.4
+  j = it_white.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.adddddddddddddddddddddddddddda.
+.addddddddggfddddddddddddddddda.
+.adddddddggfdddddddddddddddddda.
+.addddddgjgfdddddddddddddddddda.
+.adddddgjjfddddddddddddddddddda.
+.addddgjjjfddddddddddddddddddda.
+.addddgjjifddddddddddddddddddda.
+.addddgjjifddddddddddddddddddda.
+.addddgjjifddddddddddddddddddda.
+.accccgjjiifcccccccccccccccccca.
+.accccfjjiiifccccccccccccccccca.
+.acccccfjiiiifcccccccccccccccca.
+.accccccfhhhhhgeeeeeeccccccccca.
+.acccccccfhhhheeeeeeeccccccccca.
+.accccccccffffeeejjeeecccccccca.
+.acccccccccccceeejjeeecccccccca.
+.accccccccccceeeejjeeecccccccca.
+.accccccccccceeejjjjeeeccccccca.
+.accccccccccceeejjjjeeeccccccca.
+.acccccccccceeeejjjjeeeccccccca.
+.abbbbbbbbbbeeeejjjjeeeebbbbbba.
+.abbbbbbbbbbeeeejjjjeeeebbbbbba.
+.abbbbbbbbbeeeeejjjjeeeebbbbbba.
+.abbbbbbbbbeeeeejjjjeeeeebbbbba.
+.abbbbbbbbbeeeejjjjjjeeeebbbbba.
+.abbbbbbbbeeeeejjjjjjeeeebbbbba.
+.abbbbbbbbeeeeejjjjjjeeeeebbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

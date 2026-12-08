@@ -1,0 +1,29 @@
+id: icon.buff@stun
+size: 16x16
+kind: icon
+legend:
+  . = clear
+  a = it_bad.0
+  b = it_bad.1
+  c = it_bad.2
+  d = it_bad.3
+  e = it_holy.0
+  f = it_holy.1
+  g = it_holy.5
+---
+................
+..aaaaaaaaaaaa..
+.aaddddddddddaa.
+.addddddddfedda.
+.addfedddfggeda.
+.adfggeddegeeda.
+.acegeeccceecca.
+.acceecccccccca.
+.acccccccccccca.
+.acccccfeccccca.
+.accccfggecccca.
+.abbbbegeebbbba.
+.abbbbbeebbbbba.
+.aabbbbbbbbbbaa.
+..aaaaaaaaaaaa..
+................

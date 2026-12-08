@@ -1,0 +1,43 @@
+id: build.gnome@wall_left_mid
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_brick.1
+  b = bld_brick.2
+  c = bld_brick.3
+  d = bld_brick.4
+---
+adddaddadddddddadddddddaddddddda
+acccacbadcccccbacbbbbbbacbbbbbaa
+acccabbabbbbbbbaaaaaaaaaaaaaaaaa
+acccaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+acccaddddddadddddddadddddddadddd
+acccacccccbadcccccbacbbbbbaadccc
+acccabbbbbbabbbbbbbaaaaaaaaabbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+addadddadddddddadddddddaddddddda
+accaccbadcccccbadcccccbadcccccba
+accabbbabbbbbbbabbbbbbbabbbbbbba
+accaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+accadddddddadddddddadddddddadddd
+accadcccccbadbbbbbbadcccccbacbbb
+accabbbbbbbabaaaaaaabbbbbbbaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+adddaddadddddddadddddddaddddddda
+acccabbadcccccbadcccccbadcccccba
+acccaaaabbbbbbbabbbbbbbabbbbbbba
+acccaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+acccaddddddadddddddadddddddadddd
+acccabbbbbaadcccccbadcccccbadccc
+acccaaaaaaaabbbbbbbabbbbbbbabbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+addadddadddddddadddddddaddddddda
+accaccbadcccccbadcccccbadcccccba
+accabbbabbbbbbbabbbbbbbabbbbbbba
+accaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+accadddddddadddddddadddddddadddd
+accadcccccbacbbbbbaadcccccbadccc
+accabbbbbbbaaaaaaaaabbbbbbbabbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

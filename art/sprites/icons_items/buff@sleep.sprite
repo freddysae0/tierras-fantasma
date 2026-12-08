@@ -1,0 +1,28 @@
+id: icon.buff@sleep
+size: 16x16
+kind: icon
+legend:
+  . = clear
+  a = it_bad.0
+  b = it_bad.1
+  c = it_bad.2
+  d = it_bad.3
+  e = it_white.4
+  f = it_white.5
+---
+................
+..aaaaaaaaaaaa..
+.aaddddddddddaa.
+.adfffffdddddda.
+.addddfddddddda.
+.adddfdddddddda.
+.accfccccccccca.
+.acfffffcccccca.
+.acccccccccccca.
+.accccccceeeeca.
+.acccccccccecca.
+.abbbbbbbbebbba.
+.abbbbbbbeeeeba.
+.aabbbbbbbbbbaa.
+..aaaaaaaaaaaa..
+................

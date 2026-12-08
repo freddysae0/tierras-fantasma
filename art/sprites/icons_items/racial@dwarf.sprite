@@ -1,0 +1,48 @@
+id: icon.racial@dwarf
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_blue.0
+  b = it_blue.1
+  c = it_blue.2
+  d = it_blue.3
+  e = it_stone.0
+  f = it_stone.1
+  g = it_stone.2
+  h = it_stone.3
+  i = it_stone.4
+  j = it_white.4
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddddddddddddddddddaa.
+.addddddddddjjjjjjjjjddddddddda.
+.addddddddjjjjdddddjjjjddddddda.
+.addddddjjjdddddddddddjjjddddda.
+.adddddjjdddddddddddddddjjdddda.
+.addddjjdddddddddddddddddjjddda.
+.adddjjdddddddddddddddddddjjdda.
+.adddjddddddddddddfffedddddjdda.
+.addjjdddddfefffefiieheddddjjda.
+.accjcccfffieiiieiiiehecccccjca.
+.accjcccfiiieiiieiihegfeccccjca.
+.accccccfiiiehhhehhgegfecccccca.
+.acccccfiiihhhhhggggggffeccccca.
+.acccccfiihhhgggggggggffeccccca.
+.acccccfiihggggggggggfffeccccca.
+.accccceifgggggggggggffecccccca.
+.accccccehffggggggggfffecccccca.
+.accccccehggfffffffffffecccccca.
+.acccccccegfffffffffffeccccccca.
+.accccccceffffffeeeeeeeccccccca.
+.abbbbbbbbeeefeebbbbbbbbbbbbbba.
+.abbbbbbbbbbbfbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

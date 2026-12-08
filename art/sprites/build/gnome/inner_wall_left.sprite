@@ -1,0 +1,46 @@
+id: build.gnome@inner_wall_left
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_brick.0
+  b = bld_brick.1
+  c = bld_brick.2
+  d = bld_brick.3
+  e = wood.0
+  f = wood.1
+  g = wood.2
+---
+eefeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eefeffffffffffffffffffffffffffff
+eefeffffffffffffffffffffffffffff
+eeffgggggggggggggggggggggggggggg
+eefacccccccacccccccacccccccacccc
+eefadcccccbbdcccccbbdcccccbbdccc
+eefabbbbbbbbbbbbbbbbbbbbbbbbbbbb
+eefabbbbbbbbbbbbbbbbbbbbbbbbbbbb
+eefcdddbdddddddbdddddddbdddddddb
+eefbccbbdcccccbbdcccccbbdcccccbb
+eefabbbbbbbbbbbbbbbbbbbbbbbbbbbb
+eefabbbbbbbbbbbbbbbbbbbbbbbbbbbb
+eefadddddddbdddddddbdddddddbdddd
+eefadcccccbbdcccccbbdcccccbbdccc
+eefabbbbbbbbbbbbbbbbbbbbbbbbbbbb
+eefabbbbbbbbbbbbbbbbbbbbbbbbbbbb
+eefcdddbdddddddbdddddddbdddddddb
+eefbccbbdcccccbbdcccccbbdcccccbb
+eefabbbbbbbbbbbbbbbbbbbbbbbbbbbb
+eefabbbbbbbbbbbbbbbbbbbbbbbbbbbb
+eefadddddddbdddddddbdddddddbdddd
+eefadcccccbbdcccccbbdcccccbbdccc
+eefabbbbbbbbbbbbbbbbbbbbbbbbbbbb
+eefabbbbbbbbbbbbbbbbbbbbbbbbbbbb
+eefcdddbdddddddbdddddddbdddddddb
+eefbccbbdcccccbbdcccccbbdcccccbb
+eefabbbbbbbbbbbbbbbbbbbbbbbbbbbb
+eefabbbbbbbbbbbbbbbbbbbbbbbbbbbb
+eefadddddddbdddddddbdddddddbdddd
+eefadcccccbbdcccccbbdcccccbbdccc
+eefabbbbbbbbbbbbbbbbbbbbbbbbbbbb
+eefabbbbbbbbbbbbbbbbbbbbbbbbbbbb

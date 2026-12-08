@@ -1,0 +1,76 @@
+id: terrain.stairs_stone@single
+size: 32x64
+kind: object
+tags: ground-decal
+legend:
+  . = clear
+  a = flagstone.0
+  b = flagstone.1
+  c = flagstone.2
+  d = flagstone.3
+  e = flagstone.4
+---
+cbaeeeeeeeeeeeeeeeeeeeeeeeeeaab.
+cbadddddddddddddddddddddddddaab.
+cbadddddddddddddddddddddddddaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbaaaaaaaaaaaaaaaaaaaaaaaaaaaab.
+cbaeeeeeeeeeeeeeeeeeeeeeeeeeaab.
+cbadddddddddddddddddddddddddaab.
+cbadddddddddddddddddddddddddaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbaaaaaaaaaaaaaaaaaaaaaaaaaaaab.
+cbaeeeeeeeeeeeeeeeeeeeeeeeeeaab.
+cbadddddddddddddddddddddddddaab.
+cbadddddddddddddddddddddddddaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbaaaaaaaaaaaaaaaaaaaaaaaaaaaab.
+cbaeeeeeeeeeeeeeeeeeeeeeeeeeaab.
+cbadddddddddddddddddddddddddaab.
+cbadddddddddddddddddddddddddaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbaaaaaaaaaaaaaaaaaaaaaaaaaaaab.
+cbaeeeeeeeeeeeeeeeeeeeeeeeeeaab.
+cbadddddddddddddddddddddddddaab.
+cbadddddddddddddddddddddddddaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbaaaaaaaaaaaaaaaaaaaaaaaaaaaab.
+cbaeeeeeeeeeeeeeeeeeeeeeeeeeaab.
+cbadddddddddddddddddddddddddaab.
+cbadddddddddddddddddddddddddaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbaaaaaaaaaaaaaaaaaaaaaaaaaaaab.
+cbaeeeeeeeeeeeeeeeeeeeeeeeeeaab.
+cbadddddddddddddddddddddddddaab.
+cbadddddddddddddddddddddddddaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbaaaaaaaaaaaaaaaaaaaaaaaaaaaab.
+cbaeeeeeeeeeeeeeeeeeeeeeeeeeaab.
+cbadddddddddddddddddddddddddaab.
+cbadddddddddddddddddddddddddaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbacccccccccccccccccccccccccaab.
+cbaaaaaaaaaaaaaaaaaaaaaaaaaaaab.

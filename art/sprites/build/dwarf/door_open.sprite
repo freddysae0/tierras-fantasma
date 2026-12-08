@@ -1,0 +1,49 @@
+id: build.dwarf@door_open
+size: 32x32
+kind: tile
+tags: building
+legend:
+  a = bld_gloom.0
+  b = bld_gloom.1
+  c = bld_gloom.2
+  d = bld_granite.0
+  e = bld_granite.1
+  f = bld_granite.2
+  g = bld_granite.3
+  h = bld_granite.4
+  i = wood.1
+  j = wood.2
+  k = wood.3
+---
+hhhhhddhhkjiaaaaaaaaaaaffddhhhhh
+gggggddhhkjiaaaaaaaaaaaffddhgggg
+gggggddhhkjiaaaaaaaaaaaffddhgggg
+gggggddhhkjiaaaaaaaaaaaffddhgggg
+gggggddhhkjibbbbbbbbbbbffddhgggg
+gggggddhhkjibbbbbbbbbbbffddhgggg
+fffffddhhkjibbbbbbbbbbbffddfffff
+dddddddhhkjibbbbbbbbbbbffddddddd
+hhhdhddhhkjibbbbbbbbbbbffddhhhhh
+ggfdhddhhkjibbbbbbbbbbbffddggggg
+ggfdhddhhkjibbbbbbbbbbbffddggggg
+ggfdhddhhkjibbbbbbbbbbbffddggggg
+ggfdhddhhkjibbbbbbbbbbbffddggggg
+ggfdhddhhkjibbbbbbbbbbbffddggggg
+fffdfddhhkjibbbbbbbbbbbffddfffff
+dddddddhhkjibbbbbbbbbbbffddddddd
+hhhhhddhhkjibbbbbbbbbbbffdddhhhh
+fffffddhhkjibbbbbbbbbbbffdddgfff
+fffffddhhkjibbbbbbbbbbbffdddgfff
+fffffddhhkjibbbbbbbbbbbffdddgfff
+fffffddhhkjibbbbbbbbbbbffdddgfee
+fffffddhhkjicccccccccccffdddgfff
+dddddddhhkjicccccccccccffddddddd
+hhhhhddhhkjicccccccccccffddhhhhd
+gffffddhhkjicccccccccccffddfffed
+gffffddhhkjicccccccccccffddfffed
+gffffddhhkjicccccccccccffddfffed
+gffffddhhkjicccccccccccffddfffed
+gffffddhhkjicccccccccccffddfffed
+gffffddhhkjicccccccccccffddfffed
+eeeehhhhhhhhhhhhhhhhhhhhhhhheeed
+dddddddddddddddddddddddddddddddd

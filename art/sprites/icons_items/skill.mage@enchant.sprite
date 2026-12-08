@@ -1,0 +1,52 @@
+id: icon.skill.mage@enchant
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_arcane.5
+  b = it_c_mage.0
+  c = it_c_mage.1
+  d = it_c_mage.2
+  e = it_c_mage.3
+  f = it_gold.0
+  g = it_gold.1
+  h = it_gold.2
+  i = it_gold.3
+  j = it_gold.4
+  k = it_sapphire.0
+  l = it_sapphire.1
+  m = it_sapphire.4
+  n = it_sapphire.5
+---
+................................
+..bbbbbbbbbbbbbbbbbbbbbbbbbbbb..
+.bbeeeeeeeeeeeeeeeeeeeeeeeeeebb.
+.beeeeeeeeeeeeeeeeeeeeeeeeeeeeb.
+.beeeeeeeeeeeeeeeeeeeeeeeeeeeeb.
+.beeeeeeeeeeeeeeeeeeeeeeeeeeeeb.
+.beeeaaeeeeeeeeeeeeeeeeeeeeeeeb.
+.beeaaaaeeeeeeeeeeeeeeeeeeeeeeb.
+.beeaaaaeeeeelllllkeeeeeeeeeeeb.
+.beeeaaeeeeelnnnnnnkeeeeeeeeeeb.
+.beeeeeeeeelnnnnnnnlkeeeeeeeeeb.
+.bdddddddddglnmmmlllfddddaadddb.
+.bddddddddgggkmmmlkjjfdddaadddb.
+.bdddddddgggfdkkkkdfjifdddddddb.
+.bdddddddggfdddkkdddfifdddddddb.
+.bddddddggfddddddddddghfddddddb.
+.bddddddgjfddddddddddghfddddddb.
+.bddddddgjfddddddddddgifddddddb.
+.bddddddgjfddddddddddgifddddddb.
+.bddddddgjfddddddddddggfddddddb.
+.bddddddfffddddddddddggfddddddb.
+.bdddddddfjfddddddddggfdddddddb.
+.bcccccccfjffccccccgggfcccccccb.
+.bccccccccfhhggggggggfccccccccb.
+.bcccccccccffhhhhhgffcccccccccb.
+.bcccccccccccffffffccccaacccccb.
+.bccccccccccccccccccccaaaaccccb.
+.bccccccccccccccccccccaaaaccccb.
+.bcccccccccccccccccccccaacccccb.
+.bbccccccccccccccccccccccccccbb.
+..bbbbbbbbbbbbbbbbbbbbbbbbbbbb..
+................................

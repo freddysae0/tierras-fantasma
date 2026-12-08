@@ -1,5 +1,5 @@
 {
-  "notes": "Contenido de personajes compartido por servidor y cliente (02-personajes.md, tablas race_template, class_template y race_class_allowed; lore en docs/lore/razas.md). appearance = número de opciones de cada ranura (0 .. n-1; en beard, 0 = sin barba); son provisionales hasta tener las piezas LPC (fase C6). faction: 1 Sello, 2 Velo.",
+  "notes": "Contenido de personajes compartido por servidor y cliente (02-personajes.md, tablas race_template, class_template y race_class_allowed; lore en docs/lore/razas.md). appearance = número de opciones de cada ranura (0 .. n-1; en beard, 0 = sin barba); salen del manifiesto de personajes del arte (client/assets/characters/manifest.json, 2026-12-08). faction: 1 Sello, 2 Velo.",
   "factions": [
     {
       "faction": 1,
@@ -51,7 +51,7 @@
       "faction": 1,
       "appearance": {
         "body_type": 2,
-        "skin_tone": 5,
+        "skin_tone": 1,
         "head": 3,
         "hair_style": 6,
         "hair_color": 6,
@@ -66,7 +66,7 @@
       "faction": 1,
       "appearance": {
         "body_type": 2,
-        "skin_tone": 5,
+        "skin_tone": 1,
         "head": 3,
         "hair_style": 6,
         "hair_color": 6,
@@ -81,8 +81,8 @@
       "faction": 2,
       "appearance": {
         "body_type": 2,
-        "skin_tone": 5,
-        "head": 3,
+        "skin_tone": 1,
+        "head": 1,
         "hair_style": 6,
         "hair_color": 6,
         "beard": 4
@@ -96,8 +96,8 @@
       "faction": 2,
       "appearance": {
         "body_type": 2,
-        "skin_tone": 5,
-        "head": 3,
+        "skin_tone": 1,
+        "head": 1,
         "hair_style": 6,
         "hair_color": 6,
         "beard": 4
@@ -111,8 +111,8 @@
       "faction": 2,
       "appearance": {
         "body_type": 2,
-        "skin_tone": 5,
-        "head": 3,
+        "skin_tone": 1,
+        "head": 1,
         "hair_style": 6,
         "hair_color": 6,
         "beard": 4
@@ -126,8 +126,8 @@
       "faction": 2,
       "appearance": {
         "body_type": 2,
-        "skin_tone": 5,
-        "head": 3,
+        "skin_tone": 1,
+        "head": 2,
         "hair_style": 6,
         "hair_color": 6,
         "beard": 4

@@ -90,7 +90,7 @@ func test_prediction_moves_at_once_and_sends_inputs() -> void:
 	assert_almost_eq(p.position.x, 10.4, 0.0001)
 	assert_eq(sent.size(), 2)
 	assert_eq(sent[1][1], {"sequence": 2, "direction": 3})
-	assert_eq(sent[1][2], Transport.CHANNEL_MOVEMENT)
+	assert_eq(sent[1][2], Transport.CHANNEL_RELIABLE, "inputs go reliable (21): unreliable ones get dropped under congestion")
 
 
 func test_standing_still_sends_one_stop_then_nothing() -> void:
@@ -202,3 +202,105 @@ func test_server_moves_us_with_the_same_rule() -> void:
 	assert_eq(acks.size(), 6)
 	p.acknowledge(acks.back()["sequence"], Vector2(acks.back()["x"], acks.back()["y"]), acks.back()["speed"])
 	assert_eq(p.corrections, 0, "prediction and server agree")
+
+
+# --- Click-to-move routes -----------------------------------------------------
+
+func test_route_goes_around_a_wall() -> void:
+	# A wall at x = 5 from far above down to y = 8: the only way is below.
+	var walkable := func(tx: int, ty: int) -> bool: return not (tx == 5 and ty <= 8)
+	var route := Pathfinder.find_path(Vector2(2.5, 2.5), Vector2(8.5, 2.5), walkable)
+	assert_false(route.is_empty())
+	assert_eq(route.back(), Vector2(8.5, 2.5), "ends where the player clicked")
+	for p in route:
+		assert_true(walkable.call(floori(p.x), floori(p.y)), "every waypoint is walkable")
+	assert_true(route.any(func(p: Vector2) -> bool: return p.y > 8.0), "it goes below the wall")
+
+
+func test_no_route_to_an_unwalkable_tile() -> void:
+	var walkable := func(tx: int, ty: int) -> bool: return tx != 9
+	assert_true(Pathfinder.find_path(Vector2(1.5, 1.5), Vector2(9.5, 1.5), walkable).is_empty())
+
+
+func test_same_tile_goes_straight_to_the_point() -> void:
+	var route := Pathfinder.find_path(Vector2(1.2, 1.2), Vector2(1.8, 1.7), func(_x: int, _y: int) -> bool: return true)
+	assert_eq(route, [Vector2(1.8, 1.7)] as Array[Vector2])
+
+
+func test_world_map_knows_cached_chunks_only() -> void:
+	var cache := ChunkCache.new("user://test_chunk_cache_map")
+	cache.clear()
+	cache.save_chunk(MockWorld.new().chunk(1, 3, 4))
+	var view := WorldView.new()
+	add_child_autofree(view)
+	view.map_id = 1
+	var map := WorldMapWindow.new()
+	map.view = view
+	map.cache = cache
+	var known := map.known_chunks()
+	assert_eq(known.keys(), [Vector2i(3, 4)])
+	cache.clear()
+
+
+func test_old_acks_are_ignored() -> void:
+	var p := LocalPlayer.new(Vector2(10, 10), 4.0)
+	for i in 4:
+		p.tick(3)
+	p.acknowledge(3, Vector2(10.6, 10), 4.0)
+	var after := p.position
+	p.acknowledge(2, Vector2(0, 0), 4.0)  # late, unreliable channel
+	assert_eq(p.position, after, "an older ACK changes nothing")
+
+
+func test_teleport_resets_the_prediction() -> void:
+	var p := LocalPlayer.new(Vector2(10, 10), 4.0)
+	for i in 3:
+		p.tick(3)
+	p.teleport(Vector2(200, 300), 0)
+	assert_eq(p.position, Vector2(200, 300))
+	assert_eq(p.pending.size(), 0)
+	p.acknowledge(3, Vector2(10.6, 10), 4.0)  # an ACK from before the teleport
+	assert_eq(p.position, Vector2(200, 300), "ignored")
+	p.tick(3)
+	p.acknowledge(4, Vector2(200.2, 300), 4.0)
+	assert_almost_eq(p.position.x, 200.2, 0.0001)
+	assert_eq(p.corrections, 0)
+
+
+# --- Rules v2 (proposed): run and swim ------------------------------------------
+
+func test_proposed_run_and_swim_cases() -> void:
+	var path := ProjectSettings.globalize_path("res://").path_join(CASES).simplify_path()
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))["proposed_v2"]
+	assert_eq(data["run_factor"], Movement.RUN_FACTOR)
+	assert_eq(data["swim_factor"], Movement.SWIM_FACTOR)
+	var rows: Array = data["map"]
+	var cell := func(tx: int, ty: int) -> String:
+		return rows[ty][tx] if ty >= 0 and ty < rows.size() and tx >= 0 and tx < rows[ty].length() else "#"
+	var walkable := func(tx: int, ty: int) -> bool: return cell.call(tx, ty) != "#"
+	var water := func(tx: int, ty: int) -> bool: return cell.call(tx, ty) == "~"
+	for case in data["cases"]:
+		var pos := Vector2(case["start"][0], case["start"][1])
+		for input in case["inputs"]:
+			pos = Movement.step(pos, int(input[0]), case["speed"], walkable, Movement.TICK_SECONDS, int(input[1]), water)
+		assert_almost_eq(pos.x, float(case["expected"][0]), 0.0001, case["name"] + " x")
+		assert_almost_eq(pos.y, float(case["expected"][1]), 0.0001, case["name"] + " y")
+
+
+func test_v1_protocol_sends_no_flags_and_does_not_run() -> void:
+	if Movement.rules_v2():
+		pending("the protocol already has rules v2")
+		return
+	var sent: Array = []
+	var p := LocalPlayer.new(Vector2(10, 10), 4.0)
+	p.running = true
+	p.is_water = func(_x: int, _y: int) -> bool: return true
+	p.send = func(_op: int, f: Dictionary, _ch: int) -> void: sent.append(f)
+	p.tick(3)
+	assert_false(sent[0].has("flags"), "no field the server does not know")
+	assert_almost_eq(p.position.x, 10.2, 0.0001, "same speed as the server: no running, no swimming slowdown yet")
+
+
+func test_water_tiles_are_swim_terrain() -> void:
+	assert_true(TerrainData.is_swim(water))
+	assert_false(TerrainData.is_swim(grass))

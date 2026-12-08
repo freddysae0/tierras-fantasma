@@ -1,0 +1,54 @@
+id: icon.skill.rogue@pickpocket
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_rogue.0
+  b = it_c_rogue.1
+  c = it_c_rogue.2
+  d = it_c_rogue.3
+  e = it_gold.1
+  f = it_leather.0
+  g = it_leather.1
+  h = it_leather.2
+  i = it_leather.3
+  j = it_leather.4
+  k = it_leather.5
+  l = it_red.1
+  m = it_red.4
+  n = it_skin_human.0
+  o = it_skin_human.1
+  p = it_skin_human.4
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.aoonddddddddddddddddddddddddda.
+.aopppndddnddddddddddddddddddda.
+.annpppooopooonddddddddddddddda.
+.addnnpppppoooongggggggggfdddda.
+.addddnnnppookokkkkkkiigfddddda.
+.accccccnnoookkkkkkjjihfcccccca.
+.accccccccnnokjjjjjjhhhfcccccca.
+.acccccccccclmmmmmmmmmmlcccccca.
+.accccccccccllllllllllllcccccca.
+.acccccccccccgkkjjjjiifccccccca.
+.accccccccccgkkkjjiiiiifcccccca.
+.acccccccccgkkkjjiiiiiiifccccca.
+.accccccccgkkkjjiiiiiiihhfcccca.
+.accccccccgkkjjiieeeeiihhfcccca.
+.accccccccgkkjiieeeeeeihhfcccca.
+.accccccccgkjiiieeeeeeihhfcccca.
+.abbbbbbbbgkjiiiieeeeihhhfbbbba.
+.abbbbbbbbfkjiiiiiiihhhhffbbbba.
+.abbbbbbbbbfjiiiiiihhhhffbbbbba.
+.abbbbbbbbbbfhhhhhhhhhffbbbbbba.
+.abbbbbbbbbbbfhhhhhhhffbbbbbbba.
+.abbbbbbbbbbbbffffffffbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

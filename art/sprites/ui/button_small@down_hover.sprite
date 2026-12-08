@@ -1,0 +1,29 @@
+id: ui.button_small@down_hover
+size: 16x16
+kind: ui
+legend:
+  . = clear
+  a = ui_brass.3
+  b = ui_brass.5
+  c = ui_parchment.5
+  d = ui_wood.0
+  e = ui_wood.3
+  f = ui_wood.4
+  g = ui_wood.5
+---
+.dddddddddddddd.
+dbbbbbbbbbbbbbbd
+dbggggggggggggad
+dbffffffffffffad
+dbffffffffffffad
+dbffcccccccfffad
+dbfffcccccddffad
+dbffffcccddfffad
+dbfffffcddffffad
+dbffffffdfffffad
+dbffffffffffffad
+dbffffffffffffad
+dbffffffffffffad
+dbeeeeeeeeeeeead
+daaaaaaaaaaaaaad
+.dddddddddddddd.

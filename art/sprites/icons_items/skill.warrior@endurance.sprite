@@ -1,0 +1,49 @@
+id: icon.skill.warrior@endurance
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_warrior.0
+  b = it_c_warrior.1
+  c = it_c_warrior.2
+  d = it_c_warrior.3
+  e = it_holy.4
+  f = it_iron.0
+  g = it_iron.1
+  h = it_iron.2
+  i = it_iron.3
+  j = it_iron.4
+  k = it_iron.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddddddddddddddddddaa.
+.addddddddddeeeeeeeeeddddddddda.
+.addddddddeeeedddddeeeeddddddda.
+.addddddeeedddddddddddeeeddddda.
+.adddddeeddddgggggfdddddeedddda.
+.addddeedddggkkkkkkkfddddeeddda.
+.adddeedddgkkkkkkkkkkfddddeedda.
+.adddedddgkkkkjjjjjjjjfddddedda.
+.addeeddgkkkkjjjjjjjjiifdddeeda.
+.accecccgkkkjjjjjjjjiiifcccceca.
+.acceccgkkkjjjjjjjiiiiihfccceca.
+.acccccgkkjjjjjiiiiiiiihfccccca.
+.acccccgkkjjiiiiiiiiiiihfccccca.
+.acccccgkjiiiiiiiiiiiiihhfcccca.
+.acccccgkjiiiiiiiiiiiiihhfcccca.
+.acccccgkfffffffffffffffhfcccca.
+.acccccgkfffffffffffffffhfcccca.
+.acccccgkjiiiiiffiiiiiihhfcccca.
+.acccccgkjiiiiiffiiiiiihhfcccca.
+.acccccgiihhhhhffhhhhhhhhfcccca.
+.abbbbbgihhhhhhffhhhhhhhhfbbbba.
+.abbbbbfffffffffffffffffffbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

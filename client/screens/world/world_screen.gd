@@ -1,60 +1,194 @@
 extends Node2D
 ## In the world: the terrain and entities (WorldView), our character with
-## prediction (LocalPlayer), a minimal HUD and the Esc menu. The full v0.1
-## interface arrives in C5.
+## prediction (LocalPlayer), and the interface (Hud) with chat, frames,
+## minimap, Breach window and menus. Each system has its own controller
+## listening to the world connection.
 
 const SELECT := "res://screens/character_select/character_select.tscn"
+const TARGET_RANGE := 30.0  # tiles, for Tab
+const CLICK_RADIUS := 0.8  # tiles around an entity that select it
+## After a slow frame, catch up at most this many movement ticks: the server
+## accepts 4 inputs per tick and keeps 10 in its queue (21); a bigger burst
+## would be dropped there and corrected back here.
+const MAX_TICKS_PER_FRAME := 3
 
 var controller: WorldController
 var view := WorldView.new()
 var player: LocalPlayer
 var player_view: EntityView
 var my_guid := 0
+var units: UnitState
+var chat: ChatController
+var battle: BattleController
+var inventory: InventoryState
+var combat: CombatController
+var creatures: CreatureCache
+var death: DeathController
+var loot: LootController
+var gossip: GossipController
+var spells: SpellState
+var quests: QuestController
+var economy: EconomyController
+var support: SupportController
+var hud := Hud.new()
 
 var _dispatcher := PacketDispatcher.new()
 var _tick_accumulator := 0.0
-var _click_target: Variant = null
-var _hud := CanvasLayer.new()
-var _info: Label
-var _status: Label
-var _loading: Label
-var _menu: VBoxContainer
+## Waypoints of the click-to-move route (tiles); empty when not walking to a click.
+var _route: Array[Vector2] = []
 var _ready_logged := false
+var _autowalk_left := 0.0
+## Travelling by post house (between TAXI_OK and the arrival teleport) or
+## frozen by a GM: no movement inputs at all.
+var _travelling := false
+var _frozen := false
 
 
 func _ready() -> void:
 	my_guid = int(Game.session.get("character", {}).get("guid", 0))
 	view.name = "WorldView"
 	add_child(view)
-	_build_hud()
 	controller = WorldController.new(Game.world)
 	controller.log_event = Log.info
+	units = UnitState.new(Game.world)
+	chat = ChatController.new(Game.world)
+	battle = BattleController.new(Game.world)
+	inventory = InventoryState.new(Game.world)
+	combat = CombatController.new(Game.world, my_guid)
+	combat.damage.connect(_on_damage)
+	combat.swing_error.connect(hud.errors.show_message)
+	combat.combat_changed.connect(func(on: bool) -> void: hud.set_in_combat(on))
+	creatures = CreatureCache.new(Game.world)
+	creatures.arrived.connect(_on_creature_template)
+	death = DeathController.new(Game.world)
+	death.state_changed.connect(_on_death_state)
+	death.resurrected.connect(func(at: Vector2, map_id: int) -> void:
+		_on_teleport({"map_id": map_id, "x": at.x, "y": at.y, "facing": player.facing if player != null else 0,
+			"cause": Opcodes.TeleportCause.TELEPORT_SERVER}))
+	loot = LootController.new(Game.world)
+	loot.lootable_changed.connect(func(guid: int, can: bool) -> void:
+		var e: EntityView = view.views.get(guid)
+		if e != null:
+			e.set_lootable(can))
+	gossip = GossipController.new(Game.world)
+	add_child(hud)
+	hud.setup(units, chat, battle, view, my_guid)
+	hud.setup_inventory(inventory)
+	hud.setup_death_and_loot(death, loot, gossip)
+	spells = SpellState.new(Game.world, my_guid)
+	hud.setup_spells(spells, func(spell_id: int) -> void: spells.cast(spell_id, hud.target_frame.guid))
+	quests = QuestController.new(Game.world)
+	quests.giver_status_changed.connect(func(guid: int, status: int) -> void:
+		var e: EntityView = view.views.get(guid)
+		if e != null:
+			e.set_quest_marker(QuestController.marker(status)))
+	economy = EconomyController.new(Game.world)
+	hud.setup_quests_and_economy(quests, economy)
+	support = SupportController.new(Game.world)
+	hud.setup_support(support)
+	gossip.option_chosen.connect(_on_gossip_option)
+	hud.map_window.cache = controller.cache
+	hud.logout_requested.connect(func() -> void: Game.world.send_fields(Opcodes.CMSG_LOGOUT_REQUEST, {}))
+	hud.quit_requested.connect(func() -> void: Game.quit(0, "menu_quit"))
 	controller.chunks_announced.connect(view.keep_only)
+	controller.is_loaded = view.has_chunk
 	controller.chunk_ready.connect(view.add_chunk)
 	controller.object_created.connect(_on_object_created)
-	controller.object_destroyed.connect(view.destroy_entity)
+	controller.object_destroyed.connect(_on_object_destroyed)
 	controller.object_moved.connect(view.move_entity)
 	controller.move_acknowledged.connect(_on_move_ack)
 	_dispatcher.state = Opcodes.STATE_IN_WORLD
 	_dispatcher.log_event = Log.info
 	_dispatcher.register(Opcodes.SMSG_LOGOUT_RESPONSE, _on_logout_response)
 	_dispatcher.register(Opcodes.SMSG_LOGOUT_COMPLETE, func(_f: Dictionary) -> void: Game.change_screen(SELECT))
-	_dispatcher.register(Opcodes.SMSG_SESSION_CLOSED, func(_f: Dictionary) -> void: Game.logout_to_login())
+	_dispatcher.register(Opcodes.SMSG_SESSION_CLOSED, func(f: Dictionary) -> void:
+		Game.logout_with_notice("SESSION_CLOSED_%s" % Opcodes.SessionCloseReason.find_key(f["reason"])))
+	_dispatcher.register(Opcodes.SMSG_TELEPORT, _on_teleport)
+	_dispatcher.register(Opcodes.SMSG_TAXI_RESULT, func(f: Dictionary) -> void:
+		if f["result"] == Opcodes.TaxiResult.TAXI_OK:
+			_travelling = true  # no movement until the arrival teleport (17)
+			hud.errors.show_message("WORLD_TAXI_TRAVELLING", "gold")
+		else:
+			hud.errors.show_message(Opcodes.TaxiResult.find_key(f["result"])))
+	_dispatcher.register(Opcodes.SMSG_FROZEN_STATE, func(f: Dictionary) -> void:
+		_frozen = f["frozen"] == 1
+		hud.errors.show_message("WORLD_FROZEN" if _frozen else "WORLD_UNFROZEN", "gold"))
+	_dispatcher.register(Opcodes.SMSG_UNIT_DIED, func(f: Dictionary) -> void:
+		var e: EntityView = view.views.get(f["guid"])
+		if e != null and not e.is_local:
+			e.set_dead(true))
+	_dispatcher.register(Opcodes.SMSG_AI_REACTION, func(f: Dictionary) -> void:
+		var e: EntityView = view.views.get(f["guid"])
+		if e != null:
+			var key: String = {Opcodes.AiReaction.AI_REACTION_AGGRO: "COMBAT_AGGRO", Opcodes.AiReaction.AI_REACTION_FLEE: "COMBAT_FLEE",
+				Opcodes.AiReaction.AI_REACTION_EVADE: "COMBAT_EVADE"}.get(f["reaction"], "")
+			if key != "":
+				FloatingText.spawn(view.entities, e.position + Vector2(0, -60), tr(key), UiTheme.color("error"), true))
+	_dispatcher.register(Opcodes.SMSG_ZONE_CHANGED, func(f: Dictionary) -> void:
+		hud.errors.show_message(f["name"], "gold"))
 	Game.world.packet_received.connect(_dispatcher.dispatch)
 	Game.world.disconnected.connect(func(reason: String) -> void:
 		if reason != Transport.LOCAL_CLOSE:
-			Game.logout_to_login())
-	controller.replay(Game.take_world_backlog())
+			Game.logout_with_notice("LOGIN_DISCONNECTED"))
+	# Packets that arrived while the screen was changing (verify world, our own
+	# object, chunks, health, death state…): replayed through the connection's
+	# signal, so every system listening now sees them, in order.
+	for p in Game.take_world_backlog():
+		Game.world.packet_received.emit(p[0], p[1])
+	battle.refresh()
+	var intro: Dictionary = Game.session.get("intro", {})
+	if not intro.is_empty():
+		hud.system_line(tr("INTRO_%s" % GameData.race(intro["race_id"]).get("code", "human").to_upper()))
+		Game.session.erase("intro")
+
+
+func _exit_tree() -> void:
+	if player != null:
+		Log.info("world.left", {"x": snappedf(player.position.x, 0.01), "y": snappedf(player.position.y, 0.01),
+			"inputs": player.sequence, "pending": player.pending.size(), "corrections": player.corrections,
+			"chunks_downloaded": controller.chunks_downloaded, "chunks_from_cache": controller.chunks_from_cache,
+			"entities": view.views.size()})
 
 
 func _on_object_created(fields: Dictionary) -> void:
 	var local: bool = fields["guid"] == my_guid
 	var entity := view.create_entity(fields, local)
+	units.add_unit(fields)
+	if fields["type"] == Opcodes.ObjectType.OBJECT_NPC:
+		quests.query_status(fields["guid"])
+	if fields["type"] == Opcodes.ObjectType.OBJECT_CREATURE or fields["type"] == Opcodes.ObjectType.OBJECT_NPC:
+		entity.apply_creature_template(creatures.get_template(fields["template_id"]))
+		if loot.lootable.has(fields["guid"]):
+			entity.set_lootable(true)
 	if local:
 		player_view = entity
 		player = LocalPlayer.new(Vector2(fields["x"], fields["y"]), fields["speed"], fields["facing"])
 		player.is_walkable = view.is_walkable
+		player.is_water = view.is_water
 		player.send = func(opcode: int, f: Dictionary, channel: int) -> void: Game.world.send_fields(opcode, f, channel)
+		hud.player_frame.setup(units, my_guid)
+
+
+func _on_object_destroyed(guid: int) -> void:
+	view.destroy_entity(guid)
+	units.remove_unit(guid)
+	if hud.target_frame.guid == guid:
+		_set_target(0)
+
+
+## SMSG_TELEPORT (17): the server puts us somewhere else. Place the
+## character, forget the inputs it will never acknowledge and start the
+## prediction again from there.
+func _on_teleport(f: Dictionary) -> void:
+	_travelling = false
+	_route.clear()
+	if player == null:
+		return
+	if f["map_id"] != view.map_id:
+		view.keep_only(f["map_id"], [])  # another map: its chunks will be announced
+	player.teleport(Vector2(f["x"], f["y"]), f["facing"])
+	player_view.set_local_position(player.position, player.facing)
+	Log.info("world.teleported", {"cause": Opcodes.TeleportCause.find_key(f["cause"]), "map_id": f["map_id"]})
 
 
 func _on_move_ack(fields: Dictionary) -> void:
@@ -68,43 +202,177 @@ func _on_move_ack(fields: Dictionary) -> void:
 func _process(delta: float) -> void:
 	if player == null:
 		return
-	_tick_accumulator += delta
+	player.running = Input.is_key_pressed(KEY_SHIFT) and not hud.blocks_movement()
+	if player_view._preview is LpcCharacter:
+		var anim: float = 0.5 if player_view.swimming else (Movement.RUN_FACTOR if player.running and Movement.rules_v2() else 1.0)
+		(player_view._preview as LpcCharacter).anim_speed = anim
+	_tick_accumulator = minf(_tick_accumulator + delta, Movement.TICK_SECONDS * MAX_TICKS_PER_FRAME)
 	while _tick_accumulator >= Movement.TICK_SECONDS:
 		_tick_accumulator -= Movement.TICK_SECONDS
 		player.tick(_input_direction())
 	player_view.set_local_position(player.position, player.facing)
-	_update_hud()
+	hud.minimap.player_position = player.position
+	hud.player_position = player.position
+	if loot.is_open():
+		var corpse: EntityView = view.views.get(loot.loot["target_guid"])
+		if corpse == null or player.position.distance_to(corpse.tile_position()) > LootController.CLOSE_RANGE:
+			hud.loot_window.close()  # walked away: the window closes by itself (12)
+	hud.map_window.player_position = player.position
+	_update_status()
 
 
-## Keyboard first; otherwise walk towards the clicked point until close.
+## Keyboard first; otherwise follow the route to the clicked point.
 func _input_direction() -> int:
+	if hud.blocks_movement() or _travelling or _frozen or death.state == DeathController.State.DEAD:
+		_route.clear()
+		return 0
+	if _autowalk_left > 0.0:
+		_autowalk_left -= Movement.TICK_SECONDS
+		return 3  # east
 	var v := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	if v != Vector2.ZERO or _menu.visible:
-		_click_target = null
-		return 0 if _menu.visible else Movement.direction_from_vector(v)
-	if _click_target != null:
-		var to: Vector2 = _click_target - player.position
-		if to.length() < 0.25:
-			_click_target = null
-			return 0
-		return Movement.direction_from_vector(to)
+	if v != Vector2.ZERO:
+		_route.clear()
+		return Movement.direction_from_vector(v)
+	while not _route.is_empty():
+		var to: Vector2 = _route[0] - player.position
+		if to.length() > 0.2:
+			return Movement.direction_from_vector(to)
+		_route.pop_front()
 	return 0
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		_menu.visible = not _menu.visible
+	if event.is_action_pressed("ui_cancel") and hud.target_frame.guid != 0 and not hud.any_window_open():
+		_set_target(0)  # Esc first clears the target (and stops attacking)
 		get_viewport().set_input_as_handled()
+	elif hud.handle_key(event):
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("target_next"):
+		_target_next()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and player != null:
+		_right_click(view.get_global_mouse_position() / TerrainData.TILE_PIXELS)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and player != null:
-		_click_target = view.get_global_mouse_position() / TerrainData.TILE_PIXELS
+		var at := view.get_global_mouse_position() / TerrainData.TILE_PIXELS
+		var clicked := _entity_at(at)
+		if clicked != 0:
+			_set_target(clicked)
+		else:
+			_route = Pathfinder.find_path(player.position, at, view.is_walkable)
+			if _route.is_empty():
+				hud.errors.show_message("WORLD_NO_PATH")
 
 
-func _update_hud() -> void:
-	var c: Dictionary = Game.session.get("character", {})
-	_info.text = "%s · %s" % [c.get("name", "?"), tr("CHAR_ROW").format({"level": c.get("level", 1),
-		"race": GameData.race(c.get("race_id", 1)).get("name", ""), "class": GameData.klass(c.get("class_id", 1)).get("name", "")})]
+## The entity under the mouse (its body is drawn above its feet).
+func _set_target(guid: int) -> void:
+	hud.set_target(guid)
+	combat.select(guid)
+
+
+## Right click on a creature attacks it (as in WoW); on anyone else, selects.
+func _right_click(at: Vector2) -> void:
+	var clicked := _entity_at(at)
+	if clicked == 0:
+		return
+	var e: EntityView = view.views[clicked]
+	var type: int = e.fields["type"]
+	if e.dead and e.lootable:
+		if player.position.distance_to(e.tile_position()) <= LootController.OPEN_RANGE:
+			loot.open(clicked)
+		else:
+			hud.errors.show_message("LOOT_TOO_FAR")
+	elif type == Opcodes.ObjectType.OBJECT_NPC:
+		_set_target(clicked)
+		if quests.is_quest_giver(clicked):
+			quests.hello(clicked)
+		else:
+			gossip.hello(clicked)  # also vendors, trainers and the spirit healer as a ghost
+	elif type == Opcodes.ObjectType.OBJECT_CREATURE and not e.dead and death.state == DeathController.State.ALIVE:
+		hud.set_target(clicked)
+		combat.attack(clicked)
+	else:
+		_set_target(clicked)
+
+
+## The window that goes with a gossip option (the server also gets the choice).
+func _on_gossip_option(npc_guid: int, action: int) -> void:
+	match action:
+		Opcodes.GossipAction.GOSSIP_ACTION_OPEN_VENDOR: economy.open_vendor(npc_guid)
+		Opcodes.GossipAction.GOSSIP_ACTION_OPEN_TRAINER: spells.trainer_list(npc_guid)
+		Opcodes.GossipAction.GOSSIP_ACTION_BIND_HOME: support.bind_at(npc_guid)
+		Opcodes.GossipAction.GOSSIP_ACTION_OPEN_FLIGHT_MASTER: support.ask_taxi(npc_guid)
+		Opcodes.GossipAction.GOSSIP_ACTION_SPIRIT_HEAL: death.spirit_healer(npc_guid)
+		Opcodes.GossipAction.GOSSIP_ACTION_QUEST_LIST: quests.hello(npc_guid)
+
+
+func _on_creature_template(entry: int) -> void:
+	for guid in view.views:
+		var e: EntityView = view.views[guid]
+		if (e.fields["type"] == Opcodes.ObjectType.OBJECT_CREATURE or e.fields["type"] == Opcodes.ObjectType.OBJECT_NPC) and e.fields["template_id"] == entry:
+			e.apply_creature_template(creatures.get_template(entry))
+
+
+func _on_death_state(state: DeathController.State) -> void:
+	Log.info("player.death_state", {"state": DeathController.State.find_key(state)})
+	if player_view != null:
+		player_view.set_ghost(state == DeathController.State.GHOST)
+		player_view.set_dead(state == DeathController.State.DEAD)
+	if state != DeathController.State.ALIVE:
+		combat.stop()
+		_set_target(0)
+
+
+func _on_damage(f: Dictionary) -> void:
+	var victim: EntityView = view.views.get(f["victim_guid"])
+	if victim == null:
+		return
+	var mine: bool = f["victim_guid"] == my_guid
+	var color := UiTheme.color("error") if mine else Color.WHITE
+	var crit: bool = f["critical"] == 1 or f["hit_result"] == Opcodes.AttackHitResult.HIT_CRIT
+	if crit and not mine:
+		color = UiTheme.color("gold")
+	FloatingText.spawn(view.entities, victim.position + Vector2(0, -56), CombatController.damage_text(f), color, crit)
+
+
+func _entity_at(tiles: Vector2) -> int:
+	var best := 0
+	var best_distance := CLICK_RADIUS
+	for guid in view.views:
+		if guid == my_guid:
+			continue
+		var feet: Vector2 = view.views[guid].tile_position()
+		var d := tiles.distance_to(feet + Vector2(0, -0.5))
+		if d < best_distance:
+			best = guid
+			best_distance = d
+	return best
+
+
+## Tab: the nearest unit that is not the current target (WoW cycles by distance).
+func _target_next() -> void:
+	var candidates := []
+	for guid in view.views:
+		if guid == my_guid:
+			continue
+		var d: float = player.position.distance_to(view.views[guid].tile_position())
+		if d <= TARGET_RANGE:
+			candidates.append([d, guid])
+	if candidates.is_empty():
+		return
+	candidates.sort()
+	var current := hud.target_frame.guid
+	var index := 0
+	for i in candidates.size():
+		if candidates[i][1] == current:
+			index = (i + 1) % candidates.size()
+	_set_target(candidates[index][1])
+
+
+func _update_status() -> void:
 	var loading := not view.chunk_built_at(player.position)
-	_loading.visible = loading
+	# Only the first load shows the message: after that, chunks around are
+	# prepared before the player reaches them.
+	hud.loading.visible = loading and not _ready_logged
 	var size := TerrainData.CHUNK_SIZE
 	Game.debug_info = {
 		"pos": "%.2f, %.2f" % [player.position.x, player.position.y],
@@ -117,44 +385,31 @@ func _update_hud() -> void:
 	if not loading and not _ready_logged:
 		_ready_logged = true
 		Log.info("world.ready", {"chunks": view.chunks.size(), "from_cache": controller.chunks_from_cache,
-			"downloaded": controller.chunks_downloaded, "entities": view.views.size()})
+			"downloaded": controller.chunks_downloaded, "entities": view.views.size(),
+			"x": snappedf(player.position.x, 0.01), "y": snappedf(player.position.y, 0.01)})
+		_autowalk_left = Game.args.autowalk_seconds
 		_after_ready()
 
 
 func _after_ready() -> void:
+	if not Game.args.shots_directory.is_empty():
+		await get_tree().create_timer(0.5).timeout
+		chat.submit("Hola, ¿alguien para ir a la Brecha?")
+		hud.battle_window.open()
+		await get_tree().create_timer(0.5).timeout
 	if await Game.take_shot("world"):
+		hud.battle_window.close()
+		hud.bags_window.open()
+		hud.map_window.open()
+		hud.map_window.position = Vector2(8, 56)
+		hud.bags_window.position = Vector2(470, 120)
+		await get_tree().create_timer(0.3).timeout
+		await Game.take_shot("world_windows")
 		Game.quit(0, "shots_done")
-
-
-func _logout() -> void:
-	Game.world.send_fields(Opcodes.CMSG_LOGOUT_REQUEST, {})
 
 
 func _on_logout_response(fields: Dictionary) -> void:
 	if fields["result"] != Opcodes.LogoutResult.LOGOUT_OK:
-		UiKit.show_status(_status, "WORLD_LOGOUT_%s" % Opcodes.LogoutResult.find_key(fields["result"]), true)
+		hud.errors.show_message("WORLD_LOGOUT_%s" % Opcodes.LogoutResult.find_key(fields["result"]))
 	elif fields["instant"] == 0:
-		UiKit.show_status(_status, "WORLD_LOGOUT_WAIT", false)
-
-
-func _build_hud() -> void:
-	_hud.name = "Hud"
-	add_child(_hud)
-	_info = UiKit.dynamic_label("Info")
-	_info.position = Vector2(8, 6)
-	_hud.add_child(_info)
-	_status = UiKit.label("", "Status")
-	_status.position = Vector2(8, 24)
-	_hud.add_child(_status)
-	_loading = UiKit.label("WORLD_LOADING", "Loading")
-	_loading.set_anchors_preset(Control.PRESET_CENTER)
-	_loading.position = Vector2(440, 260)
-	_hud.add_child(_loading)
-	_menu = UiKit.vbox(6)
-	_menu.name = "Menu"
-	_menu.visible = false
-	_menu.position = Vector2(400, 200)
-	_menu.add_child(UiKit.button("WORLD_LOGOUT", _logout, "Logout"))
-	_menu.add_child(UiKit.button("WORLD_QUIT", func() -> void: Game.quit(0, "menu_quit"), "Quit"))
-	_menu.add_child(UiKit.button("WORLD_RESUME", func() -> void: _menu.visible = false, "Resume"))
-	_hud.add_child(_menu)
+		hud.errors.show_message("WORLD_LOGOUT_WAIT", "gold")

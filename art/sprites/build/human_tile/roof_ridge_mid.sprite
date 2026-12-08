@@ -1,0 +1,45 @@
+id: build.human@tile@roof_ridge_mid
+size: 32x32
+kind: tile
+tags: building, overlay
+legend:
+  . = clear
+  a = bld_terracotta.0
+  b = bld_terracotta.1
+  c = bld_terracotta.2
+  d = bld_terracotta.3
+  e = bld_terracotta.4
+  f = bld_terracotta.5
+---
+................................
+................................
+................................
+................................
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+eeeeeeeeeeeeeeebeeeeeeeeeeeeeeeb
+fffffffffffffeebfffffffffffffeeb
+dddddddddddddddbdddddddddddddddb
+dddddddddddddddbdddddddddddddddb
+dddddddddddddddbdddddddddddddddb
+cccccccccccccccbcccccccccccccccb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bdefedcbbdefedcbbdefedcbbcdedcbb
+bdefedcbbdefedcbbdefedcbbcdedcbb
+befffecbbefffecbbefffecbbdefedbb
+abbbbbbaabbbbbbaabbbbbbaabbbbbba
+bdefedcbbdefedcbbdefedcbbcdedcbb
+bdefedcbbdefedcbbdefedcbbcdedcbb
+bdefedcbbdefedcbbdefedcbbcdedcbb
+bdefedcbbdefedcbbdefedcbbcdedcbb
+bdefedcbbdefedcbbdefedcbbcdedcbb
+bdefedcbbdefedcbbdefedcbbcdedcbb
+befffecbbefffecbbefffecbbdefedbb
+abbbbbbaabbbbbbaabbbbbbaabbbbbba
+bdefedcbbdefedcbbdefedcbbcdedcbb
+bdefedcbbdefedcbbdefedcbbcdedcbb
+bdefedcbbdefedcbbdefedcbbcdedcbb
+bdefedcbbdefedcbbdefedcbbcdedcbb
+bdefedcbbdefedcbbdefedcbbcdedcbb
+bdefedcbbdefedcbbdefedcbbcdedcbb
+befffecbbefffecbbefffecbbdefedbb

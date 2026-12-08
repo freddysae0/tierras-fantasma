@@ -1,0 +1,51 @@
+id: build.troll@roof_eave_right
+size: 32x32
+kind: tile
+tags: blocks, building, overlay
+collision: rect 0,0,32,32
+legend:
+  . = clear
+  a = bld_moss.0
+  b = bld_moss.1
+  c = bld_moss.2
+  d = bld_moss.3
+  e = bld_moss.4
+  f = bld_moss.5
+  g = wood.0
+  h = wood.1
+  i = wood.2
+  j = wood.3
+  k = wood.4
+---
+dddddddddddddccdddddccdddddddcba
+ddddddddddddddfccccccddddddddcba
+ddeeeddddddddedddddddddddddddcba
+eeeeeedddddddededdddeeeddddddcba
+deeeeddddddddcccddeeeeeedddddcba
+dddddddddcdddddddddeeeeddddddcba
+cddddddddcdddddddddddddddddddcba
+cccccccccdddddddddcdddddddcddcba
+ddccccddddddddddddcccccdccdddcba
+ddddddddddddddddddddcccdeeeedcba
+ddddddeeeddddddddddddddeeeeeecba
+dddddeeeeeddddddddddddddeeeeecba
+cdddddeeeddddddddddfdddddddddcba
+cdddddddddddddddddedddccdddddcba
+ddddddddddddddddddededdccccddcba
+dddddccdddccddddddcccdddccccccba
+ddddddcccccddddddddddddddddddcba
+dddddddddddddddddddddddddddeecba
+ddddddddddddddddddddddddddeeecba
+ddddfddddddddddddddddddddddeecba
+dddeddddddeeeddddddddddfdddddcba
+dddededddeeeeeddddddddeddccddcba
+dcccccddddeeedddddddddededccdcba
+dddddddddddddddddddddddddddddcba
+ccccccccccccccccccccccccccccccba
+cchckkhkcccckkkkcccchkkkcccchcba
+jjhjjjhjjjjjjjjjjjjjhjjjjjjjhcba
+jjhjjjhjjjjjjjjjjjjjhjjjjjjjhcba
+iihiiihiiiiiiiiiiiiihiiiiiiihcba
+iiiiiiiiiiiiiiiiiiiiiiiiiiiiicba
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhcba
+gggggggggggggggggggggggggggggca.

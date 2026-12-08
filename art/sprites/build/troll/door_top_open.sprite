@@ -1,0 +1,45 @@
+id: build.troll@door_top_open
+size: 32x32
+kind: tile
+tags: building
+legend:
+  a = bld_gloom.0
+  b = bld_moss.2
+  c = bld_moss.3
+  d = wood.1
+  e = wood.2
+  f = wood.3
+  g = wood.4
+---
+bbbbbbbbbcccbbbbbbbbbcbbbbbbbbbb
+gggggggggcccgggggggggcccgggggggg
+ffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffdeffff
+ffffeeefffffffffffffeeefffegffff
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+dddddddddddddddddddddddddddddddd
+bbbddddggggggggggggggggggddddbbb
+gggdggdffffffffffffffffffdggdgcc
+fffdggdffffffffffffffffffdggdfff
+fffddddeeeeeeeeeeeeeeeeeeddddfff
+fffddddddddddddddddddddddddddfff
+eeeeeeeeeeeeeddddddeeeeeeeeeeeee
+eeeeeeeeeeeddddddddddeeeeeeeeeee
+dddddddddddddaaaaaaddddddddddddd
+bbbbbbbbdddaaaaaaaaaadddbbbbbbbb
+ggggggggdddaaaaaaaaaaaddggggggcc
+fffffffddedaaaaaaaaaaaaddfffffff
+ffffdefddedaaaaaaaaaaaaddfffffff
+ffffegddfedaaaaaaaaaaaaaddffffff
+eeeeeeddfedaaaaaaaaaaaaaddeeeeee
+eeeeeeddfedaaaaaaaaaaaaaddeeeeee
+ddddddddfedaaaaaaaaaaaaadddddddd
+bbbbbbddfedaaaaaaaaaaaaaddbbbbbb
+ggggggddfedaaaaaaaaaaaaaddgggggg
+ffffffddfedaaaaaaaaaaaaaddffffff
+ffffffddfedaaaaaaaaaaaaaddffffff
+ffffeeddfedaaaaaaaaaaaaaddffffff
+eeeeeeddfedaaaaaaaaaaaaaddeeeeee
+eeeeeeddfedaaaaaaaaaaaaaddeeeeee
+ddddddddfedaaaaaaaaaaaaadddddddd

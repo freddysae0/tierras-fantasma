@@ -6,16 +6,20 @@ const CREATE := "res://screens/character_create/character_create.tscn"
 const REALMS := "res://screens/realm_list/realm_list.tscn"
 const WORLD := "res://screens/world/world_screen.tscn"
 const MAX_CHARACTERS := 10
+const LIST_TIMEOUT_SECONDS := 8.0
 
 var controller: CharacterSelectController
 var _list: VBoxContainer
-var _preview: CharacterPreview
+var _preview: LpcCharacter
 var _info: Label
 var _status: Label
 var _enter: Button
 var _delete: Button
 var _create: Button
 var _selected := {}
+var _list_arrived := false
+var _autocreated := false
+var _closed := PacketDispatcher.new()
 
 
 func _ready() -> void:
@@ -27,15 +31,32 @@ func _ready() -> void:
 	controller.entered_world.connect(_on_entered_world)
 	controller.first_login_intro.connect(func(race: int, text: int) -> void: Game.session["intro"] = {"race_id": race, "text_id": text})
 	Game.world.disconnected.connect(_on_disconnected)
+	# The server closes sessions idle for 15 minutes here (02, R4), among others.
+	_closed.register(Opcodes.SMSG_SESSION_CLOSED, func(f: Dictionary) -> void:
+		Game.logout_with_notice("SESSION_CLOSED_%s" % Opcodes.SessionCloseReason.find_key(f["reason"])))
+	Game.world.packet_received.connect(_closed.dispatch)
 	controller.refresh()
+	_warn_if_slow()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_accept") and not _selected.is_empty():
+	if UiKit.is_enter(event) and not _selected.is_empty():
 		controller.enter(_selected)
 
 
+## If the list does not arrive in a few seconds, say so instead of showing an
+## empty screen (the server may not have the characters system yet).
+func _warn_if_slow() -> void:
+	UiKit.show_status(_status, "CHAR_LOADING", false)
+	await get_tree().create_timer(LIST_TIMEOUT_SECONDS).timeout
+	if is_inside_tree() and not _list_arrived:
+		UiKit.show_status(_status, "CHAR_LIST_TIMEOUT", true)
+		Log.warn("character.list_timeout", {"seconds": LIST_TIMEOUT_SECONDS})
+
+
 func _on_characters(characters: Array, last_guid: int) -> void:
+	_list_arrived = true
+	UiKit.show_status(_status, "", false)
 	for child in _list.get_children():
 		child.queue_free()
 	_select({})
@@ -59,10 +80,28 @@ func _on_characters(characters: Array, last_guid: int) -> void:
 			if c["name"].to_lower() == Game.args.autochar.to_lower():
 				controller.enter(c)
 				return
+		if not Game.args.autocreate.is_empty() and not _autocreated:
+			_autocreated = true
+			_auto_create(Game.args.autocreate)
+			return
 	if await Game.take_shot("character_select"):
 		Game.change_screen(CREATE)
 	elif not Game.args.shots_directory.is_empty() and not preselect.is_empty():
 		controller.enter(preselect)  # shots: the selection was already captured
+
+
+## Test mode (--autocreate): create the character without the creation screen.
+func _auto_create(spec: Dictionary) -> void:
+	var creator := CharacterCreateController.new(Game.world)
+	creator.log_event = Log.info
+	creator.set_race(spec["race_id"])
+	creator.set_class(spec["class_id"])
+	creator.status_changed.connect(func(key: String, is_error: bool) -> void: UiKit.show_status(_status, key, is_error))
+	creator.created.connect(func(_guid: int) -> void:
+		remove_meta("auto_creator")  # done: stop listening to the connection
+		controller.refresh())
+	creator.create(spec["name"])
+	set_meta("auto_creator", creator)  # keep it alive until the answer arrives
 
 
 func _row_text(c: Dictionary) -> String:
@@ -100,7 +139,7 @@ func _on_entered_world(character: Dictionary, position: Dictionary) -> void:
 
 func _on_disconnected(reason: String) -> void:
 	if reason != Transport.LOCAL_CLOSE:
-		Game.logout_to_login()
+		Game.logout_with_notice("LOGIN_DISCONNECTED")
 
 
 func _ask_delete() -> void:
@@ -140,8 +179,9 @@ func _build() -> void:
 	stage.custom_minimum_size = Vector2(0, 260)
 	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	middle.add_child(stage)
-	_preview = CharacterPreview.new()
-	_preview.pixel_scale = 6
+	_preview = LpcCharacter.new()
+	_preview.spin = true
+	_preview.scale = Vector2(4, 4)
 	stage.resized.connect(func() -> void: _preview.position = Vector2(stage.size.x / 2, stage.size.y * 0.85))
 	stage.add_child(_preview)
 	_info = UiKit.dynamic_label("Info")

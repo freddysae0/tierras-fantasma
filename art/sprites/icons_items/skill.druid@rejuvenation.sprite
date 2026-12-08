@@ -1,0 +1,50 @@
+id: icon.skill.druid@rejuvenation
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_druid.0
+  b = it_c_druid.1
+  c = it_c_druid.2
+  d = it_c_druid.3
+  e = it_leaf.0
+  f = it_leaf.1
+  g = it_leaf.4
+  h = it_leaf.5
+  i = it_nature.4
+  j = it_root.0
+  k = it_root.1
+  l = it_root.3
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddiiiiiiddddddddddda.
+.addddddddiiiiiddiiiiidddddddda.
+.adddddddiiiddddddddiieddddddda.
+.addddddieddddddddddfffidddddda.
+.accccciihhecccccccfgggficcccca.
+.acccciihhhgeccccffgggeeiicccca.
+.acccciiegggggecfgggeeeciicccca.
+.accccicceeggggeeggeeccccicccca.
+.accciicccceggeeceeeccccciiccca.
+.accciiccccceeecfeccccccciiccca.
+.acccicccccccceefecccccccciccca.
+.acccicccccccccceccccccccciccca.
+.accciicccccccccecccccccciiccca.
+.accciicccccccccecccccccciiccca.
+.acccciccccccccceccccccccicccca.
+.abbbbiibbbbbbbbebbbbbbbiibbbba.
+.abbbbiibbbbbbbbebbbbbbbiibbbba.
+.abbbbbiibbbbbbbebbbbbbiibbbbba.
+.abbbbbbiibbbbbbebbbbbiibbbbbba.
+.abbbbbbbikkkkkklkkkkkjbbbbbbba.
+.abbbbbbbbklllllllllljjbbbbbbba.
+.abbbbbbbbjjjjjjjjjjjjjbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

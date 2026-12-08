@@ -1,0 +1,50 @@
+id: build.orc@roof_eave_mid
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_basalt.0
+  b = bld_bone.2
+  c = bld_bone.3
+  d = bld_bone.4
+  e = bld_hide.1
+  f = bld_hide.2
+  g = bld_hide.3
+  h = bld_hide.4
+  i = wood.0
+  j = wood.1
+  k = wood.2
+---
+eeeeeffchggeeeeeeeeeeggchffeeeee
+fffffeeeeeeffffcgggggeeeeeeggggc
+hggggggggggggggehhhhhhhhhhhhhhhe
+hggggggggggggggehhhhhhhhhhhhhhhe
+hggggggggggggggchhhhhhhhhhhhhhhc
+hggggggggggggggehhhhhhhhhhhhhhhe
+hgfgggfggggggggehhghhhghhhhhhhhe
+hgfgggfggggggfgchhghhhghhhhhhghc
+hggggggggggggfgehhhhhhhhhhhhhghe
+hggggggggggggggehhhhhhhhhhhhhhhe
+hggggggggggggggchhhhhhhhhhhhhhhc
+hggggggggggggggehhhhhhhhhhhhhhhe
+hgggggffffgggggehhhhhhgggghhhhhe
+hggffffffffffggchhhgggggggggghhc
+hggfffeeeefffggehhhgggeeeeggghhe
+hffeeeeeeeeeeffehggeeeeeeeeeegge
+hffeeeeeeeeeeffchggeeeeeeeeeeggc
+eeeffffcgggggeeeeeeggggcfffffeee
+gggggggehhhhhhhhhhhhhhhehggggggg
+gggggggehhhhhhhhhhhhhhhehggggggg
+gggggggchhhhhhhhhhhhhhhchggggggg
+gggggggehhhhhhhhhhhhhhhehggggggg
+gggfgggfhhhhhhhhhhhghhhghggggggg
+gggggggggggggggggggggggggggggggg
+gggggdddgggggggggggggdddgggggggg
+fffffbbbfffffffffffffbbbffffffff
+fffffdddfffffffffffffdddffffffff
+eeeeebbbffffeeeffffffbbbeeefffff
+kkkkkdddffffkkkeeefffdddkkkeeeff
+jjjjjbbbeeeejjjjjjeeebbbjjjjjjee
+iiiiidddiiiiiiiiiiiiidddiiiiiiii
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

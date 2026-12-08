@@ -1,0 +1,52 @@
+id: icon.armor_leather@spaulders_master
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = gear_crimson.0
+  b = gear_crimson.2
+  c = gear_crimson.3
+  d = gear_crimson.4
+  e = gear_gold.0
+  f = gear_gold.2
+  g = gear_gold.4
+  h = gear_gold.5
+  i = gear_oxblood.0
+  j = gear_oxblood.1
+  k = gear_oxblood.2
+  l = gear_oxblood.3
+  m = gear_oxblood.4
+  n = gear_oxblood.5
+---
+................................
+................................
+................................
+................................
+..............eeee..............
+.........aaaaeggggeaaaa.........
+...iiiiiadddddgddgdddddaiiiii...
+..imnnmmllccccgccfccccnnmmmkki..
+.imnnnmmmlllbbgbbfbbmmnnnmmkkki.
+.immnnmmllllkigfffilmmnnmmmkkki.
+.immmhhmllhhkkeeeelhhmmmhhkkkki.
+.immmmmlllllkki..illlmmmmmkkkki.
+.illlllllddccca..adddddlllkkkki.
+.illlldddmmmlli..immmmmddckkkki.
+.illldmmmmmmkli..imlmmmmmmckkki.
+.ilddmmlllllkki..illlllllmlccki.
+.admmllllkkkjji..ikkkkklllkllca.
+.immllkkkmmmlli..immmmmkkkkklli.
+.imllkmmmmmmkli..imlmmmmmmjkkli.
+.ilkkmmlllllkki..illlllllmljjki.
+.ikmmllllkkkjji..ikkkkklllkllji.
+..imllkkkiiiiii..iiiiiikkkkkli..
+..illkiiiiiiiii..iiiiiiiiijkki..
+..ikkiiiiiiiii....iiiiiiiiijji..
+...iiiiii..............iiiiii...
+...iii....................iii...
+....i......................i....
+................................
+................................
+................................
+................................
+................................

@@ -15,7 +15,7 @@ signal packet_received(opcode: int, payload: PackedByteArray)
 
 ## ENet channels (see docs/arquitectura/cliente.md, "Decisiones").
 const CHANNEL_RELIABLE := 0  # ordered and reliable: login, chat, inventory…
-const CHANNEL_MOVEMENT := 1  # unreliable, sequenced: movement input
+const CHANNEL_MOVEMENT := 1  # unreliable, sequenced: what the server sends often (MOVE_ACK, MOVE_UPDATE)
 const CHANNEL_COUNT := 2
 
 ## Reason given when the client itself closes the connection.

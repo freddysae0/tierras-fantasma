@@ -1,0 +1,53 @@
+id: icon.skill.priest@prayer
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_priest.0
+  b = it_c_priest.1
+  c = it_c_priest.2
+  d = it_c_priest.3
+  e = it_holy.5
+  f = it_skin_human.0
+  g = it_skin_human.1
+  h = it_skin_human.2
+  i = it_skin_human.3
+  j = it_skin_human.4
+  k = it_skin_human.5
+  l = it_white.0
+  m = it_white.1
+  n = it_white.4
+  o = it_white.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddddddddddddddddddaa.
+.addddddddddddddeddddddddddddda.
+.addddddddddddddeddddddddddddda.
+.addddddddddddddeddddddddddddda.
+.addddddedddddddedddddddeddddda.
+.adddddddeddddddeddddddedddddda.
+.adddddddedddddddddddddedddddda.
+.addddddddedddddddddddeddddddda.
+.adddddddddddddggddddddddddddda.
+.acccccccccccccggccccccccccccca.
+.accccccccccccgkgfcccccccccccca.
+.acccccccccccgkkgfcccccccccccca.
+.acccccccccccgkkgifccccccccccca.
+.accccccccccgkkkgihfcccccccccca.
+.accccccccccgkkjgihfcccccccccca.
+.acccccccccgkkkjgihhfccccccccca.
+.acccccccccgkkjigihhfccccccccca.
+.acccccccccgkkjigihhfccccccccca.
+.acccccccccgkjiigiihfccccccccca.
+.acccccccccgkjiigiihfccccccccca.
+.abbbbbbbbgkkjiigiihhfbbbbbbbba.
+.abbbbbbbbgkkjiigihhhfbbbbbbbba.
+.abbbbbbbmoooooogooooollbbbbbba.
+.abbbbbbbmnnnnnngnnnnnllbbbbbba.
+.abbbbbbblllllmmglllllllbbbbbba.
+.abbbbbbbbbbbbffgbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

@@ -1,0 +1,45 @@
+id: terrain.cliff_snow@face_mid_a
+size: 32x32
+kind: tile
+tags: overlay
+legend:
+  a = rock.0
+  b = rock.1
+  c = rock.2
+  d = rock.3
+  e = snow.2
+  f = snow.3
+  g = snow.4
+---
+gggggggggggggggggggggggggggggggg
+ffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffff
+fffffffffffffeeeeeeeefffffffffff
+ffffffffffeeebbbbbbbbeeeeeeeffff
+eeeeeeeeeebbbccceccccbbbbbbbeeee
+eeebbbeeeeccccccecccccccccccbbee
+bbbcccbbbbccccccceccccccccccecbb
+cccccccccccccccccccccccccccceccc
+ccccccdbcccccccccccccccccccccecc
+ccccccdbdbccccccccccdbcccccccecc
+ccccccdbdbccccccccccdbcccccccccc
+ccccccdbdbccccccccccdbcccccccccc
+cccccccdbbccccccccccdbcccccccccc
+ccccccdbcdbccccccccccdbccccccccc
+ccccccdbdbccccccccccdbcccccccccc
+ccccccdbdbcccccccgfcdbcccccccccc
+ccccccccdbccccccgffbfbcccccccccc
+cccccccccccccccccbbffbcccccccccc
+cccccccccccccccccccbbdbccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+ccccccccgfcccccccccccccccccccccc
+cccccccgffbccccccccccccccccccccc
+ccccccccbbcccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccc
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

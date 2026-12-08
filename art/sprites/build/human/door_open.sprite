@@ -1,0 +1,50 @@
+id: build.human@door_open
+size: 32x32
+kind: tile
+tags: building
+legend:
+  a = bld_gloom.0
+  b = bld_gloom.1
+  c = bld_gloom.2
+  d = bld_plaster.3
+  e = bld_plaster.4
+  f = rock.1
+  g = rock.2
+  h = rock.3
+  i = rock.4
+  j = wood.1
+  k = wood.2
+  l = wood.3
+---
+jlkjdeejllkjaaaaaaaaaaaljeeeeeee
+jlkjdeejllkjaaaaaaaaaaaljeeeeeee
+jlkjdeejllkjaaaaaaaaaaaljeeeeeee
+jlkjdeejllkjaaaaaaaaaaaljeeeeeee
+jlkjdeejllkjaaaaaaaaaaaljeeeeeee
+jlkjdeejllkjbbbbbbbbbbbljeeeeeee
+jlkjdeejllkjbbbbbbbbbbbljeeeeeee
+jlkjdeejllkjbbbbbbbbbbbljeeeeeee
+jlkjdeejllkjbbbbbbbbbbbljeeeeeee
+jlkjdeejllkjbbbbbbbbbbbljeeeeeee
+jlkjdeejllkjbbbbbbbbbbbljeeeeeee
+jlkjdeejllkjbbbbbbbbbbbljeeeeeee
+jlkjdeejllkjbbbbbbbbbbbljeeeeeee
+jlkjdeejllkjbbbbbbbbbbbljeeeeeee
+jlkjdeejllkjbbbbbbbbbbbljeeeeeee
+jlkjdeejllkjbbbbbbbbbbbljeeeeeee
+jlkjdeejllkjbbbbbbbbbbbljeeeeeee
+jlkjdeejllkjbbbbbbbbbbbljeeeeeee
+jlkjdeejllkjbbbbbbbbbbbljeeeeeee
+jlkjllljllkjbbbbbbbbbbbljlllllll
+jljjkkkjllkjbbbbbbbbbbbljkkkkkkk
+jljjkkkjllkjbbbbbbbbbbbljkkkkkkk
+jlkjjjjjllkjcccccccccccljjjjjjjj
+ffiiiffjllkjcccccccccccljfffiiif
+fihhhgfjllkjcccccccccccljffihhhg
+fihhhgfjllkjcccccccccccljffihhhg
+ffgggffjllkjcccccccccccljfffgggf
+fffffffjllkjcccccccccccljfffffff
+iiiiiiijllkjcccccccccccljifiiiii
+ggggggfjllkjcccccccccccljgfhgggg
+ffffffhhhhhhhhhhhhhhhhhhhhffffff
+ffffffffffffffffffffffffffffffff

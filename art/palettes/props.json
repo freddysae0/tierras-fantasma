@@ -1,0 +1,17 @@
+{
+  "_comment": "Ramps for the Breaches (breach.*) and the village and profession props (prop.*), written by tools/art/gen_props*.py. Dark to light; shadows lean to purple, lights to yellow. breach_glow is the neutral Breach; breach_seal and breach_veil replace it when a faction holds it. The heraldic tinctures (prop_red, prop_blue, prop_gold, prop_white, prop_sable) are also the cloth of awnings and banners.",
+  "ramps": {
+    "breach_glow": ["#1c1e46", "#24407a", "#2c74a0", "#3eaab8", "#86dccc", "#e4fae8"],
+    "breach_seal": ["#262c52", "#46588e", "#7c94c4", "#b0c6e6", "#dce8f6", "#fffcec"],
+    "breach_veil": ["#26143e", "#4a2068", "#7c30a4", "#b45ad2", "#e49ce8", "#ffe2f4"],
+    "prop_straw":  ["#4e2e2e", "#7e522e", "#ae7e36", "#d2a646", "#eac86a", "#f8e8a2"],
+    "prop_burlap": ["#3a2630", "#5a4038", "#7c5e42", "#9e8052", "#bca26a", "#d8c48c"],
+    "prop_red":    ["#3a1432", "#6a1c34", "#a42834", "#d0463a", "#ea784a", "#f8b06e"],
+    "prop_blue":   ["#1c1a4a", "#24307c", "#2c4caa", "#3c74ce", "#66a2e2", "#a8d6f2"],
+    "prop_green":  ["#142e32", "#1c4836", "#2a6836", "#468a36", "#74a83e", "#acc862"],
+    "prop_gold":   ["#46282e", "#784626", "#b07626", "#dca632", "#f2d052", "#fff2a2"],
+    "prop_white":  ["#4c4868", "#787898", "#a6a8bc", "#ced0d8", "#eaeae4", "#fffff2"],
+    "prop_sable":  ["#1f192a", "#322438", "#473146", "#553f4d"],
+    "prop_stone":  ["#2e2a40", "#463f56", "#625a6c", "#7e7884", "#a09a9e", "#c4c0b8"]
+  }
+}

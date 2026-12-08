@@ -1,0 +1,47 @@
+id: icon.skill.shaman@wind
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_shaman.0
+  b = it_c_shaman.1
+  c = it_c_shaman.2
+  d = it_c_shaman.3
+  e = it_mist.0
+  f = it_mist.1
+  g = it_mist.3
+  h = it_mist.4
+  i = it_mist.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddffffffedddddddddaa.
+.adddddddddffiiiiiiiiedddddddda.
+.adddddddffiiieeeeeiiiiedddddda.
+.addddddfiiieedddddeeiiieddddda.
+.adddddfiieedddddddddeeihedddda.
+.adddddfiedddddddddddddhhedddda.
+.addddfiiedddddddddddddehheddda.
+.addddfiedddddddddddddddhheddda.
+.adddfiiedddddffffedddddehgedda.
+.acccfieccccffiiiiiieccccfgecca.
+.acccfieccffiiieeeiiiieccfhecca.
+.acccfeecfiiieeccceeiiiecfhecca.
+.accceeecfiieccccccceihecfhecca.
+.accccccfffecccccccccehhfihecca.
+.accccccffecccccccccccehfieecca.
+.acccccceecccccffecccccfhfeccca.
+.acccccccccccffiiiiecccfhfeccca.
+.acccccccccffiiiiiiiiecfhecccca.
+.accccccccfiiieeceeiihfihecccca.
+.accccccccfiiecccccehhfihecccca.
+.abbbbbbbfffebbbbbbbehgffebbbba.
+.abbbbbbbffebbbbbbbbbfgfebbbbba.
+.abbbbbbbeeebbbbbbbbbfhfebbbbba.
+.abbbbbbbbbbbbbbbbbffihebbbbbba.
+.abbbbbbbbbbbbbbbbfffihebbbbbba.
+.abbbbbbbbbbbbbbbbffhhhebbbbbba.
+.abbbbbbbbbbbbbbbbffhhebbbbbbba.
+.aabbbbbbbbbbbbbbbeeeebbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

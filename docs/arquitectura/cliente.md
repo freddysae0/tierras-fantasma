@@ -1,6 +1,6 @@
 # Arquitectura del cliente
 
-> **Estado:** spec, sin implementar. · **Motor:** Godot 4.7.2 (instalado con winget, plantillas de exportación 4.7.2 incluidas) · **Lenguaje:** GDScript · **Depende de:** [`multijugador.md`](multijugador.md), [`../arte/guia-de-arte.md`](../arte/guia-de-arte.md), las specs de cada sistema en [`../sistemas/`](../sistemas/)
+> **Estado (2026-12-08):** fases C0-C5 hechas, C6 y C7 en código (ver "Por fases"). Probado contra los servidores reales hasta entrar en el reino; el resto, contra el servidor simulado. · **Motor:** Godot 4.7.2 (instalado con winget, plantillas de exportación 4.7.2 incluidas) · **Lenguaje:** GDScript · **Depende de:** [`multijugador.md`](multijugador.md), [`../arte/guia-de-arte.md`](../arte/guia-de-arte.md), las specs de cada sistema en [`../sistemas/`](../sistemas/)
 
 ## Qué es
 
@@ -30,7 +30,8 @@ Copiamos esos flujos y esa estructura; nunca su arte, sus nombres ni su código.
 | Mundo | Un `TileMapLayer` por trozo de 64 × 64 casillas y por capa (suelo, decoración) | Se cargan y descargan por trozos, igual que en el servidor |
 | Entidades | Nodos con `y_sort` dentro de un contenedor común | Los personajes se tapan bien según su fila |
 | Personajes | Capas LPC compuestas en tiempo real + **shader de intercambio de paleta** | Los tonos de piel de cada raza y los colores de pelo y ropa salen de una sola hoja en blanco |
-| Red | **ENet** (`ENetConnection` de Godot), cifrado con **DTLS**. Capa `Transport` con dos implementaciones: `transport_enet.gd` y una **simulada** (`mock`) para desarrollar y testear sin servidor. Canales: uno fiable y ordenado (login, chat, inventario…) y uno no fiable secuenciado (movimiento) | Decisión de la persona (2026-12-08). Las pantallas y los tests no esperan al servidor |
+| Login | El **authserver es HTTPS + JSON** (decisión de la persona, 2026-12-08; ver `01-cuentas-y-acceso.md`): `AuthApi` con `AuthApiHttp` (`HTTPRequest`) y una versión simulada. `/v1/register`, `/v1/logon`, `/v1/realms`, `/v1/realm-ticket`; el token de sesión vive solo en memoria y un 401 vuelve al login | En desarrollo, `http://127.0.0.1:7400` (solo loopback) |
+| Red del mundo | **ENet** (`ENetConnection` de Godot) con el **worldserver**, cifrado con **DTLS**. Capa `Transport` con dos implementaciones: `transport_enet.gd` y una **simulada** (`mock`) para desarrollar y testear sin servidor. Canales: uno fiable y ordenado (login, chat, inventario…) y uno no fiable secuenciado (movimiento) | Decisión de la persona (2026-12-08). Las pantallas y los tests no esperan al servidor |
 | Movimiento | **Libre** (no por casillas), en 8 direcciones con velocidad fija; el personaje LPC usa la más cercana de sus 4 direcciones de animación | Decisión de la persona (2026-12-08) |
 | Protocolo | Opcodes `CMSG_*` / `SMSG_*` con la cabecera del servidor: opcode `u16` + longitud `u16`, little-endian | El mismo formato que `server/` (ver `odd/tasks/esqueleto-del-servidor.md`, S5) |
 | Contenido | Razas, clases y textos se leen de **datos compartidos** con el servidor, nunca escritos en el código | Contenido por datos (`AGENTS.md`) |
@@ -77,7 +78,8 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
 
 ### Login
 - Campos de cuenta y contraseña; casilla "Recordar cuenta" (guarda solo el nombre en `user://settings.cfg`).
-- Conexión cifrada (ENet con DTLS) al authserver. Mientras espera: "Conectando…", con botón Cancelar.
+- Petición HTTPS al authserver (`POST /v1/logon`). Mientras espera: "Conectando…".
+- Botón "Crear cuenta": los mismos campos más "Repite la contraseña" (`POST /v1/register`).
 - El primer mensaje lleva la **versión del protocolo**. Si no coincide, el servidor responde y el cliente muestra "Hay una versión nueva del juego. Actualízalo para entrar."
 - Errores con texto claro y sin decir cuál de los dos campos está mal: "Cuenta o contraseña incorrectas", "Demasiados intentos. Espera unos minutos.", "Esta cuenta está suspendida".
 - La contraseña se borra de la memoria al enviarla. El token de sesión vive solo en memoria, nunca en disco ni en los logs.
@@ -181,7 +183,7 @@ Antes de abrir una ventana del juego, **se pregunta** (`AGENTS.md`). Los tests d
 
 ## Seguridad
 - El cliente no guarda secretos: ni contraseña ni token en disco.
-- Valida el certificado TLS del servidor (en desarrollo, con un certificado propio fijado en la configuración local).
+- Valida el certificado TLS del authserver (HTTPS) y el DTLS del worldserver. Única excepción, solo en desarrollo: si `--auth` es `http://` y el servidor está en `127.0.0.1`, se conecta sin cifrar (lo avisa en el log con `net.insecure_connection`).
 - Todo lo que llega del servidor también se valida al leerlo: una longitud o un índice fuera de rango cierra la conexión con un error en el log, no rompe el juego.
 
 ## Lo que necesitamos instalar o descargar
@@ -198,12 +200,14 @@ Antes de abrir una ventana del juego, **se pregunta** (`AGENTS.md`). Los tests d
 
 | Fase | Qué incluye | Documento ODD |
 |---|---|---|
-| C0 · Esqueleto | Proyecto, estructura, ajustes de píxel, autoloads, logs, tests, argumentos, script de uso | [`odd/tasks/esqueleto-del-cliente.md`](../../odd/tasks/esqueleto-del-cliente.md) |
-| C1 · Red | `ByteBuffer`, paquetes, opcodes, transporte simulado y ENet con DTLS, ping | Mismo documento |
-| C2 · Cuentas y personajes | Login, reinos, selección, creación (con LPC), borrado, entrar al mundo | Cuando exista la spec de cuentas del servidor |
-| C3 · Mundo | Trozos, caché, `TileMapLayer`, cámara, entidades por visibilidad | Propio |
-| C4 · Movimiento | Movimiento libre: entradas, colisión, predicción, reconciliación, interpolación y casos compartidos con el servidor | Propio, con verificador independiente (contrato de red) |
-| C5 · Interfaz v0.1 | HUD, ventanas, chat, opciones, teclas, tokens | Propio |
-| C6 · Personajes LPC | Importación, composición de capas, paletas, animaciones, `CREDITOS.md` | Propio |
-| C7 · Exportación | Build de Windows | Pequeño |
+| Fase | Qué incluye | Documento ODD | Estado |
+|---|---|---|---|
+| C0 · Esqueleto | Proyecto, estructura, ajustes de píxel, autoloads, logs, tests, argumentos, script de uso | [`esqueleto-del-cliente.md`](../../odd/tasks/esqueleto-del-cliente.md) | Hecho |
+| C1 · Red | `ByteBuffer`, paquetes, opcodes generados, transporte simulado y ENet con DTLS | Mismo documento | Hecho |
+| C2 · Cuentas y personajes | Login y registro por HTTP, reinos, selección, creación, borrado, entrar al mundo | [`cliente-cuentas-y-personajes.md`](../../odd/tasks/cliente-cuentas-y-personajes.md) | Hecho (real hasta AUTH_OK; personajes, simulados) |
+| C3 · Mundo | Trozos con caché, terreno por esquinas, calcomanías, objetos, entidades por visibilidad, mapa grande | [`cliente-mundo-y-movimiento.md`](../../odd/tasks/cliente-mundo-y-movimiento.md) | Hecho (simulado) |
+| C4 · Movimiento | Movimiento libre, predicción, reconciliación, interpolación, rutas A* al hacer clic, casos compartidos | Mismo documento | Hecho (simulado) |
+| C5 · Interfaz v0.1 | Tokens, marcos, minimapa, errores, XP, chat, Brechas, personaje, equipo y mochila, opciones y teclas | [`cliente-interfaz.md`](../../odd/tasks/cliente-interfaz.md) | Hecho (simulado) |
+| C6 · Personajes LPC | Composición de capas, cambio exacto de piel, rampas de pelo, animación de andar | — | Código hecho; faltan las hojas LPC (descargarlas necesita permiso) y `CREDITOS.md` |
+| C7 · Exportación | Build de Windows (`client/build/windows/`, sin `dev/`, tests ni GUT) | — | Hecho y probado contra los servidores reales |
 

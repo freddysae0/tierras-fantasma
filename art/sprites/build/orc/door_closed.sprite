@@ -1,0 +1,50 @@
+id: build.orc@door_closed
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_basalt.0
+  b = bld_basalt.1
+  c = bld_basalt.2
+  d = bld_basalt.3
+  e = bld_basalt.4
+  f = bld_hide.2
+  g = bld_hide.3
+  h = bld_hide.4
+  i = wood.1
+  j = wood.2
+  k = wood.3
+---
+eeeeeaikfhggfhfgffggfhggjieaaaee
+dddddcikfhggfhfgffggfhggjicbaedd
+dddddcikfhggfhfgffggfhggjicbaedd
+dccddcikfhggfhfgffggfhggjicbaedd
+dddddcikfhggfhgffhfgffggjicbaedd
+cccccaikfhggfhgffhfgffggjibaaacc
+aaaaaaikfhggfhgffhfgffggjiaaaaaa
+eeaaaeikfhggfhggfhggfhggjieeaaae
+ddcaedikfhggfhggfhggfhggjiddcaed
+ddcaedikfhggfhggfhggfhggjiddcaed
+ddcaedikfhggfhggfhggfhggjiddcaed
+ddcaedikfhggfhggfhggfhggjiddcaed
+ddcaedikfhggfhggfhggfhggjiddcaed
+ddcaedikfhggfhggfhggfhggjiddcaed
+ccaaacikfhggfhggfhggfhggjiccaaac
+aaaaaaikfhggfhggfhggfhggjiaaaaaa
+eeeaaaigfhggfhggfhggfhggfiaaaeee
+cccbaeigfhggfhggfhggfhggficadccc
+cccbaeigfhggfhggfhggfhggficadccc
+cccbaeigfhggfhggfhggfhggficadccc
+cccbaeigfhggfhggfhggfhggficadccc
+cccbaeigfhggfhggfhggfhggficadccc
+bbbaaaigfhggfhggfhggfhggfiaaabbb
+ddddddigfhggfhggfhggfhggfiaaaddd
+ccccccigfhggfhggfhggfhggfiaadccc
+ccccccigfhggfhggfhggfhggfiaadccc
+ccccccigfhggfhggfhggfhggfiaadccc
+ccccccigfhggfhggfhggfhggfiaadccc
+ccccccigfhggfhggfhggfhggfiaadccc
+ccccccigfhggfhggfhggfhggfiaadccc
+bbbbbbigfhggfhggfhggfhggfiaaabbb
+aaaaaaigaaaafhggaaaafhggaiaaaaaa

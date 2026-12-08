@@ -1,0 +1,50 @@
+id: icon.skill.shaman@nature_energy
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_c_shaman.0
+  b = it_c_shaman.1
+  c = it_c_shaman.2
+  d = it_c_shaman.3
+  e = it_gather.1
+  f = it_gather.5
+  g = it_leaf.0
+  h = it_leaf.1
+  i = it_leaf.2
+  j = it_leaf.3
+  k = it_leaf.4
+  l = it_leaf.5
+---
+................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaddddddddddddddddddddddddddaa.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddddddddddddddda.
+.adddddddddddddddhhhhgdddddddda.
+.adddddddddddddhhllllggddddddda.
+.adddddddddddhhlffeekjgddddddda.
+.adddddddddddhlfffekkjgddddddda.
+.addddddddddhllffeekkjigdddddda.
+.addddddddddhlfffekkjiigdddddda.
+.accccccccchllffeejjjiigcccccca.
+.accccccccchlfffejjjjiigcccccca.
+.acccccccchllffffeejiiggcccccca.
+.accccccchlleeefeeeiiigccccccca.
+.accccccchllkkjfeejiiggccccccca.
+.acccccchlllkjfeejiiggcccccccca.
+.acccccchllkjjeejiiigccccccccca.
+.acccccchllkjjejjiiggccccccccca.
+.acccccchlkjjeejiiigcccccccccca.
+.accccccglkjjejiiiggcccccccccca.
+.accccccchkjjiiiiigccccccccccca.
+.abbbbbbbhjiiiiigggbbbbbbbbbbba.
+.abbbbbbbgjiiigggbbbbbbbbbbbbba.
+.abbbbbbbbgggggbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+.aabbbbbbbbbbbbbbbbbbbbbbbbbbaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................

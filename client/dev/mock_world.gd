@@ -6,10 +6,15 @@ extends RefCounted
 
 const CHUNK := TerrainData.CHUNK_SIZE
 const CORNERS := TerrainData.CORNERS
-const VERSION := 1
-## Object kinds of the mock (the real ones will come from the world data).
-const KIND_TREE := 1
-const KIND_ROCK := 2
+const VERSION := 2  # bump when the mock world changes, so caches refresh
+## Object kinds (ids of shared/data/world_objects.json).
+const KIND_OAK := 1
+const KIND_PINE := 2
+const KIND_BIRCH := 4
+const KIND_BUSH := 5
+const KIND_ROCK_SMALL := 6
+const KIND_ROCK_LARGE := 7
+const KIND_REEDS := 8
 const SAFE_RADIUS := 7.0  # tiles of meadow around each start position
 
 var seed_value: int
@@ -17,7 +22,9 @@ var safe_spots: Array[Vector2] = []
 var _height := FastNoiseLite.new()
 var _paths := FastNoiseLite.new()
 var _ids := {}
-var _chunks := {}  # "map:cx:cy" -> fields
+## Generated chunks, shared by every mock world with the same seed and spawn
+## points (the tests create many): "seed:map:cx:cy" -> fields.
+static var _chunks := {}
 
 
 func _init(world_seed: int = 1347, spawn_points: Array[Vector2] = [Vector2(32.5, 32.5)]) -> void:
@@ -34,7 +41,7 @@ func _init(world_seed: int = 1347, spawn_points: Array[Vector2] = [Vector2(32.5,
 
 ## SMSG_CHUNK_DATA fields of a chunk.
 func chunk(map_id: int, cx: int, cy: int) -> Dictionary:
-	var key := "%d:%d:%d" % [map_id, cx, cy]
+	var key := "%d:%s:%d:%d:%d" % [seed_value, str(safe_spots), map_id, cx, cy]
 	if _chunks.has(key):
 		return _chunks[key]
 	var corners := PackedByteArray()
@@ -52,10 +59,14 @@ func chunk(map_id: int, cx: int, cy: int) -> Dictionary:
 		var world := Vector2(cx * CHUNK + tx + 0.5, cy * CHUNK + ty + 0.5)
 		if _near_safe_spot(world, 3.0):
 			continue
-		if here == _ids["grass"] and rng.randf() < 0.5:
-			objects.append({"kind": KIND_TREE, "x": world.x + rng.randf_range(-0.3, 0.3), "y": world.y + rng.randf_range(-0.2, 0.2)})
+		var jitter := Vector2(rng.randf_range(-0.3, 0.3), rng.randf_range(-0.2, 0.2))
+		if here == _ids["grass"] and rng.randf() < 0.55:
+			var kinds := [KIND_OAK, KIND_OAK, KIND_PINE, KIND_BIRCH, KIND_BUSH, KIND_BUSH, KIND_ROCK_SMALL]
+			objects.append({"kind": kinds[rng.randi() % kinds.size()], "x": world.x + jitter.x, "y": world.y + jitter.y})
 		elif here == _ids["rock"] and rng.randf() < 0.4:
-			objects.append({"kind": KIND_ROCK, "x": world.x, "y": world.y})
+			objects.append({"kind": KIND_ROCK_LARGE if rng.randf() < 0.5 else KIND_ROCK_SMALL, "x": world.x, "y": world.y})
+		elif here == _ids["sand"] and rng.randf() < 0.15:
+			objects.append({"kind": KIND_REEDS, "x": world.x + jitter.x, "y": world.y + jitter.y})
 		if objects.size() >= 255:
 			break
 	var fields := {"map_id": map_id, "cx": cx, "cy": cy, "version": VERSION, "decal_seed": rng.randi(),

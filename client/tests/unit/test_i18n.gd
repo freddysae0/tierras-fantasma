@@ -11,16 +11,16 @@ func before_all() -> void:
 	texts = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/es.json"))
 	# Screens expect open connections: use the simulated server.
 	Game.args.use_mock = true
-	Game.open_auth().connect_to("127.0.0.1", 7400)
-	Game.open_world().connect_to("127.0.0.1", 7410)
-	Game.auth.poll()
+	Game.open_world().connect_to("127.0.0.1", 7401)
 	Game.world.poll()
 	Game.session = {"character": {"name": "Peña"}, "position": {"map_id": 1, "x": 1.0, "y": 2.0}}
 
 
 func after_all() -> void:
 	Game.close_world()
-	Game.close_auth()
+	if Game.auth != null:
+		Game.auth.queue_free()
+		Game.auth = null
 	Game.session = {}
 	Game.args.use_mock = false
 
@@ -61,8 +61,7 @@ func _texts_of(node: Node) -> Array[String]:
 	if node is Label or node is Button:
 		result.append(node.text)
 	if node is LineEdit:
-		result.append(node.text)
-		result.append(node.placeholder_text)
+		result.append(node.placeholder_text)  # its text is what the player types (or a remembered account)
 	return result
 
 

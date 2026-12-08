@@ -1,0 +1,54 @@
+id: icon.racial@orc
+size: 32x32
+kind: icon
+legend:
+  . = clear
+  a = it_fire.0
+  b = it_fire.1
+  c = it_fire.2
+  d = it_fire.3
+  e = it_fire.4
+  f = it_fire.5
+  g = it_iron.1
+  h = it_iron.3
+  i = it_iron.4
+  j = it_iron.5
+  k = it_veil.0
+  l = it_veil.1
+  m = it_veil.2
+  n = it_veil.3
+  o = it_wood.1
+  p = it_wood.5
+---
+................................
+..kkkkkkkkkkkkkkkkkkkkkkkkkkkk..
+.knnnnnnnnnnnnnnnnnnnnnnnnnnnnk.
+.knnnnnnnnnnnnnnnnnnnnnnnnnnnnk.
+.knnnnnnnnnnnnnnannnnnnnnnnnnnk.
+.knnnnnnnnnnnnnbannnnnnnnnnnnnk.
+.knnnnnnnnnnnnnboannnnnnnnnnnnk.
+.knnnnnnnnnnnnnbppognggggggnnnk.
+.knnnnnnnnnnnnbfppjjjjjjjjnnnnk.
+.knnnnnnnnnnnnbppjjjiiiihjgnnnk.
+.knnnnnnnnnnnnbppjjiiiiihggnnnk.
+.kmmmmmmmmmmmmbppjjiiihhhgmmmmk.
+.kmmmmmmmmmmmbppgjiihhhhhggmmmk.
+.kmmmmmmmmmmmbppogghhhhhgggmmmk.
+.kmmmmmmbammmopooddiihhgggammmk.
+.kmmmmmbfammbppoddgghhgggcammmk.
+.kmmmmmbffambpooddddggggdcammmk.
+.kmmmmbfffabppoodddddggddcammmk.
+.kmmmbfffeddppodddddddgddcammmk.
+.kmmbfffeeddpooddddddddddccammk.
+.kmmaffeeddppoddddddddddcccammk.
+.kmmmbfedddpoodddddddddccccammk.
+.klllbeedddpoodddddddddcccalllk.
+.klllaeeddppoddddddddddcccalllk.
+.klllleeddpoodddddddddcccallllk.
+.kllllaedppoodddddddddcccallllk.
+.klllllbdooocccccccccccccallllk.
+.klllllbcccoccccccccccccalllllk.
+.klllllaaaaaaaaaaaaaaaaaalllllk.
+.kllllllllllllllllllllllllllllk.
+..kkkkkkkkkkkkkkkkkkkkkkkkkkkk..
+................................

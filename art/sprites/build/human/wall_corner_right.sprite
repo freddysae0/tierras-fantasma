@@ -1,0 +1,48 @@
+id: build.human@wall_corner_right
+size: 32x32
+kind: tile
+tags: blocks, building
+collision: rect 0,0,32,32
+legend:
+  a = bld_plaster.1
+  b = bld_plaster.2
+  c = bld_plaster.3
+  d = bld_plaster.4
+  e = bld_plaster.5
+  f = wood.0
+  g = wood.1
+  h = wood.2
+  i = wood.3
+---
+gihgcddddddddddddddddddddcccccbb
+gihgcddddddddddddddddddddcccccbb
+gihgcddddddddddddddddddddcccccbb
+gihgcddddddddddddddddddddcccccbb
+gihgcddddddddddddddddddddcccccbb
+gihgcddddddddddddddddddddcccccbb
+gihgcddddddddddddddddddddcccccbb
+gihgcdddddddddeeeeeddddddcccccbb
+gihgcddddddddeeeeeeedddddcccccbb
+gihgcdddddddddeeeeeddddddcccccbb
+gihgcddddddddddddddddddddcccccbb
+gihgcddddddddddddddddddddcccccbb
+gihgiiiiiiiiiiiiiiiiiiiiihhhhhgg
+gigghhhhhhhhhhhhhhhhhhhhhgggggff
+gigghhhhhhhhhhhhhhhhhhhhhgggggff
+gihggggggggggggggggggggggfffffff
+gihgcccccccccccccccccccccbbbbbaa
+gihgcddddddddddddddddddddcccccbb
+gihgcddddddddddddddddddddcccccbb
+gihgcddddddddddddddddddddcccccbb
+gihgcddddddddddddddddddddcccccbb
+gihgcddddddddddddddddddddcccccbb
+gihgcddddddddddddddddddddcccccbb
+gihgcddddddddddddddddddddcccccbb
+gihgcddddddddddddddddddddcccccbb
+gihgcdddddddddddddcccddddcccccbb
+gihgcdddddddddddcccccccddcccccbb
+gihgcdddddddddddddcccddddcccccbb
+gihgcddddddddddddddddddddcccccbb
+gihgcddddddddddddddddddddcccccbb
+gihgcddddddddddddddddddddcccccbb
+gihgcddddddddddddddddddddcccccbb
