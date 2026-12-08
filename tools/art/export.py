@@ -86,6 +86,14 @@ def export(report: dict) -> dict:
                 "tags": sorted(sprite.tags),
                 "collision": sprite.collision or None,
             }
+    lpc = REPO / "art" / "lpc"
+    if (lpc / "manifest.json").exists():  # LPC generator layers, their credits and the layer manifest
+        target = CLIENT_ASSETS / "characters"
+        if (target / "lpc").exists():
+            shutil.rmtree(target / "lpc")
+        shutil.copytree(lpc / "sheets", target / "lpc")
+        shutil.copyfile(lpc / "manifest.json", target / "manifest.json")
+        shutil.copyfile(lpc / "CREDITOS.md", target / "CREDITOS.md")
     slices = REPO / "art" / "sprites" / "ui" / "ui_slices.json"
     if slices.exists():  # real regions and 9-slice margins of the UI pieces
         (CLIENT_ASSETS / "ui").mkdir(parents=True, exist_ok=True)

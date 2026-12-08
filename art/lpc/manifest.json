@@ -1,0 +1,1487 @@
+{
+ "_comment": "Character layers for the client. Universal LPC sheets (832x1344). race_id 0 = any race; body_type -1 = any. palette: skin = colour-for-colour swap from skin_swap.from to the race tone; hair = swap from hair_from to the chosen colour.",
+ "layers": [
+  {
+   "race_id": 1,
+   "slot": "body_type",
+   "option": 0,
+   "body_type": 0,
+   "file": "lpc/body_type/body_male.png",
+   "palette": "skin",
+   "z": 10
+  },
+  {
+   "race_id": 2,
+   "slot": "body_type",
+   "option": 0,
+   "body_type": 0,
+   "file": "lpc/body_type/body_male.png",
+   "palette": "skin",
+   "z": 10
+  },
+  {
+   "race_id": 3,
+   "slot": "body_type",
+   "option": 0,
+   "body_type": 0,
+   "file": "lpc/body_type/body_male.png",
+   "palette": "skin",
+   "z": 10
+  },
+  {
+   "race_id": 4,
+   "slot": "body_type",
+   "option": 0,
+   "body_type": 0,
+   "file": "lpc/body_type/body_male.png",
+   "palette": "skin",
+   "z": 10
+  },
+  {
+   "race_id": 5,
+   "slot": "body_type",
+   "option": 0,
+   "body_type": 0,
+   "file": "lpc/body_type/body_male.png",
+   "palette": "skin",
+   "z": 10
+  },
+  {
+   "race_id": 6,
+   "slot": "body_type",
+   "option": 0,
+   "body_type": 0,
+   "file": "lpc/body_type/body_male.png",
+   "palette": "skin",
+   "z": 10
+  },
+  {
+   "race_id": 7,
+   "slot": "body_type",
+   "option": 0,
+   "body_type": 0,
+   "file": "lpc/body_type/body_male.png",
+   "palette": "skin",
+   "z": 10
+  },
+  {
+   "race_id": 1,
+   "slot": "body_type",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/body_type/body_female.png",
+   "palette": "skin",
+   "z": 10
+  },
+  {
+   "race_id": 2,
+   "slot": "body_type",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/body_type/body_female.png",
+   "palette": "skin",
+   "z": 10
+  },
+  {
+   "race_id": 3,
+   "slot": "body_type",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/body_type/body_female.png",
+   "palette": "skin",
+   "z": 10
+  },
+  {
+   "race_id": 4,
+   "slot": "body_type",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/body_type/body_female.png",
+   "palette": "skin",
+   "z": 10
+  },
+  {
+   "race_id": 5,
+   "slot": "body_type",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/body_type/body_female.png",
+   "palette": "skin",
+   "z": 10
+  },
+  {
+   "race_id": 6,
+   "slot": "body_type",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/body_type/body_female.png",
+   "palette": "skin",
+   "z": 10
+  },
+  {
+   "race_id": 7,
+   "slot": "body_type",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/body_type/body_female.png",
+   "palette": "skin",
+   "z": 10
+  },
+  {
+   "race_id": 8,
+   "slot": "body_type",
+   "option": 0,
+   "body_type": 0,
+   "file": "lpc/body_type/body_zombie_male.png",
+   "palette": "skin",
+   "z": 10
+  },
+  {
+   "race_id": 8,
+   "slot": "body_type",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/body_type/body_zombie_female.png",
+   "palette": "skin",
+   "z": 10
+  },
+  {
+   "race_id": 1,
+   "slot": "head",
+   "option": 0,
+   "body_type": 0,
+   "file": "lpc/head/heads_human_male_male.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 2,
+   "slot": "head",
+   "option": 0,
+   "body_type": 0,
+   "file": "lpc/head/heads_human_male_male.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 3,
+   "slot": "head",
+   "option": 0,
+   "body_type": 0,
+   "file": "lpc/head/heads_human_male_male.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 4,
+   "slot": "head",
+   "option": 0,
+   "body_type": 0,
+   "file": "lpc/head/heads_human_male_male.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 1,
+   "slot": "head",
+   "option": 0,
+   "body_type": 1,
+   "file": "lpc/head/heads_human_female_female.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 2,
+   "slot": "head",
+   "option": 0,
+   "body_type": 1,
+   "file": "lpc/head/heads_human_female_female.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 3,
+   "slot": "head",
+   "option": 0,
+   "body_type": 1,
+   "file": "lpc/head/heads_human_female_female.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 4,
+   "slot": "head",
+   "option": 0,
+   "body_type": 1,
+   "file": "lpc/head/heads_human_female_female.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 1,
+   "slot": "head",
+   "option": 1,
+   "body_type": 0,
+   "file": "lpc/head/heads_human_male_elderly_male.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 2,
+   "slot": "head",
+   "option": 1,
+   "body_type": 0,
+   "file": "lpc/head/heads_human_male_elderly_male.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 3,
+   "slot": "head",
+   "option": 1,
+   "body_type": 0,
+   "file": "lpc/head/heads_human_male_elderly_male.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 4,
+   "slot": "head",
+   "option": 1,
+   "body_type": 0,
+   "file": "lpc/head/heads_human_male_elderly_male.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 1,
+   "slot": "head",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/head/heads_human_female_elderly_female.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 2,
+   "slot": "head",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/head/heads_human_female_elderly_female.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 3,
+   "slot": "head",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/head/heads_human_female_elderly_female.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 4,
+   "slot": "head",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/head/heads_human_female_elderly_female.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 1,
+   "slot": "head",
+   "option": 2,
+   "body_type": 0,
+   "file": "lpc/head/heads_human_male_gaunt_male.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 2,
+   "slot": "head",
+   "option": 2,
+   "body_type": 0,
+   "file": "lpc/head/heads_human_male_gaunt_male.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 3,
+   "slot": "head",
+   "option": 2,
+   "body_type": 0,
+   "file": "lpc/head/heads_human_male_gaunt_male.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 4,
+   "slot": "head",
+   "option": 2,
+   "body_type": 0,
+   "file": "lpc/head/heads_human_male_gaunt_male.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 1,
+   "slot": "head",
+   "option": 2,
+   "body_type": 1,
+   "file": "lpc/head/heads_human_female_small_female.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 2,
+   "slot": "head",
+   "option": 2,
+   "body_type": 1,
+   "file": "lpc/head/heads_human_female_small_female.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 3,
+   "slot": "head",
+   "option": 2,
+   "body_type": 1,
+   "file": "lpc/head/heads_human_female_small_female.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 4,
+   "slot": "head",
+   "option": 2,
+   "body_type": 1,
+   "file": "lpc/head/heads_human_female_small_female.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 5,
+   "slot": "head",
+   "option": 0,
+   "body_type": 0,
+   "file": "lpc/head/heads_orc_male_male.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 5,
+   "slot": "head",
+   "option": 0,
+   "body_type": 1,
+   "file": "lpc/head/heads_orc_female_female.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 6,
+   "slot": "head",
+   "option": 0,
+   "body_type": 0,
+   "file": "lpc/head/heads_troll_male.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 6,
+   "slot": "head",
+   "option": 0,
+   "body_type": 1,
+   "file": "lpc/head/heads_troll_female.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 7,
+   "slot": "head",
+   "option": 0,
+   "body_type": 0,
+   "file": "lpc/head/heads_goblin_male.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 7,
+   "slot": "head",
+   "option": 0,
+   "body_type": 1,
+   "file": "lpc/head/heads_goblin_female.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 8,
+   "slot": "head",
+   "option": 1,
+   "body_type": 0,
+   "file": "lpc/head/heads_skeleton_male.png",
+   "palette": "",
+   "z": 100
+  },
+  {
+   "race_id": 8,
+   "slot": "head",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/head/heads_skeleton_female.png",
+   "palette": "",
+   "z": 100
+  },
+  {
+   "race_id": 3,
+   "slot": "race_feature",
+   "option": 0,
+   "body_type": 0,
+   "file": "lpc/race_feature/head_ears_medium_male.png",
+   "palette": "skin",
+   "z": 126
+  },
+  {
+   "race_id": 3,
+   "slot": "race_feature",
+   "option": 0,
+   "body_type": 1,
+   "file": "lpc/race_feature/head_ears_medium_female.png",
+   "palette": "skin",
+   "z": 126
+  },
+  {
+   "race_id": 0,
+   "slot": "hair_style",
+   "option": 0,
+   "body_type": 0,
+   "file": "lpc/hair_style/hair_plain_male.png",
+   "palette": "hair",
+   "z": 120
+  },
+  {
+   "race_id": 0,
+   "slot": "hair_style",
+   "option": 0,
+   "body_type": 1,
+   "file": "lpc/hair_style/hair_plain_female.png",
+   "palette": "hair",
+   "z": 120
+  },
+  {
+   "race_id": 0,
+   "slot": "hair_style",
+   "option": 1,
+   "body_type": 0,
+   "file": "lpc/hair_style/hair_page_male.png",
+   "palette": "hair",
+   "z": 120
+  },
+  {
+   "race_id": 0,
+   "slot": "hair_style",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/hair_style/hair_page_female.png",
+   "palette": "hair",
+   "z": 120
+  },
+  {
+   "race_id": 0,
+   "slot": "hair_style",
+   "option": 2,
+   "body_type": 0,
+   "file": "lpc/hair_style/hair_long_straight_male.png",
+   "palette": "hair",
+   "z": 120
+  },
+  {
+   "race_id": 0,
+   "slot": "hair_style",
+   "option": 2,
+   "body_type": 1,
+   "file": "lpc/hair_style/hair_long_straight_female.png",
+   "palette": "hair",
+   "z": 120
+  },
+  {
+   "race_id": 0,
+   "slot": "hair_style",
+   "option": 3,
+   "body_type": 0,
+   "file": "lpc/hair_style/hair_braid_male.png",
+   "palette": "hair",
+   "z": 120
+  },
+  {
+   "race_id": 0,
+   "slot": "hair_style",
+   "option": 3,
+   "body_type": 1,
+   "file": "lpc/hair_style/hair_braid_female.png",
+   "palette": "hair",
+   "z": 120
+  },
+  {
+   "race_id": 0,
+   "slot": "hair_style",
+   "option": 4,
+   "body_type": 0,
+   "file": "lpc/hair_style/hair_bob_male.png",
+   "palette": "hair",
+   "z": 120
+  },
+  {
+   "race_id": 0,
+   "slot": "hair_style",
+   "option": 4,
+   "body_type": 1,
+   "file": "lpc/hair_style/hair_bob_female.png",
+   "palette": "hair",
+   "z": 120
+  },
+  {
+   "race_id": 0,
+   "slot": "hair_style",
+   "option": 5,
+   "body_type": 0,
+   "file": "lpc/hair_style/hair_spiked_male.png",
+   "palette": "hair",
+   "z": 120
+  },
+  {
+   "race_id": 0,
+   "slot": "hair_style",
+   "option": 5,
+   "body_type": 1,
+   "file": "lpc/hair_style/hair_spiked_female.png",
+   "palette": "hair",
+   "z": 120
+  },
+  {
+   "race_id": 1,
+   "slot": "beard",
+   "option": 1,
+   "body_type": 0,
+   "file": "lpc/beard/beards_medium_male.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 3,
+   "slot": "beard",
+   "option": 1,
+   "body_type": 0,
+   "file": "lpc/beard/beards_medium_male.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 4,
+   "slot": "beard",
+   "option": 1,
+   "body_type": 0,
+   "file": "lpc/beard/beards_medium_male.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 5,
+   "slot": "beard",
+   "option": 1,
+   "body_type": 0,
+   "file": "lpc/beard/beards_medium_male.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 6,
+   "slot": "beard",
+   "option": 1,
+   "body_type": 0,
+   "file": "lpc/beard/beards_medium_male.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 7,
+   "slot": "beard",
+   "option": 1,
+   "body_type": 0,
+   "file": "lpc/beard/beards_medium_male.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 8,
+   "slot": "beard",
+   "option": 1,
+   "body_type": 0,
+   "file": "lpc/beard/beards_medium_male.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 1,
+   "slot": "beard",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/beard/beards_medium_female.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 3,
+   "slot": "beard",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/beard/beards_medium_female.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 4,
+   "slot": "beard",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/beard/beards_medium_female.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 5,
+   "slot": "beard",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/beard/beards_medium_female.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 6,
+   "slot": "beard",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/beard/beards_medium_female.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 7,
+   "slot": "beard",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/beard/beards_medium_female.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 8,
+   "slot": "beard",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/beard/beards_medium_female.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 1,
+   "slot": "beard",
+   "option": 2,
+   "body_type": 0,
+   "file": "lpc/beard/beards_trimmed_male.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 3,
+   "slot": "beard",
+   "option": 2,
+   "body_type": 0,
+   "file": "lpc/beard/beards_trimmed_male.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 4,
+   "slot": "beard",
+   "option": 2,
+   "body_type": 0,
+   "file": "lpc/beard/beards_trimmed_male.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 5,
+   "slot": "beard",
+   "option": 2,
+   "body_type": 0,
+   "file": "lpc/beard/beards_trimmed_male.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 6,
+   "slot": "beard",
+   "option": 2,
+   "body_type": 0,
+   "file": "lpc/beard/beards_trimmed_male.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 7,
+   "slot": "beard",
+   "option": 2,
+   "body_type": 0,
+   "file": "lpc/beard/beards_trimmed_male.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 8,
+   "slot": "beard",
+   "option": 2,
+   "body_type": 0,
+   "file": "lpc/beard/beards_trimmed_male.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 1,
+   "slot": "beard",
+   "option": 2,
+   "body_type": 1,
+   "file": "lpc/beard/beards_trimmed_female.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 3,
+   "slot": "beard",
+   "option": 2,
+   "body_type": 1,
+   "file": "lpc/beard/beards_trimmed_female.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 4,
+   "slot": "beard",
+   "option": 2,
+   "body_type": 1,
+   "file": "lpc/beard/beards_trimmed_female.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 5,
+   "slot": "beard",
+   "option": 2,
+   "body_type": 1,
+   "file": "lpc/beard/beards_trimmed_female.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 6,
+   "slot": "beard",
+   "option": 2,
+   "body_type": 1,
+   "file": "lpc/beard/beards_trimmed_female.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 7,
+   "slot": "beard",
+   "option": 2,
+   "body_type": 1,
+   "file": "lpc/beard/beards_trimmed_female.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 8,
+   "slot": "beard",
+   "option": 2,
+   "body_type": 1,
+   "file": "lpc/beard/beards_trimmed_female.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 1,
+   "slot": "beard",
+   "option": 3,
+   "body_type": 0,
+   "file": "lpc/beard/beards_winter_male.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 3,
+   "slot": "beard",
+   "option": 3,
+   "body_type": 0,
+   "file": "lpc/beard/beards_winter_male.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 4,
+   "slot": "beard",
+   "option": 3,
+   "body_type": 0,
+   "file": "lpc/beard/beards_winter_male.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 5,
+   "slot": "beard",
+   "option": 3,
+   "body_type": 0,
+   "file": "lpc/beard/beards_winter_male.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 6,
+   "slot": "beard",
+   "option": 3,
+   "body_type": 0,
+   "file": "lpc/beard/beards_winter_male.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 7,
+   "slot": "beard",
+   "option": 3,
+   "body_type": 0,
+   "file": "lpc/beard/beards_winter_male.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 8,
+   "slot": "beard",
+   "option": 3,
+   "body_type": 0,
+   "file": "lpc/beard/beards_winter_male.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 1,
+   "slot": "beard",
+   "option": 3,
+   "body_type": 1,
+   "file": "lpc/beard/beards_winter_female.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 3,
+   "slot": "beard",
+   "option": 3,
+   "body_type": 1,
+   "file": "lpc/beard/beards_winter_female.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 4,
+   "slot": "beard",
+   "option": 3,
+   "body_type": 1,
+   "file": "lpc/beard/beards_winter_female.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 5,
+   "slot": "beard",
+   "option": 3,
+   "body_type": 1,
+   "file": "lpc/beard/beards_winter_female.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 6,
+   "slot": "beard",
+   "option": 3,
+   "body_type": 1,
+   "file": "lpc/beard/beards_winter_female.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 7,
+   "slot": "beard",
+   "option": 3,
+   "body_type": 1,
+   "file": "lpc/beard/beards_winter_female.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 8,
+   "slot": "beard",
+   "option": 3,
+   "body_type": 1,
+   "file": "lpc/beard/beards_winter_female.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 0,
+   "slot": "torso",
+   "option": 0,
+   "body_type": 0,
+   "file": "lpc/torso/torso_clothes_longsleeve2_male.png",
+   "palette": "",
+   "z": 35
+  },
+  {
+   "race_id": 0,
+   "slot": "torso",
+   "option": 0,
+   "body_type": 1,
+   "file": "lpc/torso/torso_clothes_longsleeve2_female.png",
+   "palette": "",
+   "z": 35
+  },
+  {
+   "race_id": 0,
+   "slot": "torso",
+   "option": 1,
+   "body_type": 0,
+   "file": "lpc/torso/torso_armour_leather_male.png",
+   "palette": "",
+   "z": 60
+  },
+  {
+   "race_id": 0,
+   "slot": "torso",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/torso/torso_armour_leather_female.png",
+   "palette": "",
+   "z": 60
+  },
+  {
+   "race_id": 0,
+   "slot": "torso",
+   "option": 2,
+   "body_type": 0,
+   "file": "lpc/torso/torso_chainmail_male.png",
+   "palette": "",
+   "z": 50
+  },
+  {
+   "race_id": 0,
+   "slot": "torso",
+   "option": 2,
+   "body_type": 1,
+   "file": "lpc/torso/torso_chainmail_female.png",
+   "palette": "",
+   "z": 50
+  },
+  {
+   "race_id": 0,
+   "slot": "torso",
+   "option": 3,
+   "body_type": 0,
+   "file": "lpc/torso/torso_armour_plate_male.png",
+   "palette": "",
+   "z": 60
+  },
+  {
+   "race_id": 0,
+   "slot": "torso",
+   "option": 3,
+   "body_type": 1,
+   "file": "lpc/torso/torso_armour_plate_female.png",
+   "palette": "",
+   "z": 60
+  },
+  {
+   "race_id": 0,
+   "slot": "torso",
+   "option": 4,
+   "body_type": 0,
+   "file": "lpc/torso/torso_jacket_tabard_male.png",
+   "palette": "",
+   "z": 55
+  },
+  {
+   "race_id": 0,
+   "slot": "torso",
+   "option": 4,
+   "body_type": 1,
+   "file": "lpc/torso/torso_jacket_tabard_female.png",
+   "palette": "",
+   "z": 55
+  },
+  {
+   "race_id": 0,
+   "slot": "legs",
+   "option": 0,
+   "body_type": 0,
+   "file": "lpc/legs/legs_pants_male.png",
+   "palette": "",
+   "z": 20
+  },
+  {
+   "race_id": 0,
+   "slot": "legs",
+   "option": 0,
+   "body_type": 1,
+   "file": "lpc/legs/legs_pants_female.png",
+   "palette": "",
+   "z": 20
+  },
+  {
+   "race_id": 0,
+   "slot": "legs",
+   "option": 1,
+   "body_type": 0,
+   "file": "lpc/legs/legs_hose_male.png",
+   "palette": "",
+   "z": 20
+  },
+  {
+   "race_id": 0,
+   "slot": "legs",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/legs/legs_hose_female.png",
+   "palette": "",
+   "z": 20
+  },
+  {
+   "race_id": 0,
+   "slot": "legs",
+   "option": 2,
+   "body_type": 0,
+   "file": "lpc/legs/legs_armour_male.png",
+   "palette": "",
+   "z": 20
+  },
+  {
+   "race_id": 0,
+   "slot": "legs",
+   "option": 2,
+   "body_type": 1,
+   "file": "lpc/legs/legs_armour_female.png",
+   "palette": "",
+   "z": 20
+  },
+  {
+   "race_id": 0,
+   "slot": "feet",
+   "option": 0,
+   "body_type": 0,
+   "file": "lpc/feet/feet_boots_basic_male.png",
+   "palette": "",
+   "z": 25
+  },
+  {
+   "race_id": 0,
+   "slot": "feet",
+   "option": 0,
+   "body_type": 1,
+   "file": "lpc/feet/feet_boots_basic_female.png",
+   "palette": "",
+   "z": 25
+  },
+  {
+   "race_id": 0,
+   "slot": "feet",
+   "option": 1,
+   "body_type": 0,
+   "file": "lpc/feet/feet_shoes_basic_male.png",
+   "palette": "",
+   "z": 15
+  },
+  {
+   "race_id": 0,
+   "slot": "feet",
+   "option": 1,
+   "body_type": 1,
+   "file": "lpc/feet/feet_shoes_basic_female.png",
+   "palette": "",
+   "z": 15
+  },
+  {
+   "race_id": 0,
+   "slot": "feet",
+   "option": 2,
+   "body_type": 0,
+   "file": "lpc/feet/feet_armour_male.png",
+   "palette": "",
+   "z": 15
+  },
+  {
+   "race_id": 0,
+   "slot": "feet",
+   "option": 2,
+   "body_type": 1,
+   "file": "lpc/feet/feet_armour_female.png",
+   "palette": "",
+   "z": 15
+  },
+  {
+   "race_id": 8,
+   "slot": "head",
+   "option": 0,
+   "body_type": 0,
+   "file": "char.head_undead@male.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 8,
+   "slot": "head",
+   "option": 0,
+   "body_type": 1,
+   "file": "char.head_undead@female.png",
+   "palette": "skin",
+   "z": 100
+  },
+  {
+   "race_id": 4,
+   "slot": "race_feature",
+   "option": 0,
+   "body_type": 0,
+   "file": "char.ears_gnome.png",
+   "palette": "skin",
+   "z": 126
+  },
+  {
+   "race_id": 4,
+   "slot": "race_feature",
+   "option": 0,
+   "body_type": 1,
+   "file": "char.ears_gnome.png",
+   "palette": "skin",
+   "z": 126
+  },
+  {
+   "race_id": 4,
+   "slot": "race_feature",
+   "option": 0,
+   "body_type": 0,
+   "file": "char.nose_gnome.png",
+   "palette": "skin",
+   "z": 127
+  },
+  {
+   "race_id": 4,
+   "slot": "race_feature",
+   "option": 0,
+   "body_type": 1,
+   "file": "char.nose_gnome.png",
+   "palette": "skin",
+   "z": 127
+  },
+  {
+   "race_id": 6,
+   "slot": "race_feature",
+   "option": 0,
+   "body_type": 0,
+   "file": "char.tusks_troll.png",
+   "palette": "",
+   "z": 128
+  },
+  {
+   "race_id": 6,
+   "slot": "race_feature",
+   "option": 0,
+   "body_type": 1,
+   "file": "char.tusks_troll.png",
+   "palette": "",
+   "z": 128
+  },
+  {
+   "race_id": 2,
+   "slot": "beard",
+   "option": 1,
+   "body_type": 0,
+   "file": "char.beard_dwarf@braided.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 2,
+   "slot": "beard",
+   "option": 1,
+   "body_type": 1,
+   "file": "char.beard_dwarf@braided.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 2,
+   "slot": "beard",
+   "option": 2,
+   "body_type": 0,
+   "file": "char.beard_dwarf@long.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 2,
+   "slot": "beard",
+   "option": 2,
+   "body_type": 1,
+   "file": "char.beard_dwarf@long.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 2,
+   "slot": "beard",
+   "option": 3,
+   "body_type": 0,
+   "file": "char.beard_dwarf@forked.png",
+   "palette": "hair",
+   "z": 110
+  },
+  {
+   "race_id": 2,
+   "slot": "beard",
+   "option": 3,
+   "body_type": 1,
+   "file": "char.beard_dwarf@forked.png",
+   "palette": "hair",
+   "z": 110
+  }
+ ],
+ "palettes": {
+  "skin_swap": {
+   "from": [
+    "#271920",
+    "#99423c",
+    "#cc8665",
+    "#e4a47c",
+    "#f9d5ba",
+    "#faece7"
+   ],
+   "1": [
+    [
+     "#271920",
+     "#99423c",
+     "#cc8665",
+     "#e4a47c",
+     "#f9d5ba",
+     "#faece7"
+    ],
+    [
+     "#281716",
+     "#9e3e37",
+     "#d28144",
+     "#ea9f54",
+     "#fdd082",
+     "#fbe7a4"
+    ],
+    [
+     "#271920",
+     "#442725",
+     "#7f4c31",
+     "#ae6b3f",
+     "#d38b59",
+     "#e4a47c"
+    ],
+    [
+     "#271920",
+     "#503734",
+     "#785946",
+     "#936849",
+     "#ba8454",
+     "#c7935f"
+    ],
+    [
+     "#1a1213",
+     "#442725",
+     "#644133",
+     "#7f4c31",
+     "#ae6b3f",
+     "#d38b59"
+    ]
+   ],
+   "2": [
+    [
+     "#271920",
+     "#99423c",
+     "#cc8665",
+     "#e4a47c",
+     "#f9d5ba",
+     "#faece7"
+    ],
+    [
+     "#281716",
+     "#9e3e37",
+     "#d28144",
+     "#ea9f54",
+     "#fdd082",
+     "#fbe7a4"
+    ],
+    [
+     "#271920",
+     "#442725",
+     "#7f4c31",
+     "#ae6b3f",
+     "#d38b59",
+     "#e4a47c"
+    ],
+    [
+     "#271920",
+     "#503734",
+     "#785946",
+     "#936849",
+     "#ba8454",
+     "#c7935f"
+    ],
+    [
+     "#1a1213",
+     "#442725",
+     "#644133",
+     "#7f4c31",
+     "#ae6b3f",
+     "#d38b59"
+    ]
+   ],
+   "3": [
+    [
+     "#221a2a",
+     "#8a5a6a",
+     "#c09088",
+     "#dcb4a0",
+     "#f2d8c4",
+     "#fff4e4"
+    ]
+   ],
+   "4": [
+    [
+     "#2a1824",
+     "#9a4a52",
+     "#c87a70",
+     "#e4a088",
+     "#f6cbb0",
+     "#fff0d8"
+    ]
+   ],
+   "5": [
+    [
+     "#161424",
+     "#1f4a3a",
+     "#2f7a3e",
+     "#4f9a3e",
+     "#86c056",
+     "#c8e08a"
+    ]
+   ],
+   "6": [
+    [
+     "#1a1a2e",
+     "#3a4a6a",
+     "#56708e",
+     "#7894a8",
+     "#a8c0c8",
+     "#dce8e0"
+    ]
+   ],
+   "7": [
+    [
+     "#1e1a20",
+     "#3e5a2a",
+     "#6a8a30",
+     "#9ab23a",
+     "#cad860",
+     "#f0f0a0"
+    ]
+   ],
+   "8": [
+    [
+     "#201a2a",
+     "#4e4a5e",
+     "#7a7c86",
+     "#a0a8a4",
+     "#c8d0c0",
+     "#eef0dc"
+    ]
+   ]
+  },
+  "hair_from": [
+   "#260d14",
+   "#6a1108",
+   "#a42600",
+   "#bf4000",
+   "#e55600",
+   "#ff8a00"
+  ],
+  "hair": [
+   [
+    "#000000",
+    "#080a0a",
+    "#101414",
+    "#1c2222",
+    "#31313e",
+    "#4a5057"
+   ],
+   [
+    "#050100",
+    "#160701",
+    "#290e02",
+    "#421603",
+    "#5f1f04",
+    "#792806"
+   ],
+   [
+    "#200c0d",
+    "#3a130e",
+    "#63200b",
+    "#81310a",
+    "#b6550e",
+    "#d28102"
+   ],
+   [
+    "#331313",
+    "#552b15",
+    "#ac5d1f",
+    "#e09e2b",
+    "#fccf56",
+    "#ffe67d"
+   ],
+   [
+    "#300500",
+    "#6a1a00",
+    "#9c3b01",
+    "#cc6901",
+    "#faa301",
+    "#ffe01e"
+   ],
+   [
+    "#1d1d21",
+    "#484e57",
+    "#8b9498",
+    "#b8bbbc",
+    "#d8dcdc",
+    "#ffffff"
+   ]
+  ],
+  "hair_names": [
+   "black",
+   "dark_brown",
+   "chestnut",
+   "blonde",
+   "ginger",
+   "white"
+  ]
+ }
+}

@@ -474,7 +474,7 @@ Ocho huecos de equipo × cuatro tipos (tela, cuero, malla, placas). Cada combina
 | icon.racial | Habilidades raciales (una por raza) | 32×32 | 8 draw | 8 | 0.1 |
 | icon.class | Emblema de cada clase (creación de personaje) | 32×32 | 10 draw | 10 | 0.1 |
 | icon.race | Retrato de cada raza en la creación (hombre y mujer) | 64×64 | 16 draw | 16 | 0.1 |
-| icon.profession | Emblema de cada profesión (9 principales y 3 secundarias) | 32×32 | 12 draw | 12 | 0.1 (4) |
+| icon.profession | Emblema de cada profesión (las 10 principales que enumera `idea.md` y las 3 secundarias) | 32×32 | 13 draw | 13 | 0.1 (4) |
 | icon.faction | Emblema del Sello y del Velo (pequeño y grande) | 32×32, 64×64 | 2 × 2 tamaños | 4 | 0.1 |
 | icon.buff | Efectos de estado (bendición, veneno, sangrado, aturdido, miedo, sueño, invisible, escudo, regeneración, furia, ralentizado, comida) | 16×16 | 12 draw | 12 | 0.1 |
 | icon.stat | Iconos de atributos (ataque, defensa, energía, experiencia, vida) | 16×16 | 5 draw | 5 | 0.1 |
