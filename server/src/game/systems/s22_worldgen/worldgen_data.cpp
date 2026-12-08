@@ -56,6 +56,7 @@ bool parse(const json& terrain_json, const json& objects_json, const json& chara
         type.code = t.at("code").get<std::string>();
         type.walkable = t.value("walkable", true);
         type.water = type.code.rfind("water_", 0) == 0;
+        type.swim = t.value("swim", false);
         out.terrain.exists[static_cast<std::size_t>(id)] = true;
     }
     auto terrain_id = [&](const std::string& code) -> std::optional<std::uint8_t> {

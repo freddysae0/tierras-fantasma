@@ -126,6 +126,16 @@ bool WorldGenerator::tile_walkable(std::int32_t tx, std::int32_t ty) const {
     return true;
 }
 
+bool WorldGenerator::tile_swim(std::int32_t tx, std::int32_t ty) const {
+    if (!tile_in_map(tx, ty)) return false;
+    for (int j = 0; j <= 1; ++j) {
+        for (int i = 0; i <= 1; ++i) {
+            if (!data_.terrain.swim(sample_corner(tx + i, ty + j).terrain)) return false;
+        }
+    }
+    return true;
+}
+
 bool WorldGenerator::tile_is_land(std::int32_t tx, std::int32_t ty) const {
     if (!tile_in_map(tx, ty)) return false;
     for (int j = 0; j <= 1; ++j) {

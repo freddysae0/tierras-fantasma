@@ -52,6 +52,9 @@ public:
     virtual ~ITerrain() = default;
     virtual TerrainInfo at(std::uint32_t map_id, float x, float y) const = 0;
     virtual bool is_walkable(std::uint32_t map_id, float x, float y) const = 0;
+    // The tile that contains (x, y) is water you swim in: its 4 corners are
+    // terrains with "swim": true in shared/data/terrain.json (21 halves the speed there).
+    virtual bool is_swim_tile(std::uint32_t /*map_id*/, float /*x*/, float /*y*/) const { return false; }
     virtual std::uint64_t seed(std::uint32_t map_id) const = 0;
 
     // --- Added by system 22. Default bodies so fakes in tests keep compiling. ---

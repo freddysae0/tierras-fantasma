@@ -60,6 +60,11 @@ Vec2 step(Vec2 position, std::uint8_t direction, float speed, const WalkableFn& 
     return result;
 }
 
+float tick_speed(float base_speed, std::uint8_t flags, bool swimming) {
+    if (swimming) return base_speed * kSwimFactor;
+    return (flags & kRunFlag) != 0 ? base_speed * kRunFactor : base_speed;
+}
+
 std::uint8_t facing_for(std::uint8_t direction, std::uint8_t current) {
     switch (direction) {
         case 1: return kFacingUp;

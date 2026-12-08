@@ -839,9 +839,13 @@
         {
           "name": "direction",
           "type": "u8"
+        },
+        {
+          "name": "flags",
+          "type": "u8"
         }
       ],
-      "doc": "Propuesta del cliente para la spec 21 (movimiento y visibilidad): la entrada del jugador en un tick (unas 20 por segundo, canal no fiable). direction: 0 quieto; 1-8 = N, NE, E, SE, S, SO, O, NO. Nunca la posición."
+      "doc": "Propuesta del cliente para la spec 21 (movimiento y visibilidad): la entrada del jugador en un tick (unas 20 por segundo, canal no fiable). direction: 0 quieto; 1-8 = N, NE, E, SE, S, SO, O, NO. Nunca la posición. flags: bit 0 = correr (Shift). El servidor acepta el paquete sin este byte (clientes antiguos) y entonces anda."
     },
     {
       "opcode": "0x0071",

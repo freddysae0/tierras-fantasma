@@ -130,3 +130,10 @@ Un pico de `inputs_rate_limited` o de `inputs_out_of_order` en un solo jugador i
 
 ## Preguntas abiertas
 Ninguna que sea de la persona. El radio de 40 casillas y la frecuencia de 250 ms se ajustarán con pruebas reales de rendimiento.
+
+## Movimiento v2: correr y nadar (2026-12-08, pedido por Freddy al jugar)
+
+- **Correr:** `CMSG_MOVE_INPUT` lleva al final `flags` u8 (bit 0 = correr, con Shift). En tierra, la velocidad del tic se multiplica por **1,6**. El servidor acepta el paquete sin ese byte (clientes antiguos) y entonces se anda.
+- **Agua:** si la casilla bajo el centro de la posición al empezar el tic es agua nadable (sus 4 esquinas son terrenos con `"swim": true` en `shared/data/terrain.json`: `water_shallow` y `water_swamp`), la velocidad se multiplica por **0,5** y no se corre. El agua profunda (`water_deep`) sigue sin poder pisarse: es el mar abierto alrededor de las islas.
+- El resto de la regla no cambia (eje a eje, caja de pies). `SMSG_MOVE_ACK` lleva la velocidad efectiva del tic.
+- Los casos están en la sección `proposed_v2` de `shared/protocol/movement_cases.json`; servidor y cliente los pasan.

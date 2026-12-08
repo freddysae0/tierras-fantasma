@@ -56,6 +56,7 @@ public:
     // --- ITerrain ---
     TerrainInfo at(std::uint32_t map_id, float x, float y) const override;
     bool is_walkable(std::uint32_t map_id, float x, float y) const override;
+    bool is_swim_tile(std::uint32_t map_id, float x, float y) const override;
     std::uint64_t seed(std::uint32_t map_id) const override;
     std::vector<PointOfInterest> points_of_interest(std::uint32_t map_id, PoiKind kind) const override;
     std::optional<PointOfInterest> start_location(std::uint8_t race_id) const override;

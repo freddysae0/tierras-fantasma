@@ -1341,7 +1341,7 @@ const FIELDS := {
 	SMSG_OBJECT_CREATE: [["guid", "u64"], ["type", "u8"], ["template_id", "u32"], ["name", "string"], ["level", "u8"], ["faction", "u8"], ["race_id", "u8"], ["class_id", "u8"], ["body_type", "u8"], ["skin_tone", "u8"], ["head", "u8"], ["hair_style", "u8"], ["hair_color", "u8"], ["beard", "u8"], ["x", "f32"], ["y", "f32"], ["facing", "u8"], ["speed", "f32"]],
 	SMSG_OBJECT_DESTROY: [["guid", "u64"]],
 	SMSG_MOVE_UPDATE: [["guid", "u64"], ["x", "f32"], ["y", "f32"], ["facing", "u8"], ["moving", "u8"], ["server_tick", "u32"]],
-	CMSG_MOVE_INPUT: [["sequence", "u32"], ["direction", "u8"]],
+	CMSG_MOVE_INPUT: [["sequence", "u32"], ["direction", "u8"], ["flags", "u8"]],
 	SMSG_MOVE_ACK: [["sequence", "u32"], ["x", "f32"], ["y", "f32"], ["speed", "f32"]],
 	SMSG_UNIT_STATS: [["power_type", "u8"], ["secondary_power_type", "u8"], ["stats", "array", [["base", "u32"], ["total", "u32"]]], ["max_health", "u32"], ["max_power", "u32"], ["armor", "u32"], ["attack_power", "u32"], ["ranged_attack_power", "u32"], ["spell_power", "u32"], ["crit_melee", "f32"], ["crit_ranged", "f32"], ["crit_spell", "f32"], ["dodge", "f32"], ["parry", "f32"], ["block", "f32"], ["block_value", "u32"], ["haste", "f32"], ["hit_melee", "f32"], ["hit_spell", "f32"], ["mana_per_5", "u32"], ["resistances", "array", [["value", "i32"]]]],
 	SMSG_UNIT_HEALTH: [["guid", "u64"], ["health", "u32"], ["max_health", "u32"], ["power_type", "u8"], ["power", "u32"], ["max_power", "u32"], ["secondary_power", "u8"]],

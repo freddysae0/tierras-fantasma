@@ -14,6 +14,7 @@ namespace tf::movement {
 struct MoveInput {
     std::uint32_t sequence = 0;
     std::uint8_t direction = 0;
+    std::uint8_t flags = 0;  // bit 0 = run
 };
 
 struct MoveInputs : Component {

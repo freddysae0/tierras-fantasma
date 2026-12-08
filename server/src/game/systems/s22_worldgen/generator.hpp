@@ -68,6 +68,8 @@ public:
     CornerSample sample_corner(std::int32_t gx, std::int32_t gy) const;
     // A tile is walkable when its 4 corners are walkable terrain.
     bool tile_walkable(std::int32_t tx, std::int32_t ty) const;
+    // All 4 corners are swimmable water.
+    bool tile_swim(std::int32_t tx, std::int32_t ty) const;
     // Walkable and without water corners (where places and objects go).
     bool tile_is_land(std::int32_t tx, std::int32_t ty) const;
 

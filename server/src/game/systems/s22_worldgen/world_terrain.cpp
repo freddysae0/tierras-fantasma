@@ -122,6 +122,16 @@ bool WorldTerrain::is_walkable(std::uint32_t map_id, float x, float y) const {
            catalog.walkable(data->corner(ref->li + 1, ref->lj + 1));
 }
 
+bool WorldTerrain::is_swim_tile(std::uint32_t map_id, float x, float y) const {
+    auto ref = map_id == kContinentMapId ? tile_ref(*generator_, x, y) : std::nullopt;
+    if (!ref) return false;
+    auto data = cache_.find(ref->cx, ref->cy);
+    if (!data) return generator_->tile_swim(ref->tx, ref->ty);
+    const TerrainCatalog& catalog = generator_->terrain();
+    return catalog.swim(data->corner(ref->li, ref->lj)) && catalog.swim(data->corner(ref->li + 1, ref->lj)) &&
+           catalog.swim(data->corner(ref->li, ref->lj + 1)) && catalog.swim(data->corner(ref->li + 1, ref->lj + 1));
+}
+
 std::uint64_t WorldTerrain::seed(std::uint32_t /*map_id*/) const { return generator_->seed(); }
 
 std::vector<PointOfInterest> WorldTerrain::points_of_interest(std::uint32_t map_id, PoiKind kind) const {

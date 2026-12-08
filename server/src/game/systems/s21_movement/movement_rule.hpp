@@ -34,6 +34,15 @@ Vec2 direction_vector(std::uint8_t direction);
 // True if the feet box centred on `position` stands on walkable tiles only.
 bool is_free(Vec2 position, const WalkableFn& walkable);
 
+// Movement v2 (run and swim). Bit 0 of CMSG_MOVE_INPUT.flags = run.
+constexpr std::uint8_t kRunFlag = 1;
+constexpr float kRunFactor = 1.6f;   // running on land
+constexpr float kSwimFactor = 0.5f;  // in swimmable water: slower, and no running
+
+// Speed for this tick. `swimming` is whether the tile under the centre of the
+// position at the start of the tick is water (its 4 corners swimmable).
+float tick_speed(float base_speed, std::uint8_t flags, bool swimming);
+
 // The position after one tick.
 Vec2 step(Vec2 position, std::uint8_t direction, float speed, const WalkableFn& walkable, float dt = kTickSeconds);
 

@@ -26,6 +26,7 @@ struct TerrainType {
     std::string code;
     bool walkable = true;
     bool water = false;  // codes starting with "water_"
+    bool swim = false;   // "swim": true -> walkable water that slows you down (21)
 };
 
 // shared/data/terrain.json, indexed by id.
@@ -35,6 +36,7 @@ struct TerrainCatalog {
 
     bool walkable(std::uint8_t id) const { return by_id[id].walkable; }
     bool water(std::uint8_t id) const { return by_id[id].water; }
+    bool swim(std::uint8_t id) const { return by_id[id].swim; }
     std::optional<std::uint8_t> find(const std::string& code) const;
 };
 

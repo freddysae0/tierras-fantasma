@@ -95,6 +95,8 @@ private:
         Player* player = world.player_of(session);
         const auto sequence = packet.payload.read_u32();
         const auto direction = packet.payload.read_u8();
+        // flags came with movement v2; older clients do not send it (they walk).
+        const std::uint8_t flags = packet.payload.remaining() > 0 ? packet.payload.read_u8().value_or(0) : 0;
         if (!player || !sequence || !direction || *direction > movement::kMaxDirection) {
             metrics().increment("movement.inputs_rejected");
             return;
@@ -127,7 +129,7 @@ private:
         }
         ++inputs.accepted_in_window;
         inputs.last_received = *sequence;
-        inputs.queue.push_back({*sequence, *direction});
+        inputs.queue.push_back({*sequence, *direction, flags});
         if (inputs.queue.size() > limits_.max_queued) {
             inputs.queue.pop_front();  // keep latency bounded: the oldest goes
             metrics().increment("movement.queue_overflow");
@@ -156,7 +158,10 @@ private:
             // ITerrain answers for the tile that contains (x, y): ask for its centre.
             return !terrain || terrain->is_walkable(map_id, static_cast<float>(tile_x) + 0.5f, static_cast<float>(tile_y) + 0.5f);
         };
-        const float speed = visibility_->speed(player);
+        // Movement v2: slower in water (tile under the centre at the start of
+        // the tick), faster when running on land. Same rule as the client.
+        const bool swimming = terrain && terrain->is_swim_tile(map_id, player.position.x, player.position.y);
+        const float speed = movement::tick_speed(visibility_->speed(player), input.flags, swimming);
         const auto next = movement::step({player.position.x, player.position.y}, input.direction, speed, walkable);
 
         Position to = player.position;
