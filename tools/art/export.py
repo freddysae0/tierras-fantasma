@@ -42,6 +42,20 @@ GROUPS = {  # id prefix -> folder in client/assets
 }
 
 
+WALK_SHEET = (576, 256)      # 9 frames x 4 directions of 64 px: the LPC walk animation
+UNIVERSAL_LPC = (832, 1344)  # 13 columns x 21 rows of the universal LPC sheet
+WALK_ROW = 8                 # rows 8-11 of the universal sheet are the walk
+
+
+def to_universal_lpc(source, target) -> None:
+    """Character pieces only have the walk so far: place it where the universal
+    LPC sheet keeps it (rows 8-11), leaving the other animations transparent."""
+    from PIL import Image
+    sheet = Image.new("RGBA", UNIVERSAL_LPC)
+    sheet.alpha_composite(Image.open(source).convert("RGBA"), (0, WALK_ROW * 64))
+    sheet.save(target)
+
+
 def group_of(sprite_id: str) -> str:
     for prefix, folder in GROUPS.items():
         if sprite_id.startswith(prefix):
@@ -58,7 +72,11 @@ def export(report: dict) -> dict:
         folder = CLIENT_ASSETS / group_of(sprite_id)
         folder.mkdir(parents=True, exist_ok=True)
         for output in entry["outputs"]:
-            shutil.copyfile(BUILD / "png" / f"{output}.png", folder / f"{output}.png")
+            source = BUILD / "png" / f"{output}.png"
+            if sprite_id.startswith("char.") and (sprite.width, sprite.height) == WALK_SHEET:
+                to_universal_lpc(source, folder / f"{output}.png")
+            else:
+                shutil.copyfile(source, folder / f"{output}.png")
         base_outputs = sorted({o.split("#")[0] for o in entry["outputs"]})
         for output in base_outputs:
             manifest[output] = {
