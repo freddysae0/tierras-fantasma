@@ -19,6 +19,13 @@ S8. Que no se note la repetición: "Veo que hay texturas como por ejemplo la del
     Aceptación: cada terreno es una textura de 128 × 128 sin costuras (el mundo usa el trozo `x mod 4, y mod 4`), las transiciones continúan esa textura, los detalles pequeños son calcomanías esparcidas fuera de la rejilla, y en la hoja de revisión (mundo simulado con calcomanías) no se ve rejilla ni patrón de bandera. Comprobación: `python tools/art/review.py terrain` y revisión visual apuntada en el Log.
 S7. Producción por lotes, en el orden del catálogo ("Orden de producción"): cada lote se genera, pasa S3, pasa S4 y se hace commit.
     Aceptación: `catalog.py` muestra el avance; cada lote tiene su línea en Tasks con su commit.
+S9. Terminar todo el catálogo trabajando en paralelo (L16: "no te pares hasta que termines todos, absolutamente todos los assets"). Cada escritor de arte cumple estas reglas:
+    - **Ids y cantidades:** solo pinta filas de `docs/arte/catalogo-de-assets.md` de su tarea, con el `id` exacto. Variantes: `id@nombre` (por paleta con `variants:` dentro del sprite, o un sprite por dibujo distinto). Animaciones: fotogramas separados por `~~~` en el mismo sprite. El número de PNG debe cuadrar con la columna Uds (ver "Cómo se lee" en el catálogo).
+    - **Sus archivos, y solo esos:** un generador `tools/art/gen_<grupo>.py` (o varios con ese prefijo), sus sprites en `art/sprites/<grupo>/` y, si necesita colores nuevos, `art/palettes/<grupo>.json` con rampas de nombre propio (de oscuro a claro, sombras hacia el morado y luces hacia el amarillo). **No toca** `sprite.py`, `checks.py`, `build.py`, `review.py`, `canvas.py`, `catalog.py`, los tests, `lpc.json`, el catálogo ni los archivos de otros grupos: si necesita un cambio ahí, lo dice en su informe. No hace commits.
+    - **Estilo:** la guía de arte (`docs/arte/guia-de-arte.md`) y lo aprendido en el Log de este documento (L8, L13, L17: nada de líneas continuas que parezcan madera, nada de anillos, sombreado por bloques, contornos de un tono oscuro del propio color salvo en personajes y criaturas). Objetos que bloquean el paso: etiqueta `blocks` y `collision:` en la base. Sombras proyectadas: el color `shadow`.
+    - **Control de calidad:** `python tools/art/build.py <prefijo>` sin fallos y `python tools/art/review.py <prefijo>`; mira la hoja PNG de `art/build/review/` (con la herramienta de leer imágenes) junto a la referencia LPC y corrige hasta que esté a la altura. Cada pieza pasa las dos revisiones.
+    - **Informe final:** qué ids terminó (con su cuenta de PNG), qué decisiones de estilo tomó, qué cambios pide en archivos compartidos y qué quedó pendiente o dudoso.
+    Aceptación: `python tools/art/build.py` pasa entero y `python tools/art/catalog.py` llega al total.
 
 ## Tasks
 - T1 | S1 | principal: catálogo completo `docs/arte/catalogo-de-assets.md` y `tools/art/catalog.py` | hecho | commit: 7ca214a
@@ -35,6 +42,15 @@ S7. Producción por lotes, en el orden del catálogo ("Orden de producción"): c
 - T12 | S7 | principal: lote 7 · criaturas y piezas de personaje v0.1 | pendiente | commit: —
 - T13 | S7 | principal: lote 8 · efectos v0.1 | pendiente | commit: —
 - T15 | S8 | principal: texturas de 128 × 128, transiciones recortadas de ellas, calcomanías de suelo (`gen_decals.py`), campo arado nuevo y hoja de revisión como mundo simulado | hecho | commit: 00ec89e
+- T16 | S9 | escritor A: sección 2 del catálogo entera (naturaleza: árboles, arbustos, rocas, recursos `nature.*` y `node.*`), `gen_nature*.py` | en curso | commit: —
+- T17 | S9 | escritor B: secciones 3.1-3.3 (estilos de construcción modulares `build.*` y fortificaciones), `gen_build*.py` | en curso | commit: —
+- T18 | S9 | escritor C: secciones 3.4-3.5 (las Brechas `breach.*` y los objetos de pueblo y oficio `prop.*`), `gen_props*.py` | en curso | commit: —
+- T19 | S9 | escritor D1: iconos 5.1, 5.2, 5.5 y 5.6 (materiales, consumibles, herramientas, habilidades, clases, razas, profesiones, estados, marcadores), `gen_icons_items*.py` | en curso | commit: —
+- T20 | S9 | escritor D2: iconos 5.3 y 5.4 (armas y armaduras), `gen_icons_gear*.py` | en curso | commit: —
+- T21 | S9, S6 | escritor E: sección 6 (interfaz) y sección 9 (fuente, con el exportador BMFont `tools/art/export_font.py`), `gen_ui*.py` | en curso | commit: —
+- T22 | S9 | escritor F1: sección 4 (criaturas, monturas y mascotas), `gen_mobs*.py` | en curso | commit: —
+- T23 | S9 | escritor F2: sección 8 (efectos) y sección 7 (piezas de personaje), `gen_fx*.py` y `gen_char*.py` | en curso | commit: —
+- T24 | S9 | principal: terreno v0.2, v0.3 y + (texturas, transiciones, acantilados, cascada, escaleras, puente de piedra, calcomanías) e integración de los escritores | en curso | commit: —
 - T14 | S1-S7 | principal: exportar tilesets y hojas para Godot (`client/assets/`), cuando exista el proyecto del cliente | pendiente | commit: —
 
 ## Log
