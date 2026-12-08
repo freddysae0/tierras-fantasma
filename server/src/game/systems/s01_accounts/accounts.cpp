@@ -275,6 +275,43 @@ void AccountService::sanction(const SanctionRequest& request, SanctionCallback d
         });
 }
 
+// .desilenciar (19): ends the active mutes early. Same rules as muting:
+// permission account.mute and a target of a lower level; always audited.
+void AccountService::lift_mute(std::uint32_t actor, std::uint32_t target, SanctionCallback done) {
+    constexpr const char* permission = "account.mute";
+    const bool console = actor == 0;
+    if (!console && !has_permission(actor, permission)) {
+        deny(actor, permission, target, done);
+        return;
+    }
+    const std::uint8_t actor_level = console ? kConsoleLevel : access_level(actor);
+    const auto realm = static_cast<std::int32_t>(world_.settings().realm_id);
+    auto result = std::make_shared<SanctionResult>(SanctionResult::error);
+    world_.auth_db().post(
+        [actor, target, actor_level, realm, result](db::Database& db) {
+            const auto now = db::unix_now();
+            store::GmAction audit{actor, realm, permission, target, 0, false, "lift_mute"};
+            if (store::access_level(db, target, realm) >= actor_level) {
+                *result = SanctionResult::denied;
+                store::log_gm_action(db, audit, now);
+                return;
+            }
+            db::Transaction tx(db);
+            db.prepare("UPDATE account_mute SET active = 0 WHERE account_id = ?1 AND active = 1").bind(1, target).run();
+            audit.allowed = true;
+            audit.detail = "lift_mute lifted=" + std::to_string(db.changes());
+            store::log_gm_action(db, audit, now);
+            tx.commit();
+            *result = SanctionResult::ok;
+        },
+        [this, target, result, done] {
+            if (*result == SanctionResult::ok) {
+                if (auto it = cache_.find(target); it != cache_.end()) it->second.muted_until = 0;
+            }
+            if (done) done(*result);
+        });
+}
+
 void AccountService::lift_sanctions(std::uint32_t actor, std::uint32_t target, SanctionCallback done) {
     constexpr const char* permission = "account.unban";
     if (actor != 0 && !has_permission(actor, permission)) {

@@ -2,6 +2,7 @@
 
 #include "common/metrics.hpp"
 #include "game/core/contracts/s08_creatures.hpp"
+#include "game/core/contracts/s19_moderation.hpp"
 #include "game/core/game_events.hpp"
 #include "game/systems/s21_movement/move_inputs.hpp"
 #include "game/world.hpp"
@@ -248,9 +249,16 @@ void GridVisibility::evaluate(Player& viewer, Tracked& viewer_state, Entity& tar
     const bool known = viewer_state.known.contains(target.guid());
     const bool same_map = target.position.map_id == viewer.position.map_id;
     const float d = centre_distance(target.position, viewer.position);
-    if (!known && same_map && d <= settings_.radius) {
+    // An invisible GM (19) is out of sight for players who may not see it.
+    bool allowed = true;
+    if (target.guid().type() == GuidType::player) {
+        if (const auto* moderation = world_.services().get<IModeration>()) {
+            allowed = moderation->can_see(viewer, static_cast<const Player&>(target));
+        }
+    }
+    if (!known && allowed && same_map && d <= settings_.radius) {
         create_for(viewer, viewer_state, target);
-    } else if (known && (!same_map || d > settings_.radius + settings_.leave_margin)) {
+    } else if (known && (!allowed || !same_map || d > settings_.radius + settings_.leave_margin)) {
         destroy_for(viewer, viewer_state, target.guid());
     }
 }

@@ -8,6 +8,7 @@
 //      ticks, recalculates who sees what (SMSG_OBJECT_CREATE / DESTROY).
 #include "common/config.hpp"
 #include "common/metrics.hpp"
+#include "game/core/contracts/s19_moderation.hpp"
 #include "game/core/contracts/s22_terrain.hpp"
 #include "game/core/game_events.hpp"
 #include "game/systems/s21_movement/grid_visibility.hpp"
@@ -95,6 +96,11 @@ private:
         const auto direction = packet.payload.read_u8();
         if (!player || !sequence || !direction || *direction > movement::kMaxDirection) {
             metrics().increment("movement.inputs_rejected");
+            return;
+        }
+        // A player frozen by a GM (19) does not move.
+        if (const auto* moderation = world.services().get<IModeration>(); moderation && moderation->is_frozen(*player)) {
+            metrics().increment("movement.inputs_frozen");
             return;
         }
         auto& inputs = player->get_or_add<movement::MoveInputs>();
