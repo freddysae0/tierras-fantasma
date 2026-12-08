@@ -1,0 +1,82 @@
+{
+  "locale": "es-ES",
+  "notes": "Textos de las misiones de quests.json (title, details, objectives, completion y un texto por objetivo) y saludos de los PNJ que dan misiones (greetings, por entry de s08_creatures).",
+  "greetings": {
+    "101": "El camino no se vigila solo. ¿Vienes a echar una mano?",
+    "103": "Pasa, pasa, que fuera hace frío. Siempre hay algo que hacer en esta casa.",
+    "111": "Los muertos no duermen y nosotros tampoco. Habla rápido.",
+    "113": "Siéntate junto al fuego. Si buscas trabajo, a mí me sobra."
+  },
+  "quests": {
+    "1601": {
+      "title": "Lobos en los campos",
+      "details": "Desde que se rasgó el Velo, los lobos bajan del monte cada noche y ya se han llevado dos ovejas. Los labriegos no se atreven a salir a sembrar. Caza a esas bestias y vuelve a contármelo.",
+      "objectives": "Caza 6 lobos grises y vuelve con Tomás el Mesonero.",
+      "completion": "¡Por fin se podrá dormir! Toma, elige lo que mejor te venga para el camino.",
+      "objective_texts": ["Lobos grises cazados"]
+    },
+    "1602": {
+      "title": "Dientes como prueba",
+      "details": "El guardia de la entrada no se cree que los lobos estén menguando. Llévale unos cuantos dientes y que lo vea con sus propios ojos.",
+      "objectives": "Consigue 4 dientes de lobo astillados y llévaselos al Guardia del Sello.",
+      "completion": "Vaya, vaya. Parece que el mesonero no exageraba. Buen trabajo.",
+      "objective_texts": ["Dientes de lobo astillados"]
+    },
+    "1603": {
+      "title": "Bandidos en el camino",
+      "details": "Unos salteadores aprovechan el miedo a la peste para asaltar a los viajeros. Dales un escarmiento y avisa a Marta la Cerera, que espera una carreta de velas. Después vuelve a la posada.",
+      "objectives": "Derrota a 5 bandidos de los caminos, habla con Marta la Cerera y vuelve con Tomás el Mesonero.",
+      "completion": "Los caminos vuelven a ser nuestros. El Sello no olvida a quien lo defiende.",
+      "objective_texts": ["Bandidos de los caminos derrotados", "Habla con Marta la Cerera"]
+    },
+    "1604": {
+      "title": "Ronda de vigilancia",
+      "details": "Cada día aparecen más lobos junto a la empalizada. Haz una ronda y mantenlos a raya.",
+      "objectives": "Caza 8 lobos grises hoy y vuelve con el Guardia del Sello.",
+      "completion": "Otra noche tranquila gracias a ti. Mañana habrá más.",
+      "objective_texts": ["Lobos grises cazados"]
+    },
+    "1605": {
+      "title": "Refuerzos para el Faro Viejo",
+      "details": "Los trasgos se agolpan junto a la Brecha del Faro Viejo antes de la próxima batalla. Cada uno que caiga ahora es uno menos cuando suene la campana.",
+      "objectives": "Derrota a 6 trasgos de la Brecha y vuelve con el Guardia del Sello antes de que acabe el ciclo.",
+      "completion": "La defensa del Faro Viejo estará mejor preparada. Gracias.",
+      "objective_texts": ["Trasgos de la Brecha derrotados"]
+    },
+    "1611": {
+      "title": "Los que no descansan",
+      "details": "Los aparecidos de la peste vagan entre las tumbas y asustan a los vivos que aún nos sirven. Devuélvelos al polvo.",
+      "objectives": "Derrota a 6 aparecidos de la peste y vuelve con Oisín el del Hogar.",
+      "completion": "Más silencio en el cementerio. Escoge tu pago.",
+      "objective_texts": ["Aparecidos de la peste derrotados"]
+    },
+    "1612": {
+      "title": "Colmillos para el centinela",
+      "details": "El centinela quiere amuletos de colmillo para la guardia. Tráele dientes de lobo; los que veas, sirven.",
+      "objectives": "Consigue 4 dientes de lobo astillados y llévaselos al Centinela del Velo.",
+      "completion": "Servirán. La guardia te lo agradece.",
+      "objective_texts": ["Dientes de lobo astillados"]
+    },
+    "1613": {
+      "title": "Salteadores en la ruta",
+      "details": "Unos bandidos asaltan las caravanas de suministros. Acaba con ellos y avisa a Brígida de los Fardos de que la ruta está libre. Después vuelve al hogar.",
+      "objectives": "Derrota a 5 bandidos de los caminos, habla con Brígida de los Fardos y vuelve con Oisín el del Hogar.",
+      "completion": "El Velo recompensa a quien mantiene abiertos sus caminos.",
+      "objective_texts": ["Bandidos de los caminos derrotados", "Habla con Brígida de los Fardos"]
+    },
+    "1614": {
+      "title": "Guardia de la empalizada",
+      "details": "Los lobos rondan la empalizada cada día. Mantenlos lejos.",
+      "objectives": "Caza 8 lobos grises hoy y vuelve con el Centinela del Velo.",
+      "completion": "Bien. Vuelve mañana.",
+      "objective_texts": ["Lobos grises cazados"]
+    },
+    "1615": {
+      "title": "Refuerzos para la Niebla Roja",
+      "details": "Los trasgos se agolpan junto a la Brecha de la Niebla Roja antes de la próxima batalla. Mermarlos ahora nos dará ventaja.",
+      "objectives": "Derrota a 6 trasgos de la Brecha y vuelve con el Centinela del Velo antes de que acabe el ciclo.",
+      "completion": "La Niebla Roja resistirá mejor. Bien hecho.",
+      "objective_texts": ["Trasgos de la Brecha derrotados"]
+    }
+  }
+}
