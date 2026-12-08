@@ -19,26 +19,41 @@ S7. Privacidad: "Nunca registres el texto de los mensajes en logs ni métricas; 
     Aceptación: tras enviar mensajes conocidos, la salida de logs no los contiene (R42). Comprobación: `tf_tests.exe chat_privacy`.
 S8. Registro de moderación: "El registro de moderación es una decisión abierta en la spec: implementa lo que la spec diga para la v0.1, como mucho una retención corta en una tabla aparte, y apúntalo."
     Aceptación: cada mensaje aceptado o bloqueado se guarda en `characters.chat_moderation_log` y se purga a los N días (`Chat.ModerationLog.RetentionDays`, 30 por defecto, R40-R41) salvo los retenidos. Comprobación: `tf_tests.exe chat_moderation_log`.
-S9. Opcodes: "CMSG_MESSAGECHAT (tipo, destino, texto), SMSG_MESSAGECHAT (tipo, emisor guid, nombre, texto, canal), SMSG_CHAT_ERROR (enum: jugador no encontrado, silenciado, demasiado rápido, ignorado…), CMSG_JOIN_CHANNEL/LEAVE y SMSG_SYSTEM_MESSAGE."
-    Aceptación: `shared/protocol/opcodes/14-chat.json` en `0x0E00-0x0EFF`, generados con `gen.py`; tests de aceptado, rechazado por estado y datos inválidos.
+S9. Opcodes: "CMSG_MESSAGECHAT (tipo, destino, texto), SMSG_MESSAGECHAT (tipo, emisor guid, nombre, texto, canal), SMSG_CHAT_ERROR (enum: jugador no encontrado, silenciado, demasiado rápido, ignorado…), CMSG_JOIN_CHANNEL/LEAVE y SMSG_SYSTEM_MESSAGE." Corrección del coordinador (L2): "El cliente ya tiene una propuesta provisional: MESSAGECHAT en los dos sentidos, PLAYER_NOT_AVAILABLE, RESTRICTED, CHAT_REPORT y SERVER_MESSAGE. Si encaja con tu spec, usa esos nombres, en tu rango 0x0E00-0x0EFF."
+    Aceptación: `shared/protocol/opcodes/14-chat.json` en `0x0E00-0x0EFF` con los nombres de la spec y del cliente (`SMSG_CHAT_PLAYER_NOT_AVAILABLE`, `SMSG_CHAT_RESTRICTED`, `SMSG_SERVER_MESSAGE`), generados con `gen.py`; tests de aceptado, rechazado por estado y datos inválidos.
 S10. Observabilidad: eventos `chat.message_accepted` (`chat_type`, `length_bucket`, `filter_result`, `recipient_count`, `garbled_recipients`, `duration_us`), `chat.message_rejected` (`chat_type`, `reason`), `chat.moderation_log_purged` (`rows_deleted`); contadores `chat.messages.<tipo>`, `chat.rejected.<motivo>`; evento compartido `ChatMessageSent` sin texto.
 
 ## Tasks
-- T1 | S9 | principal: opcodes de 14-chat.json, gen.py, documento ODD | pendiente | commit: —
-- T2 | S2-S3 | principal: texto (limpieza UTF-8, longitud, normalización), idioma y filtro, con tests unitarios | pendiente | commit: —
-- T3 | S1, S3, S7 | principal: sistema, IChat, decir/gritar/emote/facción/susurro, límites de ritmo, tests con TestWorld | pendiente | commit: —
-- T4 | S1, S4-S6 | principal: grupo, hermandad, canales, silencio, cuentas protegidas y comandos con falsos de ISocial, IZones, ICommands e IChatModeration | pendiente | commit: —
-- T5 | S8, S10 | principal: registro de moderación con purga | pendiente | commit: —
-- T6 | todas | principal: spec actualizada, estado "implementado (v0.1)", todo en verde | pendiente | commit: —
+- T1 | S9 | principal: opcodes de 14-chat.json, gen.py, documento ODD | hecho | commit: 4a0c33e
+- T2 | S2-S3 | principal: texto (limpieza UTF-8, longitud, normalización), idioma y filtro, con tests unitarios | hecho | commit: e5041fc
+- T3 | S1, S3, S7 | principal: sistema, IChat, decir/gritar/emote/facción/susurro, límites de ritmo, tests con TestWorld | hecho | commit: e5041fc
+- T4 | S1, S4-S6 | principal: grupo, hermandad, canales, silencio, cuentas protegidas y comandos con falsos de ISocial, IZones, ICommands e IAccounts | hecho | commit: e5041fc
+- T5 | S8, S10 | principal: registro de moderación con purga | hecho | commit: e5041fc
+- T6 | todas | principal: spec actualizada, estado "implementado (v0.1)", todo en verde | hecho | commit: (este, docs)
 
 ## Cambios fuera de mi sistema
-- (se rellena durante la implementación)
+Todos añadidos al final y con implementación por defecto (no rompen a los dueños ni a sus falsos):
+- `contracts/s01_accounts.hpp` (`IAccounts`): `muted_until(account_id)` (segundos unix del fin del silencio, 0 = sin silencio) e `is_protected(account_id)` (marca B3). **01 debe sobrescribirlos**: tiene `muted_until` en su caché y la marca podría ir en `account.flags`. El silencio se consulta aquí y no en 19, porque 01 ya lo guarda.
+- `contracts/s15_social.hpp` (`ISocial`): `guild_members(guild_id)`, por defecto vacío. **15 debe sobrescribirlo** para que funcione el chat de hermandad.
+- `contracts/s17_zones.hpp` (`ZoneInfo`): campo `capital` (false por defecto). **17 debe marcar las capitales** para que funcione Comercio.
+- `contracts/s14_chat.hpp` (`IChat`, mío): `send_defense(zone_id, faction, text)` con cuerpo vacío por defecto, para que el falso de 18 siga compilando. 18 puede usarlo para los avisos de la Brecha.
+- Opcodes nuevos en `shared/protocol/opcodes/14-chat.json` (`0x0E00-0x0E07`) y los generados `server/src/common/opcodes.hpp` y `client/net/opcodes.gd`.
 
 ## Peticiones al cliente
-- (se rellena durante la implementación)
+- **Ventana de chat**: pestañas o colores por tipo (decir, gritar, emote, susurro y su copia `WHISPER_INFORM` «Para X:», grupo, hermandad, facción y cada canal fijo por `channel_id`: 1 General, 2 Comercio, 3 Defensa, 4 Buscar grupo); campo de entrada con los comandos con barra de la spec (`/s`, `/d`, `/y`, `/g`, `/w`, `/su`, `/r`, `/f`, `/me`, `/e`, `/p`, `/h`, `/1`…`/4`) traducidos a `CMSG_MESSAGECHAT`; `/r` = susurro con `target_name` vacío.
+- Emote libre: mostrar «<nombre> <texto>». Con `language_garbled = 1` el texto ya viene convertido (no traducir nada).
+- `SMSG_CHAT_RESTRICTED`: un texto por motivo, con los segundos de `seconds_left` en silenciado y demasiado rápido. `SMSG_CHAT_PLAYER_NOT_AVAILABLE`: «<nombre> no está disponible» (sin más detalle).
+- `SMSG_SERVER_MESSAGE`: texto amarillo; `SERVER_MSG_DEFENSE` en la pestaña de Defensa.
+- `SMSG_CHANNEL_NOTIFY`: lista de canales unidos (llega `CHANNEL_JOINED` por canal al entrar al mundo) y aviso al cambiar de zona; botones de unirse y salir (`CMSG_JOIN_CHANNEL`, `CMSG_LEAVE_CHANNEL`).
+- Las líneas que empiezan por `.` se envían tal cual como decir: el servidor decide si es un comando.
+- `CMSG_CHAT_REPORT` todavía no existe en el servidor: no enviarlo.
 
 ## Pendiente
-- (se rellena al cerrar)
+- Reportes y silencio automático (R37-R39), tabla `chat_moderation_recipient`, lectura auditada del registro (R43, con 19).
+- Emotes predefinidos (R32-R33), `/tirar` (R34), ausente y ocupado (R35), enlaces de objetos (R23), personajes nuevos (R27), susurros masivos (R26), marca `[GM]` (R45), fantasmas.
+- Persistir los canales abandonados; recargar el filtro sin reiniciar; normalización NFC.
 
 ## Log
 L1. Petición original, palabra por palabra (extracto del sistema): "=== TU SISTEMA: 14 · Chat (docs/sistemas/14-chat.md), carpeta s14_chat === Implementa IChat (contracts/s14_chat.hpp). **Canales:** decir y gritar por radio (IVisibility::players_near); emote; susurro (sin cruzar facciones; consulta ISocial::is_ignoring); grupo y hermandad, que dependen de ISocial (si no existe, no disponible); canales de zona y de comercio por facción (IZones si existe); mensajes de sistema. **Reglas:** Idioma entre facciones (decisión B9): la otra facción no entiende decir, gritar ni emotes libres. Ofusca el texto de forma determinista. Antiinundación por jugador. Longitud máxima. Filtro de caracteres de control. Silencio (mute): consulta un servicio de moderación. Añade al contrato de 19 o al tuyo lo necesario y apúntalo. Protección de menores: respeta una marca de cuenta protegida si existe (B3), con susurros solo entre amigos mutuos vía ISocial::are_friends. Las líneas que empiezan por "." son comandos: pásalas a ICommands::execute (sistema 19). Si devuelve false, trátalas como chat normal o error. Nunca registres el texto de los mensajes en logs ni métricas; ChatMessageSent no lleva texto. El registro de moderación es una decisión abierta en la spec: implementa lo que la spec diga para la v0.1, como mucho una retención corta en una tabla aparte, y apúntalo. **Opcodes** en shared/protocol/opcodes/14-chat.json (0x0E00-0x0EFF): CMSG_MESSAGECHAT (tipo, destino, texto), SMSG_MESSAGECHAT (tipo, emisor guid, nombre, texto, canal), SMSG_CHAT_ERROR (enum: jugador no encontrado, silenciado, demasiado rápido, ignorado…), CMSG_JOIN_CHANNEL/LEAVE y SMSG_SYSTEM_MESSAGE. Apunta en "Peticiones al cliente" la ventana de chat."
+L2. Mensaje del coordinador tras un corte por límite de uso: "Revisa tu worktree con git status y git log; si existe, continúa y luego haz rebase sobre la punta actual de feature/esqueleto-del-servidor (ya tiene 01-10 salvo 08, 18, 21, 22 y 24). [...] El 01 da IAccounts (contracts/s01_accounts.hpp) con silencios (mute) y niveles de acceso: úsalo para is_muted y para la marca de cuenta protegida si existe. El 21 da IVisibility::players_near para decir y gritar. El 19 (ICommands) y el 15 (ISocial) llegan después: usa comprobación de nullptr. El cliente ya tiene una propuesta provisional: MESSAGECHAT en los dos sentidos, PLAYER_NOT_AVAILABLE, RESTRICTED, CHAT_REPORT y SERVER_MESSAGE. Si encaja con tu spec, usa esos nombres, en tu rango 0x0E00-0x0EFF." Como aún no había commits, la rama se movió a la punta nueva y los opcodes se renombraron a los de la spec y el cliente (SMSG_CHAT_ERROR pasa a SMSG_CHAT_PLAYER_NOT_AVAILABLE + SMSG_CHAT_RESTRICTED; SMSG_SYSTEM_MESSAGE pasa a SMSG_SERVER_MESSAGE). El silencio y la marca protegida se piden a IAccounts (01) en vez de a un servicio nuevo de 19. CMSG_CHAT_REPORT queda fuera: los reportes no entran en este alcance.
+L3. Registro de moderación: la spec decide para la v0.1 una tabla aparte con retención de 30 días configurable (R40-R41); se implementa así, sin tabla de receptores ni reportes.
