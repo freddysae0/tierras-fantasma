@@ -1,0 +1,14 @@
+{
+  "notes": "Objetos fijos del mundo generado (docs/sistemas/22-generacion-del-mundo.md), compartidos por servidor y cliente. id = el kind que viaja en objects de SMSG_CHUNK_DATA; no se cambia el id de un objeto existente. code = el del catálogo de arte (object.<code>). blocks: si impedirá el paso (v0.2; en la v0.1 ningún objeto bloquea). color: minimapa y dibujo provisional.",
+  "objects": [
+    { "id": 1, "code": "tree_oak", "blocks": true, "color": "3f6b2a" },
+    { "id": 2, "code": "tree_pine", "blocks": true, "color": "2f5233" },
+    { "id": 3, "code": "tree_dead", "blocks": true, "color": "6b5a45" },
+    { "id": 4, "code": "tree_birch", "blocks": true, "color": "8fae6a" },
+    { "id": 5, "code": "bush", "blocks": false, "color": "4f7f35" },
+    { "id": 6, "code": "rock_small", "blocks": false, "color": "8a8680" },
+    { "id": 7, "code": "rock_large", "blocks": true, "color": "6e6a66" },
+    { "id": 8, "code": "reeds", "blocks": false, "color": "8c9a4a" },
+    { "id": 9, "code": "cactus_scrub", "blocks": false, "color": "9a8f4a" }
+  ]
+}

@@ -38,7 +38,7 @@ Todo lo que tiene que tener Tierras Fantasma (20 specs, 692 requisitos) para ser
 | 20 | Progresión extra: logros, títulos, clasificaciones, mazmorras, eventos | [20-progresion-extra.md](20-progresion-extra.md) | v0.3 y más adelante | varios |
 | **Base técnica** (specs pendientes) | | | | |
 | 21 | Movimiento y visibilidad en el servidor: simulación de entradas, colisiones, reconciliación, rejilla de celdas, radio de visión, envío por diferencias | [21-movimiento-y-visibilidad.md](21-movimiento-y-visibilidad.md) | v0.1 | esqueleto, 22 |
-| 22 | Generación del mundo por semilla: capas, trozos de 64 × 64, envío al cliente, cambios de los jugadores | pendiente (diseño en [`idea.md`](../diseno/idea.md) y [`multijugador.md`](../arquitectura/multijugador.md)) | v0.1 | esqueleto |
+| 22 | Generación del mundo por semilla: capas, trozos de 64 × 64, envío al cliente, regiones, puntos de interés, cambios de los jugadores | [22-generacion-del-mundo.md](22-generacion-del-mundo.md) | v0.1 (un continente) · v0.2 (cambios de los jugadores) | esqueleto |
 | 23 | Protocolo de red: transporte ENet, canales, cifrado, cabecera, catálogo de opcodes y versionado | pendiente (la parte compartida ya existe: [`shared/protocol/`](../../shared/)) | v0.1 | esqueleto |
 | 24 | Persistencia: bases de datos, migraciones, guardado periódico y transacciones | pendiente | v0.1 | esqueleto |
 | 25 | Mascotas y ayudantes (cazador, brujo) | pendiente | v0.2 | 05, 06, 08 |
