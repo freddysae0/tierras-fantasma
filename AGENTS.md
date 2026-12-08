@@ -8,7 +8,7 @@ Instrucciones para cualquier agente de IA (Claude Code, OpenCode…) que trabaje
 
 Se construye en público, con agentes, como hilo conductor de un curso de YouTube sobre ingeniería de software ("Software Engineer Senior en 2027"), y lo juega la comunidad del canal. El código tiene que ser **legible**: es material del curso.
 
-**Estado actual: diseño.** Todavía no hay código. `client/`, `server/`, `art/` y `tools/` están vacíos salvo su README.
+**Estado actual:** esqueletos. El servidor (`server/`, `tools/server.ps1`) y el cliente (`client/`, `tools/client.ps1`) arrancan, tienen tests y comparten el protocolo (`shared/protocol/`). Todavía no hay juego: ni cuentas reales, ni mundo, ni arte.
 
 ## Dónde está cada cosa
 
