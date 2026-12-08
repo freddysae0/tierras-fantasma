@@ -129,6 +129,7 @@ def transition_panel(outputs: list[str]) -> Image.Image:
 
 
 LPC_BODY = REPO / "art" / "lpc" / "sheets" / "body_type" / "body_male.png"
+LPC_HEAD = REPO / "art" / "lpc" / "sheets" / "head" / "heads_human_male_male.png"
 
 
 def sheet_preview(name: str, image: Image.Image) -> Image.Image:
@@ -141,6 +142,8 @@ def sheet_preview(name: str, image: Image.Image) -> Image.Image:
     if name.startswith("char.") and image.size in ((576, 256), (832, 1344)):
         walk_top = 0 if image.size == (576, 256) else 8 * 64
         body = Image.open(LPC_BODY).convert("RGBA") if LPC_BODY.exists() else None
+        if body is not None and LPC_HEAD.exists():  # the LPC head is a separate layer
+            body.alpha_composite(Image.open(LPC_HEAD).convert("RGBA"))
         strip = Image.new("RGBA", (4 * 64, 64))
         for direction in range(4):
             box = (0, walk_top + direction * 64, 64, walk_top + direction * 64 + 64)
