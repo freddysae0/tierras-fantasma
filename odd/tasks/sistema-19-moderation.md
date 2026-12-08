@@ -37,7 +37,7 @@ S9. Observabilidad: eventos `gm.command` (command, actor_level, result), `ticket
 - `auth/19_001_moderation.sql`: permisos del 19 en `access_permission` (ids 1900-1915) y sus niveles en `access_level_permission`, más `(1, character.teleport)` porque la tabla de comandos de la spec 19 pone `.ir` y `.tele` en nivel 1. Tabla propia `account_warning`. Triggers que hacen `gm_action_log` de solo añadir (sin UPDATE; DELETE solo de filas de más de 2 años). **No se duplican** las tablas del 01.
 ## Peticiones a otros sistemas
 - 01: implementar `IAccounts::lift_mute`.
-- 14 (chat): llamar a `ICommands::execute` con las líneas que empiezan por `.`; si devuelve true, no entregar como chat ni repetir la salida (el 19 ya envía `SMSG_GM_COMMAND_RESULT`). `IModeration::is_gm_mode` para la marca `[GM]` y `open_system_ticket("auto_report", …)` al silenciar automáticamente (R25 de 19, R39 de 14).
+- 14 (chat): ya llama a `ICommands::execute` y enseña la salida inmediata; falta `IModeration::is_gm_mode` para la marca `[GM]` y `open_system_ticket("auto_report", …)` al silenciar automáticamente (R25 de 19, R39 de 14).
 - 05 (combate): no dañar ni dejar atacar a jugadores en modo GM (`IModeration::is_gm_mode`).
 - 21 (visibilidad): no enviar a jugadores un GM invisible (`IModeration::can_see`); no mover a un jugador congelado (`is_frozen`).
 - 18, 11, 15: rechazar Brecha, comercio y grupo a cuentas en modo GM (R16).

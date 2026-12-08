@@ -43,10 +43,11 @@ public:
 };
 
 // --- Added by system 19 ------------------------------------------------------
-// ICommands::execute also sends the output to the session as
-// SMSG_GM_COMMAND_RESULT (or prints it on the console): callers (14) must not
-// echo it again. With session == nullptr the line comes from the server
-// console, which has kConsoleAccessLevel (above every account level).
+// ICommands::execute returns the output for the caller to show (14: a server
+// message). Answers that need the database arrive later, sent by 19 itself as
+// SMSG_GM_COMMAND_RESULT. With session == nullptr the line comes from the
+// server console, which has kConsoleAccessLevel (above every account level)
+// and gets its answers printed by 19.
 // Levels, permissions, mutes, sanctions and the audit table belong to 01
 // (IAccounts); 19 only decides which command needs which permission.
 inline constexpr std::uint8_t kConsoleAccessLevel = 4;

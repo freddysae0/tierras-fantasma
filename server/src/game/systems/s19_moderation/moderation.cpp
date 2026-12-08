@@ -246,7 +246,7 @@ bool Moderation::execute(std::string_view line, CommandContext& context, std::st
         log::info("gm.command", {{"command", command ? command->name : "unknown"},
                                  {"actor_level", static_cast<int>(context.access_level)},
                                  {"result", "denied"}});
-        send_command_result(session_id, words[0], 1 /* GM_COMMAND_UNKNOWN */, output);
+        if (console) send_command_result(0, words[0], 1 /* GM_COMMAND_UNKNOWN */, output);
         return true;
     }
 
@@ -268,7 +268,9 @@ bool Moderation::execute(std::string_view line, CommandContext& context, std::st
     log::info("gm.command", {{"command", command->name},
                              {"actor_level", static_cast<int>(context.access_level)},
                              {"result", result}});
-    if (!output.empty()) send_command_result(session_id, command->name, context.failed ? 2 : 0, output);
+    // In game the caller (14) shows the output; only the console prints it here.
+    // Answers that arrive later (reply_later) go as SMSG_GM_COMMAND_RESULT.
+    if (console && !output.empty()) send_command_result(0, command->name, context.failed ? 2 : 0, output);
     current_command_.clear();
     current_session_ = 0;
     return true;

@@ -188,9 +188,8 @@ TF_TEST(s19_execute_without_permission_answers_unknown_and_audits_denied) {
         TF_CHECK(!f.accounts->audit[0].allowed);
         TF_CHECK_EQ(f.accounts->audit[0].permission, std::string("account.ban"));
     }
-    auto packet = mod_client.expect(Opcode::SMSG_GM_COMMAND_RESULT);
-    TF_CHECK(packet.has_value());
-    if (packet) TF_CHECK_EQ(gm_result_text(*packet), std::string("Comando desconocido."));
+    // The caller (14) shows the output: 19 sends nothing itself for immediate answers.
+    TF_CHECK_EQ(mod_client.count(Opcode::SMSG_GM_COMMAND_RESULT), 0u);
 }
 
 TF_TEST(s19_registry_other_system_command_and_aliases) {

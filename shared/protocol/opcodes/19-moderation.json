@@ -109,7 +109,7 @@
     {
       "opcode": "0x1321", "name": "SMSG_GM_COMMAND_RESULT", "direction": "server_to_client", "state": "in_world",
       "fields": [{"name": "command", "type": "string"}, {"name": "result", "type": "u8", "enum": "GmCommandResult"}, {"name": "text", "type": "string"}],
-      "doc": "Resultado de un comando de GM enviado por el chat; solo lo ve quien lo ejecutó."
+      "doc": "Respuesta diferida de un comando de GM (la que necesita la base de datos: .info, .sanciones, sanciones a desconectados...); la inmediata llega como mensaje del servidor del chat. Solo la ve quien lo ejecutó."
     },
     {
       "opcode": "0x1322", "name": "SMSG_SANCTION_NOTICE", "direction": "server_to_client", "state": "in_world",
