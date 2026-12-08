@@ -119,6 +119,41 @@ enum class ObjectType : std::uint8_t {
     OBJECT_GAMEOBJECT = 3,
 };
 
+// Qué abre cada opción del menú de un PNJ (gossip_menu.action). La ventana la abre el sistema dueño (11, 06, 10, 17, 07, 16, 13) al recibir el evento GossipOptionSelected.
+enum class GossipAction : std::uint8_t {
+    GOSSIP_ACTION_CLOSE = 0,
+    GOSSIP_ACTION_OPEN_VENDOR = 1,
+    GOSSIP_ACTION_OPEN_TRAINER = 2,
+    GOSSIP_ACTION_OPEN_BANK = 3,
+    GOSSIP_ACTION_BIND_HOME = 4,
+    GOSSIP_ACTION_SPIRIT_HEAL = 5,
+    GOSSIP_ACTION_QUEST_LIST = 6,
+    GOSSIP_ACTION_OPEN_PROFESSION_TRAINER = 7,
+    GOSSIP_ACTION_OPEN_AUCTION = 8,
+    GOSSIP_ACTION_OPEN_BATTLEMASTER = 9,
+    GOSSIP_ACTION_OPEN_FLIGHT_MASTER = 10,
+    GOSSIP_ACTION_TEXT = 11,
+};
+
+// Por qué el servidor no abre la conversación con un PNJ (R18).
+enum class GossipFailure : std::uint8_t {
+    GOSSIP_FAILED_NOT_FOUND = 0,
+    GOSSIP_FAILED_TOO_FAR = 1,
+    GOSSIP_FAILED_WRONG_FACTION = 2,
+    GOSSIP_FAILED_DEAD = 3,
+    GOSSIP_FAILED_NPC_BUSY = 4,
+    GOSSIP_FAILED_NO_SERVICE = 5,
+    GOSSIP_FAILED_INVALID_OPTION = 6,
+};
+
+// Reacción de una criatura que el cliente enseña (el "!" de agresión, huida, evasión, petición de ayuda).
+enum class AiReaction : std::uint8_t {
+    AI_REACTION_AGGRO = 0,
+    AI_REACTION_FLEE = 1,
+    AI_REACTION_EVADE = 2,
+    AI_REACTION_CALL_HELP = 3,
+};
+
 // Motivo de SMSG_INVENTORY_ERROR (10-inventario-y-equipo.md, R25). Los textos para el jugador van en la tabla de textos del cliente.
 enum class InventoryError : std::uint8_t {
     INV_ITEM_NOT_FOUND = 0,
@@ -222,6 +257,14 @@ enum class Opcode : std::uint16_t {
     SMSG_MOVE_UPDATE = 0x0062,  // worldserver · guid:u64, x:f32, y:f32, facing:u8, moving:u8, server_tick:u32
     CMSG_MOVE_INPUT = 0x0070,  // worldserver · sequence:u32, direction:u8
     SMSG_MOVE_ACK = 0x0071,  // worldserver · sequence:u32, x:f32, y:f32, speed:f32
+    CMSG_CREATURE_QUERY = 0x0800,  // worldserver · entry:u32
+    SMSG_CREATURE_QUERY_RESPONSE = 0x0801,  // worldserver · entry:u32, found:u8, name:string, subname:string, creature_type:u8, family:string, rank:u8, sprite_key:string, combat_radius:f32, npc_flags:u32
+    SMSG_AI_REACTION = 0x0802,  // worldserver · guid:u64, reaction:AiReaction
+    CMSG_GOSSIP_HELLO = 0x0810,  // worldserver · npc_guid:u64
+    SMSG_GOSSIP_MENU = 0x0811,  // worldserver · npc_guid:u64, text_key:string, options:[index:u8, action:GossipAction, text_key:string]
+    CMSG_GOSSIP_SELECT_OPTION = 0x0812,  // worldserver · npc_guid:u64, option_index:u8
+    SMSG_GOSSIP_CLOSE = 0x0813,  // worldserver · npc_guid:u64
+    SMSG_GOSSIP_FAILED = 0x0814,  // worldserver · npc_guid:u64, reason:GossipFailure
     CMSG_ITEM_QUERY = 0x0900,  // worldserver · entry:u32
     SMSG_ITEM_QUERY_RESPONSE = 0x0901,  // worldserver · entry:u32, found:u8, name:string, description:string, quality:u8, item_class:u8, item_subclass:u8, inventory_type:u8, item_level:u16, required_level:u8, allowed_classes:u32, allowed_races:u32, bonding:u8, max_stack:u32, max_count:u16, unique_equipped:u8, bag_slots:u8, buy_price:u32, sell_price:u32, armor:u32, block:u32, damage_min:u32, damage_max:u32, weapon_speed_ms:u32, max_durability:u32, stats:[type:u8, value:i32], icon_key:string, display_id:u32, flags:u32
     SMSG_ITEM_INSTANCE_DATA = 0x0902,  // worldserver · item_guid:u64, entry:u32, count:u32, durability:u32, max_durability:u32, bound:u8, charges:u16, creator_guid:u64
@@ -281,6 +324,14 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::SMSG_MOVE_UPDATE: return 2;
         case Opcode::CMSG_MOVE_INPUT: return 2;
         case Opcode::SMSG_MOVE_ACK: return 2;
+        case Opcode::CMSG_CREATURE_QUERY: return 2;
+        case Opcode::SMSG_CREATURE_QUERY_RESPONSE: return 2;
+        case Opcode::SMSG_AI_REACTION: return 2;
+        case Opcode::CMSG_GOSSIP_HELLO: return 2;
+        case Opcode::SMSG_GOSSIP_MENU: return 2;
+        case Opcode::CMSG_GOSSIP_SELECT_OPTION: return 2;
+        case Opcode::SMSG_GOSSIP_CLOSE: return 2;
+        case Opcode::SMSG_GOSSIP_FAILED: return 2;
         case Opcode::CMSG_ITEM_QUERY: return 2;
         case Opcode::SMSG_ITEM_QUERY_RESPONSE: return 2;
         case Opcode::SMSG_ITEM_INSTANCE_DATA: return 2;
@@ -340,6 +391,14 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::SMSG_MOVE_UPDATE: return "SMSG_MOVE_UPDATE";
         case Opcode::CMSG_MOVE_INPUT: return "CMSG_MOVE_INPUT";
         case Opcode::SMSG_MOVE_ACK: return "SMSG_MOVE_ACK";
+        case Opcode::CMSG_CREATURE_QUERY: return "CMSG_CREATURE_QUERY";
+        case Opcode::SMSG_CREATURE_QUERY_RESPONSE: return "SMSG_CREATURE_QUERY_RESPONSE";
+        case Opcode::SMSG_AI_REACTION: return "SMSG_AI_REACTION";
+        case Opcode::CMSG_GOSSIP_HELLO: return "CMSG_GOSSIP_HELLO";
+        case Opcode::SMSG_GOSSIP_MENU: return "SMSG_GOSSIP_MENU";
+        case Opcode::CMSG_GOSSIP_SELECT_OPTION: return "CMSG_GOSSIP_SELECT_OPTION";
+        case Opcode::SMSG_GOSSIP_CLOSE: return "SMSG_GOSSIP_CLOSE";
+        case Opcode::SMSG_GOSSIP_FAILED: return "SMSG_GOSSIP_FAILED";
         case Opcode::CMSG_ITEM_QUERY: return "CMSG_ITEM_QUERY";
         case Opcode::SMSG_ITEM_QUERY_RESPONSE: return "SMSG_ITEM_QUERY_RESPONSE";
         case Opcode::SMSG_ITEM_INSTANCE_DATA: return "SMSG_ITEM_INSTANCE_DATA";

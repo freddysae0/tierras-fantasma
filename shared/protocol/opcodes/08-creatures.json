@@ -1,0 +1,147 @@
+{
+  "system": "08 · Criaturas y PNJ (docs/sistemas/08-criaturas-y-pnj.md)",
+  "range": ["0x0800", "0x08FF"],
+  "enums": {
+    "GossipAction": {
+      "type": "u8",
+      "doc": "Qué abre cada opción del menú de un PNJ (gossip_menu.action). La ventana la abre el sistema dueño (11, 06, 10, 17, 07, 16, 13) al recibir el evento GossipOptionSelected.",
+      "values": [
+        "GOSSIP_ACTION_CLOSE",
+        "GOSSIP_ACTION_OPEN_VENDOR",
+        "GOSSIP_ACTION_OPEN_TRAINER",
+        "GOSSIP_ACTION_OPEN_BANK",
+        "GOSSIP_ACTION_BIND_HOME",
+        "GOSSIP_ACTION_SPIRIT_HEAL",
+        "GOSSIP_ACTION_QUEST_LIST",
+        "GOSSIP_ACTION_OPEN_PROFESSION_TRAINER",
+        "GOSSIP_ACTION_OPEN_AUCTION",
+        "GOSSIP_ACTION_OPEN_BATTLEMASTER",
+        "GOSSIP_ACTION_OPEN_FLIGHT_MASTER",
+        "GOSSIP_ACTION_TEXT"
+      ]
+    },
+    "GossipFailure": {
+      "type": "u8",
+      "doc": "Por qué el servidor no abre la conversación con un PNJ (R18).",
+      "values": [
+        "GOSSIP_FAILED_NOT_FOUND",
+        "GOSSIP_FAILED_TOO_FAR",
+        "GOSSIP_FAILED_WRONG_FACTION",
+        "GOSSIP_FAILED_DEAD",
+        "GOSSIP_FAILED_NPC_BUSY",
+        "GOSSIP_FAILED_NO_SERVICE",
+        "GOSSIP_FAILED_INVALID_OPTION"
+      ]
+    },
+    "AiReaction": {
+      "type": "u8",
+      "doc": "Reacción de una criatura que el cliente enseña (el \"!\" de agresión, huida, evasión, petición de ayuda).",
+      "values": [
+        "AI_REACTION_AGGRO",
+        "AI_REACTION_FLEE",
+        "AI_REACTION_EVADE",
+        "AI_REACTION_CALL_HELP"
+      ]
+    }
+  },
+  "opcodes": [
+    {
+      "opcode": "0x0800",
+      "name": "CMSG_CREATURE_QUERY",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        { "name": "entry", "type": "u32" }
+      ],
+      "doc": "El cliente pide la plantilla de una criatura la primera vez que ve su template_id (SMSG_OBJECT_CREATE) y la guarda en caché. Máximo 20 por segundo y sesión."
+    },
+    {
+      "opcode": "0x0801",
+      "name": "SMSG_CREATURE_QUERY_RESPONSE",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        { "name": "entry", "type": "u32" },
+        { "name": "found", "type": "u8" },
+        { "name": "name", "type": "string" },
+        { "name": "subname", "type": "string" },
+        { "name": "creature_type", "type": "u8" },
+        { "name": "family", "type": "string" },
+        { "name": "rank", "type": "u8" },
+        { "name": "sprite_key", "type": "string" },
+        { "name": "combat_radius", "type": "f32" },
+        { "name": "npc_flags", "type": "u32" }
+      ],
+      "doc": "Plantilla de una criatura. found = 0 si no existe (el resto va vacío). rank: 0 normal, 1 élite, 2 élite rara, 3 jefe, 4 rara (marco del retrato). creature_type: 0 bestia, 1 humanoide, 2 no muerto, 3 espíritu, 4 elemental, 5 gigante, 6 bicho."
+    },
+    {
+      "opcode": "0x0802",
+      "name": "SMSG_AI_REACTION",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        { "name": "guid", "type": "u64" },
+        { "name": "reaction", "type": "u8", "enum": "AiReaction" }
+      ],
+      "doc": "Una criatura reacciona: entra en combate, huye, evade o pide ayuda. Se envía a los jugadores que la ven."
+    },
+    {
+      "opcode": "0x0810",
+      "name": "CMSG_GOSSIP_HELLO",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        { "name": "npc_guid", "type": "u64" }
+      ],
+      "doc": "Hablar con un PNJ (clic derecho). R18: vivo (o en ánima ante la plañidera), de su facción o neutral, a 4 casillas o menos, el PNJ tiene algún oficio y no está en combate. Máximo 2 por segundo. Respuesta: SMSG_GOSSIP_MENU o SMSG_GOSSIP_FAILED."
+    },
+    {
+      "opcode": "0x0811",
+      "name": "SMSG_GOSSIP_MENU",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        { "name": "npc_guid", "type": "u64" },
+        { "name": "text_key", "type": "string" },
+        { "name": "options", "type": "array", "of": [
+          { "name": "index", "type": "u8" },
+          { "name": "action", "type": "u8", "enum": "GossipAction" },
+          { "name": "text_key", "type": "string" }
+        ] }
+      ],
+      "doc": "Menú de conversación del PNJ: un saludo y las opciones de sus oficios (npc_flags) más las de su gossip_menu. Los textos son claves de la tabla de textos del cliente."
+    },
+    {
+      "opcode": "0x0812",
+      "name": "CMSG_GOSSIP_SELECT_OPTION",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        { "name": "npc_guid", "type": "u64" },
+        { "name": "option_index", "type": "u8" }
+      ],
+      "doc": "El jugador elige una opción del último menú que recibió de ese PNJ. Se repite R18. La ventana la abre el sistema dueño de la acción; CLOSE cierra el menú."
+    },
+    {
+      "opcode": "0x0813",
+      "name": "SMSG_GOSSIP_CLOSE",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        { "name": "npc_guid", "type": "u64" }
+      ],
+      "doc": "Cierra la ventana del PNJ: el jugador se alejó más de 6 casillas, el PNJ desapareció o eligió cerrar."
+    },
+    {
+      "opcode": "0x0814",
+      "name": "SMSG_GOSSIP_FAILED",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        { "name": "npc_guid", "type": "u64" },
+        { "name": "reason", "type": "u8", "enum": "GossipFailure" }
+      ],
+      "doc": "El servidor rechaza CMSG_GOSSIP_HELLO o CMSG_GOSSIP_SELECT_OPTION y dice por qué (para el aviso en pantalla)."
+    }
+  ]
+}
