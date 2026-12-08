@@ -1058,6 +1058,8 @@ enum class Opcode : std::uint16_t {
     SMSG_PRIVACY = 0x140E,  // worldserver · hide_public:u8, hide_ingame:u8
     CMSG_STATISTICS_QUERY = 0x140F,  // worldserver · sin campos
     SMSG_STATISTICS = 0x1410,  // worldserver · stats:[stat:StatisticId, value:u32]
+    CMSG_ENCRYPTION_START = 0x2301,  // worldserver · ticket_id:bytes, proof:bytes
+    SMSG_ENCRYPTION_READY = 0x2302,  // worldserver · sin campos
 };
 
 // Minimum session state, as declared in opcodes.json:
@@ -1309,6 +1311,8 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::SMSG_PRIVACY: return 2;
         case Opcode::CMSG_STATISTICS_QUERY: return 2;
         case Opcode::SMSG_STATISTICS: return 2;
+        case Opcode::CMSG_ENCRYPTION_START: return 0;
+        case Opcode::SMSG_ENCRYPTION_READY: return 0;
     }
     return 0xFF;
 }
@@ -1560,6 +1564,8 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::SMSG_PRIVACY: return "SMSG_PRIVACY";
         case Opcode::CMSG_STATISTICS_QUERY: return "CMSG_STATISTICS_QUERY";
         case Opcode::SMSG_STATISTICS: return "SMSG_STATISTICS";
+        case Opcode::CMSG_ENCRYPTION_START: return "CMSG_ENCRYPTION_START";
+        case Opcode::SMSG_ENCRYPTION_READY: return "SMSG_ENCRYPTION_READY";
     }
     return "UNKNOWN";
 }

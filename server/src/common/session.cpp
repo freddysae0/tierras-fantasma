@@ -23,12 +23,22 @@ const OpcodeTable::Entry* OpcodeTable::find(Opcode opcode) const {
     return it == entries_.end() ? nullptr : &it->second;
 }
 
-SessionUpdateResult Session::update(const OpcodeTable& table, std::size_t max_packets) {
+SessionUpdateResult Session::update(const OpcodeTable& table, std::size_t max_packets, PacketFilter* filter) {
     SessionUpdateResult result;
-    while (!inbox_.empty() && result.processed + result.dropped_wrong_state + result.dropped_unknown < max_packets) {
+    auto handled = [&] {
+        return result.processed + result.dropped_wrong_state + result.dropped_unknown + result.dropped_by_filter;
+    };
+    while (!inbox_.empty() && !close_requested_ && handled() < max_packets) {
         Packet packet = std::move(inbox_.front());
         inbox_.pop_front();
+        inbox_bytes_ -= packet.payload.size() + kHeaderSize;
         const auto op_value = static_cast<std::uint16_t>(packet.opcode);
+
+        if (filter && !filter->allow(*this, packet)) {
+            ++result.dropped_by_filter;
+            continue;
+        }
+        if (close_requested_) break;  // the filter closed the session
 
         const auto* entry = table.find(packet.opcode);
         if (!entry) {
@@ -55,6 +65,30 @@ SessionUpdateResult Session::update(const OpcodeTable& table, std::size_t max_pa
         metrics().increment("session.packets_processed");
     }
     return result;
+}
+
+void Session::close(SessionCloseReason reason) {
+    if (close_requested_) return;
+    const char* name = session_close_reason_name(reason);
+    ByteBuffer payload;
+    payload.write_u8(static_cast<std::uint8_t>(reason));
+    send(Packet{Opcode::SMSG_SESSION_CLOSED, std::move(payload)});
+    request_close();
+    metrics().increment(std::string("net.session_closed.") + name);
+    log::info("net.session_closed", {{"session_id", id_}, {"reason", name}, {"state", session_state_name(state_)}});
+}
+
+const char* session_close_reason_name(SessionCloseReason reason) {
+    switch (reason) {
+        case SessionCloseReason::DUPLICATE_LOGIN: return "DUPLICATE_LOGIN";
+        case SessionCloseReason::BANNED: return "BANNED";
+        case SessionCloseReason::SUSPENDED: return "SUSPENDED";
+        case SessionCloseReason::KICKED: return "KICKED";
+        case SessionCloseReason::SERVER_SHUTDOWN: return "SERVER_SHUTDOWN";
+        case SessionCloseReason::IDLE: return "IDLE";
+        case SessionCloseReason::PROTOCOL_ERROR: return "PROTOCOL_ERROR";
+    }
+    return "UNKNOWN";
 }
 
 std::vector<Packet> Session::take_outbox() {

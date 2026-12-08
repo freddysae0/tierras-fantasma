@@ -59,6 +59,12 @@ public:
     void auth_session(const std::string& ticket_hex);
     std::optional<Packet> wait_for(Opcode opcode, const Pump& pump = {},
                                    std::chrono::milliseconds timeout = std::chrono::milliseconds(3000));
+    // Spec 23 R28-R29: CMSG_ENCRYPTION_START in clear, then every packet sealed.
+    // True once SMSG_ENCRYPTION_READY arrived and decrypted.
+    bool start_encryption(const std::string& ticket_hex, const Pump& pump = {},
+                          std::chrono::milliseconds timeout = std::chrono::milliseconds(3000));
+    // Raw bytes as one ENet packet (garbage frames in tests).
+    void send_raw(const std::vector<std::uint8_t>& bytes) { world_.send_raw(bytes); }
     bool disconnected() const { return world_.disconnected(); }
     void disconnect() { world_.disconnect(); }
 

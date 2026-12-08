@@ -1,0 +1,18 @@
+###############################################################################
+# s23_network.conf.dist · Protocolo de red (docs/sistemas/23-protocolo-de-red.md)
+# Cámbialo en worldserver.conf.
+###############################################################################
+
+# Cola de entrada por sesión: si se acumulan más paquetes o bytes sin
+# procesar, la sesión se cierra con PROTOCOL_ERROR (R20).
+Network.MaxQueuedPackets = 2000
+Network.MaxQueuedBytes = 1048576
+
+# Segundos sin recibir nada antes de cerrar con IDLE (R22). 0 = nunca.
+# Sin autenticar lo cierra el sistema 01 (Accounts.AuthTimeoutSeconds).
+Network.CharacterSelectIdleSeconds = 900
+Network.InWorldIdleSeconds = 120
+
+# Cifrado de los paquetes de ENet (AES-256-CBC + HMAC-SHA256, R27-R31).
+# 0 = sin cifrar (v0.1, hasta que el cliente lo implemente); 1 = obligatorio.
+World.EncryptPackets = 0

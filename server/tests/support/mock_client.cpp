@@ -101,6 +101,19 @@ void MockClient::auth_session(const std::string& ticket_hex) {
     });
 }
 
+bool MockClient::start_encryption(const std::string& ticket_hex, const Pump& pump, std::chrono::milliseconds timeout) {
+    const auto hash = crypto::sha256(ticket_hex);  // H: the bytes of ticket_hash
+    auto keys = net::derive_session_keys(hash);
+    const auto ticket_id = net::ticket_id_of(hash);
+    const auto proof = net::key_proof(keys, ticket_id);
+    send(Opcode::CMSG_ENCRYPTION_START, [&](ByteBuffer& b) {
+        b.write_bytes(ticket_id);
+        b.write_bytes(proof);
+    });
+    world_.set_cipher(std::make_unique<net::PacketCipher>(std::move(keys), net::CipherSide::client));
+    return wait_for(Opcode::SMSG_ENCRYPTION_READY, pump, timeout).has_value();
+}
+
 std::optional<Packet> MockClient::wait_for(Opcode opcode, const Pump& pump, std::chrono::milliseconds timeout) {
     const auto deadline = std::chrono::steady_clock::now() + timeout;
     for (;;) {

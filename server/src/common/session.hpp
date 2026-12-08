@@ -10,10 +10,15 @@
 #include <cstdint>
 #include <deque>
 #include <functional>
+#include <memory>
 #include <unordered_map>
 #include <vector>
 
 namespace tf {
+
+namespace net {
+class PacketCipher;
+}
 
 // Ordered: a session in a later state may send opcodes of earlier states.
 enum class SessionState : std::uint8_t {
@@ -45,6 +50,16 @@ struct SessionUpdateResult {
     std::size_t processed = 0;
     std::size_t dropped_wrong_state = 0;
     std::size_t dropped_unknown = 0;
+    std::size_t dropped_by_filter = 0;
+};
+
+// Looks at every packet before its handler (docs/sistemas/23-protocolo-de-red.md):
+// opcodes per second, encryption required... Returns false to drop the packet.
+// It may close the session (Session::close); then nothing else is processed.
+class PacketFilter {
+public:
+    virtual ~PacketFilter() = default;
+    virtual bool allow(Session& session, const Packet& packet) = 0;
 };
 
 class Session {
@@ -65,12 +80,25 @@ public:
     // Asks the transport to close this connection after sending the outbox.
     void request_close() { close_requested_ = true; }
     bool close_requested() const { return close_requested_; }
+    // Sends SMSG_SESSION_CLOSED with the reason, then asks the transport to
+    // close once it is delivered (spec 23 R23). Counts net.session_closed.<REASON>.
+    // Does nothing if the session is already closing.
+    void close(SessionCloseReason reason);
 
-    void queue(Packet packet) { inbox_.push_back(std::move(packet)); }
+    void queue(Packet packet) {
+        inbox_bytes_ += packet.payload.size() + kHeaderSize;
+        inbox_.push_back(std::move(packet));
+    }
     std::size_t pending() const { return inbox_.size(); }
+    std::size_t pending_bytes() const { return inbox_bytes_; }  // header + payload of the queued packets
 
-    // Processes at most max_packets queued packets.
-    SessionUpdateResult update(const OpcodeTable& table, std::size_t max_packets);
+    // Processes at most max_packets queued packets. Stops as soon as the session
+    // is closing (spec 23 R19). filter (optional) sees each packet first.
+    SessionUpdateResult update(const OpcodeTable& table, std::size_t max_packets, PacketFilter* filter = nullptr);
+
+    // Encryption of this connection (spec 23 R27-R31); nullptr = plain packets.
+    const std::shared_ptr<net::PacketCipher>& cipher() const { return cipher_; }
+    void set_cipher(std::shared_ptr<net::PacketCipher> cipher) { cipher_ = std::move(cipher); }
 
     // Outgoing packets; the transport layer will drain this.
     void send(Packet packet) { outbox_.push_back(std::move(packet)); }
@@ -84,10 +112,15 @@ private:
     std::uint64_t player_guid_ = 0;
     bool close_requested_ = false;
     std::deque<Packet> inbox_;
+    std::size_t inbox_bytes_ = 0;
     std::vector<Packet> outbox_;
+    std::shared_ptr<net::PacketCipher> cipher_;
 };
 
 // CMSG_PING -> SMSG_PONG echoing the u32 sequence number (accepted in any state).
 void handle_ping(Session& session, Packet& packet);
+
+// "IDLE", "PROTOCOL_ERROR"... (for logs and metrics).
+const char* session_close_reason_name(SessionCloseReason reason);
 
 }  // namespace tf

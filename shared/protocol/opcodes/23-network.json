@@ -1,0 +1,33 @@
+{
+  "range": ["0x2300", "0x23FF"],
+  "notes": "Sistema 23 · Protocolo de red (docs/sistemas/23-protocolo-de-red.md). Cifrado de ENet, solo con World.EncryptPackets = 1.",
+  "opcodes": [
+    {
+      "opcode": "0x2301",
+      "name": "CMSG_ENCRYPTION_START",
+      "service": "worldserver",
+      "direction": "client_to_server",
+      "state": "unauthenticated",
+      "fields": [
+        {
+          "name": "ticket_id",
+          "type": "bytes"
+        },
+        {
+          "name": "proof",
+          "type": "bytes"
+        }
+      ],
+      "doc": "Primer paquete, en claro, cuando el cifrado está activo (R28). ticket_id = 8 primeros bytes de H = SHA-256(pase en hex); proof = HMAC-SHA256(c2s_mac, \"key-proof\" + ticket_id). El pase nunca viaja por ENet en claro."
+    },
+    {
+      "opcode": "0x2302",
+      "name": "SMSG_ENCRYPTION_READY",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "unauthenticated",
+      "fields": [],
+      "doc": "Cifrado instalado (R29). Es el primer paquete cifrado del servidor: si el cliente lo descifra, el servidor conoce el pase. Después, todo va cifrado, empezando por CMSG_AUTH_SESSION."
+    }
+  ]
+}

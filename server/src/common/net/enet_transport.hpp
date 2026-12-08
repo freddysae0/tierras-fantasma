@@ -5,10 +5,15 @@
 //   channel 0 = reliable and ordered (almost everything)
 //   channel 1 = unreliable and sequenced (movement: a newer one replaces an older one)
 //
+// Encryption (spec 23 R27-R31): when a connection has a PacketCipher, every
+// ENet packet is sealed on send and opened on receive; the frame inside is the
+// same. Metrics (R25): packets and bytes per opcode, both directions.
+//
 // Everything is non-blocking: poll() is called once per tick from the world
 // thread, so the network never runs on its own thread and never races the world.
 #pragma once
 
+#include "common/net/packet_cipher.hpp"
 #include "common/packet.hpp"
 
 #include <cstdint>
@@ -38,9 +43,16 @@ struct ServerEvents {
     std::function<void(ConnectionId, const std::string& address)> on_connect;
     std::function<void(ConnectionId, Packet)> on_packet;
     std::function<void(ConnectionId)> on_disconnect;
-    // Called for frames that do not parse (the connection is closed afterwards).
+    // Called for frames that do not parse or do not decrypt. If set, the
+    // handler decides how to close (to send SMSG_SESSION_CLOSED first); if not,
+    // the connection is closed at once.
     std::function<void(ConnectionId)> on_malformed;
+    // Cipher of a connection, or nullptr for plain packets.
+    std::function<PacketCipher*(ConnectionId)> cipher_for;
 };
+
+// Counts net.rx|tx.packets|bytes.<OPCODE> (bytes = what went on the wire).
+void count_packet(const char* direction, Opcode opcode, std::size_t wire_bytes);
 
 class EnetServer {
 public:
@@ -56,7 +68,8 @@ public:
     // Handles every pending network event without blocking.
     void poll(const ServerEvents& events);
 
-    bool send(ConnectionId id, const Packet& packet, Channel channel = Channel::reliable);
+    bool send(ConnectionId id, const Packet& packet, Channel channel = Channel::reliable,
+              PacketCipher* cipher = nullptr);
     void disconnect(ConnectionId id);  // graceful: queued packets are sent first
     void flush();
     std::size_t connection_count() const { return peers_.size(); }
@@ -83,7 +96,14 @@ public:
     // Handles pending events; received packets are appended to inbox().
     void poll(std::uint32_t wait_ms = 0);
     bool send(const Packet& packet, Channel channel = Channel::reliable);
+    // Sends raw bytes as one ENet packet (tests: garbage frames).
+    bool send_raw(const std::vector<std::uint8_t>& bytes, Channel channel = Channel::reliable);
     void disconnect();
+
+    // Encrypts from now on (after SMSG_ENCRYPTION_READY, spec 23 R29).
+    void set_cipher(std::unique_ptr<PacketCipher> cipher) { cipher_ = std::move(cipher); }
+    // Packets that could not be read or decrypted.
+    std::size_t rejected() const { return rejected_; }
 
     std::vector<Packet>& inbox() { return inbox_; }
 
@@ -93,6 +113,8 @@ private:
     bool connected_ = false;
     bool disconnected_ = false;
     std::vector<Packet> inbox_;
+    std::unique_ptr<PacketCipher> cipher_;
+    std::size_t rejected_ = 0;
 };
 
 }  // namespace tf::net
