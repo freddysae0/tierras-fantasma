@@ -1,6 +1,6 @@
 # 23 · Protocolo de red
 
-> **Estado:** spec, sin implementar. · **Versión del juego:** v0.1 · **Depende de:** esqueleto del servidor (sesiones, tabla de opcodes, `World`), 01 (cuentas: authserver y pase), 24 (base de datos `auth`).
+> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 · **Depende de:** esqueleto del servidor (sesiones, tabla de opcodes, `World`), 01 (cuentas: authserver y pase), 24 (base de datos `auth`).
 
 ## Qué es
 Cómo hablan el cliente Godot y los servidores. El login va por **HTTPS + JSON** al authserver; el juego, por **ENet** al worldserver, con un protocolo propio de opcodes. Este documento fija el formato de los bytes, el catálogo de opcodes y su versionado, los estados de la sesión, los límites que protegen al servidor de un cliente abusivo y el cifrado de los paquetes de ENet. El jugador no lo ve: solo nota que entra, que el juego responde y que, si se queda quieto mucho rato o hace trampas con la red, le echan con un motivo.
@@ -49,7 +49,7 @@ R8. El worldserver consume el pase en **una sola sentencia**: `UPDATE realm_tick
 R9. El worldserver escucha ENet en UDP con **2 canales**: el 0 fiable y ordenado (casi todo) y el 1 no fiable y secuenciado (ENet descarta el paquete viejo que llega tarde). Un paquete de protocolo por paquete ENet.
 R10. Cabecera de 4 bytes: `opcode` u16 + `longitud` u16 del contenido; después, el contenido. El contenido máximo es **16 KiB** (16384 bytes). Un paquete cuya longitud no cuadra con lo recibido, o mayor de 16 KiB, es un error de protocolo.
 R11. Todo en **little-endian**. Tipos de `opcodes.json`: `u8`, `u16`, `u32`, `u64`, `i32`, `f32` (IEEE 754), `string` (u16 de longitud + UTF-8), `bytes` (u16 de longitud + bytes) y `array` (u8 con el número de elementos y, por elemento, los campos de `of`; un `array` no puede ir dentro de otro).
-R12. El canal de cada paquete del servidor lo decide una función (`net::channel_for`): el movimiento (`SMSG_MOVE_UPDATE`, `SMSG_MOVE_ACK`) va por el canal 1; todo lo demás, por el 0.
+R12. Cada paquete lleva su canal en `Packet::channel` (0 por defecto). Quien lo crea elige: el movimiento del sistema 21 (`SMSG_MOVE_UPDATE`, `SMSG_MOVE_ACK`) usa el canal 1. `World::flush_network` lo pasa a ENet y, en recepción, el transporte apunta por qué canal llegó.
 
 **Catálogo, rangos y generación**
 R13. Fuente única: `shared/protocol/opcodes.json` (núcleo, `0x0001-0x00FF`) y `shared/protocol/opcodes/NN-nombre.json` (sistema `NN`, rango `0xNN00-0xNNFF`). Cada opcode declara nombre (`CMSG_`/`SMSG_`), valor, servicio, dirección, estado mínimo y campos.
@@ -68,10 +68,10 @@ R19. Una sesión que va a cerrarse (`close_requested`) no procesa más paquetes.
 R20. **Cola de entrada:** si una sesión acumula más de `Network.MaxQueuedPackets` (2000) paquetes o `Network.MaxQueuedBytes` (1 MiB) sin procesar, se cierra con `PROTOCOL_ERROR`.
 R21. **Opcodes por segundo:** cada opcode tiene un máximo por segundo y por sesión y una política al pasarse, en `server/data/s23_network/opcode_limits.json`: `log` (registrar y procesar), `drop` (descartar el paquete) o `kick` (cerrar con `PROTOCOL_ERROR`). Los opcodes que no aparecen usan el límite `default`. Un nombre de opcode desconocido o una política inválida impiden arrancar.
 R22. **Tiempos de inactividad:**
-- `unauthenticated`: si en `Network.LoginTimeoutSeconds` (10 s, 01 R25) desde la conexión no ha entrado, se cierra con `IDLE`.
+- `unauthenticated`: lo cierra el sistema 01 a los 10 s sin `CMSG_AUTH_SESSION` (01 R25, `Accounts.AuthTimeoutSeconds`), también con `IDLE`. El 23 no lo duplica.
 - `authenticated` (pantalla de personajes): `Network.CharacterSelectIdleSeconds` (900 s) sin recibir nada → `IDLE`.
 - `in_world`: `Network.InWorldIdleSeconds` (120 s) sin recibir nada → `IDLE`. El cliente manda `CMSG_PING` cada 30 s para no caer.
-R23. Antes de cerrar por `IDLE` o `PROTOCOL_ERROR` el servidor manda `SMSG_SESSION_CLOSED` con el motivo (`SessionCloseReason`) y cierra después de entregarlo. Un paquete ENet que no se puede leer (R10, R30) también cierra con `PROTOCOL_ERROR`.
+R23. Antes de cerrar por `IDLE` o `PROTOCOL_ERROR` el servidor manda `SMSG_SESSION_CLOSED` con el motivo (`SessionCloseReason`) y cierra después de entregarlo (`Session::close`). Un paquete ENet que no se puede leer ni descifrar (R10, R30) también cierra con `PROTOCOL_ERROR`.
 R24. Los límites nunca cuentan ni guardan el contenido de los paquetes.
 
 **Métricas**
@@ -92,7 +92,14 @@ R31. **Repeticiones.** Cada dirección y canal tiene su contador, que empieza en
   { "default": { "per_second": 100, "policy": "kick" },
     "opcodes": { "CMSG_PING": { "per_second": 4, "policy": "drop" } } }
   ```
-- **Configuración** (`server/config/worldserver.d/s23_network.conf.dist`): `Network.MaxQueuedPackets`, `Network.MaxQueuedBytes`, `Network.LoginTimeoutSeconds`, `Network.CharacterSelectIdleSeconds`, `Network.InWorldIdleSeconds`, `World.EncryptPackets`.
+- **Configuración** (`server/config/worldserver.d/s23_network.conf.dist`): `Network.MaxQueuedPackets`, `Network.MaxQueuedBytes`, `Network.CharacterSelectIdleSeconds`, `Network.InWorldIdleSeconds` (0 = nunca), `World.EncryptPackets`.
+- **Vectores compartidos** (`shared/protocol/crypto_vectors.json`): pase de ejemplo, `H`, las cuatro claves, `ticket_id`, `proof` y tres paquetes sellados con IV fijo. Generados con Python (`hashlib`, `hmac`, `cryptography`), independientes del servidor.
+
+**Cómo está hecho** (para quien lo lea en el curso):
+- `server/src/common/net/`: `enet_transport` (ENet, cabecera, cifrado por conexión y métricas), `packet_cipher` (R27-R31) y `dev_cert` (certificado de desarrollo, R5). Herramienta `server/tools/devcert/` y script `tools/dev-cert.ps1`.
+- `server/src/common/session.*`: `Session::close(motivo)`, cuenta de bytes en cola, `PacketFilter` (lo que ve cada paquete antes de su manejador) y el cifrado de la sesión.
+- `server/src/game/systems/s23_network/`: `NetworkGuard` (contrato `INetworkGuard`): límites por opcode, colas, tiempos y arranque del cifrado.
+- Los límites de cada sistema (chat, inventario, combate…) siguen siendo suyos; el de opcodes por segundo es la red de seguridad general por encima.
 
 ## Mensajes cliente-servidor
 El catálogo completo es `opcodes.json`. Los del núcleo y los de este sistema:
@@ -125,7 +132,7 @@ El catálogo completo es `opcodes.json`. Los del núcleo y los de este sistema:
 - Una sesión con la cola llena (paquetes y bytes) recibe `SMSG_SESSION_CLOSED(PROTOCOL_ERROR)` y se cierra.
 - Opcode por encima de su límite: `log` lo procesa, `drop` lo descarta, `kick` cierra; el contador se reinicia al segundo siguiente.
 - `opcode_limits.json` con un opcode desconocido o una política inválida impide arrancar.
-- Sin `CMSG_AUTH_SESSION` en 10 s → `IDLE`; inactivo en `authenticated` y en `in_world` → `IDLE`; un ping lo mantiene vivo.
+- Inactivo en `authenticated` y en `in_world` → `IDLE`; un ping lo mantiene vivo; una sesión sin autenticar no la cierra el 23 (la cierra el 01).
 - Un paquete ENet ilegible cierra con `PROTOCOL_ERROR` (con ENet real).
 - Métricas por opcode con ENet real.
 - Authserver con TLS real y certificado autofirmado, consultado con `MockClient` (`verify_tls = false`).
