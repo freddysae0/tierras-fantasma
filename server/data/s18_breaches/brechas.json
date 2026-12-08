@@ -1,0 +1,18 @@
+{
+  "notes": "Brechas de la v0.1 (docs/sistemas/18-brechas-y-jcj.md). initial_owner: seal o veil. borders: facciones cuyo territorio toca la región de la Brecha (R6). adjacent: Brechas vecinas; se puede atacar una Brecha enemiga si su región toca tu territorio o si una vecina es de tu facción. Provisional hasta que 22 genere las regiones: los region_id son los de esta lista.",
+  "estimates": { "plenty_from": 5, "many_from": 15 },
+  "categories": [
+    { "category_id": 1, "name": "Brecha menor", "base_fortification": 150, "loot_table_win": 1801, "loot_table_loss": 1802 },
+    { "category_id": 2, "name": "Brecha mayor", "base_fortification": 300, "loot_table_win": 1803, "loot_table_loss": 1804 }
+  ],
+  "brechas": [
+    { "brecha_id": 1, "name": "la Brecha del Faro Viejo", "region_id": 101, "category_id": 1, "initial_owner": "seal", "borders": ["seal"], "adjacent": [7] },
+    { "brecha_id": 2, "name": "la Brecha de las Salinas", "region_id": 102, "category_id": 2, "initial_owner": "seal", "borders": ["seal"], "adjacent": [7, 8] },
+    { "brecha_id": 3, "name": "la Brecha del Monasterio Hundido", "region_id": 103, "category_id": 1, "initial_owner": "seal", "borders": ["seal"], "adjacent": [8] },
+    { "brecha_id": 4, "name": "la Brecha de la Niebla Roja", "region_id": 201, "category_id": 1, "initial_owner": "veil", "borders": ["veil"], "adjacent": [7] },
+    { "brecha_id": 5, "name": "la Brecha de los Túmulos", "region_id": 202, "category_id": 2, "initial_owner": "veil", "borders": ["veil"], "adjacent": [7, 8] },
+    { "brecha_id": 6, "name": "la Brecha del Bosque Ahogado", "region_id": 203, "category_id": 1, "initial_owner": "veil", "borders": ["veil"], "adjacent": [8] },
+    { "brecha_id": 7, "name": "la Brecha de la Isla Errante", "region_id": 301, "category_id": 2, "initial_owner": "seal", "borders": ["seal", "veil"], "adjacent": [1, 2, 4, 5] },
+    { "brecha_id": 8, "name": "la Brecha de las Campanas Mudas", "region_id": 302, "category_id": 2, "initial_owner": "veil", "borders": ["seal", "veil"], "adjacent": [2, 3, 5, 6] }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "notes": "Honor del JcJ en el mundo (docs/sistemas/18-brechas-y-jcj.md, R39-R44). kill_base: honor de una muerte honorable al 100 %, repartido entre el grupo cercano. dr_steps: porcentaje por cada muerte de la misma víctima en 24 h (la quinta y siguientes usan el último). civilian_creature_entries: PNJ civiles (muerte deshonrosa si son de la otra facción).",
+  "kill_base": 20,
+  "dr_steps": [100, 75, 50, 25, 0],
+  "group_range_tiles": 40,
+  "res_grace_s": 60,
+  "daily_victims_cap": 50,
+  "kill_trade_threshold": 10,
+  "dishonor_penalty": 50,
+  "civilian_creature_entries": []
+}
