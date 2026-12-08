@@ -19,10 +19,10 @@ S7. Producción por lotes, en el orden del catálogo ("Orden de producción"): c
     Aceptación: `catalog.py` muestra el avance; cada lote tiene su línea en Tasks con su commit.
 
 ## Tasks
-- T1 | S1 | principal: catálogo completo `docs/arte/catalogo-de-assets.md` y `tools/art/catalog.py` | hecho | commit: ver T1-T3
-- T2 | S2-S3, S5 | principal: formato `.sprite`, paleta, render (`build.py`), control de calidad (`checks.py`) y tests | hecho | commit: ver T1-T3
-- T3 | S4 | principal: hoja de revisión (`review.py`) | hecho | commit: ver T1-T3
-- T4 | S7 | principal: lote 1a · terreno base v0.1 (36 tiles: hierba, tierra, arena, roca, adoquín, campo, suelo de Brecha, agua somera y profunda animadas) con `gen_terrain.py` | hecho | commit: ver T4
+- T1 | S1 | principal: catálogo completo `docs/arte/catalogo-de-assets.md` y `tools/art/catalog.py` | hecho | commit: 7ca214a
+- T2 | S2-S3, S5 | principal: formato `.sprite`, paleta, render (`build.py`), control de calidad (`checks.py`) y tests | hecho | commit: 7ca214a
+- T3 | S4 | principal: hoja de revisión (`review.py`) | hecho | commit: 7ca214a
+- T4 | S7 | principal: lote 1a · terreno base v0.1 (36 tiles: hierba, tierra, arena, roca, adoquín, campo, suelo de Brecha, agua somera y profunda animadas) con `gen_terrain.py` | hecho | commit: f47e642
 - T5 | S7 | principal: lote 1b · transiciones v0.1 (9 parejas × 16, esquinas de Godot) | pendiente | commit: —
 - T6 | S7 | principal: lote 1c · acantilado de tierra, espuma, huellas y puente de madera | pendiente | commit: —
 - T7 | S7, S5 | principal: lote 2 · naturaleza v0.1 (árboles con variantes de estación, arbustos, rocas, vetas, hierbas) | pendiente | commit: —
