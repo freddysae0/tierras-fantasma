@@ -2,7 +2,7 @@
 
 Fuente:  shared/protocol/opcodes.json
 Salidas: server/src/common/opcodes.hpp   (C++)
-         (el cliente añadirá client/net/opcodes.gd como otro destino)
+         client/net/opcodes.gd            (GDScript, clase Opcodes)
 
 Uso: python tools/protocol/gen.py          regenera los archivos
      python tools/protocol/gen.py --check  falla si alguno está desactualizado (lo usan los tests)
@@ -106,10 +106,63 @@ def cpp_header(data):
     return "\n".join(lines) + "\n"
 
 
+TAB = "\t"  # GDScript indents with tabs
+
+
+def gdscript(data):
+    """client/net/opcodes.gd: constantes, enums y el esquema de campos de cada
+    opcode, que PacketCodec usa para leer y escribir los paquetes."""
+    lines = [
+        "# GENERADO por tools/protocol/gen.py a partir de shared/protocol/opcodes.json. No lo edites a mano.",
+        "class_name Opcodes",
+        "extends RefCounted",
+        "",
+        f"const PROTOCOL_VERSION := {data['version']}",
+        "",
+        "## Session states, lowest to highest (as declared in opcodes.json).",
+    ]
+    for i, state in enumerate(STATES):
+        lines.append(f"const STATE_{state.upper()} := {i}")
+    lines.append("")
+    for enum_name, enum in data.get("enums", {}).items():
+        if enum.get("doc"):
+            lines.append(f"## {enum['doc']}")
+        values = ", ".join(f"{v} = {i}" for i, v in enumerate(enum["values"]))
+        lines.append(f"enum {enum_name} {{ {values} }}")
+        lines.append("")
+    for op in data["opcodes"]:
+        service = op.get("service", "worldserver")
+        lines.append(f"const {op['name']} := 0x{int(op['opcode'], 16):04X}  # {service}")
+    lines.append("")
+
+    def table(title, const, value_of):
+        lines.append(f"## {title}")
+        lines.append(f"const {const} := {{")
+        for op in data["opcodes"]:
+            lines.append(f"{TAB}{op['name']}: {value_of(op)},")
+        lines.append("}")
+        lines.append("")
+
+    table("Opcode -> name.", "NAMES", lambda op: f'"{op["name"]}"')
+    table("Opcode -> minimum session state in which it is accepted.", "MIN_STATE",
+          lambda op: f"STATE_{op['state'].upper()}")
+    table("Opcode -> service that handles it.", "SERVICE", lambda op: f'"{op.get("service", "worldserver")}"')
+    table("Opcode -> fields in wire order: [name, type].", "FIELDS",
+          lambda op: "[" + ", ".join(f'["{f["name"]}", "{f["type"]}"]' for f in op.get("fields", [])) + "]")
+    lines.append("")
+    lines.append("static func name_of(opcode: int) -> String:")
+    lines.append(TAB + 'return NAMES.get(opcode, "UNKNOWN_0x%04X" % opcode)')
+    lines.append("")
+    lines.append("")
+    lines.append("static func is_known(opcode: int) -> bool:")
+    lines.append(TAB + "return NAMES.has(opcode)")
+    return "\n".join(lines) + "\n"
+
+
 # Destinos: ruta relativa a la raíz -> función que genera su contenido.
-# El cliente añadirá aquí "client/net/opcodes.gd".
 TARGETS = {
     "server/src/common/opcodes.hpp": cpp_header,
+    "client/net/opcodes.gd": gdscript,
 }
 
 
