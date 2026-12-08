@@ -128,6 +128,12 @@ target_include_directories(tf_mockclient PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(tf_mockclient PRIVATE tf_common)
 tf_strict_warnings(tf_mockclient)
 
+# Database maintenance CLI (docs/sistemas/24-persistencia.md): migrate,
+# status, backup, restore and integrity check of the SQLite files.
+add_executable(tf_dbtool tools/dbtool/main.cpp)
+target_link_libraries(tf_dbtool PRIVATE tf_common)
+tf_strict_warnings(tf_dbtool)
+
 # ---------------------------------------------------------------------------
 # Tests: tests/*.cpp, tests/support/*.cpp and src/game/systems/*/tests/*.cpp
 # ---------------------------------------------------------------------------
