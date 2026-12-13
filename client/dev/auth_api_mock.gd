@@ -10,9 +10,14 @@ func _init(shared_server: RefCounted) -> void:
 	server = shared_server
 
 
-func register(username: String, password: String) -> Dictionary:
+func register(username: String, password: String, terms_accepted: Dictionary) -> Dictionary:
 	await get_tree().process_frame
-	return {"status": 200, "body": server.http_register(username, password, Opcodes.PROTOCOL_VERSION)}
+	return {"status": 200, "body": server.http_register(username, password, Opcodes.PROTOCOL_VERSION, terms_accepted)}
+
+
+func terms() -> Dictionary:
+	await get_tree().process_frame
+	return {"status": 200, "body": server.http_terms()}
 
 
 func logon(username: String, password: String) -> Dictionary:

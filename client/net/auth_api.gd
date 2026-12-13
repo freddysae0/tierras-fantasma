@@ -11,7 +11,13 @@ extends Node
 var session_token := ""
 
 
-func register(_username: String, _password: String) -> Dictionary:
+## [param terms]: {age_confirmed, privacy_version, rules_version} (R4).
+func register(_username: String, _password: String, _terms: Dictionary) -> Dictionary:
+	return {"status": 0, "body": {}}
+
+
+## Minimum age and current versions of the privacy policy and the rules.
+func terms() -> Dictionary:
 	return {"status": 0, "body": {}}
 
 

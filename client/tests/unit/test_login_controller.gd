@@ -67,16 +67,38 @@ func test_empty_fields_never_reach_the_server() -> void:
 
 
 func test_register_then_log_in() -> void:
-	await controller.register("nuevo_jugador", "unaclavelarga", "otra")
+	await controller.register("nuevo_jugador", "unaclavelarga", "otra", true)
 	assert_eq(statuses.back(), ["REGISTER_PASSWORDS_DIFFER", true])
-	await controller.register("nuevo_jugador", "corta", "corta")
+	await controller.register("nuevo_jugador", "corta", "corta", true)
 	assert_eq(statuses.back(), ["REGISTER_WEAK_PASSWORD", true])
-	await controller.register("nuevo_jugador", "unaclavelarga", "unaclavelarga")
+	await controller.register("nuevo_jugador", "unaclavelarga", "unaclavelarga", true)
 	assert_eq(statuses.back(), ["REGISTER_OK", false])
-	await controller.register("nuevo_jugador", "unaclavelarga", "unaclavelarga")
+	await controller.register("nuevo_jugador", "unaclavelarga", "unaclavelarga", true)
 	assert_eq(statuses.back(), ["REGISTER_USERNAME_TAKEN", true])
 	await controller.submit("nuevo_jugador", "unaclavelarga")
 	assert_true(logged_in)
+
+
+## R4 of 01-cuentas-y-acceso.md: without ticking the box the request never
+## leaves the client; ticked, it carries the declaration and the current
+## versions that GET /v1/terms gives.
+func test_register_needs_the_terms_accepted() -> void:
+	await controller.register("nuevo_jugador", "unaclavelarga", "unaclavelarga", false)
+	assert_eq(statuses.back(), ["REGISTER_TERMS_REQUIRED", true])
+	assert_false(server.accounts.has("nuevo_jugador"))
+	await controller.register("nuevo_jugador", "unaclavelarga", "unaclavelarga", true)
+	assert_eq(statuses.back(), ["REGISTER_OK", false])
+	assert_eq(controller.terms["minimum_age"], MockServer.MINIMUM_AGE)
+
+
+func test_mock_server_rejects_a_register_without_the_terms() -> void:
+	assert_eq(server.http_register("nuevo_jugador", "unaclavelarga", Opcodes.PROTOCOL_VERSION, {})["result"],
+		"REGISTER_TERMS_REQUIRED")
+	var old: Dictionary = server.http_terms()
+	old["age_confirmed"] = true
+	old["privacy_version"] = "0"
+	assert_eq(server.http_register("nuevo_jugador", "unaclavelarga", Opcodes.PROTOCOL_VERSION, old)["result"],
+		"REGISTER_TERMS_REQUIRED")
 
 
 func test_log_events_never_carry_the_password() -> void:

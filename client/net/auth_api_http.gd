@@ -16,9 +16,14 @@ func _init(url: String = "") -> void:
 		base_url = url.trim_suffix("/")
 
 
-func register(username: String, password: String) -> Dictionary:
-	return await _request(HTTPClient.METHOD_POST, "/v1/register",
-		{"username": username, "password": password, "client_version": Opcodes.PROTOCOL_VERSION})
+func register(username: String, password: String, terms_accepted: Dictionary) -> Dictionary:
+	var body := {"username": username, "password": password, "client_version": Opcodes.PROTOCOL_VERSION}
+	body.merge(terms_accepted)
+	return await _request(HTTPClient.METHOD_POST, "/v1/register", body)
+
+
+func terms() -> Dictionary:
+	return await _request(HTTPClient.METHOD_GET, "/v1/terms", {})
 
 
 func logon(username: String, password: String) -> Dictionary:

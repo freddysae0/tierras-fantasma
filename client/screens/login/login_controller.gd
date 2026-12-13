@@ -14,6 +14,8 @@ enum Step { IDLE, WAITING, DONE }
 signal status_changed(text_key: String, is_error: bool)
 signal logged_in
 signal registered
+## GET /v1/terms answered: the age to show in the registration box.
+signal terms_loaded(minimum_age: int)
 
 ## Message for each result of the authserver.
 const RESULT_TEXT := {
@@ -36,6 +38,8 @@ const RESULT_TEXT := {
 
 var step := Step.IDLE
 var api: AuthApi
+## Last answer of GET /v1/terms: {minimum_age, privacy_version, rules_version}.
+var terms := {}
 ## Callback for log events: func(event: String, fields: Dictionary).
 var log_event: Callable = func(_event: String, _fields: Dictionary) -> void: pass
 
@@ -66,9 +70,24 @@ func submit(account: String, password: String) -> void:
 	status_changed.emit(RESULT_TEXT.get(result, "LOGIN_CONNECTION_FAILED"), true)
 
 
-## Creates an account (POST /v1/register). The repeated password is checked
-## here only to help the player; the server applies the real rules.
-func register(account: String, password: String, repeated: String) -> void:
+## Asks the authserver for the minimum age and the current versions of the
+## privacy policy and the rules (GET /v1/terms). Returns false if it could
+## not be reached. The screen shows the age in the box to tick.
+func load_terms() -> bool:
+	var reply := await api.terms()
+	var body: Dictionary = reply["body"]
+	if reply["status"] != 200 or not body.has("privacy_version") or not body.has("rules_version"):
+		return false
+	terms = body
+	terms_loaded.emit(int(body.get("minimum_age", 0)))
+	return true
+
+
+## Creates an account (POST /v1/register). The repeated password and the
+## box are checked here only to help the player; the server applies the
+## real rules. [param accepted_terms]: the player ticked "I am old enough and
+## I accept the rules and the privacy policy" (R4).
+func register(account: String, password: String, repeated: String, accepted_terms: bool) -> void:
 	if step == Step.WAITING:
 		return
 	if account.strip_edges().is_empty() or password.is_empty():
@@ -77,9 +96,19 @@ func register(account: String, password: String, repeated: String) -> void:
 	if password != repeated:
 		status_changed.emit("REGISTER_PASSWORDS_DIFFER", true)
 		return
+	if not accepted_terms:
+		status_changed.emit("REGISTER_TERMS_REQUIRED", true)
+		return
 	step = Step.WAITING
 	status_changed.emit("LOGIN_CONNECTING", false)
-	var reply := await api.register(account.strip_edges(), password)
+	if terms.is_empty() and not await load_terms():
+		step = Step.IDLE
+		status_changed.emit("LOGIN_CONNECTION_FAILED", true)
+		return
+	# Only the versions the player saw: the server stores them with the date.
+	var accepted := {"age_confirmed": true, "privacy_version": terms["privacy_version"],
+		"rules_version": terms["rules_version"]}
+	var reply := await api.register(account.strip_edges(), password, accepted)
 	step = Step.IDLE
 	var result: String = reply["body"].get("result", "")
 	log_event.call("auth.register_result", {"ok": result == "REGISTER_OK", "result": result if result != "" else "CONNECTION"})

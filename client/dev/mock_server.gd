@@ -17,6 +17,10 @@ const MockWorld := preload("res://dev/mock_world.gd")
 
 const MAX_FAILED_LOGONS := 5
 const RATE_LIMIT_SECONDS := 300
+# Same defaults as the real authserver (authserver.d/s01_accounts.conf.dist).
+const MINIMUM_AGE := 14
+const PRIVACY_VERSION := "1"
+const RULES_VERSION := "1"
 const MAX_CHARACTERS := 10
 const DELETE_KEEP_LEVEL := 5  # level 5+ goes to "deleted" for 30 days (R19)
 const RESTORE_DAYS := 30
@@ -183,7 +187,15 @@ func handle(opcode: int, fields: Dictionary, conn: Dictionary) -> Array:
 var session_tokens := {}  # token -> account
 
 
-func http_register(username: String, password: String, client_version: int) -> Dictionary:
+## GET /v1/terms: minimum age and current versions of the privacy policy and
+## the rules, for the registration screen.
+func http_terms() -> Dictionary:
+	return {"minimum_age": MINIMUM_AGE, "privacy_version": PRIVACY_VERSION, "rules_version": RULES_VERSION}
+
+
+## [param terms]: {age_confirmed, privacy_version, rules_version}, checked in
+## the same order as the real authserver (R4 after username and password).
+func http_register(username: String, password: String, client_version: int, terms: Dictionary = {}) -> Dictionary:
 	var account := username.to_lower()
 	if client_version != Opcodes.PROTOCOL_VERSION:
 		return {"result": "REGISTER_VERSION_INVALID"}
@@ -191,6 +203,9 @@ func http_register(username: String, password: String, client_version: int) -> D
 		return {"result": "REGISTER_INVALID_USERNAME"}
 	if password.length() < 8:
 		return {"result": "REGISTER_WEAK_PASSWORD"}
+	if terms.get("age_confirmed", false) != true or terms.get("privacy_version", "") != PRIVACY_VERSION \
+			or terms.get("rules_version", "") != RULES_VERSION:
+		return {"result": "REGISTER_TERMS_REQUIRED"}
 	if accounts.has(account):
 		return {"result": "REGISTER_USERNAME_TAKEN"}
 	accounts[account] = password

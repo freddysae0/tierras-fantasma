@@ -4,6 +4,9 @@ extends Control
 ## only builds the nodes and shows what the controller reports.
 ## Texts are keys of i18n/es.json, translated automatically by Godot.
 
+## Shown until GET /v1/terms answers (Auth.MinimumAge, AGENTS.md decision 16).
+const DEFAULT_MINIMUM_AGE := 14
+
 var controller: LoginController
 
 var _account: LineEdit
@@ -12,6 +15,8 @@ var _remember: CheckBox
 var _submit: Button
 var _status: Label
 var _repeat: LineEdit
+var _accept_terms: CheckBox
+var _read_terms: Button
 var _mode_button: Button
 var _registering := false
 
@@ -21,6 +26,7 @@ func _ready() -> void:
 	controller = LoginController.new(Game.auth_api())
 	controller.log_event = Log.info
 	controller.registered.connect(func() -> void: _set_registering(false))
+	controller.terms_loaded.connect(_show_minimum_age)
 	controller.status_changed.connect(_on_status_changed)
 	controller.logged_in.connect(_on_logged_in)
 	_remember.button_pressed = Settings.get_value("account", "remember")
@@ -54,17 +60,22 @@ func _on_submit() -> void:
 	_password.text = ""  # the fields never keep the password after sending
 	_repeat.text = ""
 	if _registering:
-		controller.register(_account.text, password, repeated)
+		controller.register(_account.text, password, repeated, _accept_terms.button_pressed)
 	else:
 		controller.submit(_account.text, password)
 
 
 ## Switches between "log in" and "create account" (same fields plus the
-## repeated password).
+## repeated password and the age and terms box, R4).
 func _set_registering(on: bool) -> void:
 	_registering = on
 	_repeat.visible = on
+	_accept_terms.visible = on
+	_accept_terms.button_pressed = false
+	_read_terms.visible = on
 	_remember.visible = not on
+	if on and controller.terms.is_empty():
+		controller.load_terms()  # fills in the real minimum age when it answers
 	_submit.text = "REGISTER_SUBMIT" if on else "LOGIN_SUBMIT"
 	_mode_button.text = "REGISTER_BACK" if on else "REGISTER_OPEN"
 
@@ -124,6 +135,19 @@ func _build() -> void:
 	_repeat.text_submitted.connect(func(_text: String) -> void: _on_submit())
 	box.add_child(_repeat)
 
+	_accept_terms = CheckBox.new()
+	_accept_terms.name = "AcceptTerms"
+	_accept_terms.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # text built with the age
+	_accept_terms.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_accept_terms.custom_minimum_size = Vector2(260, 0)
+	_accept_terms.visible = false
+	box.add_child(_accept_terms)
+	_show_minimum_age(DEFAULT_MINIMUM_AGE)
+
+	_read_terms = UiKit.button("TERMS_OPEN", _show_terms, "ReadTerms")
+	_read_terms.visible = false
+	box.add_child(_read_terms)
+
 	_remember = CheckBox.new()
 	_remember.name = "Remember"
 	_remember.text = "LOGIN_REMEMBER"
@@ -160,6 +184,23 @@ func _build() -> void:
 		notice.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 		notice.position = Vector2(8, -24)
 		add_child(notice)
+
+
+func _show_minimum_age(minimum_age: int) -> void:
+	_accept_terms.text = tr("REGISTER_ACCEPT_TERMS").format({"age": minimum_age})
+
+
+## The rules and the privacy policy the box refers to.
+func _show_terms() -> void:
+	var window := AcceptDialog.new()
+	window.title = "TERMS_TITLE"
+	var text := RichTextLabel.new()
+	text.custom_minimum_size = Vector2(560, 360)
+	text.text = "TERMS_TEXT"
+	window.add_child(text)
+	window.visibility_changed.connect(func() -> void: if not window.visible: window.queue_free())
+	add_child(window)
+	window.popup_centered()
 
 
 ## Authors of every LPC piece (their licences require showing them).
