@@ -1,6 +1,6 @@
 # Calidad del arte existente
 
-Revisión de client/assets y sus generadores. Sin cambios en los servidores ni eventos de producción. Medir cobertura y fallos en local.
+Revisión de client/assets y sus generadores. Se actualizan las claves visuales de los objetos. Sin cambios en la lógica del servidor ni eventos de producción. Medir cobertura y fallos en local.
 
 ## Specs
 
@@ -8,23 +8,74 @@ Revisión de client/assets y sus generadores. Sin cambios en los servidores ni e
 - S2 «mires cada uno de los assets que ya existen» y «clasificar si es pequeño de arreglar o grande». Inventariar por ruta, revisar hojas, registrar defectos y alcance.
 - S3 «Las animaciones, que la animación no sea fluida» y «crear el asset directamente». Reproducir fallos, corregir fuentes y comprobar exportación y ciclos en cliente.
 - S4 «Luego un verificador se va a encargar de mirar si cumple con el estándar de arte». Repetir ante rechazo y registrar pruebas por criterio.
+- S5 «continuar desde donde se quedó». Cerrar T10 y lo que el bucle de juego vio en el arte: humano y enano se distinguen poco en la creación de personaje (`client/build/partidas/prueba3/hoja_03.png`, `hoja_04.png`). Aceptación: a escala de juego y con los mismos rasgos se distinguen por silueta, en los dos cuerpos y en las cuatro direcciones, sin romper las capas de ropa. Solo con piezas LPC de licencia CC0, CC-BY u OGA-BY, o dibujo propio.
 
 ## Tasks
 
-T1 | S1 | Estándar Q3, principal | abierta | pendiente
+T1 | S1 | Estándar Q3, principal | verificada | 983fe3d
 
-T2 | S2-S3 | Criaturas y PNJ, principal | abierta | pendiente
+T2 | S2-S3 | Criaturas y PNJ, principal | verificada | 1e5f59f, 26ed87c
 
-T3 | S2-S3 | Entorno y edificios, escritor | abierta | pendiente
+T3 | S2-S3 | Entorno y edificios, escritor | verificada | d37a3aa, 3f17372
 
-T4 | S2-S3 | UI, iconos, fuentes y efectos, escritor | abierta | pendiente
+T4 | S2-S3 | UI, iconos, fuentes y efectos, escritor | verificada | 65c81a3, f553332
 
-T5 | S2-S3 | Personajes y prueba en cliente, principal | abierta | pendiente
+T5 | S2-S3 | Personajes y prueba en cliente, principal | verificada | 8c79371, 5e161c7, 565f3ad
 
 T6 | S4 | Revisión independiente, verificador | abierta | pendiente
+
+T7 | S2-S3 | Asociar las 117 claves de icono de objetos reales a los PNG existentes según nombre y tipo. Comprobar cada entrada y documentar aproximaciones | escritor | verificada | ee8f6c8
+
+T8 | S3 | Crear iconos propios para los objetos cuyo tipo no se reconoce en las aproximaciones de T7. Revisar la hoja por ID | escritor | verificada | f13b21a
+
+T9 | S2-S3 | Resolver el primer fotograma de criaturas antes de recibir la plantilla. Verificar los ID reales y el servidor simulado | principal | verificada | 3f17372
+
+T10 | S3-S4 | Mantener visibles las criaturas pequeñas al nadar y comprobar en zona 8 | principal | abierta
+
+T11 | S5 | Distinguir humano y enano | escritor | abierta
 
 ## Log
 
 L1
 
 > Hola, ¿cómo estás? Espero que estés bien. Vamos a hacer una cosa muy interesante. Tenemos este proyecto. Quisiera que revises los assets, sprites del juego, sobre todo los NPCs, los mobs. Bueno, y otros assets. Y quisiera que le dieras una vuelta y revisaras la calidad del juego. Vamos a definir primero unos parámetros de calidad para estos assets. Si puedes defínelos tú mismo y regístralos en el archivo que tenemos ya para parámetros de calidad. Pero estos serían de art. Entonces vamos a hacer un loop en el cual necesito que tú mires cada uno de los assets que ya existen, hagas apuntes cada cosa que veas que esté fea, que esté roto el asset, que no sea concordante. Las animaciones, que la animación no sea fluida. Entonces hay que revisar cada una de estas cosas. Vas a clasificar si es pequeño de arreglar o grande. Y vamos a resolverlo siguiendo el patrón de diseño de ODD que tenemos en el repo. Entonces, luego de eso pues ya vas a crear el asset directamente. Luego un verificador se va a encargar de mirar si cumple con el estándar de arte. Que te repito, debes definir ahora. Vale, en el caso de que no lo cumpla, pues volvemos a repasar el archivo así hasta que lo cumpla
+
+### L2 · Inventario y primera pasada
+
+Revisión grande por las dependencias entre generadores, datos y cliente. Se revisaron las 2.746 imágenes de juego iniciales de `client/assets`. Se excluyen los recursos internos del complemento de pruebas GUT. Tras dibujar 19 iconos hay 2.765 PNG. Cada ID y sus variantes se localizan en el manifiesto y en las hojas generadas según la [guía](../../docs/arte/guia-de-arte.md#repetir-la-revisión-de-arte).
+
+| Familia | PNG iniciales | Prueba y hallazgo |
+|---|---:|---|
+| Criaturas, monturas y mascotas | 44 | 56 celdas activas por hoja. Marcha de frente, espalda y perfiles. Revisar también el cuadro 3 de muerte y el paso de 3 a 0 de marcha. |
+| Personajes | 93 | 33 piezas propias y 60 capas LPC. Cuatro hojas vacías. Se probaron los dos cuerpos de ocho razas y ocho oficios sobre dos razas. |
+| Terreno y edificios | 1.409 | 1.017 PNG de terreno y 392 de edificios. Bases repetidas en 3 × 3, variantes y máscaras. Sin costuras visibles en la muestra. |
+| Naturaleza y accesorios | 343 | 161 de naturaleza y 182 de accesorios. Cinco siluetas tocaban el límite de la celda. |
+| Interfaz, fuentes e iconos | 674 | 163 de interfaz, dos atlas de fuente y 509 iconos. Flechas coincidentes de botón y barra de desplazamiento intencionales. Revisar los objetos en mochila además de las hojas. |
+| Efectos | 183 | La lluvia se desplazaba horizontalmente −4, −4, −4 y +12 píxeles. Se corrigió el cierre. |
+
+### L3 · Defectos y correcciones
+
+| Tamaño ODD | ID o zona | Evidencia y resultado |
+|---|---|---|
+| Pequeño | `body_zombie` y `torso_jacket_tabard`, ambos cuerpos | El importador buscaba un archivo plano. Lee la variante zombi y el tabardo granate de las carpetas LPC acreditadas. Comprobados los nueve cuadros de cada fila de marcha. |
+| Grande | Cuadrúpedos y humanoides de `gen_mobs_rigs.py` | La oscilación valía cero en los cuatro pasos. Ahora alterna apoyo y elevación. En las filas 13 y 15 de muerte el cuerpo quedaba erguido. Se ajustaron caída y sombra. Ojos más legibles en `mob.cultist` y `mob.highwayman`. Se regeneraron 27 PNG modificados. |
+| Grande | Cliente de criaturas | Solo se usaba la marcha y se giraban los cadáveres. El cliente reproduce ataque físico, daño y muerte y mantiene la pose final. Las dos celdas vacías de daño no se reproducen. Las monturas y mascotas conservan su prefijo. |
+| Pequeño | PNJ y retrato | Vendedor y posadero coincidían, al igual que instructor de profesión y maestro de vuelo. Ahora se distinguen por ropa y pelo. El verificador rechazó la simulación por usar plantilla 0. Se corrigieron ambas fichas y se sustituyó la silueta del jugador por su retrato racial. |
+| Pequeño | Drago, helechos 0 y 2, nieve 0 y lirio recogido | Margen de 0 a 1–2 píxeles. Ocho PNG afectados al regenerar variantes. Las rocas de ambos tamaños, juncos y cactus ahora cargan su variante 0. |
+| Pequeño | `fx.rain#3` → `#0` | Caída vertical de 16 píxeles por paso, también al cerrar. |
+| Pequeño | Inventario | Cinco cuadrados blancos en la partida simulada. La casilla conserva la textura mientras muestra el objeto. Confirmado con captura antes y después. |
+| Grande | 117 objetos reales | Las 117 claves anteriores carecían de PNG. Se actualizó solo `icon_key`. Nuevos dibujos para 11, 13, 109, 112, 113, 122, 123, 148, 216, 253, 302, 411, 417, 506, 600, 604, 605, 606 y 18004. Las ballestas 126 y 146 comparten icono. En 1, 125, 240, 243, 250, 254, 308 y 406 el material o color es aproximado. |
+| Grande | Primera aparición | Los ID de lobo y jabalí estaban invertidos en la espera de la ficha real. Faltaban los demás. El índice local exporta 15 claves de criaturas. La respuesta del servidor prevalece. |
+| Pequeño | Liebre y rata en agua | En zona 8 el recorte de 14 píxeles ocultaba las 32 poses de marcha. Se adapta el recorte a la celda y se mueve con él la onda. Las 32 poses conservan al menos tres filas visibles en la prueba del cliente. |
+
+### L4 · Pasadas del verificador
+
+- A1 y A2. Se corrigieron capas transparentes, ropa repetida, miniaturas blancas y rutas provisionales. El verificador aceptó el índice real, los 117 iconos y las capturas del servidor simulado tras repetirlas.
+- A3 y A5. Se comprobaron los márgenes de naturaleza, la repetición de suelo, los iconos en la mochila y la composición de las capas. Las 151 capturas del catálogo previo a los 19 iconos se distribuyen en 39 páginas. Las animadas repiten dos ciclos y cierran en el primer cuadro. Los nuevos iconos se revisaron en la hoja completa de objetos.
+- A4. El muestreo inicial a 6 Hz omitía poses LPC. Se repitió a 8 Hz y se observaron ocho estados por ciclo. La galería final añade 96 capturas con suelo desplazado a las 168 de poses. Repetir a paso fijo permite distinguir una captura retrasada de una pose ausente. No demuestra el rendimiento de red.
+
+### L5 · Relevo (2026-12-15)
+
+> ¿Te acuerdas que te dije que Codex iba a ser lo de arte? Bueno, Codex se quedó sin tokens. Entonces vas a intentar ver su trabajo y continuar desde donde se quedó. Todo esto lo hará un subagente, por supuesto.
+
+Codex lo dejó en 69fe4d3, con T6 y T10 abiertas. Sigue un subagente de Claude en la misma rama. T6 la hará otro distinto cuando acabe.
