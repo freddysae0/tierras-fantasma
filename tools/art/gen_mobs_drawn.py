@@ -351,6 +351,33 @@ def crab(anim: str, frame: int, facing: str) -> Pose:
     return Pose(crab_rows(left, right, *downs, frame % 2, back, anim in ("hurt", "death")), up=up, dx=dx, shadow=10)
 
 
+# ---------------------------------------------------------------- what is left of a wisp
+
+# a handful of pale ash with a dark rim, and some coals that still glow
+EMBER = full("""
+......ooo..oo..
+..ooo.o55oo4o..
+.o4455454gg45o.
+o34gG4445443g4o
+.o33343g4333oo.
+...ooo.oooo....
+""")
+
+
+def ember(ramp: str):
+    """For Mob.drawn: the puppet goes out, and from the third frame of the death
+    only the ember is left, the same from every side."""
+    legend = {"o": "mob_stone.0", "3": "mob_stone.3", "4": "mob_stone.4", "5": "mob_stone.5",
+              "g": f"{ramp}.3", "G": f"{ramp}.4"}
+    hot = swap(EMBER, "g", "G")
+
+    def cell(anim: str, frame: int, facing: str, size: int, ground: float):
+        if anim != "death" or frame < 2:
+            return facing
+        return paint(Pose(hot if frame == 2 else EMBER, shadow=8.5), legend, size, int(ground))
+    return cell
+
+
 # ----------------------------------------------------------------
 
 def drawn(creature, legend: dict[str, str], views=("front", "back"), falls=None):
