@@ -76,7 +76,8 @@ function Write-ServerConfig([string]$service, [hashtable]$values) {
   Copy-Item (Join-Path $Config "$service.d") $Server -Recurse -Force
 }
 $db = ($Server -replace '\\', '/')
-Write-ServerConfig 'authserver' @{ 'Auth.Port' = $AuthPort; 'Database.Auth' = "$db/auth.db"; 'Auth.RegistrationsPerIpPerDay' = 50 }
+Write-ServerConfig 'authserver' @{ 'Auth.Port' = $AuthPort; 'Database.Auth' = "$db/auth.db"; 'Auth.RegistrationsPerIpPerDay' = 50;
+  'Auth.HashKey' = -join ((1..64) | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) }) }
 Write-ServerConfig 'worldserver' @{ 'World.Port' = $WorldPort; 'Database.Auth' = "$db/auth.db";
   'Database.Characters' = "$db/characters.db"; 'Persistence.BackupDir' = "$db/backups"; 'Console.Enabled' = 0 }
 
