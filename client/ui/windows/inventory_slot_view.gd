@@ -1,7 +1,6 @@
 class_name InventorySlotView
 extends Panel
-## One inventory slot: draws the item (provisional icon: a square in the
-## quality colour with the initial, until the icons are exported), the stack
+## One inventory slot: draws the item icon, quality border, stack
 ## count and the tooltip; handles drag and drop and right click.
 
 var address := Vector2i.ZERO
@@ -9,6 +8,8 @@ var hint_key := ""
 var window: BagsWindow
 var _item := {}
 var _template := {}
+# Canvas draw commands only retain the RID. Keep the texture alive between redraws.
+var _icon: Texture2D
 var _dragging := false
 var _instance := {}
 var _broken := false
@@ -20,6 +21,8 @@ const STAT_KEYS := {1: "ITEM_STAT_ATTACK", 2: "ITEM_STAT_DEFENSE", 3: "ITEM_STAT
 func show_item(item: Dictionary, inventory: InventoryState) -> void:
 	_item = item
 	_template = inventory.template(item["item_id"]) if not item.is_empty() else {}
+	var icon_path := "res://assets/icons/%s.png" % _template.get("icon_key", "")
+	_icon = load(icon_path) if not _template.is_empty() and ResourceLoader.exists(icon_path) else null
 	_instance = inventory.instance(item["item_guid"]) if not item.is_empty() else {}
 	_broken = not item.is_empty() and inventory.is_broken(item["item_guid"])
 	tooltip_text = _tooltip() if not item.is_empty() else (tr(hint_key) if hint_key != "" else "")
@@ -30,10 +33,9 @@ func _draw() -> void:
 	if _item.is_empty():
 		return
 	var color := BagsWindow.quality_color(int(_template.get("quality", 1)))
-	var icon_path := "res://assets/icons/%s.png" % _template.get("icon_key", "")
-	if ResourceLoader.exists(icon_path):
+	if _icon != null:
 		var tint := UiTheme.color("error") if _broken else Color.WHITE  # broken items in red (09)
-		draw_texture_rect(load(icon_path), Rect2(Vector2(1, 1), size - Vector2(2, 2)), false, tint)
+		draw_texture_rect(_icon, Rect2(Vector2(1, 1), size - Vector2(2, 2)), false, tint)
 		draw_rect(Rect2(Vector2(1, 1), size - Vector2(2, 2)), color, false, 1.0)
 		if int(_item.get("count", 1)) > 1:
 			draw_string(get_theme_default_font(), Vector2(0, size.y - 3), str(_item["count"]), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 3, UiTheme.size("font_small"), Color.WHITE)
