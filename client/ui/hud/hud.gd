@@ -60,6 +60,7 @@ func setup(unit_state: UnitState, chat_controller: ChatController, battle_contro
 	battle = battle_controller
 	player_frame.setup(state, my_guid)
 	target_frame.setup(state, 0)
+	target_frame.view = view
 	minimap.view = view
 	minimap.my_guid = my_guid
 	map_window.view = view

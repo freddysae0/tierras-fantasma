@@ -14,6 +14,14 @@ uniform vec4 swap_to[MAX_SWAP];
 uniform int swap_count = 0;
 uniform sampler2D ramp : filter_nearest;
 
+// The unit's tint (grey when dead, translucent as a ghost), lost otherwise
+// because fragment() writes the colour from scratch.
+varying vec4 tint;
+
+void vertex() {
+	tint = COLOR;
+}
+
 void fragment() {
 	vec4 src = texture(TEXTURE, UV);
 	COLOR = src;
@@ -33,4 +41,5 @@ void fragment() {
 			COLOR = vec4(texture(ramp, vec2(clamp(lum, 0.0, 1.0), 0.5)).rgb, src.a);
 		}
 	}
+	COLOR *= tint;
 }

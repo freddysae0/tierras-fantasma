@@ -30,6 +30,8 @@ var _drawn := Vector2.ZERO  # tiles
 ## The art is put on later by the world, a little per frame (WorldView).
 var _deferred := false
 var _needs_art := false
+## How many times its art has been put on: 0, still waiting for it.
+var art_version := 0
 var _look := {}  # what the art is chosen with: the fields, or the NPC's outfit
 var _sprite_key := ""
 var _tint := Color.WHITE  # of the living unit (the spirit healer is translucent)
@@ -39,8 +41,15 @@ var _tint := Color.WHITE  # of the living unit (the spirit healer is translucent
 const MOVING_HOLD_MS := 150
 var _last_moved_msec := -100000
 var dead := false
+var _health_known := false
 var lootable := false
 var ghost := false
+const GHOST_TINT := Color(0.75, 0.85, 1.0, 0.85)
+## A ghost's opacity (times that of the tint), how much it changes, and how
+## long each breath takes.
+const GHOST_OPACITY := 0.62
+const GHOST_BREATH := 0.14
+const GHOST_BREATH_SECONDS := 4.0
 ## Quest giver marker ("!" or "?", colour token), empty if none (16).
 var quest_marker: Array = []
 ## Swimming (the tile under the feet is water): the lower body is hidden as
@@ -86,7 +95,7 @@ func setup(create_fields: Dictionary, local: bool, deferred: bool = false) -> vo
 	_preview.facing = create_fields["facing"]
 	# The body is drawn inside a clipping box whose bottom edge is the water
 	# line when swimming (Control.clip_contents also clips Node2D children).
-	_clip.clip_contents = true
+	# Out of the water nothing is clipped: the soles are under the position.
 	_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_clip.position = Vector2(-64, -128)
 	_clip.size = Vector2(128, 128)
@@ -140,6 +149,7 @@ func art_paths() -> Array:
 
 func put_art_on() -> void:
 	_needs_art = false
+	art_version += 1
 	if _preview is LpcCharacter:
 		(_preview as LpcCharacter).setup(_race_for(fields), _look)
 	elif _preview is MobSprite:
@@ -190,6 +200,11 @@ func push_snapshot(x: float, y: float, facing: int, server_tick: int = -1, at_ms
 		_last_tick = server_tick
 	var to := Vector2(x, y)
 	var last: Array = _snapshots.back()
+	# A dead player that goes somewhere is a spirit (the last step before
+	# dying can arrive late).
+	if dead and _preview is LpcCharacter and to.distance_to(tile_position()) > 1.0:
+		set_dead(false)
+		set_ghost(true)
 	var at := maxf(at_ms if at_ms >= 0.0 else _now_ms(), last[0] + 1.0)
 	if to.distance_to(last[1]) > TELEPORT_DISTANCE:
 		_snapshots.clear()
@@ -208,6 +223,7 @@ func set_local_position(tiles: Vector2, facing: int) -> void:
 
 
 func _process(delta: float) -> void:
+	_breathe(delta)
 	if lootable or swimming:
 		queue_redraw()
 	if is_local or _snapshots.is_empty() or dead:
@@ -235,6 +251,8 @@ func _process(delta: float) -> void:
 
 func _place(new_position: Vector2) -> void:
 	var now := Time.get_ticks_msec()
+	if not _preview is NodeSprite:
+		_preview.walked += position.distance_to(new_position)
 	if new_position != position:
 		_last_moved_msec = now
 	position = new_position
@@ -304,14 +322,56 @@ func show_combat_pose(attacking: bool) -> void:
 			(_preview as MobSprite).play_attack()
 		else:
 			(_preview as MobSprite).play_hurt()
+	elif _preview is LpcCharacter:
+		if attacking:
+			(_preview as LpcCharacter).action.attack()
+		else:
+			(_preview as LpcCharacter).action.hurt()
+
+
+## Starts a spell that takes [param seconds]: the arms stay up until
+## release_cast() or interrupt_cast(). Creatures have no drawing for it.
+func show_cast(seconds: float) -> void:
+	if _preview is LpcCharacter:
+		(_preview as LpcCharacter).action.cast(seconds)
+
+
+## The spell goes off: lowers the arms, or the whole gesture if it was instant.
+func release_cast() -> void:
+	if _preview is LpcCharacter:
+		var action := (_preview as LpcCharacter).action
+		if action.is_holding():
+			action.release()
+		else:
+			action.cast()
+
+
+func interrupt_cast() -> void:
+	if _preview is LpcCharacter and (_preview as LpcCharacter).action.is_holding():
+		(_preview as LpcCharacter).action.stop()
+
+
+## Health of another unit (03). Without any it is dead: for creatures, this is
+## all the server says. If it is the first we know of it, it already was.
+func set_health(health: int) -> void:
+	if health <= 0 and not ghost:
+		set_dead(true, not _health_known)
+	elif health > 0 and (dead or ghost):
+		set_ghost(false)
+		set_dead(false)
+	_health_known = true
 
 
 ## Dead units lie grey (07); a corpse we can loot sparkles (12).
-func set_dead(is_dead: bool) -> void:
+func set_dead(is_dead: bool, at_once: bool = false) -> void:
 	dead = is_dead
 	_refresh_tint()
 	if _preview is MobSprite:
-		(_preview as MobSprite).set_dead(dead)
+		(_preview as MobSprite).set_dead(dead, at_once)
+	elif _preview is LpcCharacter and dead:
+		(_preview as LpcCharacter).action.die(at_once)
+	elif _preview is LpcCharacter:
+		(_preview as LpcCharacter).action.stop()
 	_preview.moving = false
 	queue_redraw()
 
@@ -321,14 +381,39 @@ func set_lootable(can_loot: bool) -> void:
 	queue_redraw()
 
 
-## Our ghost (07): translucent and grey.
+## A ghost (07): pale and translucent. It comes and goes little by little,
+## with the rest of the afterlife (GhostVeil).
 func set_ghost(is_ghost: bool) -> void:
-	ghost = is_ghost
+	if is_ghost != ghost:
+		ghost = is_ghost
+		# The whole body fades as one drawing: with each layer on its own, the
+		# legs show through the tunic and all together they look solid.
+		_preview.self_modulate.a *= _preview.modulate.a if not ghost else 1.0 / GHOST_TINT.a
+		_fade_as_one(true)
 	_refresh_tint()
 
 
+## How solid a ghost is goes slowly up and down, like a breath.
+func _breathe(delta: float) -> void:
+	var wanted := 1.0
+	if ghost:
+		wanted = GHOST_OPACITY + GHOST_BREATH * sin(Time.get_ticks_msec() / 1000.0 * TAU / GHOST_BREATH_SECONDS)
+	if _preview.self_modulate.a != wanted:
+		_preview.self_modulate.a = move_toward(_preview.self_modulate.a, wanted, delta / GhostVeil.FADE_SECONDS)
+		if not ghost and _preview.self_modulate.a == 1.0:
+			_fade_as_one(false)
+
+
+## What CanvasGroup does, on the node we already have.
+func _fade_as_one(on: bool) -> void:
+	RenderingServer.canvas_item_set_canvas_group_mode(_preview.get_canvas_item(),
+		RenderingServer.CANVAS_GROUP_MODE_TRANSPARENT if on else RenderingServer.CANVAS_GROUP_MODE_DISABLED, 10.0, true, 10.0, false)
+	if not on:
+		_preview.queue_redraw()  # forgets the picture of the group
+
+
 func _refresh_tint() -> void:
-	_preview.modulate = Color(0.45, 0.45, 0.45) if dead else (Color(0.75, 0.85, 1.0, 0.55) if ghost else _tint)
+	_preview.modulate = Color(0.45, 0.45, 0.45) if dead else (GHOST_TINT if ghost else _tint)
 
 
 func set_swimming(on: bool) -> void:
@@ -336,8 +421,6 @@ func set_swimming(on: bool) -> void:
 		return
 	swimming = on
 	_update_waterline()
-	if _preview is LpcCharacter:
-		(_preview as LpcCharacter).anim_speed = 0.5 if on else 1.0
 	queue_redraw()
 
 
@@ -346,6 +429,7 @@ func _update_waterline() -> void:
 	if _preview is MobSprite:
 		_water_depth = mini(SUBMERGE_PX, (_preview as MobSprite).water_depth())
 	_clip.size.y = 128 - (_water_depth if swimming else 0)
+	_clip.clip_contents = swimming
 
 
 func set_quest_marker(marker: Array) -> void:
@@ -368,6 +452,33 @@ func _draw() -> void:
 		var pulse := 0.6 + 0.4 * sin(Time.get_ticks_msec() / 200.0)
 		draw_circle(Vector2(0, -8), 3, Color(1.0, 0.9, 0.4, pulse))
 		draw_circle(Vector2(6, -14), 2, Color(1.0, 0.95, 0.6, pulse))
+
+
+## A copy of its drawing, standing and facing us, for its portrait; null while
+## its art has not arrived (art_version 0) or if it has none.
+func portrait() -> Node2D:
+	if not has_art():
+		return null
+	var copy: Node2D
+	if _preview is LpcCharacter:
+		copy = LpcCharacter.new()
+		(copy as LpcCharacter).setup(_race_for(fields), _look)
+	elif _preview is MobSprite:
+		copy = MobSprite.new()
+		(copy as MobSprite).setup(fields["template_id"], _sprite_key)
+	else:
+		copy = NodeSprite.new()
+		(copy as NodeSprite).setup(fields["template_id"], fields["name"])
+	return copy
+
+
+## Whether it is drawn with its own art, not with the provisional figure.
+func has_art() -> bool:
+	if _preview is LpcCharacter:
+		return not (_preview as LpcCharacter)._layers.is_empty()
+	if _preview is MobSprite:
+		return (_preview as MobSprite)._sprite != null
+	return not (_preview as NodeSprite)._provisional
 
 
 ## The position in tiles where it is drawn now.

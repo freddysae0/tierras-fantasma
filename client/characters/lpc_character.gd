@@ -15,8 +15,6 @@ const COLUMNS := 13
 const ROWS := 21
 ## First row of each animation; + direction row (0 back, 1 left, 2 front, 3 right).
 const ANIMATIONS := {"cast": [0, 7], "thrust": [4, 8], "walk": [8, 9], "slash": [12, 6], "shoot": [16, 13], "hurt": [20, 6]}
-## Walk cycle speed: 8 frames per cycle, about one cycle per 2 tiles at 4 tiles/s.
-const WALK_FPS := 8.0
 const SHADER := preload("res://characters/palette_swap.gdshader")
 
 static var _manifest := {}
@@ -29,13 +27,14 @@ var facing := 0
 var moving := false
 ## Turn slowly through the four directions (character screens).
 var spin := false
-## Animation speed factor: 0.5 swimming, more than 1 running.
-var anim_speed := 1.0
+## Pixels walked since it started: they, not the time, move the legs (WalkCycle).
+var walked := 0.0
+## Blows, spells, hits and death, over the walk.
+var action := LpcAction.new()
 const SPIN_ORDER := [0, 1, 3, 2]
 var _layers: Array[Sprite2D] = []
 var _fallback: CharacterPreview
 var _time := 0.0
-var _walk_time := 0.0
 
 
 static func manifest() -> Dictionary:
@@ -200,7 +199,9 @@ static func sheet_row(animation: String, protocol_facing: int) -> int:
 
 func _process(delta: float) -> void:
 	_time += delta
-	_walk_time = _walk_time + delta * anim_speed if moving else 0.0
+	if not moving:
+		walked = 0.0
+	action.advance(delta)
 	if spin:
 		facing = SPIN_ORDER[int(_time / 1.5) % SPIN_ORDER.size()]
 	if _fallback != null:
@@ -210,10 +211,13 @@ func _process(delta: float) -> void:
 
 
 func _update_frame() -> void:
-	var row := sheet_row("walk", facing)
-	var column := 0
-	if moving:
-		# The cycle only advances while walking, and starts on the first step.
-		column = 1 + int(_walk_time * WALK_FPS) % (ANIMATIONS["walk"][1] - 1)  # frame 0 is standing
+	var cell := action.cell(facing, moving)
+	if cell.x < 0:
+		cell = Vector2i(0, sheet_row("walk", facing))
+		if moving:
+			# The cycle only advances while walking, and starts on the first step.
+			cell.x = 1 + WalkCycle.frame(walked, WalkCycle.character_pixels(), ANIMATIONS["walk"][1] - 1)  # frame 0 is standing
+	var tint := action.tint()
 	for layer in _layers:
-		layer.frame_coords = Vector2i(column, row)
+		layer.frame_coords = cell
+		layer.self_modulate = tint

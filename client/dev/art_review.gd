@@ -5,6 +5,11 @@ var _elapsed := 0.0
 var mobs: Array[MobSprite] = []
 var people: Array[LpcCharacter] = []
 var ground_motion := Vector2.ZERO
+## Pixels per second the creatures and the characters walk; 0, one drawing
+## per capture (the sheets frame by frame).
+var mob_speed := 0.0
+var character_speed := 0.0
+const CHARACTER_FPS := 8.0
 var floor_tile := preload("res://assets/terrain/terrain.grass.png")
 
 
@@ -14,6 +19,13 @@ func _draw() -> void:
 		var speed := 1.5 if band.position.y == 0 else 4.0
 		var offset := (ground_motion * speed * TerrainData.TILE_PIXELS).round()
 		draw_texture_rect_region(floor_tile, band, Rect2(offset, band.size), Color.WHITE, false, false)
+
+
+func _process(delta: float) -> void:
+	for mob in mobs:
+		mob.walked += delta * (mob_speed if mob_speed > 0.0 else mob._cycle_pixels / MobSprite.COLUMNS * MobSprite.ACTION_FPS)
+	for person in people:
+		person.walked += delta * (character_speed if character_speed > 0.0 else WalkCycle.character_pixels() / 8.0 * CHARACTER_FPS)
 
 
 func _ready() -> void:
@@ -40,7 +52,7 @@ func _ready() -> void:
 			var npc := EntityView.new()
 			add_child(npc)
 			npc.setup({"guid": people.size(), "name": "", "race_id": race, "faction": 0,
-				"type": Opcodes.ObjectType.OBJECT_NPC, "facing": 0, "x": 0, "y": 0}, true)
+				"type": Opcodes.ObjectType.OBJECT_NPC, "facing": 0, "x": 0, "y": 0, "template_id": 0}, true)
 			npc.apply_creature_template({"name": "", "sprite_key": "npc/" + trade})
 			npc.position = Vector2(30 + people.size() * 60, 446)
 			people.append(npc._preview)
@@ -66,12 +78,16 @@ func _ready() -> void:
 		for person in people:
 			person.moving = true
 		for i in 16:
-			await capture(direction, "lpc", i, LpcCharacter.WALK_FPS)
+			await capture(direction, "lpc", i, CHARACTER_FPS)
 		var axis: Vector2 = [Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT, Vector2.UP][direction]
+		mob_speed = 1.5 * TerrainData.TILE_PIXELS
+		character_speed = 4.0 * TerrainData.TILE_PIXELS
 		for i in 24:
 			ground_motion = axis * (i / 12.0)
 			queue_redraw()
 			await capture(direction, "travel", i, 12.0)
+		mob_speed = 0.0
+		character_speed = 0.0
 		ground_motion = Vector2.ZERO
 		queue_redraw()
 		for mob in mobs:
@@ -91,7 +107,7 @@ func _ready() -> void:
 	get_tree().quit()
 
 
-func capture(direction: int, action: String, frame: int, fps := MobSprite.WALK_FPS) -> void:
+func capture(direction: int, action: String, frame: int, fps := MobSprite.ACTION_FPS) -> void:
 	# Sample the centre of each frame, without accumulating screenshot latency.
 	if frame == 0:
 		_elapsed = 0.0

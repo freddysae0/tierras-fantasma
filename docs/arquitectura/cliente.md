@@ -108,6 +108,11 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
 - **Trozos:** el servidor envía cada trozo de 64 × 64 casillas cuando el personaje se acerca. El cliente lo guarda en caché (`user://cache/chunks/<semilla>/<cx>_<cy>.bin`, con su versión) y no lo vuelve a pedir si la versión coincide. Se descargan de pantalla los que quedan lejos.
   - **Montarlos no para el juego:** leer la caché y los archivos y componer las casillas se hace en otros hilos (`ChunkPlan`, `TerrainArt`, `TextureQueue`). El hilo principal crea las texturas y monta los nodos, unos 2 ms por fotograma (6 al entrar). **Las texturas solo se crean en el hilo principal:** al crearlas desde otros, con el renderizador Compatibility, salían errores de "uninitialized RID". Cada trozo tiene su propio `TileSet`: con uno para todos, cada casilla nueva obligaba a Godot a rehacer el terreno entero.
 - **Entidades:** el servidor manda un bloque de **creación** cuando algo entra en el radio de visión, **actualizaciones** solo de los campos que cambian y un bloque de **destrucción** cuando sale. El cliente nunca inventa entidades. El dibujo de una criatura se pone cuando llega su plantilla; la figura provisional queda para las que no tienen arte.
+- **Personajes y criaturas en pantalla:**
+  - **Andar:** el fotograma depende de los píxeles recorridos, no del tiempo (`WalkCycle`), así los pies siguen al suelo andando, corriendo, nadando o persiguiendo. Lo que avanza cada dibujo por ciclo está en `client/data/strides.json`.
+  - **Pelear y morir:** `LpcAction` usa las filas `slash`, `cast` y `hurt` de las hojas LPC; `UnitPoses` traduce los mensajes del servidor. Una unidad sin vida está muerta, aunque no llegue `SMSG_UNIT_DIED` (el servidor solo lo manda para jugadores). Si alguien anda, mandan las piernas y el golpe no se dibuja.
+  - **Agua:** el recorte de las piernas solo existe nadando; en tierra no se recorta nada.
+- **Ánima** (`GhostVeil`): toda la pantalla a medio blanco y negro y humo entre el mundo y la interfaz, con sombreadores propios; tu personaje, semitransparente como un solo dibujo. Va con el estado `GHOST`: empieza al liberar el espíritu, no al morir, y al resucitar no queda nada dibujándose.
 - **Movimiento libre:** WASD o flechas mueven en 8 direcciones (la diagonal, normalizada para no ir más rápido); clic en el suelo calcula una ruta en el cliente y la sigue con las mismas entradas que el teclado.
   - El cliente envía sus **entradas**, no su posición: dirección y número de secuencia, unas 20 veces por segundo (el ritmo del tick del servidor), por el canal no fiable.
   - **Predicción:** el cliente se mueve al momento con el mismo código de movimiento que el servidor.
@@ -129,7 +134,7 @@ Disposición tipo WoW, con arte propio:
 | Marco | Dónde | Qué enseña |
 |---|---|---|
 | Jugador | Arriba a la izquierda | Retrato redondo, nombre, nivel, barra de energía |
-| Objetivo | A su derecha | El jugador o PNJ seleccionado (clic o `Tab`) |
+| Objetivo | A su derecha | El jugador, PNJ o criatura seleccionado (clic o `Tab`). De PNJ y criaturas, el retrato es su propio dibujo (`UnitPortrait`); la figura provisional, solo si no tienen arte |
 | Minimapa | Arriba a la derecha, redondo | Terreno cercano, jugadores de tu facción, nombre de la zona; botones de mapa y de **cuenta atrás a la campana** |
 | Chat | Abajo a la izquierda | Pestañas General, Facción y Sistema; `Intro` para escribir; comandos `/f`, `/g`, `/s` |
 | Barra de acciones | Abajo al centro | Habilidad racial y lo que vayan trayendo los sistemas |

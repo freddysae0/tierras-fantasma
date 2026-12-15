@@ -7,7 +7,8 @@ extends Node2D
 const MOBS_DIR := "res://assets/mobs"
 const COLUMNS := 4
 const ROWS := 16
-const WALK_FPS := 6.0
+## Blows, hits and death; the walk goes by the pixels walked (WalkCycle).
+const ACTION_FPS := 6.0
 ## The mock uses different IDs. A server reply always overrides the local index.
 const MOCK_ART := {1: "mob.boar", 2: "mob.wolf"}
 static var _initial_art := {}
@@ -20,7 +21,9 @@ var _fallback: CharacterPreview
 enum Action { WALK, ATTACK, HURT, DEATH }
 var _action := Action.WALK
 var _action_time := 0.0
-var _walk_time := 0.0
+## Pixels walked since it started.
+var walked := 0.0
+var _cycle_pixels := 1.0
 
 
 static func initial_art(template_id: int) -> String:
@@ -51,6 +54,7 @@ func setup(template_id: int, sprite_key: String = "") -> void:
 		var cell := _sprite.texture.get_size() / Vector2(COLUMNS, ROWS)
 		_sprite.centered = false
 		_sprite.position = Vector2(-cell.x / 2, -cell.y + 4)
+		_cycle_pixels = WalkCycle.pixels_for(art, int(cell.x))
 		add_child(_sprite)
 	else:
 		_fallback = CharacterPreview.new()
@@ -71,7 +75,7 @@ const ALIASES := {"wolf_grey": "wolf", "bandit": "highwayman", "rat": "plague_ra
 
 ## The texture setup() will use, or "" if it would be the provisional figure.
 static func texture_path(template_id: int, sprite_key: String) -> String:
-	var art: String = art_for(sprite_key) if sprite_key != "" else ART_BY_TEMPLATE.get(template_id, "")
+	var art: String = art_for(sprite_key) if sprite_key != "" else initial_art(template_id)
 	var path := MOBS_DIR.path_join(art + ".png")
 	return path if art != "" and ResourceLoader.exists(path) else ""
 
@@ -96,9 +100,13 @@ func water_depth() -> int:
 	return maxi(1, (cell - 24) / 8)
 
 
-func set_dead(value: bool) -> void:
+## [param at_once]: it was already dead when we saw it, so it does not fall again.
+func set_dead(value: bool, at_once: bool = false) -> void:
 	if value != (_action == Action.DEATH):
 		_start(Action.DEATH if value else Action.WALK)
+		if value and at_once:
+			_action_time = COLUMNS / ACTION_FPS
+			_process(0.0)
 
 
 func play_attack() -> void:
@@ -114,7 +122,6 @@ func play_hurt() -> void:
 func _start(action: Action) -> void:
 	_action = action
 	_action_time = 0.0
-	_walk_time = 0.0
 	_process(0.0)
 
 
@@ -126,13 +133,13 @@ func _process(delta: float) -> void:
 		return  # its art has not been given yet: nothing to draw
 	if _action != Action.WALK:
 		_action_time += delta
-		var frame := int(_action_time * WALK_FPS)
+		var frame := int(_action_time * ACTION_FPS)
 		var count := 2 if _action == Action.HURT else COLUMNS
 		if frame < count or _action == Action.DEATH:
 			_sprite.frame_coords = Vector2i(mini(frame, count - 1), 4 * _action + walk_row(facing))
 			return
 		_action = Action.WALK
-		delta = _action_time - count / WALK_FPS
-	_walk_time = _walk_time + delta if moving else 0.0
-	var column := int(_walk_time * WALK_FPS) % COLUMNS if moving else 0
+	if not moving:
+		walked = 0.0
+	var column := WalkCycle.frame(walked, _cycle_pixels, COLUMNS) if moving else 0
 	_sprite.frame_coords = Vector2i(column, walk_row(facing))

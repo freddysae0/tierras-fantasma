@@ -26,6 +26,8 @@ var spells: SpellState
 var quests: QuestController
 var economy: EconomyController
 var support: SupportController
+var poses: UnitPoses
+var ghost_veil := GhostVeil.new()
 var hud := Hud.new()
 
 var _dispatcher := PacketDispatcher.new()
@@ -71,6 +73,8 @@ func _ready() -> void:
 		if e != null:
 			e.set_lootable(can))
 	gossip = GossipController.new(Game.world)
+	add_child(ghost_veil)
+	ghost_veil.camera = view.camera
 	add_child(hud)
 	hud.setup(units, chat, battle, view, my_guid)
 	hud.setup_inventory(inventory)
@@ -96,6 +100,7 @@ func _ready() -> void:
 	controller.object_created.connect(_on_object_created)
 	controller.object_destroyed.connect(_on_object_destroyed)
 	controller.object_moved.connect(view.move_entity)
+	poses = UnitPoses.new(Game.world, view, my_guid)
 	controller.move_acknowledged.connect(_on_move_ack)
 	_dispatcher.state = Opcodes.STATE_IN_WORLD
 	_dispatcher.log_event = Log.info
@@ -144,7 +149,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_dispatcher.close()
-	for system in [controller, units, chat, battle, inventory, combat, creatures, death, loot, gossip, spells, quests, economy, support]:
+	for system in [controller, units, chat, battle, inventory, combat, creatures, death, loot, gossip, spells, quests, economy, support, poses]:
 		system.close()
 	if player != null:
 		Log.info("world.left", {"x": snappedf(player.position.x, 0.01), "y": snappedf(player.position.y, 0.01),
@@ -218,9 +223,6 @@ func _process(delta: float) -> void:
 	if player == null:
 		return
 	player.running = (Input.is_key_pressed(KEY_SHIFT) or (Game.args.autorun and _autowalk_left > 0.0)) and not hud.blocks_movement()
-	if player_view._preview is LpcCharacter:
-		var anim: float = 0.5 if player_view.swimming else (Movement.RUN_FACTOR if player.running and Movement.rules_v2() else 1.0)
-		(player_view._preview as LpcCharacter).anim_speed = anim
 	player.advance(delta, _input_direction)
 	player_view.set_local_position(player.drawn_position(), player.facing)
 	hud.minimap.player_position = player.position
@@ -335,6 +337,7 @@ func _on_death_state(state: DeathController.State) -> void:
 
 
 func _show_death_state() -> void:
+	ghost_veil.set_on(death.state == DeathController.State.GHOST)
 	if player_view != null:
 		player_view.set_ghost(death.state == DeathController.State.GHOST)
 		player_view.set_dead(death.state == DeathController.State.DEAD)
