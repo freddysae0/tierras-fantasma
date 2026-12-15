@@ -153,6 +153,7 @@ private:
     std::optional<SpellFailReason> start_cast(Entity& caster, const SpellTemplate& spell, ObjectGuid target, Position point, std::uint32_t cast_id);
     void execute(Entity& caster, const SpellTemplate& spell, Entity* target, const Position& point, std::uint32_t cast_id, bool triggered);
     void pay_and_start_cooldowns(Entity& caster, const SpellTemplate& spell, bool gcd_already_started);
+    void provoke(Entity& caster, ObjectGuid target);
     std::vector<Entity*> effect_targets(Entity& caster, const SpellTemplate& spell, const SpellEffect& effect, Entity* target,
                                         const Position& point);
     std::int32_t effect_value(const Entity& caster, const SpellTemplate& spell, const SpellEffect& effect, const Entity& target);

@@ -17,6 +17,7 @@
 #include "common/packet.hpp"
 #include "game/core/contracts/s03_stats.hpp"
 #include "game/core/contracts/s05_combat.hpp"
+#include "game/core/contracts/s06_spells.hpp"
 #include "game/core/contracts/s07_death.hpp"
 #include "game/core/contracts/s21_visibility.hpp"
 #include "game/core/contracts/s22_terrain.hpp"
@@ -29,6 +30,12 @@
 namespace tf::s08 {
 
 namespace {
+
+// What the controls of 06 (R16) take away: a helpless creature does nothing at
+// all (a feared one is moved by 06); a held one, also if just rooted, cannot walk.
+constexpr std::uint32_t kHelpless = ISpells::control_stunned | ISpells::control_feared | ISpells::control_asleep |
+                                    ISpells::control_incapacitated;
+constexpr std::uint32_t kHeld = kHelpless | ISpells::control_rooted;
 
 float centre_distance(const Position& a, const Position& b) { return std::hypot(a.x - b.x, a.y - b.y); }
 
@@ -51,6 +58,11 @@ bool CreaturesService::unit_alive(const Entity& unit) const {
     }
     if (auto* stats = world_.services().get<IUnitStats>()) return stats->is_alive(unit);
     return true;
+}
+
+std::uint32_t CreaturesService::control_flags(const Entity& unit) const {
+    const auto* spells = world_.services().get<ISpells>();
+    return spells ? spells->control_flags(unit) : 0;
 }
 
 float CreaturesService::health_pct(const Entity& unit) const {
@@ -102,6 +114,7 @@ CreaturesService::Step CreaturesService::step_towards(Creature& creature, float 
     const float dy = y - creature.position.y;
     const float dist = std::hypot(dx, dy);
     if (dist <= stop + 0.001f) return Step::arrived;
+    if (control_flags(creature) & kHeld) return Step::moving;  // it will, once it is free
     const float advance = std::min(speed * dt, dist - stop);
     Position next = creature.position;
     next.x += dx / dist * advance;
@@ -126,16 +139,26 @@ CreaturesService::Step CreaturesService::step_towards(Creature& creature, float 
 // --------------------------------------------------------------- tick ---
 
 void CreaturesService::update_ai(Creature& creature, CreatureState& state, float dt) {
+    const std::uint32_t control = control_flags(creature);
+    const bool helpless = (control & kHelpless) != 0;
+    // Waiting to be free is not a lack of progress (R11), and a passive creature
+    // gets its whole run afterwards.
+    if (control & kHeld) state.last_progress_ms = world_.now_ms();
     switch (state.state) {
         case AiState::idle:
             check_threat(creature, state);
             if (state.state != AiState::idle) return;  // it acts from the next tick on
+            if (helpless) return;
             if (is_asleep(creature, state) && !is_displaced(creature, state)) return;
             check_aggro(creature, state);
             if (state.state == AiState::idle) update_idle(creature, state, dt);
             break;
-        case AiState::combat: update_combat(creature, state, dt); break;
-        case AiState::flee: update_flee(creature, state, dt); break;
+        case AiState::combat:
+            if (!helpless) update_combat(creature, state, dt);
+            break;
+        case AiState::flee:
+            if (!helpless) update_flee(creature, state, dt);
+            break;
         case AiState::evade: update_evade(creature, state, dt); break;
         case AiState::dead: break;
     }
@@ -159,9 +182,9 @@ bool CreaturesService::is_displaced(const Creature& creature, const CreatureStat
     return state.movement != MovementType::wander && centre_distance(creature.position, state.home) > 0.05f;
 }
 
-// Misses and taunts add threat without a DamageDealt: whoever is on the table
-// of an idle creature has attacked it. Doing nothing would leave both in combat
-// forever (05, R19).
+// Misses, taunts and harmless hostile spells add threat without a DamageDealt:
+// whoever is on the table of an idle creature has attacked it. Doing nothing
+// would leave both in combat forever (05, R19).
 void CreaturesService::check_threat(Creature& creature, CreatureState& state) {
     auto* combat = world_.services().get<ICombat>();
     const ObjectGuid source = combat ? combat->top_threat(creature) : ObjectGuid{};

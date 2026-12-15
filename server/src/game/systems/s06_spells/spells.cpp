@@ -453,6 +453,10 @@ void Spells::execute(Entity& caster, const SpellTemplate& spell, Entity* target,
         }
         if (add_aura(*t, spell, caster.guid(), is_player(caster), amounts, 0)) note_hit(*t);
     }
+    if (spell.is_negative()) {
+        for (ObjectGuid guid : hit) provoke(caster, guid);
+        for (ObjectGuid guid : aura_targets) provoke(caster, guid);  // also if the aura did not stick
+    }
 
     // Acting breaks the caster's auras that end on casting (stealth, invisibility).
     if (!triggered) {
@@ -470,6 +474,15 @@ void Spells::execute(Entity& caster, const SpellTemplate& spell, Entity* target,
         for (std::size_t i = 0; i < hit.size() && i < 255; ++i) b.write_u64(hit[i].raw);
         send_to_viewers(caster, {Opcode::SMSG_SPELL_GO, std::move(b)}, true);
     }
+}
+
+// A hostile spell is an attack even if it does no damage (roots, interrupts...):
+// the creature gets its caster on the threat table, and 08 reacts to that.
+void Spells::provoke(Entity& caster, ObjectGuid target) {
+    auto* combat = world_.services().get<ICombat>();
+    Entity* unit = world_.find_entity(target);
+    if (!combat || !unit || unit == &caster || is_player(*unit) || !alive(*unit) || !alive(caster)) return;
+    combat->add_threat(*unit, caster, 0.0f);
 }
 
 // ----------------------------------------------------------- targets ---

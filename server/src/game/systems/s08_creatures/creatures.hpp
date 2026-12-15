@@ -184,6 +184,7 @@ private:
     Step step_home(Creature& creature, const CreatureState& state, float speed, float dt);
     bool line_of_sight(const Position& from, const Position& to) const;
     bool unit_alive(const Entity& unit) const;
+    std::uint32_t control_flags(const Entity& unit) const;  // ISpells::ControlFlag bits (06)
     float health_pct(const Entity& unit) const;
     float distance(const Entity& a, const Entity& b) const;
     bool is_gray_for(std::uint8_t creature_level, std::uint8_t player_level) const;
