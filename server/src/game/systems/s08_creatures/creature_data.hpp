@@ -109,6 +109,7 @@ struct ContentFiles {
     nlohmann::json damage;     // creature_damage.json
     nlohmann::json gossip;     // gossip_menus.json
     nlohmann::json spawns;     // creature_spawns.json
+    nlohmann::json trainers;   // s06_spells/trainers.json: only to check trainer_id (R1)
 };
 
 class CreatureData {
@@ -132,6 +133,7 @@ public:
     void add_template(CreatureTemplate t) { templates_[t.info.entry] = std::move(t); }
 
 private:
+    void check_trainers(const nlohmann::json& data, std::vector<std::string>& errors) const;
     bool load_templates(const nlohmann::json& data, std::vector<std::string>& errors);
     bool load_ranks(const nlohmann::json& data, std::vector<std::string>& errors);
     bool load_damage(const nlohmann::json& data, std::vector<std::string>& errors);

@@ -351,10 +351,7 @@ std::uint32_t Combat::apply_damage(Entity& attacker, Entity& victim, std::uint32
     // Any attack, even a miss, is a hostile action (R19, R18).
     mark_hostile(attacker);
     mark_hostile(victim);
-    if (is_creature(victim) && is_player(attacker)) {
-        auto& state = victim.get_or_add<CombatState>();
-        if (state.tapped_by.empty()) state.tapped_by = attacker.guid();
-    }
+    claim_tap(victim, attacker);
 
     std::uint32_t applied = 0;
     if (amount > 0) applied = static_cast<std::uint32_t>(-stats->modify_health(victim, -static_cast<std::int32_t>(amount)));
@@ -498,6 +495,12 @@ void Combat::choose_threat_target(Entity& creature, CombatState& state) {
         state.threat_target = challenger->source;
         metrics().increment("combat.threat_switch");
     }
+}
+
+void Combat::claim_tap(Entity& creature, const Entity& source) {
+    if (!is_creature(creature) || !is_player(source) || is_evading(creature)) return;
+    auto& state = creature.get_or_add<CombatState>();
+    if (state.tapped_by.empty()) state.tapped_by = source.guid();
 }
 
 void Combat::clear_threat(Entity& creature) {

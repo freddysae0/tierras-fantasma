@@ -28,7 +28,7 @@ nlohmann::json read_data(const std::string& name) {
 
 ContentFiles real_files() {
     return {read_data("creature_templates.json"), read_data("creature_ranks.json"), read_data("creature_damage.json"),
-            read_data("gossip_menus.json"), read_data("creature_spawns.json")};
+            read_data("gossip_menus.json"), read_data("creature_spawns.json"), read_data("../s06_spells/trainers.json")};
 }
 
 // The options a race has for a slot (shared/data/characters.json).

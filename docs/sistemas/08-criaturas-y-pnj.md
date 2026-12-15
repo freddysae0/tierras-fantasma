@@ -125,7 +125,7 @@ R26. Los textos de criaturas y PNJ (nombres, saludos, gritos de jefe) viven en t
 | `regen_health` | bool |
 | `mechanic_immune_mask`, `school_immune_mask` | |
 | `loot_id`, `skinning_loot_id`, `pickpocket_loot_id`, `money_min`, `money_max`, `skinnable` | Botín (`12-botin.md`) |
-| `trainer_id`, `vendor_entry` | Si es entrenador (06) o vendedor (11) |
+| `trainer_id`, `vendor_entry` | Si es entrenador (06) o vendedor (11). El `trainer_id` tiene que existir en la lista de entrenadores del 06 o el servidor no arranca (R1) |
 | `gossip_menu_id` | Menú de saludo |
 | `ai_script` | Solo jefes; NULL el resto |
 | `respawn_secs_override` | NULL = por rango |
@@ -191,7 +191,7 @@ Las ventanas de cada oficio usan los opcodes de su sistema: vendedor y reparaci�
 - **Raras y jefes reiniciando trozos o el servidor:** temporizadores por `spawn_id` en memoria y en base de datos (R6, R7).
 - **Arrastrar criaturas** a otros jugadores, a ciudades o a guardias: evasión por distancia al punto de inicio del combate (R11); los guardias evaden a 15 casillas.
 - **Atacar desde un sitio inalcanzable** (una roca a la que la criatura no puede llegar): sin ruta, la criatura evade, se vuelve inmune y se cura; no se puede matar "gratis".
-- **Robar el derecho de botín:** el derecho es del primero que daña (05); al evadir se borra, y quien provocó la evasión no lo conserva.
+- **Robar el derecho de botín:** el derecho es del primero que hace daño o una acción hostil (05, R18); al evadir se borra, y quien provocó la evasión no lo conserva.
 - **Abrir ventanas de PNJ a distancia o del otro bando:** R18 en cada petición y en cada opción del menú.
 - **Bots que "farmean" un punto:** métricas de muertes por hora por personaje y por regla de aparición; avisos a los GM (`19-gm-y-moderacion.md`), nunca castigo automático.
 - **Información de salud exacta:** solo para quien tiene el derecho de botín y su grupo (R17), como WoW clásico.
@@ -235,6 +235,7 @@ Las ventanas de cada oficio usan los opcodes de su sistema: vendedor y reparaci�
 Código en `server/src/game/systems/s08_creatures/`, datos en `server/data/s08_creatures/`, documento ODD en `odd/tasks/sistema-08-criaturas.md`.
 
 - **Datos en JSON**, no en tablas `world`: `creature_templates.json`, `creature_ranks.json`, `creature_damage.json` (daño por nivel, interpolado), `gossip_menus.json` (+ textos en `gossip_texts.es-ES.json`) y `creature_spawns.json`. La salud, el maná y la armadura por nivel y rango los calcula el 03 (`IUnitStats::init_creature`); aquí solo el daño, la experiencia por rango y la reaparición.
+- **Referencias que se validan al arrancar (R1):** el `trainer_id` contra `s06_spells/trainers.json` y el `gossip_menu_id` contra los menús propios. Las demás (vendedor, botín, oficios) las comprueba por ahora un test con los datos reales (`server/tests/test_content_references.cpp`), no el arranque.
 - **Apariciones ancladas a puntos de interés del 22** mientras no haya biomas ni tipos de región por trozo: las fijas (`fixed`, decisión 20) ponen PNJ junto a capitales, zonas iniciales y cementerios; las reglas (`rules`) siembran grupos y manadas entre `min_distance` y `radius` casillas del ancla. `spawn_id` = hash(semilla del mundo, mapa, regla o índice fijo, punto de interés, grupo, miembro). Se generan en el primer tic, tras leer `creature_respawn`.
 - **Nivel por región:** `[nivel de la región, +3] + level_offset` cruzado con el rango de la plantilla; si no cruzan, se usa el de la plantilla (la validación estricta de R4 llegará con las regiones del 17).
 - **Sin A\*:** la persecución va en línea recta comprobando `ITerrain::is_walkable`; si el siguiente paso no es transitable, evade (`NO_PATH`). La vuelta a casa, si está bloqueada, recoloca a la criatura en su punto.
@@ -244,7 +245,7 @@ Código en `server/src/game/systems/s08_creatures/`, datos en `server/data/s08_c
 - **Guardias:** atacan a criaturas `HOSTILE` y a jugadores del otro bando a los que el 05 deja atacar (`can_attack`, que incluye la marca JcJ) a 10 casillas.
 - **Fin de la huida de una pasiva:** huye hasta pasar 6 s sin recibir daño. Entonces se borran su tabla de amenaza y el derecho de botín, y los dos salen de combate según el 05 (R19). No evade: no es inmune y se la puede volver a cazar. Si no pasea (`IDLE`), vuelve corriendo a su punto, aunque no haya nadie cerca; si el camino está bloqueado, se recoloca en él.
 - **La plañidera no es atacable:** el 05 (`can_attack`) rechaza a cualquier atacante si el objetivo tiene `SPIRIT_HEALER`, así que nunca sale de su cementerio.
-- **Ataques sin daño:** un golpe fallado, una provocación o un hechizo hostil que no hace daño (raíz, miedo, interrupción…) solo suman amenaza, sin `DamageDealt`. Una criatura quieta con alguien vivo en su tabla reacciona como si la hubiera golpeado: la pasiva huye y las demás pelean. Al llegar a casa tras evadir, la tabla se borra otra vez.
+- **Ataques sin daño:** un golpe fallado, una provocación o un hechizo hostil que no hace daño (raíz, miedo, interrupción…) solo suman amenaza y dan el derecho de botín (05, R18), sin `DamageDealt`. Una criatura quieta con alguien vivo en su tabla reacciona como si la hubiera golpeado: la pasiva huye y las demás pelean. Al llegar a casa tras evadir, la tabla se borra otra vez.
 - **Controles (06, R16):** la IA consulta `ISpells::control_flags`. Aturdida, dormida, incapacitada o con miedo, una criatura no hace nada (con miedo la mueve el 06); inmovilizada no anda, pero pega a quien tenga a alcance. Ese tiempo no cuenta para evadir por falta de progreso, y una pasiva huye 6 s cuando queda libre. Si una inmovilizada evade, pierde la raíz y vuelve a casa; si se queda sin objetivo sin poder actuar, evade al recuperarse.
 - **Inmunidad al evadir:** la aplican el 05 (golpes, daño y amenaza) y el 06 (hechizos y auras) con `ICreatures::is_evading`; el 06 le quita las auras dañinas al oír `CreatureEvaded`. Un guardia deja de pelear con una criatura que evade.
 - **Gossip:** las opciones salen de `npc_flags` (una por oficio, `REPAIR` va dentro del vendedor) y del `gossip_menu`; al elegir una, el 08 publica `GossipOptionSelected` y el sistema dueño abre su ventana. Los que tienen ventana propia comprueban R18 con `ICreatures::can_interact`. Rechazos con `SMSG_GOSSIP_FAILED`.

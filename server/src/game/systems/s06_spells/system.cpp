@@ -2,7 +2,8 @@
 //
 // Content (server/data/s06_spells/):
 //   spells/*.json    spell templates ({"spells": [...], "talents": [...]}), one file per class + racials
-//   trainers.json    class trainers (npc_trainer_spell): what each one teaches and its price
+//   trainers.json    class trainers (npc_trainer_spell): what each one teaches and its price;
+//                    class_id 0 = teaches every class with the class lists (S52)
 //   texts_es.json    names and descriptions of every spell (spell_template_locale, R23)
 #include "common/log.hpp"
 #include "game/core/system.hpp"

@@ -349,6 +349,14 @@
      "required_level": 19
     }
    ]
+  },
+  {
+   "trainer_id": 104,
+   "class_id": 0
+  },
+  {
+   "trainer_id": 114,
+   "class_id": 0
   }
  ]
 }

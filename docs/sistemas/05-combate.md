@@ -215,7 +215,7 @@ Las tablas de amenaza, los temporizadores de golpe, el GCD y la cola de acciones
 17. Amenaza: el tanque tiene 1.000; un mago a 8 casillas con 1.250 no se la quita; con 1.301, sí. Un pícaro cuerpo a cuerpo con 1.101, sí.
 18. Curar 1.000 con dos criaturas en combate con el curado: +250 de amenaza en cada una.
 19. Radio de agresión: criatura de nivel 14 y jugador de 10 → 8 casillas de distancia de combate; jugador gris para la criatura → no ataca.
-20. Derecho de botín: A golpea primero, B mata: la experiencia y el botín son de A. La criatura evade: el derecho se borra.
+20. Derecho de botín: A golpea primero, B mata: la experiencia y el botín son de A. La criatura evade: el derecho se borra. Igual si A abre con un hechizo hostil sin daño (raíz, miedo, interrupción…); si la criatura es inmune, no hay derecho.
 21. JcJ: jugador de nivel 9 en territorio en disputa: no marcado y no atacable; se marca voluntariamente: atacable. Jugador de 15 en territorio en disputa: marcado; sale y a los 5 minutos deja de estarlo.
 22. Atacar a un jugador de tu facción sin duelo: `CANT_ATTACK`.
 23. Seleccionar a un pícaro en sigilo no detectado: la selección se rechaza; el cliente nunca recibió su guid.
