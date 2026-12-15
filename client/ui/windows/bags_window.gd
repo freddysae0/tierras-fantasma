@@ -5,7 +5,7 @@ extends GameWindow
 ## of the window to destroy it (asks first if it is uncommon or better).
 ## Every change is a request: the slots show what the server answers.
 
-const SLOT_SIZE := 30
+const SLOT_SIZE := 34  # an icon (32) and its border
 const EQUIPMENT_ORDER: Array[int] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 const QUALITY_TOKENS := ["text_dim", "text", "success", "faction_seal", "power_mana"]
 

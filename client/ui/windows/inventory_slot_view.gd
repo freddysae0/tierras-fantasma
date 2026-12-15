@@ -29,14 +29,19 @@ func show_item(item: Dictionary, inventory: InventoryState) -> void:
 	queue_redraw()
 
 
+## Where the icon goes: inside the quality border.
+func icon_rect() -> Rect2:
+	return Rect2(Vector2.ONE, size - Vector2(2, 2))
+
+
 func _draw() -> void:
 	if _item.is_empty():
 		return
 	var color := BagsWindow.quality_color(int(_template.get("quality", 1)))
 	if _icon != null:
 		var tint := UiTheme.color("error") if _broken else Color.WHITE  # broken items in red (09)
-		draw_texture_rect(_icon, Rect2(Vector2(1, 1), size - Vector2(2, 2)), false, tint)
-		draw_rect(Rect2(Vector2(1, 1), size - Vector2(2, 2)), color, false, 1.0)
+		draw_texture_rect(_icon, icon_rect(), false, tint)
+		draw_rect(Rect2(Vector2.ZERO, size), color, false, 1.0)
 		if int(_item.get("count", 1)) > 1:
 			draw_string(get_theme_default_font(), Vector2(0, size.y - 3), str(_item["count"]), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 3, UiTheme.size("font_small"), Color.WHITE)
 		return

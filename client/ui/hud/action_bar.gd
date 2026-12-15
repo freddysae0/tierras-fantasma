@@ -4,7 +4,7 @@ extends HBoxContainer
 ## key above, their icon, the cooldown shading and a tooltip with name, cost and description.
 
 const SLOTS := 10
-const SLOT_SIZE := 28
+const SLOT_SIZE := 32  # that of the icons: any other scale spoils them
 const NUMBER_HEIGHT := 14
 
 var spells: SpellState
@@ -36,9 +36,18 @@ func _ready() -> void:
 		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		number.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(b)
+		_fill_with_icon(b)  # now that it has the theme
 		b.add_child(number)
 		number.position = Vector2(0, -NUMBER_HEIGHT)
 		number.size = Vector2(SLOT_SIZE, NUMBER_HEIGHT)
+
+
+## The icon takes the whole slot, without the margins that buttons with text need.
+func _fill_with_icon(b: Button) -> void:
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		var style: StyleBox = b.get_theme_stylebox(state).duplicate()
+		style.set_content_margin_all(0)
+		b.add_theme_stylebox_override(state, style)
 
 
 func _process(_delta: float) -> void:
@@ -86,6 +95,8 @@ func _draw_slot(b: Button, index: int) -> void:
 	var font := b.get_theme_default_font()
 	if spells == null or index >= _ids.size():
 		return
+	if b.is_hovered():  # the icon covers the border of the button
+		b.draw_rect(Rect2(Vector2.ZERO, b.size), UiTheme.color("gold" if b.button_pressed else "panel_border_light"), false, 1.0)
 	var left := spells.cooldown_left(_ids[index])
 	if left > 0.0:
 		b.draw_rect(Rect2(Vector2.ZERO, b.size), Color(0, 0, 0, 0.6))
