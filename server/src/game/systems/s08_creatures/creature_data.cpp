@@ -3,6 +3,7 @@
 #include "common/opcodes.hpp"
 
 #include <algorithm>
+#include <set>
 #include <unordered_map>
 
 namespace tf::s08 {
@@ -126,10 +127,21 @@ bool CreatureData::load(const ContentFiles& files, std::vector<std::string>& err
         load_templates(files.templates, errors);
         load_gossip(files.gossip, errors);
         load_spawns(files.spawns, errors);
+        check_trainers(files.trainers, errors);
     } catch (const json::exception& e) {
         errors.push_back(std::string("malformed creature data: ") + e.what());
     }
     return errors.size() == before;
+}
+
+// R1: every trainer_id points to a list of 06.
+void CreatureData::check_trainers(const json& data, std::vector<std::string>& errors) const {
+    std::set<std::uint32_t> known;
+    for (const auto& row : data.at("trainers")) known.insert(row.at("trainer_id").get<std::uint32_t>());
+    for (const auto& [entry, t] : templates_) {
+        if (t.trainer_id != 0 && !known.contains(t.trainer_id))
+            errors.push_back(where(entry) + "trainer_id " + std::to_string(t.trainer_id) + " has no list in s06_spells/trainers.json");
+    }
 }
 
 bool CreatureData::load_templates(const json& data, std::vector<std::string>& errors) {

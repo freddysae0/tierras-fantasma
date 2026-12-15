@@ -40,7 +40,8 @@ public:
             {"s08_creatures/creature_ranks.json", &files.ranks},
             {"s08_creatures/creature_damage.json", &files.damage},
             {"s08_creatures/gossip_menus.json", &files.gossip},
-            {"s08_creatures/creature_spawns.json", &files.spawns}};
+            {"s08_creatures/creature_spawns.json", &files.spawns},
+            {"s06_spells/trainers.json", &files.trainers}};
         for (const auto& [path, target] : sources) {
             auto data = world.content().load(path);
             if (!data) {

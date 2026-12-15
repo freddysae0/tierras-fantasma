@@ -20,7 +20,7 @@ nlohmann::json read_data(const std::string& name) {
 
 ContentFiles real_files() {
     return {read_data("creature_templates.json"), read_data("creature_ranks.json"), read_data("creature_damage.json"),
-            read_data("gossip_menus.json"), read_data("creature_spawns.json")};
+            read_data("gossip_menus.json"), read_data("creature_spawns.json"), read_data("../s06_spells/trainers.json")};
 }
 
 SpawnPoint point_at(std::uint64_t id, std::uint32_t entry, float x, float y, std::uint32_t respawn_secs = 0) {

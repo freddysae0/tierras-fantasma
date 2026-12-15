@@ -192,6 +192,9 @@ public:
 
     const SpellTemplate* find(std::uint32_t spell_id) const;
     const Trainer* trainer(std::uint32_t trainer_id) const;
+    // What this trainer teaches to that class: its own list or, for a trainer of
+    // every class (class_id 0), the class list. nullptr = nothing for that class.
+    const Trainer* trainer(std::uint32_t trainer_id, std::uint8_t class_id) const;
     const TalentOption* talent(std::uint8_t class_id, std::uint8_t row, std::uint8_t column) const;
     // Spells a new character of this class and race starts with (R6).
     std::vector<std::uint32_t> learn_on_create(std::uint8_t class_id, std::uint8_t race_id) const;

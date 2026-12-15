@@ -157,16 +157,16 @@ TalentResult Spells::choose_talent(Player& player, std::uint8_t row, std::uint8_
 
 // ---------------------------------------------------------- trainer ---
 
-// The class trainer the player talks to, or nullptr (not a trainer, wrong
-// class, dead, too far). Needs 08 (ICreatures) for the creature's trainer_id.
+// The list the NPC teaches to the player's class, or nullptr (not a trainer,
+// wrong class, dead, too far). Needs 08 (ICreatures) for the creature's trainer_id.
 const Trainer* Spells::trainer_for(const Player& player, ObjectGuid npc) const {
     Creature* creature = world_.find_creature(npc);
     auto* creatures = world_.services().get<ICreatures>();
     if (!creature || !creatures || !creatures->has_npc_flag(*creature, NpcFlag::trainer)) return nullptr;
     const CreatureInfo* info = creatures->info(creature->entry);
     if (!info || info->trainer_id == 0) return nullptr;
-    const Trainer* trainer = book_.trainer(info->trainer_id);
-    if (!trainer || trainer->class_id != player.class_id) return nullptr;
+    const Trainer* trainer = book_.trainer(info->trainer_id, player.class_id);
+    if (!trainer) return nullptr;
     if (!alive(*creature)) return nullptr;
     if (creature->position.map_id != player.position.map_id || distance(player, *creature) > static_cast<float>(settings_.trainer_range))
         return nullptr;

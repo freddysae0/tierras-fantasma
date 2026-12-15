@@ -125,7 +125,7 @@ R26. Los textos de criaturas y PNJ (nombres, saludos, gritos de jefe) viven en t
 | `regen_health` | bool |
 | `mechanic_immune_mask`, `school_immune_mask` | |
 | `loot_id`, `skinning_loot_id`, `pickpocket_loot_id`, `money_min`, `money_max`, `skinnable` | Botín (`12-botin.md`) |
-| `trainer_id`, `vendor_entry` | Si es entrenador (06) o vendedor (11) |
+| `trainer_id`, `vendor_entry` | Si es entrenador (06) o vendedor (11). El `trainer_id` tiene que existir en la lista de entrenadores del 06 o el servidor no arranca (R1) |
 | `gossip_menu_id` | Menú de saludo |
 | `ai_script` | Solo jefes; NULL el resto |
 | `respawn_secs_override` | NULL = por rango |
@@ -235,6 +235,7 @@ Las ventanas de cada oficio usan los opcodes de su sistema: vendedor y reparaci�
 Código en `server/src/game/systems/s08_creatures/`, datos en `server/data/s08_creatures/`, documento ODD en `odd/tasks/sistema-08-criaturas.md`.
 
 - **Datos en JSON**, no en tablas `world`: `creature_templates.json`, `creature_ranks.json`, `creature_damage.json` (daño por nivel, interpolado), `gossip_menus.json` (+ textos en `gossip_texts.es-ES.json`) y `creature_spawns.json`. La salud, el maná y la armadura por nivel y rango los calcula el 03 (`IUnitStats::init_creature`); aquí solo el daño, la experiencia por rango y la reaparición.
+- **Referencias que se validan al arrancar (R1):** el `trainer_id` contra `s06_spells/trainers.json` y el `gossip_menu_id` contra los menús propios. Las demás (vendedor, botín, oficios) las comprueba por ahora un test con los datos reales (`server/tests/test_content_references.cpp`), no el arranque.
 - **Apariciones ancladas a puntos de interés del 22** mientras no haya biomas ni tipos de región por trozo: las fijas (`fixed`, decisión 20) ponen PNJ junto a capitales, zonas iniciales y cementerios; las reglas (`rules`) siembran grupos y manadas entre `min_distance` y `radius` casillas del ancla. `spawn_id` = hash(semilla del mundo, mapa, regla o índice fijo, punto de interés, grupo, miembro). Se generan en el primer tic, tras leer `creature_respawn`.
 - **Nivel por región:** `[nivel de la región, +3] + level_offset` cruzado con el rango de la plantilla; si no cruzan, se usa el de la plantilla (la validación estricta de R4 llegará con las regiones del 17).
 - **Sin A\*:** la persecución va en línea recta comprobando `ITerrain::is_walkable`; si el siguiente paso no es transitable, evade (`NO_PATH`). La vuelta a casa, si está bloqueada, recoloca a la criatura en su punto.
