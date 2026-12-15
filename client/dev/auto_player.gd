@@ -315,7 +315,9 @@ func _fight() -> void:
 			await shot("killed")
 			return
 		if _distance(guid) > ATTACK_RANGE:
+			hold(KEY_SHIFT, true)  # the prey runs faster than we walk
 			await _go_to(func() -> Vector2: return _tile_of(guid), ATTACK_RANGE, 2.0)
+			hold(KEY_SHIFT, false)
 			_right_click(guid)
 		await key(KEY_1)
 		await _wait(0.7)
