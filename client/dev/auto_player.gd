@@ -63,6 +63,10 @@ func _run() -> void:
 	var round_number := 0
 	while _in_world() and _left() > 45.0:
 		round_number += 1
+		# It may also have died while looting or exploring.
+		if _world().death.state != DeathController.State.ALIVE:
+			await _die()
+			continue
 		await _fight()
 		await _loot_and_bags()
 		await _explore()
