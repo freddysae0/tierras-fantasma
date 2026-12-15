@@ -171,7 +171,7 @@ def mist(seed: str) -> list:
 
 
 def rain() -> list:
-    """Slanted streaks; each one falls 16 px per frame, 64 in the loop."""
+    """Vertical streaks fall exactly one tile per cycle, including the wrap."""
     r = rng("rain")
     drops = [(r.randrange(64), r.randrange(64), r.randrange(3, 6)) for _ in range(22)]
     frames = []
@@ -179,9 +179,8 @@ def rain() -> list:
         c = new(64, 64, wrap=True)
         for x, y, length in drops:
             y0 = y + f * 16
-            x0 = x - f * 4  # wind: 4 px to the left per frame, 16 in the loop
             for i in range(length):
-                c.set(x0 - i // 2, y0 - i, "fx_rain.2" if i == 0 else "fx_rain.1" if i < 3 else "fx_rain.0")
+                c.set(x, y0 - i, "fx_rain.2" if i == 0 else "fx_rain.1" if i < 3 else "fx_rain.0")
         frames.append(c)
     return frames
 
