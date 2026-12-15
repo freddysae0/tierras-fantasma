@@ -51,6 +51,18 @@ S20. Q1 · Nivel propio. Al subir a nivel 2, la barra dice "Nivel 2" y el marco 
     Aceptación: el marco y las demás ventanas cambian de nivel al subir, sin volver a entrar.
 S21. Q1 · Pase al reino, en el cliente. S6 descartó el servidor: si el cliente se para más de 10 s, vence su propio límite y tira una respuesta que ya había llegado.
     Aceptación: si el pase da `status 0`, se pide otra vez, una sola; si vuelve a fallar, sale el mensaje de ahora. Nunca pasa de los 3 pases por minuto del servidor.
+Fallos que vio el verificador del arte en el cliente (Q3, pruebas A1-A5; capturas en la pasada 1 de T6 de `calidad-arte.md`).
+
+S22. A1 · Pies cortados. `entity_view.gd` recorta en y=0 y las hojas llegan a y=+4: todos pierden las suelas.
+    Aceptación: fuera del agua no se pierde ningún píxel de ningún personaje ni criatura, en ninguna pose.
+S23. A4 · Combate y muerte de personajes. Jugadores y PNJ solo usan la fila de andar: pelean quietos y el muerto queda de pie, en gris.
+    Aceptación: con las filas que ya traen las hojas LPC, se ven el ataque, el lanzamiento, el daño y la caída; el muerto se queda en el suelo y al resucitar vuelve a estar de pie.
+S24. A1 · Retrato del objetivo. Criaturas y PNJ salen con un círculo y un rectángulo provisionales.
+    Aceptación: el marco enseña su propio dibujo; el provisional solo si su arte no existe.
+S25. A1, A5 · Iconos del libro de habilidades, tres veces más altos que anchos.
+    Aceptación: todo icono conserva su proporción en todas las ventanas.
+S26. A4 · Patinaje. El ciclo de andar avanza 128 píxeles con unos 25 de zancada; las criaturas van a 6 fotogramas por segundo a cualquier velocidad.
+    Aceptación: la cadencia depende de la velocidad real, andando, corriendo y persiguiendo, y los pies no resbalan a simple vista.
 
 ### Arte (en `calidad-arte.md`; desde el 2026-12-15 lo sigue un subagente de Claude)
 Humano y enano se distinguen poco en la creación de personaje. Las rocas salían como figura provisional gris: Codex ya lo tiene corregido sin commit en `world_object_view.gd`.
@@ -62,6 +74,7 @@ Humano y enano se distinguen poco en la creación de personaje. Las rocas salía
 - T4 | S7-S11 | Cliente: interfaz y textos · escritor | pendiente | commit: —
 - T5 | S12-S14 | Cliente: movimiento · escritor | pendiente | commit: —
 - T6 | S15-S18, S20, S21 | Cliente: mundo y errores · escritor | pendiente | commit: —
+- T7 | S22-S26 | Cliente: personajes y criaturas en pantalla · escritor, después de T6 | pendiente | commit: —
 
 ## Log
 L1. Petición original, palabra por palabra: "Mira, tienes una herramienta dentro de las tools en la carpeta que se llama Shots. Está dentro del archivo del client.ps1. Y básicamente con esto puedes sacar capturas de cada pantalla. Así puedes ver lo que realmente está mal, feo o roto, y lo que realmente está bien. Entonces, la idea sería que tú puedas dar la orden de jugar en cualquier momento, puedas jugar una sesión sin mí y detectar todo lo que está mal. El bucle sería el siguiente: miras las capturas de todo lo que pasó una vez que ya le diste a jugar y estuviste jugando. Luego apuntas cada cosa fea, rota o que esté mal siguiendo el criterio de aceptación. Luego clasificas siguiendo el patrón de diseño ODD, que es el que tenemos en el repo. Básicamente lo que se pueda, o sea, lo pequeño se arregla directo, lo grande se documenta y se arregla mediante SSD. Para arreglar cualquier cosa que veas que esté rota, haces test primero y luego commit pequeño. Luego, el verificador debería volver a mirar. ¿Cumple la vara de medir? Si no, vuelve hacia el punto 1, que sería revisar las capturas. Quiero que te encargues de crear el bucle, el loop. Los criterios de aceptación los tienes arriba, lo acabas de crear tú. Puedes usar mi computadora, todo lo que tú quieras. Y solo vas a parar cuando cumplas con los criterios de aceptación. Ahora, para hacer este trabajo vamos a usar subagentes. Vamos a tener un subagente para el servidor, un subagente para el cliente y uno para el arte. Pero este del arte se va a encargar Codex. Así que tú no te preocupes por ese."
