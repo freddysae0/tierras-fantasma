@@ -113,6 +113,7 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
   - **Pelear y morir:** `LpcAction` usa las filas `slash`, `cast` y `hurt` de las hojas LPC; `UnitPoses` traduce los mensajes del servidor. Una unidad sin vida está muerta, aunque no llegue `SMSG_UNIT_DIED` (el servidor solo lo manda para jugadores). Si alguien anda, mandan las piernas y el golpe no se dibuja.
   - **Agua:** el recorte de las piernas solo existe nadando; en tierra no se recorta nada.
 - **Ánima** (`GhostVeil`): toda la pantalla a medio blanco y negro y humo entre el mundo y la interfaz, con sombreadores propios; tu personaje, semitransparente como un solo dibujo. Va con el estado `GHOST`: empieza al liberar el espíritu, no al morir, y al resucitar no queda nada dibujándose.
+- **Tu cadáver** (`OwnCorpse`): mientras eres ánima, tu cuerpo queda tumbado, con tu aspecto, donde dice `SMSG_CORPSE_LOCATION`. Es solo un dibujo, no una entidad del mundo: no se selecciona ni se ataca, y solo lo ves tú. El minimapa lo marca con una cruz; si queda fuera de su alcance, la cruz va al borde con una flecha en su dirección.
 - **Movimiento libre:** WASD o flechas mueven en 8 direcciones (la diagonal, normalizada para no ir más rápido); clic en el suelo calcula una ruta en el cliente y la sigue con las mismas entradas que el teclado.
   - El cliente envía sus **entradas**, no su posición: dirección y número de secuencia, unas 20 veces por segundo (el ritmo del tick del servidor), por el canal no fiable.
   - **Predicción:** el cliente se mueve al momento con el mismo código de movimiento que el servidor.
@@ -135,7 +136,7 @@ Disposición tipo WoW, con arte propio:
 |---|---|---|
 | Jugador | Arriba a la izquierda | Retrato redondo, nombre, nivel, barra de energía |
 | Objetivo | A su derecha | El jugador, PNJ o criatura seleccionado (clic o `Tab`). De PNJ y criaturas, el retrato es su propio dibujo (`UnitPortrait`); la figura provisional, solo si no tienen arte |
-| Minimapa | Arriba a la derecha, redondo | Terreno cercano, jugadores de tu facción, nombre de la zona; botones de mapa y de **cuenta atrás a la campana** |
+| Minimapa | Arriba a la derecha, redondo | Terreno cercano, jugadores de tu facción, tu cadáver si eres ánima, nombre de la zona; botones de mapa y de **cuenta atrás a la campana** |
 | Chat | Abajo a la izquierda | Pestañas General, Facción y Sistema; `Intro` para escribir; comandos `/f`, `/g`, `/s` |
 | Barra de acciones | Abajo al centro | Habilidad racial y lo que vayan trayendo los sistemas |
 | Experiencia | Debajo de la barra de acciones | Nivel y progreso |

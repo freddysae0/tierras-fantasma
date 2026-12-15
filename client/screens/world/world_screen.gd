@@ -28,6 +28,7 @@ var economy: EconomyController
 var support: SupportController
 var poses: UnitPoses
 var ghost_veil := GhostVeil.new()
+var own_corpse := OwnCorpse.new()
 var hud := Hud.new()
 
 var _dispatcher := PacketDispatcher.new()
@@ -75,6 +76,9 @@ func _ready() -> void:
 	gossip = GossipController.new(Game.world)
 	add_child(ghost_veil)
 	ghost_veil.camera = view.camera
+	own_corpse.view = view
+	own_corpse.minimap = hud.minimap
+	add_child(own_corpse)
 	add_child(hud)
 	hud.setup(units, chat, battle, view, my_guid)
 	hud.setup_inventory(inventory)
@@ -339,6 +343,7 @@ func _on_death_state(state: DeathController.State) -> void:
 func _show_death_state() -> void:
 	ghost_veil.set_on(death.state == DeathController.State.GHOST)
 	if player_view != null:
+		own_corpse.follow(death, player_view.fields)
 		player_view.set_ghost(death.state == DeathController.State.GHOST)
 		player_view.set_dead(death.state == DeathController.State.DEAD)
 
