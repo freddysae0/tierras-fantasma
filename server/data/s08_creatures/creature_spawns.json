@@ -119,15 +119,6 @@
       "dy": 0
     },
     {
-      "entry": 116,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL"
-      },
-      "dx": 0,
-      "dy": -4
-    },
-    {
       "entry": 102,
       "anchor": {
         "poi": "START_LOCATION",

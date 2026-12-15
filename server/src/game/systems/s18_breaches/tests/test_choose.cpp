@@ -101,3 +101,21 @@ TF_TEST(s18_supplies_are_locked_returned_and_validated) {
     TF_CHECK_EQ(inv.count_item(p, 18004), 1u);
     TF_CHECK_EQ(f.db_int("SELECT COUNT(*) FROM battle_supply"), 0);
 }
+
+// S55 of odd/tasks/calidad-del-juego.md: with the real bags and items, every
+// supply can be carried (the other tests use a fake inventory).
+TF_TEST(s18_every_supply_is_an_item_that_fits_in_the_bags) {
+    tf::test::TestWorld tw({"s09_items", "s10_inventory", "s18_breaches"});
+    TF_CHECK(tw.installed_ok());
+    auto client = tw.connect();
+    Player& player = tw.spawn_player(client);
+    auto* inventory = tw.world().services().get<IInventory>();
+    const auto supplies = tw.world().content().load("s18_breaches/supplies.json");
+    TF_CHECK(inventory && supplies);
+    if (!inventory || !supplies) return;
+    for (const auto& s : supplies->at("supplies")) {
+        const auto item = s.at("item_id").get<std::uint32_t>();
+        TF_CHECK(inventory->add_item(player, item, 1, false).ok);
+        TF_CHECK_EQ(inventory->count_item(player, item), 1u);
+    }
+}

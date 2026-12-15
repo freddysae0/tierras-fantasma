@@ -255,7 +255,7 @@ El equipar, mover y destruir están en `10-inventario-y-equipo.md`; reparar, com
 
 ## Implementación (v0.1)
 Decisiones tomadas al implementar (detalle en [`odd/tasks/sistema-09-objetos.md`](../../odd/tasks/sistema-09-objetos.md)):
-- **Contenido como JSON** en `server/data/s09_items/` (en vez de tablas `world`): `items.json` (item_template), `item_texts.es-ES.json` (item_template_locale), `proficiency.json` (class_item_proficiency, compacta por clase, con `armor_upgrade_level` = 40) y `durability.json` (repair_cost, repair_slot_factor y los porcentajes de pérdida: 10 % al morir, 25 % con la plañidera). Catálogo de 115 plantillas para los niveles 1-20.
+- **Contenido como JSON** en `server/data/s09_items/` (en vez de tablas `world`): `items.json` (item_template), `item_texts.es-ES.json` (item_template_locale), `proficiency.json` (class_item_proficiency, compacta por clase, con `armor_upgrade_level` = 40) y `durability.json` (repair_cost, repair_slot_factor y los porcentajes de pérdida: 10 % al morir, 25 % con la plañidera). Catálogo de 121 plantillas para los niveles 1-20.
 - **Armadura "varios"** (subclase 0: cuello, anillos, abalorios) la lleva cualquier clase; el objeto sostenido en la mano izquierda (`inventory_type` 17) solo las clases con `held_off_hand`.
 - **Guid:** bloques de 1000 en `guid_allocator` reservados antes de usarse y, además, semilla desde `MAX(item_instance.guid) + 1`. El siguiente bloque se pide por adelantado a mitad del actual, sin bloquear el tic.
 - **La plañidera** quita el 25 % de la durabilidad máxima de todo lo que lleva el personaje (equipado y en bolsas), como en WoW clásico.

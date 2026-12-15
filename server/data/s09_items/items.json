@@ -1940,6 +1940,28 @@
    "icon_key": "icon.oil_widen@normal"
   },
   {
+   "entry": 18002,
+   "item_class": 0,
+   "item_subclass": 7,
+   "quality": 1,
+   "item_level": 10,
+   "stack_size": 5,
+   "buy_price": 0,
+   "sell_price": 40,
+   "icon_key": "icon.field@palisade"
+  },
+  {
+   "entry": 18003,
+   "item_class": 0,
+   "item_subclass": 5,
+   "quality": 1,
+   "item_level": 5,
+   "stack_size": 10,
+   "buy_price": 0,
+   "sell_price": 15,
+   "icon_key": "icon.bandage@linen"
+  },
+  {
    "entry": 18004,
    "item_class": 0,
    "item_subclass": 5,
@@ -1949,6 +1971,28 @@
    "buy_price": 0,
    "sell_price": 25,
    "icon_key": "icon.field@bark_salve"
+  },
+  {
+   "entry": 18005,
+   "item_class": 0,
+   "item_subclass": 7,
+   "quality": 1,
+   "item_level": 8,
+   "stack_size": 5,
+   "buy_price": 0,
+   "sell_price": 30,
+   "icon_key": "icon.field@banner_seal"
+  },
+  {
+   "entry": 18006,
+   "item_class": 0,
+   "item_subclass": 7,
+   "quality": 1,
+   "item_level": 8,
+   "stack_size": 5,
+   "buy_price": 0,
+   "sell_price": 30,
+   "icon_key": "icon.field@banner_veil"
   }
  ]
 }

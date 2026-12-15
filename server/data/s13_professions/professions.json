@@ -22,6 +22,7 @@
     { "rank": 4, "name_key": "profession_rank.guild_master", "max_skill": 300, "min_level_crafting": 30, "min_level_gathering": 25, "min_skill_to_learn": 200, "cost": 10000 }
   ],
   "trainers": [
+    { "creature_entry": 106, "profession_id": 2, "max_rank": 4 },
     { "creature_entry": 1301, "profession_id": 1, "max_rank": 4 },
     { "creature_entry": 1302, "profession_id": 2, "max_rank": 4 },
     { "creature_entry": 1304, "profession_id": 4, "max_rank": 4 },

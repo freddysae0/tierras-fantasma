@@ -56,6 +56,10 @@ TF_TEST(content_references_between_systems_exist) {
     }
     const auto loot = ids(tables, "loot_id");
 
+    const json spawns = read("s08_creatures/creature_spawns.json");
+    auto placed = ids(spawns.at("fixed"), "entry");
+    for (const auto& rule : spawns.at("rules")) placed.merge(ids(rule.at("entries"), "entry"));
+
     std::set<std::string> broken;
     auto check = [&](const std::set<std::uint32_t>& known, const json& r, const char* key, const std::string& where) {
         const auto id = r.value(key, 0u);
@@ -72,7 +76,8 @@ TF_TEST(content_references_between_systems_exist) {
         check(menus, c, "gossip_menu_id", where);
         check(loot, c, "loot_id", where);
         check(loot, c, "skinning_loot_id", where);
-        if (has_flag(c, "PROFESSION_TRAINER") && !trade_teachers.contains(entry)) broken.insert(where + ": teaches no profession");
+        // A template may wait for its profession (13), but not standing in a town.
+        if (has_flag(c, "PROFESSION_TRAINER") && placed.contains(entry) && !trade_teachers.contains(entry)) broken.insert(where + ": teaches no profession");
     }
     auto npc = [&](std::uint32_t entry, const char* flag, const std::string& where) {
         if (!by_entry.contains(entry) || !has_flag(by_entry[entry], flag))
@@ -108,19 +113,6 @@ TF_TEST(content_references_between_systems_exist) {
     }
     for (const auto& s : supplies) check(items, s, "item_id", "breach supply");
 
-    // Known and pending (not part of S52). Remove each line when it is fixed:
-    // the test also fails if one of these is no longer broken.
-    const std::set<std::string> pending = {
-        "creature 106: teaches no profession",  // 1302 already teaches herbalism
-        "creature 116: teaches no profession",  // leatherworking comes in v0.2
-        "breach supply: item_id 18002", "breach supply: item_id 18003",
-        "breach supply: item_id 18005", "breach supply: item_id 18006",
-    };
-    for (const auto& b : broken) {
-        if (!pending.contains(b)) std::cerr << "    broken: " << b << '\n';
-    }
-    for (const auto& p : pending) {
-        if (!broken.contains(p)) std::cerr << "    no longer broken: " << p << '\n';
-    }
-    TF_CHECK(broken == pending);
+    for (const auto& b : broken) std::cerr << "    broken: " << b << '\n';
+    TF_CHECK(broken.empty());
 }
