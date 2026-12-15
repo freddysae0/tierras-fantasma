@@ -29,7 +29,8 @@ func _ready() -> void:
 
 
 func _on_open() -> void:
-	Game.world.send_fields(Opcodes.CMSG_REQUEST_STATS, {})
+	if Game.world != null:
+		Game.world.send_fields(Opcodes.CMSG_REQUEST_STATS, {})
 	_refresh()
 
 

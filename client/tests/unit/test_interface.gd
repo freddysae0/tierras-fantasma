@@ -141,6 +141,18 @@ func test_names_fit_in_their_frame_and_do_not_touch_the_health() -> void:
 		assert_false(combat.intersects(Rect2(row.global_position, Vector2(100, AuraRow.ICON))))
 
 
+func test_combat_texts_of_several_hits_do_not_overlap() -> void:
+	var parent := Node2D.new()
+	add_child_autofree(parent)
+	var labels: Array[FloatingText] = []
+	for i in 5:
+		labels.append(FloatingText.spawn(parent, Vector2(300 + i * 6, 300), ["Esquiva", "12", "11!"][i % 3], Color.WHITE, i % 3 == 2))
+		await _frames(2)
+	for i in labels.size():
+		for j in i:
+			assert_false(_text_rect(labels[i]).intersects(_text_rect(labels[j])), "%d and %d" % [i, j])
+
+
 func test_the_bottom_bars_do_not_touch() -> void:
 	screen.units._on_xp_state({"level": 1, "xp": 0, "xp_to_next": 400, "rest_xp": 0})
 	await _frames()

@@ -11,7 +11,7 @@ const RANK_KEYS := {1: "CREATURE_RANK_ELITE", 2: "CREATURE_RANK_RARE_ELITE", 3: 
 
 var world: Transport
 var templates := {}
-var _queries := QueryQueue.new(func(entry: int) -> void: world.send_fields(Opcodes.CMSG_CREATURE_QUERY, {"entry": entry}))
+var _queries := QueryQueue.new(_ask_server)
 var _dispatcher := PacketDispatcher.new()
 
 
@@ -22,7 +22,12 @@ func _init(world_connection: Transport) -> void:
 		templates[f["entry"]] = f
 		_queries.answered(f["entry"])
 		arrived.emit(f["entry"]))
-	world.packet_received.connect(_dispatcher.dispatch)
+	_dispatcher.listen(world)
+
+
+## Leaving the world: stops listening to the server.
+func close() -> void:
+	_dispatcher.close()
 
 
 ## The template, asking for it the first time; {} until it arrives (or if it does not exist).
@@ -33,6 +38,16 @@ func get_template(entry: int) -> Dictionary:
 		_queries.want(entry)
 	var t: Dictionary = templates.get(entry, {})
 	return t if int(t.get("found", 0)) == 1 else {}
+
+
+func _ask_server(entry: int) -> void:
+	world.send_fields(Opcodes.CMSG_CREATURE_QUERY, {"entry": entry})
+
+
+## Whether we already know what there is to know about a template: it has
+## arrived (even if it does not exist), or the unit has none (0).
+func is_answered(entry: int) -> bool:
+	return entry == 0 or templates.has(entry)
 
 
 ## Every frame: asks for the templates that had to wait their turn.

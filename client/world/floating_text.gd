@@ -23,7 +23,21 @@ static func spawn(parent: Node, at: Vector2, text: String, color: Color, big: bo
 			label.add_theme_font_override("font", font)
 		label.add_theme_font_size_override("font_size", UiTheme.size("font_title"))
 	parent.add_child(label)
+	label._make_room()
 	return label
+
+
+## Several hits in a row: the previous texts move up, so each one can be read.
+## They all rise at the same speed, so they stay apart.
+func _make_room() -> void:
+	var others: Array = get_parent().get_children().filter(func(n: Node) -> bool: return n is FloatingText and n != self)
+	others.sort_custom(func(a: FloatingText, b: FloatingText) -> bool: return a.position.y > b.position.y)
+	var placed: Array[FloatingText] = [self]
+	for other: FloatingText in others:
+		for below in placed:
+			if other.get_rect().intersects(below.get_rect()):
+				other.position.y = below.position.y - other.size.y
+		placed.append(other)
 
 
 func _process(delta: float) -> void:

@@ -13,12 +13,29 @@ var state := Opcodes.STATE_UNAUTHENTICATED
 var log_event: Callable = func(_event: String, _fields: Dictionary) -> void: pass
 
 var _handlers := {}
+var _source: Transport
 
 
 ## [param handler] receives the decoded fields: func(fields: Dictionary).
 func register(opcode: int, handler: Callable) -> void:
 	assert(Opcodes.is_known(opcode), "Unknown opcode 0x%04X" % opcode)
 	_handlers[opcode] = handler
+
+
+## Receives the packets of a connection until close().
+func listen(source: Transport) -> void:
+	_source = source
+	source.packet_received.connect(dispatch)
+
+
+## Stops listening and forgets the handlers. Whoever has a dispatcher whose
+## handlers are its own functions must call it when it is no longer used:
+## otherwise the two keep each other alive, and listening.
+func close() -> void:
+	if _source != null and _source.packet_received.is_connected(dispatch):
+		_source.packet_received.disconnect(dispatch)
+	_source = null
+	_handlers.clear()
 
 
 func dispatch(opcode: int, payload: PackedByteArray) -> Result:

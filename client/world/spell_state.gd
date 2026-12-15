@@ -69,7 +69,12 @@ func _init(world_connection: Transport, own_guid: int) -> void:
 	_dispatcher.register(Opcodes.SMSG_TRAINER_LIST, func(f: Dictionary) -> void: trainer_opened.emit(f))
 	_dispatcher.register(Opcodes.SMSG_TRAINER_BUY_RESULT, func(f: Dictionary) -> void:
 		trainer_result.emit(Opcodes.TrainerBuyResult.find_key(f["result"]), f["result"] == Opcodes.TrainerBuyResult.TRAINER_BUY_OK))
-	world.packet_received.connect(_dispatcher.dispatch)
+	_dispatcher.listen(world)
+
+
+## Leaving the world: stops listening to the server.
+func close() -> void:
+	_dispatcher.close()
 
 
 ## Spells for the action bar: known, not passive, in the order learnt by level.

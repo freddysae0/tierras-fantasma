@@ -29,6 +29,9 @@ var support: SupportController
 var hud := Hud.new()
 
 var _dispatcher := PacketDispatcher.new()
+## Our connection: Game.world is null as soon as it closes, and this screen
+## is still there for a frame.
+var _world: Transport
 ## Waypoints of the click-to-move route (tiles); empty when not walking to a click.
 var _route: Array[Vector2] = []
 var _ready_logged := false
@@ -43,10 +46,12 @@ func _ready() -> void:
 	my_guid = int(Game.session.get("character", {}).get("guid", 0))
 	view.name = "WorldView"
 	add_child(view)
+	_world = Game.world
 	controller = WorldController.new(Game.world)
 	controller.log_event = Log.info
 	controller.in_background = true
 	units = UnitState.new(Game.world)
+	units.my_guid = my_guid
 	chat = ChatController.new(Game.world)
 	battle = BattleController.new(Game.world)
 	inventory = InventoryState.new(Game.world)
@@ -58,9 +63,8 @@ func _ready() -> void:
 	creatures.arrived.connect(_on_creature_template)
 	death = DeathController.new(Game.world)
 	death.state_changed.connect(_on_death_state)
-	death.resurrected.connect(func(at: Vector2, map_id: int) -> void:
-		_on_teleport({"map_id": map_id, "x": at.x, "y": at.y, "facing": player.facing if player != null else 0,
-			"cause": Opcodes.TeleportCause.TELEPORT_SERVER}))
+	death.released.connect(_on_moved_by_death)
+	death.resurrected.connect(_on_moved_by_death)
 	loot = LootController.new(Game.world)
 	loot.lootable_changed.connect(func(guid: int, can: bool) -> void:
 		var e: EntityView = view.views.get(guid)
@@ -122,7 +126,7 @@ func _ready() -> void:
 				FloatingText.spawn(view.entities, e.position + Vector2(0, -60), tr(key), UiTheme.color("error"), true))
 	_dispatcher.register(Opcodes.SMSG_ZONE_CHANGED, func(f: Dictionary) -> void:
 		hud.errors.show_message(f["name"], "gold"))
-	Game.world.packet_received.connect(_dispatcher.dispatch)
+	_dispatcher.listen(Game.world)
 	Game.world.disconnected.connect(func(reason: String) -> void:
 		if reason != Transport.LOCAL_CLOSE:
 			Game.logout_with_notice("LOGIN_DISCONNECTED"))
@@ -139,7 +143,9 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	controller.close()
+	_dispatcher.close()
+	for system in [controller, units, chat, battle, inventory, combat, creatures, death, loot, gossip, spells, quests, economy, support]:
+		system.close()
 	if player != null:
 		Log.info("world.left", {"x": snappedf(player.position.x, 0.01), "y": snappedf(player.position.y, 0.01),
 			"inputs": player.sequence, "pending": player.pending.size(), "corrections": player.corrections,
@@ -154,7 +160,9 @@ func _on_object_created(fields: Dictionary) -> void:
 	if fields["type"] == Opcodes.ObjectType.OBJECT_NPC:
 		quests.query_status(fields["guid"])
 	if fields["type"] == Opcodes.ObjectType.OBJECT_CREATURE or fields["type"] == Opcodes.ObjectType.OBJECT_NPC:
-		entity.apply_creature_template(creatures.get_template(fields["template_id"]))
+		var template := creatures.get_template(fields["template_id"])
+		if creatures.is_answered(fields["template_id"]):
+			entity.apply_creature_template(template)
 		if loot.lootable.has(fields["guid"]):
 			entity.set_lootable(true)
 	if local:
@@ -162,8 +170,9 @@ func _on_object_created(fields: Dictionary) -> void:
 		player = LocalPlayer.new(Vector2(fields["x"], fields["y"]), fields["speed"], fields["facing"])
 		player.is_walkable = view.is_walkable
 		player.is_water = view.is_water
-		player.send = func(opcode: int, f: Dictionary, channel: int) -> void: Game.world.send_fields(opcode, f, channel)
+		player.send = func(opcode: int, f: Dictionary, channel: int) -> void: _world.send_fields(opcode, f, channel)
 		hud.player_frame.setup(units, my_guid)
+		_show_death_state()  # we can enter the world dead or as a ghost
 
 
 func _on_object_destroyed(guid: int) -> void:
@@ -186,6 +195,12 @@ func _on_teleport(f: Dictionary) -> void:
 	player.teleport(Vector2(f["x"], f["y"]), f["facing"])
 	player_view.set_local_position(player.position, player.facing)
 	Log.info("world.teleported", {"cause": Opcodes.TeleportCause.find_key(f["cause"]), "map_id": f["map_id"]})
+
+
+## To the graveyard as a ghost, or where we come back to life.
+func _on_moved_by_death(at: Vector2, map_id: int) -> void:
+	_on_teleport({"map_id": map_id, "x": at.x, "y": at.y, "facing": player.facing if player != null else 0,
+		"cause": Opcodes.TeleportCause.TELEPORT_SERVER})
 
 
 func _on_move_ack(fields: Dictionary) -> void:
@@ -313,12 +328,16 @@ func _on_creature_template(entry: int) -> void:
 
 func _on_death_state(state: DeathController.State) -> void:
 	Log.info("player.death_state", {"state": DeathController.State.find_key(state)})
-	if player_view != null:
-		player_view.set_ghost(state == DeathController.State.GHOST)
-		player_view.set_dead(state == DeathController.State.DEAD)
+	_show_death_state()
 	if state != DeathController.State.ALIVE:
 		combat.stop()
 		_set_target(0)
+
+
+func _show_death_state() -> void:
+	if player_view != null:
+		player_view.set_ghost(death.state == DeathController.State.GHOST)
+		player_view.set_dead(death.state == DeathController.State.DEAD)
 
 
 func _on_damage(f: Dictionary) -> void:

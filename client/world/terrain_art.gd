@@ -8,8 +8,9 @@ extends RefCounted
 ## art arrives it paints provisional textures from the terrain colours, so the
 ## code never waits for the art.
 ##
-## Composing a sheet takes tens of milliseconds, so the game does it in a
-## worker thread (plan_chunk); the lock keeps the caches safe.
+## Composing a sheet takes tens of milliseconds, so the game does it in
+## another thread (plan_chunk); the lock keeps the caches safe. Those threads
+## ask the main one for the textures (fetch), see TextureQueue.
 
 const ART_DIR := "res://assets/terrain"
 const SHEET := 128  # 4 × 4 tiles of 32 px
@@ -18,8 +19,7 @@ const CELLS := 4
 const EDGE_NOISE := 0.16
 
 
-## Work in other threads. Not without a window: the renderer that draws
-## nothing (--headless) cannot receive textures from several threads.
+## Work in other threads (false: everything at once, for the tests).
 var in_background := DisplayServer.get_name() != "headless"
 
 var _lock := Mutex.new()
@@ -32,13 +32,26 @@ var _dark_frames := {}  # terrain id -> Array[Image], for the rim of an edge
 var _edge_masks := {}  # "terrain:mask" -> [fill Image, rim Image]
 var _decals := {}  # decal art -> Array[Texture2D] (empty if not exported)
 var _plans: Array[ChunkPlan] = []
+var _requests_lock := Mutex.new()
+var _requests := {}  # path -> Request
+var _queue: Array[Request] = []  # not served yet
 
 
-## Starts preparing a chunk in a worker thread; collect() says when it is ready.
+## A picture that a thread needs and the main one has to load.
+class Request extends RefCounted:
+	var path := ""
+	var texture: Texture2D
+	var done := Semaphore.new()
+
+
+## Starts preparing a chunk in another thread; collect() says when it is ready.
 func plan_chunk(fields: Dictionary) -> ChunkPlan:
 	var plan := ChunkPlan.new(fields, self)
 	if in_background:
-		plan.task = WorkerThreadPool.add_task(plan.run, false, "terrain chunk")
+		# A thread of its own: it spends time waiting for the main one, and
+		# would keep a place of WorkerThreadPool taken.
+		plan.thread = Thread.new()
+		plan.thread.start(plan.run)
 		_plans.append(plan)
 	else:
 		plan.run()
@@ -46,13 +59,18 @@ func plan_chunk(fields: Dictionary) -> ChunkPlan:
 	return plan
 
 
-## Every frame: marks the finished plans as ready.
-func collect() -> void:
+## Every frame: loads pictures for the threads until [param until]
+## (Time.get_ticks_usec), at least one, and marks the finished plans as ready.
+func collect(until: int = 0) -> void:
+	while _serve() and Time.get_ticks_usec() < until:
+		pass
 	for plan in _plans.duplicate():
-		if WorkerThreadPool.is_task_completed(plan.task):
-			WorkerThreadPool.wait_for_task_completion(plan.task)
+		if not plan.thread.is_alive():
+			plan.thread.wait_to_finish()
 			plan.ready = true
 			_plans.erase(plan)
+			if _plans.is_empty():
+				_requests.clear()  # what is used is in the other caches
 
 
 ## Stops the plans under way (leaving the world).
@@ -60,12 +78,72 @@ func finish() -> void:
 	for plan in _plans:
 		plan.cancelled = true
 	for plan in _plans:
-		while not WorkerThreadPool.is_task_completed(plan.task):
-			# A worker reading a texture waits for this thread to serve it.
-			RenderingServer.force_sync()
-			OS.delay_usec(200)
-		WorkerThreadPool.wait_for_task_completion(plan.task)
+		while plan.thread.is_alive():
+			if not _serve():
+				RenderingServer.force_sync()  # for a get_image() of _load_art
+				OS.delay_usec(200)
+		plan.thread.wait_to_finish()
 	_plans.clear()
+
+
+## Loads the next picture a thread has asked for. Only in the main thread.
+func _serve() -> bool:
+	_requests_lock.lock()
+	var request: Request = _queue.pop_front()
+	_requests_lock.unlock()
+	if request == null:
+		return false
+	request.texture = load(request.path)
+	request.done.post()
+	return true
+
+
+## Asks for textures that fetch() is going to need, without waiting.
+func ask(paths: Array) -> void:
+	if OS.get_thread_caller_id() == OS.get_main_thread_id():
+		return
+	_requests_lock.lock()
+	var missing := paths.filter(func(path: String) -> bool: return not _requests.has(path))
+	_requests_lock.unlock()
+	TextureQueue.read_files(missing)
+	_requests_lock.lock()
+	for path in missing:
+		if not _requests.has(path):
+			var request := Request.new()
+			request.path = path
+			_requests[path] = request
+			_queue.append(request)
+	_requests_lock.unlock()
+
+
+## A texture of the game, from any thread.
+func fetch(path: String) -> Texture2D:
+	if OS.get_thread_caller_id() == OS.get_main_thread_id():
+		return load(path)
+	ask([path])
+	_requests_lock.lock()
+	var request: Request = _requests[path]
+	_requests_lock.unlock()
+	request.done.wait()
+	request.done.post()  # for the next one who needs it
+	return request.texture
+
+
+## The drawn picture of a resolved tile, or "" if it has to be composed.
+func _art_path(resolved: Dictionary) -> String:
+	var art_name := ""
+	if resolved.has("terrain"):
+		if int(TerrainData.terrain(resolved["terrain"]).get("frames", 1)) <= 1:
+			art_name = "terrain.%s" % TerrainData.code(resolved["terrain"])
+	elif resolved.has("pair"):
+		art_name = _pair_art(resolved["pair"], resolved["mask"])
+	var path := ART_DIR.path_join(art_name + ".png")
+	return path if art_name != "" and ResourceLoader.exists(path) else ""
+
+
+## Asks for what sheet_for() is going to need for these tiles.
+func ask_sheets(tiles: Array) -> void:
+	ask(tiles.map(_art_path).filter(func(path: String) -> bool: return path != ""))
 
 
 ## Name of the sheet of a resolved tile ({"terrain"}, {"pair", "mask"} or {"blend"}).
@@ -99,29 +177,24 @@ func texture_for(key: String, sheet: Array) -> Texture2D:
 func decal_textures(art: String) -> Array:
 	_lock.lock()
 	if not _decals.has(art):
-		var list := []
+		var paths := []
 		for n in 32:
 			var path := ART_DIR.path_join("terrain.decal_%s@%d.png" % [art, n])
 			if not ResourceLoader.exists(path):
 				break
-			list.append(load(path))
-		_decals[art] = list
+			paths.append(path)
+		ask(paths)
+		_decals[art] = paths.map(func(path: String) -> Texture2D: return fetch(path))
 	var textures: Array = _decals[art]
 	_lock.unlock()
 	return textures
 
 
 func _compose(resolved: Dictionary) -> Array:
-	var art_name := ""
-	if resolved.has("terrain"):
-		if int(TerrainData.terrain(resolved["terrain"]).get("frames", 1)) <= 1:
-			art_name = "terrain.%s" % TerrainData.code(resolved["terrain"])
-	elif resolved.has("pair"):
-		art_name = _pair_art(resolved["pair"], resolved["mask"])
 	# One drawn picture: it is used as it is, without copying its pixels.
-	var path := ART_DIR.path_join(art_name + ".png")
-	if art_name != "" and ResourceLoader.exists(path):
-		var texture: Texture2D = load(path)
+	var path := _art_path(resolved)
+	if path != "":
+		var texture: Texture2D = fetch(path)
 		if texture.get_size() == Vector2(SHEET, SHEET):
 			return [texture, 1]
 	var frames: Array[Image]
@@ -321,8 +394,9 @@ func _load_art(art_name: String) -> Image:
 	var path := ART_DIR.path_join(art_name + ".png")
 	if not ResourceLoader.exists(path):
 		return null
-	var texture: Texture2D = load(path)
-	var image := texture.get_image()
+	var image := TextureQueue.read_image(path)
+	if image == null:
+		image = fetch(path).get_image()
 	if image.get_size() != Vector2i(SHEET, SHEET):
 		push_warning("%s is not %dx%d" % [path, SHEET, SHEET])
 		return null

@@ -58,6 +58,7 @@ func poll() -> void:
 func close() -> void:
 	if world.packet_received.is_connected(_on_packet):
 		world.packet_received.disconnect(_on_packet)
+	_dispatcher.close()
 	for job in _jobs:
 		WorkerThreadPool.wait_for_task_completion(job.task)
 	_jobs.clear()

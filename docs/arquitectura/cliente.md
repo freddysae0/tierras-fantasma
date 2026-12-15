@@ -61,7 +61,7 @@ client/
 │   ├── hud/                   unit_frame, target_frame, minimap, chat, xp_bar, action_bar, battle_panel, error_text
 │   └── windows/               bolsas, personaje, profesiones, mapa, opciones, teclas, menú
 ├── dev/                       servidor y transporte simulados (--mock); export_presets.cfg los excluye
-├── i18n/es.json               todos los textos del jugador
+├── i18n/                      todos los textos del jugador (es.json) y las notas de los créditos en español
 ├── assets/                    lo exportado de art/: tilesets, sprites, LPC, fuente, sonido
 ├── tests/                     tests de GUT
 └── CREDITOS.md                autores de todas las piezas LPC (obligatorio)
@@ -87,6 +87,7 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
 
 ### Lista de reinos
 - Nombre, población (baja, media, alta, llena) y número de personajes del jugador en cada uno. Al principio solo hay uno, Brumaria; se recuerda el último elegido y se entra directo, como en WoW.
+- Si el pase al reino se pierde (`status 0`), el cliente lo pide otra vez, una sola. Nunca pasa de 3 pases por minuto, el límite del servidor: antes de pasarse, enseña "Demasiados intentos".
 
 ### Selección de personaje
 - Lista a la derecha (hasta 10), personaje elegido en el centro animado, con nombre, nivel, raza, clase y zona.
@@ -105,12 +106,15 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
 
 ### En el mundo
 - **Trozos:** el servidor envía cada trozo de 64 × 64 casillas cuando el personaje se acerca. El cliente lo guarda en caché (`user://cache/chunks/<semilla>/<cx>_<cy>.bin`, con su versión) y no lo vuelve a pedir si la versión coincide. Se descargan de pantalla los que quedan lejos.
-- **Entidades:** el servidor manda un bloque de **creación** cuando algo entra en el radio de visión, **actualizaciones** solo de los campos que cambian y un bloque de **destrucción** cuando sale. El cliente nunca inventa entidades.
+  - **Montarlos no para el juego:** leer la caché y los archivos y componer las casillas se hace en otros hilos (`ChunkPlan`, `TerrainArt`, `TextureQueue`). El hilo principal crea las texturas y monta los nodos, unos 2 ms por fotograma (6 al entrar). **Las texturas solo se crean en el hilo principal:** al crearlas desde otros, con el renderizador Compatibility, salían errores de "uninitialized RID". Cada trozo tiene su propio `TileSet`: con uno para todos, cada casilla nueva obligaba a Godot a rehacer el terreno entero.
+- **Entidades:** el servidor manda un bloque de **creación** cuando algo entra en el radio de visión, **actualizaciones** solo de los campos que cambian y un bloque de **destrucción** cuando sale. El cliente nunca inventa entidades. El dibujo de una criatura se pone cuando llega su plantilla; la figura provisional queda para las que no tienen arte.
 - **Movimiento libre:** WASD o flechas mueven en 8 direcciones (la diagonal, normalizada para no ir más rápido); clic en el suelo calcula una ruta en el cliente y la sigue con las mismas entradas que el teclado.
   - El cliente envía sus **entradas**, no su posición: dirección y número de secuencia, unas 20 veces por segundo (el ritmo del tick del servidor), por el canal no fiable.
   - **Predicción:** el cliente se mueve al momento con el mismo código de movimiento que el servidor.
   - **Reconciliación:** el servidor simula esas entradas con su tick, choca contra el terreno real (casillas no transitables y formas de colisión de los objetos) y devuelve la posición buena con la última secuencia procesada. El cliente parte de ella y vuelve a aplicar las entradas que el servidor aún no ha visto; si la diferencia es pequeña, la suaviza en unos fotogramas en vez de saltar.
-  - **Los demás jugadores** se ven con las posiciones del servidor, **interpoladas** unos 100 ms por detrás, para que se muevan suaves aunque lleguen paquetes con retraso.
+  - **Entre tick y tick:** el personaje se dibuja entre sus dos últimas posiciones, un tick por detrás, y avanza en cada fotograma. Lo que se envía y se reconcilia es la posición del tick.
+  - **Sin ráfagas:** con 10 entradas sin respuesta (lo que cabe en la cola del servidor) el cliente espera, en vez de acumular más. Y nunca le llegan más de 30 por segundo (`Movement.MaxInputsPerSecond`), contando las que esperaban durante un parón: el servidor descarta las demás sin avisar.
+  - **Los demás jugadores** se ven con las posiciones del servidor, **interpoladas** unos 100 ms por detrás, para que se muevan suaves aunque lleguen paquetes con retraso. Cada posición se coloca por su `server_tick`, no por cuándo llega.
   - **El mismo cálculo en los dos lados:** el movimiento (velocidad, colisión, deslizarse por las paredes) se describe una vez en la spec de movimiento y se implementa en C++ y en GDScript. Un archivo de casos compartido (entradas → posiciones esperadas) se ejecuta en los dos lados para demostrar que coinciden.
 - **Acciones:** clic derecho (o `F`) sobre algo cercano envía "quiero interactuar con X". Lo que pasa (recolectar, hablar, fabricar) lo decide el servidor y lo describe la spec de cada sistema.
 - **Salir:** el menú tiene "Volver a la selección de personaje" y "Salir del juego", como en WoW.
@@ -134,11 +138,11 @@ Disposición tipo WoW, con arte propio:
 | Errores | Arriba al centro, en rojo | Lo que el servidor rechaza ("Estás demasiado lejos") |
 | Panel de la Brecha | Ventana (`B`) | Cuenta atrás, elegir atacar o defender, resultado y crónica de la última batalla |
 
-Nombres sobre los personajes con el color de su facción, tooltips al pasar el ratón y ventanas que se mueven y recuerdan su posición.
+Nombres sobre los personajes con el color de su facción, tooltips al pasar el ratón y ventanas que se mueven y recuerdan su posición. Las ventanas son opacas y nunca pasan del tamaño de la pantalla: si no caben, se desplazan.
 
 **Teclas por defecto** (todas se pueden cambiar en Opciones): WASD / flechas moverse (clic en el suelo para ir andando) · `Intro` chat · `B` Brecha · `I` bolsas · `C` personaje · `K` profesiones · `M` mapa · `Tab` siguiente objetivo · `Esc` cerrar ventana o menú · `F3` panel de depuración.
 
-**Design system:** colores, espaciados y tipografías son **tokens** en `ui/theme/tokens.json`, que se convierten en un `Theme` de Godot. Ningún marco escribe un color a mano.
+**Design system:** colores, espaciados y tipografías son **tokens** en `ui/theme/tokens.json`, que se convierten en un `Theme` de Godot. Ningún marco escribe un color a mano. El tema de la raíz no atraviesa un `CanvasLayer`: `Hud` se lo da a cada marco y ventana.
 
 ## Opciones del jugador
 Pantalla completa o ventana, escala del píxel (×1 a ×4, automática por defecto), escala de la interfaz, volumen general, música y efectos, teclas, idioma (solo español al principio). Se guardan en `user://settings.cfg`.
@@ -150,7 +154,7 @@ Pantalla completa o ventana, escala del píxel (×1 a ×4, automática por defec
 | Personajes (cuerpo, cabezas, pelo, ropa, animaciones) | Generador LPC con el filtro CC0 + CC-BY + OGA-BY | Creación de personaje |
 | Terreno, naturaleza, pueblo, Brechas | Claude, pixel a pixel (`art/` + script de render) | Mundo |
 | Marcos, botones, barras, retratos, iconos | Claude | Interfaz |
-| Fuente pixel con todos los caracteres del español (á, é, í, ó, ú, ü, ñ, ¿, ¡, «, ») | **Claude**, como fuente bitmap propia en estilo LPC (decisión de 2026-12-08), en **BMFont de texto (`.fnt`) + PNG**, que Godot importa como `FontFile`: `ui.font_small` (12 px, v0.1) y `ui.font_large` (16 px, v0.2). Ver `docs/arte/catalogo-de-assets.md` (rama de assets). Hasta que esté, el cliente usa la fuente por defecto de Godot | Desde la primera pantalla |
+| Fuente pixel con todos los caracteres del español (á, é, í, ó, ú, ü, ñ, ¿, ¡, «, ») | **Claude**, como fuente bitmap propia en estilo LPC (decisión de 2026-12-08), en **BMFont de texto (`.fnt`) + PNG**, que Godot importa como `FontFile`: `ui.font_small` (12 px, v0.1) y `ui.font_large` (16 px, v0.2). Ver `docs/arte/catalogo-de-assets.md` (rama de assets). Los caracteres que no tiene (`·`, `×`, `…`, `ö`) salen con la fuente por defecto de Godot | Desde la primera pantalla |
 | Música y efectos | Pendiente; la regla de licencias de siempre | Más adelante |
 
 Hasta que exista el arte, el cliente usa **piezas provisionales** (cuadrados de color con su contorno) generadas por script, para no bloquear el código.

@@ -32,6 +32,7 @@ var _deferred := false
 var _needs_art := false
 var _look := {}  # what the art is chosen with: the fields, or the NPC's outfit
 var _sprite_key := ""
+var _tint := Color.WHITE  # of the living unit (the spirit healer is translucent)
 ## Positions change every server tick (50 ms) but frames are drawn at 60 fps:
 ## a unit counts as walking while it moved in the last MOVING_HOLD_MS, so the
 ## walk animation does not flicker between standing and walking frames.
@@ -91,7 +92,11 @@ func setup(create_fields: Dictionary, local: bool, deferred: bool = false) -> vo
 	add_child(_clip)
 	_preview.position = Vector2(64, 128)
 	_clip.add_child(_preview)
-	_request_art()
+	# A creature's art comes with its template: until then, nothing is drawn.
+	var has_template: bool = create_fields["type"] in [Opcodes.ObjectType.OBJECT_CREATURE, Opcodes.ObjectType.OBJECT_NPC] \
+		and create_fields["template_id"] != 0
+	if not (_deferred and has_template):
+		_request_art()
 	_name_label = Label.new()
 	_name_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -251,9 +256,10 @@ const NPC_HAIR := {"guard": [0, 0], "vendor": [3, 2], "banker": [1, 0], "innkeep
 
 
 ## Creature template info (08): the real name, subname and art (creatures)
-## or outfit (NPCs).
+## or outfit (NPCs). Empty if the server does not know it: the provisional look.
 func apply_creature_template(t: Dictionary) -> void:
 	if t.is_empty():
+		_request_art()
 		return
 	var sprite_key: String = t.get("sprite_key", "")
 	if _preview is LpcCharacter and sprite_key.begins_with("npc/"):
@@ -271,12 +277,13 @@ func apply_creature_template(t: Dictionary) -> void:
 		_look = look
 		_request_art()
 		if trade == "spirit_healer":
-			_preview.modulate = Color(0.75, 0.85, 1.0, 0.7)
+			_tint = Color(0.75, 0.85, 1.0, 0.7)
+			_refresh_tint()
 	elif _preview is MobSprite:
 		_sprite_key = sprite_key
 		_request_art()
 	else:
-		return
+		_request_art()
 	_base_name = t["name"]
 	var parts: Array[String] = []
 	if String(t.get("subname", "")) != "":
@@ -299,7 +306,7 @@ func show_combat_pose(attacking: bool) -> void:
 ## Dead units lie grey (07); a corpse we can loot sparkles (12).
 func set_dead(is_dead: bool) -> void:
 	dead = is_dead
-	_preview.modulate = Color(0.45, 0.45, 0.45) if dead else Color.WHITE
+	_refresh_tint()
 	if _preview is MobSprite:
 		(_preview as MobSprite).set_dead(dead)
 	_preview.moving = false
@@ -314,7 +321,11 @@ func set_lootable(can_loot: bool) -> void:
 ## Our ghost (07): translucent and grey.
 func set_ghost(is_ghost: bool) -> void:
 	ghost = is_ghost
-	_preview.modulate = Color(0.75, 0.85, 1.0, 0.55) if ghost else Color.WHITE
+	_refresh_tint()
+
+
+func _refresh_tint() -> void:
+	_preview.modulate = Color(0.45, 0.45, 0.45) if dead else (Color(0.75, 0.85, 1.0, 0.55) if ghost else _tint)
 
 
 func set_swimming(on: bool) -> void:

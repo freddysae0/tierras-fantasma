@@ -1,7 +1,7 @@
 class_name ChunkPlan
 extends RefCounted
-## Everything a chunk needs before it can be put on screen, worked out in a
-## worker thread so it never stops a frame: which tile shape goes in each cell
+## Everything a chunk needs before it can be put on screen, worked out in
+## another thread so it never stops a frame: which tile shape goes in each cell
 ## (with its sheet composed), where the ground decals go and the pictures of
 ## its objects. ChunkView then builds the nodes from it, a little per frame.
 
@@ -23,7 +23,7 @@ var cells := PackedInt32Array()
 ## One array per band: [position in pixels, texture or null, terrain id, variant].
 var decals: Array = []
 
-var task := -1
+var thread: Thread
 var ready := false  # set by TerrainArt.collect() in the main thread
 var cancelled := false
 var _art: TerrainArt
@@ -43,12 +43,16 @@ func _init(fields: Dictionary, art: TerrainArt) -> void:
 func run() -> void:
 	_plan_cells()
 	_plan_decals()
-	var seen := {}
+	var paths := {}
 	for o in objects:
 		var path := WorldObjectView.texture_path(o["kind"])
-		if path != "" and not seen.has(path) and not cancelled:
-			seen[path] = true
-			_object_textures.append(load(path))
+		if path != "":
+			paths[path] = true
+	if not cancelled:
+		_art.ask(paths.keys())
+	for path in paths:
+		if not cancelled:
+			_object_textures.append(_art.fetch(path))
 
 
 func _plan_cells() -> void:
@@ -56,6 +60,7 @@ func _plan_cells() -> void:
 	cells.resize(size * size)
 	var index_of := {}  # corner terrains packed in an int -> index in shapes
 	var index_of_key := {}
+	var tiles: Array = []  # for each shape
 	for y in size:
 		for x in size:
 			var tl := TerrainData.corner(corners, x, y)
@@ -70,9 +75,15 @@ func _plan_cells() -> void:
 				var key := TerrainArt.key_of(resolved)
 				if not index_of_key.has(key):
 					index_of_key[key] = shapes.size()
-					shapes.append([key, _art.sheet_for(resolved)])
+					shapes.append([key, null])
+					tiles.append(resolved)
 				index_of[packed] = index_of_key[key]
 			cells[y * size + x] = index_of[packed]
+	_art.ask_sheets(tiles)
+	for i in shapes.size():
+		if cancelled:
+			return
+		shapes[i][1] = _art.sheet_for(tiles[i])
 
 
 ## Ground details scattered off the grid with the chunk's seed, only on the

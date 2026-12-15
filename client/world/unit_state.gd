@@ -13,6 +13,7 @@ signal xp_gained(amount: int, source: int)
 ## power_type values of the server (03): 0 none, 1 mana, 2 rage, 3 energy, 4 focus.
 const POWER_NONE := 0
 var units := {}  # guid -> {name, level, faction, type, health, health_max, power_type, power, power_max}
+var my_guid := 0
 var level := 1
 var xp := 0
 var xp_to_next := 1
@@ -26,10 +27,20 @@ func _init(world: Transport) -> void:
 	_dispatcher.state = Opcodes.STATE_IN_WORLD
 	_dispatcher.register(Opcodes.SMSG_UNIT_HEALTH, _on_unit_health)
 	_dispatcher.register(Opcodes.SMSG_XP_STATE, _on_xp_state)
-	_dispatcher.register(Opcodes.SMSG_XP_GAINED, func(f: Dictionary) -> void: xp_gained.emit(f["amount"], f["source"]))
+	_dispatcher.register(Opcodes.SMSG_XP_GAINED, func(f: Dictionary) -> void:
+		xp = f["xp"]
+		rest_xp = f["rest_xp"]
+		xp_changed.emit()
+		xp_gained.emit(f["amount"], f["source"]))
 	_dispatcher.register(Opcodes.SMSG_LEVELUP_INFO, func(f: Dictionary) -> void: leveled_up.emit(f["new_level"]))
+	_dispatcher.register(Opcodes.SMSG_LEVELUP_VISUAL, func(f: Dictionary) -> void: _set_level(f["guid"], f["new_level"]))
 	_dispatcher.register(Opcodes.SMSG_UNIT_STATS, _on_stats)
-	world.packet_received.connect(_dispatcher.dispatch)
+	_dispatcher.listen(world)
+
+
+## Leaving the world: stops listening to the server.
+func close() -> void:
+	_dispatcher.close()
 
 
 func dispatch(opcode: int, payload: PackedByteArray) -> void:
@@ -68,7 +79,14 @@ func _on_xp_state(f: Dictionary) -> void:
 	xp = f["xp"]
 	xp_to_next = maxi(1, f["xp_to_next"])
 	rest_xp = f["rest_xp"]
+	_set_level(my_guid, level)
 	xp_changed.emit()
+
+
+func _set_level(guid: int, new_level: int) -> void:
+	if units.has(guid) and units[guid]["level"] != new_level:
+		units[guid]["level"] = new_level
+		unit_changed.emit(guid)
 
 
 func _on_stats(f: Dictionary) -> void:

@@ -112,6 +112,18 @@ func _slowest_step(work: Callable) -> float:
 	return best
 
 
+func test_pictures_read_in_another_thread_are_the_same() -> void:
+	for path in ["res://assets/terrain/terrain.water_deep#0.png", "res://assets/terrain/terrain.dirt.png", "res://assets/nature/nature.oak.png"]:
+		var read := TextureQueue.read_image(path)
+		assert_not_null(read, path)
+		var shown: Image = load(path).get_image()
+		if read != null:
+			read.convert(shown.get_format())
+			assert_eq(read.get_size(), shown.get_size())
+			assert_true(read.get_data() == shown.get_data(), path)
+	assert_null(TextureQueue.read_image("res://no_such_picture.png"))
+
+
 func test_no_step_of_loading_a_chunk_takes_more_than_8_ms() -> void:
 	var slowest := await _slowest_step(func(attempt: int) -> float:
 		var view := WorldView.new()
@@ -192,22 +204,37 @@ func test_no_step_of_showing_entities_takes_more_than_8_ms() -> void:
 	assert_lt(slowest, STEP_LIMIT_MS)
 
 
-## The server stops answering for [param seconds]: how many inputs go out.
-func test_never_more_than_60_inputs_waiting_after_a_stall() -> void:
+## Most inputs that reach the server in any second if it stops reading for
+## [param stall] seconds and then finds all the waiting ones together. Its
+## limit is 30 (Movement.MaxInputsPerSecond): it drops the others.
+func _most_per_second(stall: float) -> int:
+	const FRAME := 1.0 / 60.0
 	var p := LocalPlayer.new(Vector2(10, 10), 4.0)
-	var sent: Array = []
+	var sent: Array = []  # [sequence] not read by the server yet
+	var arrivals: Array = []
 	p.send = func(_op: int, f: Dictionary, _ch: int) -> void: sent.append(f["sequence"])
-	for i in 220:  # 3.7 s without an answer, as the worst one measured
-		p.advance(1.0 / 60.0, func() -> int: return 3)
-	var waiting := sent.size()
-	p.acknowledge(sent.back(), p.position, 4.0)
-	sent.clear()
-	for i in 60:
-		p.advance(1.0 / 60.0, func() -> int: return 3)
-		if not p.pending.is_empty():
-			p.acknowledge(p.pending.back()[0], p.position, 4.0)
-	assert_lte(waiting + sent.size(), 60, "the ones that were waiting and those of the next second")
-	assert_gt(sent.size(), 15, "walking again as soon as the server answers")
+	var now := 0.0
+	while now < 1.0 + stall + 3.0:
+		now += FRAME
+		p.advance(FRAME, func() -> int: return 3)
+		if now > 1.0 and now < 1.0 + stall:
+			continue
+		for i in sent.size():
+			arrivals.append(now)
+		if not sent.is_empty():
+			p.acknowledge(sent.back(), p.position, 4.0)
+			sent.clear()
+	var most := 0
+	for from in arrivals:
+		most = maxi(most, arrivals.filter(func(at: float) -> bool: return at >= from and at < from + 1.0).size())
+	var last_second := arrivals.filter(func(at: float) -> bool: return at > now - 1.0).size()
+	assert_between(last_second, 19, 21, "walking normally in the end (stall of %.1f s)" % stall)
+	return most
+
+
+func test_never_more_than_30_inputs_per_second_after_a_stall() -> void:
+	for stall in [0.0, 0.2, 0.5, 0.9, 1.5, 3.7, 10.0]:
+		assert_lte(_most_per_second(stall), 30, "after %.1f s" % stall)
 
 
 func test_a_long_frame_does_not_send_a_burst() -> void:

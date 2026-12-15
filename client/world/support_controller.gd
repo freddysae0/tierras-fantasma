@@ -45,7 +45,12 @@ func _init(world_connection: Transport) -> void:
 	_dispatcher.register(Opcodes.SMSG_TAXI_NODES, func(f: Dictionary) -> void: taxi_nodes.emit(f))
 	_dispatcher.register(Opcodes.SMSG_TAXI_NODE_DISCOVERED, func(f: Dictionary) -> void:
 		notice.emit(TranslationServer.translate("TAXI_DISCOVERED").format({"name": f["name"]}), "gold"))
-	world.packet_received.connect(_dispatcher.dispatch)
+	_dispatcher.listen(world)
+
+
+## Leaving the world: stops listening to the server.
+func close() -> void:
+	_dispatcher.close()
 
 
 func create_ticket(category: int, text: String) -> void:

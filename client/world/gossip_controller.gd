@@ -27,7 +27,12 @@ func _init(world_connection: Transport) -> void:
 		menu_closed.emit())
 	_dispatcher.register(Opcodes.SMSG_GOSSIP_FAILED, func(f: Dictionary) -> void:
 		failed.emit(Opcodes.GossipFailure.find_key(f["reason"])))
-	world.packet_received.connect(_dispatcher.dispatch)
+	_dispatcher.listen(world)
+
+
+## Leaving the world: stops listening to the server.
+func close() -> void:
+	_dispatcher.close()
 
 
 func hello(npc_guid: int) -> void:

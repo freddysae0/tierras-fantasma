@@ -16,6 +16,7 @@ const DIR := "res://assets/nature"
 
 var moving := false  # same interface as the characters
 var facing := 0
+var _provisional := false
 
 
 static func art_for(node_type: int, name: String) -> String:
@@ -47,9 +48,10 @@ func setup(node_type: int, name: String) -> void:
 		var size := sprite.texture.get_size()
 		sprite.position = -WorldObjectView.anchor_for(picture[0], size).round()
 		add_child(sprite)
+	_provisional = picture[1] == ""
 	queue_redraw()
 
 
 func _draw() -> void:
-	if get_child_count() == 0:
+	if _provisional:
 		draw_circle(Vector2(0, -6), 6, Color(0.8, 0.6, 0.3))

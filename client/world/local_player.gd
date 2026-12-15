@@ -18,8 +18,12 @@ const CORRECTION_EPSILON := 0.02
 const MAX_TICKS_PER_FRAME := 3
 ## Inputs the server can owe us an answer for: what its queue holds (21,
 ## Movement.MaxQueuedInputs). If it stalls we wait instead of piling up inputs
-## that it would throw away (and that would go over its 60 per second).
+## that it would throw away.
 const MAX_UNANSWERED := 10
+## Inputs the server takes in a second (21, Movement.MaxInputsPerSecond); it
+## drops the rest without a word. After a stall it reads together all the ones
+## that were waiting, so they count until a second after their answer.
+const MAX_PER_SECOND := 30
 ## While waiting, one input now and then: the last answer may have been lost.
 const RETRY_SECONDS := 0.5
 ## A correction smaller than this (tiles) is smoothed on screen; a bigger one
@@ -50,6 +54,8 @@ var _last_acknowledged := 0
 var _ignore_until_sequence := 0
 var _tick_time := 0.0
 var _waiting_time := 0.0
+var _clock := 0.0
+var _answered_at: Array[float] = []  # of the inputs answered in the last second
 var _previous_position := Vector2.ZERO
 ## What is left to smooth of the last corrections (drawn minus predicted).
 var _drawn_offset := Vector2.ZERO
@@ -68,9 +74,13 @@ func advance(delta: float, read_direction: Callable) -> void:
 	_drawn_offset *= exp(-SMOOTH_CORRECTION_RATE * delta)
 	_tick_time = minf(_tick_time + delta, Movement.TICK_SECONDS * MAX_TICKS_PER_FRAME)
 	_waiting_time += delta
+	_clock += delta
+	while not _answered_at.is_empty() and _clock - _answered_at[0] > 1.0:
+		_answered_at.pop_front()
 	# The margin keeps two frames of half a tick from adding up to a bit less than one.
 	while _tick_time >= Movement.TICK_SECONDS - 0.000001:
-		if pending.size() >= MAX_UNANSWERED and _waiting_time < RETRY_SECONDS:
+		if (pending.size() >= MAX_UNANSWERED and _waiting_time < RETRY_SECONDS) \
+				or pending.size() + _answered_at.size() >= MAX_PER_SECOND:
 			_tick_time = Movement.TICK_SECONDS  # ready to go on as soon as it answers
 			_previous_position = position
 			return
@@ -117,9 +127,15 @@ func teleport(to: Vector2, new_facing: int) -> void:
 	_previous_position = to
 	_drawn_offset = Vector2.ZERO
 	facing = new_facing
-	pending.clear()
+	_forget_pending(pending.size())
 	_ignore_until_sequence = sequence
 	_last_direction = 0
+
+
+func _forget_pending(count: int) -> void:
+	for i in count:
+		pending.pop_front()
+		_answered_at.append(_clock)
 
 
 func acknowledge(ack_sequence: int, server_position: Vector2, server_speed: float) -> void:
@@ -134,7 +150,7 @@ func acknowledge(ack_sequence: int, server_position: Vector2, server_speed: floa
 	while not pending.is_empty() and pending[0][0] <= ack_sequence:
 		if pending[0][0] == ack_sequence:
 			factor = pending[0][3]
-		pending.pop_front()
+		_forget_pending(1)
 	if server_speed > 0.0 and factor > 0.0:
 		speed = server_speed / factor
 	var predicted := position

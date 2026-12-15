@@ -7,6 +7,8 @@ extends Node2D
 ## Milliseconds per frame we allow for building chunks and entities. The heavy
 ## work (composing tiles, reading textures) is done in other threads.
 const BUILD_BUDGET_MS := 2.0
+## The same until the first chunks are complete: there is nothing to play yet.
+const ENTRY_BUDGET_MS := 6.0
 ## The local time of a server tick is learnt from when its positions arrive:
 ## how much each new one corrects it, and from how far off it starts again.
 const CLOCK_SMOOTHING := 0.05
@@ -16,6 +18,7 @@ var terrain_art := TerrainArt.new()
 var terrain_root := Node2D.new()
 var entities := Node2D.new()
 var camera := Camera2D.new()
+var _entered := false
 var chunks := {}  # "cx:cy" -> ChunkView
 var views := {}  # guid -> EntityView
 var map_id := 0
@@ -53,6 +56,8 @@ func set_in_background(on: bool) -> void:
 func _exit_tree() -> void:
 	terrain_art.finish()
 	_textures.finish()
+	if camera.get_parent() == null:
+		camera.free()  # we leave before our character arrived
 
 
 ## Adds a chunk, or does nothing if it is already loaded with that version.
@@ -185,8 +190,8 @@ func _process(_delta: float) -> void:
 			e.set_swimming(is_water(floori(p.x), floori(p.y)))
 	_place_names()
 	var start := Time.get_ticks_usec()
-	var budget := start + int(BUILD_BUDGET_MS * 1000)
-	terrain_art.collect()
+	var budget := start + int((BUILD_BUDGET_MS if _entered else ENTRY_BUDGET_MS) * 1000)
+	terrain_art.collect(budget)
 	_textures.collect()
 	_put_art_on(budget)
 	# The first chunk that is ready: one still being prepared does not block the rest.
@@ -196,6 +201,7 @@ func _process(_delta: float) -> void:
 			i += 1
 		elif _build_queue[i].build_step():
 			_build_queue.remove_at(i)
+	_entered = _entered or (_build_queue.is_empty() and not chunks.is_empty())
 	last_build_ms = (Time.get_ticks_usec() - start) / 1000.0
 
 

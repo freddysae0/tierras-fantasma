@@ -49,7 +49,12 @@ func _init(world_connection: Transport) -> void:
 		failed.emit(Opcodes.LootResult.find_key(f["result"])))
 	_dispatcher.register(Opcodes.SMSG_LOOT_MONEY_NOTIFY, func(f: Dictionary) -> void: money_received.emit(f["amount"]))
 	_dispatcher.register(Opcodes.SMSG_LOOT_PENDING, func(f: Dictionary) -> void: pending.emit(f["items"], f["money"]))
-	world.packet_received.connect(_dispatcher.dispatch)
+	_dispatcher.listen(world)
+
+
+## Leaving the world: stops listening to the server.
+func close() -> void:
+	_dispatcher.close()
 
 
 func open(target_guid: int) -> void:

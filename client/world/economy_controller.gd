@@ -30,7 +30,12 @@ func _init(world_connection: Transport) -> void:
 		buyback_changed.emit(buyback))
 	_dispatcher.register(Opcodes.SMSG_VENDOR_RESULT, func(f: Dictionary) -> void:
 		result.emit(Opcodes.VendorResult.find_key(f["result"]), f["result"] == Opcodes.VendorResult.VENDOR_OK))
-	world.packet_received.connect(_dispatcher.dispatch)
+	_dispatcher.listen(world)
+
+
+## Leaving the world: stops listening to the server.
+func close() -> void:
+	_dispatcher.close()
 
 
 func open_vendor(vendor_guid: int) -> void:
