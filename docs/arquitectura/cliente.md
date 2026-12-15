@@ -129,6 +129,8 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
 
 ### Desconexión
 - Si se cae la conexión: "Se ha perdido la conexión con el servidor", con reintento automático unos segundos y después vuelta al login. Si el servidor cierra la sesión porque se ha entrado desde otro sitio: "Se ha iniciado sesión con esta cuenta desde otro lugar".
+- **Un hilo aparte atiende la conexión** (`TransportEnet.Link`): ENet solo contesta al servidor mientras alguien lo llama, y el servidor da por perdido a quien calla entre 5 y 10 s. Abrir el mundo con el ordenador cargado podía parar el hilo principal más que eso, y el juego se quedaba en "Cargando el mundo…". El hilo principal solo deja paquetes y, en `poll()`, recoge los que han llegado, en orden.
+- **Conexión perdida:** si en 8 s no llega nada del servidor, ni siquiera las respuestas de ENet, se cierra con el motivo `no_answer`. El límite de ENet no basta: según los retrasos que haya medido, tarda hasta 50 s. Lo avisa `Game` en cualquier pantalla, también mientras se cambia de una a otra; solo la lista de reinos, hasta entrar en el reino, enseña sus propios mensajes.
 
 ## La interfaz (HUD) de la v0.1
 
@@ -146,7 +148,9 @@ Disposición tipo WoW, con arte propio:
 | Errores | Arriba al centro, en rojo | Lo que el servidor rechaza ("Estás demasiado lejos") |
 | Panel de la Brecha | Ventana (`B`) | Cuenta atrás, elegir atacar o defender, resultado y crónica de la última batalla |
 
-Nombres sobre los personajes con el color de su facción, tooltips al pasar el ratón y ventanas que se mueven y recuerdan su posición. Las ventanas son opacas y nunca pasan del tamaño de la pantalla: si no caben, se desplazan.
+Nombres sobre los personajes con el color de su facción, tooltips al pasar el ratón y ventanas que se mueven y recuerdan su posición. Las ventanas son opacas y nunca pasan del tamaño de la pantalla: si no caben, se desplazan. La ventana de muerte va siempre encima de las demás, y el menú se coloca debajo de ella sin tocarla.
+
+**Abrir una ventana no para el juego:** los iconos se leen del disco en otro hilo (`IconStore`), porque con el disco en frío cada uno tarda unos 12 ms; el mapa grande solo lee y pinta los trozos que caben en su ventana, también en otro hilo; y una ventana cerrada no se rehace con cada mensaje del servidor.
 
 **Teclas por defecto** (todas se pueden cambiar en Opciones): WASD / flechas moverse (clic en el suelo para ir andando) · `Intro` chat · `B` Brecha · `I` bolsas · `C` personaje · `K` profesiones · `M` mapa · `Tab` siguiente objetivo · `Esc` cerrar ventana o menú · `F3` panel de depuración.
 
@@ -173,6 +177,7 @@ Hasta que exista el arte, el cliente usa **piezas provisionales** (cuadrados de 
 - **Latencia:** un ping cada 5 segundos; el valor se ve en el panel de depuración y junto al minimapa.
 - **Panel `F3`:** FPS, ping, casilla y trozo actual, trozos en memoria, entidades visibles, paquetes por segundo en cada sentido, correcciones del servidor por minuto.
 - **Eventos clave:** `client.started`, `net.connected`, `net.disconnected` (con motivo), `auth.login_result`, `world.entered`, `world.chunk_loaded` (con tiempo), `move.corrected`, `client.error`.
+- **¿Juego parado o conexión muerta?** `net.main_thread_stalled` (con `ms`): el hilo principal ha estado 5 s o más sin recoger paquetes, pero la conexión sigue. `net.connection_lost` (con `silent_ms`): el servidor ha dejado de contestar.
 
 ## Modos de prueba (argumentos de arranque)
 

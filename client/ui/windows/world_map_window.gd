@@ -5,15 +5,23 @@ extends GameWindow
 ## server for unseen land, so the fog of war is real (17-mundo-zonas-y-viaje.md,
 ## R11). One pixel per tile; the player is the white dot.
 
-const TILES_PER_PIXEL := 1
 const MAP_SIZE := Vector2(420, 260)
+## Pictures of chunks turned into textures per frame.
+const TEXTURES_PER_FRAME := 8
+const EVERYWHERE := Rect2i(-(1 << 20), -(1 << 20), 1 << 21, 1 << 21)
 
 var view: WorldView
 var cache: ChunkCache
 var player_position := Vector2.ZERO
 var _canvas := Control.new()
-var _texture: ImageTexture
-var _origin := Vector2i.ZERO  # chunk coordinates of the image's top-left
+## One picture per chunk, only of the land that fits in the window: reading
+## and painting it takes a while (1 s for 120 chunks), so another thread does it.
+var _tiles := {}  # Vector2i -> ImageTexture
+var _map := -1  # the one of _tiles
+var _area := Rect2i()  # chunks asked for
+var _task := -1
+var _painted := {}  # Vector2i -> Image, from the thread
+var _colors := PackedInt32Array()  # terrain id -> pixel
 
 
 func _init() -> void:
@@ -30,28 +38,63 @@ func _ready() -> void:
 
 
 func _on_open() -> void:
-	_build_texture()
+	_area = Rect2i()  # ask again: there may be new land
+	_update_tiles()
 	_canvas.queue_redraw()
 
 
 func _process(_delta: float) -> void:
 	if visible:
+		_update_tiles()
 		_canvas.queue_redraw()
 
 
-## Every chunk we know of on this map: loaded ones plus cached ones.
-func known_chunks() -> Dictionary:
+func _exit_tree() -> void:
+	if _task != -1:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+
+
+## Chunks that fit in the window, with the player in the centre.
+func visible_area() -> Rect2i:
+	var low := ((player_position - MAP_SIZE / 2) / TerrainData.CHUNK_SIZE).floor()
+	var high := ((player_position + MAP_SIZE / 2) / TerrainData.CHUNK_SIZE).floor()
+	return Rect2i(Vector2i(low), Vector2i(high - low) + Vector2i.ONE)
+
+
+func has_tile(chunk: Vector2i) -> bool:
+	return _tiles.has(chunk)
+
+
+## Known chunks of the window that are not drawn yet.
+func missing_tiles() -> int:
+	return known_chunks(visible_area()).keys().filter(func(at: Vector2i) -> bool: return not has_tile(at)).size()
+
+
+## The chunks we know of on this map: loaded ones plus cached ones.
+func known_chunks(area: Rect2i = EVERYWHERE, loaded: Dictionary = _loaded_chunks()) -> Dictionary:
 	var result := {}  # Vector2i -> corners
 	if cache != null and view != null:
 		var dir := cache.root.path_join(str(view.map_id))
 		if DirAccess.dir_exists_absolute(dir):
 			for file in DirAccess.get_files_at(dir):
 				var parts := file.get_basename().split("_")
-				if parts.size() == 2:
-					var bytes := FileAccess.get_file_as_bytes(dir.path_join(file))
-					var fields: Variant = PacketCodec.read_fields(Opcodes.SMSG_CHUNK_DATA, bytes)
-					if fields != null:
-						result[Vector2i(fields["cx"], fields["cy"])] = fields["corners"]
+				if parts.size() != 2:
+					continue
+				var at := Vector2i(int(parts[0]), int(parts[1]))
+				if not area.has_point(at) or loaded.has(at):
+					continue
+				var fields: Variant = PacketCodec.read_fields(Opcodes.SMSG_CHUNK_DATA, FileAccess.get_file_as_bytes(dir.path_join(file)))
+				if fields != null:
+					result[at] = fields["corners"]
+	for at: Vector2i in loaded:
+		if area.has_point(at):
+			result[at] = loaded[at]
+	return result
+
+
+func _loaded_chunks() -> Dictionary:
+	var result := {}
 	if view != null:
 		for key in view.chunks:
 			var c: ChunkView = view.chunks[key]
@@ -59,42 +102,55 @@ func known_chunks() -> Dictionary:
 	return result
 
 
-func _build_texture() -> void:
-	var chunks := known_chunks()
-	if chunks.is_empty():
-		_texture = null
+func _update_tiles() -> void:
+	if view == null:
 		return
-	var low := Vector2i(1 << 30, 1 << 30)
-	var high := Vector2i(-(1 << 30), -(1 << 30))
-	for at in chunks:
-		low = low.min(at)
-		high = high.max(at)
-	_origin = low
-	var px_per_chunk := TerrainData.CHUNK_SIZE / TILES_PER_PIXEL
-	var image := Image.create((high.x - low.x + 1) * px_per_chunk, (high.y - low.y + 1) * px_per_chunk, false, Image.FORMAT_RGBA8)
-	image.fill(Color(0, 0, 0, 0))
-	for at in chunks:
+	if _task != -1 and WorkerThreadPool.is_task_completed(_task):
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+	if _task != -1:
+		return
+	for at: Vector2i in _painted.keys().slice(0, TEXTURES_PER_FRAME):
+		_tiles[at] = ImageTexture.create_from_image(_painted[at])
+		_painted.erase(at)
+	if _painted.is_empty() and (_area != visible_area() or _map != view.map_id):
+		if _map != view.map_id:
+			_tiles.clear()
+		_map = view.map_id
+		_area = visible_area()
+		for at: Vector2i in _tiles.keys():
+			if not _area.has_point(at):
+				_tiles.erase(at)
+		if _colors.is_empty():
+			for id in 256:
+				_colors.append(TerrainData.color(id).to_abgr32())
+		_task = WorkerThreadPool.add_task(_paint.bind(_area, _loaded_chunks()), false, "world map")
+
+
+## In another thread: the pictures of the chunks of an area, a pixel per tile.
+func _paint(area: Rect2i, loaded: Dictionary) -> void:
+	var size := TerrainData.CHUNK_SIZE
+	var chunks := known_chunks(area, loaded)
+	for at: Vector2i in chunks:
 		var corners: PackedByteArray = chunks[at]
-		var base: Vector2i = (at - low) * px_per_chunk
-		for y in px_per_chunk:
-			for x in px_per_chunk:
-				var t := TerrainData.corner(corners, x * TILES_PER_PIXEL, y * TILES_PER_PIXEL)
-				image.set_pixel(base.x + x, base.y + y, TerrainData.color(t))
-	_texture = ImageTexture.create_from_image(image)
+		var pixels := PackedInt32Array()
+		pixels.resize(size * size)
+		for y in size:
+			for x in size:
+				pixels[y * size + x] = _colors[corners[y * TerrainData.CORNERS + x]]
+		_painted[at] = Image.create_from_data(size, size, false, Image.FORMAT_RGBA8, pixels.to_byte_array())
 
 
 func _draw_map() -> void:
 	_canvas.draw_rect(Rect2(Vector2.ZERO, MAP_SIZE), Color(0, 0, 0, 0.6))
-	if _texture == null:
-		return
 	# Centre the map on the player.
-	var player_px := (player_position - Vector2(_origin * TerrainData.CHUNK_SIZE)) / TILES_PER_PIXEL
-	var offset := (MAP_SIZE / 2 - player_px).round()
-	_canvas.draw_texture(_texture, offset)
+	var offset := (MAP_SIZE / 2 - player_position).round()
+	for at: Vector2i in _tiles:
+		_canvas.draw_texture(_tiles[at], offset + Vector2(at * TerrainData.CHUNK_SIZE))
 	if view != null:
 		for guid in view.views:
 			var e: EntityView = view.views[guid]
-			var p := offset + (e.tile_position() - Vector2(_origin * TerrainData.CHUNK_SIZE)) / TILES_PER_PIXEL
+			var p := offset + e.tile_position()
 			_canvas.draw_circle(p, 1.5, UiTheme.faction_color(e.fields["faction"]))
 	_canvas.draw_circle(MAP_SIZE / 2, 3, Color.WHITE)
 	_canvas.draw_string(get_theme_default_font(), Vector2(MAP_SIZE.x / 2 - 3, 12), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.size("font"), UiTheme.color("gold"))

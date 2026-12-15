@@ -216,6 +216,10 @@ func _ready() -> void:
 	add_child(menu)
 
 
+func _exit_tree() -> void:
+	IconStore.finish()
+
+
 ## The target goes after our frame, which grows with a long name.
 func _place_target() -> void:
 	target_frame.position = Vector2(player_frame.position.x + player_frame.size.x + FRAME_GAP, 4)
@@ -262,8 +266,11 @@ func _update_death_panel() -> void:
 	if death == null:
 		return
 	_death_panel.visible = death.state != DeathController.State.ALIVE
+	_keep_menu_clear()
 	if not _death_panel.visible:
 		return
+	if _death_panel.get_index() != get_child_count() - 1:
+		_death_panel.move_to_front()  # nothing may cover its buttons
 	_release.visible = death.state == DeathController.State.DEAD
 	_reclaim.visible = death.can_reclaim(player_position)
 	if death.state == DeathController.State.DEAD:
@@ -272,6 +279,16 @@ func _update_death_panel() -> void:
 		_death_text.text = tr("DEATH_RECLAIM_IN").format({"s": death.seconds_to_reclaim()})
 	else:
 		_death_text.text = tr("DEATH_GHOST")
+
+
+## The menu goes in the centre, or under the death window if they would touch.
+func _keep_menu_clear() -> void:
+	if not menu.visible:
+		return
+	var y := roundf((menu.get_viewport_rect().size.y - menu.size.y) / 2)
+	if _death_panel.visible:
+		y = maxf(y, _death_panel.get_rect().end.y + FRAME_GAP)
+	menu.position.y = y
 
 
 func _open_options() -> void:

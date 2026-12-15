@@ -14,7 +14,9 @@ func _init() -> void:
 
 func setup(state: SpellState) -> void:
 	spells = state
-	state.spellbook_changed.connect(_rebuild)
+	state.spellbook_changed.connect(func() -> void:
+		if visible:  # opening it rebuilds it
+			_rebuild())
 
 
 func _ready() -> void:
@@ -44,9 +46,7 @@ func _rebuild() -> void:
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN  # the row is as high as its text
-		var path := "res://assets/icons/%s.png" % info.get("icon", "")
-		if ResourceLoader.exists(path):
-			icon.texture = load(path)
+		IconStore.give(info.get("icon", ""), icon.set_texture)
 		row.add_child(icon)
 		var text := UiKit.dynamic_label()
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
