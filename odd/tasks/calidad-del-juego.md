@@ -144,7 +144,7 @@ Humano y enano se distinguen poco en la creación de personaje. Las rocas salía
 - T14 | S37, S38 | Cliente: destello de botín e iconos de la barra · escritor, en `personajes-en-pantalla` | verificada en parte (L15), falta verla en la partida final | commit: —
 - T16 | S39-S41 | Cliente: entrada colgada, parones al abrir ventanas y menú al morir · escritor | hecha, pendiente de verificar | commit: 9d84fe5, 434f77f
 - T18 | S45-S49 | Cliente: nombres, agua, textos y destellos en el mundo · escritor, en el worktree `nombres-en-el-mundo` | hecha, pendiente de verificar | commit: 7296cf0, a5417c8, 8665584
-- T19 | S50, S51, S54 | Cliente: lista de personajes · escritor, en `personajes-en-pantalla` | S50 y S51 hechas, S54 pendiente | commit: e557536, 0d3e80c
+- T19 | S50, S51, S54 | Cliente: lista de personajes · escritor, en `personajes-en-pantalla` | hecha, pendiente de verificar | commit: e557536, 0d3e80c, da4f4ab
 - T20 | S52, S53 | Servidor: instructores de armas y derecho al botín · escritor, en `nombres-en-el-mundo` | hecha, pendiente de verificar | commit: d6df6fe, ca3d3d7
 - T21 | S55 | Servidor: datos rotos · escritor, en `nombres-en-el-mundo` | hecha, pendiente de verificar | commit: c391358
 
