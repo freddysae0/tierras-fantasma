@@ -5,6 +5,7 @@ client/build/
 
 # C++ / CMake
 server/build/
+server/build-*/
 server/out/
 *.obj
 *.pdb
