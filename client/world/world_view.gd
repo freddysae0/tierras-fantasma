@@ -216,29 +216,8 @@ func _put_art_on(budget: int) -> void:
 	_textures.release()
 
 
-## One name per place: the hovered and targeted ones first, then by distance
-## to the centre of the screen; a name that would overlap one already shown
-## is hidden until we get closer (a crowded square stays readable).
+## Names over the heads and numbers of the fight, each in a free place.
 func _place_names() -> void:
-	var order := []
-	for guid in views:
-		var e: EntityView = views[guid]
-		e.highlighted = guid == hovered_guid or guid == target_guid
-		if not e.wants_label():
-			e.set_label_visible(false)
-			continue
-		var rank := -1.0 if e.highlighted else e.position.distance_squared_to(camera.get_screen_center_position())
-		order.append([rank, e])
-	order.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	var shown: Array[Rect2] = []
-	for entry in order:
-		var e: EntityView = entry[1]
-		var rect := e.label_rect().grow(1.0)
-		var free := true
-		for other in shown:
-			if other.intersects(rect):
-				free = false
-				break
-		e.set_label_visible(free or e.highlighted)
-		if free or e.highlighted:
-			shown.append(rect)
+	var seen := get_viewport_rect().size / camera.zoom
+	NamePlacer.place(views, hovered_guid, target_guid, Rect2(camera.get_screen_center_position() - seen / 2.0, seen),
+		get_tree().get_nodes_in_group(FloatingText.GROUP))

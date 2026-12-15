@@ -15,7 +15,8 @@ func _body(facing: int) -> EntityView:
 	return view
 
 
-func test_the_sparkle_is_drawn_over_the_body_and_under_the_names() -> void:
+## Over its own body; whoever stands in front of it covers both (S49).
+func test_the_sparkle_is_drawn_over_the_body_and_under_who_is_in_front() -> void:
 	for facing in 4:
 		var view := _body(facing)
 		view.set_lootable(true)
@@ -24,7 +25,8 @@ func test_the_sparkle_is_drawn_over_the_body_and_under_the_names() -> void:
 		if sparkle == null:
 			return
 		assert_true(sparkle.is_visible_in_tree())
-		assert_gt(sparkle.z_index, 0, "over this body and any other")
+		assert_gt(sparkle.get_index(), view._clip.get_index(), "over this body")
+		assert_eq(sparkle.z_index, view._clip.z_index, "and in its place among the others")
 		assert_lt(sparkle.z_index, view._name_label.z_index)
 
 

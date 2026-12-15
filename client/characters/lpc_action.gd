@@ -9,7 +9,9 @@ enum Kind { NONE, ATTACK, CAST, HURT, DEATH }
 const FPS := 12.0
 const HURT_SECONDS := 0.25
 const FLASH_SECONDS := 0.3
-const FLASH_COLOR := Color(1.0, 0.55, 0.5)
+## Darker, with no colour of its own: a red one turns light clothes into skin,
+## and a white one wipes their folds out.
+const FLASH_COLOR := Color(0.5, 0.5, 0.5)
 ## Casting keeps the arms up, between these two columns, until the spell goes.
 const CAST_UP := 4
 const CAST_SWAY_FPS := 4.0
@@ -43,7 +45,7 @@ func is_holding() -> bool:
 	return kind == Kind.CAST and _hold > 0.0
 
 
-## Takes a hit: a red flash, and it bends unless it was doing something.
+## Takes a hit: a flash, and it bends unless it was doing something.
 func hurt() -> void:
 	if kind == Kind.DEATH:
 		return

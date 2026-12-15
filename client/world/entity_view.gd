@@ -72,8 +72,13 @@ var highlighted := false:
 			_refresh_label()
 var _base_name := ""
 var _title := ""
-## Bottom of the name, in pixels above the feet.
+## Bottom of the name over a character (or what has no art yet), in pixels
+## above the feet. Creatures have their own height (BodySize).
 const NAME_BOTTOM := -54
+const NAME_GAP := 4  # between the head of a creature and its name
+const LABEL_SIZE := Vector2(200, 32)
+## How far the name is now from its usual place (NamePlacer).
+var label_shift := 0.0
 
 
 ## [param deferred]: leave the art for needs_art() and put_art_on(), so many
@@ -122,8 +127,8 @@ func setup(create_fields: Dictionary, local: bool, deferred: bool = false) -> vo
 	_name_label.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.03, 0.9))
 	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	_name_label.size = Vector2(200, 32)
-	_name_label.position = Vector2(-100, NAME_BOTTOM - 32)
+	_name_label.size = LABEL_SIZE
+	move_label(0.0)
 	# Names go above every body, not behind the next character (y-sort).
 	_name_label.z_index = 50
 	var faction: int = create_fields["faction"]
@@ -162,6 +167,8 @@ func put_art_on() -> void:
 		(_preview as MobSprite).setup(fields["template_id"], _sprite_key)
 		if swimming:
 			_update_waterline()
+		if _name_label != null:
+			move_label(label_shift)  # now we know how tall it is
 	else:
 		(_preview as NodeSprite).setup(fields["template_id"], fields["name"])
 
@@ -180,7 +187,33 @@ func wants_label() -> bool:
 ## Name rectangle in world pixels (the text, not the whole label box).
 func label_rect() -> Rect2:
 	var text_size := _name_label.get_minimum_size()
-	return Rect2(position + Vector2(-text_size.x / 2.0, NAME_BOTTOM - text_size.y), text_size)
+	return Rect2(position + Vector2(-text_size.x / 2.0, _name_bottom() + label_shift - text_size.y), text_size)
+
+
+func _name_bottom() -> float:
+	var tall := (_preview as MobSprite).body_size.y if _preview is MobSprite else 0.0
+	return -tall - NAME_GAP if tall > 0.0 else float(NAME_BOTTOM)
+
+
+## Puts the name [param shift] pixels away from its usual place.
+func move_label(shift: float) -> void:
+	label_shift = shift
+	_name_label.position = Vector2(-LABEL_SIZE.x / 2.0, _name_bottom() + shift - LABEL_SIZE.y)
+
+
+## Whether there is a face that the names of others should not cover.
+func has_face() -> bool:
+	return visible and not dead and not _preview is NodeSprite
+
+
+func is_character() -> bool:
+	return _preview is LpcCharacter
+
+
+## The upper half of its body, in world pixels.
+func face_rect() -> Rect2:
+	var body := (_preview as MobSprite).body_size if _preview is MobSprite else BodySize.CHARACTER
+	return Rect2(position - Vector2(body.x / 2.0, body.y), Vector2(body.x, body.y / 2.0))
 
 
 func set_label_visible(on: bool) -> void:
@@ -232,6 +265,8 @@ func _process(delta: float) -> void:
 	_breathe(delta)
 	if swimming:
 		queue_redraw()
+		if dead:  # rocked by the water
+			_clip.position.y = -128 + roundf(sin(Time.get_ticks_msec() / 600.0))
 	if is_local or _snapshots.is_empty() or dead:
 		return
 	var render_time := _now_ms() - INTERPOLATION_DELAY_MS
@@ -379,6 +414,7 @@ func set_dead(is_dead: bool, at_once: bool = false) -> void:
 	elif _preview is LpcCharacter:
 		(_preview as LpcCharacter).action.stop()
 	_preview.moving = false
+	_update_waterline()
 	queue_redraw()
 
 
@@ -439,8 +475,11 @@ func _update_waterline() -> void:
 	_water_depth = SUBMERGE_PX
 	if _preview is MobSprite:
 		_water_depth = mini(SUBMERGE_PX, (_preview as MobSprite).water_depth())
-	_clip.size.y = 128 - (_water_depth if swimming else 0)
-	_clip.clip_contents = swimming
+	# The dead lie on the surface: cutting them would leave only their boots.
+	var sunk := swimming and not dead
+	_clip.size.y = 128 - (_water_depth if sunk else 0)
+	_clip.clip_contents = sunk
+	_clip.position.y = -128
 
 
 func set_quest_marker(marker: Array) -> void:
@@ -449,7 +488,9 @@ func set_quest_marker(marker: Array) -> void:
 
 
 func _draw() -> void:
-	if swimming:
+	if swimming and dead:
+		_draw_ripples_around_body()
+	elif swimming:
 		# Ripples on the water line, pulsing.
 		var t := Time.get_ticks_msec() / 300.0
 		for i in 2:
@@ -459,6 +500,18 @@ func _draw() -> void:
 	if not quest_marker.is_empty():
 		var font: Font = UiTheme.title_font() if UiTheme.title_font() != null else ThemeDB.fallback_font
 		draw_string(font, Vector2(-6, -70), quest_marker[0], HORIZONTAL_ALIGNMENT_CENTER, 12, UiTheme.size("font_title"), UiTheme.color(quest_marker[1]))
+
+
+## Rings that open on the water around a floating body.
+func _draw_ripples_around_body() -> void:
+	var wide := 18.0
+	if _preview is MobSprite:  # seen from the front, half as long
+		wide = maxf(12.0, (_preview as MobSprite).body_size.x * (0.5 if _preview.facing in [1, 2] else 0.35))
+	draw_set_transform(Vector2(0, -8), 0.0, Vector2(1.0, 0.6))
+	for i in 2:
+		var grow := fmod(Time.get_ticks_msec() / 1500.0 + i * 0.5, 1.0)
+		draw_arc(Vector2.ZERO, wide + grow * 10.0, 0.0, TAU, 32, Color(0.85, 0.95, 1.0, 0.6 * (1.0 - grow)), 1.0)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## A copy of its drawing, standing and facing us, for its portrait; null while

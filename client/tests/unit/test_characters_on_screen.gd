@@ -138,7 +138,7 @@ func test_a_hit_shows_on_who_takes_it() -> void:
 	var body: Sprite2D = screen.view.views[800]._preview._layers[0]
 	var cells := _cells_during(800, 0.1)
 	assert_does_not_have(cells, Vector2i(0, 10), "it bends")
-	assert_lt(body.self_modulate.g, 1.0, "with a red flash")
+	assert_lt(body.self_modulate.g, 1.0, "with a flash")
 	assert_eq(_cells_during(800, 1.0).back(), Vector2i(0, 10))
 	assert_eq(body.self_modulate, Color.WHITE)
 	_hit(1, 800, 0)

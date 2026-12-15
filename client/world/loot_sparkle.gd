@@ -1,11 +1,10 @@
 class_name LootSparkle
 extends Node2D
-## Three little stars that twinkle over a body with loot (12). They go above
-## every body, so none hides them, and have a dark outline to be seen on snow
-## as well as on mud.
+## Three little stars that twinkle over a body with loot (12). They are drawn
+## after it and in its place among the others: whoever stands in front of the
+## body covers them too. The dark outline is to be seen on snow as on mud.
 
-const Z := 40  # bodies are at 0, names at 50
-const PLACES := [Vector2(-8, -7), Vector2(1, -14), Vector2(9, -5)]
+const PLACES := [Vector2(-8, -7), Vector2(1, -18), Vector2(9, -5)]
 const TWINKLE_SECONDS := 1.5
 const ARM := 3  # pixels of the arms of a whole star
 const OUTLINE := Color(0.16, 0.1, 0.05)
@@ -15,7 +14,6 @@ const CORE := Color(1.0, 0.98, 0.85)
 
 func _init() -> void:
 	name = "LootSparkle"
-	z_index = Z
 
 
 func _process(_delta: float) -> void:
