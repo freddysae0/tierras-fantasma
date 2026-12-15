@@ -1,0 +1,376 @@
+class_name TerrainArt
+extends RefCounted
+## The pictures of the terrain tiles: one 4 × 4 sheet per terrain texture and
+## per transition shape, composed on first use and shared by every chunk.
+##
+## Uses the exported art if it exists (client/assets/terrain/terrain.<code>.png,
+## terrain.<code>#<frame>.png, terrain.t.<art>@<mask>.png). Until the
+## art arrives it paints provisional textures from the terrain colours, so the
+## code never waits for the art.
+##
+## Composing a sheet takes tens of milliseconds, so the game does it in a
+## worker thread (plan_chunk); the lock keeps the caches safe.
+
+const ART_DIR := "res://assets/terrain"
+const SHEET := 128  # 4 × 4 tiles of 32 px
+const CELLS := 4
+## How far the noise moves an edge away from the plain corner blend (0.5 = all).
+const EDGE_NOISE := 0.16
+
+
+var _lock := Mutex.new()
+var _sheets := {}  # key -> [Image or Texture2D, number of frames]
+var _textures := {}  # key -> Texture2D (main thread only)
+var _masks: Array[Image] = []
+var _base_images := {}  # terrain id -> Image (provisional)
+var _frames := {}  # terrain id -> Array[Image] (art or provisional)
+var _dark_frames := {}  # terrain id -> Array[Image], for the rim of an edge
+var _edge_masks := {}  # "terrain:mask" -> [fill Image, rim Image]
+var _decals := {}  # decal art -> Array[Texture2D] (empty if not exported)
+var _plans: Array[ChunkPlan] = []
+
+
+## Starts preparing a chunk in a worker thread; collect() says when it is ready.
+func plan_chunk(fields: Dictionary) -> ChunkPlan:
+	var plan := ChunkPlan.new(fields, self)
+	plan.task = WorkerThreadPool.add_task(plan.run, false, "terrain chunk")
+	_plans.append(plan)
+	return plan
+
+
+## Every frame: marks the finished plans as ready.
+func collect() -> void:
+	for plan in _plans.duplicate():
+		if WorkerThreadPool.is_task_completed(plan.task):
+			WorkerThreadPool.wait_for_task_completion(plan.task)
+			plan.ready = true
+			_plans.erase(plan)
+
+
+## Stops the plans under way (leaving the world).
+func finish() -> void:
+	for plan in _plans:
+		plan.cancelled = true
+	for plan in _plans:
+		while not WorkerThreadPool.is_task_completed(plan.task):
+			# A worker reading a texture waits for this thread to serve it.
+			RenderingServer.force_sync()
+			OS.delay_usec(200)
+		WorkerThreadPool.wait_for_task_completion(plan.task)
+	_plans.clear()
+
+
+## Name of the sheet of a resolved tile ({"terrain"}, {"pair", "mask"} or {"blend"}).
+static func key_of(resolved: Dictionary) -> String:
+	if resolved.has("terrain"):
+		return "t%d" % resolved["terrain"]
+	if resolved.has("blend"):
+		return "b%d,%d,%d,%d" % resolved["blend"]
+	return "p%d@%d" % [resolved["pair"], resolved["mask"]]
+
+
+## The sheet of a resolved tile, [picture, number of frames]. From any thread.
+func sheet_for(resolved: Dictionary) -> Array:
+	var key := key_of(resolved)
+	_lock.lock()
+	if not _sheets.has(key):
+		_sheets[key] = _compose(resolved)
+	var sheet: Array = _sheets[key]
+	_lock.unlock()
+	return sheet
+
+
+## The sheet as a texture. Only from the main thread.
+func texture_for(key: String, sheet: Array) -> Texture2D:
+	if not _textures.has(key):
+		_textures[key] = ImageTexture.create_from_image(sheet[0]) if sheet[0] is Image else sheet[0]
+	return _textures[key]
+
+
+## Exported decals of a kind (terrain.decal_<name>@<n>.png, 16 × 16). From any thread.
+func decal_textures(art: String) -> Array:
+	_lock.lock()
+	if not _decals.has(art):
+		var list := []
+		for n in 32:
+			var path := ART_DIR.path_join("terrain.decal_%s@%d.png" % [art, n])
+			if not ResourceLoader.exists(path):
+				break
+			list.append(load(path))
+		_decals[art] = list
+	var textures: Array = _decals[art]
+	_lock.unlock()
+	return textures
+
+
+func _compose(resolved: Dictionary) -> Array:
+	var art_name := ""
+	if resolved.has("terrain"):
+		if int(TerrainData.terrain(resolved["terrain"]).get("frames", 1)) <= 1:
+			art_name = "terrain.%s" % TerrainData.code(resolved["terrain"])
+	elif resolved.has("pair"):
+		art_name = _pair_art(resolved["pair"], resolved["mask"])
+	# One drawn picture: it is used as it is, without copying its pixels.
+	var path := ART_DIR.path_join(art_name + ".png")
+	if art_name != "" and ResourceLoader.exists(path):
+		var texture: Texture2D = load(path)
+		if texture.get_size() == Vector2(SHEET, SHEET):
+			return [texture, 1]
+	var frames: Array[Image]
+	if resolved.has("terrain"):
+		frames = _terrain_frames(resolved["terrain"])
+	elif resolved.has("pair"):
+		frames = _pair_frames(resolved["pair"], resolved["mask"])
+	else:
+		frames = _blend_frames(resolved["blend"])
+	return [_side_by_side(frames), frames.size()]
+
+
+## Frames side by side: tile (x, y) frame i is at (x + i·4, y).
+func _side_by_side(frames: Array[Image]) -> Image:
+	if frames.size() == 1:
+		return frames[0]
+	var sheet := Image.create(SHEET * frames.size(), SHEET, false, Image.FORMAT_RGBA8)
+	for i in frames.size():
+		sheet.blit_rect(frames[i], Rect2i(0, 0, SHEET, SHEET), Vector2i(i * SHEET, 0))
+	return sheet
+
+
+## The texture of a terrain: its animation frames, its art or a provisional one.
+func _terrain_frames(id: int) -> Array[Image]:
+	if _frames.has(id):
+		return _frames[id]
+	var code := TerrainData.code(id)
+	var frames := int(TerrainData.terrain(id).get("frames", 1))
+	var images: Array[Image] = []
+	if frames > 1:
+		for f in frames:
+			var frame := _load_art("terrain.%s#%d" % [code, f])
+			if frame == null:
+				images.clear()
+				break
+			images.append(frame)
+	else:
+		var single := _load_art("terrain.%s" % code)
+		if single != null:
+			images.append(single)
+	if images.is_empty():
+		images.append(_base_image(id))
+	_frames[id] = images
+	return images
+
+
+static func _pair_art(index: int, mask: int) -> String:
+	return "terrain.t.%s@%d" % [TerrainData.pair(index)["art"], mask]
+
+
+func _pair_frames(index: int, mask: int) -> Array[Image]:
+	var pair := TerrainData.pair(index)
+	var name := _pair_art(index, mask)
+	var frames: Array[Image] = []
+	var single := _load_art(name)
+	if single != null:
+		frames.append(single)
+	else:
+		for f in 4:  # animated water edges: @mask#0..3
+			var frame := _load_art("%s#%d" % [name, f])
+			if frame == null:
+				break
+			frames.append(frame)
+	if frames.is_empty():
+		frames.append(_provisional_transition(_id_of(pair["top"]), _id_of(pair["bottom"]), mask))
+	return frames
+
+
+## A tile with no drawn transition, composed by layers: the lowest terrain
+## whole, and each higher one over it with a ragged edge and a dark rim,
+## in the style of the drawn transitions.
+func _blend_frames(corners: Array) -> Array[Image]:
+	var layers := TerrainTileSet.layers_for(corners)
+	var frame_count := 1
+	for id in layers:
+		frame_count = maxi(frame_count, _terrain_frames(id).size())
+	var frames: Array[Image] = []
+	for f in frame_count:
+		var image := _frame_of(layers[0], f).duplicate()
+		for i in range(1, layers.size()):
+			var top: int = layers[i]
+			var masks: Array = _edge_mask(top, TerrainTileSet.layer_mask(corners, layers, i))
+			var whole := Rect2i(0, 0, SHEET, SHEET)
+			image.blend_rect_mask(_frame_of(top, f), masks[0], whole, Vector2i.ZERO)
+			image.blend_rect_mask(_dark_frame_of(top, f), masks[1], whole, Vector2i.ZERO)
+		frames.append(image)
+	return frames
+
+
+func _frame_of(id: int, f: int) -> Image:
+	var frames := _terrain_frames(id)
+	return frames[f % frames.size()]
+
+
+func _dark_frame_of(id: int, f: int) -> Image:
+	if not _dark_frames.has(id):
+		var shade := Image.create(SHEET, SHEET, false, Image.FORMAT_RGBA8)
+		shade.fill(Color(0, 0, 0, 0.38))
+		var dark: Array[Image] = []
+		for frame in _terrain_frames(id):
+			var copy := frame.duplicate()
+			copy.blend_rect(shade, Rect2i(0, 0, SHEET, SHEET), Vector2i.ZERO)
+			dark.append(copy)
+		_dark_frames[id] = dark
+	var frames: Array = _dark_frames[id]
+	return frames[f % frames.size()]
+
+
+## Fill and rim masks of one terrain over a corner shape, for the whole 4 × 4
+## sheet. The noise depends only on the sheet pixel and the terrain, and
+## repeats every sheet, so neighbouring tiles meet without seams.
+func _edge_mask(id: int, mask: int) -> Array:
+	var key := "%d:%d" % [id, mask]
+	if _edge_masks.has(key):
+		return _edge_masks[key]
+	var noise := _noise_field(id)
+	var inside := PackedByteArray()
+	inside.resize(SHEET * SHEET)
+	for y in SHEET:
+		var v := (posmod(y, 32) + 0.5) / 32.0
+		for x in SHEET:
+			var u := (posmod(x, 32) + 0.5) / 32.0
+			var w := (1 - u) * (1 - v) * float(mask & 1) + u * (1 - v) * float((mask >> 1) & 1) 				+ (1 - u) * v * float((mask >> 2) & 1) + u * v * float((mask >> 3) & 1)
+			# No noise where the blend is flat: a full corner stays full.
+			var n := (noise[y * SHEET + x] - 0.5) * 2.0 * EDGE_NOISE * (1.0 - absf(w - 0.5) * 2.0)
+			inside[y * SHEET + x] = 1 if w + n >= 0.5 else 0
+	var fill_data := PackedByteArray()
+	fill_data.resize(SHEET * SHEET * 4)
+	var rim_data := PackedByteArray()
+	rim_data.resize(SHEET * SHEET * 4)
+	for y in SHEET:
+		for x in SHEET:
+			var i := y * SHEET + x
+			if inside[i] == 0:
+				continue
+			_set_white(fill_data, i)
+			# Rim: a top pixel touching the terrain below inside its own tile
+			# (each 32 px tile of the sheet is drawn on its own).
+			var lx := x % 32
+			var ly := y % 32
+			if (lx < 31 and inside[i + 1] == 0) or (lx > 0 and inside[i - 1] == 0) 					or (ly < 31 and inside[i + SHEET] == 0) or (ly > 0 and inside[i - SHEET] == 0):
+				_set_white(rim_data, i)
+	var fill := Image.create_from_data(SHEET, SHEET, false, Image.FORMAT_RGBA8, fill_data)
+	var rim := Image.create_from_data(SHEET, SHEET, false, Image.FORMAT_RGBA8, rim_data)
+	_edge_masks[key] = [fill, rim]
+	return _edge_masks[key]
+
+
+static func _set_white(data: PackedByteArray, i: int) -> void:
+	data[i * 4] = 255
+	data[i * 4 + 1] = 255
+	data[i * 4 + 2] = 255
+	data[i * 4 + 3] = 255
+
+
+var _noise_fields := {}  # terrain id -> PackedFloat32Array (SHEET × SHEET)
+
+
+func _noise_field(id: int) -> PackedFloat32Array:
+	if not _noise_fields.has(id):
+		var field := PackedFloat32Array()
+		field.resize(SHEET * SHEET)
+		for y in SHEET:
+			for x in SHEET:
+				field[y * SHEET + x] = _noise(x, y, id)
+		_noise_fields[id] = field
+	return _noise_fields[id]
+
+
+## Smooth value noise in [0, 1], periodic every sheet, two octaves (8 and 4 px).
+static func _noise(x: int, y: int, seed_id: int) -> float:
+	return 0.65 * _value_noise(x, y, 8, seed_id) + 0.35 * _value_noise(x, y, 4, seed_id + 97)
+
+
+static func _value_noise(x: int, y: int, cell: int, seed_id: int) -> float:
+	var period := SHEET / cell
+	var gx := floori(float(x) / cell)
+	var gy := floori(float(y) / cell)
+	var fx := float(x - gx * cell) / cell
+	var fy := float(y - gy * cell) / cell
+	fx = fx * fx * (3.0 - 2.0 * fx)
+	fy = fy * fy * (3.0 - 2.0 * fy)
+	var a := _hash(posmod(gx, period), posmod(gy, period), seed_id)
+	var b := _hash(posmod(gx + 1, period), posmod(gy, period), seed_id)
+	var c := _hash(posmod(gx, period), posmod(gy + 1, period), seed_id)
+	var d := _hash(posmod(gx + 1, period), posmod(gy + 1, period), seed_id)
+	return lerpf(lerpf(a, b, fx), lerpf(c, d, fx), fy)
+
+
+static func _hash(x: int, y: int, seed_id: int) -> float:
+	var h := (x * 374761393 + y * 668265263 + seed_id * 2147483647) & 0x7fffffff
+	h = ((h ^ (h >> 13)) * 1274126177) & 0x7fffffff
+	return float(h & 0xffff) / 65535.0
+
+
+func _load_art(art_name: String) -> Image:
+	var path := ART_DIR.path_join(art_name + ".png")
+	if not ResourceLoader.exists(path):
+		return null
+	var texture: Texture2D = load(path)
+	var image := texture.get_image()
+	if image.get_size() != Vector2i(SHEET, SHEET):
+		push_warning("%s is not %dx%d" % [path, SHEET, SHEET])
+		return null
+	image.convert(Image.FORMAT_RGBA8)
+	return image
+
+
+func _id_of(code: String) -> int:
+	for id in TerrainData.ids():
+		if TerrainData.code(id) == code:
+			return id
+	return 0
+
+
+## Provisional texture: flat colour with a few darker and lighter specks,
+## always the same for a terrain (fixed seed).
+func _base_image(id: int) -> Image:
+	if _base_images.has(id):
+		return _base_images[id]
+	var base := TerrainData.color(id)
+	var image := Image.create(SHEET, SHEET, false, Image.FORMAT_RGBA8)
+	image.fill(base)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1000 + id
+	for i in 260:
+		var p := Vector2i(rng.randi_range(0, SHEET - 2), rng.randi_range(0, SHEET - 2))
+		var shade := base.darkened(0.12) if rng.randf() < 0.6 else base.lightened(0.1)
+		image.fill_rect(Rect2i(p, Vector2i(rng.randi_range(1, 2), 1)), shade)
+	_base_images[id] = image
+	return image
+
+
+## Bottom texture with the top texture painted where the mask says, with a
+## rounded boundary between corners.
+func _provisional_transition(top: int, bottom: int, mask: int) -> Image:
+	var image := _base_image(bottom).duplicate()
+	image.blend_rect_mask(_base_image(top), _mask_image(mask), Rect2i(0, 0, SHEET, SHEET), Vector2i.ZERO)
+	return image
+
+
+## Mask for one corner shape, the same for each of the 4 × 4 tiles: a pixel
+## belongs to the top terrain if the nearest-weighted corners say so.
+func _mask_image(mask: int) -> Image:
+	if _masks.is_empty():
+		for m in 16:
+			var tile := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+			for y in 32:
+				for x in 32:
+					var u := (x + 0.5) / 32.0
+					var v := (y + 0.5) / 32.0
+					var w := (1 - u) * (1 - v) * float(m & 1) + u * (1 - v) * float((m >> 1) & 1) \
+						+ (1 - u) * v * float((m >> 2) & 1) + u * v * float((m >> 3) & 1)
+					tile.set_pixel(x, y, Color(1, 1, 1, 1.0 if w >= 0.5 else 0.0))
+			var sheet := Image.create(SHEET, SHEET, false, Image.FORMAT_RGBA8)
+			for ty in CELLS:
+				for tx in CELLS:
+					sheet.blit_rect(tile, Rect2i(0, 0, 32, 32), Vector2i(tx * 32, ty * 32))
+			_masks.append(sheet)
+	return _masks[mask]

@@ -7,9 +7,26 @@ extends RefCounted
 ## (prediction), remember the input with its sequence number and send it.
 ## When SMSG_MOVE_ACK arrives: start from the server's position and re-apply
 ## the inputs it has not processed yet (reconciliation).
+##
+## Ticks are slower than frames, so the character is drawn between the last two
+## positions (drawn_position()): it moves in every frame, one tick behind.
 
 ## Corrections smaller than this (tiles) are not counted.
 const CORRECTION_EPSILON := 0.02
+## After a slow frame, catch up at most this many ticks: a bigger burst would
+## be dropped by the server and corrected back here.
+const MAX_TICKS_PER_FRAME := 3
+## Inputs the server can owe us an answer for: what its queue holds (21,
+## Movement.MaxQueuedInputs). If it stalls we wait instead of piling up inputs
+## that it would throw away (and that would go over its 60 per second).
+const MAX_UNANSWERED := 10
+## While waiting, one input now and then: the last answer may have been lost.
+const RETRY_SECONDS := 0.5
+## A correction smaller than this (tiles) is smoothed on screen; a bigger one
+## is shown at once.
+const SMOOTH_CORRECTION_LIMIT := 2.0
+## How fast a smoothed correction fades (per second).
+const SMOOTH_CORRECTION_RATE := 12.0
 
 var position := Vector2.ZERO
 var speed := 4.0
@@ -31,16 +48,46 @@ var send: Callable = func(_opcode: int, _fields: Dictionary, _channel: int) -> v
 var _last_direction := 0
 var _last_acknowledged := 0
 var _ignore_until_sequence := 0
+var _tick_time := 0.0
+var _waiting_time := 0.0
+var _previous_position := Vector2.ZERO
+## What is left to smooth of the last corrections (drawn minus predicted).
+var _drawn_offset := Vector2.ZERO
 
 
 func _init(start: Vector2, move_speed: float, start_facing: int = 0) -> void:
 	position = start
+	_previous_position = start
 	speed = move_speed
 	facing = start_facing
 
 
+## One frame: runs the ticks that are due, asking [param read_direction]
+## (func() -> int, 0-8) for the input of each one.
+func advance(delta: float, read_direction: Callable) -> void:
+	_drawn_offset *= exp(-SMOOTH_CORRECTION_RATE * delta)
+	_tick_time = minf(_tick_time + delta, Movement.TICK_SECONDS * MAX_TICKS_PER_FRAME)
+	_waiting_time += delta
+	# The margin keeps two frames of half a tick from adding up to a bit less than one.
+	while _tick_time >= Movement.TICK_SECONDS - 0.000001:
+		if pending.size() >= MAX_UNANSWERED and _waiting_time < RETRY_SECONDS:
+			_tick_time = Movement.TICK_SECONDS  # ready to go on as soon as it answers
+			_previous_position = position
+			return
+		_tick_time = maxf(0.0, _tick_time - Movement.TICK_SECONDS)
+		_waiting_time = 0.0
+		tick(read_direction.call())
+
+
+## Where to draw the character now.
+func drawn_position() -> Vector2:
+	var t := clampf(_tick_time / Movement.TICK_SECONDS, 0.0, 1.0)
+	return _previous_position.lerp(position, t) + _drawn_offset
+
+
 ## One fixed tick with the current input direction (0-8).
 func tick(direction: int) -> void:
+	_previous_position = position
 	if direction == 0 and _last_direction == 0:
 		return  # standing still: nothing to send
 	_last_direction = direction
@@ -67,6 +114,8 @@ func tick(direction: int) -> void:
 ## Acknowledgements of older inputs that still arrive are ignored.
 func teleport(to: Vector2, new_facing: int) -> void:
 	position = to
+	_previous_position = to
+	_drawn_offset = Vector2.ZERO
 	facing = new_facing
 	pending.clear()
 	_ignore_until_sequence = sequence
@@ -95,5 +144,11 @@ func acknowledge(ack_sequence: int, server_position: Vector2, server_speed: floa
 		replayed = Movement.step(replayed, input[1], speed, is_walkable, Movement.TICK_SECONDS, input[2], water)
 	position = replayed
 	last_correction = predicted.distance_to(replayed)
+	var correction := replayed - predicted
+	_previous_position += correction
+	if last_correction <= SMOOTH_CORRECTION_LIMIT:
+		_drawn_offset -= correction
+	else:
+		_drawn_offset = Vector2.ZERO
 	if last_correction > CORRECTION_EPSILON:
 		corrections += 1

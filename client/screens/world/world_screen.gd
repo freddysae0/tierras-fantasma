@@ -7,10 +7,6 @@ extends Node2D
 const SELECT := "res://screens/character_select/character_select.tscn"
 const TARGET_RANGE := 30.0  # tiles, for Tab
 const CLICK_RADIUS := 0.8  # tiles around an entity that select it
-## After a slow frame, catch up at most this many movement ticks: the server
-## accepts 4 inputs per tick and keeps 10 in its queue (21); a bigger burst
-## would be dropped there and corrected back here.
-const MAX_TICKS_PER_FRAME := 3
 
 var controller: WorldController
 var view := WorldView.new()
@@ -33,7 +29,6 @@ var support: SupportController
 var hud := Hud.new()
 
 var _dispatcher := PacketDispatcher.new()
-var _tick_accumulator := 0.0
 ## Waypoints of the click-to-move route (tiles); empty when not walking to a click.
 var _route: Array[Vector2] = []
 var _ready_logged := false
@@ -50,6 +45,7 @@ func _ready() -> void:
 	add_child(view)
 	controller = WorldController.new(Game.world)
 	controller.log_event = Log.info
+	controller.in_background = true
 	units = UnitState.new(Game.world)
 	chat = ChatController.new(Game.world)
 	battle = BattleController.new(Game.world)
@@ -143,6 +139,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	controller.close()
 	if player != null:
 		Log.info("world.left", {"x": snappedf(player.position.x, 0.01), "y": snappedf(player.position.y, 0.01),
 			"inputs": player.sequence, "pending": player.pending.size(), "corrections": player.corrections,
@@ -200,17 +197,15 @@ func _on_move_ack(fields: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
+	controller.poll()
 	if player == null:
 		return
 	player.running = (Input.is_key_pressed(KEY_SHIFT) or (Game.args.autorun and _autowalk_left > 0.0)) and not hud.blocks_movement()
 	if player_view._preview is LpcCharacter:
 		var anim: float = 0.5 if player_view.swimming else (Movement.RUN_FACTOR if player.running and Movement.rules_v2() else 1.0)
 		(player_view._preview as LpcCharacter).anim_speed = anim
-	_tick_accumulator = minf(_tick_accumulator + delta, Movement.TICK_SECONDS * MAX_TICKS_PER_FRAME)
-	while _tick_accumulator >= Movement.TICK_SECONDS:
-		_tick_accumulator -= Movement.TICK_SECONDS
-		player.tick(_input_direction())
-	player_view.set_local_position(player.position, player.facing)
+	player.advance(delta, _input_direction)
+	player_view.set_local_position(player.drawn_position(), player.facing)
 	hud.minimap.player_position = player.position
 	hud.player_position = player.position
 	if loot.is_open():

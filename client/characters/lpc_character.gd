@@ -84,6 +84,14 @@ func setup(race: int, look: Dictionary) -> void:
 	_update_frame()
 
 
+## The sheets setup() will use, without repeating any.
+static func texture_paths(race: int, look: Dictionary) -> Array:
+	var paths := {}
+	for piece in layers_for(race, look):
+		paths[ART_DIR.path_join(piece["file"])] = true
+	return paths.keys()
+
+
 ## Appearance slots chosen in character creation; one layer each.
 const APPEARANCE_LAYERS: Array[String] = ["body_type", "head", "hair_style", "beard"]
 ## Clothes (torso, legs, feet): option from the look if it has one (NPC

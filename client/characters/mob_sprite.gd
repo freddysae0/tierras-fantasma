@@ -57,6 +57,13 @@ const ALIASES := {"wolf_grey": "wolf", "bandit": "highwayman", "rat": "plague_ra
 	"santa_compana": "wraith", "breach_goblin": "kobold", "breach_goblin_chief": "kobold"}
 
 
+## The texture setup() will use, or "" if it would be the provisional figure.
+static func texture_path(template_id: int, sprite_key: String) -> String:
+	var art: String = art_for(sprite_key) if sprite_key != "" else ART_BY_TEMPLATE.get(template_id, "")
+	var path := MOBS_DIR.path_join(art + ".png")
+	return path if art != "" and ResourceLoader.exists(path) else ""
+
+
 static func art_for(sprite_key: String) -> String:
 	if sprite_key.begins_with("mob.") or sprite_key.begins_with("mount.") or sprite_key.begins_with("pet."):
 		return sprite_key
@@ -95,6 +102,8 @@ func _process(delta: float) -> void:
 	if _fallback != null:
 		_fallback.facing = facing
 		return
+	if _sprite == null:
+		return  # its art has not been given yet: nothing to draw
 	if _action != Action.WALK:
 		_action_time += delta
 		var frame := int(_action_time * WALK_FPS)

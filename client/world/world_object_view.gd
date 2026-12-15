@@ -51,6 +51,13 @@ static func anchor_for(art_id: String, sprite_size: Vector2) -> Vector2:
 	return Vector2(sprite_size.x / 2, sprite_size.y - 2)
 
 
+## The picture of a kind of object, or "" if it is not exported yet.
+static func texture_path(object_kind: int) -> String:
+	var code: String = object_data(object_kind).get("code", "")
+	var path := NATURE_DIR.path_join(ART.get(code, "") + ".png")
+	return path if ART.has(code) and ResourceLoader.exists(path) else ""
+
+
 func setup(object_fields: Dictionary) -> void:
 	kind = object_fields["kind"]
 	position = (Vector2(object_fields["x"], object_fields["y"]) * TerrainData.TILE_PIXELS).round()

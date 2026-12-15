@@ -28,18 +28,25 @@ static func art_for(node_type: int, name: String) -> String:
 	return ""
 
 
-func setup(node_type: int, name: String) -> void:
+## [art id, texture path], or ["", ""] if the node has no art.
+static func picture_for(node_type: int, name: String) -> Array[String]:
 	var art := art_for(node_type, name)
 	for suffix in ["@full", ""]:
 		var path := DIR.path_join(art + suffix + ".png")
 		if art != "" and ResourceLoader.exists(path):
-			var sprite := Sprite2D.new()
-			sprite.texture = load(path)
-			sprite.centered = false
-			var size := sprite.texture.get_size()
-			sprite.position = -WorldObjectView.anchor_for(art + suffix, size).round()
-			add_child(sprite)
-			return
+			return [art + suffix, path]
+	return ["", ""]
+
+
+func setup(node_type: int, name: String) -> void:
+	var picture := picture_for(node_type, name)
+	if picture[1] != "":
+		var sprite := Sprite2D.new()
+		sprite.texture = load(picture[1])
+		sprite.centered = false
+		var size := sprite.texture.get_size()
+		sprite.position = -WorldObjectView.anchor_for(picture[0], size).round()
+		add_child(sprite)
 	queue_redraw()
 
 

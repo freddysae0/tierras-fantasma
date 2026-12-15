@@ -4,16 +4,34 @@ extends Node2D
 ## Remote entities are drawn about 100 ms behind the server, interpolating
 ## between the last positions received, so they move smoothly even with
 ## irregular packets. The local player is moved by LocalPlayer instead.
+##
+## Positions are not rounded to pixels here: the renderer already does it when
+## drawing (project setting snap_2d_transforms_to_pixel).
 
-const INTERPOLATION_DELAY_MS := 100
+const INTERPOLATION_DELAY_MS := 100.0
 const MAX_SNAPSHOTS := 20
+const TICK_MS := Movement.TICK_SECONDS * 1000.0
+## The server only sends positions while a unit moves. After this long without
+## any it was standing still, not walking slowly towards the next one.
+const STANDING_MS := TICK_MS * 4
+## Further than this (tiles) between two positions is a teleport.
+const TELEPORT_DISTANCE := 5.0
+## If the positions come late, catch up at most this many times its own speed.
+const CATCH_UP := 2.0
 
 var guid := 0
 var fields := {}
 var is_local := false
 var _preview: Node2D  # LpcCharacter (players) or MobSprite (creatures): both have facing and moving
 var _name_label: Label
-var _snapshots: Array = []  # [msec, Vector2 tiles, facing]
+var _snapshots: Array = []  # [local msec, Vector2 tiles, facing]
+var _last_tick := -1
+var _drawn := Vector2.ZERO  # tiles
+## The art is put on later by the world, a little per frame (WorldView).
+var _deferred := false
+var _needs_art := false
+var _look := {}  # what the art is chosen with: the fields, or the NPC's outfit
+var _sprite_key := ""
 ## Positions change every server tick (50 ms) but frames are drawn at 60 fps:
 ## a unit counts as walking while it moved in the last MOVING_HOLD_MS, so the
 ## walk animation does not flicker between standing and walking frames.
@@ -43,27 +61,26 @@ var _title := ""
 const NAME_BOTTOM := -54
 
 
-func setup(create_fields: Dictionary, local: bool) -> void:
+## [param deferred]: leave the art for needs_art() and put_art_on(), so many
+## entities coming into sight do not stop a frame.
+func setup(create_fields: Dictionary, local: bool, deferred: bool = false) -> void:
 	fields = create_fields
 	guid = create_fields["guid"]
 	is_local = local
 	name = "Entity_%d" % guid
 	var tiles := Vector2(create_fields["x"], create_fields["y"])
 	position = tiles * TerrainData.TILE_PIXELS
-	_snapshots.append([Time.get_ticks_msec(), tiles, create_fields["facing"]])
+	_drawn = tiles
+	_snapshots.append([_now_ms(), tiles, create_fields["facing"]])
+	_look = create_fields
+	_deferred = deferred
 	match create_fields["type"]:
 		Opcodes.ObjectType.OBJECT_CREATURE:
-			var mob := MobSprite.new()
-			mob.setup(create_fields["template_id"])
-			_preview = mob
+			_preview = MobSprite.new()
 		Opcodes.ObjectType.OBJECT_GAMEOBJECT:
-			var node_sprite := NodeSprite.new()
-			node_sprite.setup(create_fields["template_id"], create_fields["name"])
-			_preview = node_sprite
+			_preview = NodeSprite.new()
 		_:
-			var character := LpcCharacter.new()
-			character.setup(_race_for(create_fields), create_fields)
-			_preview = character
+			_preview = LpcCharacter.new()
 	_preview.facing = create_fields["facing"]
 	# The body is drawn inside a clipping box whose bottom edge is the water
 	# line when swimming (Control.clip_contents also clips Node2D children).
@@ -74,6 +91,7 @@ func setup(create_fields: Dictionary, local: bool) -> void:
 	add_child(_clip)
 	_preview.position = Vector2(64, 128)
 	_clip.add_child(_preview)
+	_request_art()
 	_name_label = Label.new()
 	_name_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -92,6 +110,36 @@ func setup(create_fields: Dictionary, local: bool) -> void:
 	add_child(_name_label)
 	_base_name = create_fields["name"]
 	_refresh_label()
+
+
+func _request_art() -> void:
+	_needs_art = true
+	if not _deferred:
+		put_art_on()
+
+
+## Whether the art has to be put on (or changed).
+func needs_art() -> bool:
+	return _needs_art
+
+
+## The textures put_art_on() is going to use.
+func art_paths() -> Array:
+	if _preview is LpcCharacter:
+		return LpcCharacter.texture_paths(_race_for(fields), _look)
+	var path := MobSprite.texture_path(fields["template_id"], _sprite_key) if _preview is MobSprite \
+		else NodeSprite.picture_for(fields["template_id"], fields["name"])[1]
+	return [path] if path != "" else []
+
+
+func put_art_on() -> void:
+	_needs_art = false
+	if _preview is LpcCharacter:
+		(_preview as LpcCharacter).setup(_race_for(fields), _look)
+	elif _preview is MobSprite:
+		(_preview as MobSprite).setup(fields["template_id"], _sprite_key)
+	else:
+		(_preview as NodeSprite).setup(fields["template_id"], fields["name"])
 
 
 ## Whether this unit wants its name on screen (the world hides the ones that
@@ -121,25 +169,42 @@ func _refresh_label() -> void:
 	_name_label.text = _base_name + ("\n" + _title if highlighted and _title != "" else "")
 
 
-## A new server position (SMSG_MOVE_UPDATE).
-func push_snapshot(x: float, y: float, facing: int) -> void:
-	_snapshots.append([Time.get_ticks_msec(), Vector2(x, y), facing])
+static func _now_ms() -> float:
+	return Time.get_ticks_usec() / 1000.0
+
+
+## A new server position (SMSG_MOVE_UPDATE): where it was at [param at_ms]
+## (local clock, see WorldView), tick [param server_tick]. Without them, now.
+func push_snapshot(x: float, y: float, facing: int, server_tick: int = -1, at_ms: float = -1.0) -> void:
+	if server_tick >= 0:
+		if server_tick <= _last_tick:
+			return  # the unreliable channel gave us an older one
+		_last_tick = server_tick
+	var to := Vector2(x, y)
+	var last: Array = _snapshots.back()
+	var at := maxf(at_ms if at_ms >= 0.0 else _now_ms(), last[0] + 1.0)
+	if to.distance_to(last[1]) > TELEPORT_DISTANCE:
+		_snapshots.clear()
+		_drawn = to
+	elif at - last[0] > STANDING_MS:
+		_snapshots.append([at - TICK_MS, last[1], last[2]])
+	_snapshots.append([at, to, facing])
 	if _snapshots.size() > MAX_SNAPSHOTS:
 		_snapshots.pop_front()
 
 
 ## Local player: placed directly from the prediction.
 func set_local_position(tiles: Vector2, facing: int) -> void:
-	_place((tiles * TerrainData.TILE_PIXELS).round())
+	_place(tiles * TerrainData.TILE_PIXELS)
 	_preview.facing = facing
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if lootable or swimming:
 		queue_redraw()
 	if is_local or _snapshots.is_empty() or dead:
 		return
-	var render_time := Time.get_ticks_msec() - INTERPOLATION_DELAY_MS
+	var render_time := _now_ms() - INTERPOLATION_DELAY_MS
 	var from: Array = _snapshots[0]
 	var to: Array = _snapshots[0]
 	for s in _snapshots:
@@ -152,7 +217,11 @@ func _process(_delta: float) -> void:
 		to = from
 	var t := 0.0 if to == from else clampf(float(render_time - from[0]) / float(to[0] - from[0]), 0.0, 1.0)
 	var tiles: Vector2 = (from[1] as Vector2).lerp(to[1], t)
-	_place((tiles * TerrainData.TILE_PIXELS).round())
+	var pace: float = fields.get("speed", 0.0)
+	if to != from:
+		pace = maxf(pace, (from[1] as Vector2).distance_to(to[1]) / (to[0] - from[0]) * 1000.0)
+	_drawn = _drawn.move_toward(tiles, maxf(pace, 1.0) * CATCH_UP * delta)
+	_place(_drawn * TerrainData.TILE_PIXELS)
 	_preview.facing = to[2]
 
 
@@ -199,11 +268,13 @@ func apply_creature_template(t: Dictionary) -> void:
 		look["torso"] = outfit[0]
 		look["legs"] = outfit[1]
 		look["feet"] = outfit[2]
-		(_preview as LpcCharacter).setup(_race_for(fields), look)
+		_look = look
+		_request_art()
 		if trade == "spirit_healer":
 			_preview.modulate = Color(0.75, 0.85, 1.0, 0.7)
 	elif _preview is MobSprite:
-		(_preview as MobSprite).setup(fields["template_id"], sprite_key)
+		_sprite_key = sprite_key
+		_request_art()
 	else:
 		return
 	_base_name = t["name"]
