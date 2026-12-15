@@ -3,6 +3,9 @@ extends RefCounted
 ## that check what the player sees. Use start() and, at the end, stop().
 
 const WORLD := "res://screens/world/world_screen.tscn"
+const MockServer := preload("res://dev/mock_server.gd")
+## The time of the simulated server in the tests: two hours before a bell.
+const NOW := 1797328800  # 2026-12-15 10:00 UTC
 
 var test: GutTest
 var screen: Node
@@ -17,7 +20,8 @@ func _init(owner_test: GutTest) -> void:
 func start() -> Node:
 	_had_mock = Game.args.use_mock
 	Game.args.use_mock = true
-	Game.mock_server = null  # a fresh world for each test
+	Game.mock_server = MockServer.new()  # a fresh world for each test
+	Game.mock_server.clock = func() -> int: return NOW
 	Game.open_world().connect_to("127.0.0.1", 7410)
 	Game.world.poll()
 	Game.world.conn["account"] = "prueba"

@@ -57,6 +57,9 @@ var next_npc_guid := 1000000
 var next_message_id := 1
 ## The battle cycle of the mock: three Breaches on the front.
 var battle := {}
+## The time of this server, in Unix seconds. The tests put a fixed one: the choice
+## of a Breach closes before each bell, and they have to pass at any time.
+var clock := func() -> int: return int(Time.get_unix_time_from_system())
 ## class_id -> power_type of the server (03): 1 mana, 2 rage, 3 energy, 4 focus.
 const CLASS_POWER := {1: 2, 2: 1, 3: 4, 4: 3, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 3}
 const POWER_MANA := 1
@@ -231,7 +234,7 @@ func http_logon(username: String, password: String, client_version: int) -> Dict
 		failed_logons += 1
 		return {"result": "LOGON_INVALID_CREDENTIALS"}
 	if account == "suspendida":
-		return {"result": "LOGON_SUSPENDED", "suspended_until": int(Time.get_unix_time_from_system()) + 3 * 24 * 3600,
+		return {"result": "LOGON_SUSPENDED", "suspended_until": clock.call() + 3 * 24 * 3600,
 			"reason": "Cuenta de prueba suspendida"}
 	if account == "bloqueada":
 		return {"result": "LOGON_BANNED"}
@@ -336,7 +339,7 @@ func _char_delete(fields: Dictionary, conn: Dictionary) -> Dictionary:
 	if c.is_empty() or c["purge_at"] != 0 or fields["confirmation"] != "BORRAR":
 		reply["result"] = Opcodes.CharDeleteResult.CHAR_DELETE_FAILED
 	elif c["level"] >= DELETE_KEEP_LEVEL:
-		c["purge_at"] = int(Time.get_unix_time_from_system()) + RESTORE_DAYS * 24 * 3600
+		c["purge_at"] = clock.call() + RESTORE_DAYS * 24 * 3600
 		reply["purge_at"] = c["purge_at"]
 	else:
 		characters[conn["account"]].erase(c)
@@ -636,7 +639,7 @@ func _message(type: int, channel_id: int, sender_guid: int, sender_name: String,
 func _battle_state(conn: Dictionary) -> Dictionary:
 	if battle.is_empty():
 		# Next bell at 00, 06, 12 or 18 UTC (the real server uses Europe/Madrid).
-		var now := int(Time.get_unix_time_from_system())
+		var now: int = clock.call()
 		var bell := (now / 21600 + 1) * 21600
 		battle = {"battle_id": 1, "bell_at_utc": bell, "brechas": [
 			{"brecha_id": 1, "region_id": 11, "owner": 2, "category_id": 1, "in_grace": 0, "own_estimate": Opcodes.BattleEstimate.BATTLE_ESTIMATE_PLENTY},
@@ -652,7 +655,7 @@ func _battle_state(conn: Dictionary) -> Dictionary:
 		entry["can_attack"] = int(b["owner"] != faction)
 		entry["can_defend"] = int(b["owner"] == faction)
 		list.append(entry)
-	var left := maxi(0, battle["bell_at_utc"] - int(Time.get_unix_time_from_system()))
+	var left := maxi(0, battle["bell_at_utc"] - int(clock.call()))
 	return {"battle_id": battle["battle_id"], "status": Opcodes.BattleStatus.BATTLE_OPEN if left > 300 else Opcodes.BattleStatus.BATTLE_LOCKED,
 		"bell_at_utc": battle["bell_at_utc"], "seconds_left": left, "brechas": list,
 		"choice_brecha_id": choice[0], "choice_side": choice[1], "choice_mode": Opcodes.BattleDruidMode.BATTLE_MODE_NONE, "choice_supplies": []}

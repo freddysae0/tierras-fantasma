@@ -3,13 +3,22 @@ extends GutTest
 
 const MockServer := preload("res://dev/mock_server.gd")
 const TransportMock := preload("res://dev/transport_mock.gd")
+const WorldSession := preload("res://tests/support/world_session.gd")
+const BELL := WorldSession.NOW + 2 * 3600
 
 var server: RefCounted
 var world: Transport
+var server_time := 0  # the time of the simulated server, in Unix seconds
 
 
 func before_each() -> void:
+	_start_server(WorldSession.NOW)
+
+
+func _start_server(at: int) -> void:
+	server_time = at
 	server = MockServer.new()
+	server.clock = func() -> int: return server_time
 	world = TransportMock.new(server)
 	world.connect_to("127.0.0.1", 7410)
 	world.poll()
@@ -122,6 +131,50 @@ func test_low_level_cannot_choose() -> void:
 	battle.choose(battle.state["brechas"][1]["brecha_id"], Opcodes.BattleSide.BATTLE_SIDE_ATTACK)
 	world.poll()
 	assert_eq(results.back(), "BATTLE_CHOICE_LEVEL_TOO_LOW")
+
+
+## Around a bell, at midnight in Madrid and when its clocks change.
+func test_choosing_at_any_time_of_the_day() -> void:
+	var open := {"6 h before": BELL - 6 * 3600, "just before it closes": BELL - 301, "the next one is open": BELL, "1 min after": BELL + 60,
+		"1 h after": BELL + 3600, "midnight in Madrid": 1797375600, "1 s before it": 1797375599,
+		"into summer time": 1774746000, "out of summer time": 1792890000}
+	var closed := {"closes": BELL - 300, "1 s before": BELL - 1}
+	for moments: Dictionary in [open, closed]:
+		for label: String in moments:
+			_start_server(moments[label])
+			_login()
+			var battle := BattleController.new(world)
+			var results: Array = []
+			battle.choice_result.connect(func(k: String, _e: bool) -> void: results.append(k))
+			battle.refresh()
+			world.poll()
+			battle.choose(1, Opcodes.BattleSide.BATTLE_SIDE_ATTACK)
+			world.poll()
+			assert_eq(battle.is_open(), moments == open, label)
+			assert_eq(results, ["BATTLE_CHOICE_SAVED" if moments == open else "BATTLE_CHOICE_LOCKED"], label)
+			assert_between(battle.seconds_left(), 0, 6 * 3600, label)
+
+
+func test_the_bell_rings_while_we_play() -> void:
+	_start_server(BELL - 600)
+	_login()
+	var battle := BattleController.new(world)
+	var results: Array = []
+	battle.choice_result.connect(func(k: String, _e: bool) -> void: results.append(k))
+	battle.refresh()
+	world.poll()
+	battle.choose(1, Opcodes.BattleSide.BATTLE_SIDE_ATTACK)
+	world.poll()
+	for moment in [BELL - 200, BELL, BELL + 60]:
+		server_time = moment
+		battle.refresh()
+		world.poll()
+		assert_false(battle.is_open())
+		assert_almost_eq(battle.seconds_left(), maxi(0, BELL - moment), 1)
+		battle.choose(3, Opcodes.BattleSide.BATTLE_SIDE_ATTACK)
+		world.poll()
+		assert_eq(results.back(), "BATTLE_CHOICE_LOCKED")
+		assert_eq(battle.state["choice_brecha_id"], 1, "the choice made in time stays")
 
 
 func test_countdown_format() -> void:
