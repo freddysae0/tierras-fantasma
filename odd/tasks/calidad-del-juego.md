@@ -1,6 +1,6 @@
 # Calidad del juego
 Bucle de jugar, mirar, apuntar, arreglar y verificar hasta cumplir `docs/proceso/criterio-de-calidad.md` (Q1-Q6). Proceso en `docs/proceso/bucle-de-calidad.md`. Queda fuera el arte (`client/assets/`), que lleva Codex en `calidad-arte.md`.
-Rama: feature/esqueleto-del-servidor · Tests: `tools/client.ps1 test` y `tools/server.ps1 test` · Partida: `tools/jugar.ps1`
+Rama: feature/bucle-de-calidad (worktree `.claude/worktrees/bucle-de-calidad`) · Tests: `tools/client.ps1 test` y `tools/server.ps1 test` · Partida: `tools/jugar.ps1`
 
 ## Specs
 S1. "la idea sería que tú puedas dar la orden de jugar en cualquier momento, puedas jugar una sesión sin mí y detectar todo lo que está mal".
@@ -8,10 +8,56 @@ S1. "la idea sería que tú puedas dar la orden de jugar en cualquier momento, p
 S2. "solo vas a parar cuando cumplas con los criterios de aceptación".
     Aceptación: un verificador independiente da *cumple* a Q1-Q6 en la misma versión. Comprobación: tabla de veredictos en el Log.
 
+Fallos de la vuelta 1. Capturas e informes en `client/build/partidas/` (`prueba3`, `zonas1`) del checkout principal. Cada uno lleva un test que falla antes del arreglo.
+
+### Servidor
+S3. Q1 · Equipo inicial. Faltan en `items.json` todos los objetos de `starting_items` (1001-1005, 1010, 1050-1054, 1100, 1101): el personaje empieza sin arma ni ropa.
+    Aceptación: las 10 clases empiezan con arma y ropa que existen, de nivel 1 y que su clase puede usar, y con comida o bebida. Se cambia `inventory.json`, no `items.json` (lo edita Codex). Un test falla si un objeto inicial no existe o no se puede equipar. Sin `inventory.starting_item_missing` al entrar.
+S4. Q1 · Vida de los demás. PNJ y criaturas enseñan `1/1` hasta que su vida cambia (prueba3, 037-054).
+    Aceptación: quien empieza a ver una unidad recibe su vida y recurso reales, también al acercarse y al volver a entrar.
+S5. Q1 · PNJ en el agua. Gonzalo el de las Postas aparece nadando (prueba3, 038-043).
+    Aceptación: ningún PNJ de las 8 zonas iniciales aparece en agua ni en casilla no transitable, y se puede llegar andando hasta él.
+S6. Q1 · Pase al reino perdido. El authserver apunta `TICKET_OK` y el cliente no recibe la respuesta en 10 s (zonas1/zona-2, 07:53:33).
+    Aceptación: causa demostrada. Si está en el servidor, corregida, y 200 ciclos seguidos de registro, login, reinos y pase responden todos. Si no está ahí, la prueba que lo descarta.
+
+### Cliente
+S7. Q2 · Tema de la interfaz. Dentro del mundo, los controles bajo `CanvasLayer` no reciben el tema de la raíz: otra fuente, sin márgenes, y de ahí solapes y ventanas que no caben.
+    Aceptación: la misma fuente y el mismo tema que en el login en todo el HUD y sus ventanas.
+S8. Q2 · Ventanas. Opciones se sale por arriba y por abajo; Vendedor, por abajo; el menú Esc sale descentrado; se lee el mundo y la conversación a través de las ventanas; la conversación no se cierra al abrir vendedor, instructor o postas.
+    Aceptación: a 960 × 540 toda ventana cabe entera (con desplazamiento si hace falta), el menú sale centrado, el texto se lee sin nada debajo y elegir una opción cierra la conversación.
+S9. Q2 · Solapes del HUD. Nombre y vida en los marcos, nombre largo que se sale del marco, número de tecla sobre el icono, "Nivel 1 · 0/400" sobre la barra, "En combate", avisos sobre la ventana de muerte, F3 sobre sí mismo y sobre el marco.
+    Aceptación: ningún texto pisa a otro ni se sale de su marco, también con "Gonzalo el de las Postas".
+S10. Q2 · Textos. Las conversaciones enseñan claves (`gossip.greeting.default`); F3 está en inglés; "nivel 1.0"; créditos con Markdown crudo; el vendedor enseña `…` en vez del nombre.
+    Aceptación: todo en español y legible. Cada `text_key` de `gossip_menus.json` tiene su texto en `es.json`, igual al de `gossip_texts.es-ES.json`. Los nombres del vendedor aparecen al llegar su plantilla. Los nombres propios y rutas de los créditos pueden quedar en su idioma.
+S11. Q2 · Caracteres sin dibujo. `·` y `ö` salen como un cuadro.
+    Aceptación: un test recorre los textos y separadores que enseña el cliente, créditos incluidos, y ninguno queda sin dibujo. No se toca `client/assets/`.
+S12. Q5 · Movimiento propio. `world_screen.gd` mueve el personaje solo en cada tick de 50 ms: 82 % de los fotogramas andando está quieto.
+    Aceptación: se interpola entre ticks; andando sin obstáculos avanza en cada fotograma a velocidad constante, sin ir hacia atrás. La posición que se envía y se reconcilia no cambia.
+S13. Q5 · Parones y ráfagas. Fotogramas de 200 a 450 ms (hasta 3566 ms en zonas1) al cargar trozos y aparecer entidades. Tras un parón se mandan más de 60 entradas por segundo y el servidor descarta (`net.limit.rate`).
+    Aceptación: causa medida; ningún paso de carga de trozo o de entidad gasta más de 8 ms en un fotograma una vez dentro del mundo; tras un parón nunca se pasan 60 entradas por segundo.
+S14. Q5 · Los demás. Saltos de otras entidades (51 en prueba3).
+    Aceptación: entre dos posiciones recibidas, las demás se mueven sin saltos a ping local.
+S15. Q3 · Figura provisional. Bandido, Ciervo, Cuervo, Liebre y Rata salen con la figura provisional hasta que llega su plantilla.
+    Aceptación: la provisional no se dibuja mientras se espera la plantilla; solo si la plantilla llega y su arte no existe.
+S16. Q1 · Fantasma. Al liberar el espíritu, la cámara y el personaje se quedan en el cadáver y el servidor corrige después 35 casillas; al volver a entrar como fantasma la pantalla cree que estás vivo con 0/100 (prueba3, 046-048, 064).
+    Aceptación: `SMSG_DEATH_RELEASE_LOC` coloca al personaje en el cementerio; al entrar como fantasma sale la ventana de fantasma.
+S17. Q1 · Experiencia. La barra no cambia al ganar experiencia, solo al volver a entrar (157 → 314).
+    Aceptación: se actualiza con cada `SMSG_XP_GAINED`, que ya trae el total.
+S18. Q1 · Errores al salir del mundo. `null::has_chunk` al cambiar de pantalla (`world_controller.gd:58`), 85 objetos y 22 recursos sin liberar.
+    Aceptación: ningún `ERROR` ni `WARNING` de Godot en una partida que entra, sale y vuelve a entrar.
+
+### Arte (Codex, en `calidad-arte.md`)
+Humano y enano se distinguen poco en la creación de personaje. Las rocas salían como figura provisional gris: Codex ya lo tiene corregido sin commit en `world_object_view.gd`.
+
 ## Tasks
-- T1 | S1 | Piloto automático, entorno aislado, proceso y orden `/jugar` · principal | en curso | commit: —
+- T1 | S1 | Piloto automático, entorno aislado, proceso y orden `/jugar` · principal | hecha | commit: cc5b22a
 - T2 | S2 | Vueltas del bucle · principal, escritores y verificador | pendiente | commit: —
+- T3 | S3-S6 | Servidor · escritor | pendiente | commit: —
+- T4 | S7-S11 | Cliente: interfaz y textos · escritor | pendiente | commit: —
+- T5 | S12-S14 | Cliente: movimiento · escritor | pendiente | commit: —
+- T6 | S15-S18 | Cliente: mundo y errores · escritor | pendiente | commit: —
 
 ## Log
 L1. Petición original, palabra por palabra: "Mira, tienes una herramienta dentro de las tools en la carpeta que se llama Shots. Está dentro del archivo del client.ps1. Y básicamente con esto puedes sacar capturas de cada pantalla. Así puedes ver lo que realmente está mal, feo o roto, y lo que realmente está bien. Entonces, la idea sería que tú puedas dar la orden de jugar en cualquier momento, puedas jugar una sesión sin mí y detectar todo lo que está mal. El bucle sería el siguiente: miras las capturas de todo lo que pasó una vez que ya le diste a jugar y estuviste jugando. Luego apuntas cada cosa fea, rota o que esté mal siguiendo el criterio de aceptación. Luego clasificas siguiendo el patrón de diseño ODD, que es el que tenemos en el repo. Básicamente lo que se pueda, o sea, lo pequeño se arregla directo, lo grande se documenta y se arregla mediante SSD. Para arreglar cualquier cosa que veas que esté rota, haces test primero y luego commit pequeño. Luego, el verificador debería volver a mirar. ¿Cumple la vara de medir? Si no, vuelve hacia el punto 1, que sería revisar las capturas. Quiero que te encargues de crear el bucle, el loop. Los criterios de aceptación los tienes arriba, lo acabas de crear tú. Puedes usar mi computadora, todo lo que tú quieras. Y solo vas a parar cuando cumplas con los criterios de aceptación. Ahora, para hacer este trabajo vamos a usar subagentes. Vamos a tener un subagente para el servidor, un subagente para el cliente y uno para el arte. Pero este del arte se va a encargar Codex. Así que tú no te preocupes por ese."
 L2. Línea base (2026-12-15, 1c78bd1): cliente, 122 de 126 tests pasan, 2 fallan (alias de Python de la Microsoft Store; movimiento v2) y 2 pendientes. Los dos fallos se arreglan con `py` y al fusionar `feature/esqueleto-del-cliente`.
+L3. Vuelta 1 (2026-12-15): `prueba3` (3 min, 65 capturas). Q1 no, Q2 no, Q3 no, Q4 a medias (zona humana 1-4), Q5 no, Q6 sí en servidor (2/2). Se trabaja en un worktree porque Codex edita el checkout principal.
