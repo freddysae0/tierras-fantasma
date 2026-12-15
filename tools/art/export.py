@@ -63,7 +63,16 @@ def group_of(sprite_id: str) -> str:
     return "misc"
 
 
+def export_creature_art() -> None:
+    """Only public visual IDs, for the frame before the template reply."""
+    source = REPO / "server/data/s08_creatures/creature_templates.json"
+    templates = json.loads(source.read_text(encoding="utf-8"))["templates"]
+    keys = {str(t["entry"]): t["sprite_key"] for t in templates if t["sprite_key"].startswith("mob.")}
+    (CLIENT_ASSETS / "creature_art.json").write_text(json.dumps(keys, indent=1) + "\n", encoding="utf-8")
+
+
 def export(report: dict) -> dict:
+    export_creature_art()
     manifest: dict[str, dict] = {}
     for sprite_id, entry in sorted(report["sprites"].items()):
         if entry["problems"] or not entry["outputs"]:

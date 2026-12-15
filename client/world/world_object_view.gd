@@ -12,8 +12,8 @@ const NATURE_DIR := "res://assets/nature"
 ## world_objects code -> art id (client concern: which picture shows a kind).
 const ART := {
 	"tree_oak": "nature.oak", "tree_pine": "nature.pine", "tree_dead": "nature.dead_tree", "tree_birch": "nature.birch",
-	"bush": "nature.bush@0", "rock_small": "nature.rock_small", "rock_large": "nature.rock_big", "reeds": "nature.reeds",
-	"cactus_scrub": "nature.cactus_shrub",
+	"bush": "nature.bush@0", "rock_small": "nature.rock_small@0", "rock_large": "nature.rock_big@0", "reeds": "nature.reeds@0",
+	"cactus_scrub": "nature.cactus_shrub@0",
 }
 
 static var _objects := {}
