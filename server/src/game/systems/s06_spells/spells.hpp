@@ -97,7 +97,6 @@ struct SpellsSettings {
     std::uint32_t talent_change_cooldown_ms = 30000;
     std::uint32_t dr_reset_ms = 18000;
     std::uint32_t pvp_max_control_ms = 8000;
-    std::uint32_t trainer_range = 5;
     std::uint32_t casts_per_second = 10;
     float finish_range_margin = 1.0f;
     std::uint32_t save_aura_min_remaining_ms = 30000;

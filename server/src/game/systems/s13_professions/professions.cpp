@@ -5,6 +5,7 @@
 #include "common/session.hpp"
 #include "game/core/contracts/s03_stats.hpp"
 #include "game/core/contracts/s05_combat.hpp"
+#include "game/core/contracts/s08_creatures.hpp"
 #include "game/core/contracts/s10_inventory.hpp"
 #include "game/core/contracts/s11_money.hpp"
 #include "game/core/contracts/s21_visibility.hpp"
@@ -181,6 +182,8 @@ bool Professions::near_trainer(const Player& player, ObjectGuid trainer, std::ui
     if (centre_distance(creature->position, player.position) > settings_.trainer_range) return false;
     const auto* info = catalog_.trainer(creature->entry, profession_id);
     if (!info) return false;
+    auto* creatures = world_.services().get<ICreatures>();  // alive, of its faction… (08, R18)
+    if (!creatures || !creatures->can_interact(player, *creature, NpcFlag::profession_trainer)) return false;
     if (max_rank) *max_rank = info->max_rank;
     return true;
 }

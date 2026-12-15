@@ -2,6 +2,8 @@
 // villages (creatures 104 and 114) teach each player the spells of their own
 // class. With the real content: the other trainer tests bring their own data
 // and never saw that the real instructors pointed to lists that do not exist.
+#include "game/core/contracts/s03_stats.hpp"
+#include "game/core/contracts/s05_combat.hpp"
 #include "game/core/contracts/s06_spells.hpp"
 #include "game/core/contracts/s08_creatures.hpp"
 #include "game/core/contracts/s11_money.hpp"
@@ -210,6 +212,55 @@ TF_TEST(trainers_real_instructors_teach_every_class_of_both_factions) {
                         static_cast<std::int64_t>(offers.size()));
             TF_CHECK_EQ(saved(tw, "SELECT money FROM character_money WHERE character_guid = ?1", player), std::int64_t{0});
         }
+    }
+}
+
+// S60: the menu refuses them, but a tampered client can skip the menu.
+TF_TEST(trainers_neither_the_dead_nor_the_other_faction_learn_without_the_menu) {
+    test::TestWorld tw({"*"});
+    TF_CHECK(tw.installed_ok());
+    auto* creatures = tw.world().services().get<ICreatures>();
+    auto* money = tw.world().services().get<IMoney>();
+
+    std::uint32_t account = 1;
+    for (const bool dead : {false, true}) {
+        auto client = tw.connect();
+        Player& player = tw.spawn_player(client, {.name = "Intruso" + std::to_string(account), .class_id = 1, .level = 20,
+                                                  .faction = dead ? Faction::seal : Faction::veil, .account_id = account});
+        ++account;
+        money->modify_money(player, 1'000'000, MoneyReason::training);
+        Position beside = player.position;
+        beside.x += 2.0f;
+        Creature* npc = creatures->spawn(104, beside);  // the instructor of the Seal
+        TF_CHECK(npc != nullptr);
+        if (!npc) return;
+        const ObjectGuid guid = npc->guid();
+        tw.tick();
+        std::uint32_t spell = 0;
+        if (dead) {
+            const auto offers = ask_list(tw, client, guid);
+            TF_CHECK(!offers.empty());  // alive, it can
+            if (offers.empty()) return;
+            spell = offers.front().spell_id;
+            tw.world().services().get<ICombat>()->deal_damage(*npc, player, 10'000'000, DamageSchool::physical, 0);
+            TF_CHECK(!tw.world().services().get<IUnitStats>()->is_alive(player));
+            tw.advance(std::chrono::milliseconds(1000));  // the request limit of the opcode
+        } else {
+            spells::SpellBook book;
+            std::vector<std::string> errors;
+            ContentStore content(TF_DATA_DIR);
+            for (const auto& file : content.list("s06_spells/spells")) book.add_file(*content.load(file), errors);
+            book.add_trainers(*content.load("s06_spells/trainers.json"), errors);
+            const auto* trainer = book.trainer(creatures->info(104)->trainer_id, 1);
+            TF_CHECK(trainer && !trainer->spells.empty());
+            if (!trainer || trainer->spells.empty()) return;
+            spell = trainer->spells.front().spell_id;
+        }
+        const auto purse = money->money(player);
+        TF_CHECK(ask_list(tw, client, guid).empty());
+        TF_CHECK_EQ(buy(tw, client, guid, spell), code(TrainerBuyResult::TRAINER_BUY_NOT_AVAILABLE));
+        TF_CHECK_EQ(money->money(player), purse);
+        TF_CHECK(!tw.world().services().get<ISpells>()->knows_spell(player, spell));
     }
 }
 

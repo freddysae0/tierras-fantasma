@@ -52,7 +52,6 @@ public:
         settings.talent_change_cooldown_ms = static_cast<std::uint32_t>(config.get_int("Spells.TalentChangeCooldownMs", 30000));
         settings.dr_reset_ms = static_cast<std::uint32_t>(config.get_int("Spells.DiminishingResetMs", 18000));
         settings.pvp_max_control_ms = static_cast<std::uint32_t>(config.get_int("Spells.PvpMaxControlMs", 8000));
-        settings.trainer_range = static_cast<std::uint32_t>(config.get_int("Spells.TrainerRange", 5));
         settings.casts_per_second = static_cast<std::uint32_t>(config.get_int("Spells.CastsPerSecond", 10));
         settings.save_aura_min_remaining_ms = static_cast<std::uint32_t>(config.get_int("Spells.SaveAuraMinRemainingMs", 30000));
         settings.random_seed = static_cast<std::uint32_t>(config.get_int("Spells.RandomSeed", 0));

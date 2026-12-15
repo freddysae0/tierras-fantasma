@@ -147,6 +147,16 @@ TF_TEST(professions_learn_list_is_sent_on_entering_the_world) {
     TF_CHECK_EQ(list->payload.read_u32().value_or(0), 101u);
 }
 
+// S60 of odd/tasks/calidad-del-juego.md: the menu refuses them, a tampered client skips it.
+TF_TEST(professions_a_trainer_that_does_not_attend_you_teaches_nothing) {
+    Fixture f;
+    TF_CHECK_EQ(f.learn(kBlacksmithing), code(ProfessionResult::PROF_OK));
+    f.creatures->attends = false;
+    const auto purse = f.money->copper;
+    TF_CHECK_EQ(f.learn(kMining), code(ProfessionResult::PROF_NO_TRAINER));
+    TF_CHECK_EQ(f.money->copper, purse);
+}
+
 // S55 of odd/tasks/calidad-del-juego.md: creature 106 is a profession trainer.
 TF_TEST(professions_herbalist_of_the_seal_capital_teaches_herbalism) {
     Fixture f;
