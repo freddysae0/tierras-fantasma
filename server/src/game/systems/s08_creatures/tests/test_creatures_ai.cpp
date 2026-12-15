@@ -267,6 +267,33 @@ TF_TEST(creatures_ai_sleeps_without_players) {
     TF_CHECK(std::hypot(hare.position.x, hare.position.y) <= 5.1f);      // within wander_radius
 }
 
+// Land animals stroll on dry land, but a chase goes through shallow water (21
+// lets players swim there) and whoever ends up in it walks out.
+TF_TEST(creatures_ai_water_stops_a_stroll_but_not_a_chase) {
+    Fixture f;
+    f.tw.tick();
+    f.terrain->water = [](float x, float) { return x > 1.0f; };
+    Creature& hare = f.spawn(13, 0, 0);
+    Creature& soaked = f.spawn(13, 0, 20);
+    soaked.position.x = 2.0f;  // it fled into the water; its home is on land
+    auto client = f.tw.connect();
+    Player& player = add_player(f, client, -20, 10, 60);
+    bool stayed_dry = true;
+    for (int i = 0; i < 1200; ++i) {
+        f.tw.tick(100ms);
+        stayed_dry = stayed_dry && hare.position.x <= 1.0f;
+    }
+    TF_CHECK(stayed_dry);
+    TF_CHECK(soaked.position.x <= 1.0f);
+
+    Creature& wolf = f.spawn(1, 0, 0, 6);
+    player.level = 6;
+    f.move(player, 5.0f, 0.0f);
+    f.tw.advance(3000ms);
+    TF_CHECK(f.state(wolf).state == AiState::combat);
+    TF_CHECK(wolf.position.x > 1.0f);
+}
+
 // Movement goes through IVisibility::relocate: 21 hears every step.
 namespace {
 class CountingVisibility final : public IVisibility {

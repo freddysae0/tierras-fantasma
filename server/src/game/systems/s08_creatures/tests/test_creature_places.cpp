@@ -1,0 +1,141 @@
+// Where the creatures of the starting zones stand in the real world (S5 and S19
+// of odd/tasks/calidad-del-juego.md): NPCs on dry land you can walk to, land
+// animals never in the water unless they are chasing someone.
+#include "game/core/contracts/s08_creatures.hpp"
+#include "game/core/game_events.hpp"
+#include "game/systems/s08_creatures/creatures.hpp"
+#include "game/systems/s22_worldgen/tests/worldgen_test_helpers.hpp"
+#include "tests/tf_test.hpp"
+
+#include <chrono>
+#include <cmath>
+#include <deque>
+#include <iostream>
+#include <map>
+#include <set>
+#include <utility>
+
+using namespace tf;
+using namespace std::chrono_literals;
+using tf::test::TestWorld;
+using tf::worldgen::test::terrain_of;
+
+namespace {
+
+using Tile = std::pair<int, int>;
+
+Tile tile_of(float x, float y) { return {static_cast<int>(std::floor(x)), static_cast<int>(std::floor(y))}; }
+
+// Tiles reached from `from` walking over dry land, until every goal is found
+// or the walk leaves the neighbourhood.
+std::set<Tile> walk(const worldgen::WorldGenerator& world, Tile from, std::set<Tile> goals, int max_distance) {
+    std::set<Tile> seen{from};
+    std::deque<Tile> queue{from};
+    goals.erase(from);
+    while (!queue.empty() && !goals.empty()) {
+        const auto [x, y] = queue.front();
+        queue.pop_front();
+        for (const Tile next : {Tile{x + 1, y}, Tile{x - 1, y}, Tile{x, y + 1}, Tile{x, y - 1}}) {
+            if (std::abs(next.first - from.first) > max_distance || std::abs(next.second - from.second) > max_distance) continue;
+            if (seen.contains(next) || !world.tile_is_land(next.first, next.second)) continue;
+            seen.insert(next);
+            goals.erase(next);
+            queue.push_back(next);
+        }
+    }
+    return seen;
+}
+
+void check_starting_zones(const std::string& config) {
+    TestWorld tw({"s08_creatures", "s22_worldgen"}, config);
+    TF_CHECK(tw.installed_ok());
+    const auto& terrain = terrain_of(tw);
+    const auto& world = terrain.generator();
+    const auto& creatures = *static_cast<s08::CreaturesService*>(tw.world().services().get<ICreatures>());
+    const auto points = creatures.generate_spawn_points();
+
+    for (std::uint8_t race = 1; race <= 8; ++race) {
+        const auto start = terrain.start_location(race);
+        TF_CHECK(start.has_value());
+        if (!start) continue;
+        // A starting zone is the region of the start location (zones.json).
+        std::set<Tile> goals;
+        std::vector<const s08::SpawnPoint*> npcs;
+        int wet_animals = 0;
+        for (const auto& point : points) {
+            if (world.region_at(point.position.x, point.position.y) != start->region_id) continue;
+            const Tile tile = tile_of(point.position.x, point.position.y);
+            if (creatures.info(point.entry)->npc_flags == 0) {
+                if (!world.tile_is_land(tile.first, tile.second)) {
+                    std::cerr << config << " race " << int(race) << ": " << creatures.info(point.entry)->name << " in water\n";
+                    ++wet_animals;
+                }
+                continue;
+            }
+            npcs.push_back(&point);
+            goals.insert(tile);
+        }
+        TF_CHECK_EQ(wet_animals, 0);
+        TF_CHECK(npcs.size() >= 3);  // vendor, trainer and flight master
+        const auto reached = walk(world, tile_of(start->x, start->y), goals, 300);
+        for (const auto* npc : npcs) {
+            const Tile tile = tile_of(npc->position.x, npc->position.y);
+            const bool dry = world.tile_is_land(tile.first, tile.second);
+            if (!dry || !reached.contains(tile)) {
+                std::cerr << config << " race " << int(race) << ": " << creatures.info(npc->entry)->name << " at "
+                          << npc->position.x << "," << npc->position.y << " start " << start->x << "," << start->y
+                          << (dry ? " unreachable" : " in water") << "\n";
+            }
+            TF_CHECK(terrain.is_walkable(0, npc->position.x, npc->position.y));
+            TF_CHECK(dry);
+            TF_CHECK(reached.contains(tile));
+        }
+    }
+}
+
+}  // namespace
+
+TF_TEST(creatures_of_the_starting_zones_appear_on_dry_land) {
+    check_starting_zones("Worldgen.Seed = 1347\n");  // the world we play
+}
+
+TF_TEST(creatures_appear_on_dry_land_with_other_seeds) {
+    check_starting_zones("Worldgen.Seed = 1\n");
+    check_starting_zones("Worldgen.Seed = 99\n");
+}
+
+// Two minutes of life in the 8 zones with a player in each (asleep creatures
+// do not move). Level 60: too high for anything to chase them.
+TF_TEST(creatures_wander_without_entering_the_water) {
+    TestWorld tw({"s08_creatures", "s21_movement", "s22_worldgen"});
+    const auto& terrain = terrain_of(tw);
+    const auto& world = terrain.generator();
+    for (std::uint8_t race = 1; race <= 8; ++race) {
+        const auto start = *terrain.start_location(race);
+        auto client = tw.connect();
+        Player& player = tw.spawn_player(client, {.name = "Player" + std::string(1, static_cast<char>('A' + race)),
+                                                  .race_id = race,
+                                                  .level = 60,
+                                                  .position = {0, start.x, start.y, Facing::south},
+                                                  .account_id = race});
+        tw.world().events().publish(PlayerEnteredWorld{player.guid(), false});
+    }
+    std::set<std::uint64_t> wet;
+    std::set<std::uint64_t> walkers;
+    std::map<std::uint64_t, Position> before;
+    for (int step = 0; step < 480; ++step) {
+        tw.tick(250ms);
+        tw.world().for_each_creature([&](Creature& c) {
+            const auto* state = c.get<s08::CreatureState>();
+            if (!state || state->state != s08::AiState::idle) return;
+            auto [it, first] = before.try_emplace(c.guid().raw, c.position);
+            if (!first && (it->second.x != c.position.x || it->second.y != c.position.y)) walkers.insert(c.guid().raw);
+            const Tile tile = tile_of(c.position.x, c.position.y);
+            if (!world.tile_is_land(tile.first, tile.second) && wet.insert(c.guid().raw).second) {
+                std::cerr << state->tmpl->info.name << " in water at " << c.position.x << "," << c.position.y << "\n";
+            }
+        });
+    }
+    TF_CHECK(walkers.size() >= 20);  // they do walk about
+    TF_CHECK_EQ(wet.size(), 0u);
+}

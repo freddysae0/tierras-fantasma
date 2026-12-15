@@ -95,7 +95,7 @@ void CreaturesService::send_reaction(const Creature& creature, AiReaction reacti
 }
 
 CreaturesService::Step CreaturesService::step_towards(Creature& creature, float x, float y, float speed, float dt,
-                                                      float stop) {
+                                                      float stop, bool keep_dry) {
     const float dx = x - creature.position.x;
     const float dy = y - creature.position.y;
     const float dist = std::hypot(dx, dy);
@@ -105,8 +105,13 @@ CreaturesService::Step CreaturesService::step_towards(Creature& creature, float 
     next.x += dx / dist * advance;
     next.y += dy / dist * advance;
     next.facing = facing_for(dx, dy);
-    if (auto* terrain = world_.services().get<ITerrain>(); terrain && !terrain->is_walkable(next.map_id, next.x, next.y)) {
-        return Step::blocked;
+    if (auto* terrain = world_.services().get<ITerrain>()) {
+        if (!terrain->is_walkable(next.map_id, next.x, next.y)) return Step::blocked;
+        // One that ended a chase in the water can still walk out of it.
+        if (keep_dry && !terrain->is_dry_land(next.map_id, next.x, next.y) &&
+            terrain->is_dry_land(next.map_id, creature.position.x, creature.position.y)) {
+            return Step::blocked;
+        }
     }
     if (auto* visibility = world_.services().get<IVisibility>()) {
         visibility->relocate(creature, next);
@@ -210,7 +215,7 @@ void CreaturesService::update_idle(Creature& creature, CreatureState& state, flo
         to.y += dist * std::sin(angle);
         state.wander_to = to;
     }
-    const auto step = step_towards(creature, state.wander_to->x, state.wander_to->y, state.tmpl->speed_walk, dt, 0.05f);
+    const auto step = step_towards(creature, state.wander_to->x, state.wander_to->y, state.tmpl->speed_walk, dt, 0.05f, true);
     if (step != Step::moving) {
         state.wander_to.reset();
         state.next_wander_ms = now + std::uniform_int_distribution<std::uint32_t>(4000, 10000)(rng_);

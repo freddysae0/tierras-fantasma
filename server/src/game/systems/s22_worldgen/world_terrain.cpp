@@ -132,6 +132,21 @@ bool WorldTerrain::is_swim_tile(std::uint32_t map_id, float x, float y) const {
            catalog.swim(data->corner(ref->li, ref->lj + 1)) && catalog.swim(data->corner(ref->li + 1, ref->lj + 1));
 }
 
+bool WorldTerrain::is_dry_land(std::uint32_t map_id, float x, float y) const {
+    auto ref = map_id == kContinentMapId ? tile_ref(*generator_, x, y) : std::nullopt;
+    if (!ref) return false;
+    auto data = cache_.find(ref->cx, ref->cy);
+    if (!data) return generator_->tile_is_land(ref->tx, ref->ty);
+    const TerrainCatalog& catalog = generator_->terrain();
+    for (int j = 0; j <= 1; ++j) {
+        for (int i = 0; i <= 1; ++i) {
+            const auto corner = data->corner(ref->li + i, ref->lj + j);
+            if (!catalog.walkable(corner) || catalog.water(corner)) return false;
+        }
+    }
+    return true;
+}
+
 std::uint64_t WorldTerrain::seed(std::uint32_t /*map_id*/) const { return generator_->seed(); }
 
 std::vector<PointOfInterest> WorldTerrain::points_of_interest(std::uint32_t map_id, PoiKind kind) const {

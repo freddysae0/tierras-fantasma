@@ -174,7 +174,8 @@ private:
     // Moves in a straight line (spec: no A* in v0.1). Returns false if the
     // next step is not walkable. `stop` = centre distance at which it arrives.
     enum class Step { moving, arrived, blocked };
-    Step step_towards(Creature& creature, float x, float y, float speed, float dt, float stop);
+    // `keep_dry`: a step from dry land into water counts as blocked.
+    Step step_towards(Creature& creature, float x, float y, float speed, float dt, float stop, bool keep_dry = false);
     bool line_of_sight(const Position& from, const Position& to) const;
     bool unit_alive(const Entity& unit) const;
     float health_pct(const Entity& unit) const;
