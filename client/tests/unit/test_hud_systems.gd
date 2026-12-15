@@ -246,13 +246,16 @@ func _drive(seconds: float, controllers: Array, each_tick: Callable, done: Calla
 	server.update(world.conn, now)
 	for i in int(seconds * 20):
 		if done.call():
-			return
+			break
 		now += 50
 		each_tick.call()
 		for reply in server.update(world.conn, now):
 			var payload := PacketCodec.write_fields(reply[0], reply[1])
 			for c in controllers:
 				c._dispatcher.dispatch(reply[0], payload)
+	# Back to the real clock: the next world.poll() must not catch up on every
+	# tick since 0 (with a slow test run that respawned the corpse and its loot).
+	world.conn["last_tick_msec"] = Time.get_ticks_msec()
 
 
 func test_kill_loot_and_take_everything() -> void:

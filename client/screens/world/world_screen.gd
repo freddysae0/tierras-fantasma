@@ -202,7 +202,7 @@ func _on_move_ack(fields: Dictionary) -> void:
 func _process(delta: float) -> void:
 	if player == null:
 		return
-	player.running = Input.is_key_pressed(KEY_SHIFT) and not hud.blocks_movement()
+	player.running = (Input.is_key_pressed(KEY_SHIFT) or (Game.args.autorun and _autowalk_left > 0.0)) and not hud.blocks_movement()
 	if player_view._preview is LpcCharacter:
 		var anim: float = 0.5 if player_view.swimming else (Movement.RUN_FACTOR if player.running and Movement.rules_v2() else 1.0)
 		(player_view._preview as LpcCharacter).anim_speed = anim
@@ -218,6 +218,8 @@ func _process(delta: float) -> void:
 		if corpse == null or player.position.distance_to(corpse.tile_position()) > LootController.CLOSE_RANGE:
 			hud.loot_window.close()  # walked away: the window closes by itself (12)
 	hud.map_window.player_position = player.position
+	view.hovered_guid = _entity_at(view.get_global_mouse_position() / TerrainData.TILE_PIXELS)
+	view.target_guid = hud.target_frame.guid
 	_update_status()
 
 

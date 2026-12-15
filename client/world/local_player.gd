@@ -47,7 +47,11 @@ func tick(direction: int) -> void:
 	sequence += 1
 	var v2 := Movement.rules_v2()
 	var flags := Movement.FLAG_RUN if running and v2 else 0
-	pending.append([sequence, direction, flags])
+	var water: Callable = is_water if v2 else Callable()
+	# The factor (run, swim) this tick uses: the ACK brings the effective speed,
+	# and dividing by it gives back the base speed.
+	var factor := Movement.speed_for(position, 1.0, flags, water)
+	pending.append([sequence, direction, flags, factor])
 	# Reliable channel (21): ENet drops unreliable packets at the source when it
 	# detects congestion, and a lost input is a correction later. At 20 per
 	# second the cost is nothing (WoW sends movement over TCP).
@@ -55,7 +59,7 @@ func tick(direction: int) -> void:
 	if v2:
 		fields["flags"] = flags
 	send.call(Opcodes.CMSG_MOVE_INPUT, fields, Transport.CHANNEL_RELIABLE)
-	position = Movement.step(position, direction, speed, is_walkable, Movement.TICK_SECONDS, flags, is_water if v2 else Callable())
+	position = Movement.step(position, direction, speed, is_walkable, Movement.TICK_SECONDS, flags, water)
 	facing = Movement.facing_for(direction, facing)
 
 
@@ -75,9 +79,15 @@ func acknowledge(ack_sequence: int, server_position: Vector2, server_speed: floa
 	if ack_sequence <= _last_acknowledged or ack_sequence <= _ignore_until_sequence:
 		return
 	_last_acknowledged = ack_sequence
-	speed = server_speed
+	# The ACK carries the effective speed of that input (base × run or swim
+	# factor in v2): keep the base, the replay applies each input's factor.
+	var factor := 1.0
 	while not pending.is_empty() and pending[0][0] <= ack_sequence:
+		if pending[0][0] == ack_sequence:
+			factor = pending[0][3]
 		pending.pop_front()
+	if server_speed > 0.0 and factor > 0.0:
+		speed = server_speed / factor
 	var predicted := position
 	var replayed := server_position
 	var water: Callable = is_water if Movement.rules_v2() else Callable()

@@ -4,7 +4,7 @@ Rama: feature/esqueleto-del-cliente · Runner de tests: `tools/client.ps1 test`
 
 ## Specs
 S1. Protocolo propuesto: `SMSG_CHUNK_AVAILABLE`, `CMSG_CHUNK_REQUEST`, `SMSG_CHUNK_DATA` (65 × 65 esquinas con el id de terreno, objetos y semilla de calcomanías), `SMSG_OBJECT_CREATE`, `SMSG_OBJECT_DESTROY`, `SMSG_MOVE_UPDATE`, `CMSG_MOVE_INPUT` (secuencia + dirección 0-8, canal de movimiento) y `SMSG_MOVE_ACK`.
-S2. Terreno: `shared/data/terrain.json` (ids, códigos del catálogo, andable, color, parejas de transición con el nombre de su arte). Regla de esquinas TL + 2·TR + 4·BL + 8·BR y celda (x mod 4, y mod 4), con `set_cell` por código; usa los PNG de `client/assets/terrain/` si existen y, si no, texturas provisionales.
+S2. Terreno: `shared/data/terrain.json` (ids, códigos del catálogo, andable, color, parejas de transición con el nombre de su arte). Regla de esquinas TL + 2·TR + 4·BL + 8·BR y celda (x mod 4, y mod 4), con `set_cell` por código; usa los PNG de `client/assets/terrain/` si existen y, si no, texturas provisionales. Una casilla mezclada sin transición dibujada (pareja sin arte, o tres o cuatro terrenos) se compone por capas: el terreno más bajo entero y cada uno más alto encima con borde irregular y reborde oscuro, en el orden de `TerrainTileSet.LAYER_ORDER` (agua abajo, hierba y nieve arriba). Nunca una casilla entera de un solo terreno: daba costas en escalera.
     Aceptación: tests de la regla, de la celda del atlas y de las fuentes del TileSet.
 S3. Caché: un trozo se reutiliza solo con la versión que anuncia el servidor; el cliente pide solo los que le faltan.
     Aceptación: test con el mock (segunda entrada: 9 de 9 trozos desde la caché).
