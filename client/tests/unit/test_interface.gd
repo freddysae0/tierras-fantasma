@@ -263,6 +263,17 @@ func test_the_questions_have_their_buttons_in_spanish() -> void:
 		await _frames()
 
 
+## Once answered it is gone: when it would have expired, there is nothing to close.
+func test_an_answered_resurrection_does_not_expire_later() -> void:
+	hud._offer_resurrection(2, "Ana", 100)
+	hud.find_children("*", "ConfirmationDialog", true, false).back().hide()
+	await wait_seconds(0.3)
+	assert_engine_error_count(0)
+	hud._offer_resurrection(2, "Ana", 100)
+	await wait_seconds(0.3)
+	assert_eq(hud.find_children("*", "ConfirmationDialog", true, false).filter(func(d: Node) -> bool: return d.visible), [], "unanswered, it closes")
+
+
 ## The server answers at most 20 questions per second and says nothing about
 ## the rest: a vendor with more goods showed "…" for ever.
 func test_the_names_of_a_vendor_with_many_goods_arrive() -> void:

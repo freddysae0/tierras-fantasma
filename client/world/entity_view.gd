@@ -66,6 +66,11 @@ const SUBMERGE_PX := 14
 ## one has to go to be in or out: standing on the very edge does not flicker.
 const SHORE := 0.5
 const SHORE_MARGIN := 0.03
+const RIPPLE_STEPS := 16  # straight lines in half a ring
+## The ragged edge of the shore reaches up to 0.68 of the mix of water_at().
+const RIPPLE_WATER := 0.72
+## func(tiles: Vector2) -> float: water drawn at a point (WorldView.water_at).
+var water_at: Callable
 var _water_depth := SUBMERGE_PX
 var _clip := Control.new()
 ## Under the mouse or targeted: the name shows its title (<Banquera>) and a
@@ -506,29 +511,50 @@ func set_quest_marker(marker: Array) -> void:
 
 func _draw() -> void:
 	if swimming and dead:
-		_draw_ripples_around_body()
+		_draw_ripples(1500.0, 0.6, 0.6)  # around the floating body
 	elif swimming:
-		# Ripples on the water line, pulsing.
-		var t := Time.get_ticks_msec() / 300.0
-		for i in 2:
-			var grow := fmod(t + i * 0.5, 1.0)
-			draw_arc(Vector2(0, -_water_depth + 1), 9.0 + grow * 6.0, PI * 0.05, PI * 0.95, 12, Color(0.85, 0.95, 1.0, 0.7 * (1.0 - grow)), 1.0)
-			draw_arc(Vector2(0, -_water_depth + 1), 9.0 + grow * 6.0, PI * 1.05, PI * 1.95, 12, Color(0.85, 0.95, 1.0, 0.35 * (1.0 - grow)), 1.0)
+		# Ripples on the water line, pulsing; fainter behind the body.
+		_draw_ripples(300.0, 0.7, 0.35)
 	if not quest_marker.is_empty():
 		var font: Font = UiTheme.title_font() if UiTheme.title_font() != null else ThemeDB.fallback_font
 		draw_string(font, Vector2(-6, -70), quest_marker[0], HORIZONTAL_ALIGNMENT_CENTER, 12, UiTheme.size("font_title"), UiTheme.color(quest_marker[1]))
 
 
-## Rings that open on the water around a floating body.
-func _draw_ripples_around_body() -> void:
-	var wide := 18.0
-	if _preview is MobSprite:  # seen from the front, half as long
-		wide = maxf(12.0, (_preview as MobSprite).body_size.x * (0.5 if _preview.facing in [1, 2] else 0.35))
-	draw_set_transform(Vector2(0, -8), 0.0, Vector2(1.0, 0.6))
+## Two rings that open, one after the other, every [param period] msec.
+func _draw_ripples(period: float, front_alpha: float, back_alpha: float) -> void:
 	for i in 2:
-		var grow := fmod(Time.get_ticks_msec() / 1500.0 + i * 0.5, 1.0)
-		draw_arc(Vector2.ZERO, wide + grow * 10.0, 0.0, TAU, 32, Color(0.85, 0.95, 1.0, 0.6 * (1.0 - grow)), 1.0)
-	draw_set_transform(Vector2.ZERO)
+		var grow := fmod(Time.get_ticks_msec() / period + i * 0.5, 1.0)
+		for front: bool in [true, false]:
+			var lines := ripple_lines(grow, front)
+			if not lines.is_empty():
+				draw_multiline(lines, Color(0.85, 0.95, 1.0, (front_alpha if front else back_alpha) * (1.0 - grow)), 1.0)
+
+
+## Half a ring on the water (its front, under the body, or its back), opened
+## from 0 to 1: pairs of points around our position. None goes over the land.
+func ripple_lines(grow: float, front: bool) -> PackedVector2Array:
+	var center := Vector2(0, -_water_depth + 1)
+	var radius := Vector2.ONE * (9.0 + grow * 6.0)
+	var gap := 0.05 * PI  # at both sides of the body
+	if dead:
+		var wide := 18.0
+		if _preview is MobSprite:  # seen from the front, half as long
+			wide = maxf(12.0, (_preview as MobSprite).body_size.x * (0.5 if _preview.facing in [1, 2] else 0.35))
+		center = Vector2(0, -8)
+		radius = Vector2(1.0, 0.6) * (wide + grow * 10.0)
+		gap = 0.0
+	var from := gap if front else PI + gap
+	var lines := PackedVector2Array()
+	for i in RIPPLE_STEPS:
+		var a := center + Vector2.from_angle(lerpf(from, from + PI - gap * 2.0, float(i) / RIPPLE_STEPS)) * radius
+		var b := center + Vector2.from_angle(lerpf(from, from + PI - gap * 2.0, float(i + 1) / RIPPLE_STEPS)) * radius
+		if _on_water(a) and _on_water(b):
+			lines.append_array([a, b])
+	return lines
+
+
+func _on_water(offset: Vector2) -> bool:
+	return not water_at.is_valid() or water_at.call((position + offset) / TerrainData.TILE_PIXELS) >= RIPPLE_WATER
 
 
 ## A copy of its drawing, standing and facing us, for its portrait; null while

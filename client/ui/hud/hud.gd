@@ -255,9 +255,8 @@ func _offer_resurrection(caster_guid: int, caster_name: String, expires_in_ms: i
 	dialog.canceled.connect(func() -> void: death.answer_resurrect(caster_guid, false))
 	add_child(dialog)
 	dialog.popup_centered()
-	get_tree().create_timer(expires_in_ms / 1000.0).timeout.connect(func() -> void:
-		if is_instance_valid(dialog):
-			dialog.queue_free())
+	# Its own method, not a lambda: if it is already closed, there is nothing to call.
+	get_tree().create_timer(expires_in_ms / 1000.0).timeout.connect(dialog.queue_free)
 
 
 func _update_death_panel() -> void:

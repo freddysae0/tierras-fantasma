@@ -72,6 +72,43 @@ func test_two_texts_on_top_of_each_other() -> void:
 	assert_eq(overlaps.size(), 1)
 
 
+func _overlaps() -> Array:
+	return UiAuditScript.audit(get_tree().root).filter(func(f: Dictionary) -> bool: return f["kind"] == "overlap").map(func(f: Dictionary) -> String: return f["text"]) \
+		.filter(func(t: String) -> bool: return t.begins_with("12 <> ") or t.ends_with(" <> 12"))  # not those of GUT
+
+
+## S66: the box of a floating text is taller than its letters.
+func test_floating_texts_overlap_only_if_their_letters_do() -> void:
+	var world := Node2D.new()
+	add_child_autofree(world)
+	var lower := FloatingText.spawn(world, Vector2(300, 300), "12", Color.WHITE)
+	var upper := FloatingText.spawn(world, Vector2(300, 300), "7", Color.WHITE)
+	for text: FloatingText in [lower, upper]:
+		text.set_process(false)
+	upper.position.y = lower.position.y - 16.5
+	assert_gt(lower.size.y, 17.0, "its box does touch the other")
+	assert_eq(_overlaps(), [])
+	upper.position.y = lower.position.y - 9.0
+	assert_eq(_overlaps(), ["12 <> 7"])
+
+
+## S61 and S66: the messages are over the world, which has its own coordinates.
+func test_a_message_over_a_floating_text_is_seen() -> void:
+	var world := Node2D.new()
+	world.position = Vector2(-9000, -9000)  # where the camera is
+	add_child_autofree(world)
+	var text := FloatingText.spawn(world, Vector2(9300, 9300), "12", Color.WHITE)
+	text.set_process(false)
+	var errors := ErrorText.new()
+	add_child_autofree(errors)
+	errors.show_message("Aviso")
+	await wait_process_frames(2)
+	errors.global_position = Vector2(300, 200)
+	assert_eq(_overlaps(), [])
+	errors.global_position = Vector2(300, 300) - errors.size / 2.0
+	assert_eq(_overlaps().size(), 1)
+
+
 func test_the_auto_player_loads() -> void:
 	var script: GDScript = load("res://dev/auto_player.gd")
 	assert_true(script != null and script.can_instantiate(), "--play would leave the game waiting at the login")

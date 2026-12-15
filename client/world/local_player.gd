@@ -120,6 +120,18 @@ func tick(direction: int) -> void:
 	facing = Movement.facing_for(direction, facing)
 
 
+## The server says where it has us now, without saying up to which input (when we
+## come back to life). It still has the ones without an answer waiting, and will
+## apply them from there: so do we, and nothing jumps.
+func settle(at: Vector2) -> void:
+	_start_from(at)
+
+
+## Forgets the inputs nobody is going to answer (a corpse's are refused).
+func forget_inputs() -> void:
+	_forget_pending(pending.size())
+
+
 ## A teleport: new position, no pending inputs, prediction starts again.
 ## Acknowledgements of older inputs that still arrive are ignored.
 func teleport(to: Vector2, new_facing: int) -> void:
@@ -153,6 +165,11 @@ func acknowledge(ack_sequence: int, server_position: Vector2, server_speed: floa
 		_forget_pending(1)
 	if server_speed > 0.0 and factor > 0.0:
 		speed = server_speed / factor
+	_start_from(server_position)
+
+
+## The good position of the server, plus the inputs it has not applied yet.
+func _start_from(server_position: Vector2) -> void:
 	var predicted := position
 	var replayed := server_position
 	var water: Callable = is_water if Movement.rules_v2() else Callable()

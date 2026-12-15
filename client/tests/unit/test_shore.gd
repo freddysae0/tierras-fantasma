@@ -163,3 +163,58 @@ func test_going_in_is_gradual_until_swimming() -> void:
 	for i in range(1, depths.size()):
 		if depths[i - 1] > 0.0:
 			assert_lte(depths[i] - depths[i - 1], 1.0)
+
+
+## S64: who has the body of a person sinks as deep as a player.
+func test_creatures_with_the_body_of_a_person_sink_as_we_do() -> void:
+	_coast(_id("grass"), Vector2.DOWN)
+	var deep := Vector2(10.5, 5.5)
+	var us := _entity(Opcodes.ObjectType.OBJECT_PLAYER)
+	_dip(us, deep)
+	for art in ["mob.highwayman", "mob.draugr", "mob.cultist", "mob.kobold", "mob.wraith", "mob.giant"]:
+		var e := _entity(Opcodes.ObjectType.OBJECT_CREATURE, art)
+		_dip(e, deep)
+		assert_eq(e._clip.size.y, us._clip.size.y, art)
+		e.set_dead(true, true)
+		assert_false(e._clip.clip_contents, "%s: dead, it floats whole" % art)
+	for art in {"mob.plague_rat": 1, "mob.wolf": 5}:  # the others, as before
+		var e := _entity(Opcodes.ObjectType.OBJECT_CREATURE, art)
+		_dip(e, deep)
+		assert_eq(128.0 - e._clip.size.y, float({"mob.plague_rat": 1, "mob.wolf": 5}[art]), art)
+
+
+## S64: the rings on the water, alive and dead, never go over the land.
+func test_no_ripple_is_drawn_on_the_land() -> void:
+	var us := _entity(Opcodes.ObjectType.OBJECT_PLAYER)
+	var bear := _entity(Opcodes.ObjectType.OBJECT_CREATURE, "mob.bear")
+	var on_land := []
+	var drawn := 0
+	for land in ["grass", "sand", "dirt"]:
+		for side: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT, Vector2(1, 1), Vector2(-1, 1)]:
+			_coast(_id(land), side)
+			for e: EntityView in [us, bear]:
+				for dead in [false, true]:
+					e.set_dead(dead, true)
+					for step in range(0, 40, 3):
+						_dip(e, Vector2(MIDDLE, MIDDLE) + side * (0.6 - step / 16.0) + side.orthogonal() * step * 0.07)
+						if not e.swimming:
+							continue
+						for grow in [0.0, 0.5, 0.99]:
+							for point: Vector2 in e.ripple_lines(grow, true) + e.ripple_lines(grow, false):
+								drawn += 1
+								if not _is_water_pixel(Vector2i((e.position + point).floor())):
+									on_land.append([land, side, e.position, point])
+	assert_gt(drawn, 5000)
+	assert_eq(on_land.size(), 0, str(on_land.slice(0, 4)))
+
+
+func test_the_ripples_are_whole_in_open_water() -> void:
+	_coast(_id("grass"), Vector2.DOWN)
+	var us := _entity(Opcodes.ObjectType.OBJECT_PLAYER)
+	_dip(us, Vector2(10.5, 5.5))
+	var rings: PackedVector2Array = us.ripple_lines(0.5, true) + us.ripple_lines(0.5, false)
+	var box := Rect2(rings[0], Vector2.ZERO)
+	for point in rings:
+		box = box.expand(point)
+	assert_almost_eq(box.size.x, 24.0, 1.0)
+	assert_almost_eq(box.size.y, 24.0, 1.0)

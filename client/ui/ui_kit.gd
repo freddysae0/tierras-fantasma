@@ -34,6 +34,11 @@ static func dynamic_label(node_name: String = "") -> Label:
 	return l
 
 
+## A number with decimals for the player: in Spanish they go after a comma.
+static func decimal(value: float, digits: int) -> String:
+	return String.num(value, digits).pad_decimals(digits).replace(".", ",")
+
+
 static func button(text_key: String, on_pressed: Callable, node_name: String = "") -> Button:
 	var b := Button.new()
 	b.text = text_key
