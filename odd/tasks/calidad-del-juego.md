@@ -127,6 +127,8 @@ S57. Q2 · "Recibes 21 c." sale dos veces al coger el dinero de un cadáver (`hu
     Aceptación: cada cobro se escribe una sola vez, venga de botín, venta o misión, y ninguno se queda sin escribir.
 S58. Q3 · En la orilla, el personaje se queda de pie sobre el agua: la casilla es de tierra, pero el borde dibujado enseña agua bajo sus pies.
     Aceptación: nadie parece estar de pie sobre el agua, en las cuatro orientaciones de la orilla, vivo, ánima y criatura, sin cambiar dónde se puede andar.
+S59. Q3, Q6 · Faltan los iconos de tres suministros de Brecha: `icon.field@palisade`, `icon.field@banner_seal` e `icon.field@banner_veil`. Hace fallar `test_every_template_has_a_client_icon`.
+    Aceptación: los tres existen a 32 × 32, se distinguen entre sí y de los demás a tamaño real, siguen la guía de arte y están en el catálogo.
 
 ### Arte (en `calidad-arte.md`; desde el 2026-12-15 lo sigue un subagente de Claude)
 Humano y enano se distinguen poco en la creación de personaje. Las rocas salían como figura provisional gris: Codex ya lo tiene corregido sin commit en `world_object_view.gd`.
@@ -154,6 +156,7 @@ Humano y enano se distinguen poco en la creación de personaje. Las rocas salía
 - T20 | S52, S53 | Servidor: instructores de armas y derecho al botín · escritor, en `nombres-en-el-mundo` | hecha, pendiente de verificar | commit: d6df6fe, ca3d3d7
 - T21 | S55 | Servidor: datos rotos · escritor, en `nombres-en-el-mundo` | hecha, pendiente de verificar | commit: c391358
 - T22 | S56-S58 | Cliente: chat, dinero y orilla · escritor, en `personajes-en-pantalla` | pendiente | commit: —
+- T23 | S59 | Arte: iconos de los suministros · escritor, en `nombres-en-el-mundo` | pendiente | commit: —
 
 ## Log
 L1. Petición original, palabra por palabra: "Mira, tienes una herramienta dentro de las tools en la carpeta que se llama Shots. Está dentro del archivo del client.ps1. Y básicamente con esto puedes sacar capturas de cada pantalla. Así puedes ver lo que realmente está mal, feo o roto, y lo que realmente está bien. Entonces, la idea sería que tú puedas dar la orden de jugar en cualquier momento, puedas jugar una sesión sin mí y detectar todo lo que está mal. El bucle sería el siguiente: miras las capturas de todo lo que pasó una vez que ya le diste a jugar y estuviste jugando. Luego apuntas cada cosa fea, rota o que esté mal siguiendo el criterio de aceptación. Luego clasificas siguiendo el patrón de diseño ODD, que es el que tenemos en el repo. Básicamente lo que se pueda, o sea, lo pequeño se arregla directo, lo grande se documenta y se arregla mediante SSD. Para arreglar cualquier cosa que veas que esté rota, haces test primero y luego commit pequeño. Luego, el verificador debería volver a mirar. ¿Cumple la vara de medir? Si no, vuelve hacia el punto 1, que sería revisar las capturas. Quiero que te encargues de crear el bucle, el loop. Los criterios de aceptación los tienes arriba, lo acabas de crear tú. Puedes usar mi computadora, todo lo que tú quieras. Y solo vas a parar cuando cumplas con los criterios de aceptación. Ahora, para hacer este trabajo vamos a usar subagentes. Vamos a tener un subagente para el servidor, un subagente para el cliente y uno para el arte. Pero este del arte se va a encargar Codex. Así que tú no te preocupes por ese."
