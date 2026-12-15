@@ -170,7 +170,7 @@ Humano y enano se distinguen poco en la creación de personaje. Las rocas salía
 - T21 | S55 | Servidor: datos rotos · escritor, en `nombres-en-el-mundo` | hecha, pendiente de verificar | commit: c391358
 - T22 | S56-S58 | Cliente: chat, dinero y orilla · escritor, en `personajes-en-pantalla` | hecha, pendiente de verificar | commit: 7ffff41, 3658408
 - T23 | S59 | Arte: iconos de los suministros · escritor, en `nombres-en-el-mundo` | hecha, pendiente de verificar | commit: f3592bc
-- T24 | S60 | Servidor: instructores sin menú · principal, en `nombres-en-el-mundo` | en marcha | commit: —
+- T24 | S60 | Servidor: instructores sin menú · principal, en `nombres-en-el-mundo` | hecha, pendiente de verificar | commit: e25a1e2
 - T25 | S61-S66 | Cliente: avisos, resurrección, vendedor, agua y medidas · escritor, en `personajes-en-pantalla` | en marcha | commit: —
 
 ## Log
