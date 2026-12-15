@@ -5,7 +5,7 @@
  "columns": 16,
  "line_height": 16,
  "base": 13,
- "chars": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~áéíóúüñÁÉÍÓÚÜÑ¿¡«»",
+ "chars": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~áéíóúüñÁÉÍÓÚÜÑ¿¡«»·…ºö",
  "widths": [
   0,
   4,
@@ -119,6 +119,10 @@
   8,
   4,
   8,
+  8,
+  4,
+  10,
+  7,
   8
  ],
  "advances": [
@@ -234,6 +238,10 @@
   7,
   3,
   7,
+  7,
+  3,
+  9,
+  6,
   7
  ]
 }

@@ -2,8 +2,8 @@
 
     python tools/art/gen_ui_font.py   # rewrites art/sprites/font/*.sprite and *.json
 
-The font is our own, drawn here glyph by glyph: 113 characters (printable
-ASCII plus the Spanish ones) in two sizes. Each size becomes:
+The font is our own, drawn here glyph by glyph: 117 characters (printable
+ASCII, the Spanish ones and the few others that the texts and credits use) in two sizes. Each size becomes:
 
   - art/sprites/font/<id>.sprite  one glyph sheet, a fixed grid of 16 x 16
     cells (16 columns x 8 rows), light glyph with a 1 px dark outline;
@@ -31,8 +31,8 @@ COLUMNS = 16
 ROWS = 8
 LIGHT, DARK = "ui_font.1", "ui_font.0"
 
-CHARSET = "".join(chr(c) for c in range(32, 127)) + "áéíóúüñÁÉÍÓÚÜÑ¿¡«»"
-assert len(CHARSET) == 113
+CHARSET = "".join(chr(c) for c in range(32, 127)) + "áéíóúüñÁÉÍÓÚÜÑ¿¡«»·…ºö"
+assert len(CHARSET) == 117
 
 
 def g(rows: str, top: int = 0) -> list[str]:
@@ -141,6 +141,9 @@ SMALL: dict[str, list[str]] = {
     "¿": g(".#.. .... .#.. ..#. ...# #..# .##.", top=2),
     "¡": g("# . # # # # #", top=2),
     "«": g(".#.# #.#. .#.#", top=3),
+    "·": g("#", top=4),
+    "…": g("#.#.#", top=6),
+    "º": g(".#. #.# .#. ... ###"),
     "dotless_i": g("# # # # #", top=2),
 }
 SMALL[">"] = mirror(SMALL["<"])
@@ -258,6 +261,9 @@ LARGE: dict[str, list[str]] = {
     "¿": g("..##.. ..##.. ...... ..##.. .##... ##.... ##.... ##..## .####.", top=3),
     "¡": g("## ## .. ## ## ## ## ## ##", top=3),
     "«": g("..#..# .##.## ##.##. .##.## ..#..#", top=4),
+    "·": g("## ##", top=5),
+    "…": g("##.##.## ##.##.##", top=8),
+    "º": g(".###. ##.## ##.## .###. ..... #####"),
     "dotless_i": g("## ## ## ## ## ## ##", top=3),
 }
 LARGE[">"] = mirror(LARGE["<"])
@@ -279,6 +285,7 @@ LARGE_ACCENTS = {
 COMPOSED = {
     "á": ("a", "acute"), "é": ("e", "acute"), "í": ("dotless_i", "acute"), "ó": ("o", "acute"),
     "ú": ("u", "acute"), "ü": ("u", "diaeresis"), "ñ": ("n", "tilde"),
+    "ö": ("o", "diaeresis"),
     "Á": ("A", "ACUTE"), "É": ("E", "ACUTE"), "Í": ("I", "ACUTE"), "Ó": ("O", "ACUTE"),
     "Ú": ("U", "ACUTE"), "Ü": ("U", "DIAERESIS"), "Ñ": ("N", "TILDE"),
 }
