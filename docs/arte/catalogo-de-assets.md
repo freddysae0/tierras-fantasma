@@ -458,7 +458,7 @@ Ocho huecos de equipo × cuatro tipos (tela, cuero, malla, placas). Cada combina
 | icon.quest_item | Objetos de misión (carta sellada, reliquia, diente, hueso, mechón de pelo) | 32×32 | 5 draw | 5 | 0.3 |
 | icon.trophy | Trofeo de batalla (fragmento de Brecha) | 32×32 | seal, veil | 2 | 0.1 |
 | icon.junk | Objetos sin valor (vasija rota, hueso, diente, trapo) | 32×32 | 4 draw | 4 | 0.1 |
-| icon.field | Equipo y suministros (dos bolsas, arco corto, dos hondas, jabalinas, mangual, alabarda, dos brazales, odre, ámbar, ceniza, caja de herramientas, hebilla, herradura, moneda recortada, cuenta y ungüento de corteza) | 32×32 | 19 draw | 19 | 0.1 |
+| icon.field | Equipo y suministros (dos bolsas, arco corto, dos hondas, jabalinas, mangual, alabarda, dos brazales, odre, ámbar, ceniza, caja de herramientas, hebilla, herradura, moneda recortada, cuenta, ungüento de corteza, empalizada de campaña y estandartes del Sello y del Velo) | 32×32 | 22 draw | 22 | 0.1 |
 
 ### 5.6 Habilidades, profesiones y sistema
 
@@ -618,14 +618,14 @@ Fuente **bitmap propia**, dibujada por Claude en estilo LPC (no se usan fuentes 
 | 2. Naturaleza | 88 | 163 |
 | 3. Construcciones | 159 | 574 |
 | 4. Criaturas (hojas) | 7 | 44 |
-| 5. Iconos | 237 | 528 |
+| 5. Iconos | 240 | 531 |
 | 6. Interfaz | 147 | 161 |
 | 7. Piezas de personaje (hojas) | 15 | 33 |
 | 8. Efectos (fotogramas) | 123 | 183 |
 | 9. Fuente (hojas) | 1 | 2 |
-| **Total** | **1.008** | **2.375** |
+| **Total** | **1.011** | **2.378** |
 
-**Estado (2026-12-15):** todo el catálogo está pintado, pulido y pasa el control de calidad (`python tools/art/catalog.py`: 2.375 de 2.375).
+**Estado (2026-12-15):** todo el catálogo está pintado, pulido y pasa el control de calidad (`python tools/art/catalog.py`: 2.378 de 2.378).
 
 Los totales los recalcula `python tools/art/catalog.py` a partir de las tablas; si no cuadran con este resumen, manda el script y se corrige el resumen.
 
