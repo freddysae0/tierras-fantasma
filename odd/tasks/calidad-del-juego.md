@@ -49,20 +49,23 @@ S18. Q1 · Errores al salir del mundo. `null::has_chunk` al cambiar de pantalla 
     Aceptación: ningún `ERROR` ni `WARNING` de Godot en una partida que entra, sale y vuelve a entrar.
 S20. Q1 · Nivel propio. Al subir a nivel 2, la barra dice "Nivel 2" y el marco sigue diciendo 1 (zonas1/zona-4).
     Aceptación: el marco y las demás ventanas cambian de nivel al subir, sin volver a entrar.
+S21. Q1 · Pase al reino, en el cliente. S6 descartó el servidor: si el cliente se para más de 10 s, vence su propio límite y tira una respuesta que ya había llegado.
+    Aceptación: si el pase da `status 0`, se pide otra vez, una sola; si vuelve a fallar, sale el mensaje de ahora. Nunca pasa de los 3 pases por minuto del servidor.
 
-### Arte (Codex, en `calidad-arte.md`)
+### Arte (en `calidad-arte.md`; desde el 2026-12-15 lo sigue un subagente de Claude)
 Humano y enano se distinguen poco en la creación de personaje. Las rocas salían como figura provisional gris: Codex ya lo tiene corregido sin commit en `world_object_view.gd`.
 
 ## Tasks
 - T1 | S1 | Piloto automático, entorno aislado, proceso y orden `/jugar` · principal | hecha | commit: cc5b22a
 - T2 | S2 | Vueltas del bucle · principal, escritores y verificador | pendiente | commit: —
-- T3 | S3-S6, S19 | Servidor · escritor | pendiente | commit: —
+- T3 | S3-S6, S19 | Servidor · escritor | hecha, falta verla en el juego | commit: —
 - T4 | S7-S11 | Cliente: interfaz y textos · escritor | pendiente | commit: —
 - T5 | S12-S14 | Cliente: movimiento · escritor | pendiente | commit: —
-- T6 | S15-S18, S20 | Cliente: mundo y errores · escritor | pendiente | commit: —
+- T6 | S15-S18, S20, S21 | Cliente: mundo y errores · escritor | pendiente | commit: —
 
 ## Log
 L1. Petición original, palabra por palabra: "Mira, tienes una herramienta dentro de las tools en la carpeta que se llama Shots. Está dentro del archivo del client.ps1. Y básicamente con esto puedes sacar capturas de cada pantalla. Así puedes ver lo que realmente está mal, feo o roto, y lo que realmente está bien. Entonces, la idea sería que tú puedas dar la orden de jugar en cualquier momento, puedas jugar una sesión sin mí y detectar todo lo que está mal. El bucle sería el siguiente: miras las capturas de todo lo que pasó una vez que ya le diste a jugar y estuviste jugando. Luego apuntas cada cosa fea, rota o que esté mal siguiendo el criterio de aceptación. Luego clasificas siguiendo el patrón de diseño ODD, que es el que tenemos en el repo. Básicamente lo que se pueda, o sea, lo pequeño se arregla directo, lo grande se documenta y se arregla mediante SSD. Para arreglar cualquier cosa que veas que esté rota, haces test primero y luego commit pequeño. Luego, el verificador debería volver a mirar. ¿Cumple la vara de medir? Si no, vuelve hacia el punto 1, que sería revisar las capturas. Quiero que te encargues de crear el bucle, el loop. Los criterios de aceptación los tienes arriba, lo acabas de crear tú. Puedes usar mi computadora, todo lo que tú quieras. Y solo vas a parar cuando cumplas con los criterios de aceptación. Ahora, para hacer este trabajo vamos a usar subagentes. Vamos a tener un subagente para el servidor, un subagente para el cliente y uno para el arte. Pero este del arte se va a encargar Codex. Así que tú no te preocupes por ese."
 L2. Línea base (2026-12-15, 1c78bd1): cliente, 122 de 126 tests pasan, 2 fallan (alias de Python de la Microsoft Store; movimiento v2) y 2 pendientes. Los dos fallos se arreglan con `py` y al fusionar `feature/esqueleto-del-cliente`.
 L3. Vuelta 1 (2026-12-15): `prueba3` (3 min, 65 capturas). Q1 no, Q2 no, Q3 no, Q4 a medias (zona humana 1-4), Q5 no, Q6 sí en servidor (2/2). Se trabaja en un worktree porque Codex edita el checkout principal.
 L4. `zonas1` (8 zonas, 45 s cada una): criaturas de nivel 1 a 5 en 7 zonas, dentro de 1-10. Falta Frislanda (enanos): no entró por S6.
+L5. T3 cerrada con 725 tests del servidor en verde. S6 no es del servidor: 200 ciclos de registro, login, reinos y pase sin fallos (pase más lento, 35 ms); congelar el cliente 10,2 s reproduce la misma huella. Sin demostrar qué paró al cliente en zonas1/zona-2. Los personajes ya creados no reciben el equipo inicial: solo se da en el primer login.
