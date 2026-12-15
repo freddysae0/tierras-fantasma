@@ -155,7 +155,7 @@ Humano y enano se distinguen poco en la creación de personaje. Las rocas salía
 - T19 | S50, S51, S54 | Cliente: lista de personajes · escritor, en `personajes-en-pantalla` | hecha, pendiente de verificar | commit: e557536, 0d3e80c, da4f4ab
 - T20 | S52, S53 | Servidor: instructores de armas y derecho al botín · escritor, en `nombres-en-el-mundo` | hecha, pendiente de verificar | commit: d6df6fe, ca3d3d7
 - T21 | S55 | Servidor: datos rotos · escritor, en `nombres-en-el-mundo` | hecha, pendiente de verificar | commit: c391358
-- T22 | S56-S58 | Cliente: chat, dinero y orilla · escritor, en `personajes-en-pantalla` | pendiente | commit: —
+- T22 | S56-S58 | Cliente: chat, dinero y orilla · escritor, en `personajes-en-pantalla` | hecha, pendiente de verificar | commit: 7ffff41, 3658408
 - T23 | S59 | Arte: iconos de los suministros · escritor, en `nombres-en-el-mundo` | pendiente | commit: —
 
 ## Log
@@ -181,3 +181,4 @@ L19. T19 (2026-12-15): S50 y S51 hechas; el camino del instructor funciona en el
 L20. T20 (2026-12-15): 766 tests del servidor en verde. Un test nuevo con los datos reales busca referencias rotas entre sistemas; encontró las de S55.
 L21. T21 (2026-12-15): 768 tests del servidor en verde. Fuera de este bucle, los suministros de Brecha como funcionalidad: el cliente no deja aportarlos, cuatro no se pueden conseguir y faltan sus iconos (`icon.field@palisade`, `@banner_seal` y `@banner_veil`).
 L22. Partida de 10 min con todo junto (b505cdb, 2026-12-15): sin errores, avisos ni caídas. No vale como Q1: el piloto murió con el botín abierto y pasó unos 3 min muerto sin moverse. 52 de 4508 fotogramas quietos andando; 7 parones de 50 a 65 ms, todos al aparecer en el cementerio. Salen S56-S58. Los nombres del vendedor tardan 1-2 s la primera vez por el límite de 20 consultas por segundo de 09: se acepta.
+L23. Las 8 zonas iniciales con todo junto (b505cdb): 8 de 8 sin problemas, avisos ni parones de más de 50 ms; criaturas vistas de nivel 1 a 10, sin arte que falte. Mejora apuntada: el retrato es el mismo para toda la raza y no se parece al personaje.
