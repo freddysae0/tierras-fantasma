@@ -11,7 +11,7 @@ Proyecto Godot 4.7 en GDScript. Solo dibuja, anima, lee la entrada y enseña la 
 | `tools/client.ps1 check` | Importa el proyecto y comprueba que los opcodes generados están al día | No |
 | `tools/client.ps1 test` | Ejecuta los tests (GUT) | No |
 | `tools/client.ps1 run -- --mock` | Abre el juego con el servidor simulado | Sí |
-| `tools/client.ps1 shots [carpeta]` | Abre el juego en el segundo monitor, sin sonido, y guarda una captura de cada pantalla | Sí |
+| `tools/client.ps1 shots [carpeta]` | Abre el juego en el monitor principal, sin sonido, y guarda una captura de cada pantalla | Sí |
 
 Antes de abrir una ventana, pregunta: el autor puede estar usando el ordenador.
 
