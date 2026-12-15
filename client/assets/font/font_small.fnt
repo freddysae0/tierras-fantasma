@@ -1,7 +1,7 @@
 info face="Tierras Fantasma Small" size=12 bold=0 italic=0 charset="" unicode=1 stretchH=100 smooth=0 aa=1 padding=0,0,0,0 spacing=0,0 outline=0
-common lineHeight=12 base=11 scaleW=256 scaleH=128 pages=1 packed=0 alphaChnl=0 redChnl=0 greenChnl=0 blueChnl=0
+common lineHeight=12 base=11 scaleW=256 scaleH=144 pages=1 packed=0 alphaChnl=0 redChnl=0 greenChnl=0 blueChnl=0
 page id=0 file="font_small.png"
-chars count=117
+chars count=135
 char id=32 x=0 y=0 width=0 height=0 xoffset=0 yoffset=0 xadvance=3 page=0 chnl=15
 char id=33 x=16 y=0 width=3 height=16 xoffset=0 yoffset=0 xadvance=2 page=0 chnl=15
 char id=34 x=32 y=0 width=5 height=16 xoffset=0 yoffset=0 xadvance=4 page=0 chnl=15
@@ -119,4 +119,22 @@ char id=183 x=16 y=112 width=3 height=16 xoffset=0 yoffset=0 xadvance=2 page=0 c
 char id=8230 x=32 y=112 width=7 height=16 xoffset=0 yoffset=0 xadvance=6 page=0 chnl=15
 char id=186 x=48 y=112 width=5 height=16 xoffset=0 yoffset=0 xadvance=4 page=0 chnl=15
 char id=246 x=64 y=112 width=6 height=16 xoffset=0 yoffset=0 xadvance=5 page=0 chnl=15
+char id=215 x=80 y=112 width=5 height=16 xoffset=0 yoffset=0 xadvance=4 page=0 chnl=15
+char id=8212 x=96 y=112 width=9 height=16 xoffset=0 yoffset=0 xadvance=8 page=0 chnl=15
+char id=8593 x=112 y=112 width=7 height=16 xoffset=0 yoffset=0 xadvance=6 page=0 chnl=15
+char id=8595 x=128 y=112 width=7 height=16 xoffset=0 yoffset=0 xadvance=6 page=0 chnl=15
+char id=231 x=144 y=112 width=6 height=16 xoffset=0 yoffset=0 xadvance=5 page=0 chnl=15
+char id=224 x=160 y=112 width=6 height=16 xoffset=0 yoffset=0 xadvance=5 page=0 chnl=15
+char id=232 x=176 y=112 width=6 height=16 xoffset=0 yoffset=0 xadvance=5 page=0 chnl=15
+char id=236 x=192 y=112 width=4 height=16 xoffset=0 yoffset=0 xadvance=3 page=0 chnl=15
+char id=242 x=208 y=112 width=6 height=16 xoffset=0 yoffset=0 xadvance=5 page=0 chnl=15
+char id=249 x=224 y=112 width=6 height=16 xoffset=0 yoffset=0 xadvance=5 page=0 chnl=15
+char id=239 x=240 y=112 width=5 height=16 xoffset=0 yoffset=0 xadvance=4 page=0 chnl=15
+char id=199 x=0 y=128 width=7 height=16 xoffset=0 yoffset=0 xadvance=6 page=0 chnl=15
+char id=192 x=16 y=128 width=7 height=16 xoffset=0 yoffset=0 xadvance=6 page=0 chnl=15
+char id=200 x=32 y=128 width=6 height=16 xoffset=0 yoffset=0 xadvance=5 page=0 chnl=15
+char id=204 x=48 y=128 width=5 height=16 xoffset=0 yoffset=0 xadvance=4 page=0 chnl=15
+char id=210 x=64 y=128 width=7 height=16 xoffset=0 yoffset=0 xadvance=6 page=0 chnl=15
+char id=217 x=80 y=128 width=7 height=16 xoffset=0 yoffset=0 xadvance=6 page=0 chnl=15
+char id=207 x=96 y=128 width=5 height=16 xoffset=0 yoffset=0 xadvance=4 page=0 chnl=15
 kernings count=0

@@ -44,7 +44,7 @@ T11 | S5 | Distinguir humano y enano | escritor | verificada | b75ac4f
 
 T12 | S6-S9 | Corregir lo rechazado en la pasada 1 | escritor | hecha, pendiente de T6
 
-T13 | S10 | Completar las fuentes | escritor | abierta
+T13 | S10 | Completar las fuentes | escritor | hecha, pendiente de T6
 
 ## Log
 
@@ -111,3 +111,7 @@ Sin mirar todavía: edificios de elfos, gnomos, trolls, goblins y no muertos, mu
 - **S8.** `·`, `ö`, `…` y `º` en las dos fuentes. Godot se cierra a veces al importarlas (1 de 10, también con las anteriores).
 - **S9.** Frente y espalda de rata, cuervo, víbora y cangrejo en `gen_mobs_drawn.py`; caléndula propia. `test_small_fronts`: 113 fallos y 1 error, después OK. La más floja es la víbora de perfil nadando.
 - 46 tests de arte OK. `lpc_import.py` ejecutado entero sin red: el enano no cambia. Sin comprobar en partida real.
+
+### L9 · T13 (2026-12-15)
+
+18 glifos más en las dos fuentes (135): `× — ↑ ↓`, `ç à è ì ò ù ï` y sus mayúsculas, porque el servidor pone en mayúscula la primera letra del nombre (R9). Corrige a S10: las letras admitidas no están en `names.json`, sino en `names.cpp` (R8). El test las lee de ahí y recorre también los textos del código del cliente. `test_font`: 2 fallos, después OK. Los 117 glifos anteriores no cambian. Arte: 47 tests OK. Sin comprobar en partida real.

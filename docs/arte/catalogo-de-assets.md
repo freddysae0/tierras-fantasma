@@ -597,15 +597,15 @@ Animaciones cortas (4 a 8 fotogramas a 12 fps), con colores luminosos pero sin n
 
 Fuente **bitmap propia**, dibujada por Claude en estilo LPC (no se usan fuentes de terceros, ni siquiera OFL). La usan todos los textos del cliente: menús, chat, nombres sobre los personajes y tooltips.
 
-- **Caracteres (117):** los 95 imprimibles de ASCII más `á é í ó ú ü ñ Á É Í Ó Ú Ü Ñ ¿ ¡ « » · … º ö` (la `ö`, por los autores de los créditos).
+- **Caracteres (135):** los 95 imprimibles de ASCII más `á é í ó ú ü ñ Á É Í Ó Ú Ü Ñ ¿ ¡ « » · … º ö × — ↑ ↓ ç à è ì ò ù ï Ç À È Ì Ò Ù Ï`. La `ö` es por los autores de los créditos; las últimas, por las letras que admite un nombre de personaje ([R8 y R9](../sistemas/02-personajes.md)).
 - **Fuente de los datos:** una hoja de glifos por tamaño en `art/sprites/font/` (un `.sprite` con todos los glifos en una rejilla fija) y un archivo con el orden de los caracteres y el ancho de cada uno (fuente proporcional).
 - **Salida:** **BMFont** en texto (`.fnt`) + PNG, que Godot 4 importa directamente como `FontFile`. Lo genera `tools/art/`.
 - Colores: glifo claro con contorno oscuro de 1 px (legible sobre el mundo y sobre los paneles); el color final lo pone Godot con `modulate`.
 
 | id | Qué es | Tamaño | Variantes | Uds | Versión |
 |---|---|---|---|---|---|
-| ui.font_small | Fuente pequeña: chat, nombres, tooltips, barras (altura de línea 12 px, mayúsculas de 7 px) | 16×16 por celda | 117 glifos | 1 | 0.1 |
-| ui.font_large | Fuente grande: títulos de ventana, pantalla de inicio, crónica (altura de línea 16 px, mayúsculas de 10 px) | 16×16 por celda | 117 glifos | 1 | 0.2 |
+| ui.font_small | Fuente pequeña: chat, nombres, tooltips, barras (altura de línea 12 px, mayúsculas de 7 px) | 16×16 por celda | 135 glifos | 1 | 0.1 |
+| ui.font_large | Fuente grande: títulos de ventana, pantalla de inicio, crónica (altura de línea 16 px, mayúsculas de 10 px) | 16×16 por celda | 135 glifos | 1 | 0.2 |
 
 
 ---
