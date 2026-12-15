@@ -4,6 +4,8 @@ Capas del [Universal LPC Spritesheet Character Generator](https://github.com/Lib
 
 **Cambios:** las hojas de `lpc/dwarf/` (cuerpo, cabeza, pelo y ropa de enano) son versiones modificadas de las de esta lista: más bajas y anchas. Las genera `tools/art/gen_char_dwarf.py`, con los mismos autores y licencias.
 
+**Cambios:** `body_zombie_male` es `body/bodies/zombie` con los colores de la piel base. `body_zombie_female` es `body/bodies/female`, con las luces más oscuras y las heridas de `body/bodies/zombie`. Los genera `tools/art/gen_char_undead.py`, con los mismos autores y licencias.
+
 ## beards/beard/medium
 - **Licencia usada:** OGA-BY 3.0
 - **Autores:** ElizaWy

@@ -17,7 +17,8 @@ For every layer in art/lpc/selection.json it:
      licence used, links) and art/lpc/manifest.json for the client.
 
 Our own character pieces (char.*) are added to the same manifest. The dwarf
-sheets (gen_char_dwarf.py) are derived from these ones.
+sheets (gen_char_dwarf.py) and the undead bodies
+(gen_char_undead.py) are derived from these ones.
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ from pathlib import Path
 from PIL import Image
 
 from gen_char_dwarf import add_dwarf_layers
+from gen_char_undead import make_undead_bodies
 from sprite import REPO
 
 LPC = REPO / "art" / "lpc"
@@ -41,6 +43,9 @@ ROW_OF = {"spellcast": 0, "thrust": 4, "walk": 8, "slash": 12, "shoot": 16, "hur
 # CC-BY asks to say what was changed.
 DWARF_NOTE = ("**Cambios:** las hojas de `lpc/dwarf/` (cuerpo, cabeza, pelo y ropa de enano) son versiones modificadas de las de esta lista: "
               "más bajas y anchas. Las genera `tools/art/gen_char_dwarf.py`, con los mismos autores y licencias.")
+UNDEAD_NOTE = ("**Cambios:** `body_zombie_male` es `body/bodies/zombie` con los colores de la piel base. `body_zombie_female` es "
+               "`body/bodies/female`, con las luces más oscuras y las heridas de `body/bodies/zombie`. Los genera `tools/art/gen_char_undead.py`, con los mismos "
+               "autores y licencias.")
 ALLOWED = ("CC0", "CC-BY 3.0", "CC-BY 4.0", "OGA-BY 3.0", "OGA-BY 4.0")
 
 
@@ -155,6 +160,8 @@ def main() -> int:
         for credit, licence in credits:
             credit_rows[credit["file"]] = (credit, licence)
 
+    make_undead_bodies()
+
     # our own pieces (walk only for now; exported by tools/art/export.py)
     for piece in selection["our_pieces"]:
         types = [piece["body_type"]] if piece["body_type"] >= 0 else [0, 1]
@@ -200,7 +207,7 @@ def main() -> int:
     lines = ["# Créditos de los personajes LPC", "",
              "Capas del [Universal LPC Spritesheet Character Generator](https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator), "
              "usadas bajo la licencia indicada en cada una (solo CC0, CC-BY u OGA-BY). Generado por `tools/art/lpc_import.py`.", "",
-             DWARF_NOTE, ""]
+             DWARF_NOTE, "", UNDEAD_NOTE, ""]
     for file, (credit, licence) in sorted(credit_rows.items()):
         lines.append(f"## {file}")
         lines.append(f"- **Licencia usada:** {licence}")
