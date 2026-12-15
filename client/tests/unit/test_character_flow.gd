@@ -226,3 +226,112 @@ func test_expired_session_sends_back_to_login() -> void:
 	watch_signals(realms)
 	await realms.refresh()
 	assert_signal_emitted(realms, "session_expired")
+
+
+# --- S50: the list always arrives in the end ------------------------------------------
+
+## Answers from the simulated server for [param seconds], as in the game.
+func _pump_for(seconds: float) -> void:
+	var until := Time.get_ticks_msec() + int(seconds * 1000)
+	while Time.get_ticks_msec() < until:
+		world.poll()
+		await get_tree().process_frame
+
+
+## Counts the requests for the list; [param answer] gets the number of each one
+## and says how many times the server answers it.
+func _count_requests(answer: Callable) -> Array:
+	var asked: Array = []
+	server.overrides[Opcodes.CMSG_CHAR_ENUM] = func(_fields: Dictionary, conn: Dictionary) -> Array:
+		asked.append(Time.get_ticks_msec())
+		var replies: Array = []
+		for i in answer.call(asked.size()):
+			replies.append([Opcodes.SMSG_CHAR_ENUM, server._char_enum(conn)])
+		return replies
+	return asked
+
+
+func test_a_dropped_list_request_is_repeated_until_it_arrives() -> void:
+	await _join_realm()
+	var asked := _count_requests(func(n: int) -> int: return 1 if n == 3 else 0)
+	var select := CharacterSelectController.new(world)
+	await select.refresh()
+	await _pump_for(7.0)
+	assert_eq(select.characters.size(), 2)
+	assert_eq(asked.size(), 3, "repeated until it arrives, and no more")
+	for i in range(1, asked.size()):
+		assert_gt(asked[i] - asked[i - 1], 2000, "the limit of the server (02) is respected")
+
+
+## After a stall the next frame is so long that a timer just started runs out early.
+func test_a_stall_neither_stops_the_requests_nor_brings_them_together() -> void:
+	await _join_realm()
+	var asked := _count_requests(func(n: int) -> int: return 1 if n == 3 else 0)
+	var first := CharacterSelectController.new(world)
+	await first.refresh()
+	first = null
+	await get_tree().process_frame
+	var select := CharacterSelectController.new(world)  # as when coming back to the screen
+	OS.delay_msec(900)
+	select.refresh()
+	OS.delay_msec(900)
+	await _pump_for(2.0)
+	assert_eq(asked.size(), 2)
+	await get_tree().process_frame
+	OS.delay_msec(2300)
+	await _pump_for(3.0)
+	assert_eq(select.characters.size(), 2)
+	for i in range(1, asked.size()):
+		assert_gt(asked[i] - asked[i - 1], 2000, "request %d" % i)
+
+
+func test_a_stall_before_the_request_does_not_stop_the_next_ones() -> void:
+	await _join_realm()
+	_count_requests(func(n: int) -> int: return 1 if n == 2 else 0)
+	var select := CharacterSelectController.new(world)
+	OS.delay_msec(2300)
+	await select.refresh()
+	await _pump_for(3.0)
+	assert_eq(select.characters.size(), 2)
+
+
+func test_a_second_answer_does_not_change_the_list_again() -> void:
+	await _join_realm()
+	_count_requests(func(_n: int) -> int: return 2)
+	var select := CharacterSelectController.new(world)
+	var got: Array = []
+	select.characters_received.connect(func(list: Array, _last: int) -> void: got.append(list))
+	await select.refresh()
+	_pump()
+	assert_eq(got.size(), 1, "it would undo the selection of the player")
+
+
+func test_the_list_is_not_asked_for_once_the_screen_is_gone() -> void:
+	await _join_realm()
+	var asked := _count_requests(func(_n: int) -> int: return 0)
+	var select := CharacterSelectController.new(world)
+	await select.refresh()
+	select = null
+	await _pump_for(2.5)
+	assert_eq(asked.size(), 1)
+
+
+func test_enter_without_a_list_does_nothing() -> void:
+	await _join_realm()
+	var select := CharacterSelectController.new(world)
+	var sent_before: int = world.packets_sent
+	select.enter({})
+	assert_false(select.busy)
+	assert_eq(world.packets_sent, sent_before)
+
+
+func test_the_enter_button_waits_for_the_list() -> void:
+	await _join_realm()
+	_count_requests(func(_n: int) -> int: return 0)
+	var before: Transport = Game.world
+	Game.world = world
+	var screen: Node = load("res://screens/character_select/character_select.tscn").instantiate()
+	add_child(screen)
+	assert_true(screen._enter.disabled)
+	screen.free()
+	Game.world = before
