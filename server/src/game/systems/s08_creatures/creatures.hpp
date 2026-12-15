@@ -164,6 +164,7 @@ private:
     // creature_ai.cpp
     void update_ai(Creature& creature, CreatureState& state, float dt);
     bool is_asleep(Creature& creature, CreatureState& state);
+    bool is_displaced(const Creature& creature, const CreatureState& state) const;
     void check_threat(Creature& creature, CreatureState& state);
     void attacked_by(Creature& creature, CreatureState& state, Entity& attacker);
     void check_aggro(Creature& creature, CreatureState& state);
@@ -180,6 +181,7 @@ private:
     enum class Step { moving, arrived, blocked };
     // `keep_dry`: a step from dry land into water counts as blocked.
     Step step_towards(Creature& creature, float x, float y, float speed, float dt, float stop, bool keep_dry = false);
+    Step step_home(Creature& creature, const CreatureState& state, float speed, float dt);
     bool line_of_sight(const Position& from, const Position& to) const;
     bool unit_alive(const Entity& unit) const;
     float health_pct(const Entity& unit) const;

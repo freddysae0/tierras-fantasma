@@ -113,6 +113,13 @@ bool Combat::can_attack(const Entity& attacker, const Entity& victim) const {
             return false;
         }
     }
+    // Nor the spirit healer (07): a graveyard without her is of no use to the dead.
+    if (is_creature(victim)) {
+        if (const auto* creatures = world_.services().get<ICreatures>();
+            creatures && creatures->has_npc_flag(static_cast<const Creature&>(victim), NpcFlag::spirit_healer)) {
+            return false;
+        }
+    }
 
     if (is_player(attacker) && is_player(victim)) {
         const auto& a = static_cast<const Player&>(attacker);

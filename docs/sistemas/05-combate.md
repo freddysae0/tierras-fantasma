@@ -85,7 +85,7 @@ El movimiento es libre (decisión de 2026-12-08): las unidades tienen una **posi
 - Constantes en `server/data/s05_combat/combat_config.json`; semilla del generador en `Combat.RandomSeed` (`server/config/worldserver.d/s05_combat.conf.dist`).
 - Hechos en v0.1: selección, ataque automático (cuerpo a cuerpo y disparo con arma a distancia), alcance de borde a borde con margen si el objetivo se mueve, tabla de ataque de una tirada, armadura, estado de combate (5 s), amenaza (daño, curación, 10 %/30 %), tap y JcJ por zona con protección de novato (ambos de nivel ≥ 10, facciones distintas e `IZones::pvp_allowed`).
 - Pendiente: habilidades, GCD, cola, lanzamientos e interrupciones (06), resistencias, línea de visión, bandera JcJ voluntaria (`CMSG_TOGGLE_PVP`), dos armas, `SMSG_THREAT_UPDATE`, desconexión en combate (20 s) y los eventos `combat.encounter_end`.
-- Criaturas contra jugadores: sin facción (monstruos) son atacables por todos; con facción, solo por la contraria.
+- Criaturas contra jugadores: sin facción (monstruos) son atacables por todos; con facción, solo por la contraria. A la plañidera (`SPIRIT_HEALER`, 07) no la puede atacar nadie: `SWING_CANT_ATTACK` al golpear y `SPELL_FAILED_BAD_TARGET` con un hechizo hostil; los de área la dejan fuera.
 - **Criatura que evade (08, R11):** es inmune. Ni daño, ni amenaza, ni derecho de botín, y nadie entra en combate por intentarlo. Pedir el ataque da `SWING_CANT_ATTACK`; un ataque automático en marcha se para con ese mismo aviso y hay que volver a pedirlo.
 
 ## Requisitos

@@ -5,6 +5,7 @@
 //   progress, no path, no target--> evade (immune, back home x1.5, healed)
 //   combat --health below flee_health_pct (once)--> flee (6 s) --> combat
 //   passive: idle --attacked--> flee (until 6 s without a hit) --> idle, no threat
+//   idle and displaced: one that does not wander walks back to its place
 //
 // Movement is a straight line checked with ITerrain::is_walkable (the spec's
 // A* is for later) and goes through IVisibility::relocate, so 21 tells the
@@ -129,7 +130,7 @@ void CreaturesService::update_ai(Creature& creature, CreatureState& state, float
         case AiState::idle:
             check_threat(creature, state);
             if (state.state != AiState::idle) return;  // it acts from the next tick on
-            if (is_asleep(creature, state)) return;
+            if (is_asleep(creature, state) && !is_displaced(creature, state)) return;
             check_aggro(creature, state);
             if (state.state == AiState::idle) update_idle(creature, state, dt);
             break;
@@ -150,6 +151,12 @@ bool CreaturesService::is_asleep(Creature& creature, CreatureState& state) {
     }
     if (!state.asleep) metrics().increment("creatures.awake_ticks");
     return state.asleep;
+}
+
+// One that does not wander has a place of its own (an NPC at its post), and has
+// to be back there even if nobody is looking.
+bool CreaturesService::is_displaced(const Creature& creature, const CreatureState& state) const {
+    return state.movement != MovementType::wander && centre_distance(creature.position, state.home) > 0.05f;
 }
 
 // Misses and taunts add threat without a DamageDealt: whoever is on the table
@@ -222,6 +229,10 @@ void CreaturesService::check_aggro(Creature& creature, CreatureState& state) {
 }
 
 void CreaturesService::update_idle(Creature& creature, CreatureState& state, float dt) {
+    if (is_displaced(creature, state)) {
+        step_home(creature, state, state.tmpl->speed_run, dt);
+        return;
+    }
     if (state.movement != MovementType::wander) return;
     const auto now = world_.now_ms();
     if (!state.wander_to) {
@@ -372,7 +383,7 @@ void CreaturesService::update_flee(Creature& creature, CreatureState& state, flo
             // Nobody is after it: off the threat table, or both would stay in
             // combat forever (05, R19). Not an evade: it can be hunted again.
             if (auto* combat = world_.services().get<ICombat>()) combat->clear_threat(creature);
-            state.state = AiState::idle;  // it wanders back to its home little by little
+            state.state = AiState::idle;  // and back home: strolling, or straight if it does not wander
             state.next_wander_ms = world_.now_ms() + 2000;
         } else {
             state.state = AiState::combat;
@@ -414,19 +425,20 @@ void CreaturesService::evade(Creature& creature, CreatureState& state, const cha
     world_.events().publish(CreatureEvaded{creature.guid(), creature.entry});
 }
 
-void CreaturesService::update_evade(Creature& creature, CreatureState& state, float dt) {
-    const float speed = state.tmpl->speed_run * settings_.evade_speed_mult;
-    auto step = step_towards(creature, state.home.x, state.home.y, speed, dt, 0.05f);
-    if (step == Step::blocked) {
-        // The straight line home is blocked: put it back (it is immune anyway).
-        if (auto* visibility = world_.services().get<IVisibility>()) {
-            visibility->relocate(creature, state.home);
-        } else {
-            creature.position = state.home;
-        }
-        step = Step::arrived;
+// In a straight line; if it is blocked, it is put back.
+CreaturesService::Step CreaturesService::step_home(Creature& creature, const CreatureState& state, float speed, float dt) {
+    const auto step = step_towards(creature, state.home.x, state.home.y, speed, dt, 0.05f);
+    if (step != Step::blocked) return step;
+    if (auto* visibility = world_.services().get<IVisibility>()) {
+        visibility->relocate(creature, state.home);
+    } else {
+        creature.position = state.home;
     }
-    if (step != Step::arrived) return;
+    return Step::arrived;
+}
+
+void CreaturesService::update_evade(Creature& creature, CreatureState& state, float dt) {
+    if (step_home(creature, state, state.tmpl->speed_run * settings_.evade_speed_mult, dt) != Step::arrived) return;
     // What it was dealt on the way does not count either (R11).
     if (auto* combat = world_.services().get<ICombat>()) combat->clear_threat(creature);
     if (auto* stats = world_.services().get<IUnitStats>()) {
