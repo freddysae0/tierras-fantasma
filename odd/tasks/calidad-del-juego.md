@@ -109,6 +109,12 @@ S48. Q3 · Al recibir un golpe, el destello rojo vuelve color carne la ropa clar
     Aceptación: el golpe se nota y la ropa se sigue viendo como ropa, con todas las prendas iniciales y tonos de piel.
 S49. Q3 · El destello de botín se dibuja sobre la cabeza del jugador que está delante del cadáver.
     Aceptación: se ve sobre el cadáver (S37) y no sobre quien está delante.
+S50. Q1 · Con el ordenador muy cargado, la lista de personajes puede no llegar nunca: el servidor descarta la petición si llega a menos de 2 s de la anterior y el cliente no la repite. Pulsar "Entrar" antes de que llegue da un error de script.
+    Aceptación: si la lista no llega, el cliente la vuelve a pedir hasta tenerla, sin saltarse el límite del servidor; "Entrar" sin lista no da error.
+S51. Q1 · Al perder la conexión se vuelve al login, pero `cliente.md` promete un reintento automático que no existe.
+    Aceptación: el documento dice lo que hace el juego. El reintento queda como funcionalidad aparte.
+S52. Q1 · Nadie puede aprender habilidades: los instructores de armas (criaturas 104 y 114) apuntan a listas de hechizos que no existen, así que "Quiero aprender" no abre nada.
+    Aceptación: cada instructor de armas enseña a quien le habla las habilidades de su propia clase, en las 10 clases. Un `trainer_id` sin lista impide arrancar el servidor. En el juego, la ventana se abre, se aprende, se cobra y la habilidad se puede usar; si no se puede aprender todavía, se ve por qué.
 
 ### Arte (en `calidad-arte.md`; desde el 2026-12-15 lo sigue un subagente de Claude)
 Humano y enano se distinguen poco en la creación de personaje. Las rocas salían como figura provisional gris: Codex ya lo tiene corregido sin commit en `world_object_view.gd`.
@@ -130,8 +136,10 @@ Humano y enano se distinguen poco en la creación de personaje. Las rocas salía
 - T11 | S32 | Cliente: tu cadáver en el suelo y en el minimapa · escritor, en `personajes-en-pantalla` | cumple en tierra, en el agua no (S46) | commit: —
 - T13 | S34, S35 | Cliente: fuente del mundo y color de los muertos · escritor, en `personajes-en-pantalla` | verificada en parte (L15), falta verla en la partida final | commit: —
 - T14 | S37, S38 | Cliente: destello de botín e iconos de la barra · escritor, en `personajes-en-pantalla` | verificada en parte (L15), falta verla en la partida final | commit: —
-- T16 | S39-S41 | Cliente: entrada colgada, parones al abrir ventanas y menú al morir · escritor | pendiente | commit: —
+- T16 | S39-S41 | Cliente: entrada colgada, parones al abrir ventanas y menú al morir · escritor | hecha, pendiente de verificar | commit: 9d84fe5, 434f77f
 - T18 | S45-S49 | Cliente: nombres, agua, textos y destellos en el mundo · escritor, en el worktree `nombres-en-el-mundo` | hecha, pendiente de verificar | commit: 7296cf0, a5417c8, 8665584
+- T19 | S50, S51 | Cliente: lista de personajes · escritor, en `personajes-en-pantalla` | pendiente | commit: —
+- T20 | S52 | Servidor: instructores de armas · escritor, en `nombres-en-el-mundo` | pendiente | commit: —
 
 ## Log
 L1. Petición original, palabra por palabra: "Mira, tienes una herramienta dentro de las tools en la carpeta que se llama Shots. Está dentro del archivo del client.ps1. Y básicamente con esto puedes sacar capturas de cada pantalla. Así puedes ver lo que realmente está mal, feo o roto, y lo que realmente está bien. Entonces, la idea sería que tú puedas dar la orden de jugar en cualquier momento, puedas jugar una sesión sin mí y detectar todo lo que está mal. El bucle sería el siguiente: miras las capturas de todo lo que pasó una vez que ya le diste a jugar y estuviste jugando. Luego apuntas cada cosa fea, rota o que esté mal siguiendo el criterio de aceptación. Luego clasificas siguiendo el patrón de diseño ODD, que es el que tenemos en el repo. Básicamente lo que se pueda, o sea, lo pequeño se arregla directo, lo grande se documenta y se arregla mediante SSD. Para arreglar cualquier cosa que veas que esté rota, haces test primero y luego commit pequeño. Luego, el verificador debería volver a mirar. ¿Cumple la vara de medir? Si no, vuelve hacia el punto 1, que sería revisar las capturas. Quiero que te encargues de crear el bucle, el loop. Los criterios de aceptación los tienes arriba, lo acabas de crear tú. Puedes usar mi computadora, todo lo que tú quieras. Y solo vas a parar cuando cumplas con los criterios de aceptación. Ahora, para hacer este trabajo vamos a usar subagentes. Vamos a tener un subagente para el servidor, un subagente para el cliente y uno para el arte. Pero este del arte se va a encargar Codex. Así que tú no te preocupes por ese."
@@ -150,3 +158,4 @@ L13. Segunda verificación del servidor (2026-12-15, 603a0b0): cumplen S3, S4, S
 L14. Con todo junto (aa2fdce): cliente, 247 de 249 y 2 pendientes; arte, 58 de 58.
 L15. Tercera verificación del arte (aa2fdce): los dibujos se aceptan (S1-S13 de `calidad-arte.md`). En pantalla cumplen S22-S25, S27, S34, S35, S37 y S38 en lo visto; S32 y S23 fallan en el agua (S46). Sin juzgar: el patinaje en movimiento (S26) y la transición del espíritu. En partida real de 5 min, sin huecos ni figuras provisionales.
 L16. T17 (2026-12-15): 759 tests del servidor en verde. Fuera de este bucle, pendiente de tarea propia: las ralentizaciones no hacen nada, porque nadie consulta `AuraModifier::speed_pct` fuera del 06 (afecta al servidor y a la predicción del cliente). Tampoco se enseñan en el juego la ropa y el arma equipadas, los edificios ni los efectos de hechizos.
+L17. T16 (2026-12-15): la entrada se colgaba porque solo el hilo principal atendía la red; si se paraba más de 5 s, el servidor echaba al jugador sin que el cliente lo supiera. 50 de 50 entradas seguidas contra el servidor real. Decisión de S52: hay un solo instructor de armas por aldea, así que enseña la clase de quien le habla, en vez de poner uno por clase como WoW. Cumple R5 de 06.
