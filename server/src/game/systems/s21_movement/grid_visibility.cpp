@@ -403,6 +403,7 @@ Packet GridVisibility::object_create(const Entity& entity) const {
         if (auto* creatures = world_.services().get<ICreatures>()) {
             if (const auto* info = creatures->info(creature->entry)) {
                 name = info->name;
+                appearance = info->appearance;
                 if (info->npc_flags != 0) type = static_cast<std::uint8_t>(ObjectType::OBJECT_NPC);
             }
         }

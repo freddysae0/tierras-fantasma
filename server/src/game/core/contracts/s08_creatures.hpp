@@ -43,6 +43,7 @@ struct CreatureInfo {  // read-only view of creature_template
     float combat_radius = 0.35f;         // tiles (05)
     std::uint32_t gossip_menu_id = 0;
     std::string sprite_key;              // look in the client
+    Appearance appearance;               // of NPCs (LPC bodies); 21 sends it in SMSG_OBJECT_CREATE
 };
 
 // --- Added by system 08 (v0.1) ---------------------------------------------

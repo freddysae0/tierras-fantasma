@@ -61,7 +61,7 @@ R22. `send_to_nearby(origen, paquete, incluirse)` envía a los jugadores que con
 ### Datos de la creación
 R23. `SMSG_OBJECT_CREATE` lleva:
 - de un jugador: tipo `OBJECT_PLAYER`, nombre, nivel, facción, raza, clase y los 6 campos de aspecto (componente `Appearance`, que rellena 02);
-- de una criatura: `OBJECT_NPC` si tiene banderas de PNJ (08) y `OBJECT_CREATURE` si no, `template_id` = entrada de la plantilla, nombre de la plantilla (08) y nivel;
+- de una criatura: `OBJECT_NPC` si tiene banderas de PNJ (08) y `OBJECT_CREATURE` si no, `template_id` = entrada de la plantilla, nombre de la plantilla (08), nivel y los 6 campos de aspecto de la plantilla (a cero si no es un PNJ). La raza va a 0: el cliente dibuja un orco si es del Velo y un humano si no;
 - de cualquier entidad con el componente `ObjectDisplay` (por ejemplo, los nodos de recolección del 13): lo que diga ese componente.
 
 Siempre lleva la posición, la dirección de mirada y la velocidad en casillas por segundo.

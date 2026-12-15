@@ -186,6 +186,17 @@ bool CreatureData::load_templates(const json& data, std::vector<std::string>& er
         info.combat_radius = row.value("combat_radius", 0.35f);
         info.gossip_menu_id = row.value("gossip_menu_id", 0u);
         info.sprite_key = row.value("sprite_key", std::string());
+        if (const auto look = row.find("appearance"); look != row.end()) {
+            info.appearance.body_type = look->at("body_type").get<std::uint8_t>();
+            info.appearance.skin_tone = look->at("skin_tone").get<std::uint8_t>();
+            info.appearance.head = look->at("head").get<std::uint8_t>();
+            info.appearance.hair_style = look->at("hair_style").get<std::uint8_t>();
+            info.appearance.hair_color = look->at("hair_color").get<std::uint8_t>();
+            info.appearance.beard = look->at("beard").get<std::uint8_t>();
+            if (info.appearance.body_type > 1) errors.push_back(at + "appearance.body_type must be 0 (male) or 1 (female)");
+        } else if (info.npc_flags != 0) {
+            errors.push_back(at + "an NPC needs its appearance");
+        }
 
         t.health_mod = row.value("health_mod", 1.0f);
         t.mana_mod = row.value("mana_mod", 0.0f);
