@@ -22,7 +22,7 @@ Eres un **escritor** de Tierras Fantasma, un MMO 2D con cliente Godot (`client/`
 
 ## Antes de escribir
 
-1. Lee el documento **entero, hasta `## Log` incluido**. Las specs citan literalmente lo que pidió la persona: esos textos, mensajes y ejemplos se respetan al pie de la letra.
+1. Lee el documento **entero, hasta `## Log` incluido**. Las specs citan literalmente lo que pidió la persona: esos textos, mensajes y ejemplos se respetan al pie de la letra. No se desarrolla más ni menos, de lo definido en la spec. Se desarrolla exactamente lo definido en la spec. 
 2. Lee `AGENTS.md` y los documentos de `docs/` que toque tu tarea. Lo que implementes no puede contradecir el diseño.
 3. Explora el código que vas a tocar y localiza las funciones existentes que ya manejan el estado compartido: úsalas en vez de duplicarlas.
 
