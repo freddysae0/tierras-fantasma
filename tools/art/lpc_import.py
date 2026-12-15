@@ -87,16 +87,19 @@ def rebase_skin(sheet: Image.Image) -> Image.Image:
     return sheet
 
 
-def universal_sheet(generator: Path, path: str, animations: list[str]) -> Image.Image:
+def universal_sheet(generator: Path, path: str, animations: list[str], variant: str = "") -> Image.Image:
     sheet = Image.new("RGBA", UNIVERSAL)
     for animation in animations:
-        source = generator / "spritesheets" / path / f"{animation}.png"
+        folder = generator / "spritesheets" / path
+        source = folder / animation / f"{variant}.png" if variant else folder / f"{animation}.png"
         if not source.exists():
             continue
         image = Image.open(source).convert("RGBA")
         rows = 1 if animation == "hurt" else 4
         image = image.crop((0, 0, min(image.width, UNIVERSAL[0]), min(image.height, rows * CELL)))
         sheet.alpha_composite(image, (0, ROW_OF[animation] * CELL))
+    if not sheet.getbbox():
+        raise ValueError(f"Empty LPC layer: {path} ({variant})")
     return sheet
 
 
@@ -135,7 +138,7 @@ def main() -> int:
         out_name = f"{layer['slot']}/{name}_{body_names[str(body_type)]}.png"
         target = LPC / "sheets" / out_name
         target.parent.mkdir(parents=True, exist_ok=True)
-        sheet = universal_sheet(generator, path, selection["animations"])
+        sheet = universal_sheet(generator, path, selection["animations"], layer.get("variant", ""))
         if layer.get("rebase_skin"):
             sheet = rebase_skin(sheet)
         sheet.save(target)

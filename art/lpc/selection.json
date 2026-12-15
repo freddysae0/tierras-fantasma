@@ -5,8 +5,8 @@
   "layers": [
     {"def": "body/body.json", "slot": "body_type", "option": 0, "body_type": 0, "races": [1, 2, 3, 4, 5, 6, 7], "palette": "skin"},
     {"def": "body/body.json", "slot": "body_type", "option": 1, "body_type": 1, "races": [1, 2, 3, 4, 5, 6, 7], "palette": "skin"},
-    {"def": "body/special/body_zombie.json", "slot": "body_type", "option": 0, "body_type": 0, "races": [8], "palette": "skin"},
-    {"def": "body/special/body_zombie.json", "slot": "body_type", "option": 1, "body_type": 1, "races": [8], "palette": "skin"},
+    {"def": "body/special/body_zombie.json", "variant": "zombie", "slot": "body_type", "option": 0, "body_type": 0, "races": [8], "palette": "skin"},
+    {"def": "body/special/body_zombie.json", "variant": "zombie", "slot": "body_type", "option": 1, "body_type": 1, "races": [8], "palette": "skin"},
 
     {"def": "head/heads/human/heads_human_male.json", "slot": "head", "option": 0, "body_type": 0, "races": [1, 2, 3, 4], "palette": "skin"},
     {"def": "head/heads/human/heads_human_female.json", "slot": "head", "option": 0, "body_type": 1, "races": [1, 2, 3, 4], "palette": "skin"},
@@ -37,7 +37,7 @@
     {"def": "torso/armour/torso_armour_leather.json", "slot": "torso", "option": 1, "body_type": -1, "races": [], "palette": ""},
     {"def": "torso/torso_chainmail.json", "slot": "torso", "option": 2, "body_type": -1, "races": [], "palette": ""},
     {"def": "torso/armour/torso_armour_plate.json", "slot": "torso", "option": 3, "body_type": -1, "races": [], "palette": ""},
-    {"def": "torso/jacket/torso_jacket_tabard.json", "slot": "torso", "option": 4, "body_type": -1, "races": [], "palette": ""},
+    {"def": "torso/jacket/torso_jacket_tabard.json", "variant": "maroon", "slot": "torso", "option": 4, "body_type": -1, "races": [], "palette": ""},
     {"def": "legs/pants/legs_pants.json", "slot": "legs", "option": 0, "body_type": -1, "races": [], "palette": ""},
     {"def": "legs/leggings/legs_hose.json", "slot": "legs", "option": 1, "body_type": -1, "races": [], "palette": ""},
     {"def": "legs/legs_armour.json", "slot": "legs", "option": 2, "body_type": -1, "races": [], "palette": ""},
