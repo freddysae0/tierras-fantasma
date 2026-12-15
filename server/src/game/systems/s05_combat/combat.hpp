@@ -64,6 +64,7 @@ public:
     ObjectGuid victim_of(const Entity& attacker) const override;
     ObjectGuid selection(const Player& player) const override;
     ObjectGuid tapped_by(const Entity& creature) const override;
+    void claim_tap(Entity& creature, const Entity& source) override;
     float threat(const Entity& creature, ObjectGuid source) const override;
     void clear_threat(Entity& creature) override;
     void remove_threat(Entity& creature, ObjectGuid source) override;

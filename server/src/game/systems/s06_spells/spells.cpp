@@ -21,6 +21,15 @@ namespace tf::spells {
 
 namespace {
 
+// Escudo de fe: no harmful spell of others gets through.
+bool immune_to_harm(const Entity& unit) {
+    const auto* auras = unit.get<AuraState>();
+    return auras && std::any_of(auras->auras.begin(), auras->auras.end(), [](const Aura& a) {
+               return std::any_of(a.spell->effects.begin(), a.spell->effects.end(),
+                                  [](const SpellEffect& e) { return e.aura == AuraType::school_immunity; });
+           });
+}
+
 bool is_player(const Entity& e) { return e.guid().type() == GuidType::player; }
 
 Faction faction_of(const Entity& e) {
@@ -252,14 +261,7 @@ std::optional<SpellFailReason> Spells::check_cast(Entity& caster, const SpellTem
                 return SpellFailReason::SPELL_FAILED_REQUIREMENTS;
         }
         if (spell.is_negative() && is_evading(*target)) return SpellFailReason::SPELL_FAILED_IMMUNE;
-        if (spell.is_negative() && target != &caster) {
-            const auto* auras = target->get<AuraState>();
-            if (auras && std::any_of(auras->auras.begin(), auras->auras.end(), [](const Aura& a) {
-                    return std::any_of(a.spell->effects.begin(), a.spell->effects.end(),
-                                       [](const SpellEffect& e) { return e.aura == AuraType::school_immunity; });
-                }))
-                return SpellFailReason::SPELL_FAILED_IMMUNE;
-        }
+        if (spell.is_negative() && target != &caster && immune_to_harm(*target)) return SpellFailReason::SPELL_FAILED_IMMUNE;
     }
     return std::nullopt;  // castable
 }
@@ -477,12 +479,14 @@ void Spells::execute(Entity& caster, const SpellTemplate& spell, Entity* target,
 }
 
 // A hostile spell is an attack even if it does no damage (roots, interrupts...):
-// the creature gets its caster on the threat table, and 08 reacts to that.
+// the creature gets its caster on the threat table, and 08 reacts to that. It
+// also gives the loot right (05 R18), unless the creature is immune.
 void Spells::provoke(Entity& caster, ObjectGuid target) {
     auto* combat = world_.services().get<ICombat>();
     Entity* unit = world_.find_entity(target);
     if (!combat || !unit || unit == &caster || is_player(*unit) || !alive(*unit) || !alive(caster)) return;
     combat->add_threat(*unit, caster, 0.0f);
+    if (!immune_to_harm(*unit)) combat->claim_tap(*unit, caster);
 }
 
 // ----------------------------------------------------------- targets ---

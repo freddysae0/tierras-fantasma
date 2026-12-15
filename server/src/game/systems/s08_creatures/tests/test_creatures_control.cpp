@@ -61,6 +61,8 @@ constexpr std::uint32_t kCurse = 8002;         // periodic damage
 constexpr std::uint32_t kFear = 8005;          // 10 s
 constexpr std::uint32_t kStun = 2005;          // 4 s
 constexpr std::uint32_t kRoots = 9003;         // 15 s
+constexpr std::uint32_t kAreaRoots = 7005;     // around the caster
+constexpr std::uint32_t kImmunity = 2008;      // to every harmful spell
 
 struct Scene {
     tf::test::TestWorld tw{{"s03_stats", "s05_combat", "s06_spells", "s08_creatures", "s21_movement"}};
@@ -273,4 +275,57 @@ TF_TEST(creatures_control_helpless_goes_home_when_free) {
     s.tw.advance(15s);
     TF_CHECK_EQ(s.evasions, 1);
     s.check_over();
+}
+
+// S53 (05 R18): the loot right goes to the first hostile action, damage or not.
+TF_TEST(creatures_control_opening_with_a_harmless_spell_gives_the_loot_right) {
+    for (const std::uint32_t spell : {kRoots, kFear, kIncapacitate, kStun, kCurse, kInterrupt}) {
+        Scene s(kBoar, 4.0f);
+        ObjectGuid credited;
+        s.tw.world().events().subscribe<CreatureKilled>([&](const CreatureKilled& e) { credited = e.tapped_by; });
+        auto other_client = s.tw.connect();
+        Player& other = s.tw.spawn_player(other_client, {.name = "Beltran", .level = 60, .position = s.creature->position, .account_id = 2});
+        TF_CHECK(s.combat.tapped_by(*s.creature).empty());
+        s.cast(spell);
+        TF_CHECK(s.combat.tapped_by(*s.creature) == s.player->guid());
+        s.combat.deal_damage(other, *s.creature, 100000, DamageSchool::physical, 0);
+        TF_CHECK(credited == s.player->guid());  // xp (04), loot (12) and quests (16) go by this
+    }
+}
+
+// The other way round: a later control does not steal it.
+TF_TEST(creatures_control_a_harmless_spell_does_not_steal_the_loot_right) {
+    Scene s(kBoar, 4.0f);
+    auto other_client = s.tw.connect();
+    Player& other = s.tw.spawn_player(other_client, {.name = "Beltran", .level = 60, .position = s.creature->position, .account_id = 2});
+    s.combat.deal_damage(other, *s.creature, 1, DamageSchool::physical, 0);
+    s.cast(kRoots);
+    TF_CHECK(s.combat.tapped_by(*s.creature) == other.guid());
+}
+
+// Evading wipes it, and nothing gives it back until the creature is home.
+TF_TEST(creatures_control_evading_wipes_the_loot_right_of_a_harmless_spell) {
+    Scene s(kBoar, 4.0f);
+    s.cast(kRoots);
+    TF_CHECK(s.combat.tapped_by(*s.creature) == s.player->guid());
+    s.state().home.x += 8.0f;
+    s.player_leaves();
+    for (int i = 0; i < 1200 && s.evasions == 0; ++i) s.tw.tick();
+    TF_CHECK_EQ(s.evasions, 1);
+    TF_CHECK(s.state().state == AiState::evade);
+    TF_CHECK(s.combat.tapped_by(*s.creature).empty());
+    s.player->position = s.creature->position;
+    s.spells.cast(*s.player, kRoots, s.creature->guid());
+    s.spells.cast(*s.player, kAreaRoots, s.creature->guid());
+    TF_CHECK(s.state().state == AiState::evade);
+    TF_CHECK(s.combat.tapped_by(*s.creature).empty());
+}
+
+// Immune to the spell (an area one: a direct one is refused): no right either.
+TF_TEST(creatures_control_an_immune_creature_gives_no_loot_right) {
+    Scene s(kBoar, 2.0f);
+    s.spells.apply_aura(*s.creature, kImmunity, s.creature->guid());
+    s.cast(kAreaRoots);
+    TF_CHECK(!s.spells.has_aura(*s.creature, kAreaRoots));
+    TF_CHECK(s.combat.tapped_by(*s.creature).empty());
 }
