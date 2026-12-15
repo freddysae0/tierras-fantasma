@@ -18,6 +18,12 @@ Fallos de la pasada 1 de T6 (b75ac4f). Pruebas A1-A5 de Q3.
 - S9 · A2. `mob.plague_rat`, `mob.crow`, `mob.crab` y `mob.snake` no se reconocen de frente. La caléndula usa el dibujo de la milenrama. Aceptación: sin el nombre, cada una se reconoce a escala de juego sobre suelo claro y oscuro, también nadando; la caléndula tiene dibujo propio, acorde con su icono naranja.
 - S10 · A1. Las fuentes no tienen `×`, `—`, `↑` ni `↓`, que el cliente escribe desde el código, ni `ç à è ì ò ù ï`, que `names.json` permite en los nombres. Aceptación: las dos fuentes los dibujan; el test cubre también todo carácter que admite `server/data/s02_characters/names.json` y los textos escritos en el código del cliente.
 
+Fallos de la pasada 2 de T6 (efb8d53).
+
+- S11 · A2. El Cuélebre (`mob.lindworm`), jefe de nivel 28, es de frente un ovillo verde sin cabeza, y de espaldas es flojo. Aceptación: de frente y de espaldas, en marcha, ataque, daño y muerte, se reconoce como una serpiente-dragón con cabeza, y de frente se le ve la cara. Parece un jefe.
+- S12 · A2. El fuego fatuo muerto no deja nada: su nombre flota sobre el suelo vacío. Aceptación: `will_o_wisp` y `bog_wisp` terminan en una brasa o mancha que se ve sobre hierba, barro, nieve y pantano, y que no parece uno vivo.
+- S13 · A2, A3, A5. Piezas que el cliente aún no carga: la cascada deja franjas transparentes entre columnas y su espuma parece una cinta; `fx.mist` es opaca y parece nieve; las enredaderas de `fx.nature` se pierden sobre la hierba. Aceptación: la cascada es continua con 1, 2 y 3 casillas de ancho; a través de la niebla se ve el suelo; las enredaderas se distinguen sobre hierba.
+
 ## Tasks
 
 T1 | S1 | Estándar Q3, principal | verificada | 983fe3d
@@ -45,6 +51,8 @@ T11 | S5 | Distinguir humano y enano | escritor | verificada | b75ac4f
 T12 | S6-S9 | Corregir lo rechazado en la pasada 1 | escritor | hecha, pendiente de T6
 
 T13 | S10 | Completar las fuentes | escritor | hecha, pendiente de T6
+
+T14 | S11-S13 | Corregir lo rechazado en la pasada 2 | escritor | abierta
 
 ## Log
 
@@ -115,3 +123,7 @@ Sin mirar todavía: edificios de elfos, gnomos, trolls, goblins y no muertos, mu
 ### L9 · T13 (2026-12-15)
 
 18 glifos más en las dos fuentes (135): `× — ↑ ↓`, `ç à è ì ò ù ï` y sus mayúsculas, porque el servidor pone en mayúscula la primera letra del nombre (R9). Corrige a S10: las letras admitidas no están en `names.json`, sino en `names.cpp` (R8). El test las lee de ahí y recorre también los textos del código del cliente. `test_font`: 2 fallos, después OK. Los 117 glifos anteriores no cambian. Arte: 47 tests OK. Sin comprobar en partida real.
+
+### L10 · Pasada 2 de T6: rechazada (2026-12-15)
+
+Cumplen S1-S3, S5, S6, S8, S9 y S10; S7, salvo el fuego fatuo. Edificios de las cinco razas que faltaban, murallas, torres, acantilados y puentes: bien. Licencias: cumplen. Fallos nuevos: S11, S12 y S13 aquí; S36, S37 y S38 en `calidad-del-juego.md`. El cliente no carga todavía `build.*`, `fx.*`, `prop.*` ni `breach.*`. Sin mirar: `prop.*`, Brechas y transiciones de terreno una a una.
