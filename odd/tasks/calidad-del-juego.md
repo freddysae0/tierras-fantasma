@@ -115,6 +115,8 @@ S51. Q1 · Al perder la conexión se vuelve al login, pero `cliente.md` promete 
     Aceptación: el documento dice lo que hace el juego. El reintento queda como funcionalidad aparte.
 S52. Q1 · Nadie puede aprender habilidades: los instructores de armas (criaturas 104 y 114) apuntan a listas de hechizos que no existen, así que "Quiero aprender" no abre nada.
     Aceptación: cada instructor de armas enseña a quien le habla las habilidades de su propia clase, en las 10 clases. Un `trainer_id` sin lista impide arrancar el servidor. En el juego, la ventana se abre, se aprende, se cobra y la habilidad se puede usar; si no se puede aprender todavía, se ve por qué.
+S53. Q1 · El botín no sigue la R18 de 05: quien abre con un hechizo de control no se queda con el derecho al botín, y se lo lleva quien pega después.
+    Aceptación: el derecho es del primero que hace daño o una acción hostil que la criatura acepta, como dice la regla.
 
 ### Arte (en `calidad-arte.md`; desde el 2026-12-15 lo sigue un subagente de Claude)
 Humano y enano se distinguen poco en la creación de personaje. Las rocas salían como figura provisional gris: Codex ya lo tiene corregido sin commit en `world_object_view.gd`.
@@ -128,7 +130,7 @@ Humano y enano se distinguen poco en la creación de personaje. Las rocas salía
 - T10 | S31 | Servidor, golpe fallado · escritor | verificada en el servidor, falta verla en el juego | commit: —
 - T12 | S33 | Servidor, inmunidad al evadir · escritor | verificada en el servidor, falta verla en el juego | commit: —
 - T15 | S36 | Servidor: aspecto de los PNJ · escritor | verificada en el servidor, falta verla en el juego | commit: —
-- T17 | S42-S44 | Servidor, corregir lo rechazado en la pasada 2 · escritor | hecha, pendiente de verificar | commit: e646f58, e4d5ceb, 4750e6d
+- T17 | S42-S44 | Servidor, corregir lo rechazado en la pasada 2 · escritor | verificada | commit: e646f58, e4d5ceb, 4750e6d
 - T4 | S7-S11 | Cliente: interfaz y textos · escritor | hecha, pendiente de verificar | commit: —
 - T5 | S12-S14 | Cliente: movimiento · escritor | hecha, pendiente de verificar | commit: —
 - T6 | S15-S18, S20, S21 | Cliente: mundo y errores · escritor | hecha, pendiente de verificar | commit: —
@@ -139,7 +141,7 @@ Humano y enano se distinguen poco en la creación de personaje. Las rocas salía
 - T16 | S39-S41 | Cliente: entrada colgada, parones al abrir ventanas y menú al morir · escritor | hecha, pendiente de verificar | commit: 9d84fe5, 434f77f
 - T18 | S45-S49 | Cliente: nombres, agua, textos y destellos en el mundo · escritor, en el worktree `nombres-en-el-mundo` | hecha, pendiente de verificar | commit: 7296cf0, a5417c8, 8665584
 - T19 | S50, S51 | Cliente: lista de personajes · escritor, en `personajes-en-pantalla` | pendiente | commit: —
-- T20 | S52 | Servidor: instructores de armas · escritor, en `nombres-en-el-mundo` | pendiente | commit: —
+- T20 | S52, S53 | Servidor: instructores de armas y derecho al botín · escritor, en `nombres-en-el-mundo` | pendiente | commit: —
 
 ## Log
 L1. Petición original, palabra por palabra: "Mira, tienes una herramienta dentro de las tools en la carpeta que se llama Shots. Está dentro del archivo del client.ps1. Y básicamente con esto puedes sacar capturas de cada pantalla. Así puedes ver lo que realmente está mal, feo o roto, y lo que realmente está bien. Entonces, la idea sería que tú puedas dar la orden de jugar en cualquier momento, puedas jugar una sesión sin mí y detectar todo lo que está mal. El bucle sería el siguiente: miras las capturas de todo lo que pasó una vez que ya le diste a jugar y estuviste jugando. Luego apuntas cada cosa fea, rota o que esté mal siguiendo el criterio de aceptación. Luego clasificas siguiendo el patrón de diseño ODD, que es el que tenemos en el repo. Básicamente lo que se pueda, o sea, lo pequeño se arregla directo, lo grande se documenta y se arregla mediante SSD. Para arreglar cualquier cosa que veas que esté rota, haces test primero y luego commit pequeño. Luego, el verificador debería volver a mirar. ¿Cumple la vara de medir? Si no, vuelve hacia el punto 1, que sería revisar las capturas. Quiero que te encargues de crear el bucle, el loop. Los criterios de aceptación los tienes arriba, lo acabas de crear tú. Puedes usar mi computadora, todo lo que tú quieras. Y solo vas a parar cuando cumplas con los criterios de aceptación. Ahora, para hacer este trabajo vamos a usar subagentes. Vamos a tener un subagente para el servidor, un subagente para el cliente y uno para el arte. Pero este del arte se va a encargar Codex. Así que tú no te preocupes por ese."
@@ -159,3 +161,4 @@ L14. Con todo junto (aa2fdce): cliente, 247 de 249 y 2 pendientes; arte, 58 de 5
 L15. Tercera verificación del arte (aa2fdce): los dibujos se aceptan (S1-S13 de `calidad-arte.md`). En pantalla cumplen S22-S25, S27, S34, S35, S37 y S38 en lo visto; S32 y S23 fallan en el agua (S46). Sin juzgar: el patinaje en movimiento (S26) y la transición del espíritu. En partida real de 5 min, sin huecos ni figuras provisionales.
 L16. T17 (2026-12-15): 759 tests del servidor en verde. Fuera de este bucle, pendiente de tarea propia: las ralentizaciones no hacen nada, porque nadie consulta `AuraModifier::speed_pct` fuera del 06 (afecta al servidor y a la predicción del cliente). Tampoco se enseñan en el juego la ropa y el arma equipadas, los edificios ni los efectos de hechizos.
 L17. T16 (2026-12-15): la entrada se colgaba porque solo el hilo principal atendía la red; si se paraba más de 5 s, el servidor echaba al jugador sin que el cliente lo supiera. 50 de 50 entradas seguidas contra el servidor real. Decisión de S52: hay un solo instructor de armas por aldea, así que enseña la clase de quien le habla, en vez de poner uno por clase como WoW. Cumple R5 de 06.
+L18. Tercera verificación del servidor (4750e6d): S42, S43 y S44 cumplen, 759 tests en verde, dos partidas por red de 5 min sin avisos ni desconexiones. Sale S53, menor. Aceptado como regla existente: quien solo enraíza sigue en combate mientras dure la pelea.
