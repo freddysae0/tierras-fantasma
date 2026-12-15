@@ -36,7 +36,7 @@ T4 | S2-S3 | UI, iconos, fuentes y efectos, escritor | verificada | 65c81a3, f55
 
 T5 | S2-S3 | Personajes y prueba en cliente, principal | verificada | 8c79371, 5e161c7, 565f3ad
 
-T6 | S4 | Revisión independiente, verificador | pasada 1 rechazada, repetir tras T12 | pendiente
+T6 | S4 | Revisión independiente, verificador | pasada 3 aceptada (L12) | pendiente
 
 T7 | S2-S3 | Asociar las 117 claves de icono de objetos reales a los PNG existentes según nombre y tipo. Comprobar cada entrada y documentar aproximaciones | escritor | verificada | ee8f6c8
 
@@ -48,11 +48,11 @@ T10 | S3-S4 | Mantener visibles las criaturas pequeñas al nadar y comprobar en 
 
 T11 | S5 | Distinguir humano y enano | escritor | verificada | b75ac4f
 
-T12 | S6-S9 | Corregir lo rechazado en la pasada 1 | escritor | hecha, pendiente de T6
+T12 | S6-S9 | Corregir lo rechazado en la pasada 1 | escritor | verificada
 
-T13 | S10 | Completar las fuentes | escritor | hecha, pendiente de T6
+T13 | S10 | Completar las fuentes | escritor | verificada
 
-T14 | S11-S13 | Corregir lo rechazado en la pasada 2 | escritor | hecha, pendiente de T6
+T14 | S11-S13 | Corregir lo rechazado en la pasada 2 | escritor | verificada
 
 ## Log
 
@@ -134,3 +134,7 @@ Cumplen S1-S3, S5, S6, S8, S9 y S10; S7, salvo el fuego fatuo. Edificios de las 
 - **S12.** Los fuegos fatuos dejan una brasa y dejan de ser excepción; solo queda el kraken. `test_wisp_ember`: 40 fallos, después OK.
 - **S13.** Cascada continua, niebla translúcida y enredaderas con borde. `test_water_mist_vines`: 20 fallos, después OK. La guía y el control automático admiten una segunda semitransparencia, solo la de la niebla: el cliente no debe bajarle más la opacidad. Sobre nieve casi no se distingue.
 - Arte: 58 tests OK. Sin comprobar en partida real.
+
+### L12 · Pasada 3 de T6: aceptada (2026-12-15)
+
+S1-S13 cumplen. Q3 no cumple todavía por cómo enseña el cliente el arte: S45-S49 de `calidad-del-juego.md`. Quedan para cuando se carguen o se usen: raya oscura en las uniones de `prop.dock` y `prop.fence_stone`; `prop.shipwreck` flota sobre su sombra; `mob.fox`, `mob.basilisk` y `mob.wyvern` son flojos de frente.

@@ -99,6 +99,16 @@ S40. Q5 · Parón de hasta 252 ms al abrir el vendedor, y otros menores al abrir
     Aceptación: abrir cualquier ventana no para el juego más de 50 ms, tampoco la primera vez.
 S41. Q2 · Si mueres con el menú abierto, el menú tapa "Liberar espíritu".
     Aceptación: la ventana de muerte siempre se puede ver y pulsar.
+S45. Q3 · El nombre tapa a los jefes: su altura es fija (`NAME_BOTTOM` en `entity_view.gd`). Al Cuélebre le tapa la cara y al Gigante de piedra el pecho.
+    Aceptación: el nombre y el título quedan encima de la cabeza de cada criatura, en las cuatro direcciones, y no suben y bajan al animarse. Los retratos y los textos de combate siguen en su sitio.
+S46. Q3 · Muerto en el agua. El recorte de nado borra la cabeza y solo asoman las botas, al morir y como cadáver propio. Incumple S23 y S32 en el agua.
+    Aceptación: un personaje o una criatura muertos en el agua flotan y se reconocen, también el cadáver propio.
+S47. Q2 · Los números de daño se pisan con los nombres ("Lobo 11 gris"), y el nombre de una criatura cae sobre la cara del jugador.
+    Aceptación: en un combate con tres criaturas pegadas, los números se leen siempre y ningún nombre tapa la cara de nadie. El nombre del objetivo se sigue viendo.
+S48. Q3 · Al recibir un golpe, el destello rojo vuelve color carne la ropa clara y el personaje parece desnudo.
+    Aceptación: el golpe se nota y la ropa se sigue viendo como ropa, con todas las prendas iniciales y tonos de piel.
+S49. Q3 · El destello de botín se dibuja sobre la cabeza del jugador que está delante del cadáver.
+    Aceptación: se ve sobre el cadáver (S37) y no sobre quien está delante.
 
 ### Arte (en `calidad-arte.md`; desde el 2026-12-15 lo sigue un subagente de Claude)
 Humano y enano se distinguen poco en la creación de personaje. Las rocas salían como figura provisional gris: Codex ya lo tiene corregido sin commit en `world_object_view.gd`.
@@ -116,11 +126,12 @@ Humano y enano se distinguen poco en la creación de personaje. Las rocas salía
 - T4 | S7-S11 | Cliente: interfaz y textos · escritor | hecha, pendiente de verificar | commit: —
 - T5 | S12-S14 | Cliente: movimiento · escritor | hecha, pendiente de verificar | commit: —
 - T6 | S15-S18, S20, S21 | Cliente: mundo y errores · escritor | hecha, pendiente de verificar | commit: —
-- T7 | S22-S27 | Cliente: personajes, criaturas y espíritu en pantalla · escritor, en el worktree `personajes-en-pantalla` | hecha, pendiente de verificar | commit: 825d7e5, c29a5f9
-- T11 | S32 | Cliente: tu cadáver en el suelo y en el minimapa · escritor, en `personajes-en-pantalla` | hecha, pendiente de verificar | commit: —
-- T13 | S34, S35 | Cliente: fuente del mundo y color de los muertos · escritor, en `personajes-en-pantalla` | hecha, pendiente de verificar | commit: —
-- T14 | S37, S38 | Cliente: destello de botín e iconos de la barra · escritor, en `personajes-en-pantalla` | hecha, pendiente de verificar | commit: —
+- T7 | S22-S27 | Cliente: personajes, criaturas y espíritu en pantalla · escritor, en el worktree `personajes-en-pantalla` | verificada en parte (L15), falta verla en la partida final | commit: 825d7e5, c29a5f9
+- T11 | S32 | Cliente: tu cadáver en el suelo y en el minimapa · escritor, en `personajes-en-pantalla` | cumple en tierra, en el agua no (S46) | commit: —
+- T13 | S34, S35 | Cliente: fuente del mundo y color de los muertos · escritor, en `personajes-en-pantalla` | verificada en parte (L15), falta verla en la partida final | commit: —
+- T14 | S37, S38 | Cliente: destello de botín e iconos de la barra · escritor, en `personajes-en-pantalla` | verificada en parte (L15), falta verla en la partida final | commit: —
 - T16 | S39-S41 | Cliente: entrada colgada, parones al abrir ventanas y menú al morir · escritor | pendiente | commit: —
+- T18 | S45-S49 | Cliente: nombres, agua, textos y destellos en el mundo · escritor, en el worktree `nombres-en-el-mundo` | pendiente | commit: —
 
 ## Log
 L1. Petición original, palabra por palabra: "Mira, tienes una herramienta dentro de las tools en la carpeta que se llama Shots. Está dentro del archivo del client.ps1. Y básicamente con esto puedes sacar capturas de cada pantalla. Así puedes ver lo que realmente está mal, feo o roto, y lo que realmente está bien. Entonces, la idea sería que tú puedas dar la orden de jugar en cualquier momento, puedas jugar una sesión sin mí y detectar todo lo que está mal. El bucle sería el siguiente: miras las capturas de todo lo que pasó una vez que ya le diste a jugar y estuviste jugando. Luego apuntas cada cosa fea, rota o que esté mal siguiendo el criterio de aceptación. Luego clasificas siguiendo el patrón de diseño ODD, que es el que tenemos en el repo. Básicamente lo que se pueda, o sea, lo pequeño se arregla directo, lo grande se documenta y se arregla mediante SSD. Para arreglar cualquier cosa que veas que esté rota, haces test primero y luego commit pequeño. Luego, el verificador debería volver a mirar. ¿Cumple la vara de medir? Si no, vuelve hacia el punto 1, que sería revisar las capturas. Quiero que te encargues de crear el bucle, el loop. Los criterios de aceptación los tienes arriba, lo acabas de crear tú. Puedes usar mi computadora, todo lo que tú quieras. Y solo vas a parar cuando cumplas con los criterios de aceptación. Ahora, para hacer este trabajo vamos a usar subagentes. Vamos a tener un subagente para el servidor, un subagente para el cliente y uno para el arte. Pero este del arte se va a encargar Codex. Así que tú no te preocupes por ese."
@@ -137,3 +148,4 @@ L11. T4, T5 y T6 (2026-12-15): suite del cliente, 194 de 196 y 2 pendientes. En 
 L12. Juntadas en `feature/bucle-de-calidad` las ramas `codex/calidad-arte` y `feature/personajes-en-pantalla`.
 L13. Segunda verificación del servidor (2026-12-15, 603a0b0): cumplen S3, S4, S5, S19, S28, S29, S31, S33 y S36; Q4 y Q6 cumplen en el servidor. No se acepta por S42, que trajo S31. S43 y S44 son anteriores. Partida por red de 11 minutos con 11 clientes, 26 salidas y 31 cortes con vuelta: sin caídas, `warn` ni `error`. No encontró más combates sin final.
 L14. Con todo junto (aa2fdce): cliente, 247 de 249 y 2 pendientes; arte, 58 de 58.
+L15. Tercera verificación del arte (aa2fdce): los dibujos se aceptan (S1-S13 de `calidad-arte.md`). En pantalla cumplen S22-S25, S27, S34, S35, S37 y S38 en lo visto; S32 y S23 fallan en el agua (S46). Sin juzgar: el patinaje en movimiento (S26) y la transición del espíritu. En partida real de 5 min, sin huecos ni figuras provisionales.
