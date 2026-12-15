@@ -16,7 +16,8 @@ For every layer in art/lpc/selection.json it:
   3. writes art/lpc/sheets/<slot>/<name>.png, art/lpc/CREDITOS.md (authors,
      licence used, links) and art/lpc/manifest.json for the client.
 
-Our own character pieces (char.*) are added to the same manifest.
+Our own character pieces (char.*) are added to the same manifest. The dwarf
+sheets (gen_char_dwarf.py) are derived from these ones.
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from gen_char_dwarf import add_dwarf_layers
 from sprite import REPO
 
 LPC = REPO / "art" / "lpc"
@@ -36,6 +38,9 @@ DEFAULT_GENERATOR = REPO.parent / "Juego del curso" / "lpc-generator"
 CELL = 64
 UNIVERSAL = (13 * CELL, 21 * CELL)
 ROW_OF = {"spellcast": 0, "thrust": 4, "walk": 8, "slash": 12, "shoot": 16, "hurt": 20}
+# CC-BY asks to say what was changed.
+DWARF_NOTE = ("**Cambios:** las hojas de `lpc/dwarf/` (cuerpo, cabeza, pelo y ropa de enano) son versiones modificadas de las de esta lista: "
+              "más bajas y anchas. Las genera `tools/art/gen_char_dwarf.py`, con los mismos autores y licencias.")
 ALLOWED = ("CC0", "CC-BY 3.0", "CC-BY 4.0", "OGA-BY 3.0", "OGA-BY 4.0")
 
 
@@ -160,6 +165,8 @@ def main() -> int:
                     "file": f"{piece['id']}.png", "palette": piece["palette"], "z": piece["z"],
                 })
 
+    manifest_layers = add_dwarf_layers(manifest_layers)
+
     # 3. palettes: skin per race (LPC tones for the peoples of our world, our
     # ramps for the others) and hair colours, both colour-for-colour swaps
     body_palettes = json.loads((generator / "palette_definitions/body/body_ulpc.json").read_text(encoding="utf-8"))
@@ -192,7 +199,8 @@ def main() -> int:
 
     lines = ["# Créditos de los personajes LPC", "",
              "Capas del [Universal LPC Spritesheet Character Generator](https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator), "
-             "usadas bajo la licencia indicada en cada una (solo CC0, CC-BY u OGA-BY). Generado por `tools/art/lpc_import.py`.", ""]
+             "usadas bajo la licencia indicada en cada una (solo CC0, CC-BY u OGA-BY). Generado por `tools/art/lpc_import.py`.", "",
+             DWARF_NOTE, ""]
     for file, (credit, licence) in sorted(credit_rows.items()):
         lines.append(f"## {file}")
         lines.append(f"- **Licencia usada:** {licence}")

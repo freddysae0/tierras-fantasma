@@ -71,6 +71,22 @@ def export_creature_art() -> None:
     (CLIENT_ASSETS / "creature_art.json").write_text(json.dumps(keys, indent=1) + "\n", encoding="utf-8")
 
 
+def export_lpc() -> None:
+    """LPC generator layers, their credits and the layer manifest. Keeps the
+    .import files: they hold the resource ids Godot gave to each sheet."""
+    lpc = REPO / "art" / "lpc"
+    if not (lpc / "manifest.json").exists():
+        return
+    target = CLIENT_ASSETS / "characters"
+    for old in (target / "lpc").rglob("*.png"):
+        if not (lpc / "sheets" / old.relative_to(target / "lpc")).exists():
+            old.unlink()
+            old.with_name(old.name + ".import").unlink(missing_ok=True)
+    shutil.copytree(lpc / "sheets", target / "lpc", dirs_exist_ok=True)
+    shutil.copyfile(lpc / "manifest.json", target / "manifest.json")
+    shutil.copyfile(lpc / "CREDITOS.md", target / "CREDITOS.md")
+
+
 def export(report: dict) -> dict:
     export_creature_art()
     manifest: dict[str, dict] = {}
@@ -95,14 +111,7 @@ def export(report: dict) -> dict:
                 "tags": sorted(sprite.tags),
                 "collision": sprite.collision or None,
             }
-    lpc = REPO / "art" / "lpc"
-    if (lpc / "manifest.json").exists():  # LPC generator layers, their credits and the layer manifest
-        target = CLIENT_ASSETS / "characters"
-        if (target / "lpc").exists():
-            shutil.rmtree(target / "lpc")
-        shutil.copytree(lpc / "sheets", target / "lpc")
-        shutil.copyfile(lpc / "manifest.json", target / "manifest.json")
-        shutil.copyfile(lpc / "CREDITOS.md", target / "CREDITOS.md")
+    export_lpc()
     slices = REPO / "art" / "sprites" / "ui" / "ui_slices.json"
     if slices.exists():  # real regions and 9-slice margins of the UI pieces
         (CLIENT_ASSETS / "ui").mkdir(parents=True, exist_ok=True)

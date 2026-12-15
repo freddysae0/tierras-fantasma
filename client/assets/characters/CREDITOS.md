@@ -2,6 +2,8 @@
 
 Capas del [Universal LPC Spritesheet Character Generator](https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator), usadas bajo la licencia indicada en cada una (solo CC0, CC-BY u OGA-BY). Generado por `tools/art/lpc_import.py`.
 
+**Cambios:** las hojas de `lpc/dwarf/` (cuerpo, cabeza, pelo y ropa de enano) son versiones modificadas de las de esta lista: más bajas y anchas. Las genera `tools/art/gen_char_dwarf.py`, con los mismos autores y licencias.
+
 ## beards/beard/medium
 - **Licencia usada:** OGA-BY 3.0
 - **Autores:** ElizaWy

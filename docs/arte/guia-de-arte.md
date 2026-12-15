@@ -101,7 +101,8 @@ New-Item -ItemType Directory -Force $out | Out-Null
 - Goblins: cabeza de goblin (OGA-BY / CC-BY).
 - No muertos: esqueleto y cuerpo de zombi (OGA-BY). **No usar la cabeza de zombi** (solo CC-BY-SA / GPL).
 - Elfos: orejas élficas "medium" (OGA-BY / CC-BY). **No usar "Elven ears"** (solo CC-BY-SA / GPL).
-- Enanos y gnomos: cuerpo bajo, barbas y orejas grandes; comprobar cada pieza, y si falta algo, lo genera Claude.
+- Enanos: cuerpo, cabeza, pelo y ropa propios, derivados de las hojas LPC con `py tools/art/gen_char_dwarf.py` (6 píxeles más bajos y 4 más anchos; los pies no se mueven). Todas las capas se cortan por el mismo sitio, así que la ropa encaja. Al añadir o cambiar una capa LPC, `lpc_import.py` genera también la de enano. Las barbas (`char.beard_dwarf`) bajan con la cabeza.
+- Gnomos: orejas y nariz grandes propias sobre el cuerpo humano.
 - Ropa y armaduras: pantalones, botas, armadura de placas y de cuero tienen opción OGA-BY.
 
 **Obligaciones:**

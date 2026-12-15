@@ -30,9 +30,9 @@ T8 | S3 | Crear iconos propios para los objetos cuyo tipo no se reconoce en las 
 
 T9 | S2-S3 | Resolver el primer fotograma de criaturas antes de recibir la plantilla. Verificar los ID reales y el servidor simulado | principal | verificada | 3f17372
 
-T10 | S3-S4 | Mantener visibles las criaturas pequeñas al nadar y comprobar en zona 8 | principal | abierta
+T10 | S3-S4 | Mantener visibles las criaturas pequeñas al nadar y comprobar en zona 8 | principal | verificada | 69fe4d3
 
-T11 | S5 | Distinguir humano y enano | escritor | abierta
+T11 | S5 | Distinguir humano y enano | escritor | hecha | pendiente de T6
 
 ## Log
 
@@ -79,3 +79,9 @@ Revisión grande por las dependencias entre generadores, datos y cliente. Se rev
 > ¿Te acuerdas que te dije que Codex iba a ser lo de arte? Bueno, Codex se quedó sin tokens. Entonces vas a intentar ver su trabajo y continuar desde donde se quedó. Todo esto lo hará un subagente, por supuesto.
 
 Codex lo dejó en 69fe4d3, con T6 y T10 abiertas. Sigue un subagente de Claude en la misma rama. T6 la hará otro distinto cuando acabe.
+
+### L6 · Cierre de T10 y T11 (2026-12-15)
+
+- **T10.** Zona 8 con servidor real. Antes (`partidas/zonas1/zona-8`), liebre, rata y cuervo eran solo la onda. Después (`partidas/arte-t10/zona-8`) se ven los tres. El arreglo de 69fe4d3 basta.
+- **T11.** Grande. Humano y enano sin barba compartían todas las hojas. `gen_char_dwarf.py` deriva 42 hojas de las LPC acreditadas: 6 píxeles más bajas y unos 4 más anchas de cuerpo, con los pies en el mismo sitio. Cuerpo y ropa se cortan igual. Las barbas bajan con la cabeza. Test de silueta en rojo (72 fallos) y después en verde, en los dos cuerpos, cuatro direcciones y nueve cuadros. Capturas en `partidas/arte-t11` y `art/build/audit/t11*`.
+- **Pendiente.** Adaptar al enano capas, tabardos, runas y armas cuando entren en el manifiesto. Píxel suelto en `legs_armour_female` (marcha a la izquierda, cuadro 0). El gnomo usa el cuerpo humano. `lpc_import.py` completo, sin ejecutar: Git rechaza el clon del generador por pertenecer a otro usuario.
