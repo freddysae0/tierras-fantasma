@@ -50,7 +50,9 @@ switch ($Command) {
     # Importa los recursos y abre el proyecto sin ventana: falla si algo no carga.
     & $Godot --headless --path $Project --import
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    & python (Join-Path $Root 'tools\protocol\gen.py') --check
+    # "py" primero: "python" puede ser el alias de la Microsoft Store.
+    $python = if (Get-Command py -ErrorAction SilentlyContinue) { 'py' } else { 'python' }
+    & $python (Join-Path $Root 'tools\protocol\gen.py') --check
     exit $LASTEXITCODE
   }
   'test' {

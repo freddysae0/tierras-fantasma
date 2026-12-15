@@ -23,7 +23,9 @@ if ($Command -notin @('configure', 'build', 'test', 'run')) {
 }
 $Root = Split-Path -Parent $PSScriptRoot
 $Src = Join-Path $Root 'server'
-$Build = Join-Path $Src 'build'
+# TF_BUILD_DIR: otra carpeta de compilación (el bucle de calidad compila aparte,
+# para no chocar con unos servidores abiertos desde server/build).
+$Build = if ($env:TF_BUILD_DIR) { $env:TF_BUILD_DIR } else { Join-Path $Src 'build' }
 
 function Import-MsvcEnv {
   if (Get-Command cl.exe -ErrorAction SilentlyContinue) { return }
@@ -48,7 +50,9 @@ function Invoke-Configure {
 
 function Invoke-Build {
   if (-not (Test-Path (Join-Path $Build 'build.ninja'))) { Invoke-Configure } else { Import-MsvcEnv }
-  cmake --build $Build
+  # TF_BUILD_JOBS: limita los trabajos en paralelo (el compilador se queda sin memoria).
+  $jobs = @(); if ($env:TF_BUILD_JOBS) { $jobs = @('--parallel', $env:TF_BUILD_JOBS) }
+  cmake --build $Build @jobs
   if ($LASTEXITCODE -ne 0) { throw 'Falló la compilación.' }
 }
 

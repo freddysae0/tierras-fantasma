@@ -11,6 +11,7 @@ const DEBUG_OVERLAY_SCENE := "res://ui/debug_overlay.tscn"
 const MOCK_TRANSPORT_SCRIPT := "res://dev/transport_mock.gd"
 const MOCK_SERVER_SCRIPT := "res://dev/mock_server.gd"
 const MOCK_AUTH_SCRIPT := "res://dev/auth_api_mock.gd"
+const AUTO_PLAYER_SCRIPT := "res://dev/auto_player.gd"
 
 var args: LaunchArgs
 ## The authserver (HTTPS + JSON): login, realm list, ticket.
@@ -65,6 +66,21 @@ func _ready() -> void:
 	if ResourceLoader.exists(DEBUG_OVERLAY_SCENE):
 		debug_overlay = load(DEBUG_OVERLAY_SCENE).instantiate()
 		add_child(debug_overlay)
+	if args.play_seconds > 0.0 and ResourceLoader.exists(AUTO_PLAYER_SCRIPT):
+		_start_auto_player()
+
+
+## --play: the game plays alone and leaves captures and a report.
+func _start_auto_player() -> void:
+	var bot: Node = load(AUTO_PLAYER_SCRIPT).new()
+	bot.name = "AutoPlayer"
+	bot.seconds = args.play_seconds
+	bot.out_directory = args.play_directory
+	bot.account = args.play_account
+	bot.password = args.autologin_password if args.autologin_password != "" else OS.get_environment(LaunchArgs.PASSWORD_ENV)
+	bot.character = args.play_character
+	bot.mode = args.play_mode
+	add_child(bot)
 
 
 func _process(_delta: float) -> void:

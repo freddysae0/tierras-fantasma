@@ -1,0 +1,161 @@
+<#
+.SYNOPSIS
+  Juega una sesion sin nadie delante y deja capturas e informe
+  (docs/proceso/bucle-de-calidad.md).
+
+.DESCRIPTION
+  Monta un entorno aislado: authserver y worldserver propios (puertos 7500 y
+  7501), bases de datos nuevas y ajustes del cliente aparte. No toca los
+  servidores que haya abiertos ni los datos del jugador. Abre el juego en el
+  segundo monitor, sin sonido y sin quitar el foco.
+
+.EXAMPLE
+  powershell -ExecutionPolicy Bypass -File tools/jugar.ps1
+  powershell -ExecutionPolicy Bypass -File tools/jugar.ps1 -Minutos 3
+  powershell -ExecutionPolicy Bypass -File tools/jugar.ps1 -Zonas
+  powershell -ExecutionPolicy Bypass -File tools/jugar.ps1 -Compilar
+
+.NOTES
+  Codigo de salida: 0 si la partida termino entera y nadie se cayo; 1 si no.
+  Que termine bien no significa que cumpla el criterio: hay que mirar las
+  capturas.
+#>
+param(
+  [double]$Minutos = 10,
+  [string]$Personaje = 'Aldara:1:1',   # Nombre:raza:clase
+  [switch]$Zonas,                      # mirada corta a las 8 zonas iniciales
+  [switch]$Compilar,
+  [switch]$SinVentana,                 # sin capturas, para comprobar la logica
+  [string]$Salida = ''
+)
+
+$ErrorActionPreference = 'Stop'
+$Root = Split-Path -Parent $PSScriptRoot
+$Project = Join-Path $Root 'client'
+if (-not $env:TF_BUILD_DIR) { $env:TF_BUILD_DIR = Join-Path $Root 'server\out\calidad' }
+if (-not $env:TF_BUILD_JOBS) { $env:TF_BUILD_JOBS = '6' }
+$Bin = Join-Path $env:TF_BUILD_DIR 'bin'
+$AuthPort = 7500
+$WorldPort = 7501
+
+if ($Compilar -or -not (Test-Path (Join-Path $Bin 'worldserver.exe'))) {
+  & (Join-Path $PSScriptRoot 'server.ps1') build
+  if ($LASTEXITCODE -ne 0) { throw 'No compila el servidor.' }
+}
+
+$Godot = if ($env:GODOT) { $env:GODOT } else {
+  (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages') -Recurse -Filter 'Godot_v4*_console.exe' |
+    Sort-Object Name -Descending | Select-Object -First 1).FullName
+}
+if (-not $Godot) { throw 'No se encuentra Godot 4 (o define $env:GODOT).' }
+
+if (-not $Salida) { $Salida = Join-Path $Project ('build\partidas\' + (Get-Date -Format 'yyyyMMdd-HHmmss')) }
+New-Item -ItemType Directory -Force $Salida | Out-Null
+$Salida = (Resolve-Path $Salida).Path
+
+foreach ($port in $AuthPort, $WorldPort) {
+  if ((Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue) -or
+      (Get-NetUDPEndpoint -LocalPort $port -ErrorAction SilentlyContinue)) {
+    throw "El puerto $port ya esta en uso: hay otra partida en marcha?"
+  }
+}
+
+# Configuracion propia: la de por defecto con otros puertos y otras bases de datos.
+$Server = Join-Path $Salida 'server'
+New-Item -ItemType Directory -Force $Server | Out-Null
+$Config = Join-Path $Root 'server\config'
+$utf8 = New-Object Text.UTF8Encoding $false
+function Write-ServerConfig([string]$service, [hashtable]$values) {
+  $lines = [IO.File]::ReadAllLines((Join-Path $Config "$service.conf.dist"), $utf8)
+  $lines = $lines | Where-Object { $key = ($_ -split '=')[0].Trim(); -not $values.ContainsKey($key) }
+  foreach ($key in $values.Keys) { $lines += "$key = $($values[$key])" }
+  [IO.File]::WriteAllLines((Join-Path $Server "$service.conf"), $lines, $utf8)
+  Copy-Item (Join-Path $Config "$service.d") $Server -Recurse -Force
+}
+$db = ($Server -replace '\\', '/')
+Write-ServerConfig 'authserver' @{ 'Auth.Port' = $AuthPort; 'Database.Auth' = "$db/auth.db"; 'Auth.RegistrationsPerIpPerDay' = 50 }
+Write-ServerConfig 'worldserver' @{ 'World.Port' = $WorldPort; 'Database.Auth' = "$db/auth.db";
+  'Database.Characters' = "$db/characters.db"; 'Persistence.BackupDir' = "$db/backups"; 'Console.Enabled' = 0 }
+
+# Copia de los ejecutables: asi se puede compilar mientras se juega.
+Copy-Item (Join-Path $Bin 'authserver.exe'), (Join-Path $Bin 'worldserver.exe') $Server
+
+function Start-GameServer([string]$service) {
+  Start-Process (Join-Path $Server "$service.exe") -ArgumentList '--config', "`"$Server\$service.conf`"" -WorkingDirectory $Server `
+    -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $Salida "$service.log") -RedirectStandardError (Join-Path $Salida "$service.err.log")
+}
+
+# Los ajustes y logs del cliente van a la carpeta de la partida, no a los del jugador.
+$oldAppData = $env:APPDATA
+$oldPassword = $env:TF_PASSWORD
+$override = Join-Path $Project 'override.cfg'
+$servers = @()
+$failed = $false
+try {
+  $servers += Start-GameServer 'authserver'
+  Start-Sleep -Seconds 2
+  $servers += Start-GameServer 'worldserver'
+  Start-Sleep -Seconds 4
+  foreach ($s in $servers) { if ($s.HasExited) { throw "Un servidor no ha arrancado: mira los .log de $Salida" } }
+
+  $env:TF_PASSWORD = -join ((1..20) | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) })
+  $env:APPDATA = Join-Path $Salida 'appdata'
+  New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
+  $common = @('--path', $Project)
+  if ($SinVentana) { $common = @('--headless') + $common }
+  else {
+    Add-Type -AssemblyName System.Windows.Forms
+    $screen = [System.Windows.Forms.Screen]::AllScreens | Where-Object { -not $_.Primary } | Select-Object -First 1
+    if (-not $screen) { $screen = [System.Windows.Forms.Screen]::PrimaryScreen }
+    Set-Content -Path $override -Encoding ascii -Value "[display]`nwindow/size/no_focus=true`nwindow/size/window_width_override=1280`nwindow/size/window_height_override=720"
+    $windowPosition = "--window-position=$($screen.Bounds.X + 40),$($screen.Bounds.Y + 40)"
+  }
+
+  $runs = @()
+  if ($Zonas) {
+    # Una clase permitida para cada raza, sacada de los datos del juego.
+    $data = [IO.File]::ReadAllText((Join-Path $Root 'shared\data\characters.json'), $utf8) | ConvertFrom-Json
+    $names = 'Aldana', 'Brunilda', 'Cordelia', 'Dorotea', 'Elvira', 'Fabiola', 'Griselda', 'Herminia'
+    foreach ($race in $data.races) {
+      $class = ($data.race_class_allowed | Where-Object { $_.race_id -eq $race.race_id } | Select-Object -First 1).class_id
+      $runs += , @("zona-$($race.race_id)", "$($names[$race.race_id - 1]):$($race.race_id):$class", 'zone', 45)
+    }
+  } else {
+    $runs += , @('', $Personaje, 'full', [int]($Minutos * 60))
+  }
+
+  $i = 0
+  foreach ($run in $runs) {
+    $i++
+    $out = if ($run[0]) { Join-Path $Salida $run[0] } else { $Salida }
+    New-Item -ItemType Directory -Force $out | Out-Null
+    $gameArgs = $common + @('--', "--auth=http://127.0.0.1:$AuthPort", '--mute', "--play=$($run[3])", "--play-out=$out",
+      "--play-account=calidad$i", "--play-character=$($run[1])", "--play-mode=$($run[2])", "--quit-after=$($run[3] + 600)")
+    if (-not $SinVentana) { $gameArgs += $windowPosition }
+    Write-Host "Jugando $($run[1]) ($($run[3]) s)..."
+    $ErrorActionPreference = 'Continue'
+    & $Godot @gameArgs 2>&1 | ForEach-Object { "$_" } | Out-File (Join-Path $out 'client.log') -Encoding utf8
+    $code = $LASTEXITCODE
+    $ErrorActionPreference = 'Stop'
+    $reportFile = Join-Path $out 'report.json'
+    if ($code -ne 0 -or -not (Test-Path $reportFile)) { $failed = $true; Write-Host "  FALLO: el cliente termino con codigo $code" }
+    else {
+      $report = [IO.File]::ReadAllText($reportFile, $utf8) | ConvertFrom-Json
+      Write-Host "  $($report.shots.Count) capturas, $($report.problems.Count) problemas al jugar, $($report.ui_problems.Count) en los textos"
+    }
+  }
+  foreach ($s in $servers) { if ($s.HasExited) { $failed = $true; Write-Host "FALLO: se cayo un servidor (codigo $($s.ExitCode))" } }
+} finally {
+  $env:APPDATA = $oldAppData
+  $env:TF_PASSWORD = $oldPassword
+  Remove-Item $override -ErrorAction SilentlyContinue
+  foreach ($s in $servers) { if ($s -and -not $s.HasExited) { Stop-Process -Id $s.Id -Force } }
+}
+
+# Lo que dicen los logs: cualquier error o aviso cuenta (Q1).
+Get-ChildItem $Salida -Recurse -Filter '*.log' | Where-Object { $_.FullName -notlike '*\appdata\*' } | ForEach-Object {
+  $bad = @(Select-String -Path $_.FullName -Pattern '"level":"(error|warn)"|^(SCRIPT )?ERROR|^USER ERROR|^WARNING')
+  if ($bad.Count) { Write-Host "$($_.Name): $($bad.Count) errores o avisos" }
+}
+Write-Host "Partida en: $Salida"
+exit [int]$failed

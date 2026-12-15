@@ -24,6 +24,14 @@ var autowalk_seconds := 0.0
 ## --autorun makes --autowalk run, as if Shift were held.
 var autorun := false
 var shots_directory := ""
+## --play=N plays alone for N seconds (dev/auto_player.gd, the quality loop);
+## the password of the new account is TF_PASSWORD.
+var play_seconds := 0.0
+var play_directory := ""
+var play_account := ""
+var play_character := {}
+## "full", or "zone" to only look around the starting zone.
+var play_mode := "full"
 var quit_after_seconds := 0.0
 var mute := false
 var has_window_position := false
@@ -41,6 +49,10 @@ static func parse(args: PackedStringArray, env_password: String = "") -> LaunchA
 		result.autologin_password = env_password
 		if env_password.is_empty():
 			result.errors.append("--autologin needs the %s environment variable" % PASSWORD_ENV)
+	if result.play_seconds > 0.0 and (result.play_directory.is_empty() or result.play_account.is_empty()
+			or result.play_character.is_empty() or env_password.is_empty()):
+		result.errors.append("--play needs --play-out, --play-account, --play-character and %s" % PASSWORD_ENV)
+		result.play_seconds = 0.0
 	return result
 
 
@@ -71,11 +83,23 @@ func _parse_one(arg: String) -> void:
 		"--autochar":
 			autochar = _required(name, value)
 		"--autocreate":
-			var parts := value.split(":")
-			if parts.size() == 3 and parts[1].is_valid_int() and parts[2].is_valid_int():
-				autocreate = {"name": parts[0], "race_id": parts[1].to_int(), "class_id": parts[2].to_int()}
+			autocreate = _character(name, value)
+		"--play":
+			if value.is_valid_float() and value.to_float() > 0.0:
+				play_seconds = value.to_float()
 			else:
-				errors.append("--autocreate needs Name:race_id:class_id")
+				errors.append("--play needs a positive number of seconds")
+		"--play-out":
+			play_directory = _required(name, value)
+		"--play-account":
+			play_account = _required(name, value)
+		"--play-character":
+			play_character = _character(name, value)
+		"--play-mode":
+			if value in ["full", "zone"]:
+				play_mode = value
+			else:
+				errors.append("--play-mode needs full or zone")
 		"--autowalk":
 			if value.is_valid_float() and value.to_float() > 0.0:
 				autowalk_seconds = value.to_float()
@@ -99,6 +123,15 @@ func _parse_one(arg: String) -> void:
 				errors.append("--window-position needs x,y")
 		_:
 			errors.append("Unknown option %s" % name)
+
+
+## Name:race_id:class_id
+func _character(name: String, value: String) -> Dictionary:
+	var parts := value.split(":")
+	if parts.size() == 3 and parts[1].is_valid_int() and parts[2].is_valid_int():
+		return {"name": parts[0], "race_id": parts[1].to_int(), "class_id": parts[2].to_int()}
+	errors.append("%s needs Name:race_id:class_id" % name)
+	return {}
 
 
 func _required(name: String, value: String) -> String:
