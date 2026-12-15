@@ -47,7 +47,7 @@ int main(int argc, char** argv) {
     settings.summary_interval = std::chrono::seconds(config.get_int("World.SummaryIntervalSeconds", 10));
     settings.max_packets_per_update = static_cast<std::size_t>(config.get_int("Session.MaxPacketsPerUpdate", 100));
     settings.realm_id = static_cast<std::uint32_t>(config.get_int("Realm.Id", 1));
-    settings.client_version = static_cast<std::uint32_t>(config.get_int("World.ClientVersion", 1));
+    settings.client_version = static_cast<std::uint32_t>(config.get_int("World.ClientVersion", tf::kProtocolVersion));
     if (settings.tick.count() <= 0 || settings.summary_interval.count() <= 0 || settings.max_packets_per_update == 0) {
         tf::log::error("config.invalid", {{"detail", "World.TickMs, World.SummaryIntervalSeconds and "
                                                      "Session.MaxPacketsPerUpdate must be positive"}});

@@ -22,6 +22,7 @@
 #include "common/config.hpp"
 #include "common/crypto.hpp"
 #include "common/db/database.hpp"
+#include "common/opcodes.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -41,7 +42,7 @@ struct Response;
 namespace tf::auth {
 
 struct AuthSettings {
-    std::uint32_t client_version = 1;
+    std::uint32_t client_version = kProtocolVersion;
     std::int64_t session_idle_seconds = 300;  // R16
     std::int64_t ticket_seconds = 60;         // R21
     std::size_t tickets_per_minute = 3;       // R21 table

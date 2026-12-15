@@ -31,7 +31,7 @@ Realm.PublicAddress = 127.0.0.1
 World.BindAddress = 127.0.0.1
 World.Port = 7401
 World.MaxConnections = 1000
-World.ClientVersion = 1
+World.ClientVersion = 2
 
 # --- Bases de datos (SQLite; rutas relativas al ejecutable) -----------------
 # La de auth es la misma que usa el authserver (comprueba los pases).

@@ -203,11 +203,10 @@ void CreaturesService::check_aggro(Creature& creature, CreatureState& state) {
     if (now < state.next_aggro_check_ms) return;
     state.next_aggro_check_ms = now + settings_.aggro_check_ms;
     const auto& tmpl = *state.tmpl;
-    if (tmpl.ai_type != AiType::aggressive) return;
+    if (!tmpl.attacks_first()) return;
     auto* visibility = world_.services().get<IVisibility>();
     if (!visibility) return;
     const bool guard = tmpl.is_guard();
-    if (!guard && tmpl.faction_code() != CreatureFactionCode::hostile) return;
 
     Entity* best = nullptr;
     float best_distance = 1e9f;

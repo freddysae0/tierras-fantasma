@@ -11,7 +11,6 @@ const MARK_MARGIN := 14.0
 
 var view: WorldView
 var player_position := Vector2.ZERO
-var my_guid := 0
 ## Where our body lies while we are a spirit (tiles); INF if it is not in this map.
 var corpse_position := Vector2.INF
 var _elapsed := 0.0
@@ -40,15 +39,23 @@ func _draw() -> void:
 			var t := _terrain_at(floori(player_position.x) + dx, floori(player_position.y) + dy)
 			if t >= 0:
 				draw_rect(Rect2(center + Vector2(dx, dy) * scale, Vector2.ONE * step * scale), TerrainData.color(t))
-	for guid in view.views:
-		var e: EntityView = view.views[guid]
-		var rel := (e.tile_position() - player_position) * scale
-		if rel.length() < radius - 3 and guid != my_guid:
-			var c: Color = Color(1, 0.85, 0.3) if e.fields["type"] == Opcodes.ObjectType.OBJECT_CREATURE else UiTheme.faction_color(e.fields["faction"])
-			draw_circle(center + rel, 2, c)
+	for dot in dots():
+		UnitDots.draw(self, dot["at"], dot)
 	draw_circle(center, 2.5, Color.WHITE)
 	draw_string(get_theme_default_font(), Vector2(radius - 3, 11), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.size("font"), UiTheme.color("gold"))
 	_draw_corpse_mark(center)
+
+
+## The units that fit inside, with the place of each one in pixels ("at").
+func dots() -> Array[Dictionary]:
+	var radius := size.x / 2.0
+	var inside: Array[Dictionary] = []
+	for dot in UnitDots.of(view):
+		var away: Vector2 = (dot["tiles"] - player_position) * radius / TILES_RADIUS
+		if away.length() < radius - UnitDots.PLAYER_RADIUS:
+			dot["at"] = Vector2(radius, radius) + away
+			inside.append(dot)
+	return inside
 
 
 ## The mark of our body: {"shown", "at" (pixels), "outside": the body is

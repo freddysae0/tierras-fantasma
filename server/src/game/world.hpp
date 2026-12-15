@@ -36,7 +36,7 @@ struct WorldSettings {
     std::chrono::seconds summary_interval{10};
     std::size_t max_packets_per_update = 100;
     std::uint32_t realm_id = 1;
-    std::uint32_t client_version = 1;  // accepted client version (CMSG_AUTH_SESSION)
+    std::uint32_t client_version = kProtocolVersion;  // accepted client version (CMSG_AUTH_SESSION)
 };
 
 struct WorldDeps {

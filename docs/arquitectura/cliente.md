@@ -117,6 +117,16 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
   - **Dónde va cada nombre** (`NamePlacer`): encima de la cabeza, a la altura de cada dibujo (`client/data/body_sizes.json`, un test lo compara con las hojas). Un nombre que pisaría a otro o la cara de alguien no se enseña; el del objetivo y el que está bajo el ratón se enseñan siempre y, si no caben, van bajo los pies o más arriba. Los números del combate saltan por encima de los nombres y se apartan de las caras. **Bajo los avisos de arriba no se escribe nada:** los números se apartan al lado más cercano del aviso, los nombres que no caben se ocultan mientras dura, y el del objetivo evita siempre el sitio donde salen los avisos, haya o no, para no moverse con ellos.
   - **Textos del mundo:** nombres y textos de combate usan las fuentes bitmap del juego, que ya llevan su contorno. El tema de la raíz no atraviesa un `Node2D`, así que cada `Label` del mundo lo recibe al entrar en el árbol.
   - **Botín:** un cadáver que puedes saquear lleva tres estrellas (`LootSparkle`) encima de su cuerpo; quien está delante del cadáver también las tapa. Tienen contorno oscuro para que se vean en cualquier suelo.
+- **Qué es cada unidad para ti** (`UnitRelation.of`, la única función que lo decide): hostil, neutral, aliada o ninguna. De ahí salen el color del nombre, el del marco del objetivo, el de los puntos del minimapa y del mapa, y lo que hace el clic derecho.
+
+  | Relación | Color | Quién |
+  |---|---|---|
+  | Hostil | Rojo (`relation_hostile`) | Criaturas que atacan primero; jugadores y PNJ de la otra facción, aunque la zona no deje atacarlos |
+  | Neutral | Amarillo (`relation_neutral`) | Criaturas pasivas y defensivas |
+  | Aliada | Verde (`relation_ally`) | Jugadores y PNJ de tu facción, y PNJ sin facción |
+  | Ninguna | El del texto | Plantas, vetas y demás objetos |
+
+  Si una criatura ataca primero lo dice el servidor (`disposition` en `SMSG_CREATURE_QUERY_RESPONSE`); hasta que llega su plantilla es neutral. Los colores de facción quedan para lo que habla de la facción: tu propio marco, la selección y la creación de personaje y las Brechas.
 - **Ánima** (`GhostVeil`): toda la pantalla a medio blanco y negro y humo entre el mundo y la interfaz, con sombreadores propios; tu personaje, semitransparente como un solo dibujo. Va con el estado `GHOST`: empieza al liberar el espíritu, no al morir, y al resucitar no queda nada dibujándose.
 - **Tu cadáver** (`OwnCorpse`): mientras eres ánima, tu cuerpo queda tumbado, con tu aspecto, donde dice `SMSG_CORPSE_LOCATION`. Es solo un dibujo, no una entidad del mundo: no se selecciona ni se ataca, y solo lo ves tú. El minimapa lo marca con una cruz; si queda fuera de su alcance, la cruz va al borde con una flecha en su dirección.
 - **Movimiento libre:** WASD o flechas mueven en 8 direcciones (la diagonal, normalizada para no ir más rápido); clic en el suelo calcula una ruta en el cliente y la sigue con las mismas entradas que el teclado.
@@ -127,6 +137,7 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
   - **Sin ráfagas:** con 10 entradas sin respuesta (lo que cabe en la cola del servidor) el cliente espera, en vez de acumular más. Y nunca le llegan más de 30 por segundo (`Movement.MaxInputsPerSecond`), contando las que esperaban durante un parón: el servidor descarta las demás sin avisar.
   - **Los demás jugadores** se ven con las posiciones del servidor, **interpoladas** unos 100 ms por detrás, para que se muevan suaves aunque lleguen paquetes con retraso. Cada posición se coloca por su `server_tick`, no por cuándo llega.
   - **El mismo cálculo en los dos lados:** el movimiento (velocidad, colisión, deslizarse por las paredes) se describe una vez en la spec de movimiento y se implementa en C++ y en GDScript. Un archivo de casos compartido (entradas → posiciones esperadas) se ejecuta en los dos lados para demostrar que coinciden.
+- **Clic derecho sobre una unidad:** ataca a las hostiles y neutrales vivas, también a jugadores; conversa con los PNJ aliados; al resto, solo lo selecciona. A un muerto o a un ánima no se le ataca, ni atacas tú si lo eres. Si el servidor no deja atacar a un jugador, con un golpe o con una habilidad, el aviso dice las condiciones: "Solo podéis luchar en una zona en disputa y con nivel 10 o más."
 - **Acciones:** clic derecho (o `F`) sobre algo cercano envía "quiero interactuar con X". Lo que pasa (recolectar, hablar, fabricar) lo decide el servidor y lo describe la spec de cada sistema.
 - **Salir:** el menú tiene "Volver a la selección de personaje" y "Salir del juego", como en WoW.
 
@@ -146,7 +157,7 @@ Disposición tipo WoW, con arte propio:
 |---|---|---|
 | Jugador | Arriba a la izquierda | Retrato redondo, nombre, nivel, barra de energía |
 | Objetivo | A su derecha | El jugador, PNJ o criatura seleccionado (clic o `Tab`). De PNJ y criaturas, el retrato es su propio dibujo (`UnitPortrait`); la figura provisional, solo si no tienen arte |
-| Minimapa | Arriba a la derecha, redondo | Terreno cercano, jugadores de tu facción, tu cadáver si eres ánima, nombre de la zona; botones de mapa y de **cuenta atrás a la campana** |
+| Minimapa | Arriba a la derecha, redondo | Terreno cercano, unidades a la vista con el color de su nombre (los jugadores, un rombo más grande; el resto, un punto), tu cadáver si eres ánima, nombre de la zona; botones de mapa y de **cuenta atrás a la campana** |
 | Chat | Abajo a la izquierda | Pestañas General, Facción y Sistema; siempre líneas enteras; `Intro` para escribir; comandos `/f`, `/g`, `/s` |
 | Barra de acciones | Abajo al centro | Habilidad racial y lo que vayan trayendo los sistemas |
 | Experiencia | Debajo de la barra de acciones | Nivel y progreso |
@@ -154,7 +165,7 @@ Disposición tipo WoW, con arte propio:
 | Errores | Arriba al centro, en rojo | Lo que el servidor rechaza ("Estás demasiado lejos") |
 | Panel de la Brecha | Ventana (`B`) | Cuenta atrás, elegir atacar o defender, resultado y crónica de la última batalla |
 
-Nombres sobre los personajes con el color de su facción, tooltips al pasar el ratón y ventanas que se mueven y recuerdan su posición. Las ventanas son opacas y nunca pasan del tamaño de la pantalla: si no caben, se desplazan. La ventana de muerte va siempre encima de las demás, y el menú se coloca debajo de ella sin tocarla.
+Nombres sobre los personajes con el color de su relación contigo, tooltips al pasar el ratón y ventanas que se mueven y recuerdan su posición. Las ventanas son opacas y nunca pasan del tamaño de la pantalla: si no caben, se desplazan. La ventana de muerte va siempre encima de las demás, y el menú se coloca debajo de ella sin tocarla.
 
 **Abrir una ventana no para el juego:** los iconos se leen del disco en otro hilo (`IconStore`), porque con el disco en frío cada uno tarda unos 12 ms; el mapa grande solo lee y pinta los trozos que caben en su ventana, también en otro hilo; y una ventana cerrada no se rehace con cada mensaje del servidor.
 

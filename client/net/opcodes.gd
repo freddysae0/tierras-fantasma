@@ -2,7 +2,7 @@
 class_name Opcodes
 extends RefCounted
 
-const PROTOCOL_VERSION := 1
+const PROTOCOL_VERSION := 2
 
 ## Session states, lowest to highest (as declared in opcodes.json).
 const STATE_UNAUTHENTICATED := 0
@@ -95,6 +95,9 @@ enum GossipFailure { GOSSIP_FAILED_NOT_FOUND = 0, GOSSIP_FAILED_TOO_FAR = 1, GOS
 
 ## Reacción de una criatura que el cliente enseña (el "!" de agresión, huida, evasión, petición de ayuda).
 enum AiReaction { AI_REACTION_AGGRO = 0, AI_REACTION_FLEE = 1, AI_REACTION_EVADE = 2, AI_REACTION_CALL_HELP = 3 }
+
+## Cómo trata una criatura a quien se le acerca (R9): huye y nunca pega, solo se defiende o ataca primero. El cliente la usa para el color del nombre.
+enum CreatureDisposition { CREATURE_PASSIVE = 0, CREATURE_DEFENSIVE = 1, CREATURE_AGGRESSIVE = 2 }
 
 ## Motivo de SMSG_INVENTORY_ERROR (10-inventario-y-equipo.md, R25). Los textos para el jugador van en la tabla de textos del cliente.
 enum InventoryError { INV_ITEM_NOT_FOUND = 0, INV_INVALID_SLOT = 1, INV_WRONG_SLOT = 2, INV_NOT_EQUIPPABLE = 3, INV_CANT_EQUIP_LEVEL = 4, INV_CANT_EQUIP_PROFICIENCY = 5, INV_CANT_EQUIP_IN_COMBAT = 6, INV_CANT_DUAL_WIELD = 7, INV_FULL = 8, INV_BAG_NOT_EMPTY = 9, INV_NOT_A_BAG = 10, INV_INVALID_COUNT = 11, INV_CANT_STACK = 12, INV_CONFIRM_REQUIRED = 13, INV_DEAD = 14, INV_INTERNAL_ERROR = 15 }
@@ -1387,7 +1390,7 @@ const FIELDS := {
 	SMSG_RESURRECTED: [["map_id", "u32"], ["x", "f32"], ["y", "f32"], ["health", "u32"], ["power", "u32"], ["source", "u8"]],
 	SMSG_DEATH_ACTION_FAILED: [["error", "u8"], ["wait_ms", "u32"]],
 	CMSG_CREATURE_QUERY: [["entry", "u32"]],
-	SMSG_CREATURE_QUERY_RESPONSE: [["entry", "u32"], ["found", "u8"], ["name", "string"], ["subname", "string"], ["creature_type", "u8"], ["family", "string"], ["rank", "u8"], ["sprite_key", "string"], ["combat_radius", "f32"], ["npc_flags", "u32"]],
+	SMSG_CREATURE_QUERY_RESPONSE: [["entry", "u32"], ["found", "u8"], ["name", "string"], ["subname", "string"], ["creature_type", "u8"], ["family", "string"], ["rank", "u8"], ["sprite_key", "string"], ["combat_radius", "f32"], ["npc_flags", "u32"], ["disposition", "u8"]],
 	SMSG_AI_REACTION: [["guid", "u64"], ["reaction", "u8"]],
 	CMSG_GOSSIP_HELLO: [["npc_guid", "u64"]],
 	SMSG_GOSSIP_MENU: [["npc_guid", "u64"], ["text_key", "string"], ["options", "array", [["index", "u8"], ["action", "u8"], ["text_key", "string"]]]],

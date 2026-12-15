@@ -280,6 +280,7 @@
 	"SWING_NOT_IN_RANGE": "Estás demasiado lejos.",
 	"SWING_DEAD_TARGET": "Tu objetivo está muerto.",
 	"SWING_CANT_ATTACK": "No puedes atacar a eso.",
+	"COMBAT_CANT_ATTACK_PLAYER": "Solo podéis luchar en una zona en disputa y con nivel 10 o más.",
 	"SWING_NO_RANGED_WEAPON": "No llevas un arma a distancia.",
 	"XP_SOURCE_CREATURE": "combate",
 	"XP_SOURCE_EXPLORATION": "exploración",
