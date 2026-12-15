@@ -106,8 +106,8 @@ func has_chunk(cx: int, cy: int, chunk_version: int) -> bool:
 
 
 ## Water under the feet: all four corners of the tile are "swim" terrains
-## (shared/data/terrain.json). Used for the swimming look and, with rules v2,
-## for the speed.
+## (shared/data/terrain.json). This is the rule of the server, for the speed;
+## what is drawn goes by water_at().
 func is_water(tx: int, ty: int) -> bool:
 	var size := TerrainData.CHUNK_SIZE
 	var cx := floori(float(tx) / size)
@@ -122,6 +122,23 @@ func is_water(tx: int, ty: int) -> bool:
 		if not TerrainData.is_swim(c):
 			return false
 	return true
+
+
+## How much water there is at a point: 0 on land, 1 where you swim. The shore is
+## drawn at 0.5 of this same mix of the corners, give or take the ragged edge,
+## so the tiles of the shore are land for the server but show water in part.
+func water_at(tiles: Vector2) -> float:
+	var size := TerrainData.CHUNK_SIZE
+	var chunk := (tiles / size).floor()
+	var view: ChunkView = chunks.get("%d:%d" % [chunk.x, chunk.y])
+	if view == null:
+		return 0.0
+	var local := tiles - chunk * size
+	var x := floori(local.x)
+	var y := floori(local.y)
+	var water := func(cx: int, cy: int) -> float: return float(TerrainData.is_swim(TerrainData.corner(view.corners, cx, cy)))
+	return lerpf(lerpf(water.call(x, y), water.call(x + 1, y), local.x - x),
+		lerpf(water.call(x, y + 1), water.call(x + 1, y + 1), local.x - x), local.y - y)
 
 
 func chunk_built_at(tiles: Vector2) -> bool:
@@ -183,11 +200,7 @@ func pending_entities() -> int:
 
 
 func _process(_delta: float) -> void:
-	for guid in views:
-		var e: EntityView = views[guid]
-		if e.fields["type"] != Opcodes.ObjectType.OBJECT_GAMEOBJECT:
-			var p := e.tile_position()
-			e.set_swimming(is_water(floori(p.x), floori(p.y)))
+	_put_in_water()
 	_place_names()
 	var start := Time.get_ticks_usec()
 	var budget := start + int((BUILD_BUDGET_MS if _entered else ENTRY_BUDGET_MS) * 1000)
@@ -203,6 +216,14 @@ func _process(_delta: float) -> void:
 			_build_queue.remove_at(i)
 	_entered = _entered or (_build_queue.is_empty() and not chunks.is_empty())
 	last_build_ms = (Time.get_ticks_usec() - start) / 1000.0
+
+
+## Only the look: whoever has drawn water under the feet is in it.
+func _put_in_water() -> void:
+	for guid in views:
+		var e: EntityView = views[guid]
+		if e.fields["type"] != Opcodes.ObjectType.OBJECT_GAMEOBJECT:
+			e.set_water(water_at(e.tile_position()))
 
 
 ## Puts on the art of the entities that have just come into sight.

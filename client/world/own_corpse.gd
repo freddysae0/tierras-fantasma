@@ -50,5 +50,5 @@ func _process(_delta: float) -> void:
 func _refresh() -> void:
 	var here := _map_id == view.map_id
 	_body.visible = here
-	_body.set_swimming(here and view.is_water(floori(_at.x), floori(_at.y)))
+	_body.set_water(view.water_at(_at) if here else 0.0)
 	minimap.corpse_position = _at if here else Vector2.INF

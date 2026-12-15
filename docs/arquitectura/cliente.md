@@ -113,7 +113,7 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
   - **Andar:** el fotograma depende de los píxeles recorridos, no del tiempo (`WalkCycle`), así los pies siguen al suelo andando, corriendo, nadando o persiguiendo. Lo que avanza cada dibujo por ciclo está en `client/data/strides.json`.
   - **Pelear y morir:** `LpcAction` usa las filas `slash`, `cast` y `hurt` de las hojas LPC; `UnitPoses` traduce los mensajes del servidor. Una unidad sin vida está muerta, aunque no llegue `SMSG_UNIT_DIED` (el servidor solo lo manda para jugadores). Si alguien anda, mandan las piernas y el golpe no se dibuja. Los muertos quedan tumbados y algo más oscuros que los vivos (`EntityView.DEAD_TINT`), con sus colores; igual los jugadores y tu propio cadáver.
   - **Golpe:** quien lo recibe se oscurece un instante, sin cambiar de color: un destello rojo convertía la ropa clara en piel.
-  - **Agua:** el recorte de las piernas solo existe nadando; en tierra no se recorta nada. Los muertos tampoco se recortan: flotan enteros, con ondas alrededor.
+  - **Agua:** el recorte de las piernas solo existe en el agua; en tierra no se recorta nada. En la orilla, la casilla es de tierra para el servidor, pero parte de su dibujo es agua: `WorldView.water_at` mezcla las cuatro esquinas igual que el dibujo, y quien pisa agua dibujada se hunde poco a poco, desde los pies hasta nadar. Solo cambia el dibujo: la velocidad y por dónde se anda siguen con `is_water`. Los muertos tampoco se recortan: flotan enteros, con ondas alrededor.
   - **Dónde va cada nombre** (`NamePlacer`): encima de la cabeza, a la altura de cada dibujo (`client/data/body_sizes.json`, un test lo compara con las hojas). Un nombre que pisaría a otro o la cara de alguien no se enseña; el del objetivo y el que está bajo el ratón se enseñan siempre y, si no caben, van bajo los pies o más arriba. Los números del combate saltan por encima de los nombres y se apartan de las caras.
   - **Textos del mundo:** nombres y textos de combate usan las fuentes bitmap del juego, que ya llevan su contorno. El tema de la raíz no atraviesa un `Node2D`, así que cada `Label` del mundo lo recibe al entrar en el árbol.
   - **Botín:** un cadáver que puedes saquear lleva tres estrellas (`LootSparkle`) encima de su cuerpo; quien está delante del cadáver también las tapa. Tienen contorno oscuro para que se vean en cualquier suelo.
@@ -144,7 +144,7 @@ Disposición tipo WoW, con arte propio:
 | Jugador | Arriba a la izquierda | Retrato redondo, nombre, nivel, barra de energía |
 | Objetivo | A su derecha | El jugador, PNJ o criatura seleccionado (clic o `Tab`). De PNJ y criaturas, el retrato es su propio dibujo (`UnitPortrait`); la figura provisional, solo si no tienen arte |
 | Minimapa | Arriba a la derecha, redondo | Terreno cercano, jugadores de tu facción, tu cadáver si eres ánima, nombre de la zona; botones de mapa y de **cuenta atrás a la campana** |
-| Chat | Abajo a la izquierda | Pestañas General, Facción y Sistema; `Intro` para escribir; comandos `/f`, `/g`, `/s` |
+| Chat | Abajo a la izquierda | Pestañas General, Facción y Sistema; siempre líneas enteras; `Intro` para escribir; comandos `/f`, `/g`, `/s` |
 | Barra de acciones | Abajo al centro | Habilidad racial y lo que vayan trayendo los sistemas |
 | Experiencia | Debajo de la barra de acciones | Nivel y progreso |
 | Bolsas | Abajo a la derecha | Botones que abren el inventario |
