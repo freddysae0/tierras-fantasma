@@ -16,6 +16,7 @@ Fallos de la pasada 1 de T6 (b75ac4f). Pruebas A1-A5 de Q3.
 - S7 · A4. Pose final de muerte: de perfil, los cuadrúpedos acaban de pie (el ciervo) o con las patas abajo; cuervo y murciélago flotan sobre su sombra; de frente y de espaldas, los humanoides de `gen_mobs_rigs.py` quedan erguidos. Aceptación: en la última pose de las filas 12-15, toda criatura, montura y mascota se lee como caída y apoyada en su sombra. Un test lo mide en todas y en las cuatro filas.
 - S8 · A1. Faltan en las dos fuentes `·`, `ö`, `…` y `º`. Aceptación: un test comprueba que las fuentes dibujan todos los caracteres de `client/i18n/es.json`, de los datos de texto del servidor en español y de los créditos.
 - S9 · A2. `mob.plague_rat`, `mob.crow`, `mob.crab` y `mob.snake` no se reconocen de frente. La caléndula usa el dibujo de la milenrama. Aceptación: sin el nombre, cada una se reconoce a escala de juego sobre suelo claro y oscuro, también nadando; la caléndula tiene dibujo propio, acorde con su icono naranja.
+- S10 · A1. Las fuentes no tienen `×`, `—`, `↑` ni `↓`, que el cliente escribe desde el código, ni `ç à è ì ò ù ï`, que `names.json` permite en los nombres. Aceptación: las dos fuentes los dibujan; el test cubre también todo carácter que admite `server/data/s02_characters/names.json` y los textos escritos en el código del cliente.
 
 ## Tasks
 
@@ -41,7 +42,9 @@ T10 | S3-S4 | Mantener visibles las criaturas pequeñas al nadar y comprobar en 
 
 T11 | S5 | Distinguir humano y enano | escritor | verificada | b75ac4f
 
-T12 | S6-S9 | Corregir lo rechazado en la pasada 1 | escritor | abierta
+T12 | S6-S9 | Corregir lo rechazado en la pasada 1 | escritor | hecha, pendiente de T6
+
+T13 | S10 | Completar las fuentes | escritor | abierta
 
 ## Log
 
@@ -100,3 +103,11 @@ Codex lo dejó en 69fe4d3, con T6 y T10 abiertas. Sigue un subagente de Claude e
 Diez fallos. S5 cumple. Van a T12 los de dibujo (S6-S9). Los del cliente (pies cortados, combate y muerte de personajes sin animar, retrato del objetivo, iconos deformados, patinaje) están en `calidad-del-juego.md`, S22-S26, en la rama `feature/bucle-de-calidad`. La interfaz del mundo ya se arreglaba allí (S7-S9). Corrige a L3: la muerte de perfil de los cuadrúpedos no estaba resuelta.
 
 Sin mirar todavía: edificios de elfos, gnomos, trolls, goblins y no muertos, murallas, torres, acantilados, puentes, cascadas y efectos en movimiento.
+
+### L8 · T12 (2026-12-15)
+
+- **S6.** `gen_char_undead.py` genera los dos cuerpos de no muerto con los colores de piel de LPC. `test_undead`: 448 fallos, después OK.
+- **S7.** Muertes rehechas en las marionetas. `test_mob_death`: 127 fallos, después OK. Excepciones: los dos fuegos fatuos se apagan y el kraken se hunde; no dejan cuerpo.
+- **S8.** `·`, `ö`, `…` y `º` en las dos fuentes. Godot se cierra a veces al importarlas (1 de 10, también con las anteriores).
+- **S9.** Frente y espalda de rata, cuervo, víbora y cangrejo en `gen_mobs_drawn.py`; caléndula propia. `test_small_fronts`: 113 fallos y 1 error, después OK. La más floja es la víbora de perfil nadando.
+- 46 tests de arte OK. `lpc_import.py` ejecutado entero sin red: el enano no cambia. Sin comprobar en partida real.

@@ -19,6 +19,7 @@
     "fire":         ["#5a1f2a", "#a8322a", "#e0662a", "#f4a83a", "#ffe080", "#fff8d8"],
     "flower":       ["#4a1f4a", "#8a2a4a", "#d04a5a", "#f08a7a", "#ffd0a0"],
     "bloom_white":  ["#58507a", "#9a9ab8", "#d8dce8", "#ffffff"],
+    "bloom_orange": ["#6a2430", "#b0481e", "#e07a1e", "#f8b040", "#ffe08a"],
     "bloom_yellow": ["#7a4a2a", "#c8862a", "#f0c03a", "#fff090"],
     "bloom_blue":   ["#2a2a6a", "#3a4ab0", "#5a8ae0", "#a8d0ff"]
   }

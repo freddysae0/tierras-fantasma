@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 
+import gen_mobs_drawn as drawn
 from gen_mobs import Mob
 from gen_mobs_render import Material, add, lerp, rot_x
 from gen_mobs_rigs import Quad, quadruped, state
@@ -229,7 +230,8 @@ def plague_rat() -> Mob:
 
     m = mats(body=Material("mob_rat", (2, 3, 4)), belly=Material("mob_rat", (3, 4, 5)),
              pink=Material("mob_pink", (2, 3, 4)))
-    return Mob("mob.plague_rat", 32, m, posed(q, extras), scale=0.85)
+    return Mob("mob.plague_rat", 32, m, posed(q, extras), scale=1.15,
+               drawn=drawn.drawn(drawn.rat, drawn.RAT, falls={"front": "left", "back": "right"}))
 
 
 # ---------------------------------------------------------------- folklore beasts

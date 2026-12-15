@@ -186,6 +186,7 @@ Cada veta y cada planta tiene el estado **lleno** y el **agotado** (el que se ve
 | node.herb_sage | Salvia | 32×32 | full, picked | 2 | 0.1 |
 | node.herb_rue | Ruda | 32×32 | full, picked | 2 | 0.1 |
 | node.herb_yarrow | Milenrama | 32×32 | full, picked | 2 | 0.1 |
+| node.herb_marigold | Caléndula | 32×32 | full, picked | 2 | 0.1 |
 | node.herb_wormwood | Ajenjo | 32×32 | full, picked | 2 | 0.1 |
 | node.herb_vervain | Verbena | 32×32 | full, picked | 2 | 0.1 |
 | node.herb_henbane | Beleño | 32×32 | full, picked | 2 | 0.1 |
@@ -596,15 +597,15 @@ Animaciones cortas (4 a 8 fotogramas a 12 fps), con colores luminosos pero sin n
 
 Fuente **bitmap propia**, dibujada por Claude en estilo LPC (no se usan fuentes de terceros, ni siquiera OFL). La usan todos los textos del cliente: menús, chat, nombres sobre los personajes y tooltips.
 
-- **Caracteres (113):** los 95 imprimibles de ASCII más `á é í ó ú ü ñ Á É Í Ó Ú Ü Ñ ¿ ¡ « »`.
+- **Caracteres (117):** los 95 imprimibles de ASCII más `á é í ó ú ü ñ Á É Í Ó Ú Ü Ñ ¿ ¡ « » · … º ö` (la `ö`, por los autores de los créditos).
 - **Fuente de los datos:** una hoja de glifos por tamaño en `art/sprites/font/` (un `.sprite` con todos los glifos en una rejilla fija) y un archivo con el orden de los caracteres y el ancho de cada uno (fuente proporcional).
 - **Salida:** **BMFont** en texto (`.fnt`) + PNG, que Godot 4 importa directamente como `FontFile`. Lo genera `tools/art/`.
 - Colores: glifo claro con contorno oscuro de 1 px (legible sobre el mundo y sobre los paneles); el color final lo pone Godot con `modulate`.
 
 | id | Qué es | Tamaño | Variantes | Uds | Versión |
 |---|---|---|---|---|---|
-| ui.font_small | Fuente pequeña: chat, nombres, tooltips, barras (altura de línea 12 px, mayúsculas de 7 px) | 16×16 por celda | 113 glifos | 1 | 0.1 |
-| ui.font_large | Fuente grande: títulos de ventana, pantalla de inicio, crónica (altura de línea 16 px, mayúsculas de 10 px) | 16×16 por celda | 113 glifos | 1 | 0.2 |
+| ui.font_small | Fuente pequeña: chat, nombres, tooltips, barras (altura de línea 12 px, mayúsculas de 7 px) | 16×16 por celda | 117 glifos | 1 | 0.1 |
+| ui.font_large | Fuente grande: títulos de ventana, pantalla de inicio, crónica (altura de línea 16 px, mayúsculas de 10 px) | 16×16 por celda | 117 glifos | 1 | 0.2 |
 
 
 ---
@@ -614,17 +615,17 @@ Fuente **bitmap propia**, dibujada por Claude en estilo LPC (no se usan fuentes 
 | Grupo | v0.1 | Completo |
 |---|---|---|
 | 1. Terreno | 231 | 687 |
-| 2. Naturaleza | 86 | 161 |
+| 2. Naturaleza | 88 | 163 |
 | 3. Construcciones | 159 | 574 |
 | 4. Criaturas (hojas) | 7 | 44 |
-| 5. Iconos | 218 | 509 |
+| 5. Iconos | 237 | 528 |
 | 6. Interfaz | 147 | 161 |
 | 7. Piezas de personaje (hojas) | 15 | 33 |
 | 8. Efectos (fotogramas) | 123 | 183 |
 | 9. Fuente (hojas) | 1 | 2 |
-| **Total** | **987** | **2.354** |
+| **Total** | **1.008** | **2.375** |
 
-**Estado (2026-12-08):** todo el catálogo está pintado, pulido y pasa el control de calidad (`python tools/art/catalog.py`: 2.354 de 2.354).
+**Estado (2026-12-15):** todo el catálogo está pintado, pulido y pasa el control de calidad (`python tools/art/catalog.py`: 2.375 de 2.375).
 
 Los totales los recalcula `python tools/art/catalog.py` a partir de las tablas; si no cuadran con este resumen, manda el script y se corrige el resumen.
 

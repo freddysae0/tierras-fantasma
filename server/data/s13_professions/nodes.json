@@ -108,7 +108,7 @@
     {
       "node_type": 5,
       "name": "Caléndula",
-      "sprite_key": "node.herb_yarrow",
+      "sprite_key": "node.herb_marigold",
       "profession_id": 2,
       "level": 12,
       "required_skill": 50,
