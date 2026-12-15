@@ -325,9 +325,14 @@ func _on_death_state(state: DeathController.State) -> void:
 
 
 func _on_damage(f: Dictionary) -> void:
+	var attacker: EntityView = view.views.get(f["attacker_guid"])
+	if attacker != null and f["spell_id"] == 0:
+		attacker.show_combat_pose(true)
 	var victim: EntityView = view.views.get(f["victim_guid"])
 	if victim == null:
 		return
+	if f["amount"] > 0:
+		victim.show_combat_pose(false)
 	var mine: bool = f["victim_guid"] == my_guid
 	var color := UiTheme.color("error") if mine else Color.WHITE
 	var crit: bool = f["critical"] == 1 or f["hit_result"] == Opcodes.AttackHitResult.HIT_CRIT

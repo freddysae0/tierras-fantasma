@@ -172,8 +172,13 @@ static func _race_for(f: Dictionary) -> int:
 
 
 ## NPC outfits by trade ("npc/<trade>_<faction>"): torso, legs, feet options.
-const OUTFITS := {"guard": [3, 2, 2], "vendor": [4, 0, 1], "banker": [4, 1, 1], "innkeeper": [4, 0, 1],
-	"trainer": [1, 0, 0], "profession_trainer": [1, 1, 0], "flight_master": [1, 1, 0], "spirit_healer": [0, 1, 1]}
+const OUTFITS := {"guard": [3, 2, 2], "vendor": [4, 0, 1], "banker": [4, 1, 1], "innkeeper": [0, 0, 0],
+	"trainer": [1, 0, 0], "profession_trainer": [1, 1, 0], "flight_master": [2, 2, 0], "spirit_healer": [0, 1, 1]}
+
+
+## Trade silhouettes stay readable even where the tabard covers the legs.
+const NPC_HAIR := {"guard": [0, 0], "vendor": [3, 2], "banker": [1, 0], "innkeeper": [4, 3],
+	"trainer": [5, 1], "profession_trainer": [2, 2], "flight_master": [3, 3], "spirit_healer": [2, 3]}
 
 
 ## Creature template info (08): the real name, subname and art (creatures)
@@ -188,6 +193,9 @@ func apply_creature_template(t: Dictionary) -> void:
 			trade = trade.trim_suffix(suffix)
 		var outfit: Array = OUTFITS.get(trade, [0, 0, 0])
 		var look := fields.duplicate()
+		if NPC_HAIR.has(trade):
+			look["hair_style"] = NPC_HAIR[trade][0]
+			look["hair_color"] = NPC_HAIR[trade][1]
 		look["torso"] = outfit[0]
 		look["legs"] = outfit[1]
 		look["feet"] = outfit[2]
@@ -209,11 +217,20 @@ func apply_creature_template(t: Dictionary) -> void:
 	_refresh_label()
 
 
+func show_combat_pose(attacking: bool) -> void:
+	if _preview is MobSprite:
+		if attacking:
+			(_preview as MobSprite).play_attack()
+		else:
+			(_preview as MobSprite).play_hurt()
+
+
 ## Dead units lie grey (07); a corpse we can loot sparkles (12).
 func set_dead(is_dead: bool) -> void:
 	dead = is_dead
 	_preview.modulate = Color(0.45, 0.45, 0.45) if dead else Color.WHITE
-	_preview.rotation_degrees = 90.0 if dead and _preview is MobSprite else 0.0
+	if _preview is MobSprite:
+		(_preview as MobSprite).set_dead(dead)
 	_preview.moving = false
 	queue_redraw()
 

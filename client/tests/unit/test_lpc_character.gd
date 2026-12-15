@@ -74,3 +74,55 @@ func test_server_sprite_keys_map_to_existing_mob_art() -> void:
 			"breach_goblin_chief", "stone_giant", "santa_compana", "cuelebre", "hare", "rat", "raven"]:
 		var path := "res://assets/mobs/%s.png" % MobSprite.art_for("creature/" + key)
 		assert_true(ResourceLoader.exists(path), "%s has art" % key)
+
+
+func test_creature_death_uses_sheet_then_holds_last_pose() -> void:
+	var view := EntityView.new()
+	add_child_autofree(view)
+	view.setup({"type": Opcodes.ObjectType.OBJECT_CREATURE, "template_id": 1, "guid": 1,
+		"x": 0, "y": 0, "facing": 1, "name": "Boar", "faction": 0}, false)
+	var mob := view._preview as MobSprite
+	view.set_dead(true)
+	mob._process(0.0)
+	assert_eq(mob.rotation_degrees, 0.0)
+	assert_eq(mob._sprite.frame_coords, Vector2i(0, 13))
+	mob._process(0.2)
+	assert_eq(mob._sprite.frame_coords, Vector2i(1, 13))
+	view.set_dead(true)
+	mob._process(2.0)
+	assert_eq(mob._sprite.frame_coords, Vector2i(3, 13))
+	view.set_dead(false)
+	mob._process(0.0)
+	assert_eq(mob._sprite.frame_coords, Vector2i(0, 1))
+
+
+func test_trades_have_distinct_outfits() -> void:
+	var seen := []
+	for outfit in EntityView.OUTFITS.values():
+		assert_false(seen.has(outfit))
+		seen.append(outfit)
+
+
+func test_combat_poses_return_to_walk_and_never_interrupt_death() -> void:
+	var mob := MobSprite.new()
+	add_child_autofree(mob)
+	mob.setup(1)
+	mob.play_attack()
+	assert_eq(mob._sprite.frame_coords, Vector2i(0, 6))
+	mob._process(0.51)
+	assert_eq(mob._sprite.frame_coords, Vector2i(3, 6))
+	mob._process(0.2)
+	assert_eq(mob._sprite.frame_coords, Vector2i(0, 2))
+	mob.play_hurt()
+	mob._process(0.18)
+	assert_eq(mob._sprite.frame_coords, Vector2i(1, 10))
+	mob._process(0.18)
+	assert_eq(mob._sprite.frame_coords, Vector2i(0, 2))
+	mob.set_dead(true)
+	mob.play_hurt()
+	mob.play_attack()
+	assert_eq(mob._sprite.frame_coords, Vector2i(0, 14))
+
+func test_mount_and_pet_catalogue_keys_are_preserved() -> void:
+	for key in ["mount.horse", "pet.warlock_imp"]:
+		assert_eq(MobSprite.art_for(key), key)

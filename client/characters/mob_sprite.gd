@@ -16,7 +16,9 @@ var facing := 0  # protocol order: 0 down, 1 left, 2 right, 3 up
 var moving := false
 var _sprite: Sprite2D
 var _fallback: CharacterPreview
-var _time := 0.0
+enum Action { WALK, ATTACK, HURT, DEATH }
+var _action := Action.WALK
+var _action_time := 0.0
 var _walk_time := 0.0
 
 
@@ -56,7 +58,7 @@ const ALIASES := {"wolf_grey": "wolf", "bandit": "highwayman", "rat": "plague_ra
 
 
 static func art_for(sprite_key: String) -> String:
-	if sprite_key.begins_with("mob."):
+	if sprite_key.begins_with("mob.") or sprite_key.begins_with("mount.") or sprite_key.begins_with("pet."):
 		return sprite_key
 	var name := sprite_key.get_file()  # "creature/boar" -> "boar"
 	return "mob." + ALIASES.get(name, name)
@@ -67,11 +69,41 @@ static func walk_row(protocol_facing: int) -> int:
 	return {0: 2, 1: 1, 2: 3, 3: 0}[protocol_facing]
 
 
+func set_dead(value: bool) -> void:
+	if value != (_action == Action.DEATH):
+		_start(Action.DEATH if value else Action.WALK)
+
+
+func play_attack() -> void:
+	if _action != Action.DEATH:
+		_start(Action.ATTACK)
+
+
+func play_hurt() -> void:
+	if _action != Action.DEATH:
+		_start(Action.HURT)
+
+
+func _start(action: Action) -> void:
+	_action = action
+	_action_time = 0.0
+	_walk_time = 0.0
+	_process(0.0)
+
+
 func _process(delta: float) -> void:
-	_time += delta
 	if _fallback != null:
 		_fallback.facing = facing
 		return
+	if _action != Action.WALK:
+		_action_time += delta
+		var frame := int(_action_time * WALK_FPS)
+		var count := 2 if _action == Action.HURT else COLUMNS
+		if frame < count or _action == Action.DEATH:
+			_sprite.frame_coords = Vector2i(mini(frame, count - 1), 4 * _action + walk_row(facing))
+			return
+		_action = Action.WALK
+		delta = _action_time - count / WALK_FPS
 	_walk_time = _walk_time + delta if moving else 0.0
 	var column := int(_walk_time * WALK_FPS) % COLUMNS if moving else 0
 	_sprite.frame_coords = Vector2i(column, walk_row(facing))
