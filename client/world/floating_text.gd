@@ -10,6 +10,9 @@ var _age := 0.0
 
 static func spawn(parent: Node, at: Vector2, text: String, color: Color, big: bool = false) -> FloatingText:
 	var label := FloatingText.new()
+	# The theme of the root does not go through a Node2D. Before the size is set:
+	# the height of the text depends on its font.
+	label.theme = parent.get_tree().root.theme
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.text = text
 	label.modulate = color
@@ -23,8 +26,6 @@ static func spawn(parent: Node, at: Vector2, text: String, color: Color, big: bo
 			label.add_theme_font_override("font", font)
 		label.add_theme_font_size_override("font_size", UiTheme.size("font_title"))
 	parent.add_child(label)
-	# The theme of the root does not go through a Node2D.
-	label.theme = label.get_tree().root.theme
 	label._make_room()
 	return label
 
