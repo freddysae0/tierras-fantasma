@@ -75,6 +75,24 @@ S25. A1, A5 · Iconos del libro de habilidades, tres veces más altos que anchos
     Aceptación: todo icono conserva su proporción en todas las ventanas.
 S26. A4 · Patinaje. El ciclo de andar avanza 128 píxeles con unos 25 de zancada; las criaturas van a 6 fotogramas por segundo a cualquier velocidad.
     Aceptación: la cadencia depende de la velocidad real, andando, corriendo y persiguiendo, y los pies no resbalan a simple vista.
+S27. Petición del autor: "cuando te mueres y eres un espíritu de esto, realmente en el juego no pareces un espíritu, parece un tipo normal, parece que sigue jugando y está mal, habría que ponerle un filtro a toda la pantalla, así medio blanco y negro, con humo, que dé sensación de que estás en el más allá o algo así. Y jugar con la opacidad del personaje."
+    Aceptación: mientras eres ánima, toda la pantalla pasa a medio blanco y negro, con humo que se mueve, y tu personaje se ve semitransparente. Se entra y se sale con una transición corta. Los textos se siguen leyendo: el humo no tapa la interfaz. Empieza al liberar el espíritu, no al morir; sigue al salir y volver a entrar como ánima, y desaparece del todo al resucitar por cualquier vía. Sin parones (Q5).
+S32. Q1 y Q3 · Al liberar el espíritu, tu cuerpo desaparece: no sabes a dónde volver. `docs/sistemas/07` dice que el cuerpo se queda en el suelo y que el ánima lo ve.
+    Aceptación: mientras eres ánima, tu cadáver se ve tumbado, con tu aspecto, donde dice `SMSG_CORPSE_LOCATION`, también al volver a entrar en el mundo; el minimapa señala dónde está, aunque quede fuera de su alcance. Desaparece al resucitar por cualquiera de las tres vías. No se puede seleccionar ni atacar. Solo lo ve su dueño en la v0.1.
+S34. Q2 · Los textos dentro del mundo (nombres sobre las cabezas, carteles, textos flotantes de combate) salen con la fuente por defecto de Godot, no con la del juego: bajo un `Node2D` no llega el tema.
+    Aceptación: todos los textos del mundo usan nuestras fuentes bitmap a su tamaño, con contorno legible sobre hierba, arena, agua y piedra.
+S35. Q3 · Los muertos se oscurecen a 0,45 (`entity_view.gd`): un jabalí tumbado es una mancha negra. Era para distinguirlos cuando morían de pie.
+    Aceptación: un cadáver se reconoce como la criatura que era y no se confunde con una viva; tampoco al lado de otra igual viva, ni de frente.
+S37. Q3 · El destello de botín se dibuja detrás del cuerpo, y los cadáveres tumbados lo tapan casi entero: no sabes cuáles puedes saquear.
+    Aceptación: el destello se ve sobre cualquier cadáver con botín, en las cuatro direcciones y sobre hierba, barro, nieve y pantano.
+S38. Q2 · Los iconos de la barra de acciones miden unos 12 px dentro de una casilla de 28, reducidos sin escala entera: no se reconocen.
+    Aceptación: el icono llena la casilla a una escala que no lo deforme, y cada habilidad se reconoce a tamaño de juego. Vale también para las demás casillas con iconos (bolsas, personaje, botín, vendedor).
+S39. Q1 · En 1 de 18 entradas el cliente se queda en "Cargando el mundo…": tras la primera tanda de paquetes no envía ni recibe nada más, el servidor lo echa a los 5 s y el cliente no se entera en 36 s (`partida8`).
+    Aceptación: causa encontrada con pruebas y corregida; 50 entradas seguidas contra el servidor real, sin ningún cuelgue. Además, si la conexión con el reino se pierde por lo que sea, el cliente lo detecta en 10 s como mucho y lo dice, en vez de quedarse esperando.
+S40. Q5 · Parón de hasta 252 ms al abrir el vendedor, y otros menores al abrir las bolsas.
+    Aceptación: abrir cualquier ventana no para el juego más de 50 ms, tampoco la primera vez.
+S41. Q2 · Si mueres con el menú abierto, el menú tapa "Liberar espíritu".
+    Aceptación: la ventana de muerte siempre se puede ver y pulsar.
 
 ### Arte (en `calidad-arte.md`; desde el 2026-12-15 lo sigue un subagente de Claude)
 Humano y enano se distinguen poco en la creación de personaje. Las rocas salían como figura provisional gris: Codex ya lo tiene corregido sin commit en `world_object_view.gd`.
@@ -88,10 +106,14 @@ Humano y enano se distinguen poco en la creación de personaje. Las rocas salía
 - T10 | S31 | Servidor, golpe fallado · escritor | hecha, pendiente de verificar | commit: —
 - T12 | S33 | Servidor, inmunidad al evadir · escritor | hecha, pendiente de verificar | commit: —
 - T15 | S36 | Servidor: aspecto de los PNJ · escritor | hecha, pendiente de verificar | commit: —
-- T4 | S7-S11 | Cliente: interfaz y textos · escritor | pendiente | commit: —
-- T5 | S12-S14 | Cliente: movimiento · escritor | pendiente | commit: —
-- T6 | S15-S18, S20, S21 | Cliente: mundo y errores · escritor | pendiente | commit: —
-- T7 | S22-S26 | Cliente: personajes y criaturas en pantalla · escritor, después de T6 | pendiente | commit: —
+- T4 | S7-S11 | Cliente: interfaz y textos · escritor | hecha, pendiente de verificar | commit: —
+- T5 | S12-S14 | Cliente: movimiento · escritor | hecha, pendiente de verificar | commit: —
+- T6 | S15-S18, S20, S21 | Cliente: mundo y errores · escritor | hecha, pendiente de verificar | commit: —
+- T7 | S22-S27 | Cliente: personajes, criaturas y espíritu en pantalla · escritor, en el worktree `personajes-en-pantalla` | hecha, pendiente de verificar | commit: 825d7e5, c29a5f9
+- T11 | S32 | Cliente: tu cadáver en el suelo y en el minimapa · escritor, en `personajes-en-pantalla` | hecha, pendiente de verificar | commit: —
+- T13 | S34, S35 | Cliente: fuente del mundo y color de los muertos · escritor, en `personajes-en-pantalla` | hecha, pendiente de verificar | commit: —
+- T14 | S37, S38 | Cliente: destello de botín e iconos de la barra · escritor, en `personajes-en-pantalla` | hecha, pendiente de verificar | commit: —
+- T16 | S39-S41 | Cliente: entrada colgada, parones al abrir ventanas y menú al morir · escritor | pendiente | commit: —
 
 ## Log
 L1. Petición original, palabra por palabra: "Mira, tienes una herramienta dentro de las tools en la carpeta que se llama Shots. Está dentro del archivo del client.ps1. Y básicamente con esto puedes sacar capturas de cada pantalla. Así puedes ver lo que realmente está mal, feo o roto, y lo que realmente está bien. Entonces, la idea sería que tú puedas dar la orden de jugar en cualquier momento, puedas jugar una sesión sin mí y detectar todo lo que está mal. El bucle sería el siguiente: miras las capturas de todo lo que pasó una vez que ya le diste a jugar y estuviste jugando. Luego apuntas cada cosa fea, rota o que esté mal siguiendo el criterio de aceptación. Luego clasificas siguiendo el patrón de diseño ODD, que es el que tenemos en el repo. Básicamente lo que se pueda, o sea, lo pequeño se arregla directo, lo grande se documenta y se arregla mediante SSD. Para arreglar cualquier cosa que veas que esté rota, haces test primero y luego commit pequeño. Luego, el verificador debería volver a mirar. ¿Cumple la vara de medir? Si no, vuelve hacia el punto 1, que sería revisar las capturas. Quiero que te encargues de crear el bucle, el loop. Los criterios de aceptación los tienes arriba, lo acabas de crear tú. Puedes usar mi computadora, todo lo que tú quieras. Y solo vas a parar cuando cumplas con los criterios de aceptación. Ahora, para hacer este trabajo vamos a usar subagentes. Vamos a tener un subagente para el servidor, un subagente para el cliente y uno para el arte. Pero este del arte se va a encargar Codex. Así que tú no te preocupes por ese."
@@ -104,3 +126,5 @@ L7. Contradicción en `docs/sistemas/21`, sin resolver: R8 y la línea 97 dicen 
 L8. T8 (2026-12-15): 729 tests del servidor en verde. Vendedora e instructor pasan a (±3, −2) del inicio. S28 obligó a mover una casilla el río de `creatures_fixed_npcs_stay_on_the_near_side_of_a_river`; la comprobación es la misma.
 L9. T10 (2026-12-15): 734 tests del servidor en verde. Una criatura quieta mira su tabla de amenaza en cada tic y reacciona al golpe fallado y a la provocación. Sin medir: el coste de esa consulta en cada tic. (S32 y T11 están en la rama `feature/personajes-en-pantalla`.)
 L10. T12 y T15 (2026-12-15): 743 tests del servidor en verde. La consulta de amenaza de S31 cuesta unos 20-26 µs por tic en Release con las 544 criaturas (0,05 % del tic). Los PNJ del Velo (Brígida, Morgana, Ragnhild) siguen con raza 0 y el cliente los dibuja como orcos: darles raza propia es decisión de lore.
+L11. T4, T5 y T6 (2026-12-15): suite del cliente, 194 de 196 y 2 pendientes. En partida real, fotogramas quietos al andar de 3015 a entre 0 y 65; parones de más de 50 ms, de 81 a entre 1 y 7. S14 sin demostrar en combate: 81 saltos de otros en la partida con más peleas. `docs/arquitectura/cliente.md` dice que las entradas van por el canal no fiable y el código usa el fiable: contradicción sin resolver.
+L12. Juntadas en `feature/bucle-de-calidad` las ramas `codex/calidad-arte` y `feature/personajes-en-pantalla`.
