@@ -82,6 +82,9 @@ struct PvpKillTradeSuspected { ObjectGuid a; ObjectGuid b; std::uint32_t kills_2
 // and right before it is removed: 21 sends SMSG_OBJECT_CREATE/DESTROY.
 struct EntitySpawned { ObjectGuid entity; };    // 08 creatures, 13 nodes
 struct EntityDespawned { ObjectGuid entity; };  // 08 creatures, 13 nodes
+// `viewer` has just received the SMSG_OBJECT_CREATE of `entity` (its own one
+// too). Whoever keeps state that is only sent when it changes sends it now.
+struct EntityShown { ObjectGuid viewer; ObjectGuid entity; };  // 21
 
 // --- Creatures and NPCs (08) ------------------------------------------------
 // A player chose an option of an NPC's menu (CMSG_GOSSIP_SELECT_OPTION), already
