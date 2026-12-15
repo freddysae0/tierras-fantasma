@@ -136,9 +136,6 @@ func _ready() -> void:
 	_dispatcher.register(Opcodes.SMSG_ZONE_CHANGED, func(f: Dictionary) -> void:
 		hud.errors.show_message(f["name"], "gold"))
 	_dispatcher.listen(Game.world)
-	Game.world.disconnected.connect(func(reason: String) -> void:
-		if reason != Transport.LOCAL_CLOSE:
-			Game.logout_with_notice("LOGIN_DISCONNECTED"))
 	# Packets that arrived while the screen was changing (verify world, our own
 	# object, chunks, health, death state…): replayed through the connection's
 	# signal, so every system listening now sees them, in order.
