@@ -29,6 +29,8 @@ S30. Q1 · Aviso `auth.hash_key_ephemeral` en cada partida de prueba.
     Aceptación: `tools/jugar.ps1` crea una clave al azar por partida, que no sale en pantalla ni en los logs.
 S31. Q1 · Combate sin final tras un golpe fallado. Un ataque que falla, o un hechizo que solo suma amenaza, contra un animal quieto: suma amenaza, no hay `DamageDealt` y la criatura no reacciona (`combat.cpp:343`, `spells.cpp:585`).
     Aceptación: una criatura quieta reacciona al ataque fallado como si la hubieran golpeado (la pasiva huye, las demás pelean) y el combate termina como en S29. Nunca quedan los dos en combate sin que ninguno actúe.
+S33. Una criatura que evade no es inmune, aunque R11 de `docs/sistemas/08` lo pide: nadie fuera del 08 consulta `ICreatures::is_evading`, así que se la puede matar mientras vuelve a casa sin que se defienda.
+    Aceptación: mientras evade, ni golpes ni hechizos de jugadores le hacen daño, le suman amenaza ni le ponen auras dañinas, y el atacante no entra en combate por intentarlo; quien ataca recibe un rechazo o un resultado que el protocolo ya tenga. Al llegar a casa vuelve a ser atacable. Los daños periódicos que ya llevaba tampoco la matan.
 
 ### Cliente
 S7. Q2 · Tema de la interfaz. Dentro del mundo, los controles bajo `CanvasLayer` no reciben el tema de la raíz: otra fuente, sin márgenes, y de ahí solapes y ventanas que no caben.
@@ -81,7 +83,8 @@ Humano y enano se distinguen poco en la creación de personaje. Las rocas salía
 - T3 | S3-S6, S19 | Servidor · escritor | hecha, falta verla en el juego | commit: —
 - T8 | S28, S29 | Servidor, corregir lo rechazado · escritor | hecha, pendiente de verificar | commit: —
 - T9 | S30 | Clave por partida en `jugar.ps1` · principal | pendiente | commit: —
-- T10 | S31 | Servidor, golpe fallado · escritor | pendiente | commit: —
+- T10 | S31 | Servidor, golpe fallado · escritor | hecha, pendiente de verificar | commit: —
+- T12 | S33 | Servidor, inmunidad al evadir · escritor | pendiente | commit: —
 - T4 | S7-S11 | Cliente: interfaz y textos · escritor | pendiente | commit: —
 - T5 | S12-S14 | Cliente: movimiento · escritor | pendiente | commit: —
 - T6 | S15-S18, S20, S21 | Cliente: mundo y errores · escritor | pendiente | commit: —
@@ -96,3 +99,4 @@ L5. T3 cerrada con 725 tests del servidor en verde. S6 no es del servidor: 200 c
 L6. Verificación de T3 (2026-12-15): S3, S4, S5, S6 y S19 cumplen; Q4 cumple en las 8 zonas, niveles 1-4, también con las semillas 1 y 99; Q6 cumple en el servidor. No se acepta por S28 y S29. Un personaje de nivel 1 gana a una criatura de nivel 1 con las 10 clases, incluso sin equipo: en `prueba3` perdía por acabar entre tres lobos o tres bandidos a la vez. 11 minutos con 11 clientes simulados sin caídas.
 L7. Contradicción en `docs/sistemas/21`, sin resolver: R8 y la línea 97 dicen 4 entradas por tic; la tabla y el código, 30 por segundo. Se sigue el código hasta que decida el autor.
 L8. T8 (2026-12-15): 729 tests del servidor en verde. Vendedora e instructor pasan a (±3, −2) del inicio. S28 obligó a mover una casilla el río de `creatures_fixed_npcs_stay_on_the_near_side_of_a_river`; la comprobación es la misma.
+L9. T10 (2026-12-15): 734 tests del servidor en verde. Una criatura quieta mira su tabla de amenaza en cada tic y reacciona al golpe fallado y a la provocación. Sin medir: el coste de esa consulta en cada tic. (S32 y T11 están en la rama `feature/personajes-en-pantalla`.)
