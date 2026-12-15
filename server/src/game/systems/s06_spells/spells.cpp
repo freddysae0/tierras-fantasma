@@ -8,6 +8,7 @@
 #include "game/core/contracts/s03_stats.hpp"
 #include "game/core/contracts/s05_combat.hpp"
 #include "game/core/contracts/s07_death.hpp"
+#include "game/core/contracts/s08_creatures.hpp"
 #include "game/core/contracts/s15_social.hpp"
 #include "game/core/contracts/s21_visibility.hpp"
 #include "game/core/contracts/s22_terrain.hpp"
@@ -74,6 +75,12 @@ bool Spells::hostile(const Entity& a, const Entity& b) const {
     if (!is_player(a) && !is_player(b)) return false;  // creatures do not fight each other
     // player vs creature: monsters (faction none) and the other faction's NPCs
     return fa == Faction::none || fb == Faction::none || fa != fb;
+}
+
+bool Spells::is_evading(const Entity& unit) const {
+    if (unit.guid().type() != GuidType::creature) return false;
+    const auto* creatures = world_.services().get<ICreatures>();
+    return creatures && creatures->is_evading(static_cast<const Creature&>(unit));
 }
 
 bool Spells::alive(const Entity& unit) const {
@@ -244,6 +251,7 @@ std::optional<SpellFailReason> Spells::check_cast(Entity& caster, const SpellTem
             if (max > 0 && stats->health(*target) * 100 >= max * spell.requires_target_health_below_pct)
                 return SpellFailReason::SPELL_FAILED_REQUIREMENTS;
         }
+        if (spell.is_negative() && is_evading(*target)) return SpellFailReason::SPELL_FAILED_IMMUNE;
         if (spell.is_negative() && target != &caster) {
             const auto* auras = target->get<AuraState>();
             if (auras && std::any_of(auras->auras.begin(), auras->auras.end(), [](const Aura& a) {
@@ -472,7 +480,7 @@ std::vector<Entity*> Spells::effect_targets(Entity& caster, const SpellTemplate&
     const bool negative = spell.is_negative();
     auto wanted = [&](Entity& e) {
         if (!alive(e)) return false;
-        return negative ? hostile(caster, e) : !hostile(caster, e);
+        return negative ? hostile(caster, e) && !is_evading(e) : !hostile(caster, e);
     };
     auto around = [&](const Position& centre) {
         std::vector<Entity*> found;

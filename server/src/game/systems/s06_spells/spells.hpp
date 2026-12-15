@@ -164,6 +164,7 @@ private:
     // helpers shared by casting and auras
     bool hostile(const Entity& a, const Entity& b) const;
     bool alive(const Entity& unit) const;
+    bool is_evading(const Entity& unit) const;  // immune to everything harmful (08, R11)
     float distance(const Entity& a, const Entity& b) const;
     std::uint8_t level_of(const Entity& unit) const;
     std::uint32_t deal_damage(Entity& attacker, Entity& victim, std::uint32_t amount, DamageSchool school, std::uint32_t spell_id);

@@ -88,6 +88,7 @@ private:
     };
 
     // Why `attacker` may not start attacking `victim` (nullopt = it may).
+    bool is_evading(const Entity& unit) const;  // immune to everything (08, R11)
     std::optional<AttackSwingError> attack_problem(const Entity& attacker, const Entity& victim, bool ranged) const;
     std::optional<Weapon> weapon_of(const Entity& attacker, bool ranged) const;
     UnitCombatChances chances_of(const Entity& unit) const;

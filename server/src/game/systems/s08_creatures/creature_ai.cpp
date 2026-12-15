@@ -306,7 +306,8 @@ void CreaturesService::update_combat(Creature& creature, CreatureState& state, f
     ObjectGuid target_guid = combat ? combat->top_threat(creature) : ObjectGuid{};
     if (target_guid.empty()) target_guid = state.target;
     Entity* target = world_.find_entity(target_guid);
-    if (!target || target->position.map_id != creature.position.map_id || !unit_alive(*target)) {
+    const auto* prey = dynamic_cast<const Creature*>(target);  // of a guard (R20)
+    if (!target || target->position.map_id != creature.position.map_id || !unit_alive(*target) || (prey && is_evading(*prey))) {
         if (combat && !target_guid.empty()) combat->remove_threat(creature, target_guid);
         state.target = {};
         if (combat && !combat->top_threat(creature).empty()) return;  // next victim on the next tick

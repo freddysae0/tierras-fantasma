@@ -135,6 +135,7 @@ bool Spells::apply_aura(Entity& target, std::uint32_t spell_id, ObjectGuid caste
 
 bool Spells::add_aura(Entity& target, const SpellTemplate& spell, ObjectGuid caster, bool caster_is_player,
                       std::array<std::int32_t, kMaxEffects> amounts, std::uint32_t duration_override) {
+    if (spell.is_negative() && is_evading(target)) return false;
     auto& state = target.get_or_add<AuraState>();
     const auto now = world_.now_ms();
     std::uint32_t duration = duration_override ? duration_override : spell.duration_ms;

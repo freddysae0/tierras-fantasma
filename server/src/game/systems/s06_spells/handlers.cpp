@@ -324,6 +324,11 @@ void Spells::subscribe_events() {
     events.subscribe<CreatureKilled>([this](const CreatureKilled& e) {
         if (Creature* creature = world_.find_creature(e.creature)) on_death(*creature);
     });
+    // An evading creature is immune (08, R11), and what it carried does not follow it home.
+    events.subscribe<CreatureEvaded>([this](const CreatureEvaded& e) {
+        if (Creature* creature = world_.find_creature(e.creature))
+            remove_auras_if(*creature, [](const Aura& a) { return a.spell->is_negative(); });
+    });
     events.subscribe<PlayerResurrected>([this](const PlayerResurrected& e) {
         if (Player* player = world_.find_player(e.player)) apply_passives(*player);
     });

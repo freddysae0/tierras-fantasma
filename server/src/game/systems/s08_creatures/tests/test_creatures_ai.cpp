@@ -452,6 +452,25 @@ TF_TEST(creatures_ai_guards) {
     TF_CHECK(g.combat->top_threat(seal_guard) == wolf.guid());
 }
 
+// S33: a guard does not keep fighting a creature that evades (it is immune).
+TF_TEST(creatures_ai_guard_leaves_an_evading_creature) {
+    Fixture f;
+    f.tw.tick();
+    auto client = f.tw.connect();
+    add_player(f, client, 0, 5, 60);  // somebody near, or the guard sleeps
+    Creature& guard = f.spawn(101, 0, 0);
+    Creature& wolf = f.spawn(1, 1.5f, 0, 2);
+    f.tw.advance(300ms);
+    TF_CHECK(f.state(guard).state == AiState::combat);
+    TF_CHECK(f.combat->victim_of(guard) == wolf.guid());
+    f.state(wolf).state = AiState::evade;
+    f.state(wolf).home.x = 60;
+    f.tw.tick();
+    f.tw.tick();
+    TF_CHECK(f.state(guard).state != AiState::combat);
+    TF_CHECK(f.combat->top_threat(guard).empty());
+}
+
 // Test case 22 / R25: with nobody around, idle creatures do not run their AI.
 TF_TEST(creatures_ai_sleeps_without_players) {
     Fixture f;

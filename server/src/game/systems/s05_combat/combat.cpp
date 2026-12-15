@@ -187,10 +187,16 @@ std::optional<Combat::Weapon> Combat::weapon_of(const Entity& attacker, bool ran
                   std::max<std::uint32_t>(1, attack.attack_time_ms), static_cast<DamageSchool>(attack.school), 0.0f};
 }
 
+bool Combat::is_evading(const Entity& unit) const {
+    if (!is_creature(unit)) return false;
+    const auto* creatures = world_.services().get<ICreatures>();
+    return creatures && creatures->is_evading(static_cast<const Creature&>(unit));
+}
+
 std::optional<AttackSwingError> Combat::attack_problem(const Entity& attacker, const Entity& victim, bool ranged) const {
     if (!is_alive(attacker)) return AttackSwingError::SWING_CANT_ATTACK;
     if (!is_alive(victim)) return AttackSwingError::SWING_DEAD_TARGET;
-    if (!can_attack(attacker, victim)) return AttackSwingError::SWING_CANT_ATTACK;
+    if (!can_attack(attacker, victim) || is_evading(victim)) return AttackSwingError::SWING_CANT_ATTACK;
     if (ranged && !weapon_of(attacker, true)) return AttackSwingError::SWING_NO_RANGED_WEAPON;
     return std::nullopt;
 }
@@ -225,6 +231,11 @@ void Combat::stop_attack(Entity& attacker) {
 void Combat::process_attack(Entity& attacker, CombatState& state) {
     Entity* victim = world_.find_entity(state.victim);
     if (!victim || !is_alive(attacker) || !is_alive(*victim) || !can_attack(attacker, *victim)) {
+        stop_attack(attacker);
+        return;
+    }
+    if (is_evading(*victim)) {  // it would come back for more once home: the attacker has to ask again
+        send_swing_error(attacker, state, AttackSwingError::SWING_CANT_ATTACK, false);
         stop_attack(attacker);
         return;
     }
@@ -314,6 +325,7 @@ std::uint32_t Combat::apply_damage(Entity& attacker, Entity& victim, std::uint32
         return 0;
     }
     if (!stats->is_alive(victim)) return 0;
+    if (is_evading(victim)) return 0;  // immune: no damage, no threat, no tap, nobody enters combat
 
     // Aura modifiers (06) and the Debilidad del retorno (07), then shields.
     if (amount > 0) {
@@ -432,7 +444,7 @@ void Combat::unit_died(Entity& unit) {
 // --------------------------------------------------------------- threat ---
 
 void Combat::add_threat(Entity& creature, const Entity& source, float amount) {
-    if (!is_creature(creature) || creature.guid() == source.guid()) return;
+    if (!is_creature(creature) || creature.guid() == source.guid() || is_evading(creature)) return;
     auto& state = creature.get_or_add<CombatState>();
     auto it = std::find_if(state.threat.begin(), state.threat.end(),
                            [&](const ThreatEntry& e) { return e.source == source.guid(); });
