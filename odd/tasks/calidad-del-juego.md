@@ -171,7 +171,7 @@ Humano y enano se distinguen poco en la creación de personaje. Las rocas salía
 - T21 | S55 | Servidor: datos rotos · escritor, en `nombres-en-el-mundo` | hecha, pendiente de verificar | commit: c391358
 - T22 | S56-S58 | Cliente: chat, dinero y orilla · escritor, en `personajes-en-pantalla` | hecha, pendiente de verificar | commit: 7ffff41, 3658408
 - T23 | S59 | Arte: iconos de los suministros · escritor, en `nombres-en-el-mundo` | hecha, pendiente de verificar | commit: f3592bc
-- T24 | S60 | Servidor: instructores sin menú · principal, en `nombres-en-el-mundo` | hecha, pendiente de verificar | commit: e25a1e2
+- T24 | S60 | Servidor: instructores sin menú · principal, en `nombres-en-el-mundo` | hecha y verificada | commit: e25a1e2
 - T25 | S61-S66 | Cliente: avisos, resurrección, vendedor, agua y medidas · escritor, en `personajes-en-pantalla` | hecha, pendiente de verificar | commit: 235e27a, a3c169f, 6c1431a, d835ba1
 - T26 | S67 | Cliente: hueco entre textos de combate · principal | hecha, pendiente de verificar | commit: en el mismo cambio
 
@@ -203,3 +203,4 @@ L24. Partida de 10 min con todo junto (6e9ac42): 596,8 s en el mundo, 99 captura
 L25. Verificación del servidor (2aca054): S52, S53 y S55 cumplen. Sale S60. Fuera de este bucle: el cliente no tiene ventana de oficios, así que no se puede aprender ninguno (los maestros están en las capitales).
 L26. Verificación del cliente (2aca054), partida propia de 10 min: Q1, Q3, Q4 y Q6 cumplen; Q2 no cumple (S61) y Q5 no es concluyente (S62). Sin comprobar en el juego: S21, S39, S45 y S50. Salen S61-S66.
 L27. Con T25 dentro (c2e01f4): cliente 328 tests (326 pasan, 2 pendientes), servidor 100 %, arte 58/58. Partida de 601 s: 157 capturas miradas, 13 muertes y 7 victorias, 0 problemas, 0 saltos, 0 correcciones, 13 resurrecciones con corrección 0,0 y un parón de 67 ms al volver a la selección. Sale S67.
+L28. Verificación del servidor (3b4afe8): S60 cumple; Q6 cumple (770 tests pasan, 0 fallan); Q1 y Q4 cumplen en la parte de servidor. Corregido el texto de CMSG_TRAINER_LIST, que decía 5 casillas.
