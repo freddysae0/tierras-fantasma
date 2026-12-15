@@ -197,8 +197,8 @@ Los atributos derivados no se guardan. El equipo ya está en las tablas de inven
 - **Desconexión para regenerar:** al reconectar se aplica la regeneración fuera de combate, pero el estado "en combate" se mantiene 6 s tras desconectar (el personaje se queda en el mundo, como en WoW). No se gana nada desconectando en mitad de un combate.
 
 ## Observabilidad
-- Evento `stats.recalculated` (muestreado al 1 %): `character_id`, `class`, `level`, `trigger` (`login`, `equip`, `level_up`, `aura`), `duration_us`.
-- Evento `content.stats_missing` (error, al arrancar): `class`, `level`, `table`.
+- Evento `stats.recalculated` (muestreado al 1 %): `character_id`, `class`, `unit_level`, `trigger` (`login`, `equip`, `level_up`, `aura`), `duration_us`.
+- Evento `content.stats_missing` (error, al arrancar): `class`, `class_level`, `table`.
 - Evento `power.anomaly`: cuando un valor queda fuera de [0, máximo] tras un cálculo (no debería pasar nunca): `character_id`, `power_type`, `value`, `max`, `source`.
 - Métricas: `stats_recalc_total{trigger}`, histograma `stats_recalc_duration_us`, `power_spent_total{class,power_type}`, `power_capped_seconds{class}` (tiempo con el recurso al máximo, señal de que una clase no tiene en qué gastarlo), `ooc_regen_ticks_total`.
 - Sin nombres de personaje ni datos de cuenta en los eventos: solo identificadores internos.

@@ -385,7 +385,7 @@ void Characters::handle_char_delete(Session& session, Packet& packet) {
                 log::info("character.delete", {{"result", ok ? "ok" : "failed"},
                                                {"account_id", account},
                                                {"guid", guid.raw},
-                                               {"level", result->level},
+                                               {"character_level", result->level},
                                                {"mode", mode}});
                 if (Session* s = world_.find_session(session_id)) {
                     send_delete_result(*s, ok ? CharDeleteResult::CHAR_DELETE_SUCCESS : CharDeleteResult::CHAR_DELETE_FAILED,

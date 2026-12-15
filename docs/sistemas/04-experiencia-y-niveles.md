@@ -207,7 +207,7 @@ No hay opcodes cliente → servidor: la experiencia nunca se pide.
 - **Desbordamiento:** la experiencia se suma en enteros de 64 bits y se comprueba contra el tope antes de guardar.
 
 ## Observabilidad
-- `xp.granted`: `character_id`, `level`, `source`, `source_ref`, `base`, `racial`, `rest`, `group_size`, `total`. (Muestreado al 10 % para `CREATURE`; completo para el resto.)
+- `xp.granted`: `character_id`, `character_level`, `source`, `source_ref`, `base`, `racial`, `rest`, `group_size`, `total`. (Muestreado al 10 % para `CREATURE`; completo para el resto.)
 - `level.up`: `character_id`, `class`, `race`, `new_level`, `played_seconds_total`, `played_seconds_this_level`.
 - `region.discovered`: `character_id`, `region_id`, `region_level`, `character_level`.
 - Métricas: `xp_granted_total{source}`, histograma `time_to_level_seconds{level}` (la base para ajustar la curva), `rest_xp_consumed_total`, `characters_at_max_level`, `gray_kills_total` (señal de jugadores atascados o de bots).

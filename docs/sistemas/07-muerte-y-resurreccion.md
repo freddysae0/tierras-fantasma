@@ -90,7 +90,7 @@ El hechizo de resurrección lo lanza el vivo con `CMSG_CAST_SPELL` ([05](05-comb
 - **Explorar como ánima** (el agua es transitable y nadie la ataca): el descubrimiento de regiones (04) no cuenta en estado ánima.
 
 ## Observabilidad
-- `player.death`: `character_id`, `level`, `class`, `region_id`, `killer_type`, `killer_entry` o `killer_level`, `durability_lost_pct`, `in_party`.
+- `player.death`: `character_id`, `character_level`, `class`, `region_id`, `killer_type`, `killer_entry` o `killer_level`, `durability_lost_pct`, `in_party`.
 - `player.resurrected`: `character_id`, `source` (`CORPSE`, `GUARDIAN`, `SPELL`), `seconds_dead`, `distance_run` (para ánimas).
 - `death.pvp_reclaim_delay`: `character_id`, `deaths_in_window`, `delay_ms`.
 - Métricas: `deaths_total{region_id,killer_type}` (mapa de calor de zonas demasiado duras), `resurrections_total{source}`, histograma `seconds_dead`, `spirit_healer_resurrections_ratio` (si es muy alto, los cementerios están demasiado lejos), `corpses_persisted`.
