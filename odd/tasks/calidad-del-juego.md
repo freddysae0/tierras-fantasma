@@ -21,6 +21,12 @@ S6. Q1 · Pase al reino perdido. El authserver apunta `TICKET_OK` y el cliente n
     Aceptación: causa demostrada. Si está en el servidor, corregida, y 200 ciclos seguidos de registro, login, reinos y pase responden todos. Si no está ahí, la prueba que lo descarta.
 S19. Q1 · Animales de tierra en el agua. Liebre, Rata y Jabalí aparecen o pasean sumergidos y solo se ve el círculo del agua (zonas1/zona-8, última `zone`).
     Aceptación: las criaturas de tierra ni aparecen ni pasean por el agua en las 8 zonas iniciales. Perseguir a un jugador que nada sigue como diga `docs/sistemas/08`.
+S28. Q1 · PNJ encima del jugador nuevo. Desde acd55d8, Gonzalo sale justo en el inicio de los humanos, y la Plañidera en el de los no muertos y a 1 casilla en otros (`creatures.cpp`, `reachable_from`).
+    Aceptación: en las 8 zonas iniciales, ningún PNJ a menos de 3 casillas del punto de inicio ni a menos de 2 de otro PNJ. Se sigue cumpliendo S5. Con las semillas 1347, 1 y 99.
+S29. Q1 · Combate sin final. Si golpeas a un animal que huye y te quedas quieto, sigues en combate para siempre: no puedes salir del juego, ni sentarte, ni recuperar vida (`creature_ai.cpp:347` no limpia la amenaza).
+    Aceptación: cuando la criatura deja de huir y nadie la ataca, los dos salen de combate, como al evadir. Si el jugador la persigue y la golpea otra vez, el combate sigue con normalidad.
+S30. Q1 · Aviso `auth.hash_key_ephemeral` en cada partida de prueba.
+    Aceptación: `tools/jugar.ps1` crea una clave al azar por partida, que no sale en pantalla ni en los logs.
 
 ### Cliente
 S7. Q2 · Tema de la interfaz. Dentro del mundo, los controles bajo `CanvasLayer` no reciben el tema de la raíz: otra fuente, sin márgenes, y de ahí solapes y ventanas que no caben.
@@ -36,7 +42,7 @@ S11. Q2 · Caracteres sin dibujo. `·` y `ö` salen como un cuadro.
 S12. Q5 · Movimiento propio. `world_screen.gd` mueve el personaje solo en cada tick de 50 ms: 82 % de los fotogramas andando está quieto.
     Aceptación: se interpola entre ticks; andando sin obstáculos avanza en cada fotograma a velocidad constante, sin ir hacia atrás. La posición que se envía y se reconcilia no cambia.
 S13. Q5 · Parones y ráfagas. Fotogramas de 200 a 450 ms (hasta 3566 ms en zonas1) al cargar trozos y aparecer entidades. Tras un parón se mandan más de 60 entradas por segundo y el servidor descarta (`net.limit.rate`).
-    Aceptación: causa medida; ningún paso de carga de trozo o de entidad gasta más de 8 ms en un fotograma una vez dentro del mundo; tras un parón nunca se pasan 60 entradas por segundo.
+    Aceptación: causa medida; ningún paso de carga de trozo o de entidad gasta más de 8 ms en un fotograma una vez dentro del mundo; tras un parón nunca se pasan 30 entradas por segundo, el límite que aplica de verdad el servidor (`Movement.MaxInputsPerSecond`).
 S14. Q5 · Los demás. Saltos de otras entidades (51 en prueba3).
     Aceptación: entre dos posiciones recibidas, las demás se mueven sin saltos a ping local.
 S15. Q3 · Figura provisional. Bandido, Ciervo, Cuervo, Liebre y Rata salen con la figura provisional hasta que llega su plantilla.
@@ -71,6 +77,8 @@ Humano y enano se distinguen poco en la creación de personaje. Las rocas salía
 - T1 | S1 | Piloto automático, entorno aislado, proceso y orden `/jugar` · principal | hecha | commit: cc5b22a
 - T2 | S2 | Vueltas del bucle · principal, escritores y verificador | pendiente | commit: —
 - T3 | S3-S6, S19 | Servidor · escritor | hecha, falta verla en el juego | commit: —
+- T8 | S28, S29 | Servidor, corregir lo rechazado · escritor | pendiente | commit: —
+- T9 | S30 | Clave por partida en `jugar.ps1` · principal | pendiente | commit: —
 - T4 | S7-S11 | Cliente: interfaz y textos · escritor | pendiente | commit: —
 - T5 | S12-S14 | Cliente: movimiento · escritor | pendiente | commit: —
 - T6 | S15-S18, S20, S21 | Cliente: mundo y errores · escritor | pendiente | commit: —
@@ -82,3 +90,5 @@ L2. Línea base (2026-12-15, 1c78bd1): cliente, 122 de 126 tests pasan, 2 fallan
 L3. Vuelta 1 (2026-12-15): `prueba3` (3 min, 65 capturas). Q1 no, Q2 no, Q3 no, Q4 a medias (zona humana 1-4), Q5 no, Q6 sí en servidor (2/2). Se trabaja en un worktree porque Codex edita el checkout principal.
 L4. `zonas1` (8 zonas, 45 s cada una): criaturas de nivel 1 a 5 en 7 zonas, dentro de 1-10. Falta Frislanda (enanos): no entró por S6.
 L5. T3 cerrada con 725 tests del servidor en verde. S6 no es del servidor: 200 ciclos de registro, login, reinos y pase sin fallos (pase más lento, 35 ms); congelar el cliente 10,2 s reproduce la misma huella. Sin demostrar qué paró al cliente en zonas1/zona-2. Los personajes ya creados no reciben el equipo inicial: solo se da en el primer login.
+L6. Verificación de T3 (2026-12-15): S3, S4, S5, S6 y S19 cumplen; Q4 cumple en las 8 zonas, niveles 1-4, también con las semillas 1 y 99; Q6 cumple en el servidor. No se acepta por S28 y S29. Un personaje de nivel 1 gana a una criatura de nivel 1 con las 10 clases, incluso sin equipo: en `prueba3` perdía por acabar entre tres lobos o tres bandidos a la vez. 11 minutos con 11 clientes simulados sin caídas.
+L7. Contradicción en `docs/sistemas/21`, sin resolver: R8 y la línea 97 dicen 4 entradas por tic; la tabla y el código, 30 por segundo. Se sigue el código hasta que decida el autor.
