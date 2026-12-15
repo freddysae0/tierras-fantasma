@@ -122,7 +122,7 @@ Humano y enano se distinguen poco en la creación de personaje. Las rocas salía
 - T10 | S31 | Servidor, golpe fallado · escritor | verificada en el servidor, falta verla en el juego | commit: —
 - T12 | S33 | Servidor, inmunidad al evadir · escritor | verificada en el servidor, falta verla en el juego | commit: —
 - T15 | S36 | Servidor: aspecto de los PNJ · escritor | verificada en el servidor, falta verla en el juego | commit: —
-- T17 | S42-S44 | Servidor, corregir lo rechazado en la pasada 2 · escritor | pendiente | commit: —
+- T17 | S42-S44 | Servidor, corregir lo rechazado en la pasada 2 · escritor | hecha, pendiente de verificar | commit: e646f58, e4d5ceb, 4750e6d
 - T4 | S7-S11 | Cliente: interfaz y textos · escritor | hecha, pendiente de verificar | commit: —
 - T5 | S12-S14 | Cliente: movimiento · escritor | hecha, pendiente de verificar | commit: —
 - T6 | S15-S18, S20, S21 | Cliente: mundo y errores · escritor | hecha, pendiente de verificar | commit: —
@@ -149,3 +149,4 @@ L12. Juntadas en `feature/bucle-de-calidad` las ramas `codex/calidad-arte` y `fe
 L13. Segunda verificación del servidor (2026-12-15, 603a0b0): cumplen S3, S4, S5, S19, S28, S29, S31, S33 y S36; Q4 y Q6 cumplen en el servidor. No se acepta por S42, que trajo S31. S43 y S44 son anteriores. Partida por red de 11 minutos con 11 clientes, 26 salidas y 31 cortes con vuelta: sin caídas, `warn` ni `error`. No encontró más combates sin final.
 L14. Con todo junto (aa2fdce): cliente, 247 de 249 y 2 pendientes; arte, 58 de 58.
 L15. Tercera verificación del arte (aa2fdce): los dibujos se aceptan (S1-S13 de `calidad-arte.md`). En pantalla cumplen S22-S25, S27, S34, S35, S37 y S38 en lo visto; S32 y S23 fallan en el agua (S46). Sin juzgar: el patinaje en movimiento (S26) y la transición del espíritu. En partida real de 5 min, sin huecos ni figuras provisionales.
+L16. T17 (2026-12-15): 759 tests del servidor en verde. Fuera de este bucle, pendiente de tarea propia: las ralentizaciones no hacen nada, porque nadie consulta `AuraModifier::speed_pct` fuera del 06 (afecta al servidor y a la predicción del cliente). Tampoco se enseñan en el juego la ropa y el arma equipadas, los edificios ni los efectos de hechizos.
