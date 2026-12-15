@@ -121,6 +121,12 @@ S54. Q6 · `test_battle_state_and_choice` y `test_low_level_cannot_choose` falla
     Aceptación: la suite del cliente da lo mismo a cualquier hora, también justo antes, durante y después de una batalla.
 S55. Q1 · Datos que apuntan a algo que no existe: Inés (106) y Cormac (116) dicen enseñar un oficio y no enseñan ninguno, y los suministros de Brecha usan cuatro objetos que no existen (18002, 18003, 18005 y 18006).
     Aceptación: Inés enseña Herboristería. Cormac no aparece hasta la v0.2, que es cuando llega la Marroquinería. En una batalla, cada suministro entrega algo que existe. `content_references_between_systems_exist` queda sin excepciones.
+S56. Q2 · La primera línea del chat sale cortada por la mitad cuando hay más mensajes de los que caben.
+    Aceptación: siempre se ven líneas enteras, al llegar mensajes y al desplazarse, también con la línea de escribir abierta.
+S57. Q2 · "Recibes 21 c." sale dos veces al coger el dinero de un cadáver (`hud.gd`, dos señales distintas).
+    Aceptación: cada cobro se escribe una sola vez, venga de botín, venta o misión, y ninguno se queda sin escribir.
+S58. Q3 · En la orilla, el personaje se queda de pie sobre el agua: la casilla es de tierra, pero el borde dibujado enseña agua bajo sus pies.
+    Aceptación: nadie parece estar de pie sobre el agua, en las cuatro orientaciones de la orilla, vivo, ánima y criatura, sin cambiar dónde se puede andar.
 
 ### Arte (en `calidad-arte.md`; desde el 2026-12-15 lo sigue un subagente de Claude)
 Humano y enano se distinguen poco en la creación de personaje. Las rocas salían como figura provisional gris: Codex ya lo tiene corregido sin commit en `world_object_view.gd`.
@@ -147,6 +153,7 @@ Humano y enano se distinguen poco en la creación de personaje. Las rocas salía
 - T19 | S50, S51, S54 | Cliente: lista de personajes · escritor, en `personajes-en-pantalla` | hecha, pendiente de verificar | commit: e557536, 0d3e80c, da4f4ab
 - T20 | S52, S53 | Servidor: instructores de armas y derecho al botín · escritor, en `nombres-en-el-mundo` | hecha, pendiente de verificar | commit: d6df6fe, ca3d3d7
 - T21 | S55 | Servidor: datos rotos · escritor, en `nombres-en-el-mundo` | hecha, pendiente de verificar | commit: c391358
+- T22 | S56-S58 | Cliente: chat, dinero y orilla · escritor, en `personajes-en-pantalla` | pendiente | commit: —
 
 ## Log
 L1. Petición original, palabra por palabra: "Mira, tienes una herramienta dentro de las tools en la carpeta que se llama Shots. Está dentro del archivo del client.ps1. Y básicamente con esto puedes sacar capturas de cada pantalla. Así puedes ver lo que realmente está mal, feo o roto, y lo que realmente está bien. Entonces, la idea sería que tú puedas dar la orden de jugar en cualquier momento, puedas jugar una sesión sin mí y detectar todo lo que está mal. El bucle sería el siguiente: miras las capturas de todo lo que pasó una vez que ya le diste a jugar y estuviste jugando. Luego apuntas cada cosa fea, rota o que esté mal siguiendo el criterio de aceptación. Luego clasificas siguiendo el patrón de diseño ODD, que es el que tenemos en el repo. Básicamente lo que se pueda, o sea, lo pequeño se arregla directo, lo grande se documenta y se arregla mediante SSD. Para arreglar cualquier cosa que veas que esté rota, haces test primero y luego commit pequeño. Luego, el verificador debería volver a mirar. ¿Cumple la vara de medir? Si no, vuelve hacia el punto 1, que sería revisar las capturas. Quiero que te encargues de crear el bucle, el loop. Los criterios de aceptación los tienes arriba, lo acabas de crear tú. Puedes usar mi computadora, todo lo que tú quieras. Y solo vas a parar cuando cumplas con los criterios de aceptación. Ahora, para hacer este trabajo vamos a usar subagentes. Vamos a tener un subagente para el servidor, un subagente para el cliente y uno para el arte. Pero este del arte se va a encargar Codex. Así que tú no te preocupes por ese."
@@ -170,3 +177,4 @@ L18. Tercera verificación del servidor (4750e6d): S42, S43 y S44 cumplen, 759 t
 L19. T19 (2026-12-15): S50 y S51 hechas; el camino del instructor funciona en el cliente contra el simulado. Fuera de este bucle: la barra tiene 10 huecos y un sacerdote con todo lo disponible llegaría a 11 habilidades; si un PNJ da misiones y además enseña, el clic solo abre las misiones (hoy no hay ninguno).
 L20. T20 (2026-12-15): 766 tests del servidor en verde. Un test nuevo con los datos reales busca referencias rotas entre sistemas; encontró las de S55.
 L21. T21 (2026-12-15): 768 tests del servidor en verde. Fuera de este bucle, los suministros de Brecha como funcionalidad: el cliente no deja aportarlos, cuatro no se pueden conseguir y faltan sus iconos (`icon.field@palisade`, `@banner_seal` y `@banner_veil`).
+L22. Partida de 10 min con todo junto (b505cdb, 2026-12-15): sin errores, avisos ni caídas. No vale como Q1: el piloto murió con el botín abierto y pasó unos 3 min muerto sin moverse. 52 de 4508 fotogramas quietos andando; 7 parones de 50 a 65 ms, todos al aparecer en el cementerio. Salen S56-S58. Los nombres del vendedor tardan 1-2 s la primera vez por el límite de 20 consultas por segundo de 09: se acepta.
