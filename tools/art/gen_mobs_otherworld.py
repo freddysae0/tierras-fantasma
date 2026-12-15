@@ -8,6 +8,7 @@ from __future__ import annotations
 import math
 
 from gen_mobs import Mob
+from gen_mobs_drawn import ember
 from gen_mobs_render import Material, Puppet, add, lerp, mul
 from gen_mobs_rigs import Ghost, Wisp, cover_with_shadow, ease, ghost, recoil, rest, state, wisp
 
@@ -38,7 +39,7 @@ def light(mob_id: str, core: str, glow: str, **size) -> Mob:
 
     # a light has no black outline: its rim is the darkest tone of its own glow
     mats = {"core": Material(core, (4, 5), outline=3), "glow": Material(glow, (2, 3, 4), outline=1)}
-    return Mob(mob_id, 32, mats, pose)
+    return Mob(mob_id, 32, mats, pose, drawn=ember(core))
 
 
 def bog_wisp() -> Mob:

@@ -52,7 +52,7 @@ T12 | S6-S9 | Corregir lo rechazado en la pasada 1 | escritor | hecha, pendiente
 
 T13 | S10 | Completar las fuentes | escritor | hecha, pendiente de T6
 
-T14 | S11-S13 | Corregir lo rechazado en la pasada 2 | escritor | abierta
+T14 | S11-S13 | Corregir lo rechazado en la pasada 2 | escritor | hecha, pendiente de T6
 
 ## Log
 
@@ -127,3 +127,10 @@ Sin mirar todavía: edificios de elfos, gnomos, trolls, goblins y no muertos, mu
 ### L10 · Pasada 2 de T6: rechazada (2026-12-15)
 
 Cumplen S1-S3, S5, S6, S8, S9 y S10; S7, salvo el fuego fatuo. Edificios de las cinco razas que faltaban, murallas, torres, acantilados y puentes: bien. Licencias: cumplen. Fallos nuevos: S11, S12 y S13 aquí; S36, S37 y S38 en `calidad-del-juego.md`. El cliente no carga todavía `build.*`, `fx.*`, `prop.*` ni `breach.*`. Sin mirar: `prop.*`, Brechas y transiciones de terreno una a una.
+
+### L11 · T14 (2026-12-15)
+
+- **S11.** El Cuélebre tiene marioneta propia (`gen_mobs_lindworm.py`), con cuello alzado, cara, cuernos y anillos a lo ancho. `test_lindworm`: 56 fallos, después OK.
+- **S12.** Los fuegos fatuos dejan una brasa y dejan de ser excepción; solo queda el kraken. `test_wisp_ember`: 40 fallos, después OK.
+- **S13.** Cascada continua, niebla translúcida y enredaderas con borde. `test_water_mist_vines`: 20 fallos, después OK. La guía y el control automático admiten una segunda semitransparencia, solo la de la niebla: el cliente no debe bajarle más la opacidad. Sobre nieve casi no se distingue.
+- Arte: 58 tests OK. Sin comprobar en partida real.

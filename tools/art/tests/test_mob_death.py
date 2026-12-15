@@ -18,11 +18,12 @@ from gen_mobs_render import FACING, Capsule, _project, _to_world  # noqa: E402
 MOBS = ROOT / "client/assets/mobs"
 SHADOW_ALPHA = 153
 DIRECTIONS = ("back", "left", "front", "right")
-# These leave no body on the ground, so they have no shadow to rest on.
-SPARKS = {"mob.bog_wisp", "mob.will_o_wisp"}   # lights: they go out
+# It leaves no body on the ground, so it has no shadow to rest on.
+# The wisps end in an ember drawn by hand (gen_mobs_drawn.py): they have no trunk.
+NO_TRUNK = {"mob.bog_wisp", "mob.will_o_wisp"}
 IN_WATER = {"mob.kraken"}                      # it sinks
 # These stand taller than they are when lying down.
-UPRIGHT = {"mob.highwayman", "mob.cultist", "mob.draugr", "mob.kobold", "mob.giant", "mob.wraith", "mob.veil_horror",
+UPRIGHT = {"mob.highwayman", "mob.cultist", "mob.draugr", "mob.kobold", "mob.giant", "mob.wraith", "mob.veil_horror", "mob.lindworm",
            "pet.warlock_imp"}
 
 
@@ -66,7 +67,7 @@ class DeathPose(unittest.TestCase):
 
     def check_each(self, check, names):
         for name in names:
-            if name not in SPARKS | IN_WATER:
+            if name not in IN_WATER:
                 for direction, standing, dead in cells(name):
                     with self.subTest(creature=name, direction=direction):
                         check(standing, dead)
@@ -94,7 +95,7 @@ class DeathPose(unittest.TestCase):
 
     def test_the_trunk_rests_on_the_ground(self):
         for mob in all_mobs():
-            if mob.id in SPARKS | IN_WATER:
+            if mob.id in NO_TRUNK | IN_WATER:
                 continue
             for facing in DIRECTIONS:
                 trunk, _ = parts(mob.pose("death", 3, facing))

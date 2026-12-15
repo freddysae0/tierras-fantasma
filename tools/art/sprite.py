@@ -51,6 +51,7 @@ class Palette:
     ramps: dict[str, list[str]]
     shadow: str
     shadow_alpha: int
+    alphas: dict[str, list[int]] = field(default_factory=dict)   # translucent ramps: the opacity of each tone
 
     @classmethod
     def load(cls, name: str = "lpc") -> "Palette":
@@ -59,14 +60,17 @@ class Palette:
         name may only be defined once)."""
         data = json.loads((PALETTE_DIR / f"{name}.json").read_text(encoding="utf-8"))
         ramps = dict(data["ramps"])
+        alphas: dict[str, list[int]] = {}
         for extra in sorted(PALETTE_DIR.glob("*.json")):
             if extra.stem == name:
                 continue
-            for ramp, colors in json.loads(extra.read_text(encoding="utf-8")).get("ramps", {}).items():
+            more = json.loads(extra.read_text(encoding="utf-8"))
+            alphas.update(more.get("alphas", {}))
+            for ramp, colors in more.get("ramps", {}).items():
                 if ramp in ramps:
                     raise ValueError(f"ramp '{ramp}' defined twice (again in {extra.name})")
                 ramps[ramp] = colors
-        return cls(ramps, data["shadow"], data["shadow_alpha"])
+        return cls(ramps, data["shadow"], data["shadow_alpha"], alphas)
 
     def color(self, name: str, swaps: dict[str, str] | None = None) -> RGBA:
         """Resolve a legend name ("grass.2", "clear", "shadow") to RGBA."""
@@ -83,7 +87,7 @@ class Palette:
         i = int(index)
         if not 0 <= i < len(colors):
             raise KeyError(f"ramp '{ramp}' has no index {i}")
-        return (*hex_to_rgb(colors[i]), 255)
+        return (*hex_to_rgb(colors[i]), self.alphas[ramp][i] if ramp in self.alphas else 255)
 
 
 def hex_to_rgb(value: str) -> tuple[int, int, int]:

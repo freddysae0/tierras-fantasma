@@ -24,8 +24,8 @@ Sheet layout (the same for every creature, like the LPC character sheets):
 
 Flying creatures (crow, bat, wyvern) hover above their shadow; their "death"
 is the fall to the ground. Ghosts and lights have no legs: they float.
-Dying, a ghost drops to the ground as an empty shroud and a light goes out in
-sparks. The sea monster rises from the water: there is
+Dying, a ghost drops to the ground as an empty shroud and a light goes out and
+leaves an ember. The sea monster rises from the water: there is
 no ground, a foam line marks where the body breaks the surface.
 
 Creatures are puppets (gen_mobs_rigs.py) drawn by a small renderer

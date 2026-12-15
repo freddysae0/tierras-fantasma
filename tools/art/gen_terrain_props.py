@@ -22,6 +22,7 @@ every 32 px), so any of them can sit next to any other.
 
 from __future__ import annotations
 
+import math
 import random
 import zlib
 
@@ -319,37 +320,56 @@ def recolour(canvas: Canvas, mapping: dict[str, str]) -> Canvas:
 
 # ------------------------------------------------------------------ waterfall (animated)
 
+def falling_water(x: int, y: int, f: int, strands: list[tuple[str, int, int]]) -> str:
+    """The colour of the falling water. It moves down 8 px per frame and repeats
+    every 32 px, so it runs on from one tile to the next and the loop has no jump."""
+    shade, phase, length = strands[x]
+    return shade if (y - f * 8 + phase) % 32 < length else "water.2"
+
+
 def waterfall(part: str) -> list[list[list[str]]]:
-    """head (water going over the edge), body (falling water) and foot (splash).
-    The falling streaks move down 8 px per frame: 4 frames make one 32 px loop."""
+    """head (the river going over the edge), body (falling water) and foot (foam
+    on the pool). The water fills the tile from side to side, and the pattern
+    wraps around, so a fall may be as many tiles wide as needed."""
     rng = rng_for("waterfall")
-    columns = [(x, rng.choice(["water.3", "water.4", "water.4", "water.5"]), rng.randrange(32)) for x in range(4, S - 4)]
+    strands: list[tuple[str, int, int]] = []       # one per column; some are two or three columns wide
+    while len(strands) < S:
+        shade = rng.choice(["water.1", "water.3", "water.3", "water.4", "water.4", "water.5"])
+        phase, length = rng.randrange(32), rng.randrange(8, 20)
+        for i in range(rng.choice((1, 2, 2, 3))):
+            strands.append((shade, phase + rng.randint(-3, 3), length))
+    strands = strands[:S]
+    lip = [4 + round(1.2 * math.sin(x / S * math.tau * 2) + 0.8 * math.sin(x / S * math.tau * 5)) for x in range(S)]
+    # foam: heaps where the water lands, and flecks that drift away on the pool
+    puffs = [(i * S / 9 + rng.uniform(-1.2, 1.2), 23.5 + (-1) ** i * rng.uniform(0.5, 2.5), rng.uniform(2.4, 4.6),
+              rng.randrange(4)) for i in range(9)]
+    puffs += [(x, rng.uniform(28.5, 30), rng.uniform(1.2, 1.9), rng.randrange(4)) for x in (3, 11, 18, 28)]
     frames = []
     for f in range(4):
         c = overlay()
-        for x, shade, phase in columns:
-            for y in range(S):
-                streak = (y - f * 8 + phase) % 32 < 10
-                c.set(x, y, shade if streak else "water.2")
-            c.set(3, 0, "water.1"); c.set(S - 4, 0, "water.1")
-        for y in range(S):
-            c.set(3, y, "water.1"); c.set(S - 4, y, "water.1")  # sides of the fall
-        if part == "head":
-            for y in range(6):
-                for x in range(3, S - 3):
-                    c.set(x, y, "water.4" if y < 2 else "water.3")
-            for x in range(3, S - 3):
-                c.set(x, 6, "water.5")  # the lip where it tips over
+        for x in range(S):
+            for y in range(S if part != "foot" else 24):
+                c.set(x, y, falling_water(x, y, f, strands))
+            if part == "head":
+                for y in range(lip[x]):
+                    c.set(x, y, "water.3")
+                c.set(x, lip[x], "water.4")
+                c.set(x, lip[x] + 1, "water.5")     # the edge where it tips over
         if part == "foot":
-            for y in range(S - 12, S):
-                for x in range(1, S - 1):
-                    bubble = (x * 7 + y * 5 + f * 3) % 6
-                    if bubble < 2:
-                        c.set(x, y, "bloom_white.3")
-                    elif bubble < 4:
-                        c.set(x, y, "water.5")
-                    else:
-                        c.set(x, y, "water.4")
+            # rings on the pool, opening away from the fall
+            for x in range(S):
+                y = 29 + round(1.3 * math.sin(x / S * math.tau * 2 + 1)) + f % 2
+                if (x + f * 2) % 16 < 9 and y < S:
+                    c.set(x, y, "water.4")
+            for layer, (grow, name) in enumerate(((0.9, "water.5"), (0.0, "bloom_white.2"), (-1.3, "bloom_white.3"))):
+                for px, py, r, beat in puffs:
+                    r, py = r + grow + (0.5 if (f + beat) % 4 < 2 else -0.2), py - (f + beat) % 4 * 0.6
+                    if layer == 2:
+                        px, py = px - 0.5, py - 0.6       # lit from above, a little from the left
+                    for y in range(int(py - r), int(py + r) + 2):
+                        for x in range(int(px - r) - 1, int(px + r) + 2):
+                            if y < S and (x + 0.5 - px) ** 2 + (y + 0.5 - py) ** 2 <= r * r:
+                                c.set(x % S, y, name)
         frames.append(c.rows())
     return frames
 

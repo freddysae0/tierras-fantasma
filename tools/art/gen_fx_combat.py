@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import math
 
-from gen_fx_lib import (disc, glow, line, new, ring, rng, save, sparkle, star, thick_line)
+from gen_fx_lib import (disc, glow, line, new, rim, ring, rng, save, sparkle, star, thick_line)
 
 GOLD = "fx_gold"
 FROST = "fx_frost"
@@ -341,7 +341,8 @@ def lightning() -> list:
 # ---------------------------------------------------------------- nature and chi
 
 def nature() -> list:
-    """Vines climb out of the ground, curl, open leaves and let them go."""
+    """Vines climb out of the ground, curl, open leaves and let them go. Pale
+    green with a dark rim: in the tones of the grass they would be lost on it."""
     frames = []
     vines = ((22, 58, 1), (34, 60, -1), (44, 57, 1))
     for f in range(6):
@@ -353,14 +354,14 @@ def nature() -> list:
                 t = step / 34
                 x = x0 + math.sin(t * 5 * turn) * 5 * turn
                 y = y0 - step * 1.3
-                disc(c, x, y, 2.1 if step < 20 else 1.5, "leaf.2")
-                c.set(round(x - 1), round(y), "leaf.3")
-                c.set(round(x - 1), round(y) - 1, "leaf.3")
-                if step % 8 == 6:
-                    side = 1 if (step // 8) % 2 else -1
-                    for lx, ly, name in ((2, 0, "leaf.4"), (3, 0, "leaf.4"), (3, -1, "leaf.5"), (4, -1, "leaf.5"),
-                                         (4, -2, "leaf.4"), (5, -2, "leaf.4"), (2, 1, "leaf.3"), (3, 1, "leaf.3"),
-                                         (4, 0, "leaf.3")):
+                disc(c, x, y, 1.6 if step < 14 else 1.1, "leaf.4")
+                c.set(round(x - 1), round(y), "leaf.5")
+                c.set(round(x - 1), round(y) - 1, "leaf.5")
+                if step % 6 == 5:
+                    side = 1 if (step // 6) % 2 else -1
+                    for lx, ly, name in ((2, 0, "leaf.4"), (3, 0, "leaf.4"), (4, 0, "leaf.4"), (3, -1, "leaf.5"),
+                                         (4, -1, "leaf.5"), (5, -1, "leaf.4"), (4, -2, "leaf.5"), (5, -2, "leaf.5"),
+                                         (6, -2, "leaf.5"), (6, -3, "leaf.5")):
                         c.set(round(x) + lx * side, round(y) + ly, name)
                 last = (x, y)
             if last and f >= 3:
@@ -370,7 +371,8 @@ def nature() -> list:
                 y += (f - 4) * 4
                 c.set(x, y, "leaf.4")
                 c.set(x + 1, y, "leaf.5")
-                c.set(x + 1, y + 1, "leaf.3")
+                c.set(x + 1, y + 1, "leaf.4")
+        rim(c, "leaf.0")
         frames.append(c)
     return frames
 

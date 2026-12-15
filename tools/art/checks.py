@@ -105,11 +105,13 @@ def check_no_black(sprite: Sprite, frame: Image.Image) -> list[Problem]:
 
 
 def check_translucency(sprite: Sprite, frame: Image.Image, palette: Palette) -> list[Problem]:
-    """The only semi-transparent color allowed is the cast shadow."""
-    shadow = (*hex_to_rgb(palette.shadow), palette.shadow_alpha)
-    wrong = {c for _n, c in frame.getcolors(1 << 16) if 0 < c[3] < 255 and c != shadow}
+    """The only semi-transparent colors allowed are the cast shadow and the ramps
+    that the palette declares translucent (the mist)."""
+    allowed = {palette.color("shadow")} | {palette.color(f"{ramp}.{i}") for ramp, tones in palette.alphas.items()
+                                           for i in range(len(tones))}
+    wrong = {c for _n, c in frame.getcolors(1 << 16) if 0 < c[3] < 255 and c not in allowed}
     if wrong:
-        return [Problem("shadow", f"{len(wrong)} semi-transparent colors that are not the shadow #322125 at 60%")]
+        return [Problem("shadow", f"{len(wrong)} semi-transparent colors that are neither the shadow #322125 at 60% nor a translucent ramp")]
     return []
 
 
