@@ -106,9 +106,9 @@ func test_entering_as_a_ghost_shows_the_ghost_window() -> void:
 	assert_lt(screen.player_view._preview.modulate.a, 1.0, "our character is drawn as a ghost")
 
 
-func test_dead_is_grey_and_alive_has_its_colours() -> void:
+func test_dead_is_darker_and_alive_has_its_colours() -> void:
 	screen.death._change_state(DeathController.State.DEAD)
-	assert_eq(screen.player_view._preview.modulate, Color(0.45, 0.45, 0.45))
+	assert_eq(screen.player_view._preview.modulate, EntityView.DEAD_TINT)
 	screen.death._change_state(DeathController.State.ALIVE)
 	assert_eq(screen.player_view._preview.modulate, Color.WHITE)
 

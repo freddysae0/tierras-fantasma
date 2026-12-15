@@ -43,8 +43,12 @@ var _last_moved_msec := -100000
 var dead := false
 var _health_known := false
 var lootable := false
+var _loot_sparkle: LootSparkle
 var ghost := false
 const GHOST_TINT := Color(0.75, 0.85, 1.0, 0.85)
+## The dead: darker than the living, but still with their own colours. That they
+## lie on the ground is what tells them apart.
+const DEAD_TINT := Color(0.7, 0.7, 0.74)
 ## A ghost's opacity (times that of the tint), how much it changes, and how
 ## long each breath takes.
 const GHOST_OPACITY := 0.62
@@ -110,6 +114,8 @@ func setup(create_fields: Dictionary, local: bool, deferred: bool = false) -> vo
 	_name_label = Label.new()
 	_name_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# The theme of the root does not go through a Node2D: the label has to receive it.
+	_name_label.tree_entered.connect(func() -> void: _name_label.theme = get_tree().root.theme)
 	_name_label.add_theme_font_size_override("font_size", UiTheme.size("font_small"))
 	# Dark outline: the name reads on sand, stone and water alike.
 	_name_label.add_theme_constant_override("outline_size", 4)
@@ -224,7 +230,7 @@ func set_local_position(tiles: Vector2, facing: int) -> void:
 
 func _process(delta: float) -> void:
 	_breathe(delta)
-	if lootable or swimming:
+	if swimming:
 		queue_redraw()
 	if is_local or _snapshots.is_empty() or dead:
 		return
@@ -362,7 +368,7 @@ func set_health(health: int) -> void:
 	_health_known = true
 
 
-## Dead units lie grey (07); a corpse we can loot sparkles (12).
+## Dead units lie on the ground (07); a corpse we can loot sparkles (12).
 func set_dead(is_dead: bool, at_once: bool = false) -> void:
 	dead = is_dead
 	_refresh_tint()
@@ -378,7 +384,12 @@ func set_dead(is_dead: bool, at_once: bool = false) -> void:
 
 func set_lootable(can_loot: bool) -> void:
 	lootable = can_loot
-	queue_redraw()
+	if lootable and _loot_sparkle == null:
+		_loot_sparkle = LootSparkle.new()
+		add_child(_loot_sparkle)
+	elif not lootable and _loot_sparkle != null:
+		_loot_sparkle.queue_free()
+		_loot_sparkle = null
 
 
 ## A ghost (07): pale and translucent. It comes and goes little by little,
@@ -413,7 +424,7 @@ func _fade_as_one(on: bool) -> void:
 
 
 func _refresh_tint() -> void:
-	_preview.modulate = Color(0.45, 0.45, 0.45) if dead else (GHOST_TINT if ghost else _tint)
+	_preview.modulate = DEAD_TINT if dead else (GHOST_TINT if ghost else _tint)
 
 
 func set_swimming(on: bool) -> void:
@@ -448,10 +459,6 @@ func _draw() -> void:
 	if not quest_marker.is_empty():
 		var font: Font = UiTheme.title_font() if UiTheme.title_font() != null else ThemeDB.fallback_font
 		draw_string(font, Vector2(-6, -70), quest_marker[0], HORIZONTAL_ALIGNMENT_CENTER, 12, UiTheme.size("font_title"), UiTheme.color(quest_marker[1]))
-	if lootable:
-		var pulse := 0.6 + 0.4 * sin(Time.get_ticks_msec() / 200.0)
-		draw_circle(Vector2(0, -8), 3, Color(1.0, 0.9, 0.4, pulse))
-		draw_circle(Vector2(6, -14), 2, Color(1.0, 0.95, 0.6, pulse))
 
 
 ## A copy of its drawing, standing and facing us, for its portrait; null while

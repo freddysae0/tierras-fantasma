@@ -23,6 +23,8 @@ static func spawn(parent: Node, at: Vector2, text: String, color: Color, big: bo
 			label.add_theme_font_override("font", font)
 		label.add_theme_font_size_override("font_size", UiTheme.size("font_title"))
 	parent.add_child(label)
+	# The theme of the root does not go through a Node2D.
+	label.theme = label.get_tree().root.theme
 	label._make_room()
 	return label
 
