@@ -37,6 +37,7 @@ var _known_problems := {}
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(out_directory)
 	probe = MotionProbeScript.new()
+	probe.world_now = func() -> Node: return _world() if _in_world() else null
 	add_child(probe)
 	_run()
 
@@ -376,11 +377,9 @@ func _explore() -> void:
 # --- Senses --------------------------------------------------------------------
 
 func _process(_delta: float) -> void:
-	if not _in_world() or _world().player == null:
-		probe.forget()
+	if not _in_world():
 		return
 	var w := _world()
-	probe.sample(w)
 	for guid in w.view.views:
 		var e: Node = w.view.views[guid]
 		var id := "%d:%s" % [int(e.fields["type"]), e._base_name]
@@ -391,18 +390,13 @@ func _process(_delta: float) -> void:
 		var seen: Dictionary = report["entities"][id]
 		seen["min_level"] = mini(seen["min_level"], level)
 		seen["max_level"] = maxi(seen["max_level"], level)
-		if _is_provisional(e._preview):
+		if _is_provisional(e):
 			seen["without_art"] = true
 
 
 ## Drawn with the provisional figure instead of its art.
-static func _is_provisional(preview: Node) -> bool:
-	if preview is LpcCharacter or preview is MobSprite:
-		return preview._fallback != null
-	for child in preview.get_children():
-		if child is Sprite2D and child.texture != null:
-			return false
-	return true
+static func _is_provisional(e: EntityView) -> bool:
+	return e.art_version > 0 and not e.has_art()  # 0: still waiting for it, nothing is drawn
 
 
 func _world() -> Node:

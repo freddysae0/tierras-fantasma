@@ -4,6 +4,11 @@ extends Node
 ##
 ## It looks at what is drawn (the views' positions), not at what the game
 ## believes, so it would also notice a bad interpolation or a bad camera.
+##
+## It goes after everybody else in the frame, and compares how far each one has
+## moved with the time that very frame was given. Before the world, it would
+## see the steps of the last frame with the time of this one: a long frame
+## followed by a short one looked like a jump.
 
 const HITCH_MS := 50.0  # a frame this long is a visible stop
 const JUMP_FACTOR := 2.5  # times the distance expected in that frame
@@ -23,6 +28,20 @@ var _previous := {}  # guid -> pixels
 var _last_usec := 0
 var _last_corrections := 0
 var corrections := 0
+## func() -> Node: the world screen, or null while there is none to look at.
+var world_now: Callable = func() -> Node: return null
+
+
+func _init() -> void:
+	process_priority = 1000
+
+
+func _process(delta: float) -> void:
+	var world: Node = world_now.call()
+	if world == null:
+		forget()
+	else:
+		_sample(world, delta)
 
 
 ## After a pause that is not the game's (saving a capture, changing screen).
@@ -31,7 +50,7 @@ func forget() -> void:
 	_last_usec = 0
 
 
-func sample(world: Node) -> void:
+func _sample(world: Node, delta: float) -> void:
 	var now := Time.get_ticks_usec()
 	var positions := {}
 	for guid in world.view.views:
@@ -46,7 +65,7 @@ func sample(world: Node) -> void:
 			hitches.append([snappedf(frame_ms, 0.1), doing])
 		for guid in positions:
 			if _previous.has(guid):
-				_compare(world, guid, positions[guid] - _previous[guid], frame_ms / 1000.0)
+				_compare(world, guid, positions[guid] - _previous[guid], delta)
 	_previous = positions
 	_last_usec = now
 

@@ -29,16 +29,23 @@ static func audit(root: Window) -> Array:
 			found.append(_problem("no_glyph", control, text))
 		if is_cut(control, text):
 			found.append(_problem("cut", control, text))
-		if control.get_viewport() == root and not screen.grow(1.0).encloses(rect) and not _scrolls(control):
+		if control.get_viewport() == root and not control is FloatingText and not screen.grow(1.0).encloses(rect) and not _scrolls(control):
 			found.append(_problem("off_screen", control, text))
 		var panel := _panel_of(control)
 		if panel != null and not panel.get_global_rect().grow(1.0).encloses(rect) and not _scrolls(control):
 			found.append(_problem("out_of_its_panel", control, text))
 	for i in texts.size():
 		for j in range(i + 1, texts.size()):
-			if texts[i][3] == texts[j][3] and (texts[i][2] as Rect2).grow(-1.0).intersects((texts[j][2] as Rect2).grow(-1.0)):
+			if _can_overlap(texts[i], texts[j]) and (texts[i][2] as Rect2).grow(-1.0).intersects((texts[j][2] as Rect2).grow(-1.0)):
 				found.append(_problem("overlap", texts[i][0], "%s <> %s" % [texts[i][1], texts[j][1]]))
 	return found
+
+
+## Those of the same place, or a message and a text of the world under it.
+static func _can_overlap(one: Array, other: Array) -> bool:
+	if one[0] is FloatingText != (other[0] is FloatingText):
+		return one[0].get_parent() is ErrorText or other[0].get_parent() is ErrorText
+	return one[3] == other[3]
 
 
 ## A character that no font of the control can draw: a box on screen.
@@ -97,15 +104,22 @@ static func _text_size(control: Control, text: String) -> Vector2:
 	return font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, control.get_theme_font_size("font_size"))
 
 
+## Where its letters are, on screen: the box of a control can be bigger, and
+## the world has its own coordinates.
 static func _text_rect(control: Control, text: String) -> Rect2:
-	var rect := control.get_global_rect()
+	var rect := Rect2(Vector2.ZERO, control.size)
 	if control is Label and control.autowrap_mode == TextServer.AUTOWRAP_OFF:
 		var size := _text_size(control, text)
 		match control.horizontal_alignment:
 			HORIZONTAL_ALIGNMENT_CENTER: rect.position.x += (rect.size.x - size.x) / 2.0
 			HORIZONTAL_ALIGNMENT_RIGHT: rect.position.x += rect.size.x - size.x
 		rect.size.x = size.x
-	return rect
+		var spare := rect.size.y - control.get_minimum_size().y
+		match control.vertical_alignment:
+			VERTICAL_ALIGNMENT_CENTER: rect.position.y += spare / 2.0
+			VERTICAL_ALIGNMENT_BOTTOM: rect.position.y += spare
+		rect.size.y -= spare
+	return control.get_global_transform_with_canvas() * rect
 
 
 ## Texts only overlap with those of their own window (a window covers the HUD).
