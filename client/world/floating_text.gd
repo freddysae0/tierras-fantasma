@@ -5,6 +5,8 @@ extends Label
 const SECONDS := 1.2
 const RISE := 24.0
 
+const GROUP := "combat_texts"
+
 var _age := 0.0
 
 
@@ -25,6 +27,7 @@ static func spawn(parent: Node, at: Vector2, text: String, color: Color, big: bo
 		if font != null:
 			label.add_theme_font_override("font", font)
 		label.add_theme_font_size_override("font_size", UiTheme.size("font_title"))
+	label.add_to_group(GROUP)
 	parent.add_child(label)
 	label._make_room()
 	return label
@@ -39,8 +42,14 @@ func _make_room() -> void:
 	for other: FloatingText in others:
 		for below in placed:
 			if other.get_rect().intersects(below.get_rect()):
-				other.position.y = below.position.y - other.size.y
+				other.position.y = below.position.y - other.size.y - 1.0  # just touching, rounding makes them overlap
 		placed.append(other)
+
+
+## What the text takes up, in the world: its box is wider.
+func text_rect() -> Rect2:
+	var wide := get_minimum_size()
+	return Rect2(position + Vector2((size.x - wide.x) / 2.0, 0.0), wide)
 
 
 func _process(delta: float) -> void:

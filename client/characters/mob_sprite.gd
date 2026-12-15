@@ -24,6 +24,8 @@ var _action_time := 0.0
 ## Pixels walked since it started.
 var walked := 0.0
 var _cycle_pixels := 1.0
+## Width and height of its drawing; zero without art.
+var body_size := Vector2.ZERO
 
 
 static func initial_art(template_id: int) -> String:
@@ -44,6 +46,7 @@ func setup(template_id: int, sprite_key: String = "") -> void:
 		child.queue_free()
 	_sprite = null
 	_fallback = null
+	body_size = Vector2.ZERO
 	var art: String = art_for(sprite_key) if sprite_key != "" else initial_art(template_id)
 	var path := MOBS_DIR.path_join(art + ".png")
 	if art != "" and ResourceLoader.exists(path):
@@ -55,6 +58,7 @@ func setup(template_id: int, sprite_key: String = "") -> void:
 		_sprite.centered = false
 		_sprite.position = Vector2(-cell.x / 2, -cell.y + 4)
 		_cycle_pixels = WalkCycle.pixels_for(art, int(cell.x))
+		body_size = BodySize.of_mob(art, int(cell.x))
 		add_child(_sprite)
 	else:
 		_fallback = CharacterPreview.new()
