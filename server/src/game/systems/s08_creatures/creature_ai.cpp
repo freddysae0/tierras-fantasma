@@ -4,6 +4,7 @@
 //   idle (wander) --aggro radius / attacked--> combat --leash, 10 s without
 //   progress, no path, no target--> evade (immune, back home x1.5, healed)
 //   combat --health below flee_health_pct (once)--> flee (6 s) --> combat
+//   passive: idle --attacked--> flee (until 6 s without a hit) --> idle, no threat
 //
 // Movement is a straight line checked with ITerrain::is_walkable (the spec's
 // A* is for later) and goes through IVisibility::relocate, so 21 tells the
@@ -342,8 +343,13 @@ void CreaturesService::start_flee(Creature& creature, CreatureState& state, Obje
 }
 
 void CreaturesService::update_flee(Creature& creature, CreatureState& state, float dt) {
+    // A passive creature hit again on the run keeps running, and the fight goes on.
+    if (state.tmpl->ai_type == AiType::passive) state.flee_until_ms = state.last_progress_ms + settings_.flee_ms;
     if (world_.now_ms() >= state.flee_until_ms) {
         if (state.tmpl->ai_type == AiType::passive) {
+            // Nobody is after it: off the threat table, or both would stay in
+            // combat forever (05, R19). Not an evade: it can be hunted again.
+            if (auto* combat = world_.services().get<ICombat>()) combat->clear_threat(creature);
             state.state = AiState::idle;  // it wanders back to its home little by little
             state.next_wander_ms = world_.now_ms() + 2000;
         } else {

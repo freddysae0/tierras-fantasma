@@ -83,6 +83,83 @@ TF_TEST(creatures_ai_defensive_and_passive) {
     TF_CHECK(f.state(deer).state == AiState::idle);  // never attacks
 }
 
+// S29 of odd/tasks/calidad-del-juego.md: once it stops running and nobody
+// attacks it, a passive creature forgets its attacker.
+TF_TEST(creatures_ai_passive_forgets_the_attacker_after_fleeing) {
+    Fixture f;
+    f.tw.tick();
+    Creature& deer = f.spawn(3, 0, 0, 3);
+    auto client = f.tw.connect();
+    Player& player = add_player(f, client, 1.2f, 0, 3);
+    f.combat->add_threat(deer, player, 5.0f);  // what 05 does with a hit
+    f.tw.world().events().publish(DamageDealt{player.guid(), deer.guid(), 5, DamageSchool::physical, 0, false});
+    f.tw.advance(5900ms);
+    TF_CHECK(f.state(deer).state == AiState::flee);
+    TF_CHECK(f.combat->top_threat(deer) == player.guid());
+    f.tw.advance(200ms);
+    TF_CHECK(f.state(deer).state == AiState::idle);
+    TF_CHECK(f.combat->top_threat(deer).empty());
+    TF_CHECK(!f.service().is_evading(deer));  // not immune: it can be hunted again
+}
+
+// S29: hit again on the run, it keeps running (and in combat) 6 s more.
+TF_TEST(creatures_ai_passive_keeps_fleeing_while_it_is_hit) {
+    Fixture f;
+    f.tw.tick();
+    Creature& deer = f.spawn(3, 0, 0, 3);
+    auto client = f.tw.connect();
+    Player& player = add_player(f, client, 1.2f, 0, 3);
+    auto hit = [&] {
+        f.combat->add_threat(deer, player, 5.0f);
+        f.tw.world().events().publish(DamageDealt{player.guid(), deer.guid(), 5, DamageSchool::physical, 0, false});
+    };
+    hit();
+    f.tw.advance(4000ms);
+    hit();
+    f.tw.advance(5900ms);
+    TF_CHECK(f.state(deer).state == AiState::flee);
+    TF_CHECK(f.combat->top_threat(deer) == player.guid());
+    TF_CHECK(!f.combat->cleared.contains(deer.guid().raw));  // the loot rights are still there
+    f.tw.advance(200ms);
+    TF_CHECK(f.state(deer).state == AiState::idle);
+    TF_CHECK(f.combat->top_threat(deer).empty());
+    hit();  // caught up with it later: it all starts again
+    TF_CHECK(f.state(deer).state == AiState::flee);
+    TF_CHECK(f.combat->top_threat(deer) == player.guid());
+}
+
+// S29 with the real 05 and 03: one hit, stand still, and both are out of combat.
+TF_TEST(creatures_ai_one_hit_on_an_animal_does_not_last_forever) {
+    for (const std::uint32_t entry : {3u, 13u}) {  // deer and hare
+        tf::test::TestWorld tw({"s03_stats", "s05_combat", "s08_creatures", "s21_movement"});
+        TF_CHECK(tw.installed_ok());
+        auto& combat = *tw.world().services().get<ICombat>();
+        auto& stats = *tw.world().services().get<IUnitStats>();
+        tw.tick();
+        auto client = tw.connect();
+        Player& player = tw.spawn_player(client, {.name = "Aldara", .level = 1, .position = {0, 100, 100, Facing::south}});
+        tw.world().events().publish(PlayerEnteredWorld{player.guid(), false});
+        tw.tick();
+        Creature& animal = *tw.world().services().get<ICreatures>()->spawn(entry, Position{0, 101.2f, 100, Facing::south});
+        auto hit = [&] { combat.deal_damage(player, animal, 1, DamageSchool::physical, 0, false, true); };
+        hit();
+        tw.advance(4000ms);
+        hit();  // it was chased and hit again: the fight goes on past the first 6 s
+        TF_CHECK(stats.is_alive(animal));
+        tw.advance(4500ms);
+        TF_CHECK(combat.in_combat(player));
+        TF_CHECK(combat.in_combat(animal));
+        tw.advance(2000ms);
+        TF_CHECK(!combat.in_combat(player));
+        TF_CHECK(!combat.in_combat(animal));
+        tw.advance(11s);
+        TF_CHECK_EQ(stats.health(animal), stats.max_health(animal));  // R15: healed, like after evading
+        hit();  // and it can be fought again
+        TF_CHECK(combat.in_combat(player));
+        TF_CHECK(combat.in_combat(animal));
+    }
+}
+
 // Test case 10: three bandits of the same assist_group within 2 tiles join; one at 5 does not.
 TF_TEST(creatures_ai_call_for_help) {
     Fixture f;
