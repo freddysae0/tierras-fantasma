@@ -457,6 +457,7 @@ Ocho huecos de equipo × cuatro tipos (tela, cuero, malla, placas). Cada combina
 | icon.quest_item | Objetos de misión (carta sellada, reliquia, diente, hueso, mechón de pelo) | 32×32 | 5 draw | 5 | 0.3 |
 | icon.trophy | Trofeo de batalla (fragmento de Brecha) | 32×32 | seal, veil | 2 | 0.1 |
 | icon.junk | Objetos sin valor (vasija rota, hueso, diente, trapo) | 32×32 | 4 draw | 4 | 0.1 |
+| icon.field | Equipo y suministros (dos bolsas, arco corto, dos hondas, jabalinas, mangual, alabarda, dos brazales, odre, ámbar, ceniza, caja de herramientas, hebilla, herradura, moneda recortada, cuenta y ungüento de corteza) | 32×32 | 19 draw | 19 | 0.1 |
 
 ### 5.6 Habilidades, profesiones y sistema
 
