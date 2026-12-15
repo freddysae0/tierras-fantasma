@@ -1,6 +1,7 @@
 // Where the creatures of the starting zones stand in the real world (S5 and S19
 // of odd/tasks/calidad-del-juego.md): NPCs on dry land you can walk to, land
-// animals never in the water unless they are chasing someone.
+// animals never in the water unless they are chasing someone. And NPCs apart from
+// the new player and from each other (S28).
 #include "game/core/contracts/s08_creatures.hpp"
 #include "game/core/game_events.hpp"
 #include "game/systems/s08_creatures/creatures.hpp"
@@ -102,6 +103,47 @@ TF_TEST(creatures_of_the_starting_zones_appear_on_dry_land) {
 TF_TEST(creatures_appear_on_dry_land_with_other_seeds) {
     check_starting_zones("Worldgen.Seed = 1\n");
     check_starting_zones("Worldgen.Seed = 99\n");
+}
+
+// S28: a new player does not appear on top of an NPC, nor two NPCs together.
+// Distances between centres, for every NPC around, also those of the next region.
+TF_TEST(creatures_npcs_leave_room_around_the_start_and_each_other) {
+    for (const std::string seed : {"1347", "1", "99"}) {
+        TestWorld tw({"s08_creatures", "s22_worldgen"}, "Worldgen.Seed = " + seed + "\n");
+        const auto& terrain = terrain_of(tw);
+        const auto& creatures = *static_cast<s08::CreaturesService*>(tw.world().services().get<ICreatures>());
+        std::vector<s08::SpawnPoint> npcs;
+        for (const auto& point : creatures.generate_spawn_points()) {
+            if (creatures.info(point.entry)->npc_flags != 0) npcs.push_back(point);
+        }
+        auto name = [&](const s08::SpawnPoint& npc) { return creatures.info(npc.entry)->name; };
+        auto distance = [](const s08::SpawnPoint& npc, float x, float y) {
+            return std::hypot(npc.position.x - x, npc.position.y - y);
+        };
+        for (std::uint8_t race = 1; race <= 8; ++race) {
+            const auto start = *terrain.start_location(race);
+            int on_the_player = 0, together = 0, around = 0;
+            for (std::size_t i = 0; i < npcs.size(); ++i) {
+                const float to_start = distance(npcs[i], start.x, start.y);
+                if (to_start > 32.0f) continue;
+                ++around;
+                if (to_start < 3.0f) {
+                    ++on_the_player;
+                    std::cerr << "seed " << seed << " race " << int(race) << ": " << name(npcs[i]) << " at " << to_start
+                              << " of the start\n";
+                }
+                for (std::size_t j = 0; j < npcs.size(); ++j) {
+                    if (i == j || distance(npcs[i], npcs[j].position.x, npcs[j].position.y) >= 2.0f) continue;
+                    ++together;
+                    std::cerr << "seed " << seed << " race " << int(race) << ": " << name(npcs[i]) << " next to "
+                              << name(npcs[j]) << "\n";
+                }
+            }
+            TF_CHECK(around >= 3);
+            TF_CHECK_EQ(on_the_player, 0);
+            TF_CHECK_EQ(together, 0);
+        }
+    }
 }
 
 // Two minutes of life in the 8 zones with a player in each (asleep creatures

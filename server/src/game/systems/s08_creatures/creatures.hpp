@@ -49,6 +49,8 @@ struct Settings {
     std::uint32_t respawn_max_delays = 3;     // R8
     float respawn_blocking_radius = 2.0f;     // R8
     float graveyard_clearance = 10.0f;        // R3
+    float npc_start_clearance = 3.0f;         // R3: fixed NPCs, from any start location
+    float npc_spacing = 2.0f;                 // R3: fixed NPCs, from each other
     std::uint32_t persist_on_shutdown_secs = 60;  // R7
     std::uint32_t gossip_per_second = 2;
     std::uint32_t query_per_second = 20;

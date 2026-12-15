@@ -14,6 +14,7 @@
 #include <array>
 #include <cmath>
 #include <cstdlib>
+#include <functional>
 #include <numbers>
 #include <utility>
 
@@ -203,8 +204,10 @@ std::optional<Position> land_at(const ITerrain* terrain, std::uint32_t map_id, f
 }
 
 // The place closest to (x, y) that can be reached from the anchor walking over
-// dry land: an NPC beyond a river or on an islet would be of no use.
-std::optional<Position> reachable_from(const ITerrain& terrain, const Anchor& anchor, float x, float y) {
+// dry land: an NPC beyond a river or on an islet would be of no use. Places that
+// are not `clear` are only used when there is no other.
+std::optional<Position> reachable_from(const ITerrain& terrain, const Anchor& anchor, float x, float y,
+                                       const std::function<bool(const Position&)>& clear) {
     constexpr int kReach = 16;  // tiles around the anchor
     constexpr int kSide = 2 * kReach + 1;
     if (!terrain.is_dry_land(anchor.map_id, anchor.x, anchor.y)) return std::nullopt;
@@ -213,18 +216,21 @@ std::optional<Position> reachable_from(const ITerrain& terrain, const Anchor& an
     std::array<bool, kSide * kSide> seen{};
     std::vector<std::pair<int, int>> tiles{{0, 0}};  // offsets from the anchor's tile, in walking order
     seen[kReach * kSide + kReach] = true;
-    Position best{anchor.map_id, centre_x, centre_y, Facing::south};
+    Position nearest{anchor.map_id, centre_x, centre_y, Facing::south};
+    std::optional<Position> best;  // the nearest of the clear ones
+    auto closer = [&](const Position& a, const Position& b) {
+        return centre_distance(a.x, a.y, x, y) < centre_distance(b.x, b.y, x, y);
+    };
     for (std::size_t next = 0; next < tiles.size(); ++next) {
         const auto [tx, ty] = tiles[next];
-        const float px = centre_x + static_cast<float>(tx);
-        const float py = centre_y + static_cast<float>(ty);
-        if (std::floor(px) == std::floor(x) && std::floor(py) == std::floor(y)) {
-            return Position{anchor.map_id, x, y, Facing::south};  // exactly where it was designed
+        Position at{anchor.map_id, centre_x + static_cast<float>(tx), centre_y + static_cast<float>(ty), Facing::south};
+        if (std::floor(at.x) == std::floor(x) && std::floor(at.y) == std::floor(y)) {
+            at.x = x;  // exactly where it was designed
+            at.y = y;
+            if (clear(at)) return at;
         }
-        if (centre_distance(px, py, x, y) < centre_distance(best.x, best.y, x, y)) {
-            best.x = px;
-            best.y = py;
-        }
+        if (closer(at, nearest)) nearest = at;
+        if ((!best || closer(at, *best)) && clear(at)) best = at;
         for (const auto& [dx, dy] : {std::pair{1, 0}, std::pair{-1, 0}, std::pair{0, 1}, std::pair{0, -1}}) {
             const int nx = tx + dx, ny = ty + dy;
             if (std::abs(nx) > kReach || std::abs(ny) > kReach) continue;
@@ -236,7 +242,7 @@ std::optional<Position> reachable_from(const ITerrain& terrain, const Anchor& an
             }
         }
     }
-    return best;
+    return best.value_or(nearest);
 }
 
 }  // namespace
@@ -265,13 +271,34 @@ std::vector<SpawnPoint> CreaturesService::generate_spawn_points() const {
         return !graveyard || centre_distance(graveyard->x, graveyard->y, at.x, at.y) >= settings_.graveyard_clearance;
     };
 
+    // An NPC never stands on top of a new player nor of another NPC.
+    const auto starts = terrain ? terrain->points_of_interest(settings_.world_map, PoiKind::start_location)
+                                : std::vector<PointOfInterest>{};
+    auto clear_for_npc = [&](const Position& at) {
+        for (const auto& start : starts) {
+            if (start.map_id == at.map_id && centre_distance(start.x, start.y, at.x, at.y) < settings_.npc_start_clearance) {
+                return false;
+            }
+        }
+        for (const auto& npc : out) {  // only fixed ones so far
+            if (npc.position.map_id == at.map_id &&
+                centre_distance(npc.position.x, npc.position.y, at.x, at.y) < settings_.npc_spacing) {
+                return false;
+            }
+        }
+        return true;
+    };
+
     for (const auto& fixed : data_.fixed_spawns()) {
         const auto* tmpl = data_.find(fixed.entry);
         for (const auto& anchor : resolve_anchors(fixed.anchor, terrain, settings_.world_map)) {
             std::optional<Position> at;
-            if (terrain) at = reachable_from(*terrain, anchor, anchor.x + fixed.dx, anchor.y + fixed.dy);
+            if (terrain) at = reachable_from(*terrain, anchor, anchor.x + fixed.dx, anchor.y + fixed.dy, clear_for_npc);
             if (!at) at = land_at(terrain, anchor.map_id, anchor.x + fixed.dx, anchor.y + fixed.dy, 4.0f);
             if (!at) continue;
+            if (!clear_for_npc(*at)) {
+                log::warn("creature.npc_crowded", {{"entry", fixed.entry}, {"poi_id", anchor.key}});
+            }
             SpawnPoint point;
             point.spawn_id = mix_hash(mix_hash(mix_hash(world_seed, anchor.map_id), 0xF1ED'0000ull + fixed.index), anchor.key);
             point.entry = fixed.entry;

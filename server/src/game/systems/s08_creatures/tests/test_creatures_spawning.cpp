@@ -185,9 +185,9 @@ TF_TEST(creatures_fixed_npcs_stay_on_the_near_side_of_a_river) {
     };
     TF_CHECK_EQ(flight_master().x, 100.5f);  // nothing in the way: where it was designed
     TF_CHECK_EQ(flight_master().y, 106.5f);
-    f.terrain->water = [](float, float y) { return y >= 103.0f && y < 105.0f; };
+    f.terrain->water = [](float, float y) { return y >= 104.0f && y < 106.0f; };  // 3 tiles away: S28
     TF_CHECK_EQ(flight_master().x, 100.5f);
-    TF_CHECK_EQ(flight_master().y, 102.5f);
+    TF_CHECK_EQ(flight_master().y, 103.5f);
 }
 
 TF_TEST(creatures_populate_on_first_tick) {
