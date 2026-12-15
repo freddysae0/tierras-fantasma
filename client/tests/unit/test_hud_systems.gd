@@ -414,3 +414,28 @@ func test_vendor_buy_and_sell() -> void:
 	economy.sell(104, 12)
 	world.poll()
 	assert_eq(economy.money, start - 25 + 24, "12 ores at 2 c")
+
+
+func test_mock_npc_templates_have_distinct_trade_art() -> void:
+	server._spawn_npcs(1, Vector2.ZERO)
+	var keys := []
+	for npc in server.npcs:
+		if npc.type == Opcodes.ObjectType.OBJECT_NPC:
+			var key: String = server._creature_template(npc.template_id).sprite_key
+			assert_true(key.begins_with("npc/"))
+			assert_false(keys.has(key))
+			keys.append(key)
+	assert_eq(keys.size(), 2)
+
+
+func test_hud_portraits_match_race_and_body() -> void:
+	var units := UnitState.new(world)
+	for race in GameData.races():
+		for body in 2:
+			units.add_unit({"guid": 42, "type": Opcodes.ObjectType.OBJECT_PLAYER, "level": 1,
+				"name": "Player", "race_id": race.race_id, "body_type": body, "faction": race.faction})
+			var unit := units.unit(42)
+			var suffix := "female" if body else "male"
+			var path := "res://assets/icons/icon.race@%s_%s.png" % [race.code, suffix]
+			assert_eq(unit.get("portrait_path", ""), path)
+			assert_true(ResourceLoader.exists(path))

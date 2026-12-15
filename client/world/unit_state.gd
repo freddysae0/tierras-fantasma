@@ -37,7 +37,12 @@ func dispatch(opcode: int, payload: PackedByteArray) -> void:
 
 
 func add_unit(fields: Dictionary) -> void:
-	units[fields["guid"]] = {"name": fields["name"], "level": fields["level"], "faction": fields["faction"],
+	var race := GameData.race(int(fields.get("race_id", 0)))
+	var portrait_path := ""
+	if not race.is_empty():
+		var body := "female" if fields.get("body_type", 0) == 1 else "male"
+		portrait_path = "res://assets/icons/icon.race@%s_%s.png" % [race.code, body]
+	units[fields["guid"]] = {"portrait_path": portrait_path, "name": fields["name"], "level": fields["level"], "faction": fields["faction"],
 		"type": fields["type"], "health": 1, "health_max": 1, "power_type": POWER_NONE, "power": 0, "power_max": 0}
 	unit_changed.emit(fields["guid"])
 
