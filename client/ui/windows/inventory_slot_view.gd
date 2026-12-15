@@ -10,6 +10,7 @@ var _item := {}
 var _template := {}
 # Canvas draw commands only retain the RID. Keep the texture alive between redraws.
 var _icon: Texture2D
+var _icon_key := ""
 var _dragging := false
 var _instance := {}
 var _broken := false
@@ -21,12 +22,21 @@ const STAT_KEYS := {1: "ITEM_STAT_ATTACK", 2: "ITEM_STAT_DEFENSE", 3: "ITEM_STAT
 func show_item(item: Dictionary, inventory: InventoryState) -> void:
 	_item = item
 	_template = inventory.template(item["item_id"]) if not item.is_empty() else {}
-	var icon_path := "res://assets/icons/%s.png" % _template.get("icon_key", "")
-	_icon = load(icon_path) if not _template.is_empty() and ResourceLoader.exists(icon_path) else null
+	_icon = null
+	_icon_key = _template.get("icon_key", "")
+	if _icon_key != "":
+		IconStore.give(_icon_key, _show_icon.bind(_icon_key))
 	_instance = inventory.instance(item["item_guid"]) if not item.is_empty() else {}
 	_broken = not item.is_empty() and inventory.is_broken(item["item_guid"])
 	tooltip_text = _tooltip() if not item.is_empty() else (tr(hint_key) if hint_key != "" else "")
 	queue_redraw()
+
+
+## The icon may arrive when the slot already has another item.
+func _show_icon(icon: Texture2D, icon_key: String) -> void:
+	if icon_key == _icon_key:
+		_icon = icon
+		queue_redraw()
 
 
 ## Where the icon goes: inside the quality border.

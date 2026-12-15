@@ -24,7 +24,9 @@ func _init() -> void:
 
 func setup(state: InventoryState) -> void:
 	inventory = state
-	inventory.changed.connect(_refresh)
+	inventory.changed.connect(func() -> void:
+		if visible:  # opening it refreshes it
+			_refresh())
 
 
 func _ready() -> void:

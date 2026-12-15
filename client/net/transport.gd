@@ -9,7 +9,7 @@ extends RefCounted
 
 signal connected
 ## [param reason]: LOCAL_CLOSE (we called close()), "server_closed", "timeout",
-## "refused", "protocol_error"…
+## "no_answer" (the server fell silent), "refused", "protocol_error"…
 signal disconnected(reason: String)
 signal packet_received(opcode: int, payload: PackedByteArray)
 

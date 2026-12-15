@@ -55,10 +55,8 @@ func _rebuild() -> void:
 		# The name, not the whole button: the icon keeps its colours.
 		for state in ["font_color", "font_hover_color", "font_pressed_color"]:
 			b.add_theme_color_override(state, BagsWindow.quality_color(int(t.get("quality", 1))))
-		var icon_path := "res://assets/icons/%s.png" % t.get("icon_key", "")
-		if ResourceLoader.exists(icon_path):
-			b.icon = load(icon_path)
-			b.expand_icon = false
+		b.expand_icon = false
+		IconStore.give(t.get("icon_key", ""), b.set_button_icon)
 		_list.add_child(b)
 	if loot["money"] == 0 and loot["items"].is_empty():
 		_list.add_child(UiKit.label("LOOT_EMPTY"))

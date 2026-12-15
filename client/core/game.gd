@@ -88,7 +88,7 @@ func _process(_delta: float) -> void:
 	if world != null:
 		world.poll()
 		_ping_elapsed += _delta
-		if _ping_elapsed >= PING_SECONDS and world.is_open():
+		if _ping_elapsed >= PING_SECONDS and world != null and world.is_open():
 			_ping_elapsed = 0.0
 			_ping_sequence += 1
 			_ping_sent_msec[_ping_sequence] = Time.get_ticks_msec()
@@ -137,6 +137,14 @@ func close_world() -> void:
 	if world != null:
 		world.close()
 		world = null
+
+
+## The connection is lost: the player is told, on any screen and also between
+## two of them (the world takes a while to open). Until we have joined the
+## realm, the realm list shows its own messages.
+func _on_world_disconnected(reason: String) -> void:
+	if reason != Transport.LOCAL_CLOSE and session.has("realm"):
+		logout_with_notice("LOGIN_DISCONNECTED")
 
 
 func _on_packet_for_ping(opcode: int, payload: PackedByteArray) -> void:
@@ -204,7 +212,9 @@ func _new_transport(label: String) -> Transport:
 		t = enet
 	t.connected.connect(func() -> void: Log.info("net.connected", {"server": label, "mock": args.use_mock}))
 	t.packet_received.connect(_on_packet_for_ping)
-	t.disconnected.connect(func(reason: String) -> void: Log.info("net.disconnected", {"server": label, "reason": reason}))
+	t.disconnected.connect(func(reason: String) -> void:
+		Log.info("net.disconnected", {"server": label, "reason": reason})
+		_on_world_disconnected(reason))
 	return t
 
 

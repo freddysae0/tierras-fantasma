@@ -30,7 +30,6 @@ func _ready() -> void:
 	controller.status_changed.connect(func(key: String, is_error: bool) -> void: UiKit.show_status(_status, key, is_error))
 	controller.entered_world.connect(_on_entered_world)
 	controller.first_login_intro.connect(func(race: int, text: int) -> void: Game.session["intro"] = {"race_id": race, "text_id": text})
-	Game.world.disconnected.connect(_on_disconnected)
 	# The server closes sessions idle for 15 minutes here (02, R4), among others.
 	_closed.register(Opcodes.SMSG_SESSION_CLOSED, func(f: Dictionary) -> void:
 		Game.logout_with_notice("SESSION_CLOSED_%s" % Opcodes.SessionCloseReason.find_key(f["reason"])))
@@ -135,11 +134,6 @@ func _on_entered_world(character: Dictionary, position: Dictionary) -> void:
 	Settings.set_value("realm", "last_character", character["name"])
 	Settings.save()
 	Game.change_screen(WORLD)
-
-
-func _on_disconnected(reason: String) -> void:
-	if reason != Transport.LOCAL_CLOSE:
-		Game.logout_with_notice("LOGIN_DISCONNECTED")
 
 
 func _ask_delete() -> void:
