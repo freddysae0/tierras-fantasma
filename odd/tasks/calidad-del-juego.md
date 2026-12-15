@@ -179,7 +179,7 @@ Humano y enano se distinguen poco en la creación de personaje. Las rocas salía
 - T24 | S60 | Servidor: instructores sin menú · principal, en `nombres-en-el-mundo` | hecha y verificada | commit: e25a1e2
 - T25 | S61-S66 | Cliente: avisos, resurrección, vendedor, agua y medidas · escritor, en `personajes-en-pantalla` | hecha y verificada | commit: 235e27a, a3c169f, 6c1431a, d835ba1
 - T26 | S67 | Cliente: hueco entre textos de combate · principal | hecha y verificada | commit: en el mismo cambio
-- T27 | S68, S69 | Servidor, protocolo y cliente: color por relación y ataque a jugadores · escritor, en `nombres-en-el-mundo` | en marcha | commit: —
+- T27 | S68, S69 | Servidor, protocolo y cliente: color por relación y ataque a jugadores · escritor, en `nombres-en-el-mundo` | hecha, pendiente de verificar | commit: ea6858d
 - T28 | S72 | Herramienta: partida con varios clientes · escritor, en `personajes-en-pantalla` | en marcha | commit: —
 - T29 | S70, S71 | Partida multijugador con T27 y T28 juntos, y arreglar lo que salga | pendiente | commit: —
 
