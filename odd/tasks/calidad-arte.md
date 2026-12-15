@@ -10,6 +10,13 @@ Revisión de client/assets y sus generadores. Se actualizan las claves visuales 
 - S4 «Luego un verificador se va a encargar de mirar si cumple con el estándar de arte». Repetir ante rechazo y registrar pruebas por criterio.
 - S5 «continuar desde donde se quedó». Cerrar T10 y lo que el bucle de juego vio en el arte: humano y enano se distinguen poco en la creación de personaje (`client/build/partidas/prueba3/hoja_03.png`, `hoja_04.png`). Aceptación: a escala de juego y con los mismos rasgos se distinguen por silueta, en los dos cuerpos y en las cuatro direcciones, sin romper las capas de ropa. Solo con piezas LPC de licencia CC0, CC-BY u OGA-BY, o dibujo propio.
 
+Fallos de la pasada 1 de T6 (b75ac4f). Pruebas A1-A5 de Q3.
+
+- S6 · A1, A3. No muerto: `body_zombie_female` es idéntico al masculino y asoma por fuera de la ropa; en los dos cuerpos, la cabeza es gris y las manos son color carne. Aceptación: el cuerpo femenino encaja con toda la ropa femenina en las cuatro direcciones, y cabeza, brazos y piernas comparten tono. Mismas licencias que S5.
+- S7 · A4. Pose final de muerte: de perfil, los cuadrúpedos acaban de pie (el ciervo) o con las patas abajo; cuervo y murciélago flotan sobre su sombra; de frente y de espaldas, los humanoides de `gen_mobs_rigs.py` quedan erguidos. Aceptación: en la última pose de las filas 12-15, toda criatura, montura y mascota se lee como caída y apoyada en su sombra. Un test lo mide en todas y en las cuatro filas.
+- S8 · A1. Faltan en las dos fuentes `·`, `ö`, `…` y `º`. Aceptación: un test comprueba que las fuentes dibujan todos los caracteres de `client/i18n/es.json`, de los datos de texto del servidor en español y de los créditos.
+- S9 · A2. `mob.plague_rat`, `mob.crow`, `mob.crab` y `mob.snake` no se reconocen de frente. La caléndula usa el dibujo de la milenrama. Aceptación: sin el nombre, cada una se reconoce a escala de juego sobre suelo claro y oscuro, también nadando; la caléndula tiene dibujo propio, acorde con su icono naranja.
+
 ## Tasks
 
 T1 | S1 | Estándar Q3, principal | verificada | 983fe3d
@@ -22,7 +29,7 @@ T4 | S2-S3 | UI, iconos, fuentes y efectos, escritor | verificada | 65c81a3, f55
 
 T5 | S2-S3 | Personajes y prueba en cliente, principal | verificada | 8c79371, 5e161c7, 565f3ad
 
-T6 | S4 | Revisión independiente, verificador | abierta | pendiente
+T6 | S4 | Revisión independiente, verificador | pasada 1 rechazada, repetir tras T12 | pendiente
 
 T7 | S2-S3 | Asociar las 117 claves de icono de objetos reales a los PNG existentes según nombre y tipo. Comprobar cada entrada y documentar aproximaciones | escritor | verificada | ee8f6c8
 
@@ -32,7 +39,9 @@ T9 | S2-S3 | Resolver el primer fotograma de criaturas antes de recibir la plant
 
 T10 | S3-S4 | Mantener visibles las criaturas pequeñas al nadar y comprobar en zona 8 | principal | verificada | 69fe4d3
 
-T11 | S5 | Distinguir humano y enano | escritor | hecha | pendiente de T6
+T11 | S5 | Distinguir humano y enano | escritor | verificada | b75ac4f
+
+T12 | S6-S9 | Corregir lo rechazado en la pasada 1 | escritor | abierta
 
 ## Log
 
@@ -85,3 +94,9 @@ Codex lo dejó en 69fe4d3, con T6 y T10 abiertas. Sigue un subagente de Claude e
 - **T10.** Zona 8 con servidor real. Antes (`partidas/zonas1/zona-8`), liebre, rata y cuervo eran solo la onda. Después (`partidas/arte-t10/zona-8`) se ven los tres. El arreglo de 69fe4d3 basta.
 - **T11.** Grande. Humano y enano sin barba compartían todas las hojas. `gen_char_dwarf.py` deriva 42 hojas de las LPC acreditadas: 6 píxeles más bajas y unos 4 más anchas de cuerpo, con los pies en el mismo sitio. Cuerpo y ropa se cortan igual. Las barbas bajan con la cabeza. Test de silueta en rojo (72 fallos) y después en verde, en los dos cuerpos, cuatro direcciones y nueve cuadros. Capturas en `partidas/arte-t11` y `art/build/audit/t11*`.
 - **Pendiente.** Adaptar al enano capas, tabardos, runas y armas cuando entren en el manifiesto. Píxel suelto en `legs_armour_female` (marcha a la izquierda, cuadro 0). El gnomo usa el cuerpo humano. `lpc_import.py` completo, sin ejecutar: Git rechaza el clon del generador por pertenecer a otro usuario.
+
+### L7 · Pasada 1 de T6: rechazada (2026-12-15)
+
+Diez fallos. S5 cumple. Van a T12 los de dibujo (S6-S9). Los del cliente (pies cortados, combate y muerte de personajes sin animar, retrato del objetivo, iconos deformados, patinaje) están en `calidad-del-juego.md`, S22-S26, en la rama `feature/bucle-de-calidad`. La interfaz del mundo ya se arreglaba allí (S7-S9). Corrige a L3: la muerte de perfil de los cuadrúpedos no estaba resuelta.
+
+Sin mirar todavía: edificios de elfos, gnomos, trolls, goblins y no muertos, murallas, torres, acantilados, puentes, cascadas y efectos en movimiento.
