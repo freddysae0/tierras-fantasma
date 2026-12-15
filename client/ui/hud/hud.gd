@@ -242,8 +242,6 @@ func setup_death_and_loot(death_controller: DeathController, loot: LootControlle
 	loot.failed.connect(func(key: String) -> void:
 		if key != "LOOT_OK":
 			errors.show_message(key))
-	loot.money_received.connect(func(amount: int) -> void:
-		system_line(tr("LOOT_MONEY_RECEIVED").format({"money": LootController.format_money(amount)})))
 	loot.pending.connect(func(items: int, _money: int) -> void:
 		system_line(tr("LOOT_PENDING").format({"items": items})))
 	gossip_window.setup(gossip)
@@ -330,6 +328,7 @@ func setup_quests_and_economy(quests: QuestController, economy: EconomyControlle
 	quests.message.connect(func(text: String, token: String) -> void: errors.show_message(text, token))
 	vendor_window.setup(economy, inventory)
 	bags_window.economy = economy
+	# Every income comes here, also the one of the loot: written only once.
 	economy.money_changed.connect(func(_m: int, delta: int) -> void:
 		if delta > 0:
 			system_line(tr("LOOT_MONEY_RECEIVED").format({"money": LootController.format_money(delta)})))

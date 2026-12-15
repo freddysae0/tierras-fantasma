@@ -56,11 +56,16 @@ const GHOST_BREATH := 0.14
 const GHOST_BREATH_SECONDS := 4.0
 ## Quest giver marker ("!" or "?", colour token), empty if none (16).
 var quest_marker: Array = []
-## Swimming (the tile under the feet is water): the lower body is hidden as
+## In the water, swimming or wading by the shore: the lower body is hidden as
 ## if under the water, with ripples around; set by the world every frame.
 var swimming := false
+var _water := 0.0  # how much water there is under the feet (WorldView.water_at)
 ## Height of the body hidden under the water, in pixels.
 const SUBMERGE_PX := 14
+## Where the water begins (the shore is drawn at 0.5), and how far from there
+## one has to go to be in or out: standing on the very edge does not flicker.
+const SHORE := 0.5
+const SHORE_MARGIN := 0.03
 var _water_depth := SUBMERGE_PX
 var _clip := Control.new()
 ## Under the mouse or targeted: the name shows its title (<Banquera>) and a
@@ -464,17 +469,29 @@ func _refresh_tint() -> void:
 
 
 func set_swimming(on: bool) -> void:
-	if on == swimming:
+	set_water(1.0 if on else 0.0)
+
+
+## [param amount]: 0 on land, 1 where you swim; in between, by the shore, the
+## feet go under little by little.
+func set_water(amount: float) -> void:
+	if amount == _water:
 		return
-	swimming = on
-	_update_waterline()
-	queue_redraw()
+	_water = amount
+	var on := amount > SHORE + (-SHORE_MARGIN if swimming else SHORE_MARGIN)
+	if on or swimming:
+		swimming = on
+		_update_waterline()
+		queue_redraw()
 
 
 func _update_waterline() -> void:
 	_water_depth = SUBMERGE_PX
 	if _preview is MobSprite:
 		_water_depth = mini(SUBMERGE_PX, (_preview as MobSprite).water_depth())
+	# At the very shore only the soles, which are under the position. It grows
+	# slower than the distance to the land, or the cut would show on the grass.
+	_water_depth = roundi(_water_depth * clampf(inverse_lerp(SHORE, 1.0, _water), 0.0, 1.0))
 	# The dead lie on the surface: cutting them would leave only their boots.
 	var sunk := swimming and not dead
 	_clip.size.y = 128 - (_water_depth if sunk else 0)
