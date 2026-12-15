@@ -207,7 +207,7 @@ def fern(seed: int) -> Canvas:
     fronds = sorted(((a, rng.uniform(12, 15)) for a in angles), key=lambda f: -abs(f[0] + 1.57))
     for k, (a, length) in enumerate(fronds):
         back = k < 2
-        x0, y0 = 16, 27
+        x0, y0 = 16, 26
         pts = []
         for s in range(int(length) + 1):
             t = s / length
@@ -302,6 +302,7 @@ def snowdrift(seed: int) -> Canvas:
     blobs = [Blob(rng.uniform(12, 20), 22 - k * 3, rng.uniform(10, 13) - k * 3, rng.uniform(8, 9) - k * 2, k,
                   bumps=0.1, lobe=6) for k in range(2 + seed % 2)]
     for b in blobs:
+        b.cx = max(b.cx, 1 + b.rx * 1.1)
         b.flat_bottom = (27 - b.cy) / b.ry
     layer = Canvas(32, 32)
     shade(layer, sorted(blobs, key=lambda b: b.cy), Style("nature_snow", gaps=True, offset=-0.3, outline=None), seed)

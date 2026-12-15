@@ -333,7 +333,7 @@ def mandrake(full: bool) -> Canvas:
 
 def veil_lily(full: bool) -> Canvas:
     c = Canvas(32, 32); base(c)
-    blades(c, "lily-leaves", 7, "nature_dragon_leaf", (8, 13) if full else (6, 9), sway=2)
+    blades(c, "lily-leaves", 7, "nature_dragon_leaf", (8, 13) if full else (6, 9), sway=2, spread=(6, 25))
     if full:
         stroke(c, [(16, 26), (15, 9)], ["nature_dragon_leaf.1", "nature_dragon_leaf.3"])
         c.stamp(10, 2, ["h.....h", "hh...hh", ".hfwfh.", ".ffwff.", "..fbf..", "..bbb..", "...b..."],
