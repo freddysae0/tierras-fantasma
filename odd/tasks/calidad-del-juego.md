@@ -31,6 +31,8 @@ S31. Q1 · Combate sin final tras un golpe fallado. Un ataque que falla, o un he
     Aceptación: una criatura quieta reacciona al ataque fallado como si la hubieran golpeado (la pasiva huye, las demás pelean) y el combate termina como en S29. Nunca quedan los dos en combate sin que ninguno actúe.
 S33. Una criatura que evade no es inmune, aunque R11 de `docs/sistemas/08` lo pide: nadie fuera del 08 consulta `ICreatures::is_evading`, así que se la puede matar mientras vuelve a casa sin que se defienda.
     Aceptación: mientras evade, ni golpes ni hechizos de jugadores le hacen daño, le suman amenaza ni le ponen auras dañinas, y el atacante no entra en combate por intentarlo; quien ataca recibe un rechazo o un resultado que el protocolo ya tenga. Al llegar a casa vuelve a ser atacable. Los daños periódicos que ya llevaba tampoco la matan.
+S36. Q3 · PNJ con nombre de mujer y cuerpo de hombre (Marta, Inés, Brígida, Morgana, Ragnhild, Leonor, Sancha y la Plañidera): `grid_visibility.cpp` solo rellena el aspecto de los jugadores.
+    Aceptación: cada PNJ humanoide lleva en sus datos su tipo de cuerpo y su aspecto, y el servidor los envía en los campos que el protocolo ya tiene. El cuerpo concuerda con el nombre. Sin cambiar el protocolo.
 
 ### Cliente
 S7. Q2 · Tema de la interfaz. Dentro del mundo, los controles bajo `CanvasLayer` no reciben el tema de la raíz: otra fuente, sin márgenes, y de ahí solapes y ventanas que no caben.
@@ -85,6 +87,7 @@ Humano y enano se distinguen poco en la creación de personaje. Las rocas salía
 - T9 | S30 | Clave por partida en `jugar.ps1` · principal | pendiente | commit: —
 - T10 | S31 | Servidor, golpe fallado · escritor | hecha, pendiente de verificar | commit: —
 - T12 | S33 | Servidor, inmunidad al evadir · escritor | pendiente | commit: —
+- T15 | S36 | Servidor: aspecto de los PNJ · escritor | pendiente | commit: —
 - T4 | S7-S11 | Cliente: interfaz y textos · escritor | pendiente | commit: —
 - T5 | S12-S14 | Cliente: movimiento · escritor | pendiente | commit: —
 - T6 | S15-S18, S20, S21 | Cliente: mundo y errores · escritor | pendiente | commit: —
