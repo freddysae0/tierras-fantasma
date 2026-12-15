@@ -456,8 +456,8 @@ func _spawn_npcs(map_id: int, around: Vector2) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	# [name, type, race, class, template_id] (creature templates are provisional until spec 08 data exists)
-	var specs := [["Bruma", Opcodes.ObjectType.OBJECT_PLAYER, 3, 9, 0], ["Hermano Anselmo", Opcodes.ObjectType.OBJECT_NPC, 1, 5, 0],
-		["Mercadera Inés", Opcodes.ObjectType.OBJECT_NPC, 1, 4, 0], ["Jabalí", Opcodes.ObjectType.OBJECT_CREATURE, 0, 0, 1],
+	var specs := [["Bruma", Opcodes.ObjectType.OBJECT_PLAYER, 3, 9, 0], ["Hermano Anselmo", Opcodes.ObjectType.OBJECT_NPC, 1, 5, 3],
+		["Mercadera Inés", Opcodes.ObjectType.OBJECT_NPC, 1, 4, 4], ["Jabalí", Opcodes.ObjectType.OBJECT_CREATURE, 0, 0, 1],
 		["Jabalí", Opcodes.ObjectType.OBJECT_CREATURE, 0, 0, 1], ["Lobo gris", Opcodes.ObjectType.OBJECT_CREATURE, 0, 0, 2]]
 	for spec in specs:
 		var pos := around + Vector2(rng.randf_range(-6, 6), rng.randf_range(-6, 6))
@@ -931,11 +931,12 @@ func _creature_died(conn: Dictionary, npc: Dictionary) -> Array:
 # --- Creatures (08), loot (12), death (07) ------------------------------------
 
 func _creature_template(entry: int) -> Dictionary:
-	var known := {1: ["Jabalí", "mob.boar", 0], 2: ["Lobo gris", "mob.wolf", 1]}
+	var known := {1: ["Jabalí", "mob.boar", 0], 2: ["Lobo gris", "mob.wolf", 1],
+		3: ["Hermano Anselmo", "npc/trainer_seal", 0], 4: ["Mercadera Inés", "npc/vendor_seal", 0]}
 	var t := {"entry": entry, "found": 0, "name": "", "subname": "", "creature_type": 0, "family": "", "rank": 0,
 		"sprite_key": "", "combat_radius": 0.5, "npc_flags": 0}
 	if known.has(entry):
-		t.merge({"found": 1, "name": known[entry][0], "sprite_key": known[entry][1], "rank": known[entry][2], "family": "beast"}, true)
+		t.merge({"found": 1, "name": known[entry][0], "sprite_key": known[entry][1], "rank": known[entry][2], "family": "beast" if entry <= 2 else ""}, true)
 	return t
 
 

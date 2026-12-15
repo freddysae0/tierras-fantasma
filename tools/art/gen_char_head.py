@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import math
 
+from gen_char_dwarf import drop
 from gen_char_lib import BACK, FRONT, LEFT, Glyph, Sheet, merge, near_arm, resolve, shift, sym
 from sprite import REPO, from_pixels
 
@@ -198,7 +199,7 @@ def beard(style: str) -> Sheet:
         if style == "braided" and row != BACK:
             pixels.update((BRAID_FRONT if row == FRONT else BRAID_SIDE).pixels())
         by_dir[row] = resolve(pixels, HAIR, HAIR_OUTLINE, BEARD_COLORS, style="hair", levels=(2, 3, 4, 5))
-    return Sheet().head_piece(by_dir, hide_lying=True)
+    return Sheet().head_piece(by_dir, hide_lying=True, drop=drop)
 
 
 # ---------------------------------------------------------------- gnome

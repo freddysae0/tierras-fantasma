@@ -2,11 +2,12 @@
 
     python tools/art/gen_ui_font.py   # rewrites art/sprites/font/*.sprite and *.json
 
-The font is our own, drawn here glyph by glyph: 113 characters (printable
-ASCII plus the Spanish ones) in two sizes. Each size becomes:
+The font is our own, drawn here glyph by glyph: 135 characters (printable
+ASCII, the Spanish ones, the other letters a character name may have, and the
+few more that the texts and credits use) in two sizes. Each size becomes:
 
   - art/sprites/font/<id>.sprite  one glyph sheet, a fixed grid of 16 x 16
-    cells (16 columns x 8 rows), light glyph with a 1 px dark outline;
+    cells (16 columns x 9 rows), light glyph with a 1 px dark outline;
   - art/sprites/font/<id>.json    the character order, the advance width of
     each glyph (the font is proportional), line height and baseline.
 
@@ -28,11 +29,11 @@ from sprite import REPO, from_pixels
 OUT = REPO / "art" / "sprites" / "font"
 CELL = 16
 COLUMNS = 16
-ROWS = 8
+ROWS = 9
 LIGHT, DARK = "ui_font.1", "ui_font.0"
 
-CHARSET = "".join(chr(c) for c in range(32, 127)) + "áéíóúüñÁÉÍÓÚÜÑ¿¡«»"
-assert len(CHARSET) == 113
+CHARSET = "".join(chr(c) for c in range(32, 127)) + "áéíóúüñÁÉÍÓÚÜÑ¿¡«»·…ºö" + "×—↑↓çàèìòùïÇÀÈÌÒÙÏ"
+assert len(CHARSET) == 135
 
 
 def g(rows: str, top: int = 0) -> list[str]:
@@ -141,6 +142,12 @@ SMALL: dict[str, list[str]] = {
     "¿": g(".#.. .... .#.. ..#. ...# #..# .##.", top=2),
     "¡": g("# . # # # # #", top=2),
     "«": g(".#.# #.#. .#.#", top=3),
+    "·": g("#", top=4),
+    "…": g("#.#.#", top=6),
+    "º": g(".#. #.# .#. ... ###"),
+    "×": g("#.# .#. #.#", top=3),
+    "—": g("#######", top=4),
+    "↑": g("..#.. .###. #.#.# ..#.. ..#.. ..#.. ..#.."),
     "dotless_i": g("# # # # #", top=2),
 }
 SMALL[">"] = mirror(SMALL["<"])
@@ -149,15 +156,21 @@ SMALL["]"] = mirror(SMALL["["])
 SMALL[")"] = mirror(SMALL["("])
 SMALL["}"] = mirror(SMALL["{"])
 SMALL["»"] = mirror(SMALL["«"])
+SMALL["↓"] = SMALL["↑"][::-1]
 
 # Accent marks: (pattern, first body row). Lowercase accents sit just above
 # the x-height; capital accents above the cap line (the cell has room there).
 SMALL_ACCENTS = {
     "acute": ([".#", "#."], -1),
+    "grave": (["#.", ".#"], -1),
     "diaeresis": (["#..#"], 0),
+    "diaeresis_i": (["#.#"], 0),
+    "cedilla": ([".#.", "#.."], 7),
     "tilde": ([".#.#", "#.#."], -1),
     "ACUTE": ([".#", "#."], -3),
+    "GRAVE": (["#.", ".#"], -3),
     "DIAERESIS": (["#...#"], -2),
+    "DIAERESIS_I": (["#.#"], -2),
     "TILDE": ([".##.#", "#..#."], -3),
 }
 
@@ -258,6 +271,12 @@ LARGE: dict[str, list[str]] = {
     "¿": g("..##.. ..##.. ...... ..##.. .##... ##.... ##.... ##..## .####.", top=3),
     "¡": g("## ## .. ## ## ## ## ## ##", top=3),
     "«": g("..#..# .##.## ##.##. .##.## ..#..#", top=4),
+    "·": g("## ##", top=5),
+    "…": g("##.##.## ##.##.##", top=8),
+    "º": g(".###. ##.## ##.## .###. ..... #####"),
+    "×": g("##..## .####. ..##.. .####. ##..##", top=4),
+    "—": g("##########", top=6),
+    "↑": g("...##... ..####.. .######. ##.##.## ...##... ...##... ...##... ...##... ...##... ...##..."),
     "dotless_i": g("## ## ## ## ## ## ##", top=3),
 }
 LARGE[">"] = mirror(LARGE["<"])
@@ -266,19 +285,30 @@ LARGE["]"] = mirror(LARGE["["])
 LARGE[")"] = mirror(LARGE["("])
 LARGE["}"] = mirror(LARGE["{"])
 LARGE["»"] = mirror(LARGE["«"])
+LARGE["↓"] = LARGE["↑"][::-1]
 
 LARGE_ACCENTS = {
     "acute": (["..##", ".##."], 0),
+    "grave": (["##..", ".##."], 0),
+    "cedilla": ([".##", "##."], 10),
     "diaeresis": (["##..##", "##..##"], 0),
+    "diaeresis_i": (["##..##", "##..##"], 0),
     "tilde": ([".##..#", "#..##."], 0),
     "ACUTE": (["..##", ".##."], -3),   # rows 0-1 of the cell: no outline above,
-    "DIAERESIS": (["##...##"], -2),   # the cell has no room for it
+    "GRAVE": (["##..", ".##."], -3),  # the cell has no room for it
+    "DIAERESIS": (["##...##"], -2),
+    "DIAERESIS_I": (["##..##"], -2),
     "TILDE": ([".##..#", "#..##."], -3),
 }
 
 COMPOSED = {
     "á": ("a", "acute"), "é": ("e", "acute"), "í": ("dotless_i", "acute"), "ó": ("o", "acute"),
     "ú": ("u", "acute"), "ü": ("u", "diaeresis"), "ñ": ("n", "tilde"),
+    "ö": ("o", "diaeresis"),
+    "à": ("a", "grave"), "è": ("e", "grave"), "ì": ("dotless_i", "grave"), "ò": ("o", "grave"),
+    "ù": ("u", "grave"), "ï": ("dotless_i", "diaeresis_i"), "ç": ("c", "cedilla"),
+    "À": ("A", "GRAVE"), "È": ("E", "GRAVE"), "Ì": ("I", "GRAVE"), "Ò": ("O", "GRAVE"),
+    "Ù": ("U", "GRAVE"), "Ï": ("I", "DIAERESIS_I"), "Ç": ("C", "cedilla"),
     "Á": ("A", "ACUTE"), "É": ("E", "ACUTE"), "Í": ("I", "ACUTE"), "Ó": ("O", "ACUTE"),
     "Ú": ("U", "ACUTE"), "Ü": ("U", "DIAERESIS"), "Ñ": ("N", "TILDE"),
 }
@@ -302,8 +332,9 @@ def compose(glyphs: dict, accents: dict, char: str) -> tuple[list[str], int]:
     body = glyphs[base]
     mark, mark_row = accents[accent]
     width = max(len(body[0]), len(mark[0]))
-    body_dx = (width - len(body[0])) // 2
-    mark_dx = (width - len(mark[0]) + 1) // 2  # odd room: lean right, like an acute
+    lean = accent.lower() != "grave"           # odd room: an acute leans right, a grave left
+    body_dx = (width - len(body[0]) + (not lean)) // 2
+    mark_dx = (width - len(mark[0]) + lean) // 2
     top = min(0, mark_row)
     rows = [["."] * width for _ in range(max(len(body), mark_row + len(mark)) - top)]
     for y, row in enumerate(body):

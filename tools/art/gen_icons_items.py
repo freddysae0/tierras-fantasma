@@ -570,6 +570,7 @@ def main() -> None:
     import gen_icons_items_materials as materials
     import gen_icons_items_consumables as consumables
     import gen_icons_items_misc as misc
+    import gen_icons_items_field as field
     import gen_icons_items_skills as skills
     import gen_icons_items_system as system
     import gen_icons_items_portraits as portraits
@@ -577,7 +578,7 @@ def main() -> None:
     write_palette()
     writer = Writer()
     only = sys.argv[1] if len(sys.argv) > 1 else ""
-    for module in (materials, consumables, misc, skills, system, portraits):
+    for module in (materials, consumables, misc, field, skills, system, portraits):
         module.build(writer, only)
     if not only:  # remove sprites of ids that no longer exist
         keep = set(writer.written)

@@ -15,7 +15,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field, replace
 
-from gen_mobs_render import Puppet, add, lerp, mul, norm, rot_x, rot_y, rot_z, sub
+from gen_mobs_render import Capsule, Puppet, add, lerp, mul, norm, rot_x, rot_y, rot_z, sub
 
 TAU = math.tau
 
@@ -55,38 +55,88 @@ def ease(t: float) -> float:
     return t * t * (3 - 2 * t)
 
 
-def fall_over(p: Puppet, s: State, settle: bool = True, degrees: float = 88, upright: bool = False) -> None:
-    """Death: tip the whole body onto its side and let it rest on the ground.
-    Seen from the side it always falls with its legs towards the viewer."""
+# seen from the side a body rolls past its flank, so the legs stick up behind it
+PROFILE_ROLL = 105
+
+
+def fall_over(p: Puppet, s: State, degrees: float = 88, upright: bool = False) -> None:
+    """Death: tip the whole body over until it lies on the ground.
+
+    A body on two legs (`upright`) always ends up lying across the screen: along
+    its own length it would be foreshortened and look as if it still stood. An
+    animal falls on its flank. From the side the legs point away from the
+    viewer: towards the viewer they would be drawn under the body, as if it
+    stood on them."""
     t = s.death
     if t <= 0:
         return
-    side = -1.0 if s.facing == "right" else 1.0
-    angle = ease(min(1.0, t)) * math.radians(degrees) * side
-    if upright:
-        # Pitch upright bodies along their length so side views also lie flat.
-        tip = abs(angle) * (1.0 if s.facing != "back" else -1.0)   # away from the viewer
+    profile = s.facing in ("left", "right")
+    if upright and profile:
+        tip = ease(min(1.0, t)) * math.radians(degrees)
         p.transform(lambda q: rot_x(q, tip))
     else:
-        p.transform(lambda q: rot_y(q, angle))
-    if settle:
-        low = p.lowest()
-        drop = low * ease(min(1.0, t * 1.15))
-        p.transform(lambda q: (q[0], q[1], q[2] - drop))
-    # the shadow follows the body to where it lies
-    xs, ys = [], []
+        if profile and not upright:
+            degrees = max(degrees, PROFILE_ROLL)
+        away = -1.0 if s.facing == "left" else 1.0
+        roll = ease(min(1.0, t)) * math.radians(degrees) * away
+        p.transform(lambda q: rot_y(q, roll))
+    rest(p, t, whole_head=upright)
+    if profile and not upright:     # rolling took it away from its place, in depth
+        xs = [q[0] for part in p.parts for q in ([part.a, part.b] if isinstance(part, Capsule) else part.points)]
+        back = (max(xs) + min(xs)) / 2 * ease(min(1.0, t))
+        p.transform(lambda q: (q[0] - back, q[1], q[2]))
+    cover_with_shadow(p, t)
+
+
+def rest(p: Puppet, t: float, whole_head: bool = False) -> None:
+    """Let the trunk (group 1) sink to the ground. What would end up under it
+    (a head, antlers, the wing it fell on) lies flat on the ground instead.
+    `whole_head`: face and hood (groups 6-10) rise together, so that the hood
+    the head lies on does not swallow the face."""
+    k = ease(min(1.0, t * 1.15))
+    trunk = min(min(part.a[2] - part.ra, part.b[2] - part.rb) for part in p.parts
+                if isinstance(part, Capsule) and part.group == 1)
+    low = p.lowest()
+    drop = (low + (trunk - low) * k) * k
+    p.transform(lambda q: (q[0], q[1], q[2] - drop))
+    if whole_head:
+        head = [part for part in p.parts if isinstance(part, Capsule) and 6 <= part.group <= 10]
+        up = max([0.0] + [r - q[2] for part in head for q, r in ((part.a, part.ra), (part.b, part.rb))]) * k
+        for part in head:
+            part.a, part.b = add(part.a, (0, 0, up)), add(part.b, (0, 0, up))
     for part in p.parts:
-        pts = [part.a, part.b] if hasattr(part, "a") else part.points
-        xs += [q[0] for q in pts]
-        ys += [q[1] for q in pts]
-    if xs:
-        cx, cy, hx, hy = p.shadow
-        k = ease(min(1.0, t))
-        bx, by = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
-        bw, bl = (max(xs) - min(xs)) / 2, (max(ys) - min(ys)) / 2
-        if upright and s.facing in ("left", "right"):
-            hy += (max(hy, bl * 0.8) - hy) * k
-        p.shadow = (cx + (bx - cx) * k, cy + (by - cy) * k, hx + (max(hx, bw * 0.8) - hx) * k, hy)
+        if isinstance(part, Capsule):
+            part.a, part.b = lift(part.a, part.ra), lift(part.b, part.rb)
+        else:
+            part.points = [lift(q, 0.3) for q in part.points]
+    for dot in p.dots:
+        dot.p = lift(dot.p, 0.3)
+
+
+def lift(q, r: float):
+    return (q[0], q[1], max(q[2], r))
+
+
+def cover_with_shadow(p: Puppet, t: float) -> None:
+    """The shadow follows the body to where it lies."""
+    p.keep_in_cell = True
+    xs, ys = [], []
+    thick = 0.35 * max(part.ra for part in p.parts if isinstance(part, Capsule))
+    for part in p.parts:
+        if isinstance(part, Capsule):
+            if max(part.ra, part.rb) < thick:
+                continue           # ears, antlers and shins hardly cast any
+            for q, r in ((part.a, part.ra), (part.b, part.rb)):
+                xs += [q[0] - r, q[0] + r]
+                ys += [q[1] - r, q[1] + r]
+        else:
+            xs += [q[0] for q in part.points]
+            ys += [q[1] for q in part.points]
+    k = ease(min(1.0, t))
+    cx, cy, hx, hy = p.shadow
+    bx, by = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+    bw, bl = (max(xs) - min(xs)) / 2 * 0.9, (max(ys) - min(ys)) / 2 * 0.9
+    p.shadow = (cx + (bx - cx) * k, cy + (by - cy) * k, hx + (bw - hx) * k, hy + (bl - hy) * k)
 
 
 def recoil(p: Puppet, s: State, pivot_z: float, amount: float = 0.22, back: float = 2.0) -> None:
@@ -398,11 +448,17 @@ def humanoid(h: Humanoid, s: State, dress=None) -> Puppet:
 
 
 def crumble(p: Puppet, s: State) -> None:
-    """Death of a stone body: it slumps into a heap of its own blocks."""
+    """Death of a stone body: it slumps into a heap of its own blocks, spread
+    across the screen."""
     e = ease(min(1.0, s.death))
-    p.transform(lambda q: (q[0] * (1 + 0.35 * e), q[1] * (1 + 0.35 * e) - 3 * e, q[2] * (1 - 0.72 * e)))
-    low = p.lowest()
-    p.transform(lambda q: (q[0], q[1], q[2] - low * e))
+    wide, long = (1.0, 1.7) if s.facing in ("left", "right") else (1.7, 1.0)
+    p.transform(lambda q: (q[0] * (1 + (wide - 1) * e), q[1] * (1 + (long - 1) * e) + q[2] * (long - 1) * 0.5 * e, q[2]))
+    for part in p.parts:       # every block drops to the ground on its own
+        def fall(q, r):
+            return (q[0], q[1], q[2] + (r - q[2]) * e)
+        part.a, part.b = fall(part.a, part.ra), fall(part.b, part.rb)
+    p.dots = []                # the fire inside goes out
+    cover_with_shadow(p, s.death)
 
 
 def weapon_dir(pitch: float, spread: float = 0.0) -> tuple:
@@ -461,7 +517,8 @@ def bird(b: Bird, s: State, extras=None) -> Puppet:
     elif s.anim == "hurt":
         flap = (1.2, 0.6)[s.frame] * b.flap
     else:
-        flap = (1.1, 0.9, 0.2, -0.05)[s.frame] if t else 0.0
+        # dead, the wings end up spread flat on the ground
+        flap = (1.1, 0.7, 0.2, 0.0)[s.frame] - b.dihedral * ease(t) if t else 0.0
     dive = s.lunge * 0.35
     y0 = s.lunge * 3.0
     tail_end = (0.0, y0 - b.body_len * 0.5, z + dive * b.body_len * 0.5)
@@ -535,8 +592,8 @@ def bird(b: Bird, s: State, extras=None) -> Puppet:
     recoil(p, s, z, amount=0.2, back=1.5)
     if b.walker and t:
         fall_over(p, s)
-    elif t > 0.55:
-        fall_over(p, State("death", 0, death=(t - 0.55) / 0.45, facing=s.facing), degrees=60)
+    elif t:
+        fall_over(p, s, degrees=180)   # on its back, legs up
     p.squash = 0.85
     return p
 
@@ -581,7 +638,7 @@ def serpent_spine(sp: Serpent, s: State):
             z += max(0.0, wave)
         pts.append([x, y, z, r])
     # rear up / strike: the first segments lift
-    up = sp.neck_up
+    up = sp.neck_up * (1 - ease(s.death))
     if s.anim == "attack":
         up += sp.rear * (0.8, 1.0, 0.5, 0.3)[s.frame]
         fwd = (-1.5, 3.0, 4.0, 1.0)[s.frame]
@@ -631,11 +688,13 @@ def serpent(sp: Serpent, s: State, extras=None) -> Puppet:
     if extras:
         extras(p, s, {"spine": spine, "head": head_c, "snout": snout, "dir": d})
     ys = [pt[1] for pt, _ in spine]
+    p.squash = 0.65 + 0.35 * ease(s.death)
     p.shadow = (0.0, (max(ys) + min(ys)) / 2, sp.wave + sp.radius, (max(ys) - min(ys)) / 2 + sp.radius)
     if s.death:
-        # curls and turns belly up
-        fall_over(p, s, degrees=150)
-    p.squash = 0.65
+        if s.facing in ("front", "back"):   # end on, a long body would be just a lump
+            turn = ease(s.death) * math.radians(75) * (1 if s.facing == "front" else -1)
+            p.transform(lambda q: rot_z(q, turn))
+        fall_over(p, s, degrees=180)        # belly up
     return p
 
 
@@ -668,10 +727,9 @@ def ghost(g: Ghost, s: State, extras=None) -> Puppet:
     sway = math.sin(s.phase) if walk else 0.0
     z0 = g.hover + (math.sin(s.phase) * 1.5 if walk else 0.0)
     y0 = s.lunge * 3.0
-    sink = ease(t) * (g.hover + g.body_h * 0.45) if t else 0.0
-    k = 1 - 0.3 * ease(t) if t else 1.0
+    k = 1 - 0.15 * ease(t) if t else 1.0
     lean = 0.15 + 0.2 * max(0.0, s.lunge)
-    base = (0.0, y0 - 1.5, z0 - sink)
+    base = (0.0, y0 - 1.5, z0)
     top = add(base, (0.0, 1.5 + g.body_h * math.sin(lean) * k, g.body_h * k))
     # the shroud: wide shoulders tapering down
     p.cap(base, lerp(base, top, 0.6), g.bottom_r * k, g.top_r * 0.95 * k, m["robe"], 1)
@@ -710,7 +768,8 @@ def ghost(g: Ghost, s: State, extras=None) -> Puppet:
         extras(p, s, {"head": head, "top": top, "base": base, "shrink": k})
     p.shadow = (0.0, y0, g.top_r * 0.9 * k, g.top_r * 0.7 * k)
     recoil(p, s, z0, amount=0.25, back=2)
-    p.clip_below = 0.0      # dying, it sinks into the ground
+    if t:
+        fall_over(p, s, upright=True)   # an empty shroud on the ground
     p.squash = 1.0
     return p
 

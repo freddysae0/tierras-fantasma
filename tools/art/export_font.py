@@ -17,7 +17,7 @@ every channel as glyph data, so Godot draws it as a colour font and the final
 tint comes from `modulate` or the font colour. Use it at its own size (12 or
 16) or integer multiples, with the texture filter on "Nearest".
 
-After writing, every .fnt is parsed back and checked: all 113 characters,
+After writing, every .fnt is parsed back and checked: all 135 characters,
 each rectangle inside the texture, and each width matching the drawn pixels.
 """
 
@@ -161,6 +161,9 @@ SAMPLE = [
     "Año 1347: la peste rasga el Velo «Tierras Fantasma».",
     "Pingüino, cigüeña, niño, acción, después, río, útil.",
     "ÁÉÍÓÚÜÑ áéíóúüñ ¿¡«»",
+    "Nivel 1 · Humano · 1.º… Johannes Sjölund",
+    "Ruda ×3 — ↑12 ↓48 x * - i I",
+    "çàèìòùï ÇÀÈÌÒÙÏ Òscar Lluïsa Çelia",
     "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz",
     "0123456789 !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~",
 ]

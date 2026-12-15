@@ -246,6 +246,24 @@ def yarrow(full: bool) -> Canvas:
     return c
 
 
+MARIGOLD = ["..hhh..", ".hmhmh.", "hmdddmh", "hhdcdhm", "mhdddmm", ".mmhmm.", "..ddd.."]
+
+
+def marigold(full: bool) -> Canvas:
+    """Big round orange heads on leafy stems, as in its icon."""
+    c = Canvas(32, 32); base(c)
+    rosette_leaves(c, "leaf", 7, 9, 5)
+    if full:
+        for x, top in ((7, 8), (24, 9), (16, 3)):
+            stroke(c, [(16 + (x - 16) * 0.3, 25), (x, top + 5)], ["leaf.1", "leaf.2"])
+            c.stamp(x - 3, top, MARIGOLD, {"h": "bloom_orange.3", "m": "bloom_orange.2", "d": "bloom_orange.1",
+                                           "c": "bloom_orange.0"})
+            c.set(x - 1, top, "bloom_orange.4")
+    else:
+        cut_stems(c, (13, 16, 19), "leaf", 8)
+    return c
+
+
 def wormwood(full: bool) -> Canvas:
     c = Canvas(32, 32); base(c)
     rng = rng_for("wormwood")
@@ -436,7 +454,7 @@ def fishing_spot(frame: int) -> Canvas:
     return c
 
 
-HERBS = {"sage": sage, "rue": rue, "yarrow": yarrow, "wormwood": wormwood, "vervain": vervain,
+HERBS = {"sage": sage, "rue": rue, "yarrow": yarrow, "marigold": marigold, "wormwood": wormwood, "vervain": vervain,
          "henbane": henbane, "belladonna": belladonna, "mandrake": mandrake, "veil_lily": veil_lily,
          "mist_moss": mist_moss, "ash_bloom": ash_bloom}
 

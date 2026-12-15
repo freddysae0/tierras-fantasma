@@ -126,3 +126,44 @@ func test_combat_poses_return_to_walk_and_never_interrupt_death() -> void:
 func test_mount_and_pet_catalogue_keys_are_preserved() -> void:
 	for key in ["mount.horse", "pet.warlock_imp"]:
 		assert_eq(MobSprite.art_for(key), key)
+
+
+func test_all_world_object_kinds_resolve_to_textures() -> void:
+	var objects: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WorldObjectView.OBJECTS_PATH))
+	for data in objects.objects:
+		var object := WorldObjectView.new()
+		add_child_autofree(object)
+		object.setup({"kind": int(data.id), "x": 1, "y": 1})
+		assert_not_null(object._sprite, data.code)
+
+
+func test_creatures_use_real_art_before_the_query_returns() -> void:
+	var keys := {1: "mob.wolf", 2: "mob.boar", 3: "mob.deer", 4: "mob.highwayman", 15: "mob.crow"}
+	for entry in keys:
+		var mob := MobSprite.new()
+		add_child_autofree(mob)
+		mob.setup(entry)
+		assert_null(mob._fallback)
+		if mob._sprite != null:
+			var expected: String = keys[entry]
+			assert_eq(mob._sprite.texture.resource_path.get_file(), expected + ".png")
+		mob.setup(entry, "mob.hare")
+		assert_eq(mob._sprite.texture.resource_path.get_file(), "mob.hare.png")
+
+
+func test_small_swimmers_keep_their_heads_above_water() -> void:
+	for entry in [13, 14]:
+		var view := EntityView.new()
+		add_child_autofree(view)
+		view.setup({"type": Opcodes.ObjectType.OBJECT_CREATURE, "template_id": entry, "guid": entry,
+			"x": 0, "y": 0, "facing": 0, "name": "", "faction": 0}, false)
+		view.set_swimming(true)
+		var mob := view._preview as MobSprite
+		var sheet := mob._sprite.texture.get_image()
+		var visible_height := int(view._clip.size.y - mob.position.y - mob._sprite.position.y)
+		for row in 4:
+			for col in 4:
+				var crop := sheet.get_region(Rect2i(col * 32, row * 32, 32, visible_height))
+				assert_gte(crop.get_used_rect().size.y, 3)
+		view.set_swimming(false)
+		assert_eq(view._clip.size.y, 128.0)

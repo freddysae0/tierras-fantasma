@@ -11,6 +11,7 @@ const HEALTH_BAR := Rect2(TEXT_X, 19, 0, 13)
 
 var state: UnitState
 var guid := 0
+var _portrait: Texture2D
 var _name := UiKit.dynamic_label("Name")
 var _health_text := UiKit.dynamic_label("HealthText")
 
@@ -67,8 +68,13 @@ func _draw() -> void:
 	var center := Vector2(portrait / 2 + 2, portrait / 2 + 4)
 	draw_circle(center, portrait / 2 + 1, UiTheme.color("panel_border_light"))
 	draw_circle(center, portrait / 2 - 1, UiTheme.faction_color(u["faction"]).darkened(0.55))
-	draw_circle(center + Vector2(0, -3), 7, UiTheme.color("text_dim"))
-	draw_rect(Rect2(center + Vector2(-9, 5), Vector2(18, 8)), UiTheme.color("text_dim"))
+	var path: String = u.get("portrait_path", "")
+	_portrait = load(path) if path != "" and ResourceLoader.exists(path) else null
+	if _portrait != null:
+		draw_texture_rect(_portrait, Rect2(center - Vector2(16, 16), Vector2(32, 32)), false)
+	else:
+		draw_circle(center + Vector2(0, -3), 7, UiTheme.color("text_dim"))
+		draw_rect(Rect2(center + Vector2(-9, 5), Vector2(18, 8)), UiTheme.color("text_dim"))
 	# Level badge.
 	draw_circle(center + Vector2(-14, 14), 8, UiTheme.color("panel"))
 	draw_string(get_theme_default_font(), center + Vector2(-23, 18), str(u["level"]), HORIZONTAL_ALIGNMENT_CENTER, 18, UiTheme.size("font_small"), UiTheme.color("gold"))

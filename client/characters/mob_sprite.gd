@@ -8,9 +8,10 @@ const MOBS_DIR := "res://assets/mobs"
 const COLUMNS := 4
 const ROWS := 16
 const WALK_FPS := 6.0
-## Fallback creature template -> art, used by the simulated server; the real
-## server says the art in SMSG_CREATURE_QUERY_RESPONSE (sprite_key).
-const ART_BY_TEMPLATE := {1: "mob.boar", 2: "mob.wolf"}
+## The mock uses different IDs. A server reply always overrides the local index.
+const MOCK_ART := {1: "mob.boar", 2: "mob.wolf"}
+static var _initial_art := {}
+
 
 var facing := 0  # protocol order: 0 down, 1 left, 2 right, 3 up
 var moving := false
@@ -22,14 +23,25 @@ var _action_time := 0.0
 var _walk_time := 0.0
 
 
+static func initial_art(template_id: int) -> String:
+	if Game.args.use_mock:
+		return MOCK_ART.get(template_id, "")
+	if _initial_art.is_empty():
+		var path := "res://assets/creature_art.json"
+		if FileAccess.file_exists(path):
+			_initial_art = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return _initial_art.get(str(template_id), "")
+
+
 ## [param sprite_key]: art id from the creature template ("mob.boar"); empty
 ## falls back to the template table.
 func setup(template_id: int, sprite_key: String = "") -> void:
 	for child in get_children():
+		child.hide()
 		child.queue_free()
 	_sprite = null
 	_fallback = null
-	var art: String = art_for(sprite_key) if sprite_key != "" else ART_BY_TEMPLATE.get(template_id, "")
+	var art: String = art_for(sprite_key) if sprite_key != "" else initial_art(template_id)
 	var path := MOBS_DIR.path_join(art + ".png")
 	if art != "" and ResourceLoader.exists(path):
 		_sprite = Sprite2D.new()
@@ -74,6 +86,14 @@ static func art_for(sprite_key: String) -> String:
 ## Row for walking in a protocol facing (rows are back, left, front, right).
 static func walk_row(protocol_facing: int) -> int:
 	return {0: 2, 1: 1, 2: 3, 3: 0}[protocol_facing]
+
+
+## The smallest sheets include creatures just four pixels tall.
+func water_depth() -> int:
+	if _sprite == null:
+		return 1
+	var cell := _sprite.texture.get_width() / COLUMNS
+	return maxi(1, (cell - 24) / 8)
 
 
 func set_dead(value: bool) -> void:

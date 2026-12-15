@@ -1,4 +1,5 @@
 """Integrity checks for the layers actually shipped to Godot."""
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -10,6 +11,26 @@ sys.path.insert(0, str(ROOT / "tools/art"))
 
 
 class ArtDelivery(unittest.TestCase):
+    def test_initial_creature_art_matches_server(self):
+        templates = ROOT / "server/data/s08_creatures/creature_templates.json"
+        entries = json.loads(templates.read_text(encoding="utf-8"))["templates"]
+        expected = {str(t["entry"]): t["sprite_key"] for t in entries if t["sprite_key"].startswith("mob.")}
+        assets = ROOT / "client/assets"
+        self.assertEqual(json.loads((assets / "creature_art.json").read_text(encoding="utf-8")), expected)
+        for key in expected.values():
+            self.assertTrue((assets / "mobs" / f"{key}.png").is_file(), key)
+
+    def test_manifest_sizes_and_visible_content(self):
+        assets = ROOT / "client/assets"
+        manifest = json.loads((assets / "manifest.json").read_text(encoding="utf-8"))
+        for key, entry in manifest.items():
+            for frame in range(entry["frames"]):
+                suffix = f"#{frame}" if entry["frames"] > 1 else ""
+                path = assets / entry["group"] / f"{key}{suffix}.png"
+                with self.subTest(path=path.name), Image.open(path) as image:
+                    self.assertEqual(image.size, tuple(entry["size"]))
+                    self.assertIsNotNone(image.convert("RGBA").getbbox())
+
     def test_lpc_walk_layers(self):
         for path in (ROOT / "art/lpc/sheets").rglob("*.png"):
             relative = path.relative_to(ROOT / "art/lpc/sheets")

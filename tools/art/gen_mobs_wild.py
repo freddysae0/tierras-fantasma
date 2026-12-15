@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import math
 
+import gen_mobs_drawn as drawn
 from gen_mobs import Mob
 from gen_mobs_render import Material, Puppet, add, lerp, mul, norm, rot_x, rot_z
 from gen_mobs_rigs import (Bird, Serpent, State, bird, ease, fall_over, recoil, serpent, state)
@@ -24,12 +25,12 @@ def posed(rig, params, extras=None):
 # ---------------------------------------------------------------- birds and bats
 
 def crow() -> Mob:
-    b = Bird(body_len=6, body_r=2.7, head_r=2.4, beak_len=2.6, beak_r=0.9, wing_span=15.5, wing_chord=8.0,
+    b = Bird(body_len=6, body_r=2.7, head_r=2.4, beak_len=3.6, beak_r=1.2, wing_span=15.5, wing_chord=8.0,
              tail_len=4.0, tail_w=2.0, hover=9, flap=0.6, dihedral=0.12, leg_len=2.4, eye="mob_dark.0", eye_shut="mob_crow.2",
              mats={"body": "body", "wing": "wing", "beak": "beak", "leg": "beak", "head": "body", "tail": "wing"})
-    mats = {"body": m("mob_crow", (1, 2, 3, 4)), "wing": m("mob_crow", (1, 2, 3)), "beak": m("mob_dark", (2, 3, 4)),
+    mats = {"body": m("mob_crow", (1, 2, 3, 4)), "wing": m("mob_crow", (1, 2, 3)), "beak": m("mob_horn", (3, 4, 5)),
             "mouth": m("mob_mouth", (1, 2, 3))}
-    return Mob("mob.crow", 32, mats, posed(bird, b), ground=29)
+    return Mob("mob.crow", 32, mats, posed(bird, b), ground=29, drawn=drawn.drawn(drawn.crow, drawn.CROW))
 
 
 def bat() -> Mob:
@@ -98,7 +99,7 @@ def snake() -> Mob:
                  waves=1.0, rear=3.5, pattern="mob_dark.1", eye="mob_eye_gold.4",
                  mats={"body": "body", "belly": "belly", "head": "body"})
     mats = {"body": m("mob_snake", (2, 3, 4)), "belly": m("mob_cream", (2, 3, 4)), "mouth": m("mob_mouth", (1, 2, 3))}
-    return Mob("mob.snake", 32, mats, posed(serpent, sp))
+    return Mob("mob.snake", 32, mats, posed(serpent, sp), scale=1.3, drawn=drawn.drawn(drawn.snake, drawn.SNAKE))
 
 
 def lindworm() -> Mob:
@@ -179,7 +180,9 @@ def legs_walk(p, s, roots, body_z, reach, lift, stride, r0, r1, mat, curl=0.0, g
         knee = (root[0] + ox * reach * 0.55 * (1 - curl * 0.5), root[1] + oy * reach * 0.4 + step * 0.5,
                 body_z + reach * 0.45 * (1 - curl))
         if curl:
-            foot = lerp(foot, add(root, (0, 0, body_z * 0.5)), curl)
+            # bent under the body: they stick up once it is on its back
+            foot = lerp(foot, add(root, (ox * body_z * 0.4, oy * body_z * 0.5, -body_z * 1.5)), curl)
+            knee = lerp(knee, add(root, (ox * body_z * 1.1, oy * body_z * 0.8, -body_z * 0.8)), curl)
         g = group0 + i
         p.cap(root, knee, r0, r1, mat, g)
         p.cap(knee, foot, r1, r1 * 0.6, mat, g)
@@ -266,7 +269,8 @@ def crab_pose(anim, frame, facing):
 
 def crab() -> Mob:
     mats = {"shell": m("mob_crab", (1, 2, 3, 4)), "claw": m("mob_crab", (2, 3, 4, 5))}
-    return Mob("mob.crab", 32, mats, crab_pose, scale=0.62)
+    return Mob("mob.crab", 32, mats, crab_pose, scale=0.62,
+               drawn=drawn.drawn(drawn.crab, drawn.CRAB, views=("back", "left", "front", "right")))
 
 
 def wild() -> list[Mob]:
