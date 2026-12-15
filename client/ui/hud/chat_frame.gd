@@ -17,6 +17,7 @@ var controller: ChatController
 var input := LineEdit.new()
 var _tab_bar := TabBar.new()
 var _log := RichTextLabel.new()
+var _log_area := Control.new()  # the room for _log, which takes whole lines of it
 var _lines := {"general": [], "faction": [], "system": []}
 var _menu := PopupMenu.new()
 var _menu_line := {}
@@ -39,11 +40,15 @@ func _ready() -> void:
 	box.add_child(_tab_bar)
 	_log.bbcode_enabled = true
 	_log.scroll_following = true
-	_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_log.add_theme_font_size_override("normal_font_size", UiTheme.size("font_small"))
 	_log.meta_clicked.connect(_on_meta)
 	_log.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	box.add_child(_log)
+	_log_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_log_area.add_child(_log)
+	_log_area.resized.connect(_fit_lines)
+	_log.gui_input.connect(_on_log_input)
+	box.add_child(_log_area)
+	_fit_lines()
 	input.name = "ChatInput"
 	input.max_length = ChatController.MAX_LENGTH
 	input.visible = false
@@ -54,6 +59,29 @@ func _ready() -> void:
 	_menu.add_item("CHAT_MENU_REPORT", 1)
 	_menu.id_pressed.connect(_on_menu)
 	add_child(_menu)
+
+
+func _line_height() -> int:
+	return int(_log.get_theme_font("normal_font").get_height(_log.get_theme_font_size("normal_font_size"))) \
+		+ _log.get_theme_constant("line_separation")
+
+
+## The text is as high as a number of whole lines and scrolls by whole lines,
+## so that none is ever cut.
+func _fit_lines() -> void:
+	var line := _line_height()
+	var height := floorf(_log_area.size.y / line) * line
+	_log.position = Vector2(0, _log_area.size.y - height)
+	_log.size = Vector2(_log_area.size.x, height)
+	_log.get_v_scroll_bar().step = line
+
+
+## The usual step of the wheel is less than a line: it would not move.
+func _on_log_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		if event.pressed:
+			_log.get_v_scroll_bar().value += _line_height() * (-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+		_log.accept_event()
 
 
 func open_input(prefill: String = "") -> void:
