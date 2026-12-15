@@ -33,6 +33,12 @@ S33. Una criatura que evade no es inmune, aunque R11 de `docs/sistemas/08` lo pi
     Aceptación: mientras evade, ni golpes ni hechizos de jugadores le hacen daño, le suman amenaza ni le ponen auras dañinas, y el atacante no entra en combate por intentarlo; quien ataca recibe un rechazo o un resultado que el protocolo ya tenga. Al llegar a casa vuelve a ser atacable. Los daños periódicos que ya llevaba tampoco la matan.
 S36. Q3 · PNJ con nombre de mujer y cuerpo de hombre (Marta, Inés, Brígida, Morgana, Ragnhild, Leonor, Sancha y la Plañidera): `grid_visibility.cpp` solo rellena el aspecto de los jugadores.
     Aceptación: cada PNJ humanoide lleva en sus datos su tipo de cuerpo y su aspecto, y el servidor los envía en los campos que el protocolo ya tiene. El cuerpo concuerda con el nombre. Sin cambiar el protocolo.
+S42. Q1 · La Plañidera huye y no vuelve. Desde S31, un golpe fallado de un personaje de nivel 1 la espanta de su cementerio y nadie la devuelve: ya no se puede resucitar allí.
+    Aceptación: como en WoW, a la Plañidera no se la puede atacar ni con golpes ni con hechizos, de ninguna facción, y se queda siempre en su sitio. Además, toda criatura pasiva que no pasea vuelve a su punto al terminar de huir.
+S43. Q1 · La raíz no frena a las criaturas: un jabalí enraizado anda 3,6 casillas en 1 s, porque la IA no consulta `control_flags`. Esa raíz sobre una criatura quieta tampoco la hace reaccionar.
+    Aceptación: raíz, aturdimiento, sueño, incapacitación y miedo hacen a las criaturas lo que dice `docs/sistemas/06` (R16), sin provocar evasiones ni combates sin final. Un hechizo hostil sin daño la hace reaccionar.
+S44. Los logs `player.death`, `xp.granted` y `stats.recalculated` escriben `level` dos veces, y el nivel del personaje pisa la gravedad.
+    Aceptación: ninguna línea de log repite una clave; si un evento usa una reservada, un test lo detecta.
 
 ### Cliente
 S7. Q2 · Tema de la interfaz. Dentro del mundo, los controles bajo `CanvasLayer` no reciben el tema de la raíz: otra fuente, sin márgenes, y de ahí solapes y ventanas que no caben.
@@ -100,12 +106,13 @@ Humano y enano se distinguen poco en la creación de personaje. Las rocas salía
 ## Tasks
 - T1 | S1 | Piloto automático, entorno aislado, proceso y orden `/jugar` · principal | hecha | commit: cc5b22a
 - T2 | S2 | Vueltas del bucle · principal, escritores y verificador | pendiente | commit: —
-- T3 | S3-S6, S19 | Servidor · escritor | hecha, falta verla en el juego | commit: —
-- T8 | S28, S29 | Servidor, corregir lo rechazado · escritor | hecha, pendiente de verificar | commit: —
+- T3 | S3-S6, S19 | Servidor · escritor | verificada en el servidor, falta verla en el juego | commit: —
+- T8 | S28, S29 | Servidor, corregir lo rechazado · escritor | verificada en el servidor, falta verla en el juego | commit: —
 - T9 | S30 | Clave por partida en `jugar.ps1` · principal | hecha, falta verla en una partida | commit: —
-- T10 | S31 | Servidor, golpe fallado · escritor | hecha, pendiente de verificar | commit: —
-- T12 | S33 | Servidor, inmunidad al evadir · escritor | hecha, pendiente de verificar | commit: —
-- T15 | S36 | Servidor: aspecto de los PNJ · escritor | hecha, pendiente de verificar | commit: —
+- T10 | S31 | Servidor, golpe fallado · escritor | verificada en el servidor, falta verla en el juego | commit: —
+- T12 | S33 | Servidor, inmunidad al evadir · escritor | verificada en el servidor, falta verla en el juego | commit: —
+- T15 | S36 | Servidor: aspecto de los PNJ · escritor | verificada en el servidor, falta verla en el juego | commit: —
+- T17 | S42-S44 | Servidor, corregir lo rechazado en la pasada 2 · escritor | pendiente | commit: —
 - T4 | S7-S11 | Cliente: interfaz y textos · escritor | hecha, pendiente de verificar | commit: —
 - T5 | S12-S14 | Cliente: movimiento · escritor | hecha, pendiente de verificar | commit: —
 - T6 | S15-S18, S20, S21 | Cliente: mundo y errores · escritor | hecha, pendiente de verificar | commit: —
@@ -128,3 +135,5 @@ L9. T10 (2026-12-15): 734 tests del servidor en verde. Una criatura quieta mira 
 L10. T12 y T15 (2026-12-15): 743 tests del servidor en verde. La consulta de amenaza de S31 cuesta unos 20-26 µs por tic en Release con las 544 criaturas (0,05 % del tic). Los PNJ del Velo (Brígida, Morgana, Ragnhild) siguen con raza 0 y el cliente los dibuja como orcos: darles raza propia es decisión de lore.
 L11. T4, T5 y T6 (2026-12-15): suite del cliente, 194 de 196 y 2 pendientes. En partida real, fotogramas quietos al andar de 3015 a entre 0 y 65; parones de más de 50 ms, de 81 a entre 1 y 7. S14 sin demostrar en combate: 81 saltos de otros en la partida con más peleas. `docs/arquitectura/cliente.md` dice que las entradas van por el canal no fiable y el código usa el fiable: contradicción sin resolver.
 L12. Juntadas en `feature/bucle-de-calidad` las ramas `codex/calidad-arte` y `feature/personajes-en-pantalla`.
+L13. Segunda verificación del servidor (2026-12-15, 603a0b0): cumplen S3, S4, S5, S19, S28, S29, S31, S33 y S36; Q4 y Q6 cumplen en el servidor. No se acepta por S42, que trajo S31. S43 y S44 son anteriores. Partida por red de 11 minutos con 11 clientes, 26 salidas y 31 cortes con vuelta: sin caídas, `warn` ni `error`. No encontró más combates sin final.
+L14. Con todo junto (aa2fdce): cliente, 247 de 249 y 2 pendientes; arte, 58 de 58.
