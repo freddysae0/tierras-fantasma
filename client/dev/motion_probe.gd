@@ -24,6 +24,9 @@ var still_frames := 0
 var backward_frames := 0
 var own_jumps := 0
 var others_jumps := 0
+## guid -> {jumps, worst_jump, pixels, moving_frames, longest_stop_ms}: how each of the
+## others was seen to move. The stop after the last step does not count.
+var others := {}
 var _previous := {}  # guid -> pixels
 var _last_usec := 0
 var _last_corrections := 0
@@ -79,6 +82,7 @@ func _compare(world: Node, guid: int, moved: Vector2, seconds: float) -> void:
 	var jumped := moved.length() > maxf(JUMP_MIN_PIXELS, speed * tile * seconds * JUMP_FACTOR)
 	if not mine:
 		others_jumps += int(jumped)
+		_follow(guid, moved.length(), jumped, seconds)
 		return
 	own_jumps += int(jumped)
 	var wanted := Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -87,6 +91,21 @@ func _compare(world: Node, guid: int, moved: Vector2, seconds: float) -> void:
 	walking_frames += 1
 	still_frames += int(moved == Vector2.ZERO)
 	backward_frames += int(moved.dot(wanted) < -0.5)
+
+
+func _follow(guid: int, pixels: float, jumped: bool, seconds: float) -> void:
+	var seen: Dictionary = others.get_or_add(guid, {"jumps": 0, "pixels": 0.0, "moving_frames": 0, "longest_stop_ms": 0.0, "stop_ms": 0.0, "worst_jump": {}})
+	if pixels == 0.0:
+		seen["stop_ms"] += seconds * 1000.0
+		return
+	if seen["moving_frames"] > 0:
+		seen["longest_stop_ms"] = maxf(seen["longest_stop_ms"], seen["stop_ms"])
+	seen["stop_ms"] = 0.0
+	seen["moving_frames"] += 1
+	seen["pixels"] += pixels
+	seen["jumps"] += int(jumped)
+	if jumped and pixels > seen["worst_jump"].get("pixels", 0.0):
+		seen["worst_jump"] = {"pixels": pixels, "ms": seconds * 1000.0, "doing": doing}
 
 
 func summary() -> Dictionary:

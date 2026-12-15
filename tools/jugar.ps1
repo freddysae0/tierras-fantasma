@@ -9,27 +9,39 @@
   servidores que haya abiertos ni los datos del jugador. Abre el juego en el
   monitor principal, sin sonido y sin quitar el foco.
 
+  -Multijugador abre tres clientes a la vez contra el mismo servidor: A y B,
+  del Sello, y C, del Velo. Siguen un guion (verse, andar, atacarse, morir,
+  volver, desconectarse) y apuntan en report.json que se cumple y que no. Dura
+  unos 3 minutos. Si falta memoria, B juega sin ventana. El guion esta en
+  client/dev/group_player.gd y lo demas en tools/multijugador.py.
+
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File tools/jugar.ps1
   powershell -ExecutionPolicy Bypass -File tools/jugar.ps1 -Minutos 3
   powershell -ExecutionPolicy Bypass -File tools/jugar.ps1 -Zonas
   powershell -ExecutionPolicy Bypass -File tools/jugar.ps1 -Compilar
+  powershell -ExecutionPolicy Bypass -File tools/jugar.ps1 -Multijugador
+  powershell -ExecutionPolicy Bypass -File tools/jugar.ps1 -Multijugador -AtaquePorProtocolo
 
 .NOTES
   Codigo de salida: 0 si la partida termino entera y nadie se cayo; 1 si no.
   Que termine bien no significa que cumpla el criterio: hay que mirar las
-  capturas.
+  capturas y, con -Multijugador, las comprobaciones que no se cumplen.
 #>
 param(
   [double]$Minutos = 10,
   [string]$Personaje = 'Aldara:1:1',   # Nombre:raza:clase
   [switch]$Zonas,                      # mirada corta a las 8 zonas iniciales
+  [switch]$Multijugador,               # tres clientes a la vez
+  [switch]$AtaquePorProtocolo,         # ensayo: si el clic no ataca, se lo pide al servidor
   [switch]$Compilar,
   [switch]$SinVentana,                 # sin capturas, para comprobar la logica
   [string]$Salida = ''
 )
 
 $ErrorActionPreference = 'Stop'
+if ($Zonas -and $Multijugador) { throw 'Elige -Zonas o -Multijugador.' }
+if ($AtaquePorProtocolo -and -not $Multijugador) { throw '-AtaquePorProtocolo solo sirve con -Multijugador.' }
 $Root = Split-Path -Parent $PSScriptRoot
 $Project = Join-Path $Root 'client'
 if (-not $env:TF_BUILD_DIR) { $env:TF_BUILD_DIR = Join-Path $Root 'server\out\calidad' }
@@ -115,7 +127,20 @@ try {
   }
 
   $runs = @()
-  if ($Zonas) {
+  if ($Multijugador) {
+    # Directo, sin el _console: asi se mide y se cierra el propio juego.
+    $game = $Godot -replace '_console\.exe$', '.exe'
+    if (-not (Test-Path $game)) { $game = $Godot }
+    $multi = @((Join-Path $PSScriptRoot 'multijugador.py'), '--godot', $game, '--project', $Project,
+      '--auth', "http://127.0.0.1:$AuthPort", '--personajes', (Join-Path $Server 'characters.db'), '--salida', $Salida)
+    if ($AtaquePorProtocolo) { $multi += @('--ataque', 'protocol') }
+    if ($SinVentana) { $multi += '--sin-ventana' }
+    $python = if (Get-Command py -ErrorAction SilentlyContinue) { 'py' } else { 'python' }
+    $ErrorActionPreference = 'Continue'
+    & $python @multi
+    if ($LASTEXITCODE -ne 0) { $failed = $true }
+    $ErrorActionPreference = 'Stop'
+  } elseif ($Zonas) {
     # Una clase permitida para cada raza, sacada de los datos del juego.
     $data = [IO.File]::ReadAllText((Join-Path $Root 'shared\data\characters.json'), $utf8) | ConvertFrom-Json
     $names = 'Aldana', 'Brunilda', 'Cordelia', 'Dorotea', 'Elvira', 'Fabiola', 'Griselda', 'Herminia'

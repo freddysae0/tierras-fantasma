@@ -54,3 +54,18 @@ func test_play_without_what_it_needs_does_not_play() -> void:
 	var args := LaunchArgs.parse(PackedStringArray(["--play=600"]), "clave")
 	assert_eq(args.play_seconds, 0.0)
 	assert_eq(args.errors.size(), 1)
+
+
+func test_group_play_options() -> void:
+	var common := ["--play=600", "--play-out=C:/partida", "--play-account=jugador", "--play-character=Ana:1:2", "--play-mode=group"]
+	var args := LaunchArgs.parse(PackedStringArray(common + ["--play-role=B", "--play-sync=C:/partida/sync", "--play-attack=protocol"]), "clave")
+	assert_eq(args.errors, [] as Array[String])
+	assert_eq([args.play_mode, args.play_role, args.play_sync, args.play_attack], ["group", "B", "C:/partida/sync", "protocol"])
+	assert_eq(LaunchArgs.parse(PackedStringArray()).play_attack, "click", "as a player")
+	for missing in [["--play-role=B"], ["--play-sync=C:/partida/sync"]]:
+		args = LaunchArgs.parse(PackedStringArray(common + missing), "clave")
+		assert_eq([args.errors.size(), args.play_seconds], [1, 0.0], "a client alone would wait for nobody")
+
+
+func test_bad_group_options_are_reported() -> void:
+	assert_eq(LaunchArgs.parse(PackedStringArray(["--play-role=D", "--play-attack=magia", "--play-sync="])).errors.size(), 3)
