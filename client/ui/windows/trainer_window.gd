@@ -30,6 +30,8 @@ func _ready() -> void:
 
 func _show(f: Dictionary) -> void:
 	_npc = f["npc_guid"]
+	if not visible:  # the message of the last visit
+		UiKit.show_status(_status, "", false)
 	open()
 	for child in _list.get_children():
 		child.queue_free()

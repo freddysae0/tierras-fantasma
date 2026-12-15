@@ -69,12 +69,14 @@ const RESPAWN_TICKS := 300
 const XP_PER_LEVEL := 400
 const EXPLORATION_XP := 60
 const BATTLE_MIN_LEVEL := 10
+## What the trainer teaches to warriors (06), as in trainers.json: spell_id -> copper.
+const TRAINER_SPELLS := {1002: 90, 1003: 250, 1004: 490, 1005: 810, 1006: 1210, 1007: 1690, 1008: 3610}
 const FILTER := ["mierda", "puta", "joder"]
 
 
 func _init() -> void:
 	# "prueba" starts with two characters so the selection screen has something to show.
-	_add_character("prueba", "Peña", 1, 1, 12)
+	_add_character("prueba", "Peña", 1, 1, 12)["to_learn"] = [1006]  # something to ask the trainer for
 	_add_character("prueba", "Gorza", 5, 6, 3)
 
 
@@ -141,7 +143,14 @@ func handle(opcode: int, fields: Dictionary, conn: Dictionary) -> Array:
 				return [[Opcodes.SMSG_LIST_INVENTORY, {"vendor_guid": fields["npc_guid"], "can_repair": 1, "items": [
 					{"item_entry": 103, "price": 25, "stock": -1, "batch": 5}, {"item_entry": 105, "price": 80, "stock": 3, "batch": 1}]}],
 					[Opcodes.SMSG_BUYBACK_LIST, {"items": []}]]
+			if _npc(fields["npc_guid"]).get("trainer", false):
+				return [[Opcodes.SMSG_GOSSIP_MENU, {"npc_guid": fields["npc_guid"], "text_key": "gossip.greeting.default",
+					"options": [{"index": 0, "action": Opcodes.GossipAction.GOSSIP_ACTION_OPEN_TRAINER, "text_key": "gossip.option.trainer"}]}]]
 			return []
+		Opcodes.CMSG_TRAINER_LIST:
+			return _trainer_list(fields, conn)
+		Opcodes.CMSG_TRAINER_BUY_SPELL:
+			return _trainer_buy(fields, conn)
 		Opcodes.CMSG_BUY_ITEM, Opcodes.CMSG_SELL_ITEM:
 			return _vendor(opcode, fields, conn)
 		Opcodes.CMSG_REPOP_REQUEST:
@@ -468,6 +477,7 @@ func _spawn_npcs(map_id: int, around: Vector2) -> void:
 			npcs.back()["fixed"] = true  # NPCs stay put
 			npcs.back()["vendor"] = spec[0].begins_with("Mercadera")
 			npcs.back()["quest_giver"] = spec[0].begins_with("Hermano")
+			npcs.back()["trainer"] = spec[0].begins_with("Hermano")  # once his quest is done
 		next_npc_guid += 1
 
 
@@ -1032,10 +1042,51 @@ func _spellbook(c: Dictionary) -> Dictionary:
 	var list := []
 	SpellState.info(0)  # loads the data
 	for id in SpellState._data:
-		var info: Dictionary = SpellState._data[id]
-		if info["class_id"] == c["class_id"] and info["level"] <= c["level"]:
+		if _knows(c, int(id)):
 			list.append({"spell_id": int(id)})
 	return {"spells": list, "cooldowns": [], "secondary_power": 0}
+
+
+## Everything of its class up to its level, except what it has yet to learn.
+func _knows(c: Dictionary, spell_id: int) -> bool:
+	var info := SpellState.info(spell_id)
+	return not info.is_empty() and info["class_id"] == c["class_id"] and info["level"] <= c["level"] and not c.get("to_learn", []).has(spell_id)
+
+
+func _trainer_list(f: Dictionary, conn: Dictionary) -> Array:
+	var c: Dictionary = conn["character"]
+	var list := []
+	for id in TRAINER_SPELLS:
+		var info := SpellState.info(id)
+		if info["class_id"] == c["class_id"]:
+			var state := Opcodes.TrainerSpellState.TRAINER_SPELL_AVAILABLE
+			if _knows(c, id):
+				state = Opcodes.TrainerSpellState.TRAINER_SPELL_KNOWN
+			elif c["level"] < info["level"]:
+				state = Opcodes.TrainerSpellState.TRAINER_SPELL_LEVEL_TOO_LOW
+			list.append({"spell_id": id, "cost_copper": TRAINER_SPELLS[id], "required_level": int(info["level"]), "state": state})
+	return [] if list.is_empty() else [[Opcodes.SMSG_TRAINER_LIST, {"npc_guid": f["npc_guid"], "spells": list}]]
+
+
+## Same order as the real one: the money, the spellbook and then the result.
+func _trainer_buy(f: Dictionary, conn: Dictionary) -> Array:
+	var c: Dictionary = conn["character"]
+	var id: int = f["spell_id"]
+	var replies := []
+	var result := Opcodes.TrainerBuyResult.TRAINER_BUY_OK
+	if not TRAINER_SPELLS.has(id) or SpellState.info(id)["class_id"] != c["class_id"]:
+		result = Opcodes.TrainerBuyResult.TRAINER_BUY_NOT_AVAILABLE
+	elif _knows(c, id):
+		result = Opcodes.TrainerBuyResult.TRAINER_BUY_ALREADY_KNOWN
+	elif c["level"] < SpellState.info(id)["level"]:
+		result = Opcodes.TrainerBuyResult.TRAINER_BUY_LEVEL_TOO_LOW
+	elif c.get("money", 2500) < TRAINER_SPELLS[id]:
+		result = Opcodes.TrainerBuyResult.TRAINER_BUY_NOT_ENOUGH_MONEY
+	else:
+		c["to_learn"].erase(id)
+		replies = [_money(c, -TRAINER_SPELLS[id], Opcodes.MoneyReasonCode.MONEY_TRAINING), [Opcodes.SMSG_SPELLBOOK, _spellbook(c)]]
+	replies.append([Opcodes.SMSG_TRAINER_BUY_RESULT, {"spell_id": id, "result": result}])
+	return replies
 
 
 func _cast(f: Dictionary, conn: Dictionary) -> Array:
@@ -1045,7 +1096,7 @@ func _cast(f: Dictionary, conn: Dictionary) -> Array:
 	var info := SpellState.info(f["spell_id"])
 	var fail := func(reason: int) -> Array:
 		return [[Opcodes.SMSG_SPELL_FAILED, {"caster_guid": c["guid"], "cast_id": f["cast_id"], "spell_id": f["spell_id"], "reason": reason}]]
-	if info.is_empty() or info["class_id"] != c["class_id"] or info["level"] > c["level"]:
+	if not _knows(c, f["spell_id"]):
 		return fail.call(Opcodes.SpellFailReason.SPELL_FAILED_NOT_KNOWN)
 	if conn.get("gcd_tick", -1) > conn.get("tick", 0):
 		return fail.call(Opcodes.SpellFailReason.SPELL_FAILED_GCD_ACTIVE)

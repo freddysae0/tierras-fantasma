@@ -93,6 +93,7 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
 - Lista a la derecha (hasta 10), personaje elegido en el centro animado, con nombre, nivel, raza, clase y zona.
 - Botones: **Entrar al mundo**, **Crear personaje**, **Borrar personaje** (pide escribir `BORRAR`), **Cambiar de reino**, **Volver** (al login).
 - Doble clic o Intro entra con el seleccionado. Se recuerda el último personaje usado.
+- Si la lista no llega, el cliente la vuelve a pedir hasta tenerla, con 2,1 s entre peticiones: el servidor descarta sin avisar las que llegan a menos de 2 s de la última que atendió. Sin lista no se puede entrar.
 
 ### Creación de personaje
 - Razas a la izquierda (Sello) y a la derecha (Velo); al elegir raza se ve su facción y un texto corto de su lore.
@@ -130,7 +131,7 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
 - **Salir:** el menú tiene "Volver a la selección de personaje" y "Salir del juego", como en WoW.
 
 ### Desconexión
-- Si se cae la conexión: "Se ha perdido la conexión con el servidor", con reintento automático unos segundos y después vuelta al login. Si el servidor cierra la sesión porque se ha entrado desde otro sitio: "Se ha iniciado sesión con esta cuenta desde otro lugar".
+- Si se cae la conexión: se vuelve al login con el aviso "Se ha perdido la conexión con el servidor". No hay reintento automático: queda como funcionalidad aparte. Si el servidor cierra la sesión porque se ha entrado desde otro sitio: "Se ha iniciado sesión con esta cuenta desde otro lugar".
 - **Un hilo aparte atiende la conexión** (`TransportEnet.Link`): ENet solo contesta al servidor mientras alguien lo llama, y el servidor da por perdido a quien calla entre 5 y 10 s. Abrir el mundo con el ordenador cargado podía parar el hilo principal más que eso, y el juego se quedaba en "Cargando el mundo…". El hilo principal solo deja paquetes y, en `poll()`, recoge los que han llegado, en orden.
 - **Conexión perdida:** si en 8 s no llega nada del servidor, ni siquiera las respuestas de ENet, se cierra con el motivo `no_answer`. El límite de ENet no basta: según los retrasos que haya medido, tarda hasta 50 s. Lo avisa `Game` en cualquier pantalla, también mientras se cambia de una a otra; solo la lista de reinos, hasta entrar en el reino, enseña sus propios mensajes.
 

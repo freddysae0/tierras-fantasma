@@ -185,6 +185,7 @@ func _build() -> void:
 	var buttons := UiKit.hbox()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	_enter = UiKit.button("CHAR_ENTER_WORLD", func() -> void: controller.enter(_selected), "Enter")
+	_enter.disabled = true  # until there is a character to enter with
 	buttons.add_child(_enter)
 	middle.add_child(buttons)
 
