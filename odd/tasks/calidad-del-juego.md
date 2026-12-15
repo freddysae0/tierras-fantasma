@@ -117,6 +117,8 @@ S52. Q1 · Nadie puede aprender habilidades: los instructores de armas (criatura
     Aceptación: cada instructor de armas enseña a quien le habla las habilidades de su propia clase, en las 10 clases. Un `trainer_id` sin lista impide arrancar el servidor. En el juego, la ventana se abre, se aprende, se cobra y la habilidad se puede usar; si no se puede aprender todavía, se ve por qué.
 S53. Q1 · El botín no sigue la R18 de 05: quien abre con un hechizo de control no se queda con el derecho al botín, y se lo lleva quien pega después.
     Aceptación: el derecho es del primero que hace daño o una acción hostil que la criatura acepta, como dice la regla.
+S54. Q6 · `test_battle_state_and_choice` y `test_low_level_cannot_choose` fallan en los 5 minutos antes de cada batalla, porque el servidor simulado usa la hora real.
+    Aceptación: la suite del cliente da lo mismo a cualquier hora, también justo antes, durante y después de una batalla.
 
 ### Arte (en `calidad-arte.md`; desde el 2026-12-15 lo sigue un subagente de Claude)
 Humano y enano se distinguen poco en la creación de personaje. Las rocas salían como figura provisional gris: Codex ya lo tiene corregido sin commit en `world_object_view.gd`.
@@ -140,7 +142,7 @@ Humano y enano se distinguen poco en la creación de personaje. Las rocas salía
 - T14 | S37, S38 | Cliente: destello de botín e iconos de la barra · escritor, en `personajes-en-pantalla` | verificada en parte (L15), falta verla en la partida final | commit: —
 - T16 | S39-S41 | Cliente: entrada colgada, parones al abrir ventanas y menú al morir · escritor | hecha, pendiente de verificar | commit: 9d84fe5, 434f77f
 - T18 | S45-S49 | Cliente: nombres, agua, textos y destellos en el mundo · escritor, en el worktree `nombres-en-el-mundo` | hecha, pendiente de verificar | commit: 7296cf0, a5417c8, 8665584
-- T19 | S50, S51 | Cliente: lista de personajes · escritor, en `personajes-en-pantalla` | pendiente | commit: —
+- T19 | S50, S51, S54 | Cliente: lista de personajes · escritor, en `personajes-en-pantalla` | S50 y S51 hechas, S54 pendiente | commit: e557536, 0d3e80c
 - T20 | S52, S53 | Servidor: instructores de armas y derecho al botín · escritor, en `nombres-en-el-mundo` | pendiente | commit: —
 
 ## Log
@@ -162,3 +164,4 @@ L15. Tercera verificación del arte (aa2fdce): los dibujos se aceptan (S1-S13 de
 L16. T17 (2026-12-15): 759 tests del servidor en verde. Fuera de este bucle, pendiente de tarea propia: las ralentizaciones no hacen nada, porque nadie consulta `AuraModifier::speed_pct` fuera del 06 (afecta al servidor y a la predicción del cliente). Tampoco se enseñan en el juego la ropa y el arma equipadas, los edificios ni los efectos de hechizos.
 L17. T16 (2026-12-15): la entrada se colgaba porque solo el hilo principal atendía la red; si se paraba más de 5 s, el servidor echaba al jugador sin que el cliente lo supiera. 50 de 50 entradas seguidas contra el servidor real. Decisión de S52: hay un solo instructor de armas por aldea, así que enseña la clase de quien le habla, en vez de poner uno por clase como WoW. Cumple R5 de 06.
 L18. Tercera verificación del servidor (4750e6d): S42, S43 y S44 cumplen, 759 tests en verde, dos partidas por red de 5 min sin avisos ni desconexiones. Sale S53, menor. Aceptado como regla existente: quien solo enraíza sigue en combate mientras dure la pelea.
+L19. T19 (2026-12-15): S50 y S51 hechas; el camino del instructor funciona en el cliente contra el simulado. Fuera de este bucle: la barra tiene 10 huecos y un sacerdote con todo lo disponible llegaría a 11 habilidades; si un PNJ da misiones y además enseña, el clic solo abre las misiones (hoy no hay ninguno).
