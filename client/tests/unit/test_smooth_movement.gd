@@ -115,6 +115,7 @@ func _slowest_step(work: Callable) -> float:
 func test_no_step_of_loading_a_chunk_takes_more_than_8_ms() -> void:
 	var slowest := await _slowest_step(func(attempt: int) -> float:
 		var view := WorldView.new()
+		view.set_in_background(true)
 		add_child(view)
 		var start := Time.get_ticks_usec()
 		view.add_chunk(_busy_chunk(0, 100 + attempt))
@@ -169,6 +170,7 @@ func test_reading_chunks_from_the_disk_does_not_stop_the_game() -> void:
 func test_no_step_of_showing_entities_takes_more_than_8_ms() -> void:
 	var slowest := await _slowest_step(func(attempt: int) -> float:
 		var view := WorldView.new()
+		view.set_in_background(true)
 		add_child(view)
 		var worst := 0.0
 		for i in 12:  # a group comes into sight

@@ -2,37 +2,48 @@ class_name GameWindow
 extends PanelContainer
 ## Base of the movable in-game windows (Breach, character, options…): a title
 ## bar you can drag, a close button, and the position remembered while the
-## game runs.
+## game runs. A window is as big as its contents, up to the size of the
+## screen: from there on, the contents scroll.
+
+## Free space kept between a window and the edge of the screen.
+const SCREEN_MARGIN := 8.0
 
 static var _positions := {}
 
 var title_key := ""
 var body := UiKit.vbox(UiTheme.size("gap"))
+var _bar := UiKit.hbox()
+var _scroll := ScrollContainer.new()
 var _dragging := false
+var _fit_pending := false
 
 
 func _init(window_title_key: String, min_size: Vector2) -> void:
 	title_key = window_title_key
 	custom_minimum_size = min_size
 	visible = false
+	add_theme_stylebox_override("panel", UiTheme.window_style())
 
 
 func _ready() -> void:
 	var box := UiKit.vbox(UiTheme.size("gap"))
 	add_child(box)
-	var bar := UiKit.hbox()
 	var title := UiKit.label(title_key, "Title")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.modulate = UiTheme.color("gold")
 	UiTheme.style_title(title)
 	title.mouse_filter = Control.MOUSE_FILTER_PASS
-	bar.add_child(title)
-	bar.add_child(UiKit.dynamic_button("x", close))
-	bar.gui_input.connect(_on_bar_input)
-	box.add_child(bar)
-	box.add_child(body)
-	if _positions.has(name):
-		position = _positions[name]
+	_bar.add_child(title)
+	_bar.add_child(UiKit.dynamic_button("x", close))
+	_bar.gui_input.connect(_on_bar_input)
+	box.add_child(_bar)
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(_scroll)
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(body)
+	body.minimum_size_changed.connect(_ask_fit)
 
 
 func toggle() -> void:
@@ -45,9 +56,8 @@ func toggle() -> void:
 func open() -> void:
 	visible = true
 	move_to_front()
-	if not _positions.has(name):
-		position = (get_viewport_rect().size - get_combined_minimum_size()) / 2
 	_on_open()
+	_ask_fit()
 
 
 func close() -> void:
@@ -65,9 +75,39 @@ func _on_open() -> void:
 	pass
 
 
+## Once per frame at most: lists are rebuilt child by child.
+func _ask_fit() -> void:
+	if visible and not _fit_pending:
+		_fit_pending = true
+		_fit.call_deferred()
+
+
+## Takes the size of the contents, without going over the screen, and goes to
+## the centre (or where the player left it).
+func _fit() -> void:
+	_fit_pending = false
+	if not is_inside_tree():
+		return
+	var screen := get_viewport_rect().size
+	var wanted := body.get_combined_minimum_size()
+	var around := _bar.get_combined_minimum_size().y + UiTheme.size("gap") + get_theme_stylebox("panel").get_minimum_size().y
+	_scroll.custom_minimum_size.y = minf(wanted.y, screen.y - SCREEN_MARGIN * 2 - around)
+	reset_size()
+	if _positions.has(name):
+		position = _positions[name]
+	else:
+		position = ((screen - size) / 2).round()
+	_keep_on_screen()
+
+
+func _keep_on_screen() -> void:
+	position = position.clamp(Vector2.ZERO, (get_viewport_rect().size - size).max(Vector2.ZERO))
+
+
 func _on_bar_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		_dragging = event.pressed
 	elif event is InputEventMouseMotion and _dragging:
 		position += event.relative
+		_keep_on_screen()
 		_positions[name] = position

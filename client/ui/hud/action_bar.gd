@@ -1,10 +1,11 @@
 class_name ActionBar
 extends HBoxContainer
-## The action bar: the castable spells in slots 1-0 (keys 1 to 0), with their
-## icon, the cooldown shading and a tooltip with name, cost and description.
+## The action bar: the castable spells in slots 1-0 (keys 1 to 0), with the
+## key above, their icon, the cooldown shading and a tooltip with name, cost and description.
 
 const SLOTS := 10
 const SLOT_SIZE := 28
+const NUMBER_HEIGHT := 14
 
 var spells: SpellState
 var cast_on_target: Callable  # func(spell_id) -> void
@@ -29,7 +30,15 @@ func _ready() -> void:
 		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		b.pressed.connect(_press.bind(i))
 		b.draw.connect(_draw_slot.bind(b, i))
+		var number := UiKit.dynamic_label("Number")
+		number.text = str((i + 1) % 10)
+		number.modulate = UiTheme.color("gold")
+		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		number.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(b)
+		b.add_child(number)
+		number.position = Vector2(0, -NUMBER_HEIGHT)
+		number.size = Vector2(SLOT_SIZE, NUMBER_HEIGHT)
 
 
 func _process(_delta: float) -> void:
@@ -75,7 +84,6 @@ func _refresh() -> void:
 
 func _draw_slot(b: Button, index: int) -> void:
 	var font := b.get_theme_default_font()
-	b.draw_string(font, Vector2(2, 11), str((index + 1) % 10), HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.size("font_small"), UiTheme.color("gold"))
 	if spells == null or index >= _ids.size():
 		return
 	var left := spells.cooldown_left(_ids[index])

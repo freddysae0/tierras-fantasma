@@ -49,7 +49,7 @@ func _rebuild() -> void:
 		var text := UiKit.dynamic_label()
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		text.custom_minimum_size = Vector2(250, 0)
-		text.text = "%s (%s)%s\n%s" % [info.get("name", str(id)), tr("SPELL_LEVEL").format({"level": info.get("level", 1)}),
+		text.text = "%s (%s)%s\n%s" % [info.get("name", str(id)), tr("SPELL_LEVEL").format({"level": int(info.get("level", 1))}),
 			(" · " + tr("SPELL_PASSIVE")) if info.get("passive", false) else "", info.get("description", "")]
 		row.add_child(text)
 		_list.add_child(row)

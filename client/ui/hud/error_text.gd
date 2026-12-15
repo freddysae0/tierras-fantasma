@@ -18,7 +18,8 @@ func show_message(text_key: String, color_token: String = "error") -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.modulate = UiTheme.color(color_token)
 	l.set_meta("age", 0.0)
-	add_child(l)
+	l.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	add_child(UiKit.backed(l))
 	while get_child_count() > MAX_LINES:
 		get_child(0).free()
 

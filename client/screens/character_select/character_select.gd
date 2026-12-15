@@ -145,9 +145,8 @@ func _on_disconnected(reason: String) -> void:
 func _ask_delete() -> void:
 	if _selected.is_empty():
 		return
-	var dialog := ConfirmationDialog.new()
+	var dialog := UiKit.question("CHAR_DELETE_TITLE", "")
 	dialog.name = "DeleteDialog"
-	dialog.title = "CHAR_DELETE_TITLE"
 	var box := UiKit.vbox()
 	var text := UiKit.dynamic_label()
 	text.text = tr("CHAR_DELETE_PROMPT").format({"name": _selected["name"]})
@@ -158,7 +157,6 @@ func _ask_delete() -> void:
 	dialog.add_child(box)
 	var target := _selected
 	dialog.confirmed.connect(func() -> void: controller.delete(target, input.text))
-	dialog.visibility_changed.connect(func() -> void: if not dialog.visible: dialog.queue_free())
 	add_child(dialog)
 	dialog.popup_centered(Vector2i(360, 140))
 	input.grab_focus()

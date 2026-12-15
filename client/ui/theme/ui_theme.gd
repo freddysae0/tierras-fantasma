@@ -8,6 +8,7 @@ const FONT_PATH := "res://assets/font/font_small.fnt"
 const TITLE_FONT_PATH := "res://assets/font/font_large.fnt"
 
 static var _tokens := {}
+static var _fonts := {}  # path -> Font
 
 
 static func tokens() -> Dictionary:
@@ -38,7 +39,20 @@ static func power_color(power_type: int) -> Color:
 
 ## The 16 px bitmap font for titles, or null without art.
 static func title_font() -> Font:
-	return load(TITLE_FONT_PATH) if ResourceLoader.exists(TITLE_FONT_PATH) else null
+	return _font(TITLE_FONT_PATH)
+
+
+## One of our bitmap fonts, or null without art. They only have the letters of
+## Spanish: the rest ("·", "ö", "↑"…) is drawn with the engine's font.
+static func _font(path: String) -> Font:
+	if not _fonts.has(path):
+		if not ResourceLoader.exists(path):
+			return null
+		var font := FontVariation.new()
+		font.base_font = load(path)
+		font.fallbacks = [_fallback(font.base_font, size("font" if path == FONT_PATH else "font_title"))]
+		_fonts[path] = font
+	return _fonts[path]
 
 
 static func style_title(label: Label) -> void:
@@ -58,11 +72,29 @@ static func panel_style(border_token: String = "panel_border") -> StyleBoxFlat:
 	return s
 
 
+## The engine's font with the line height of ours: without it, every line
+## would be as tall as the engine's font needs, even with no letter of it.
+static func _fallback(ours: Font, font_size: int) -> Font:
+	var engine_font := ThemeDB.fallback_font as FontFile
+	if engine_font == null:
+		return ThemeDB.fallback_font
+	var font: FontFile = engine_font.duplicate()
+	font.set_cache_ascent(0, font_size, ours.get_ascent(font_size))
+	font.set_cache_descent(0, font_size, ours.get_descent(font_size))
+	return font
+
+
+## Windows hide what is under them, so their text can be read.
+static func window_style() -> StyleBoxFlat:
+	var s := panel_style()
+	s.bg_color = color("window")
+	return s
+
+
 static func build() -> Theme:
 	var theme := Theme.new()
 	# The bitmap font drawn for the game (ui.font_small, 12 px line height).
-	if ResourceLoader.exists(FONT_PATH):
-		theme.default_font = load(FONT_PATH)
+	theme.default_font = _font(FONT_PATH)
 	theme.default_font_size = size("font")
 	theme.set_color("font_color", "Label", color("text"))
 	theme.set_color("font_color", "Button", color("text"))
@@ -74,6 +106,8 @@ static func build() -> Theme:
 	theme.set_color("font_color", "CheckBox", color("text"))
 	theme.set_stylebox("panel", "PanelContainer", panel_style())
 	theme.set_stylebox("panel", "Panel", panel_style())
+	theme.set_stylebox("panel", "AcceptDialog", window_style())
+	theme.set_stylebox("panel", "PopupMenu", window_style())
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var s := StyleBoxFlat.new()
 		var token: String = {"normal": "button", "hover": "button_hover", "pressed": "button_pressed",

@@ -198,6 +198,8 @@ func _on_move_ack(fields: Dictionary) -> void:
 
 func _process(delta: float) -> void:
 	controller.poll()
+	creatures.poll()
+	inventory.poll()
 	if player == null:
 		return
 	player.running = (Input.is_key_pressed(KEY_SHIFT) or (Game.args.autorun and _autowalk_left > 0.0)) and not hud.blocks_movement()

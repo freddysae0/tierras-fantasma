@@ -90,11 +90,9 @@ func ask_destroy(at: Vector2i) -> void:
 		inventory.destroy(at, false)
 		return
 	var item := inventory.item_at(at.x, at.y)
-	var dialog := ConfirmationDialog.new()
-	dialog.title = "BAGS_DESTROY_TITLE"
-	dialog.dialog_text = tr("BAGS_DESTROY_PROMPT").format({"name": inventory.template(item["item_id"]).get("name", "?")})
+	var dialog := UiKit.question("BAGS_DESTROY_TITLE",
+		tr("BAGS_DESTROY_PROMPT").format({"name": inventory.template(item["item_id"]).get("name", "?")}))
 	dialog.confirmed.connect(func() -> void: inventory.destroy(at, true))
-	dialog.visibility_changed.connect(func() -> void: if not dialog.visible: dialog.queue_free())
 	add_child(dialog)
 	dialog.popup_centered()
 

@@ -44,6 +44,12 @@ func _ready() -> void:
 	camera.position_smoothing_enabled = false
 
 
+## Whether the heavy work is done in other threads (see TerrainArt).
+func set_in_background(on: bool) -> void:
+	terrain_art.in_background = on
+	_textures.in_background = on
+
+
 func _exit_tree() -> void:
 	terrain_art.finish()
 	_textures.finish()

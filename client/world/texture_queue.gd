@@ -4,6 +4,10 @@ extends RefCounted
 ## several milliseconds each to read and to send to the graphics card, so
 ## loading the ones of a whole character in a frame would stop the game.
 
+## Not without a window: the renderer that draws nothing (--headless) cannot
+## receive textures from several threads.
+var in_background := DisplayServer.get_name() != "headless"
+
 ## Keeps the textures until whoever asked for them uses them.
 var _loaded := {}  # path -> Texture2D (null if it could not be read)
 var _loading := ""
@@ -11,6 +15,8 @@ var _loading := ""
 
 ## Asks for the textures (keep calling it every frame); true once all are ready.
 func prepare(paths: Array) -> bool:
+	if not in_background:
+		return true  # whoever uses them loads them
 	for path in paths:
 		if not _loaded.has(path):
 			if _loading == "":

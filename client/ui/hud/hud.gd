@@ -6,6 +6,9 @@ extends CanvasLayer
 ## action bar and experience bar at the bottom, bag button bottom right, and
 ## the windows (Breach, character, options) and the Esc menu.
 
+## Space between the player's frame and the target's.
+const FRAME_GAP := 8.0
+
 signal logout_requested
 signal quit_requested
 
@@ -78,15 +81,23 @@ func setup(unit_state: UnitState, chat_controller: ChatController, battle_contro
 	battle.chronicle_received.connect(func(_id: int, text: String) -> void: system_line(tr("BATTLE_CHRONICLE") + "\n" + text))
 
 
+func _init() -> void:
+	# The theme of the root does not go through a CanvasLayer: each control
+	# and window hung from it has to receive it.
+	child_entered_tree.connect(func(node: Node) -> void:
+		if node is Control or node is Window:
+			node.theme = node.get_tree().root.theme)
+
+
 func _ready() -> void:
 	name = "Hud"
 	player_frame.name = "PlayerFrame"
 	player_frame.position = Vector2(6, 4)
 	add_child(player_frame)
-	_combat.position = Vector2(56, 50)
+	_combat.position = Vector2(56, 52)
 	_combat.modulate = UiTheme.color("error")
 	_combat.visible = false
-	add_child(_combat)
+	add_child(UiKit.backed(_combat))
 	target_frame.name = "TargetFrame"
 	target_frame.position = Vector2(184, 4)
 	add_child(target_frame)
@@ -99,17 +110,17 @@ func _ready() -> void:
 	minimap.size = Vector2(mm, mm)
 	minimap.position = Vector2(-mm - 8, 6)
 	top_right.add_child(minimap)
-	_bell.position = Vector2(-mm - 8, mm + 10)
-	_bell.size = Vector2(mm, 12)
 	_bell.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_bell.add_theme_font_size_override("font_size", UiTheme.size("font_small"))
-	top_right.add_child(_bell)
+	top_right.add_child(UiKit.backed(_bell))
+	_bell.position = Vector2(-mm - 8, mm + 10)
+	_bell.size = Vector2(mm, 12)
 
 	var top := Control.new()
 	top.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	add_child(top)
 	errors.name = "Errors"
-	errors.position = Vector2(-200, 70)
+	errors.position = Vector2(-200, 92)
 	errors.custom_minimum_size = Vector2(400, 0)
 	errors.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(errors)
@@ -124,23 +135,30 @@ func _ready() -> void:
 	bottom.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bottom)
+	# One panel behind the keys, the action bar and the experience text.
+	var bottom_panel := Panel.new()
+	bottom_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	bottom_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bottom_panel.add_theme_stylebox_override("panel", UiTheme.window_style())
+	bottom_panel.position = Vector2(-156, -76)
+	bottom_panel.size = Vector2(310, 76)
+	bottom.add_child(bottom_panel)
 	xp_bar.name = "XpBar"
-	xp_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	xp_bar.offset_top = -10
-	xp_bar.offset_bottom = -2
-	xp_bar.offset_left = 320
-	xp_bar.offset_right = -240
+	xp_bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	xp_bar.position = Vector2(-156, -10)
+	xp_bar.size = Vector2(310, 8)
 	bottom.add_child(xp_bar)
 	action_bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	action_bar.position = Vector2(-150, -44)
+	action_bar.position = Vector2(-150, -58)
 	bottom.add_child(action_bar)
 	cast_bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	cast_bar.position = Vector2(-100, -100)
 	bottom.add_child(cast_bar)
-	player_auras.position = Vector2(54, 54)
+	player_auras.position = Vector2(54, 70)
 	add_child(player_auras)
-	target_auras.position = Vector2(232, 54)
 	add_child(target_auras)
+	player_frame.resized.connect(_place_target)
+	_place_target()
 
 	var bottom_right := UiKit.hbox(2)
 	bottom_right.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -158,8 +176,10 @@ func _ready() -> void:
 	_death_panel.name = "DeathPanel"
 	_death_panel.visible = false
 	_death_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_death_panel.position = Vector2(-140, 110)
+	_death_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_death_panel.offset_top = 156  # under the messages
 	_death_panel.custom_minimum_size = Vector2(280, 0)
+	_death_panel.add_theme_stylebox_override("panel", UiTheme.window_style())
 	var death_box := UiKit.vbox()
 	var death_title := UiKit.label("DEATH_TITLE")
 	UiTheme.style_title(death_title)
@@ -174,11 +194,15 @@ func _ready() -> void:
 	add_child(_death_panel)
 
 	loading.set_anchors_preset(Control.PRESET_CENTER)
+	loading.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	add_child(loading)
 
 	menu.name = "Menu"
 	menu.visible = false
 	menu.set_anchors_preset(Control.PRESET_CENTER)
+	menu.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	menu.grow_vertical = Control.GROW_DIRECTION_BOTH
+	menu.add_theme_stylebox_override("panel", UiTheme.window_style())
 	var menu_box := UiKit.vbox(UiTheme.size("gap"))
 	menu.add_child(menu_box)
 	menu_box.add_child(UiKit.button("OPTIONS_TITLE", _open_options, "Options"))
@@ -189,6 +213,12 @@ func _ready() -> void:
 	menu_box.add_child(UiKit.button("WORLD_QUIT", func() -> void: quit_requested.emit(), "Quit"))
 	menu_box.add_child(UiKit.button("WORLD_RESUME", func() -> void: menu.visible = false, "Resume"))
 	add_child(menu)
+
+
+## The target goes after our frame, which grows with a long name.
+func _place_target() -> void:
+	target_frame.position = Vector2(player_frame.position.x + player_frame.size.x + FRAME_GAP, 4)
+	target_auras.position = Vector2(target_frame.position.x + 48, 70)
 
 
 ## The inventory arrives after setup (it needs the world connection).
@@ -216,14 +246,10 @@ func setup_death_and_loot(death_controller: DeathController, loot: LootControlle
 
 
 func _offer_resurrection(caster_guid: int, caster_name: String, expires_in_ms: int) -> void:
-	var dialog := ConfirmationDialog.new()
-	dialog.title = "DEATH_TITLE"
-	dialog.dialog_text = tr("DEATH_RESURRECT_PROMPT").format({"name": caster_name})
-	dialog.ok_button_text = "DEATH_ACCEPT"
-	dialog.cancel_button_text = "DEATH_DECLINE"
+	var dialog := UiKit.question("DEATH_TITLE", tr("DEATH_RESURRECT_PROMPT").format({"name": caster_name}),
+		"DEATH_ACCEPT", "DEATH_DECLINE")
 	dialog.confirmed.connect(func() -> void: death.answer_resurrect(caster_guid, true))
 	dialog.canceled.connect(func() -> void: death.answer_resurrect(caster_guid, false))
-	dialog.visibility_changed.connect(func() -> void: if not dialog.visible: dialog.queue_free())
 	add_child(dialog)
 	dialog.popup_centered()
 	get_tree().create_timer(expires_in_ms / 1000.0).timeout.connect(func() -> void:
@@ -298,8 +324,7 @@ func setup_support(support: SupportController) -> void:
 		errors.show_message(text, token)
 		system_line(text))
 	support.summoned.connect(func(gm_name: String, _seconds: int) -> void:
-		var dialog := ConfirmationDialog.new()
-		dialog.dialog_text = tr("GM_SUMMON_PROMPT").format({"name": gm_name})
+		var dialog := UiKit.question("GM_SUMMON_TITLE", tr("GM_SUMMON_PROMPT").format({"name": gm_name}))
 		dialog.confirmed.connect(func() -> void: support.answer_summon(true))
 		dialog.canceled.connect(func() -> void: support.answer_summon(false))
 		add_child(dialog)

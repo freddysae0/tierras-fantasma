@@ -14,6 +14,17 @@ static func label(text_key: String, node_name: String = "") -> Label:
 	return l
 
 
+## A dark box behind a label that has no window: the world has names too.
+static func backed(l: Label) -> Label:
+	var s := UiTheme.window_style()
+	s.set_border_width_all(0)
+	s.set_content_margin_all(1)
+	s.content_margin_left = UiTheme.size("padding")
+	s.content_margin_right = UiTheme.size("padding")
+	l.add_theme_stylebox_override("normal", s)
+	return l
+
+
 ## A label whose text is built in code with tr(): automatic translation off.
 static func dynamic_label(node_name: String = "") -> Label:
 	var l := Label.new()
@@ -41,6 +52,25 @@ static func dynamic_button(text: String, on_pressed: Callable) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(on_pressed)
 	return b
+
+
+## Name of a key for the player: the special ones are translated (KEYNAME_*).
+static func key_name(keycode: int) -> String:
+	var english := OS.get_keycode_string(keycode)
+	var text_key := "KEYNAME_" + english.to_upper().replace(" ", "_")
+	var translated := String(TranslationServer.translate(text_key))
+	return english if translated == text_key else translated
+
+
+## A question with two buttons; it removes itself when it closes.
+static func question(title_key: String, text: String, ok_key: String = "COMMON_ACCEPT", cancel_key: String = "COMMON_CANCEL") -> ConfirmationDialog:
+	var dialog := ConfirmationDialog.new()
+	dialog.title = title_key
+	dialog.dialog_text = text
+	dialog.ok_button_text = ok_key
+	dialog.cancel_button_text = cancel_key
+	dialog.visibility_changed.connect(func() -> void: if not dialog.visible: dialog.queue_free())
+	return dialog
 
 
 static func vbox(separation: int = 6) -> VBoxContainer:

@@ -18,6 +18,10 @@ const CELLS := 4
 const EDGE_NOISE := 0.16
 
 
+## Work in other threads. Not without a window: the renderer that draws
+## nothing (--headless) cannot receive textures from several threads.
+var in_background := DisplayServer.get_name() != "headless"
+
 var _lock := Mutex.new()
 var _sheets := {}  # key -> [Image or Texture2D, number of frames]
 var _textures := {}  # key -> Texture2D (main thread only)
@@ -33,8 +37,12 @@ var _plans: Array[ChunkPlan] = []
 ## Starts preparing a chunk in a worker thread; collect() says when it is ready.
 func plan_chunk(fields: Dictionary) -> ChunkPlan:
 	var plan := ChunkPlan.new(fields, self)
-	plan.task = WorkerThreadPool.add_task(plan.run, false, "terrain chunk")
-	_plans.append(plan)
+	if in_background:
+		plan.task = WorkerThreadPool.add_task(plan.run, false, "terrain chunk")
+		_plans.append(plan)
+	else:
+		plan.run()
+		plan.ready = true
 	return plan
 
 

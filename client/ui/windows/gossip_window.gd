@@ -28,10 +28,22 @@ func _ready() -> void:
 
 func _show(menu: Dictionary) -> void:
 	open()
-	_text.text = tr(menu["text_key"])
+	_text.text = text_of(menu["text_key"])
 	for child in _options.get_children():
 		child.queue_free()
 	for option in menu["options"]:
-		var b := UiKit.dynamic_button(tr(option["text_key"]), gossip.select.bind(option["index"]))
+		var b := UiKit.dynamic_button(text_of(option["text_key"]), _choose.bind(option["index"]))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_options.add_child(b)
+
+
+## The window of the option (vendor, trainer…) takes the place of this one; if
+## the server answers with another menu, it opens again.
+func _choose(index: int) -> void:
+	close()
+	gossip.select(index)
+
+
+## Text of a server key: "gossip.option.vendor" is GOSSIP_OPTION_VENDOR in our texts.
+static func text_of(server_key: String) -> String:
+	return TranslationServer.translate(server_key.to_upper().replace(".", "_"))
