@@ -32,7 +32,7 @@ Un fallo de arte se apunta para Codex y no se arregla aquí. Un cambio del proto
 ## Qué hace `tools/jugar.ps1`
 
 - Arranca su **propio** authserver y worldserver (puertos 7500 y 7501) con bases de datos nuevas. No toca los servidores abiertos ni las cuentas, los ajustes o los logs del jugador.
-- Abre el cliente en el segundo monitor, sin sonido y sin quitar el foco.
+- Abre el cliente en el monitor principal, sin sonido y sin quitar el foco.
 - El piloto automático (`client/dev/auto_player.gd`) pulsa los botones y las teclas de verdad: se registra, crea personaje, entra, abre todas las ventanas, habla con los PNJ, pelea, saquea, muere, nada, explora, sale y vuelve a entrar.
 - Deja en `client/build/partidas/<fecha>/` las capturas numeradas, los logs y `report.json`:
 

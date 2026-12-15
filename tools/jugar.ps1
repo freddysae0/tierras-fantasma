@@ -7,7 +7,7 @@
   Monta un entorno aislado: authserver y worldserver propios (puertos 7500 y
   7501), bases de datos nuevas y ajustes del cliente aparte. No toca los
   servidores que haya abiertos ni los datos del jugador. Abre el juego en el
-  segundo monitor, sin sonido y sin quitar el foco.
+  monitor principal, sin sonido y sin quitar el foco.
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File tools/jugar.ps1
@@ -52,6 +52,9 @@ if (-not $Godot) { throw 'No se encuentra Godot 4 (o define $env:GODOT).' }
 if (-not $Salida) { $Salida = Join-Path $Project ('build\partidas\' + (Get-Date -Format 'yyyyMMdd-HHmmss')) }
 New-Item -ItemType Directory -Force $Salida | Out-Null
 $Salida = (Resolve-Path $Salida).Path
+# Que Godot no importe las capturas como si fueran recursos del juego.
+$ignore = Join-Path $Project 'build\.gdignore'
+if (Test-Path (Split-Path $ignore)) { New-Item -ItemType File -Force $ignore | Out-Null }
 
 foreach ($port in $AuthPort, $WorldPort) {
   if ((Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue) -or
@@ -105,10 +108,9 @@ try {
   if ($SinVentana) { $common = @('--headless') + $common }
   else {
     Add-Type -AssemblyName System.Windows.Forms
-    $screen = [System.Windows.Forms.Screen]::AllScreens | Where-Object { -not $_.Primary } | Select-Object -First 1
-    if (-not $screen) { $screen = [System.Windows.Forms.Screen]::PrimaryScreen }
+    $screen = [System.Windows.Forms.Screen]::PrimaryScreen
     Set-Content -Path $override -Encoding ascii -Value "[display]`nwindow/size/no_focus=true`nwindow/size/window_width_override=1280`nwindow/size/window_height_override=720"
-    $windowPosition = "--window-position=$($screen.Bounds.X + 40),$($screen.Bounds.Y + 40)"
+    $windowPosition = "--window-position=$($screen.Bounds.Right - 1320),$($screen.Bounds.Y + 40)"
   }
 
   $runs = @()

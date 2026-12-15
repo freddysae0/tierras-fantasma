@@ -174,7 +174,7 @@ Para el curso, los tests y las capturas, sin tocar el juego a mano:
 | `--autochar=Nombre` | Entra al mundo con ese personaje |
 | `--shots=carpeta` | Recorre las pantallas y guarda una captura de cada una |
 | `--quit-after=N` | Se cierra tras N segundos |
-| `--mute`, `--window-position=x,y` | Sin sonido y en el segundo monitor (el autor puede estar jugando) |
+| `--mute`, `--window-position=x,y` | Sin sonido y en el monitor principal (el que graba el autor) |
 
 Antes de abrir una ventana del juego, **se pregunta** (`AGENTS.md`). Los tests de lógica corren sin ventana.
 
