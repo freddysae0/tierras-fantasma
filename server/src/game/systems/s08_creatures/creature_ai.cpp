@@ -127,6 +127,8 @@ CreaturesService::Step CreaturesService::step_towards(Creature& creature, float 
 void CreaturesService::update_ai(Creature& creature, CreatureState& state, float dt) {
     switch (state.state) {
         case AiState::idle:
+            check_threat(creature, state);
+            if (state.state != AiState::idle) return;  // it acts from the next tick on
             if (is_asleep(creature, state)) return;
             check_aggro(creature, state);
             if (state.state == AiState::idle) update_idle(creature, state, dt);
@@ -148,6 +150,21 @@ bool CreaturesService::is_asleep(Creature& creature, CreatureState& state) {
     }
     if (!state.asleep) metrics().increment("creatures.awake_ticks");
     return state.asleep;
+}
+
+// Misses and taunts add threat without a DamageDealt: whoever is on the table
+// of an idle creature has attacked it. Doing nothing would leave both in combat
+// forever (05, R19).
+void CreaturesService::check_threat(Creature& creature, CreatureState& state) {
+    auto* combat = world_.services().get<ICombat>();
+    const ObjectGuid source = combat ? combat->top_threat(creature) : ObjectGuid{};
+    if (source.empty()) return;
+    Entity* attacker = world_.find_entity(source);
+    if (attacker && unit_alive(*attacker)) {
+        attacked_by(creature, state, *attacker);
+    } else {
+        combat->remove_threat(creature, source);
+    }
 }
 
 // R9 and R20, at most every 250 ms (R24).
@@ -271,12 +288,16 @@ void CreaturesService::on_damage(const DamageDealt& event) {
     if (!state || state->state == AiState::dead || state->state == AiState::evade) return;
     state->last_progress_ms = now;
     if (state->state != AiState::idle) return;
-    Entity* attacker = world_.find_entity(event.attacker);
-    if (!attacker) return;
-    if (state->tmpl->ai_type == AiType::passive) {
-        start_flee(*victim, *state, attacker->guid());  // R9: passive creatures run away
+    if (Entity* attacker = world_.find_entity(event.attacker)) attacked_by(*victim, *state, *attacker);
+}
+
+// An idle creature is attacked, whether it hurts or not.
+void CreaturesService::attacked_by(Creature& creature, CreatureState& state, Entity& attacker) {
+    state.last_progress_ms = world_.now_ms();
+    if (state.tmpl->ai_type == AiType::passive) {
+        start_flee(creature, state, attacker.guid());  // R9: passive creatures run away
     } else {
-        start_combat(*victim, *state, *attacker, true);
+        start_combat(creature, state, attacker, true);
     }
 }
 
@@ -405,6 +426,8 @@ void CreaturesService::update_evade(Creature& creature, CreatureState& state, fl
         step = Step::arrived;
     }
     if (step != Step::arrived) return;
+    // What it was dealt on the way does not count either (R11).
+    if (auto* combat = world_.services().get<ICombat>()) combat->clear_threat(creature);
     if (auto* stats = world_.services().get<IUnitStats>()) {
         stats->set_health(creature, stats->max_health(creature));
         stats->modify_power(creature, static_cast<std::int32_t>(stats->max_power(creature)));

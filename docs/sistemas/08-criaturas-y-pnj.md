@@ -242,6 +242,7 @@ Código en `server/src/game/systems/s08_creatures/`, datos en `server/data/s08_c
 - **El ataque cuerpo a cuerpo lo hace el 05:** la IA llama a `ICombat::start_attack` al llegar al alcance y el 05 usa `ICreatures::attack_info`. La amenaza es la de `ICombat`; al evadir se llama a `clear_threat`.
 - **Guardias:** atacan a criaturas `HOSTILE` y a jugadores del otro bando a los que el 05 deja atacar (`can_attack`, que incluye la marca JcJ) a 10 casillas.
 - **Fin de la huida de una pasiva:** huye hasta pasar 6 s sin recibir daño. Entonces se borran su tabla de amenaza y el derecho de botín, y los dos salen de combate según el 05 (R19). No evade: no es inmune y se la puede volver a cazar.
+- **Ataques sin daño:** un golpe fallado o una provocación solo suman amenaza, sin `DamageDealt`. Una criatura quieta con alguien vivo en su tabla reacciona como si la hubiera golpeado: la pasiva huye y las demás pelean. Al llegar a casa tras evadir, la tabla se borra otra vez.
 - **Gossip:** las opciones salen de `npc_flags` (una por oficio, `REPAIR` va dentro del vendedor) y del `gossip_menu`; al elegir una, el 08 publica `GossipOptionSelected` y el sistema dueño abre su ventana. Los que tienen ventana propia comprueban R18 con `ICreatures::can_interact`. Rechazos con `SMSG_GOSSIP_FAILED`.
 - **Fuera de la v0.1 implementada:** A\*, `creature_spell`, `creature_text`, `SMSG_MONSTER_MOVE` (el 21 difunde el movimiento), `settlement_npc_rule`, `breach_spawn_modifier`, inmunidades de jefe (`mechanic_immune_mask`) y el límite de `CMSG_CREATURE_QUERY` a plantillas ya vistas.
 

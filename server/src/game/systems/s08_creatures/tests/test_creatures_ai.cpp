@@ -1,6 +1,7 @@
 // System 08: the creature AI (docs/sistemas/08-criaturas-y-pnj.md, R9-R13,
 // R20, R25 and test cases 8-13, 19, 22).
 #include "game/systems/s08_creatures/tests/creatures_fakes.hpp"
+#include "game/core/contracts/s06_spells.hpp"
 #include "game/core/contracts/s21_visibility.hpp"
 #include "tests/tf_test.hpp"
 
@@ -157,6 +158,130 @@ TF_TEST(creatures_ai_one_hit_on_an_animal_does_not_last_forever) {
         hit();  // and it can be fought again
         TF_CHECK(combat.in_combat(player));
         TF_CHECK(combat.in_combat(animal));
+    }
+}
+
+// S31: an attack that misses only adds threat (05 publishes no DamageDealt),
+// and an idle creature reacts to it as if it had been hit.
+TF_TEST(creatures_ai_idle_creature_reacts_to_threat_without_damage) {
+    Fixture f;
+    f.tw.tick();
+    Creature& deer = f.spawn(3, 0, 0, 3);
+    Creature& boar = f.spawn(2, 0, 5, 3);
+    Creature& bandit = f.spawn(4, 0, 30, 8);
+    Creature& friend_of_bandit = f.spawn(4, 2, 30, 8);
+    auto client = f.tw.connect();
+    Player& player = add_player(f, client, 1.2f, 0, 60);  // gray: nobody attacks on their own
+    f.tw.advance(500ms);
+    TF_CHECK(f.state(deer).state == AiState::idle);
+    for (Creature* c : {&deer, &boar, &bandit}) f.combat->add_threat(*c, player, 0.0f);
+    f.tw.tick();
+    TF_CHECK(f.state(deer).state == AiState::flee);
+    TF_CHECK(f.state(boar).state == AiState::combat);
+    TF_CHECK(f.state(bandit).state == AiState::combat);
+    TF_CHECK(f.state(friend_of_bandit).state == AiState::combat);  // R12: it calls for help too
+    f.tw.advance(6100ms);
+    TF_CHECK(f.state(deer).state == AiState::idle);
+    TF_CHECK(f.combat->top_threat(deer).empty());
+}
+
+// S31: the threat of someone already dead does not start a fight.
+TF_TEST(creatures_ai_idle_creature_forgets_the_threat_of_the_dead) {
+    Fixture f;
+    f.tw.tick();
+    Creature& boar = f.spawn(2, 0, 0, 3);
+    auto client = f.tw.connect();
+    Player& player = add_player(f, client, 1.2f, 0, 3);
+    f.death->ghosts.insert(player.guid().raw);
+    f.combat->add_threat(boar, player, 1.0f);
+    f.tw.tick();
+    TF_CHECK(f.state(boar).state == AiState::idle);
+    TF_CHECK(f.combat->top_threat(boar).empty());
+}
+
+// S31: threat gained on the way home is forgotten on arrival (R11).
+TF_TEST(creatures_ai_evading_creature_arrives_without_threat) {
+    Fixture f;
+    f.tw.tick();
+    Creature& boar = f.spawn(2, 0, 0, 3);
+    auto client = f.tw.connect();
+    Player& player = add_player(f, client, 1.2f, 0, 3);
+    f.state(boar).state = AiState::evade;
+    f.move(boar, 5, 0);
+    f.combat->add_threat(boar, player, 1.0f);
+    f.tw.advance(3000ms);
+    TF_CHECK(f.state(boar).state == AiState::idle);
+    TF_CHECK(f.combat->top_threat(boar).empty());
+}
+
+// A real swing of 05 that misses. The dice are random: each hit spends one
+// creature (despawned), until a swing misses one that was idle.
+TF_TEST(creatures_ai_a_missed_swing_does_not_last_forever) {
+    for (const std::uint32_t entry : {3u, 2u}) {  // deer: runs away; boar: fights
+        tf::test::TestWorld tw({"s03_stats", "s05_combat", "s08_creatures", "s21_movement"});
+        auto& combat = *tw.world().services().get<ICombat>();
+        auto& creatures = *tw.world().services().get<ICreatures>();
+        tw.tick();
+        auto client = tw.connect();
+        Player& player = tw.spawn_player(client, {.name = "Aldara", .level = 1, .position = {0, 100, 100, Facing::south}});
+        tw.world().events().publish(PlayerEnteredWorld{player.guid(), false});
+        tw.tick();
+        int damage_events = 0;
+        tw.world().events().subscribe<DamageDealt>([&](const DamageDealt& e) { damage_events += e.attacker == player.guid(); });
+
+        Creature* missed = nullptr;
+        for (int attempt = 0; attempt < 300 && !missed; ++attempt) {
+            Creature* c = creatures.spawn(entry, Position{0, 101.2f, 100, Facing::south});
+            c->level = 60;  // hard to hit at level 1
+            damage_events = 0;
+            combat.start_attack(player, *c);
+            for (int i = 0; i < 100 && !combat.in_combat(*c); ++i) tw.tick();  // until the swing timer is ready
+            combat.stop_attack(player);
+            if (damage_events == 0 && combat.in_combat(*c)) missed = c;
+            else creatures.despawn(c->guid());
+        }
+        TF_CHECK(missed != nullptr);
+        if (!missed) continue;
+        tw.tick();
+        TF_CHECK(missed->get<CreatureState>()->state == (entry == 3 ? AiState::flee : AiState::combat));
+        tw.world().services().get<IVisibility>()->relocate(player, {0, 100, 160, Facing::south});
+        tw.advance(40s);
+        TF_CHECK(missed->get<CreatureState>()->state == AiState::idle);
+        TF_CHECK(!combat.in_combat(player));
+        TF_CHECK(!combat.in_combat(*missed));
+    }
+}
+
+// The only v0.1 spell that just adds threat: the warrior's taunt (1007).
+TF_TEST(creatures_ai_a_taunt_does_not_last_forever) {
+    for (const std::uint32_t entry : {3u, 2u, 1u}) {  // deer, boar and a gray wolf
+        tf::test::TestWorld tw({"s03_stats", "s05_combat", "s06_spells", "s08_creatures", "s21_movement"});
+        TF_CHECK(tw.installed_ok());
+        auto& combat = *tw.world().services().get<ICombat>();
+        tw.tick();
+        auto client = tw.connect();
+        Player& player = tw.spawn_player(client, {.name = "Aldara", .level = 20, .position = {0, 100, 100, Facing::south}});
+        tw.world().events().publish(PlayerEnteredWorld{player.guid(), false});
+        tw.world().services().get<ISpells>()->learn_spell(player, 1007);
+        Creature& creature = *tw.world().services().get<ICreatures>()->spawn(entry, Position{0, 101.2f, 100, Facing::south});
+        creature.level = 2;
+        client.send(Opcode::CMSG_CAST_SPELL, [&](ByteBuffer& b) {
+            b.write_u32(1);
+            b.write_u32(1007);
+            b.write_u64(creature.guid().raw);
+            b.write_f32(0.0f);
+            b.write_f32(0.0f);
+        });
+        tw.tick();
+        tw.tick();
+        TF_CHECK_EQ(client.count(Opcode::SMSG_SPELL_FAILED), 0u);
+        TF_CHECK(combat.in_combat(player));
+        TF_CHECK(creature.get<CreatureState>()->state == (entry == 3 ? AiState::flee : AiState::combat));
+        tw.world().services().get<IVisibility>()->relocate(player, {0, 100, 160, Facing::south});
+        tw.advance(40s);
+        TF_CHECK(creature.get<CreatureState>()->state == AiState::idle);
+        TF_CHECK(!combat.in_combat(player));
+        TF_CHECK(!combat.in_combat(creature));
     }
 }
 

@@ -164,6 +164,8 @@ private:
     // creature_ai.cpp
     void update_ai(Creature& creature, CreatureState& state, float dt);
     bool is_asleep(Creature& creature, CreatureState& state);
+    void check_threat(Creature& creature, CreatureState& state);
+    void attacked_by(Creature& creature, CreatureState& state, Entity& attacker);
     void check_aggro(Creature& creature, CreatureState& state);
     void update_idle(Creature& creature, CreatureState& state, float dt);
     void update_combat(Creature& creature, CreatureState& state, float dt);
