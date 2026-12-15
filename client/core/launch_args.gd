@@ -30,8 +30,16 @@ var play_seconds := 0.0
 var play_directory := ""
 var play_account := ""
 var play_character := {}
-## "full", or "zone" to only look around the starting zone.
+## "full", "zone" to only look around the starting zone, or "group" to play
+## with the other clients (dev/group_player.gd).
 var play_mode := "full"
+## With --play-mode=group: who we are (A, B or C) and the folder where the
+## clients wait for each other.
+var play_role := ""
+var play_sync := ""
+## "click", as a player, or "protocol" to also ask the server directly (to
+## rehearse a game whose clicks do not attack yet).
+var play_attack := "click"
 var quit_after_seconds := 0.0
 var mute := false
 var has_window_position := false
@@ -52,6 +60,9 @@ static func parse(args: PackedStringArray, env_password: String = "") -> LaunchA
 	if result.play_seconds > 0.0 and (result.play_directory.is_empty() or result.play_account.is_empty()
 			or result.play_character.is_empty() or env_password.is_empty()):
 		result.errors.append("--play needs --play-out, --play-account, --play-character and %s" % PASSWORD_ENV)
+		result.play_seconds = 0.0
+	if result.play_seconds > 0.0 and result.play_mode == "group" and (result.play_role.is_empty() or result.play_sync.is_empty()):
+		result.errors.append("--play-mode=group needs --play-role and --play-sync")
 		result.play_seconds = 0.0
 	return result
 
@@ -96,10 +107,22 @@ func _parse_one(arg: String) -> void:
 		"--play-character":
 			play_character = _character(name, value)
 		"--play-mode":
-			if value in ["full", "zone"]:
+			if value in ["full", "zone", "group"]:
 				play_mode = value
 			else:
-				errors.append("--play-mode needs full or zone")
+				errors.append("--play-mode needs full, zone or group")
+		"--play-role":
+			if value in ["A", "B", "C"]:
+				play_role = value
+			else:
+				errors.append("--play-role needs A, B or C")
+		"--play-sync":
+			play_sync = _required(name, value)
+		"--play-attack":
+			if value in ["click", "protocol"]:
+				play_attack = value
+			else:
+				errors.append("--play-attack needs click or protocol")
 		"--autowalk":
 			if value.is_valid_float() and value.to_float() > 0.0:
 				autowalk_seconds = value.to_float()

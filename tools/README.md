@@ -4,4 +4,6 @@
 
 - [`art/`](art/): el pipeline del pixel art: render de los `.sprite` a PNG (`build.py`), control de calidad (`checks.py`), hoja de revisión (`review.py`), progreso del catálogo (`catalog.py`) y generadores (`gen_*.py`). Tests: `python -m unittest discover -s tools/art/tests`. Solo necesita Python 3.10 y Pillow.
 
+- `jugar.ps1`: el juego se juega solo y deja capturas e informe ([`bucle-de-calidad.md`](../docs/proceso/bucle-de-calidad.md)). Con `-Multijugador` usa `multijugador.py`, que abre tres clientes a la vez. Tests: `py -m unittest discover -s tools/tests`.
+
 Aquí irán también la importación de tiles a Godot y utilidades de desarrollo.

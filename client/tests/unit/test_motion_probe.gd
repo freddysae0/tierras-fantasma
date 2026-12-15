@@ -70,6 +70,33 @@ func test_a_stop_is_seen() -> void:
 	assert_gte(found["hitches_over_50ms"], 4)
 
 
+## S72: how one of the others was seen to move.
+func test_each_of_the_others_is_followed() -> void:
+	var probe: Node = MotionProbe.new()
+	add_child_autofree(probe)
+	var world := FakeWorld.new()
+	world.kicks = {21: [WOLF, 30.0]}
+	add_child_autofree(world)
+	probe.world_now = func() -> Node: return world
+	while world.frame < 40:
+		await get_tree().process_frame
+	var wolf: Dictionary = probe.others[WOLF]
+	assert_eq([wolf["jumps"], wolf["longest_stop_ms"]], [1, 0.0])
+	assert_gt(float(wolf["worst_jump"]["pixels"]), 30.0)
+	assert_gt(wolf["pixels"], 30.0)
+	assert_false(probe.others.has(US))
+
+
+func test_a_stop_in_the_middle_of_a_walk_is_seen_but_not_the_one_after_it() -> void:
+	var probe: Node = MotionProbe.new()
+	autofree(probe)
+	var world := FakeWorld.new()
+	autofree(world)
+	for moved in [4.0, 0.0, 0.0, 0.0, 4.0, 0.0, 0.0, 0.0, 0.0, 0.0]:
+		probe._compare(world, WOLF, Vector2(moved, 0), 0.1)
+	assert_almost_eq(float(probe.others[WOLF]["longest_stop_ms"]), 300.0, 0.1)
+
+
 func _without_art(type: int, template_id: int, title: String, art: String, put_on: bool) -> bool:
 	var f := WorldSession.creature(900, template_id, 5.0, 5.0)
 	f.merge({"type": type, "name": title}, true)
