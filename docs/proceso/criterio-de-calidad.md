@@ -34,6 +34,20 @@ Esta parte concreta las reglas, no las amplía. Si choca con la tabla de arriba,
 - **Falla si:** sale un hueco, una textura vacía o una figura provisional.
 - **No vale como prueba:** que no haya errores. Si falta el arte, el cliente dibuja una figura provisional (`mob_sprite.gd`, `lpc_character.gd`) y sigue como si nada.
 
+#### Estándar de arte por pieza
+
+Aplicar los apartados pertinentes de la [guía LPC](../arte/guia-de-arte.md) y registrar por ruta o familia homogénea qué se ha visto. Identificar las excepciones por ID, acción, dirección y fotograma cuando proceda.
+
+| Prueba | Criterio para aprobar |
+|---|---|
+| A1 · Integridad | El ID carga la pieza prevista. Dimensiones, pivote y celdas coinciden con el lector. Sin recortes, píxeles de otra celda ni capas ausentes. |
+| A2 · Lectura | A escala de juego sobre suelo claro y oscuro se distinguen silueta, orientación y rasgo propio del PNJ o criatura. Los iconos de funciones distintas se diferencian entre sí. |
+| A3 · Coherencia | Comparar junto a un personaje LPC. Perspectiva, escala, luz superior, paleta y sombras concuerdan. Sin ruido, desenfoque ni piezas flotantes. |
+| A4 · Movimiento | Ver dos ciclos a velocidad de juego en cada dirección y avanzar cuadro a cuadro, incluido el cierre. Sin saltos de pivote, patinaje, parpadeos ni pausas accidentales. Comprobar también entrada, impacto y pose final en acciones de una sola ejecución. |
+| A5 · Composición | Repetir tiles en 3 × 3 y mezclar variantes y bordes. Sin costuras. Probar capas, marcos con texto y efectos sobre el mundo sin ocultar información necesaria. |
+
+Anotar prueba, defecto y tamaño según ODD. Un retoque local reproducible es pequeño. Una corrección que requiere coordinar varias fases y conservar contexto es grande. Corregir en la fuente, regenerar y volver a revisar también las piezas que comparten generador. El verificador devuelve cada fallo con su prueba. Repetir hasta que apruebe. Una hoja estática deja pendiente la fluidez y la comprobación en juego.
+
 ### Q4 · Nivel de las criaturas
 - **Cómo:** comparar el nivel de las criaturas que aparecen en las 8 zonas iniciales con el rango de su zona en `server/data/s17_zones/zones.json` (hoy, 1-10).
 - **Falla si:** alguna criatura está fuera de ese rango. Los PNJ de servicio (vendedores, postas, sanadores) no cuentan: tienen nivel alto a propósito.
