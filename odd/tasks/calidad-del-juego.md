@@ -84,10 +84,10 @@ Humano y enano se distinguen poco en la creación de personaje. Las rocas salía
 - T2 | S2 | Vueltas del bucle · principal, escritores y verificador | pendiente | commit: —
 - T3 | S3-S6, S19 | Servidor · escritor | hecha, falta verla en el juego | commit: —
 - T8 | S28, S29 | Servidor, corregir lo rechazado · escritor | hecha, pendiente de verificar | commit: —
-- T9 | S30 | Clave por partida en `jugar.ps1` · principal | pendiente | commit: —
+- T9 | S30 | Clave por partida en `jugar.ps1` · principal | hecha, falta verla en una partida | commit: —
 - T10 | S31 | Servidor, golpe fallado · escritor | hecha, pendiente de verificar | commit: —
-- T12 | S33 | Servidor, inmunidad al evadir · escritor | pendiente | commit: —
-- T15 | S36 | Servidor: aspecto de los PNJ · escritor | pendiente | commit: —
+- T12 | S33 | Servidor, inmunidad al evadir · escritor | hecha, pendiente de verificar | commit: —
+- T15 | S36 | Servidor: aspecto de los PNJ · escritor | hecha, pendiente de verificar | commit: —
 - T4 | S7-S11 | Cliente: interfaz y textos · escritor | pendiente | commit: —
 - T5 | S12-S14 | Cliente: movimiento · escritor | pendiente | commit: —
 - T6 | S15-S18, S20, S21 | Cliente: mundo y errores · escritor | pendiente | commit: —
@@ -103,3 +103,4 @@ L6. Verificación de T3 (2026-12-15): S3, S4, S5, S6 y S19 cumplen; Q4 cumple en
 L7. Contradicción en `docs/sistemas/21`, sin resolver: R8 y la línea 97 dicen 4 entradas por tic; la tabla y el código, 30 por segundo. Se sigue el código hasta que decida el autor.
 L8. T8 (2026-12-15): 729 tests del servidor en verde. Vendedora e instructor pasan a (±3, −2) del inicio. S28 obligó a mover una casilla el río de `creatures_fixed_npcs_stay_on_the_near_side_of_a_river`; la comprobación es la misma.
 L9. T10 (2026-12-15): 734 tests del servidor en verde. Una criatura quieta mira su tabla de amenaza en cada tic y reacciona al golpe fallado y a la provocación. Sin medir: el coste de esa consulta en cada tic. (S32 y T11 están en la rama `feature/personajes-en-pantalla`.)
+L10. T12 y T15 (2026-12-15): 743 tests del servidor en verde. La consulta de amenaza de S31 cuesta unos 20-26 µs por tic en Release con las 544 criaturas (0,05 % del tic). Los PNJ del Velo (Brígida, Morgana, Ragnhild) siguen con raza 0 y el cliente los dibuja como orcos: darles raza propia es decisión de lore.
