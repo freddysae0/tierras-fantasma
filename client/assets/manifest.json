@@ -7849,6 +7849,26 @@
   "tags": [],
   "collision": null
  },
+ "icon.field@banner_seal": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "icon.field@banner_veil": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
  "icon.field@bark_salve": {
   "group": "icons",
   "size": [
@@ -7960,6 +7980,16 @@
   "collision": null
  },
  "icon.field@linen_bag": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "icon.field@palisade": {
   "group": "icons",
   "size": [
    32,

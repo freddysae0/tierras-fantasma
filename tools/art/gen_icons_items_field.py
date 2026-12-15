@@ -30,6 +30,50 @@ def bracer(hardened=False):
     return i
 
 
+def palisade():
+    """Pointed stakes of different heights, lashed side by side with two ropes."""
+    i = Icon()
+    for x, top in [(2, 6), (9, 2), (16, 4), (23, 7)]:
+        i.add(poly([(x, top + 6), (x + 3.5, top), (x + 7, top + 6), (x + 7, 30), (x, 30)]),
+              "it_wood", reach=2)
+        i.paint(rect(x + 2, top + 5, 2, 24 - top), "it_wood.4")
+        i.paint(rect(x + 2, top + 4, 1, 8), "it_wood.5")
+    for y in (15, 23):
+        i.add(rect(2, y, 28, 3), "it_linen", reach=1)
+        i.paint(rect(3, y, 26, 1), "it_linen.3")
+        i.paint(rect(3, y + 1, 26, 1), "it_linen.2")
+        for x in (8, 15, 22):
+            i.paint(rect(x, y, 1, 2), "it_linen.0")
+    return i
+
+
+def banner(faction):
+    """The Seal: blue swallowtail, steel pole and the closed ring. The Veil:
+    torn purple cloth, wooden pole with a horn and the rift."""
+    seal = faction == "seal"
+    pole = "it_steel" if seal else "it_wood"
+    i = Icon()
+    i.add(rect(4, 5, 3, 25), pole, reach=1)
+    i.add(rect(3, 5, 26, 3), pole, reach=1)
+    if seal:
+        i.add(ellipse(5.5, 3.5, 2.5), "it_silver", reach=1)
+        cloth = poly([(9, 7), (28, 7), (28, 28), (18.5, 21), (9, 28)])
+        i.add(cloth, "it_blue", reach=2)
+        i.add(ring(18.5, 14.5, 5.5, 3.3) | rect(14, 14, 9, 2), "it_silver",
+              levels=(4, 4, 5, 5), reach=1, outline=False, inner=False)
+    else:
+        i.add(poly([(3, 6), (4, 2), (10, 0), (7, 3), (7, 6)]), "it_bone", reach=1)
+        cloth = poly([(9, 7), (28, 7), (28, 22), (25, 28), (22, 21), (19, 26),
+                      (16, 22), (12, 29), (9, 20)])
+        i.add(cloth, "it_veil", reach=2)
+        i.add(poly([(19, 8), (23, 13), (21, 15), (23, 17), (18, 23), (16, 17),
+                    (14, 15), (17, 13), (15, 10)]), "it_veil_glow",
+              levels=(3, 4, 4, 5), reach=1, outline=False, inner=False)
+        i.add(poly([(19, 10), (21, 13), (19, 15), (21, 17), (18, 21), (18, 17),
+                    (16, 15), (18, 13)]), "it_otherworld", flat=5, outline=False, inner=False)
+    return i
+
+
 def build(writer, only=""):
     if not ("icon.field".startswith(only) or only.startswith("icon.field")):
         return
@@ -145,3 +189,7 @@ def build(writer, only=""):
     i.add(line([(17, 15), (25, 5)], 3), "it_wood")
     i.add(poly([(15, 14), (8, 12), (5, 6), (12, 7)]), "it_leaf")
     save("bark_salve", i)
+
+    save("palisade", palisade())
+    save("banner_seal", banner("seal"))
+    save("banner_veil", banner("veil"))
