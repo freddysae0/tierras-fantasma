@@ -81,6 +81,14 @@ static func walk_row(protocol_facing: int) -> int:
 	return {0: 2, 1: 1, 2: 3, 3: 0}[protocol_facing]
 
 
+## The smallest sheets include creatures just four pixels tall.
+func water_depth() -> int:
+	if _sprite == null:
+		return 1
+	var cell := _sprite.texture.get_width() / COLUMNS
+	return maxi(1, (cell - 24) / 8)
+
+
 func set_dead(value: bool) -> void:
 	if value != (_action == Action.DEATH):
 		_start(Action.DEATH if value else Action.WALK)

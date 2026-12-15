@@ -29,6 +29,7 @@ var quest_marker: Array = []
 var swimming := false
 ## Height of the body hidden under the water, in pixels.
 const SUBMERGE_PX := 14
+var _water_depth := SUBMERGE_PX
 var _clip := Control.new()
 ## Under the mouse or targeted: the name shows its title (<Banquera>) and a
 ## gathering node shows its name at all (set by the world every frame).
@@ -204,6 +205,8 @@ func apply_creature_template(t: Dictionary) -> void:
 			_preview.modulate = Color(0.75, 0.85, 1.0, 0.7)
 	elif _preview is MobSprite:
 		(_preview as MobSprite).setup(fields["template_id"], sprite_key)
+		if swimming:
+			_update_waterline()
 	else:
 		return
 	_base_name = t["name"]
@@ -250,10 +253,17 @@ func set_swimming(on: bool) -> void:
 	if on == swimming:
 		return
 	swimming = on
-	_clip.size.y = 128 - (SUBMERGE_PX if on else 0)
+	_update_waterline()
 	if _preview is LpcCharacter:
 		(_preview as LpcCharacter).anim_speed = 0.5 if on else 1.0
 	queue_redraw()
+
+
+func _update_waterline() -> void:
+	_water_depth = SUBMERGE_PX
+	if _preview is MobSprite:
+		_water_depth = mini(SUBMERGE_PX, (_preview as MobSprite).water_depth())
+	_clip.size.y = 128 - (_water_depth if swimming else 0)
 
 
 func set_quest_marker(marker: Array) -> void:
@@ -267,8 +277,8 @@ func _draw() -> void:
 		var t := Time.get_ticks_msec() / 300.0
 		for i in 2:
 			var grow := fmod(t + i * 0.5, 1.0)
-			draw_arc(Vector2(0, -SUBMERGE_PX + 1), 9.0 + grow * 6.0, PI * 0.05, PI * 0.95, 12, Color(0.85, 0.95, 1.0, 0.7 * (1.0 - grow)), 1.0)
-			draw_arc(Vector2(0, -SUBMERGE_PX + 1), 9.0 + grow * 6.0, PI * 1.05, PI * 1.95, 12, Color(0.85, 0.95, 1.0, 0.35 * (1.0 - grow)), 1.0)
+			draw_arc(Vector2(0, -_water_depth + 1), 9.0 + grow * 6.0, PI * 0.05, PI * 0.95, 12, Color(0.85, 0.95, 1.0, 0.7 * (1.0 - grow)), 1.0)
+			draw_arc(Vector2(0, -_water_depth + 1), 9.0 + grow * 6.0, PI * 1.05, PI * 1.95, 12, Color(0.85, 0.95, 1.0, 0.35 * (1.0 - grow)), 1.0)
 	if not quest_marker.is_empty():
 		var font: Font = UiTheme.title_font() if UiTheme.title_font() != null else ThemeDB.fallback_font
 		draw_string(font, Vector2(-6, -70), quest_marker[0], HORIZONTAL_ALIGNMENT_CENTER, 12, UiTheme.size("font_title"), UiTheme.color(quest_marker[1]))

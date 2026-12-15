@@ -149,3 +149,21 @@ func test_creatures_use_real_art_before_the_query_returns() -> void:
 			assert_eq(mob._sprite.texture.resource_path.get_file(), expected + ".png")
 		mob.setup(entry, "mob.hare")
 		assert_eq(mob._sprite.texture.resource_path.get_file(), "mob.hare.png")
+
+
+func test_small_swimmers_keep_their_heads_above_water() -> void:
+	for entry in [13, 14]:
+		var view := EntityView.new()
+		add_child_autofree(view)
+		view.setup({"type": Opcodes.ObjectType.OBJECT_CREATURE, "template_id": entry, "guid": entry,
+			"x": 0, "y": 0, "facing": 0, "name": "", "faction": 0}, false)
+		view.set_swimming(true)
+		var mob := view._preview as MobSprite
+		var sheet := mob._sprite.texture.get_image()
+		var visible_height := int(view._clip.size.y - mob.position.y - mob._sprite.position.y)
+		for row in 4:
+			for col in 4:
+				var crop := sheet.get_region(Rect2i(col * 32, row * 32, 32, visible_height))
+				assert_gte(crop.get_used_rect().size.y, 3)
+		view.set_swimming(false)
+		assert_eq(view._clip.size.y, 128.0)
