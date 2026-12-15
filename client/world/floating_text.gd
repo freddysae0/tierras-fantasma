@@ -7,6 +7,10 @@ const RISE := 24.0
 
 const GROUP := "combat_texts"
 
+## How far from its way the messages of the interface have pushed it, in
+## pixels (NamePlacer). Below them it waits: it does not rise into them again.
+var pushed := 0.0
+
 var _age := 0.0
 
 
@@ -40,6 +44,8 @@ func _make_room() -> void:
 	others.sort_custom(func(a: FloatingText, b: FloatingText) -> bool: return a.position.y > b.position.y)
 	var placed: Array[FloatingText] = [self]
 	for other: FloatingText in others:
+		if other.pushed > 0.0:
+			continue  # under the messages it cannot go up: NamePlacer puts it aside
 		for below in placed:
 			if other.get_rect().intersects(below.get_rect()):
 				other.position.y = below.position.y - other.size.y - 1.0  # just touching, rounding makes them overlap
@@ -54,7 +60,8 @@ func text_rect() -> Rect2:
 
 func _process(delta: float) -> void:
 	_age += delta
-	position.y -= RISE * delta / SECONDS
+	if pushed <= 0.0:
+		position.y -= RISE * delta / SECONDS
 	modulate.a = clampf(1.0 - _age / SECONDS, 0.0, 1.0)
 	if _age >= SECONDS:
 		queue_free()

@@ -1,5 +1,6 @@
 {
- "notes": "Tamaño de cada dibujo, en píxeles: [alto desde los pies, ancho]. El alto es el mayor de andar, atacar y recibir un golpe en las cuatro direcciones, para que el nombre no tape la cabeza ni se mueva con el dibujo; el ancho, el mayor al andar. Las variantes (mob.wolf@white) usan el de su base. test_world_names.gd lo compara con las hojas.",
+ "notes": "Tamaño de cada dibujo, en píxeles: [alto desde los pies, ancho]. El alto es el mayor de andar, atacar y recibir un golpe en las cuatro direcciones, para que el nombre no tape la cabeza ni se mueva con el dibujo; el ancho, el mayor al andar. Las variantes (mob.wolf@white) usan el de su base. test_world_names.gd lo compara con las hojas. people: criaturas con cuerpo de persona; en el agua se hunden tanto como un personaje.",
+ "people": ["mob.cultist", "mob.draugr", "mob.giant", "mob.highwayman", "mob.kobold", "mob.wraith"],
  "mobs": {
   "mob.basilisk": [28, 46], "mob.bat": [16, 18], "mob.bear": [73, 80], "mob.black_dog": [34, 52], "mob.boar": [32, 52],
   "mob.bog_wisp": [17, 14], "mob.crab": [16, 25], "mob.crow": [23, 23], "mob.cultist": [56, 40], "mob.deer": [47, 44],

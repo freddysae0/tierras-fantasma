@@ -26,6 +26,7 @@ func follow(death: DeathController, look: Dictionary) -> void:
 		_body = EntityView.new()
 		_body.setup(look.merged({"x": at.x, "y": at.y}, true), true)
 		_body.name = "OwnCorpse"
+		_body.water_at = view.water_at
 		_body.set_label_visible(false)
 		_body.set_dead(true, true)
 		view.entities.add_child(_body)

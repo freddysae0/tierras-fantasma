@@ -72,7 +72,7 @@ func _tooltip() -> String:
 		lines.append(tr("ITEM_ARMOR").format({"value": _template["armor"]}))
 	if int(_template["damage_max"]) > 0:
 		lines.append(tr("ITEM_DAMAGE").format({"min": _template["damage_min"], "max": _template["damage_max"],
-			"speed": "%.1f" % (int(_template["weapon_speed_ms"]) / 1000.0)}))
+			"speed": UiKit.decimal(int(_template["weapon_speed_ms"]) / 1000.0, 1)}))
 	for s in _template["stats"]:
 		lines.append(tr("ITEM_STAT").format({"value": s["value"], "stat": tr(STAT_KEYS.get(int(s["type"]), "ITEM_STAT_ATTACK"))}))
 	var max_durability := int(_instance.get("max_durability", 0))

@@ -43,6 +43,7 @@ var _autowalk_left := 0.0
 ## frozen by a GM: no movement inputs at all.
 var _travelling := false
 var _frozen := false
+var _was_corpse := false
 
 
 func _ready() -> void:
@@ -67,7 +68,7 @@ func _ready() -> void:
 	death = DeathController.new(Game.world)
 	death.state_changed.connect(_on_death_state)
 	death.released.connect(_on_moved_by_death)
-	death.resurrected.connect(_on_moved_by_death)
+	death.resurrected.connect(_on_resurrected)
 	loot = LootController.new(Game.world)
 	loot.lootable_changed.connect(func(guid: int, can: bool) -> void:
 		var e: EntityView = view.views.get(guid)
@@ -203,10 +204,23 @@ func _on_teleport(f: Dictionary) -> void:
 	Log.info("world.teleported", {"cause": Opcodes.TeleportCause.find_key(f["cause"]), "map_id": f["map_id"]})
 
 
-## To the graveyard as a ghost, or where we come back to life.
+## To the graveyard as a ghost, or to another map.
 func _on_moved_by_death(at: Vector2, map_id: int) -> void:
 	_on_teleport({"map_id": map_id, "x": at.x, "y": at.y, "facing": player.facing if player != null else 0,
 		"cause": Opcodes.TeleportCause.TELEPORT_SERVER})
+
+
+## Back to life, nearly always where our spirit is. The server may say it with
+## inputs of ours still waiting, so this is a correction and not a teleport:
+## taking us there at once threw us one or two steps back, and then forward.
+func _on_resurrected(at: Vector2, map_id: int) -> void:
+	if player == null or map_id != view.map_id:
+		_on_moved_by_death(at, map_id)
+		return
+	player.settle(at)
+	if player.last_correction > LocalPlayer.SMOOTH_CORRECTION_LIMIT:
+		_route.clear()  # it started somewhere else
+	Log.info("player.resurrected", {"correction": snappedf(player.last_correction, 0.01), "pending": player.pending.size()})
 
 
 func _on_move_ack(fields: Dictionary) -> void:
@@ -235,6 +249,8 @@ func _process(delta: float) -> void:
 	hud.map_window.player_position = player.position
 	view.hovered_guid = _entity_at(view.get_global_mouse_position() / TerrainData.TILE_PIXELS)
 	view.target_guid = hud.target_frame.guid
+	view.notices = hud.errors.taken_area()
+	view.usual_notices = hud.errors.usual_area()
 	_update_status()
 
 
@@ -330,6 +346,9 @@ func _on_creature_template(entry: int) -> void:
 
 
 func _on_death_state(state: DeathController.State) -> void:
+	if _was_corpse and player != null:
+		player.forget_inputs()
+	_was_corpse = state == DeathController.State.DEAD
 	Log.info("player.death_state", {"state": DeathController.State.find_key(state)})
 	_show_death_state()
 	if state != DeathController.State.ALIVE:
@@ -403,12 +422,12 @@ func _update_status() -> void:
 	hud.loading.visible = loading and not _ready_logged
 	var size := TerrainData.CHUNK_SIZE
 	Game.debug_info = {
-		"pos": "%.2f, %.2f" % [player.position.x, player.position.y],
+		"pos": "%s · %s" % [UiKit.decimal(player.position.x, 2), UiKit.decimal(player.position.y, 2)],
 		"chunk": "%d, %d" % [floori(player.position.x / size), floori(player.position.y / size)],
 		"chunks": "%d (+%d)" % [view.chunks.size(), view.pending_chunks()],
 		"entities": str(view.views.size()),
 		"corrections": str(player.corrections),
-		"build_ms": "%.2f" % view.last_build_ms,
+		"build_ms": UiKit.decimal(view.last_build_ms, 2),
 	}
 	if not loading and not _ready_logged:
 		_ready_logged = true

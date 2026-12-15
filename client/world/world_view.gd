@@ -26,6 +26,10 @@ var last_build_ms := 0.0
 ## Unit under the mouse and our target: their names always show, with title.
 var hovered_guid := 0
 var target_guid := 0
+## Where the messages of the interface are on screen, and where they come out
+## (ErrorText): names and combat texts keep away from there.
+var notices := Rect2()
+var usual_notices := Rect2()
 
 var _build_queue: Array[ChunkView] = []
 var _textures := TextureQueue.new()
@@ -151,6 +155,7 @@ func create_entity(fields: Dictionary, local: bool) -> EntityView:
 	destroy_entity(fields["guid"])
 	var view := EntityView.new()
 	view.setup(fields, local, not local)
+	view.water_at = water_at
 	entities.add_child(view)
 	views[fields["guid"]] = view
 	if local:
@@ -240,5 +245,16 @@ func _put_art_on(budget: int) -> void:
 ## Names over the heads and numbers of the fight, each in a free place.
 func _place_names() -> void:
 	var seen := get_viewport_rect().size / camera.zoom
-	NamePlacer.place(views, hovered_guid, target_guid, Rect2(camera.get_screen_center_position() - seen / 2.0, seen),
-		get_tree().get_nodes_in_group(FloatingText.GROUP))
+	# The camera itself does not know until later in the frame that we have moved.
+	var eye := camera.get_parent() as Node2D
+	var screen := Rect2((eye.position if eye != null else Vector2.ZERO) - seen / 2.0, seen)
+	NamePlacer.place(views, hovered_guid, target_guid, screen, get_tree().get_nodes_in_group(FloatingText.GROUP),
+		_in_world(notices, screen), _in_world(usual_notices, screen))
+
+
+## Something on screen, in pixels of the world; a bit bigger, because whoever
+## is walking moves again before the frame is drawn.
+func _in_world(on_screen: Rect2, screen: Rect2) -> Rect2:
+	if not on_screen.has_area():
+		return Rect2()
+	return Rect2(screen.position + on_screen.position / camera.zoom, on_screen.size / camera.zoom).grow(3.0)

@@ -26,6 +26,7 @@ var walked := 0.0
 var _cycle_pixels := 1.0
 ## Width and height of its drawing; zero without art.
 var body_size := Vector2.ZERO
+var _is_person := false
 
 
 static func initial_art(template_id: int) -> String:
@@ -47,6 +48,7 @@ func setup(template_id: int, sprite_key: String = "") -> void:
 	_sprite = null
 	_fallback = null
 	body_size = Vector2.ZERO
+	_is_person = false
 	var art: String = art_for(sprite_key) if sprite_key != "" else initial_art(template_id)
 	var path := MOBS_DIR.path_join(art + ".png")
 	if art != "" and ResourceLoader.exists(path):
@@ -59,6 +61,7 @@ func setup(template_id: int, sprite_key: String = "") -> void:
 		_sprite.position = Vector2(-cell.x / 2, -cell.y + 4)
 		_cycle_pixels = WalkCycle.pixels_for(art, int(cell.x))
 		body_size = BodySize.of_mob(art, int(cell.x))
+		_is_person = BodySize.is_person(art)
 		add_child(_sprite)
 	else:
 		_fallback = CharacterPreview.new()
@@ -96,10 +99,13 @@ static func walk_row(protocol_facing: int) -> int:
 	return {0: 2, 1: 1, 2: 3, 3: 0}[protocol_facing]
 
 
-## The smallest sheets include creatures just four pixels tall.
+## Pixels under the water where you swim: those with the body of a person, as
+## one. The smallest sheets include creatures just four pixels tall.
 func water_depth() -> int:
 	if _sprite == null:
 		return 1
+	if _is_person:
+		return EntityView.SUBMERGE_PX
 	var cell := _sprite.texture.get_width() / COLUMNS
 	return maxi(1, (cell - 24) / 8)
 
