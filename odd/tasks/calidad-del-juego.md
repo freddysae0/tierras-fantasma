@@ -19,6 +19,8 @@ S5. Q1 · PNJ en el agua. Gonzalo el de las Postas aparece nadando (prueba3, 038
     Aceptación: ningún PNJ de las 8 zonas iniciales aparece en agua ni en casilla no transitable, y se puede llegar andando hasta él.
 S6. Q1 · Pase al reino perdido. El authserver apunta `TICKET_OK` y el cliente no recibe la respuesta en 10 s (zonas1/zona-2, 07:53:33).
     Aceptación: causa demostrada. Si está en el servidor, corregida, y 200 ciclos seguidos de registro, login, reinos y pase responden todos. Si no está ahí, la prueba que lo descarta.
+S19. Q1 · Animales de tierra en el agua. Liebre, Rata y Jabalí aparecen o pasean sumergidos y solo se ve el círculo del agua (zonas1/zona-8, última `zone`).
+    Aceptación: las criaturas de tierra ni aparecen ni pasean por el agua en las 8 zonas iniciales. Perseguir a un jugador que nada sigue como diga `docs/sistemas/08`.
 
 ### Cliente
 S7. Q2 · Tema de la interfaz. Dentro del mundo, los controles bajo `CanvasLayer` no reciben el tema de la raíz: otra fuente, sin márgenes, y de ahí solapes y ventanas que no caben.
@@ -45,6 +47,8 @@ S17. Q1 · Experiencia. La barra no cambia al ganar experiencia, solo al volver 
     Aceptación: se actualiza con cada `SMSG_XP_GAINED`, que ya trae el total.
 S18. Q1 · Errores al salir del mundo. `null::has_chunk` al cambiar de pantalla (`world_controller.gd:58`), 85 objetos y 22 recursos sin liberar.
     Aceptación: ningún `ERROR` ni `WARNING` de Godot en una partida que entra, sale y vuelve a entrar.
+S20. Q1 · Nivel propio. Al subir a nivel 2, la barra dice "Nivel 2" y el marco sigue diciendo 1 (zonas1/zona-4).
+    Aceptación: el marco y las demás ventanas cambian de nivel al subir, sin volver a entrar.
 
 ### Arte (Codex, en `calidad-arte.md`)
 Humano y enano se distinguen poco en la creación de personaje. Las rocas salían como figura provisional gris: Codex ya lo tiene corregido sin commit en `world_object_view.gd`.
@@ -52,12 +56,13 @@ Humano y enano se distinguen poco en la creación de personaje. Las rocas salía
 ## Tasks
 - T1 | S1 | Piloto automático, entorno aislado, proceso y orden `/jugar` · principal | hecha | commit: cc5b22a
 - T2 | S2 | Vueltas del bucle · principal, escritores y verificador | pendiente | commit: —
-- T3 | S3-S6 | Servidor · escritor | pendiente | commit: —
+- T3 | S3-S6, S19 | Servidor · escritor | pendiente | commit: —
 - T4 | S7-S11 | Cliente: interfaz y textos · escritor | pendiente | commit: —
 - T5 | S12-S14 | Cliente: movimiento · escritor | pendiente | commit: —
-- T6 | S15-S18 | Cliente: mundo y errores · escritor | pendiente | commit: —
+- T6 | S15-S18, S20 | Cliente: mundo y errores · escritor | pendiente | commit: —
 
 ## Log
 L1. Petición original, palabra por palabra: "Mira, tienes una herramienta dentro de las tools en la carpeta que se llama Shots. Está dentro del archivo del client.ps1. Y básicamente con esto puedes sacar capturas de cada pantalla. Así puedes ver lo que realmente está mal, feo o roto, y lo que realmente está bien. Entonces, la idea sería que tú puedas dar la orden de jugar en cualquier momento, puedas jugar una sesión sin mí y detectar todo lo que está mal. El bucle sería el siguiente: miras las capturas de todo lo que pasó una vez que ya le diste a jugar y estuviste jugando. Luego apuntas cada cosa fea, rota o que esté mal siguiendo el criterio de aceptación. Luego clasificas siguiendo el patrón de diseño ODD, que es el que tenemos en el repo. Básicamente lo que se pueda, o sea, lo pequeño se arregla directo, lo grande se documenta y se arregla mediante SSD. Para arreglar cualquier cosa que veas que esté rota, haces test primero y luego commit pequeño. Luego, el verificador debería volver a mirar. ¿Cumple la vara de medir? Si no, vuelve hacia el punto 1, que sería revisar las capturas. Quiero que te encargues de crear el bucle, el loop. Los criterios de aceptación los tienes arriba, lo acabas de crear tú. Puedes usar mi computadora, todo lo que tú quieras. Y solo vas a parar cuando cumplas con los criterios de aceptación. Ahora, para hacer este trabajo vamos a usar subagentes. Vamos a tener un subagente para el servidor, un subagente para el cliente y uno para el arte. Pero este del arte se va a encargar Codex. Así que tú no te preocupes por ese."
 L2. Línea base (2026-12-15, 1c78bd1): cliente, 122 de 126 tests pasan, 2 fallan (alias de Python de la Microsoft Store; movimiento v2) y 2 pendientes. Los dos fallos se arreglan con `py` y al fusionar `feature/esqueleto-del-cliente`.
 L3. Vuelta 1 (2026-12-15): `prueba3` (3 min, 65 capturas). Q1 no, Q2 no, Q3 no, Q4 a medias (zona humana 1-4), Q5 no, Q6 sí en servidor (2/2). Se trabaja en un worktree porque Codex edita el checkout principal.
+L4. `zonas1` (8 zonas, 45 s cada una): criaturas de nivel 1 a 5 en 7 zonas, dentro de 1-10. Falta Frislanda (enanos): no entró por S6.
