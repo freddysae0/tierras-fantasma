@@ -180,6 +180,36 @@ TF_TEST(creatures_gossip_npc_in_combat_is_busy) {
     TF_CHECK(failure_of(client) == GossipFailure::GOSSIP_FAILED_NPC_BUSY);
 }
 
+// S68: the client paints the name by it, so it has to be what the AI does (R9).
+TF_TEST(creatures_query_says_how_it_treats_players) {
+    Fixture f;
+    auto client = f.tw.connect();
+    f.tw.spawn_player(client);
+    const std::vector<std::pair<std::uint32_t, CreatureDisposition>> expected = {
+        {1, CreatureDisposition::CREATURE_AGGRESSIVE},    // wolf
+        {2, CreatureDisposition::CREATURE_DEFENSIVE},     // boar
+        {3, CreatureDisposition::CREATURE_PASSIVE},       // deer
+        {101, CreatureDisposition::CREATURE_AGGRESSIVE},  // guard
+        {102, CreatureDisposition::CREATURE_DEFENSIVE},   // vendor
+        {120, CreatureDisposition::CREATURE_PASSIVE},     // spirit healer
+        {4242, CreatureDisposition::CREATURE_PASSIVE},    // does not exist
+    };
+    for (const auto& [entry, disposition] : expected) {
+        client.send(Opcode::CMSG_CREATURE_QUERY, [entry = entry](ByteBuffer& b) { b.write_u32(entry); });
+        f.tw.tick();
+        auto reply = client.expect(Opcode::SMSG_CREATURE_QUERY_RESPONSE);
+        TF_CHECK(reply.has_value());
+        if (!reply) continue;
+        ByteBuffer b(std::span(reply->payload.data()));
+        TF_CHECK_EQ(b.read_u32().value_or(0), entry);
+        b.read_u8();                                                     // found
+        b.read_string(), b.read_string(), b.read_u8(), b.read_string();  // name, subname, type, family
+        b.read_u8(), b.read_string(), b.read_f32(), b.read_u32();        // rank, sprite_key, combat_radius, npc_flags
+        TF_CHECK_EQ(int(b.read_u8().value_or(0xFF)), int(disposition));
+        TF_CHECK_EQ(b.remaining(), 0u);
+    }
+}
+
 TF_TEST(creatures_query_returns_the_template) {
     Fixture f;
     auto client = f.tw.connect();

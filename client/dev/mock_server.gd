@@ -53,6 +53,8 @@ const VIEW_CHUNKS := 1  # chunks around the player's chunk that the client gets
 const VIEW_RADIUS := 40.0  # tiles: entities closer than this are visible
 ## Wandering creatures and a fake player, so the world is not empty.
 var npcs: Array[Dictionary] = []
+## Whether the land around is contested: elsewhere players do not fight (17).
+var contested := true
 var next_npc_guid := 1000000
 var next_message_id := 1
 ## The battle cycle of the mock: three Breaches on the front.
@@ -72,6 +74,7 @@ const RESPAWN_TICKS := 300
 const XP_PER_LEVEL := 400
 const EXPLORATION_XP := 60
 const BATTLE_MIN_LEVEL := 10
+const PVP_MIN_LEVEL := 10
 ## What the trainer teaches to warriors (06), as in trainers.json: spell_id -> copper.
 const TRAINER_SPELLS := {1002: 90, 1003: 250, 1004: 490, 1005: 810, 1006: 1210, 1007: 1690, 1008: 3610}
 const FILTER := ["mierda", "puta", "joder"]
@@ -840,10 +843,10 @@ func _inventory_request(opcode: int, f: Dictionary, conn: Dictionary) -> Array:
 
 func _attack_start(f: Dictionary, conn: Dictionary) -> Array:
 	var npc := _npc(f["target_guid"])
-	if not conn.has("character") or npc.is_empty() or npc["type"] != Opcodes.ObjectType.OBJECT_CREATURE:
-		return [[Opcodes.SMSG_ATTACK_SWING_ERROR, {"reason": Opcodes.AttackSwingError.SWING_CANT_ATTACK}]]
 	if npc.get("dead", false):
 		return [[Opcodes.SMSG_ATTACK_SWING_ERROR, {"reason": Opcodes.AttackSwingError.SWING_DEAD_TARGET}]]
+	if not conn.has("character") or not _can_attack(conn["character"], npc):
+		return [[Opcodes.SMSG_ATTACK_SWING_ERROR, {"reason": Opcodes.AttackSwingError.SWING_CANT_ATTACK}]]
 	var me: int = conn["character"]["guid"]
 	conn["attacking"] = npc["guid"]
 	conn["next_swing"] = conn.get("tick", 0)  # the first swing waits for range, not for the timer
@@ -853,6 +856,16 @@ func _attack_start(f: Dictionary, conn: Dictionary) -> Array:
 		conn["in_combat"] = true
 		replies.append([Opcodes.SMSG_COMBAT_STATE, {"in_combat": 1}])
 	return replies
+
+
+## The same rules as Combat::can_attack in the server (05, decision 28).
+func _can_attack(c: Dictionary, npc: Dictionary) -> bool:
+	if npc.is_empty() or npc["type"] == Opcodes.ObjectType.OBJECT_GAMEOBJECT:
+		return false
+	var allowed: bool = GameData.faction_of(c["race_id"]) != GameData.faction_of(npc["race_id"])
+	if npc["type"] == Opcodes.ObjectType.OBJECT_PLAYER:
+		allowed = allowed and contested and mini(c["level"], npc["level"]) >= PVP_MIN_LEVEL
+	return allowed
 
 
 func _attack_stop(conn: Dictionary) -> Array:
@@ -928,6 +941,12 @@ func _creature_died(conn: Dictionary, npc: Dictionary) -> Array:
 	npc["dead"] = true
 	npc["fighting"] = 0
 	npc["respawn_at"] = conn["tick"] + RESPAWN_TICKS
+	if npc["type"] == Opcodes.ObjectType.OBJECT_PLAYER:  # no loot nor experience
+		conn["attacking"] = 0
+		conn["in_combat"] = false
+		return [[Opcodes.SMSG_ATTACK_STOP, {"attacker_guid": c["guid"], "victim_guid": npc["guid"]}],
+			[Opcodes.SMSG_UNIT_DIED, {"guid": npc["guid"], "killer_guid": c["guid"]}],
+			[Opcodes.SMSG_COMBAT_STATE, {"in_combat": 0}]]
 	npc["loot"] = {"loot_id": npc["guid"] % 100000 + conn["tick"], "money": 37 + npc["level"] * 11,
 		"items": [{"loot_slot": 0, "entry": 104, "count": 2, "state": Opcodes.LootSlotState.LOOT_SLOT_AVAILABLE}]}
 	conn["attacking"] = 0
@@ -944,12 +963,13 @@ func _creature_died(conn: Dictionary, npc: Dictionary) -> Array:
 # --- Creatures (08), loot (12), death (07) ------------------------------------
 
 func _creature_template(entry: int) -> Dictionary:
-	var known := {1: ["Jabalí", "mob.boar", 0], 2: ["Lobo gris", "mob.wolf", 1],
-		3: ["Hermano Anselmo", "npc/trainer_seal", 0], 4: ["Mercadera Inés", "npc/vendor_seal", 0]}
+	var defensive := Opcodes.CreatureDisposition.CREATURE_DEFENSIVE
+	var known := {1: ["Jabalí", "mob.boar", 0, defensive], 2: ["Lobo gris", "mob.wolf", 1, Opcodes.CreatureDisposition.CREATURE_AGGRESSIVE],
+		3: ["Hermano Anselmo", "npc/trainer_seal", 0, defensive], 4: ["Mercadera Inés", "npc/vendor_seal", 0, defensive]}
 	var t := {"entry": entry, "found": 0, "name": "", "subname": "", "creature_type": 0, "family": "", "rank": 0,
-		"sprite_key": "", "combat_radius": 0.5, "npc_flags": 0}
+		"sprite_key": "", "combat_radius": 0.5, "npc_flags": 0, "disposition": Opcodes.CreatureDisposition.CREATURE_PASSIVE}
 	if known.has(entry):
-		t.merge({"found": 1, "name": known[entry][0], "sprite_key": known[entry][1], "rank": known[entry][2], "family": "beast" if entry <= 2 else ""}, true)
+		t.merge({"found": 1, "name": known[entry][0], "sprite_key": known[entry][1], "rank": known[entry][2], "disposition": known[entry][3], "family": "beast" if entry <= 2 else ""}, true)
 	return t
 
 
@@ -1107,7 +1127,7 @@ func _cast(f: Dictionary, conn: Dictionary) -> Array:
 	conn["gcd_tick"] = conn.get("tick", 0) + 30
 	if info["target_type"] == "ENEMY":
 		var target := _npc(f["target_guid"])
-		if target.is_empty() or target.get("dead", false):
+		if target.get("dead", false) or not _can_attack(c, target):
 			return fail.call(Opcodes.SpellFailReason.SPELL_FAILED_BAD_TARGET)
 		if Vector2(c["x"], c["y"]).distance_to(Vector2(target["x"], target["y"])) > maxf(1.6, float(info["range"]) + 0.5):
 			return fail.call(Opcodes.SpellFailReason.SPELL_FAILED_OUT_OF_RANGE)

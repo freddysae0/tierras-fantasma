@@ -7,6 +7,7 @@
 // that causes it; the system refuses to start if there is any.
 #pragma once
 
+#include "common/opcodes.hpp"
 #include "game/core/contracts/s08_creatures.hpp"
 #include "game/core/contracts/s22_terrain.hpp"
 #include "game/core/game_events.hpp"
@@ -47,6 +48,15 @@ struct CreatureTemplate {
 
     bool is_guard() const { return has_extra_flag(info, CreatureFlagExtra::guard); }
     CreatureFactionCode faction_code() const { return static_cast<CreatureFactionCode>(info.template_faction); }
+    // Whether it attacks whoever comes close (R9): guards and hostile creatures,
+    // if their AI is aggressive. The AI and the client's colours both ask this.
+    bool attacks_first() const {
+        return ai_type == AiType::aggressive && (is_guard() || faction_code() == CreatureFactionCode::hostile);
+    }
+    CreatureDisposition disposition() const {
+        if (ai_type == AiType::passive) return CreatureDisposition::CREATURE_PASSIVE;
+        return attacks_first() ? CreatureDisposition::CREATURE_AGGRESSIVE : CreatureDisposition::CREATURE_DEFENSIVE;
+    }
 };
 
 struct RankModifier {

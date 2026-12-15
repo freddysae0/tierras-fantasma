@@ -46,7 +46,7 @@ struct Fixture {
     void advance(std::int64_t seconds) { *clock += seconds; }
 
     static json reg(const std::string& user, const std::string& pass = kPassword, const std::string& email = "") {
-        json body{{"username", user},       {"password", pass},       {"client_version", 1},
+        json body{{"username", user},       {"password", pass},       {"client_version", kProtocolVersion},
                   {"age_confirmed", true},  {"privacy_version", "1"}, {"rules_version", "1"}};
         if (!email.empty()) body["email"] = email;
         return body;
@@ -56,7 +56,7 @@ struct Fixture {
         return service->register_account(reg(user, pass, email), ip).body.value("result", std::string());
     }
     json logon(const std::string& user, const std::string& pass = kPassword, const std::string& ip = kIp) {
-        return service->logon({{"username", user}, {"password", pass}, {"client_version", 1}}, ip).body;
+        return service->logon({{"username", user}, {"password", pass}, {"client_version", kProtocolVersion}}, ip).body;
     }
     std::string token(const std::string& user, const std::string& pass = kPassword) {
         return logon(user, pass).value("session_token", std::string());
@@ -96,7 +96,7 @@ std::string capture_log(log::Level level, const std::function<void()>& fn) {
 TF_TEST(auth_register_requirements) {
     Fixture f;
     // R4: without the age declaration or with old versions -> terms required.
-    auto no_terms = json{{"username", "aldara"}, {"password", kPassword}, {"client_version", 1}};
+    auto no_terms = json{{"username", "aldara"}, {"password", kPassword}, {"client_version", kProtocolVersion}};
     TF_CHECK_EQ(result_of(f.service->register_account(no_terms, kIp).body), std::string("REGISTER_TERMS_REQUIRED"));
     auto old_policy = Fixture::reg("aldara");
     old_policy["privacy_version"] = "0";

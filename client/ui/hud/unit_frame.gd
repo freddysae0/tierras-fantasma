@@ -1,7 +1,8 @@
 class_name UnitFrame
 extends Control
 ## Player or target frame (WoW layout, our art): round portrait with the
-## level, name in the faction colour, health bar and class resource bar.
+## level, name, health bar and class resource bar. Ours has the colour of our
+## faction; the target's, the one of its name in the world (UnitRelation).
 
 ## Width without counting a long name, and the widest it can get.
 const MIN_WIDTH := 170.0
@@ -60,12 +61,16 @@ func _show_texts() -> void:
 	if u.is_empty() or not is_inside_tree():
 		return
 	_name.text = u["name"]
-	_name.modulate = UiTheme.faction_color(u["faction"])
+	_name.modulate = _color_of(u)
 	_health_text.text = "%d / %d" % [u["health"], u["health_max"]]
 	var name_width := _name.get_theme_font("font").get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.size("font_small")).x
 	size.x = clampf(ceilf(name_width) + TEXT_X + 6, MIN_WIDTH, MAX_WIDTH)
 	_name.size = Vector2(size.x - TEXT_X - 6, 12)
 	_health_text.size = Vector2(size.x - TEXT_X - 6, HEALTH_BAR.size.y)
+
+
+func _color_of(u: Dictionary) -> Color:
+	return UiTheme.faction_color(u["faction"]) if guid == state.my_guid else UnitRelation.color(u["relation"])
 
 
 static func _portrait_center() -> Vector2:
@@ -91,7 +96,7 @@ func _draw() -> void:
 	draw_style_box(UiTheme.panel_style(), Rect2(Vector2(diameter / 2, 4), Vector2(size.x - diameter / 2, 40)))
 	var center := _portrait_center()
 	draw_circle(center, diameter / 2 + 1, UiTheme.color("panel_border_light"))
-	draw_circle(center, diameter / 2 - 1, UiTheme.faction_color(u["faction"]).darkened(0.55))
+	draw_circle(center, diameter / 2 - 1, _color_of(u).darkened(0.55))
 	portrait.position = center - portrait.size / 2
 	var path: String = u.get("portrait_path", "")
 	_portrait = load(path) if path != "" and ResourceLoader.exists(path) else null

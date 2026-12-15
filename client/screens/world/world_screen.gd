@@ -13,6 +13,7 @@ var view := WorldView.new()
 var player: LocalPlayer
 var player_view: EntityView
 var my_guid := 0
+var my_faction := 0
 var units: UnitState
 var chat: ChatController
 var battle: BattleController
@@ -48,6 +49,8 @@ var _was_corpse := false
 
 func _ready() -> void:
 	my_guid = int(Game.session.get("character", {}).get("guid", 0))
+	# Who is around may arrive before our own character, who says it too.
+	my_faction = GameData.faction_of(int(Game.session.get("character", {}).get("race_id", 0)))
 	view.name = "WorldView"
 	add_child(view)
 	_world = Game.world
@@ -61,7 +64,7 @@ func _ready() -> void:
 	inventory = InventoryState.new(Game.world)
 	combat = CombatController.new(Game.world, my_guid)
 	combat.damage.connect(_on_damage)
-	combat.swing_error.connect(hud.errors.show_message)
+	combat.swing_error.connect(_on_attack_refused)
 	combat.combat_changed.connect(func(on: bool) -> void: hud.set_in_combat(on))
 	creatures = CreatureCache.new(Game.world)
 	creatures.arrived.connect(_on_creature_template)
@@ -85,6 +88,7 @@ func _ready() -> void:
 	hud.setup_inventory(inventory)
 	hud.setup_death_and_loot(death, loot, gossip)
 	spells = SpellState.new(Game.world, my_guid)
+	spells.attack_refused.connect(_on_attack_refused)
 	hud.setup_spells(spells, func(spell_id: int) -> void: spells.cast(spell_id, hud.target_frame.guid))
 	quests = QuestController.new(Game.world)
 	quests.giver_status_changed.connect(func(guid: int, status: int) -> void:
@@ -172,7 +176,12 @@ func _on_object_created(fields: Dictionary) -> void:
 			entity.apply_creature_template(template)
 		if loot.lootable.has(fields["guid"]):
 			entity.set_lootable(true)
+	_refresh_relation(entity)
 	if local:
+		if my_faction != fields["faction"]:
+			my_faction = fields["faction"]
+			for other: EntityView in view.views.values():
+				_refresh_relation(other)
 		player_view = entity
 		player = LocalPlayer.new(Vector2(fields["x"], fields["y"]), fields["speed"], fields["facing"])
 		player.is_walkable = view.is_walkable
@@ -180,6 +189,13 @@ func _on_object_created(fields: Dictionary) -> void:
 		player.send = func(opcode: int, f: Dictionary, channel: int) -> void: _world.send_fields(opcode, f, channel)
 		hud.player_frame.setup(units, my_guid)
 		_show_death_state()  # we can enter the world dead or as a ghost
+
+
+## Friend or enemy: in the world, on the maps and in its frame.
+func _refresh_relation(e: EntityView) -> void:
+	var of_creature: bool = e.fields["type"] in [Opcodes.ObjectType.OBJECT_CREATURE, Opcodes.ObjectType.OBJECT_NPC]
+	e.relation = UnitRelation.of(e.fields, my_faction, creatures.get_template(e.fields["template_id"]) if of_creature else {})
+	units.set_relation(e.guid, e.relation)
 
 
 func _on_object_destroyed(guid: int) -> void:
@@ -302,7 +318,8 @@ func _set_target(guid: int) -> void:
 	combat.select(guid)
 
 
-## Right click on a creature attacks it (as in WoW); on anyone else, selects.
+## Right click (as in WoW) attacks enemies and neutral creatures, talks to our
+## NPCs and only selects anyone else. Whether we can attack, the server says.
 func _right_click(at: Vector2) -> void:
 	var clicked := _entity_at(at)
 	if clicked == 0:
@@ -314,17 +331,30 @@ func _right_click(at: Vector2) -> void:
 			loot.open(clicked)
 		else:
 			hud.errors.show_message("LOOT_TOO_FAR")
+	elif e.relation in [UnitRelation.Kind.HOSTILE, UnitRelation.Kind.NEUTRAL]:
+		if e.dead or e.ghost or death.state != DeathController.State.ALIVE:
+			_set_target(clicked)
+		else:
+			hud.set_target(clicked)
+			combat.attack(clicked)
 	elif type == Opcodes.ObjectType.OBJECT_NPC:
 		_set_target(clicked)
 		if quests.is_quest_giver(clicked):
 			quests.hello(clicked)
 		else:
 			gossip.hello(clicked)  # also vendors, trainers and the spirit healer as a ghost
-	elif type == Opcodes.ObjectType.OBJECT_CREATURE and not e.dead and death.state == DeathController.State.ALIVE:
-		hud.set_target(clicked)
-		combat.attack(clicked)
 	else:
 		_set_target(clicked)
+
+
+## The server does not say which rule forbids it: for a living enemy player, we
+## tell the ones of fights between players (05, decision 28).
+func _on_attack_refused(text_key: String) -> void:
+	var e: EntityView = view.views.get(hud.target_frame.guid)
+	if text_key in ["SWING_CANT_ATTACK", "SPELL_FAILED_BAD_TARGET"] and e != null and not e.dead and not e.ghost \
+			and e.fields["type"] == Opcodes.ObjectType.OBJECT_PLAYER and e.relation == UnitRelation.Kind.HOSTILE:
+		text_key = "COMBAT_CANT_ATTACK_PLAYER"
+	hud.errors.show_message(text_key)
 
 
 ## The window that goes with a gossip option (the server also gets the choice).
@@ -343,6 +373,7 @@ func _on_creature_template(entry: int) -> void:
 		var e: EntityView = view.views[guid]
 		if (e.fields["type"] == Opcodes.ObjectType.OBJECT_CREATURE or e.fields["type"] == Opcodes.ObjectType.OBJECT_NPC) and e.fields["template_id"] == entry:
 			e.apply_creature_template(creatures.get_template(entry))
+			_refresh_relation(e)
 
 
 func _on_death_state(state: DeathController.State) -> void:

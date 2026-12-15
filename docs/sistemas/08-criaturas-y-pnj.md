@@ -78,7 +78,7 @@ R5. La salud, el maná, la armadura, el poder de ataque y el daño de una instan
 R6. Al morir una criatura, su `spawn_id` recibe un temporizador de reaparición (`respawn_secs` de la regla o de la plantilla, o el valor por defecto de su rango); no reaparece antes aunque su trozo se descargue y se vuelva a cargar.
 R7. Los temporizadores de élite rara, rara y jefe se guardan en `characters.creature_respawn` y sobreviven a un reinicio; en un apagado ordenado se guardan también todos los de más de 60 s.
 R8. Si al vencer el temporizador hay un jugador a menos de 2 casillas del punto de aparición, se retrasa 10 s, hasta 3 veces.
-R9. Una criatura agresiva entra en combate con el jugador que entra en su radio de agresión (05, R17) y con quien la ataque; una defensiva, solo con quien la ataque; una pasiva nunca ataca y huye si recibe daño.
+R9. Una criatura agresiva entra en combate con el jugador que entra en su radio de agresión (05, R17) y con quien la ataque; una defensiva, solo con quien la ataque; una pasiva nunca ataca y huye si recibe daño. Solo atacan primero las agresivas `HOSTILE` y los guardias (`CreatureTemplate::attacks_first`). El servidor se lo dice al cliente en `disposition`, y de ahí sale el color del nombre ([`cliente.md`](../arquitectura/cliente.md)).
 R10. Una criatura en combate persigue a su objetivo (el primero de su tabla de amenaza según 05) con ruta A\* limitada a 1.024 nodos; si no hay ruta, evade.
 R11. Una criatura evade si se aleja más de `leash_radius` del punto donde empezó el combate, si pasa 10 s persiguiendo sin hacer ni recibir daño, o si no tiene ruta; al evadir borra su tabla de amenaza y el derecho de botín, es inmune a todo, vuelve a su punto a ×1,5 de velocidad y llega con la salud y el maná al máximo.
 R12. Al entrar en combate, las criaturas de su misma `assist_group` a `assist_radius` o menos, y todas las de su manada, entran en combate con el mismo objetivo.
@@ -175,7 +175,7 @@ Las instancias vivas (posición, salud, tabla de amenaza, estado de IA) son **es
 | Opcode | Dirección | Estado de sesión | Contenido | Validación del servidor |
 |---|---|---|---|---|
 | `CMSG_CREATURE_QUERY` | cliente → servidor | `in_world` | `entry` | La plantilla existe y el jugador ha recibido alguna vez una criatura con ella en esta sesión; límite 20 por segundo |
-| `SMSG_CREATURE_QUERY_RESPONSE` | servidor → cliente | — | `entry`, `name_key`, `subname_key`, `type`, `family`, `rank`, `sprite_key`, `combat_radius`, `npc_flags` | — (el cliente lo guarda en caché por versión de contenido) |
+| `SMSG_CREATURE_QUERY_RESPONSE` | servidor → cliente | — | `entry`, `name_key`, `subname_key`, `type`, `family`, `rank`, `sprite_key`, `combat_radius`, `npc_flags`, `disposition` (`CREATURE_PASSIVE`, `CREATURE_DEFENSIVE`, `CREATURE_AGGRESSIVE`: ataca primero) | — (el cliente lo guarda en caché por versión de contenido) |
 | `SMSG_MONSTER_MOVE` | servidor → cliente | — | `guid`, posición de salida, lista de puntos, `speed`, `start_time_ms` | — (a los que la ven; el cliente interpola por la ruta) |
 | `SMSG_AI_REACTION` | servidor → cliente | — | `guid`, `reaction` (`AGGRO`, `FLEE`, `EVADE`, `CALL_HELP`) | — (para el "!" y los avisos) |
 | `SMSG_CREATURE_TEXT` | servidor → cliente | — | `guid`, `text_key`, `type` | — (a los que la oyen según `14-chat.md`) |

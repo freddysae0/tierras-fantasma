@@ -42,6 +42,15 @@
         "AI_REACTION_EVADE",
         "AI_REACTION_CALL_HELP"
       ]
+    },
+    "CreatureDisposition": {
+      "type": "u8",
+      "doc": "Cómo trata una criatura a quien se le acerca (R9): huye y nunca pega, solo se defiende o ataca primero. El cliente la usa para el color del nombre.",
+      "values": [
+        "CREATURE_PASSIVE",
+        "CREATURE_DEFENSIVE",
+        "CREATURE_AGGRESSIVE"
+      ]
     }
   },
   "opcodes": [
@@ -70,9 +79,10 @@
         { "name": "rank", "type": "u8" },
         { "name": "sprite_key", "type": "string" },
         { "name": "combat_radius", "type": "f32" },
-        { "name": "npc_flags", "type": "u32" }
+        { "name": "npc_flags", "type": "u32" },
+        { "name": "disposition", "type": "u8", "enum": "CreatureDisposition" }
       ],
-      "doc": "Plantilla de una criatura. found = 0 si no existe (el resto va vacío). rank: 0 normal, 1 élite, 2 élite rara, 3 jefe, 4 rara (marco del retrato). creature_type: 0 bestia, 1 humanoide, 2 no muerto, 3 espíritu, 4 elemental, 5 gigante, 6 bicho."
+      "doc": "Plantilla de una criatura. found = 0 si no existe (el resto va vacío). rank: 0 normal, 1 élite, 2 élite rara, 3 jefe, 4 rara (marco del retrato). creature_type: 0 bestia, 1 humanoide, 2 no muerto, 3 espíritu, 4 elemental, 5 gigante, 6 bicho. disposition: CREATURE_AGGRESSIVE solo si ataca primero."
     },
     {
       "opcode": "0x0802",

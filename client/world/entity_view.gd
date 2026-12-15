@@ -45,6 +45,12 @@ var _health_known := false
 var lootable := false
 var _loot_sparkle: LootSparkle
 var ghost := false
+## What it is to us (the world screen knows): the colour of its name.
+var relation := UnitRelation.Kind.NONE:
+	set(kind):
+		relation = kind
+		if _name_label != null:
+			_name_label.modulate = UnitRelation.color(kind)
 const GHOST_TINT := Color(0.75, 0.85, 1.0, 0.85)
 ## The dead: darker than the living, but still with their own colours. That they
 ## lie on the ground is what tells them apart.
@@ -141,8 +147,7 @@ func setup(create_fields: Dictionary, local: bool, deferred: bool = false) -> vo
 	move_label(0.0)
 	# Names go above every body, not behind the next character (y-sort).
 	_name_label.z_index = 50
-	var faction: int = create_fields["faction"]
-	_name_label.modulate = UiKit.FACTION_COLORS.get(faction, Color(1.0, 0.9, 0.5))
+	_name_label.modulate = UnitRelation.color(relation)
 	add_child(_name_label)
 	_base_name = create_fields["name"]
 	_refresh_label()

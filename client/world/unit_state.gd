@@ -12,7 +12,7 @@ signal xp_gained(amount: int, source: int)
 
 ## power_type values of the server (03): 0 none, 1 mana, 2 rage, 3 energy, 4 focus.
 const POWER_NONE := 0
-var units := {}  # guid -> {name, level, faction, type, health, health_max, power_type, power, power_max}
+var units := {}  # guid -> {name, level, faction, relation, type, health, health_max, power_type, power, power_max}
 var my_guid := 0
 var level := 1
 var xp := 0
@@ -54,8 +54,15 @@ func add_unit(fields: Dictionary) -> void:
 		var body := "female" if fields.get("body_type", 0) == 1 else "male"
 		portrait_path = "res://assets/icons/icon.race@%s_%s.png" % [race.code, body]
 	units[fields["guid"]] = {"portrait_path": portrait_path, "name": fields["name"], "level": fields["level"], "faction": fields["faction"],
-		"type": fields["type"], "health": 1, "health_max": 1, "power_type": POWER_NONE, "power": 0, "power_max": 0}
+		"relation": UnitRelation.Kind.NONE, "type": fields["type"], "health": 1, "health_max": 1, "power_type": POWER_NONE, "power": 0, "power_max": 0}
 	unit_changed.emit(fields["guid"])
+
+
+## What a unit is to us (UnitRelation).
+func set_relation(guid: int, relation: UnitRelation.Kind) -> void:
+	if units.has(guid) and units[guid]["relation"] != relation:
+		units[guid]["relation"] = relation
+		unit_changed.emit(guid)
 
 
 func remove_unit(guid: int) -> void:

@@ -141,16 +141,21 @@ func _paint(area: Rect2i, loaded: Dictionary) -> void:
 		_painted[at] = Image.create_from_data(size, size, false, Image.FORMAT_RGBA8, pixels.to_byte_array())
 
 
+## The units in sight, with the place of each one in the map ("at").
+func dots() -> Array[Dictionary]:
+	var found: Array[Dictionary] = UnitDots.of(view) if view != null else ([] as Array[Dictionary])
+	for dot in found:
+		dot["at"] = (MAP_SIZE / 2 - player_position).round() + dot["tiles"]
+	return found
+
+
 func _draw_map() -> void:
 	_canvas.draw_rect(Rect2(Vector2.ZERO, MAP_SIZE), Color(0, 0, 0, 0.6))
 	# Centre the map on the player.
 	var offset := (MAP_SIZE / 2 - player_position).round()
 	for at: Vector2i in _tiles:
 		_canvas.draw_texture(_tiles[at], offset + Vector2(at * TerrainData.CHUNK_SIZE))
-	if view != null:
-		for guid in view.views:
-			var e: EntityView = view.views[guid]
-			var p := offset + e.tile_position()
-			_canvas.draw_circle(p, 1.5, UiTheme.faction_color(e.fields["faction"]))
+	for dot in dots():
+		UnitDots.draw(_canvas, dot["at"], dot)
 	_canvas.draw_circle(MAP_SIZE / 2, 3, Color.WHITE)
 	_canvas.draw_string(get_theme_default_font(), Vector2(MAP_SIZE.x / 2 - 3, 12), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.size("font"), UiTheme.color("gold"))
