@@ -63,9 +63,9 @@ def fall_over(p: Puppet, s: State, settle: bool = True, degrees: float = 88, upr
         return
     side = -1.0 if s.facing == "right" else 1.0
     angle = ease(min(1.0, t)) * math.radians(degrees) * side
-    if upright and s.facing in ("front", "back"):
-        # a standing body seen from the front falls backwards: it fits its cell
-        tip = abs(angle) * (1.0 if s.facing == "front" else -1.0)   # away from the viewer
+    if upright:
+        # Pitch upright bodies along their length so side views also lie flat.
+        tip = abs(angle) * (1.0 if s.facing != "back" else -1.0)   # away from the viewer
         p.transform(lambda q: rot_x(q, tip))
     else:
         p.transform(lambda q: rot_y(q, angle))
@@ -84,6 +84,8 @@ def fall_over(p: Puppet, s: State, settle: bool = True, degrees: float = 88, upr
         k = ease(min(1.0, t))
         bx, by = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
         bw, bl = (max(xs) - min(xs)) / 2, (max(ys) - min(ys)) / 2
+        if upright and s.facing in ("left", "right"):
+            hy += (max(hy, bl * 0.8) - hy) * k
         p.shadow = (cx + (bx - cx) * k, cy + (by - cy) * k, hx + (max(hx, bw * 0.8) - hx) * k, hy)
 
 
@@ -154,7 +156,7 @@ def quadruped(q: Quad, s: State, extras=None) -> Puppet:
     m = q.mats
     L, H = q.length, q.height
     fb = s.facing in ("front", "back")
-    bob = q.bob * (1.6 if fb else 1.0) * abs(math.sin(s.phase * 2)) if s.anim == "walk" else 0.0
+    bob = q.bob * (1.6 if fb else 1.0) * abs(math.cos(s.phase)) if s.anim == "walk" else 0.0
     lunge = s.lunge
     # the body leans and moves with the attack
     body_y = lunge * 3.0
@@ -292,6 +294,7 @@ class Humanoid:
     mats: dict = field(default_factory=lambda: {"skin": "skin", "torso": "torso", "arm": "torso",
                                                  "hand": "skin", "leg": "leg", "foot": "foot",
                                                  "head": "skin"})
+    eye_size: int = 1
     eye: str = "mob_dark.0"
     eye_shut: str = "mob_dark.2"
     weapon_hand: int = 1        # 1 = right hand
@@ -379,7 +382,7 @@ def humanoid(h: Humanoid, s: State, dress=None) -> Puppet:
     joints["head"] = head
     for side in (-1, 1):
         e = on_sphere(head, h.head_r, (side * 0.38, 0.85, -0.05))
-        eye(p, s, e, h.eye, h.eye_shut)
+        eye(p, s, e, h.eye, h.eye_shut, h.eye_size)
 
     if dress:
         dress(p, s, joints)
