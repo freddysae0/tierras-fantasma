@@ -177,8 +177,8 @@ Humano y enano se distinguen poco en la creación de personaje. Las rocas salía
 - T22 | S56-S58 | Cliente: chat, dinero y orilla · escritor, en `personajes-en-pantalla` | hecha, pendiente de verificar | commit: 7ffff41, 3658408
 - T23 | S59 | Arte: iconos de los suministros · escritor, en `nombres-en-el-mundo` | hecha, pendiente de verificar | commit: f3592bc
 - T24 | S60 | Servidor: instructores sin menú · principal, en `nombres-en-el-mundo` | hecha y verificada | commit: e25a1e2
-- T25 | S61-S66 | Cliente: avisos, resurrección, vendedor, agua y medidas · escritor, en `personajes-en-pantalla` | hecha, pendiente de verificar | commit: 235e27a, a3c169f, 6c1431a, d835ba1
-- T26 | S67 | Cliente: hueco entre textos de combate · principal | hecha, pendiente de verificar | commit: en el mismo cambio
+- T25 | S61-S66 | Cliente: avisos, resurrección, vendedor, agua y medidas · escritor, en `personajes-en-pantalla` | hecha y verificada | commit: 235e27a, a3c169f, 6c1431a, d835ba1
+- T26 | S67 | Cliente: hueco entre textos de combate · principal | hecha y verificada | commit: en el mismo cambio
 - T27 | S68, S69 | Servidor, protocolo y cliente: color por relación y ataque a jugadores · escritor, en `nombres-en-el-mundo` | en marcha | commit: —
 - T28 | S72 | Herramienta: partida con varios clientes · escritor, en `personajes-en-pantalla` | en marcha | commit: —
 - T29 | S70, S71 | Partida multijugador con T27 y T28 juntos, y arreglar lo que salga | pendiente | commit: —
@@ -213,3 +213,4 @@ L26. Verificación del cliente (2aca054), partida propia de 10 min: Q1, Q3, Q4 y
 L27. Con T25 dentro (c2e01f4): cliente 328 tests (326 pasan, 2 pendientes), servidor 100 %, arte 58/58. Partida de 601 s: 157 capturas miradas, 13 muertes y 7 victorias, 0 problemas, 0 saltos, 0 correcciones, 13 resurrecciones con corrección 0,0 y un parón de 67 ms al volver a la selección. Sale S67.
 L28. Verificación del servidor (3b4afe8): S60 cumple; Q6 cumple (770 tests pasan, 0 fallan); Q1 y Q4 cumplen en la parte de servidor. Corregido el texto de CMSG_TRAINER_LIST, que decía 5 casillas.
 L29. Petición de la persona (2026-12-15): probar el multijugador (facciones opuestas que se atacan, jugadores que se ven en el mundo y en el mapa) y nombres en rojo, amarillo y verde. Al leer el código: `world_screen.gd` solo ataca a `OBJECT_CREATURE`, así que el clic derecho sobre un jugador enemigo no hace nada; el nombre se pinta por facción y el protocolo no dice si una criatura es agresiva. Un jugador enemigo va en rojo aunque la zona no permita atacarlo.
+L30. Verificación del cliente (f3b1d0a), dos partidas propias de 10 min: S61-S67 cumplen; S21, S39, S45 y S50, esta vez dentro del juego, también. Q1-Q6 cumplen en la misma versión; Q5 con reserva: 30 parones de 50-87 ms en una de las dos partidas, los 10 peores siendo ánima, probablemente por la ruta larga que calcula el piloto (no demostrado). Hueco menor: ningún test detecta que `_put_art_on` ignore el presupuesto. No cubre el multijugador (S68-S72), que se pidió después.
