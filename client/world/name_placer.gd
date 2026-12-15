@@ -103,6 +103,7 @@ static func _place_texts(texts: Array, names: Array[Rect2], people: Array[Rect2]
 	# From the lowest, the newest one: the older ones make room for it.
 	texts.sort_custom(func(a: FloatingText, b: FloatingText) -> bool: return a.position.y > b.position.y)
 	var taken := names + _only_real([notices])
+	var wider: Array[Rect2] = []  # the texts already placed, with the gap at their sides
 	for text: FloatingText in texts:
 		var rect := text.text_rect()
 		var push := _push_out(rect, text.pushed, notices)
@@ -120,11 +121,13 @@ static func _place_texts(texts: Array, names: Array[Rect2], people: Array[Rect2]
 			var shift := _aside(rect, taken + people)
 			text.position.x += shift
 			rect.position.x += shift
-		var free := _lifted(rect, taken)
+		var free := _lifted(rect, taken + wider)
 		if free != rect:
 			text.position.y += free.position.y - rect.position.y
 			text.pushed = 0.0  # another text or a name sent it there
 		taken.append(free)
+		# A pixel less, so the one that _aside has just moved stays in its row.
+		wider.append(free.grow_individual(ASIDE_GAP - 1.0, 0.0, ASIDE_GAP - 1.0, 0.0))
 
 
 ## How far from its way a text has to be so the messages do not cover it, now

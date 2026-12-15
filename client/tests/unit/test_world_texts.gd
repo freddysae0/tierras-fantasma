@@ -53,3 +53,20 @@ func test_no_text_in_the_world_is_left_with_the_engines_font() -> void:
 	assert_gt(labels.size(), 1)
 	for label: Label in labels:
 		assert_ne(label.get_theme_font("font"), ThemeDB.fallback_font, label.text)
+
+
+## Two misses in a row, of two wolves side by side: "Fallo" "Fallo" read "FalloFallo".
+func test_two_texts_side_by_side_do_not_read_as_one() -> void:
+	var parent: Node = screen.view.entities
+	for gap: float in [-1.0, 0.0, 3.0, 20.0]:
+		var one := FloatingText.spawn(parent, Vector2(200, 200), "Fallo", Color.WHITE)
+		var other := FloatingText.spawn(parent, Vector2(200, 200), "Fallo", Color.WHITE)
+		one.position = Vector2(200, 200)
+		other.position = Vector2(200 + one.text_rect().size.x + gap, 198)
+		NamePlacer.place({}, 0, 0, Rect2(0, 0, 960, 540), [one, other])
+		var a := one.text_rect()
+		var b := other.text_rect()
+		var same_row := a.position.y < b.end.y and b.position.y < a.end.y
+		assert_eq(same_row, gap == 20.0, "with %s pixels between them" % gap)
+		one.free()
+		other.free()
