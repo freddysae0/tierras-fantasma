@@ -274,6 +274,7 @@ func _walk_around() -> void:
 
 func _swim() -> void:
 	var target := _find_tile(func(x: int, y: int) -> bool: return _world().view.is_water(x, y), 45)
+	probe.forget()  # the search is ours, not the game's
 	if target == Vector2.INF:
 		step("no_water_nearby")
 		return
@@ -555,6 +556,8 @@ func shot(label: String) -> void:
 		if not _known_problems.has(id):  # the first capture where it shows
 			_known_problems[id] = true
 			report["ui_problems"].append(found)
+	probe.forget()  # reading every text takes time too
+	probe.doing = label
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(out_directory.path_join(file))
@@ -563,6 +566,7 @@ func shot(label: String) -> void:
 
 
 func step(what: String, fields: Dictionary = {}) -> void:
+	probe.doing = what
 	report["steps"].append(fields.merged({"at": _clock(), "step": what}))
 	Log.info("play.step", fields.merged({"step": what}))
 

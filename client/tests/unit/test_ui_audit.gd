@@ -30,6 +30,17 @@ func test_a_key_without_translation() -> void:
 	assert_has(await _kinds_for(_label("LOGIN_SUBMIT")), "raw_key")
 
 
+func test_a_dotted_key_without_translation() -> void:
+	assert_has(await _kinds_for(_label("gossip.greeting.default")), "raw_key")
+	assert_does_not_have(await _kinds_for(_label("Fin... y sigue.")), "raw_key")
+
+
+func test_a_character_the_font_cannot_draw() -> void:
+	var l := _label("Nivel 1 \u0001")
+	l.add_theme_font_override("font", FontFile.new())
+	assert_has(await _kinds_for(l), "no_glyph")
+
+
 func test_an_unfilled_placeholder() -> void:
 	assert_has(await _kinds_for(_label("Hola, {name}")), "placeholder")
 

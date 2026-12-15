@@ -4,7 +4,7 @@ extends RefCounted
 ## English or showing their key. Used by AutoPlayer. Never exported.
 ## It helps to look at the captures; it does not replace looking at them.
 
-const KEY_PATTERN := "\\b[A-Z][A-Z0-9]*(_[A-Z0-9]+)+\\b"
+const KEY_PATTERN := "\\b[A-Z][A-Z0-9]*(_[A-Z0-9]+)+\\b|\\b[a-z]+(\\.[a-z_]+){2,}\\b"  # LOGIN_SUBMIT, gossip.option.vendor
 const PLACEHOLDER_PATTERN := "\\{[a-z_]+\\}"
 ## Words that give away an English text (and Godot's names for the keys).
 const ENGLISH_PATTERN := "(?i)\\b(the|you|your|with|not found|cancel|close|accept|please|confirm|escape|space|shift|enter|up|down|left|right|unknown|level|quest|health|attack|error:)\\b"
@@ -25,6 +25,8 @@ static func audit(root: Window) -> Array:
 		for kind in regexes:
 			if regexes[kind].search(text) != null:
 				found.append(_problem(kind, control, text))
+		if has_missing_glyph(control, text):
+			found.append(_problem("no_glyph", control, text))
 		if is_cut(control, text):
 			found.append(_problem("cut", control, text))
 		if control.get_viewport() == root and not screen.grow(1.0).encloses(rect) and not _scrolls(control):
@@ -37,6 +39,16 @@ static func audit(root: Window) -> Array:
 			if texts[i][3] == texts[j][3] and (texts[i][2] as Rect2).grow(-1.0).intersects((texts[j][2] as Rect2).grow(-1.0)):
 				found.append(_problem("overlap", texts[i][0], "%s <> %s" % [texts[i][1], texts[j][1]]))
 	return found
+
+
+## A character that no font of the control can draw: a box on screen.
+static func has_missing_glyph(control: Control, text: String) -> bool:
+	var font := control.get_theme_font("normal_font" if control is RichTextLabel else "font")
+	for i in text.length():
+		var code := text.unicode_at(i)
+		if code > 32 and not font.has_char(code):
+			return true
+	return false
 
 
 ## The text does not fit in its control.

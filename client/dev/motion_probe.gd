@@ -11,7 +11,8 @@ const JUMP_MIN_PIXELS := 6.0
 const TELEPORT_TILES := 5.0  # further than this is a teleport, not a jerk
 
 var frames := 0
-var hitches: Array[float] = []
+var hitches := []  # [ms, what the player was doing]
+var doing := ""  # set by AutoPlayer
 var walking_frames := 0
 ## Frames in which we walk but our character is drawn in the same place.
 var still_frames := 0
@@ -42,7 +43,7 @@ func sample(world: Node) -> void:
 		var frame_ms := (now - _last_usec) / 1000.0
 		frames += 1
 		if frame_ms > HITCH_MS:
-			hitches.append(snappedf(frame_ms, 0.1))
+			hitches.append([snappedf(frame_ms, 0.1), doing])
 		for guid in positions:
 			if _previous.has(guid):
 				_compare(world, guid, positions[guid] - _previous[guid], frame_ms / 1000.0)
@@ -70,8 +71,7 @@ func _compare(world: Node, guid: int, moved: Vector2, seconds: float) -> void:
 
 
 func summary() -> Dictionary:
-	hitches.sort()
-	hitches.reverse()
+	hitches.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	return {"frames": frames, "hitches_over_50ms": hitches.size(), "worst_hitches_ms": hitches.slice(0, 10),
 		"walking_frames": walking_frames, "still_frames_while_walking": still_frames,
 		"backward_frames": backward_frames, "own_jumps": own_jumps, "others_jumps": others_jumps,
