@@ -9,9 +9,8 @@ the catalog row and the others come out as @name.
 
 Screen layers (fx.mist, fx.rain, fx.snow) repeat without seams: they are
 drawn on a wrapping canvas, and the rain and snow fall exactly one tile in
-their 4 frames, so the loop has no jump. Their pixels are opaque (the only
-translucency allowed is the cast shadow): the client draws the whole layer
-with a lower opacity.
+their 4 frames, so the loop has no jump. Rain and snow are opaque. The mist is
+translucent: the opacity of its three tones is in art/palettes/fx.json.
 """
 
 from __future__ import annotations
@@ -153,25 +152,25 @@ def mist(seed: str) -> list:
         y0 = i * 128 / 5 + r.uniform(-6, 6)  # spread over the height, so no empty strip
         waves = [(r.choice((1, 2)), r.uniform(0, 6.28), r.uniform(2.0, 5.0))]
         swells = [(1, r.uniform(0, 6.28)), (2, r.uniform(0, 6.28))]
-        peak = r.uniform(6.0, 9.0)
+        peak = r.uniform(9.0, 14.0)
         for x in range(128):
             t = x / 128 * 2 * math.pi
             centre = y0 + sum(a * math.sin(k * t + ph) for k, ph, a in waves)
             swell = sum(math.sin(k * t + ph) for k, ph in swells) / 2  # -1 .. 1
-            half = peak * (swell + 0.55) / 1.55
+            half = peak * (swell + 0.8) / 1.8
             if half <= 0.8:
                 continue  # the wisp breaks here
             for y in range(math.floor(centre - half), math.ceil(centre + half) + 1):
                 d = abs(y - centre) / half
                 if d > 1:
                     continue
-                name = "fx_mist.2" if d < 0.3 and half > 3 else "fx_mist.1" if d < 0.7 else "fx_mist.0"
+                name = "fx_mist.2" if d < 0.4 and half > 3 else "fx_mist.1" if d < 0.75 else "fx_mist.0"
                 c.set(x, y, name)
     return [c]
 
 
 def rain() -> list:
-    """Slanted streaks; each one falls 16 px per frame, 64 in the loop."""
+    """Vertical streaks fall exactly one tile per cycle, including the wrap."""
     r = rng("rain")
     drops = [(r.randrange(64), r.randrange(64), r.randrange(3, 6)) for _ in range(22)]
     frames = []
@@ -179,9 +178,8 @@ def rain() -> list:
         c = new(64, 64, wrap=True)
         for x, y, length in drops:
             y0 = y + f * 16
-            x0 = x - f * 4  # wind: 4 px to the left per frame, 16 in the loop
             for i in range(length):
-                c.set(x0 - i // 2, y0 - i, "fx_rain.2" if i == 0 else "fx_rain.1" if i < 3 else "fx_rain.0")
+                c.set(x, y0 - i, "fx_rain.2" if i == 0 else "fx_rain.1" if i < 3 else "fx_rain.0")
         frames.append(c)
     return frames
 

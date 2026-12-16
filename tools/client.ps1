@@ -10,7 +10,7 @@
 
 .NOTES
   check y test no abren ninguna ventana. run abre el juego salvo que pases
-  --headless; shots abre una ventana en el segundo monitor y sin sonido.
+  --headless; shots abre una ventana en el monitor principal y sin sonido.
   Antes de abrir una ventana, pregunta: el autor puede estar usando el PC.
 #>
 # Script simple (sin [CmdletBinding]) a propósito: así los argumentos que no
@@ -50,7 +50,9 @@ switch ($Command) {
     # Importa los recursos y abre el proyecto sin ventana: falla si algo no carga.
     & $Godot --headless --path $Project --import
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    & python (Join-Path $Root 'tools\protocol\gen.py') --check
+    # "py" primero: "python" puede ser el alias de la Microsoft Store.
+    $python = if (Get-Command py -ErrorAction SilentlyContinue) { 'py' } else { 'python' }
+    & $python (Join-Path $Root 'tools\protocol\gen.py') --check
     exit $LASTEXITCODE
   }
   'test' {
@@ -64,13 +66,12 @@ switch ($Command) {
   'shots' {
     $dir = if ($Target) { $Target } else { Join-Path $Project 'build\shots' }
     New-Item -ItemType Directory -Force $dir | Out-Null
-    # En el segundo monitor (si hay), sin sonido, sin quitar el foco y con el
+    # En el monitor principal, sin sonido, sin quitar el foco y con el
     # servidor simulado. El "sin foco" va en un override.cfg temporal, porque
     # Godot no tiene una opción de línea de comandos para eso.
     Add-Type -AssemblyName System.Windows.Forms
-    $screen = [System.Windows.Forms.Screen]::AllScreens | Where-Object { -not $_.Primary } | Select-Object -First 1
-    if (-not $screen) { $screen = [System.Windows.Forms.Screen]::PrimaryScreen }
-    $position = "--window-position=$($screen.Bounds.X + 40),$($screen.Bounds.Y + 40)"
+    $screen = [System.Windows.Forms.Screen]::PrimaryScreen
+    $position = "--window-position=$($screen.Bounds.Right - 1320),$($screen.Bounds.Y + 40)"
     $override = Join-Path $Project 'override.cfg'
     Set-Content -Path $override -Encoding ascii -Value "[display]`nwindow/size/no_focus=true`nwindow/size/window_width_override=1280`nwindow/size/window_height_override=720"
     try {

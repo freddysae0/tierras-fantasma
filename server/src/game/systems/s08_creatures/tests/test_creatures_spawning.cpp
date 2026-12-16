@@ -20,7 +20,7 @@ nlohmann::json read_data(const std::string& name) {
 
 ContentFiles real_files() {
     return {read_data("creature_templates.json"), read_data("creature_ranks.json"), read_data("creature_damage.json"),
-            read_data("gossip_menus.json"), read_data("creature_spawns.json")};
+            read_data("gossip_menus.json"), read_data("creature_spawns.json"), read_data("../s06_spells/trainers.json")};
 }
 
 SpawnPoint point_at(std::uint64_t id, std::uint32_t entry, float x, float y, std::uint32_t respawn_secs = 0) {
@@ -170,6 +170,24 @@ TF_TEST(creatures_spawn_points_are_deterministic_walkable_and_clear_of_graveyard
     f.terrain->world_seed = 43;  // another world, other places
     const auto other = f.service().generate_spawn_points();
     TF_CHECK(other.empty() || other[0].spawn_id != first[0].spawn_id);
+}
+
+// The flight master goes 6 tiles south of the start: beyond a river it would
+// stand on dry land, but nobody could walk up to it.
+TF_TEST(creatures_fixed_npcs_stay_on_the_near_side_of_a_river) {
+    Fixture f;
+    f.terrain->pois = {{1, PoiKind::start_location, 0, 100.5f, 100.5f, 1, Faction::seal, 1}};
+    auto flight_master = [&]() -> Position {
+        for (const auto& p : f.service().generate_spawn_points()) {
+            if (p.entry == 130) return p.position;
+        }
+        return {};
+    };
+    TF_CHECK_EQ(flight_master().x, 100.5f);  // nothing in the way: where it was designed
+    TF_CHECK_EQ(flight_master().y, 106.5f);
+    f.terrain->water = [](float, float y) { return y >= 104.0f && y < 106.0f; };  // 3 tiles away: S28
+    TF_CHECK_EQ(flight_master().x, 100.5f);
+    TF_CHECK_EQ(flight_master().y, 103.5f);
 }
 
 TF_TEST(creatures_populate_on_first_tick) {

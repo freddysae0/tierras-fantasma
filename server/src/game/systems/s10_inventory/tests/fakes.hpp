@@ -15,9 +15,9 @@
 
 namespace tf::s10::test {
 
-// Item templates used by the tests (ids 1001-1100 match the warrior's starting items).
+// Item templates used by the tests (the first four match the warrior's starting items).
 enum Items : std::uint32_t {
-    kSword = 1001, kChest = 1050, kLegs = 1051, kBread = 1100,
+    kSword = 100, kChest = 221, kLegs = 222, kBread = 300,
     kGreatsword = 2001, kShield = 2002, kDagger = 2003, kHelmLevel10 = 2004, kOre = 2005,
     kBag = 2006, kGreenRing = 2007, kPlate = 2008, kRobe = 2009,
 };

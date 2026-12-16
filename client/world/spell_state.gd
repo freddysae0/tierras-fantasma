@@ -8,6 +8,8 @@ signal spellbook_changed
 signal cast_started(spell_id: int, cast_time_ms: int)
 signal cast_ended(spell_id: int, ok: bool)
 signal failed(text_key: String)
+## Instead of failed: the server does not let us attack the target.
+signal attack_refused(text_key: String)
 signal auras_changed(unit_guid: int)
 signal cooldowns_changed
 signal trainer_opened(fields: Dictionary)
@@ -53,7 +55,9 @@ func _init(world_connection: Transport, own_guid: int) -> void:
 		if f["caster_guid"] == my_guid:
 			casting = {}
 			cast_ended.emit(f["spell_id"], false)
-			if f["reason"] != Opcodes.SpellFailReason.SPELL_FAILED_CANCELLED:
+			if f["reason"] == Opcodes.SpellFailReason.SPELL_FAILED_BAD_TARGET and info(f["spell_id"]).get("target_type", "") == "ENEMY":
+				attack_refused.emit("SPELL_FAILED_BAD_TARGET")
+			elif f["reason"] != Opcodes.SpellFailReason.SPELL_FAILED_CANCELLED:
 				failed.emit(Opcodes.SpellFailReason.find_key(f["reason"])))
 	_dispatcher.register(Opcodes.SMSG_COOLDOWN, func(f: Dictionary) -> void:
 		var now := Time.get_ticks_msec()
@@ -69,7 +73,12 @@ func _init(world_connection: Transport, own_guid: int) -> void:
 	_dispatcher.register(Opcodes.SMSG_TRAINER_LIST, func(f: Dictionary) -> void: trainer_opened.emit(f))
 	_dispatcher.register(Opcodes.SMSG_TRAINER_BUY_RESULT, func(f: Dictionary) -> void:
 		trainer_result.emit(Opcodes.TrainerBuyResult.find_key(f["result"]), f["result"] == Opcodes.TrainerBuyResult.TRAINER_BUY_OK))
-	world.packet_received.connect(_dispatcher.dispatch)
+	_dispatcher.listen(world)
+
+
+## Leaving the world: stops listening to the server.
+func close() -> void:
+	_dispatcher.close()
 
 
 ## Spells for the action bar: known, not passive, in the order learnt by level.

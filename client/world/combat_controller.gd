@@ -36,7 +36,12 @@ func _init(world_connection: Transport, own_guid: int) -> void:
 		if f["attacker_guid"] == my_guid:
 			attacking = 0
 		attack_changed.emit(f["attacker_guid"], f["victim_guid"], false))
-	world.packet_received.connect(_dispatcher.dispatch)
+	_dispatcher.listen(world)
+
+
+## Leaving the world: stops listening to the server.
+func close() -> void:
+	_dispatcher.close()
 
 
 ## Selecting only selects (as in WoW): no attack.

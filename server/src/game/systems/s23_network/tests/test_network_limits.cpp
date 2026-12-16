@@ -156,7 +156,7 @@ TF_TEST(net_encryption_required_closes_plain_auth_session) {
     ping(client);  // pings are allowed before encryption
     client.send(Opcode::CMSG_AUTH_SESSION, [&](ByteBuffer& b) {
         b.write_bytes(crypto::from_hex(tw.make_ticket()).value());
-        b.write_u32(1);
+        b.write_u32(kProtocolVersion);
     });
     tw.tick();
     TF_CHECK_EQ(client.count(Opcode::SMSG_PONG), 1u);
@@ -184,7 +184,7 @@ TF_TEST(net_encryption_start_with_valid_proof_installs_the_cipher) {
     // Starting does not consume the ticket: the (encrypted) CMSG_AUTH_SESSION does.
     good.send(Opcode::CMSG_AUTH_SESSION, [&](ByteBuffer& b) {
         b.write_bytes(crypto::from_hex(ticket).value());
-        b.write_u32(1);
+        b.write_u32(kProtocolVersion);
     });
     tw.tick();
     TF_CHECK(good.expect(Opcode::SMSG_AUTH_RESPONSE).has_value());

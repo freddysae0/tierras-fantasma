@@ -2,7 +2,8 @@
 //
 // Content (server/data/s06_spells/):
 //   spells/*.json    spell templates ({"spells": [...], "talents": [...]}), one file per class + racials
-//   trainers.json    class trainers (npc_trainer_spell): what each one teaches and its price
+//   trainers.json    class trainers (npc_trainer_spell): what each one teaches and its price;
+//                    class_id 0 = teaches every class with the class lists (S52)
 //   texts_es.json    names and descriptions of every spell (spell_template_locale, R23)
 #include "common/log.hpp"
 #include "game/core/system.hpp"
@@ -51,7 +52,6 @@ public:
         settings.talent_change_cooldown_ms = static_cast<std::uint32_t>(config.get_int("Spells.TalentChangeCooldownMs", 30000));
         settings.dr_reset_ms = static_cast<std::uint32_t>(config.get_int("Spells.DiminishingResetMs", 18000));
         settings.pvp_max_control_ms = static_cast<std::uint32_t>(config.get_int("Spells.PvpMaxControlMs", 8000));
-        settings.trainer_range = static_cast<std::uint32_t>(config.get_int("Spells.TrainerRange", 5));
         settings.casts_per_second = static_cast<std::uint32_t>(config.get_int("Spells.CastsPerSecond", 10));
         settings.save_aura_min_remaining_ms = static_cast<std::uint32_t>(config.get_int("Spells.SaveAuraMinRemainingMs", 30000));
         settings.random_seed = static_cast<std::uint32_t>(config.get_int("Spells.RandomSeed", 0));

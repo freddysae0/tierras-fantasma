@@ -13,9 +13,6 @@ Spells.DiminishingResetMs = 18000
 # Duración máxima de un control sobre un jugador (R14).
 Spells.PvpMaxControlMs = 8000
 
-# Distancia máxima (casillas) para hablar con el entrenador.
-Spells.TrainerRange = 5
-
 # Límite de CMSG_CAST_SPELL por segundo y sesión (05, R25).
 Spells.CastsPerSecond = 10
 

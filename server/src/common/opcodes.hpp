@@ -5,7 +5,7 @@
 
 namespace tf {
 
-constexpr std::uint32_t kProtocolVersion = 1;
+constexpr std::uint32_t kProtocolVersion = 2;
 
 // Resultado de CMSG_AUTH_LOGON (docs/sistemas/01-cuentas-y-acceso.md, R11-R18). Viaja por nombre en el JSON del authserver HTTPS.
 enum class LogonResult : std::uint8_t {
@@ -297,6 +297,13 @@ enum class AiReaction : std::uint8_t {
     AI_REACTION_FLEE = 1,
     AI_REACTION_EVADE = 2,
     AI_REACTION_CALL_HELP = 3,
+};
+
+// Cómo trata una criatura a quien se le acerca (R9): huye y nunca pega, solo se defiende o ataca primero. El cliente la usa para el color del nombre.
+enum class CreatureDisposition : std::uint8_t {
+    CREATURE_PASSIVE = 0,
+    CREATURE_DEFENSIVE = 1,
+    CREATURE_AGGRESSIVE = 2,
 };
 
 // Motivo de SMSG_INVENTORY_ERROR (10-inventario-y-equipo.md, R25). Los textos para el jugador van en la tabla de textos del cliente.
@@ -961,7 +968,7 @@ enum class Opcode : std::uint16_t {
     SMSG_RESURRECTED = 0x0709,  // worldserver · map_id:u32, x:f32, y:f32, health:u32, power:u32, source:ResurrectSource
     SMSG_DEATH_ACTION_FAILED = 0x070A,  // worldserver · error:DeathActionError, wait_ms:u32
     CMSG_CREATURE_QUERY = 0x0800,  // worldserver · entry:u32
-    SMSG_CREATURE_QUERY_RESPONSE = 0x0801,  // worldserver · entry:u32, found:u8, name:string, subname:string, creature_type:u8, family:string, rank:u8, sprite_key:string, combat_radius:f32, npc_flags:u32
+    SMSG_CREATURE_QUERY_RESPONSE = 0x0801,  // worldserver · entry:u32, found:u8, name:string, subname:string, creature_type:u8, family:string, rank:u8, sprite_key:string, combat_radius:f32, npc_flags:u32, disposition:CreatureDisposition
     SMSG_AI_REACTION = 0x0802,  // worldserver · guid:u64, reaction:AiReaction
     CMSG_GOSSIP_HELLO = 0x0810,  // worldserver · npc_guid:u64
     SMSG_GOSSIP_MENU = 0x0811,  // worldserver · npc_guid:u64, text_key:string, options:[index:u8, action:GossipAction, text_key:string]

@@ -72,7 +72,7 @@ R12. Energía: sube 10 por segundo (monje: 11) de forma continua, dentro y fuera
 R13. Foco: sube 5 por segundo de forma continua; algunas habilidades lo generan (06). Al entrar en el mundo y al resucitar, vale el máximo.
 R14. Ventaja y Temple se guardan en el personaje (no en el objetivo). Si pasan 10 s fuera de combate, se pierde 1 punto cada 2 s.
 R15. La celeridad reduce los tiempos de lanzamiento y el GCD de las habilidades de maná, ira y foco, según [05 · Combate](05-combate.md); no acelera la regeneración de energía ni de foco en v0.1.
-R16. El servidor envía al cliente la salud y el recurso actuales y máximos solo cuando cambian, con el envío por diferencias del worldserver, y como mucho una vez por tic de 2 s para la regeneración (los gastos y daños se envían en el momento).
+R16. El servidor envía al cliente la salud y el recurso actuales y máximos solo cuando cambian, con el envío por diferencias del worldserver, y como mucho una vez por tic de 2 s para la regeneración (los gastos y daños se envían en el momento). Quien empieza a ver una unidad recibe los suyos justo después de su bloque de creación, aunque no hayan cambiado.
 R17. Al desconectarse se guardan la salud y el recurso actuales; al volver, la regeneración pendiente se aplica como si hubiera estado fuera de combate (salud y maná hasta el máximo; ira a 0).
 R18. Los atributos que aparecen en la hoja de personaje los envía el servidor (`SMSG_STATS_UPDATE`); el cliente nunca los calcula para mostrarlos.
 R19. Un aura o un objeto no puede dejar un atributo primario por debajo de 0 ni la salud máxima por debajo de 1.
@@ -197,8 +197,8 @@ Los atributos derivados no se guardan. El equipo ya está en las tablas de inven
 - **Desconexión para regenerar:** al reconectar se aplica la regeneración fuera de combate, pero el estado "en combate" se mantiene 6 s tras desconectar (el personaje se queda en el mundo, como en WoW). No se gana nada desconectando en mitad de un combate.
 
 ## Observabilidad
-- Evento `stats.recalculated` (muestreado al 1 %): `character_id`, `class`, `level`, `trigger` (`login`, `equip`, `level_up`, `aura`), `duration_us`.
-- Evento `content.stats_missing` (error, al arrancar): `class`, `level`, `table`.
+- Evento `stats.recalculated` (muestreado al 1 %): `character_id`, `class`, `unit_level`, `trigger` (`login`, `equip`, `level_up`, `aura`), `duration_us`.
+- Evento `content.stats_missing` (error, al arrancar): `class`, `class_level`, `table`.
 - Evento `power.anomaly`: cuando un valor queda fuera de [0, máximo] tras un cálculo (no debería pasar nunca): `character_id`, `power_type`, `value`, `max`, `source`.
 - Métricas: `stats_recalc_total{trigger}`, histograma `stats_recalc_duration_us`, `power_spent_total{class,power_type}`, `power_capped_seconds{class}` (tiempo con el recurso al máximo, señal de que una clase no tiene en qué gastarlo), `ooc_regen_ticks_total`.
 - Sin nombres de personaje ni datos de cuenta en los eventos: solo identificadores internos.

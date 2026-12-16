@@ -214,6 +214,7 @@ void CreaturesService::handle_creature_query(Session& session, Packet& packet) {
     reply.payload.write_string(info.sprite_key);
     reply.payload.write_f32(tmpl ? info.combat_radius : 0.0f);
     reply.payload.write_u32(info.npc_flags);
+    reply.payload.write_u8(static_cast<std::uint8_t>(tmpl ? tmpl->disposition() : CreatureDisposition::CREATURE_PASSIVE));
     session.send(std::move(reply));
 }
 

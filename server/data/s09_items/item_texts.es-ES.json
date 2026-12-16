@@ -465,9 +465,25 @@
    "name": "Aceite de asedio",
    "description": "Brea y aceite de linaza para untar arietes y manteletes. Suministro de Brecha."
   },
+  "18002": {
+   "name": "Empalizada de campaña",
+   "description": "Estacas aguzadas y atadas, listas para clavar. Solo para defender. Suministro de Brecha."
+  },
+  "18003": {
+   "name": "Vendas de lino",
+   "description": "Un fardo de tiras de lino para los heridos de la batalla. Suministro de Brecha."
+  },
   "18004": {
    "name": "Ungüento de corteza",
    "description": "Corteza de roble y salvia machacadas en sebo. Suministro de Brecha."
+  },
+  "18005": {
+   "name": "Estandarte del Sello",
+   "description": "Da ánimo a los que defienden el Sello. Solo para el Sello. Suministro de Brecha."
+  },
+  "18006": {
+   "name": "Estandarte del Velo",
+   "description": "Da ánimo a los que abren el Velo. Solo para el Velo. Suministro de Brecha."
   }
  }
 }

@@ -8,8 +8,9 @@ from __future__ import annotations
 import math
 
 from gen_mobs import Mob
+from gen_mobs_drawn import ember
 from gen_mobs_render import Material, Puppet, add, lerp, mul
-from gen_mobs_rigs import Ghost, Wisp, ease, ghost, recoil, state, wisp
+from gen_mobs_rigs import Ghost, Wisp, cover_with_shadow, ease, ghost, recoil, rest, state, wisp
 
 
 def m(ramp: str, tones=(1, 2, 3, 4), flat=False, highlight=None) -> Material:
@@ -38,7 +39,7 @@ def light(mob_id: str, core: str, glow: str, **size) -> Mob:
 
     # a light has no black outline: its rim is the darkest tone of its own glow
     mats = {"core": Material(core, (4, 5), outline=3), "glow": Material(glow, (2, 3, 4), outline=1)}
-    return Mob(mob_id, 32, mats, pose)
+    return Mob(mob_id, 32, mats, pose, drawn=ember(core))
 
 
 def bog_wisp() -> Mob:
@@ -102,9 +103,11 @@ def horror_pose(anim, frame, facing):
         p.chain(pts, [3.4 * k, 2.8 * k, 2.1 * k, 1.4 * k, 0.6], "body", 10 + i, belly="dark")
     p.shadow = (0.0, y, 20 * k, 16 * k)
     recoil(p, s, c[2], amount=0.15, back=3)
-    low = p.lowest()
-    if low < 0:     # sinking, the tentacles rest on the ground
-        p.transform(lambda q: (q[0], q[1], q[2] - low))
+    if t:           # it deflates, and the tentacles spread on the ground
+        e = ease(t)
+        p.transform(lambda q: (q[0] * (1 + 0.5 * e), y + (q[1] - y) * (1 + 0.5 * e), q[2] * (1 - 0.85 * e)))
+        rest(p, t)
+        cover_with_shadow(p, t)
     p.squash = 1.0
     return p
 

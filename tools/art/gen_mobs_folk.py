@@ -115,7 +115,7 @@ def round_shield(p, j, r, wood="wood", rim="metal", hand="L", group=13):
 # ---------------------------------------------------------------- humans
 
 def highwayman() -> Mob:
-    h = Humanoid(chest_r=7.0, shoulder_w=7.8,
+    h = Humanoid(chest_r=7.0, shoulder_w=7.8, eye_size=4,
                  mats={"skin": "skin", "torso": "tunic", "arm": "sleeve", "hand": "glove",
                        "leg": "pants", "foot": "boot", "head": "skin"})
 
@@ -143,7 +143,7 @@ def cultist() -> Mob:
     """A plague cultist: pointed hood, long robe, bone mask and a sickle."""
     h = Humanoid(hunch=0.15, mats={"skin": "mask", "torso": "robe", "arm": "robe", "hand": "skin",
                                    "leg": "robe", "foot": "robe", "head": "mask"},
-                 eye="mob_eye_red.3")
+                 eye="mob_eye_red.3", eye_size=4)
 
     def dress(p, s, j):
         robe(p, j, "robe", 5.4, 8.6)

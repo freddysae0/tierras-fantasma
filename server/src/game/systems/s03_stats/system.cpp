@@ -92,6 +92,13 @@ private:
         events.subscribe<PlayerEnteredWorld>([&world, svc](const PlayerEnteredWorld& e) {
             if (Player* p = world.find_player(e.player)) svc->enter_world(*p);
         });
+        // Health and resource only travel when they change: who starts seeing a
+        // unit needs the current ones.
+        events.subscribe<EntityShown>([&world, svc](const EntityShown& e) {
+            Player* viewer = world.find_player(e.viewer);
+            Entity* unit = world.find_entity(e.entity);
+            if (viewer && unit) world.send_to(*viewer, svc->unit_health_packet(*unit, svc->state(*unit)));
+        });
         events.subscribe<LevelUp>([&world, svc](const LevelUp& e) {
             if (Player* p = world.find_player(e.player)) svc->on_level_up(*p);
         });

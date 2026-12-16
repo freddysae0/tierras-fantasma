@@ -196,12 +196,14 @@ class Sheet:
             self.canvas.set(ox + x2, oy + y2, name)
 
     def head_piece(self, by_direction: dict[int, dict[tuple[int, int], str]], clip=None,
-                   template: str = "male", hide_lying: bool = False) -> "Sheet":
+                   template: str = "male", hide_lying: bool = False, drop=None) -> "Sheet":
         """A piece that follows the head into every cell of the sheet.
         by_direction has BACK, LEFT and FRONT; RIGHT is LEFT mirrored unless given.
         clip(row, frame, pose) may return a test of the pixels to leave out.
         hide_lying: leave the last "hurt" frame (lying on the back) empty; hair
-        and beards would only make a smudge on the upside-down head."""
+        and beards would only make a smudge on the upside-down head.
+        drop(row, frame): how much lower the head is than in the template
+        (dwarves, gen_char_dwarf.py)."""
         by_direction = complete(by_direction)
         for (row, frame), pose in poses(template).items():
             if hide_lying and pose.lying:
@@ -209,7 +211,10 @@ class Sheet:
             pixels = by_direction[pose.direction]
             if pose.flipped or pose.lying:
                 pixels = upside_down(pixels)  # lying: the top of the head points down
-            self.put(row, frame, pixels, dy=pose.dy, dx=pose.dx, clip=uncover(pose, clip(row, frame, pose) if clip else None))
+            lower = drop(row, frame) if drop else 0
+            hidden = uncover(pose, clip(row, frame, pose) if clip else None)
+            self.put(row, frame, pixels, dy=pose.dy + lower, dx=pose.dx,
+                     clip=lambda x, y, hidden=hidden, lower=lower: hidden(x, y - lower))
         return self
 
     def rows(self) -> list[list[str]]:

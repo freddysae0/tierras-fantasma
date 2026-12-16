@@ -14,7 +14,9 @@ func _init() -> void:
 
 func setup(state: SpellState) -> void:
 	spells = state
-	state.spellbook_changed.connect(_rebuild)
+	state.spellbook_changed.connect(func() -> void:
+		if visible:  # opening it rebuilds it
+			_rebuild())
 
 
 func _ready() -> void:
@@ -40,16 +42,16 @@ func _rebuild() -> void:
 		var info := SpellState.info(id)
 		var row := UiKit.hbox()
 		var icon := TextureRect.new()
-		icon.custom_minimum_size = Vector2(24, 24)
+		icon.custom_minimum_size = Vector2(32, 32)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		var path := "res://assets/icons/%s.png" % info.get("icon", "")
-		if ResourceLoader.exists(path):
-			icon.texture = load(path)
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN  # the row is as high as its text
+		IconStore.give(info.get("icon", ""), icon.set_texture)
 		row.add_child(icon)
 		var text := UiKit.dynamic_label()
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		text.custom_minimum_size = Vector2(250, 0)
-		text.text = "%s (%s)%s\n%s" % [info.get("name", str(id)), tr("SPELL_LEVEL").format({"level": info.get("level", 1)}),
+		text.text = "%s (%s)%s\n%s" % [info.get("name", str(id)), tr("SPELL_LEVEL").format({"level": int(info.get("level", 1))}),
 			(" · " + tr("SPELL_PASSIVE")) if info.get("passive", false) else "", info.get("description", "")]
 		row.add_child(text)
 		_list.add_child(row)

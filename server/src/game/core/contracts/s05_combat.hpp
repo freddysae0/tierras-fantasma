@@ -41,6 +41,9 @@ public:
     virtual ObjectGuid selection(const Player& /*player*/) const { return {}; }
     // Player with loot/xp rights over a creature (empty = untapped).
     virtual ObjectGuid tapped_by(const Entity& /*creature*/) const { return {}; }
+    // R18: a hostile action without damage (06: roots, fear...) also taps the
+    // creature for the first player. No-op if already tapped or evading.
+    virtual void claim_tap(Entity& /*creature*/, const Entity& /*source*/) {}
     virtual float threat(const Entity& /*creature*/, ObjectGuid /*source*/) const { return 0.0f; }
     // Evade (08): wipes the threat table and the tap.
     virtual void clear_threat(Entity& /*creature*/) {}

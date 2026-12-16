@@ -29,6 +29,7 @@ var log_event: Callable = func(_event: String, _fields: Dictionary) -> void: pas
 
 var _dispatcher := PacketDispatcher.new()
 var _entering := {}
+var _waiting_list := false
 
 
 func _init(world_connection: Transport) -> void:
@@ -43,23 +44,48 @@ func _init(world_connection: Transport) -> void:
 
 
 ## The server answers CMSG_CHAR_ENUM at most once every 2 s (02, R1) and
-## ignores the rest, so a refresh too soon after the last one waits.
+## ignores the rest without saying so: a refresh too soon after the last one
+## waits, and a request without an answer is repeated until the list arrives.
 const ENUM_INTERVAL_MS := 2100
 static var _last_enum_msec := -100000
 
 
 func refresh() -> void:
 	_dispatcher.log_event = log_event
-	var wait := _last_enum_msec + ENUM_INTERVAL_MS - Time.get_ticks_msec()
-	if wait > 0:
-		await Engine.get_main_loop().create_timer(wait / 1000.0).timeout
+	while _wait_msec() > 0:  # a timer runs out early in the long frame after a stall
+		await Engine.get_main_loop().create_timer(_wait_msec() / 1000.0).timeout
+	_waiting_list = true
+	_ask_list()
+
+
+func _wait_msec() -> int:
+	return _last_enum_msec + ENUM_INTERVAL_MS - Time.get_ticks_msec()
+
+
+func _ask_list() -> void:
 	_last_enum_msec = Time.get_ticks_msec()
 	world.send_fields(Opcodes.CMSG_CHAR_ENUM, {})
+	_check_list_later()
 
 
-## Only characters that can be played (not deleted, not banned).
+func _check_list_later() -> void:
+	Engine.get_main_loop().create_timer(maxi(_wait_msec(), 1) / 1000.0).timeout.connect(_check_list)
+
+
+func _check_list() -> void:
+	if not _waiting_list or not world.is_open():
+		return
+	if _wait_msec() > 0:
+		_check_list_later()
+		return
+	log_event.call("character.list_retry", {"waited_ms": Time.get_ticks_msec() - _last_enum_msec})
+	_ask_list()
+
+
+## Only characters that can be played (not deleted, not banned); without a
+## list there is none.
 func playable(character: Dictionary) -> bool:
-	return character["purge_at"] == 0 and character["banned"] == 0
+	return not character.is_empty() and character["purge_at"] == 0 and character["banned"] == 0
 
 
 func enter(character: Dictionary) -> void:
@@ -83,6 +109,9 @@ func delete(character: Dictionary, confirmation: String) -> void:
 
 
 func _on_enum(fields: Dictionary) -> void:
+	if not _waiting_list:
+		return  # the answer to a repeated request: the list is already on screen
+	_waiting_list = false
 	characters = fields["characters"]
 	characters_received.emit(characters, fields["last_guid"])
 

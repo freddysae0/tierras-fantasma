@@ -3,6 +3,10 @@
 //   tf::log::info("server.started", {{"realm", "Brumaria"}, {"tick_ms", 50}});
 //   -> {"ts":"...","level":"info","service":"worldserver","event":"server.started","realm":"Brumaria","tick_ms":50}
 //
+// "ts", "level" (the severity), "service" and "event" are reserved: an event
+// that has a level of its own calls it "character_level", "unit_level"... A
+// test reads every log call to check it.
+//
 // Never log personal data (passwords, tokens, emails, IPs, chat text).
 #pragma once
 
@@ -49,7 +53,8 @@ using Fields = std::initializer_list<Field>;
 void init(std::string service, Level min_level, std::ostream* out = nullptr);
 void set_min_level(Level level);
 
-// Pure formatting, used by emit() and by the tests.
+// Pure formatting, used by emit() and by the tests. No key is written twice: a
+// reserved or repeated one gets a "_" at the end.
 std::string format_line(std::string_view timestamp, Level level, std::string_view service, std::string_view event,
                         Fields fields);
 

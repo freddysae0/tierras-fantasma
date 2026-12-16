@@ -184,6 +184,7 @@ void GridVisibility::enter_world(Player& player) {
     // The player's own block first: the client creates its character from it.
     world_.send_to(player, object_create(player));
     metrics().increment("visibility.creates");
+    world_.events().publish(EntityShown{player.guid(), player.guid()});
     refresh_around(player);
 }
 
@@ -234,6 +235,7 @@ void GridVisibility::create_for(Player& viewer, Tracked& viewer_state, Entity& t
     if (it != tracked_.end()) it->second.watchers.insert(viewer.guid());
     world_.send_to(viewer, object_create(target));
     metrics().increment("visibility.creates");
+    world_.events().publish(EntityShown{viewer.guid(), target.guid()});
 }
 
 void GridVisibility::destroy_for(Player& viewer, Tracked& viewer_state, ObjectGuid target) {
@@ -401,6 +403,7 @@ Packet GridVisibility::object_create(const Entity& entity) const {
         if (auto* creatures = world_.services().get<ICreatures>()) {
             if (const auto* info = creatures->info(creature->entry)) {
                 name = info->name;
+                appearance = info->appearance;
                 if (info->npc_flags != 0) type = static_cast<std::uint8_t>(ObjectType::OBJECT_NPC);
             }
         }

@@ -29,7 +29,8 @@ func _ready() -> void:
 
 
 func _on_open() -> void:
-	Game.world.send_fields(Opcodes.CMSG_REQUEST_STATS, {})
+	if Game.world != null:
+		Game.world.send_fields(Opcodes.CMSG_REQUEST_STATS, {})
 	_refresh()
 
 
@@ -51,8 +52,8 @@ func _refresh() -> void:
 	_row("STAT_ATTACK_POWER", str(state.stats["attack_power"]))
 	_row("STAT_SPELL_POWER", str(state.stats["spell_power"]))
 	_row("STAT_ARMOR", str(state.stats["armor"]))
-	_row("STAT_CRIT", "%.1f %%" % state.stats["crit_melee"])
-	_row("STAT_DODGE", "%.1f %%" % state.stats["dodge"])
+	_row("STAT_CRIT", UiKit.decimal(state.stats["crit_melee"], 1) + " %")
+	_row("STAT_DODGE", UiKit.decimal(state.stats["dodge"], 1) + " %")
 
 
 func _row(key: String, value: String) -> void:

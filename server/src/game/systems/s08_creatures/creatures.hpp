@@ -49,6 +49,8 @@ struct Settings {
     std::uint32_t respawn_max_delays = 3;     // R8
     float respawn_blocking_radius = 2.0f;     // R8
     float graveyard_clearance = 10.0f;        // R3
+    float npc_start_clearance = 3.0f;         // R3: fixed NPCs, from any start location
+    float npc_spacing = 2.0f;                 // R3: fixed NPCs, from each other
     std::uint32_t persist_on_shutdown_secs = 60;  // R7
     std::uint32_t gossip_per_second = 2;
     std::uint32_t query_per_second = 20;
@@ -162,6 +164,9 @@ private:
     // creature_ai.cpp
     void update_ai(Creature& creature, CreatureState& state, float dt);
     bool is_asleep(Creature& creature, CreatureState& state);
+    bool is_displaced(const Creature& creature, const CreatureState& state) const;
+    void check_threat(Creature& creature, CreatureState& state);
+    void attacked_by(Creature& creature, CreatureState& state, Entity& attacker);
     void check_aggro(Creature& creature, CreatureState& state);
     void update_idle(Creature& creature, CreatureState& state, float dt);
     void update_combat(Creature& creature, CreatureState& state, float dt);
@@ -174,9 +179,12 @@ private:
     // Moves in a straight line (spec: no A* in v0.1). Returns false if the
     // next step is not walkable. `stop` = centre distance at which it arrives.
     enum class Step { moving, arrived, blocked };
-    Step step_towards(Creature& creature, float x, float y, float speed, float dt, float stop);
+    // `keep_dry`: a step from dry land into water counts as blocked.
+    Step step_towards(Creature& creature, float x, float y, float speed, float dt, float stop, bool keep_dry = false);
+    Step step_home(Creature& creature, const CreatureState& state, float speed, float dt);
     bool line_of_sight(const Position& from, const Position& to) const;
     bool unit_alive(const Entity& unit) const;
+    std::uint32_t control_flags(const Entity& unit) const;  // ISpells::ControlFlag bits (06)
     float health_pct(const Entity& unit) const;
     float distance(const Entity& a, const Entity& b) const;
     bool is_gray_for(std::uint8_t creature_level, std::uint8_t player_level) const;

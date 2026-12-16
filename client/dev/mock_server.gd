@@ -53,10 +53,15 @@ const VIEW_CHUNKS := 1  # chunks around the player's chunk that the client gets
 const VIEW_RADIUS := 40.0  # tiles: entities closer than this are visible
 ## Wandering creatures and a fake player, so the world is not empty.
 var npcs: Array[Dictionary] = []
+## Whether the land around is contested: elsewhere players do not fight (17).
+var contested := true
 var next_npc_guid := 1000000
 var next_message_id := 1
 ## The battle cycle of the mock: three Breaches on the front.
 var battle := {}
+## The time of this server, in Unix seconds. The tests put a fixed one: the choice
+## of a Breach closes before each bell, and they have to pass at any time.
+var clock := func() -> int: return int(Time.get_unix_time_from_system())
 ## class_id -> power_type of the server (03): 1 mana, 2 rage, 3 energy, 4 focus.
 const CLASS_POWER := {1: 2, 2: 1, 3: 4, 4: 3, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 3}
 const POWER_MANA := 1
@@ -69,12 +74,15 @@ const RESPAWN_TICKS := 300
 const XP_PER_LEVEL := 400
 const EXPLORATION_XP := 60
 const BATTLE_MIN_LEVEL := 10
+const PVP_MIN_LEVEL := 10
+## What the trainer teaches to warriors (06), as in trainers.json: spell_id -> copper.
+const TRAINER_SPELLS := {1002: 90, 1003: 250, 1004: 490, 1005: 810, 1006: 1210, 1007: 1690, 1008: 3610}
 const FILTER := ["mierda", "puta", "joder"]
 
 
 func _init() -> void:
 	# "prueba" starts with two characters so the selection screen has something to show.
-	_add_character("prueba", "Peña", 1, 1, 12)
+	_add_character("prueba", "Peña", 1, 1, 12)["to_learn"] = [1006]  # something to ask the trainer for
 	_add_character("prueba", "Gorza", 5, 6, 3)
 
 
@@ -141,7 +149,14 @@ func handle(opcode: int, fields: Dictionary, conn: Dictionary) -> Array:
 				return [[Opcodes.SMSG_LIST_INVENTORY, {"vendor_guid": fields["npc_guid"], "can_repair": 1, "items": [
 					{"item_entry": 103, "price": 25, "stock": -1, "batch": 5}, {"item_entry": 105, "price": 80, "stock": 3, "batch": 1}]}],
 					[Opcodes.SMSG_BUYBACK_LIST, {"items": []}]]
+			if _npc(fields["npc_guid"]).get("trainer", false):
+				return [[Opcodes.SMSG_GOSSIP_MENU, {"npc_guid": fields["npc_guid"], "text_key": "gossip.greeting.default",
+					"options": [{"index": 0, "action": Opcodes.GossipAction.GOSSIP_ACTION_OPEN_TRAINER, "text_key": "gossip.option.trainer"}]}]]
 			return []
+		Opcodes.CMSG_TRAINER_LIST:
+			return _trainer_list(fields, conn)
+		Opcodes.CMSG_TRAINER_BUY_SPELL:
+			return _trainer_buy(fields, conn)
 		Opcodes.CMSG_BUY_ITEM, Opcodes.CMSG_SELL_ITEM:
 			return _vendor(opcode, fields, conn)
 		Opcodes.CMSG_REPOP_REQUEST:
@@ -171,7 +186,7 @@ func handle(opcode: int, fields: Dictionary, conn: Dictionary) -> Array:
 			return [[Opcodes.SMSG_BATTLE_CHRONICLE, {"battle_id": maxi(1, fields["battle_id"]), "found": 1, "text": "Año de 1353. Al tocar la campana, las huestes del Sello cruzaron la niebla de la Brecha de las Brumas y el Velo no pudo sostenerla."}]]
 		Opcodes.CMSG_MOVE_INPUT:
 			if conn.get("state", 0) == Opcodes.STATE_IN_WORLD:
-				conn["inputs"].append([fields["sequence"], fields["direction"]])
+				conn["inputs"].append([fields["sequence"], fields["direction"], int(fields.get("flags", 0))])
 			return []
 		Opcodes.CMSG_LOGOUT_REQUEST:
 			conn["guid"] = 0
@@ -222,7 +237,7 @@ func http_logon(username: String, password: String, client_version: int) -> Dict
 		failed_logons += 1
 		return {"result": "LOGON_INVALID_CREDENTIALS"}
 	if account == "suspendida":
-		return {"result": "LOGON_SUSPENDED", "suspended_until": int(Time.get_unix_time_from_system()) + 3 * 24 * 3600,
+		return {"result": "LOGON_SUSPENDED", "suspended_until": clock.call() + 3 * 24 * 3600,
 			"reason": "Cuenta de prueba suspendida"}
 	if account == "bloqueada":
 		return {"result": "LOGON_BANNED"}
@@ -327,7 +342,7 @@ func _char_delete(fields: Dictionary, conn: Dictionary) -> Dictionary:
 	if c.is_empty() or c["purge_at"] != 0 or fields["confirmation"] != "BORRAR":
 		reply["result"] = Opcodes.CharDeleteResult.CHAR_DELETE_FAILED
 	elif c["level"] >= DELETE_KEEP_LEVEL:
-		c["purge_at"] = int(Time.get_unix_time_from_system()) + RESTORE_DAYS * 24 * 3600
+		c["purge_at"] = clock.call() + RESTORE_DAYS * 24 * 3600
 		reply["purge_at"] = c["purge_at"]
 	else:
 		characters[conn["account"]].erase(c)
@@ -389,11 +404,14 @@ func _tick(conn: Dictionary) -> Array:
 		conn["inputs"].clear()
 	if not conn["inputs"].is_empty():
 		var input: Array = conn["inputs"].pop_front()
-		var pos := Movement.step(Vector2(c["x"], c["y"]), input[1], PLAYER_SPEED, walkable)
+		var water: Callable = (func(tx: int, ty: int) -> bool: return world.is_water(c["map_id"], tx, ty)) 				if Movement.rules_v2() else Callable()
+		var from := Vector2(c["x"], c["y"])
+		var speed := Movement.speed_for(from, PLAYER_SPEED, input[2], water)
+		var pos := Movement.step(from, input[1], PLAYER_SPEED, walkable, Movement.TICK_SECONDS, input[2], water)
 		c["x"] = pos.x
 		c["y"] = pos.y
 		c["facing"] = Movement.facing_for(input[1], c["facing"])
-		replies.append([Opcodes.SMSG_MOVE_ACK, {"sequence": input[0], "x": pos.x, "y": pos.y, "speed": PLAYER_SPEED}])
+		replies.append([Opcodes.SMSG_MOVE_ACK, {"sequence": input[0], "x": pos.x, "y": pos.y, "speed": speed}])
 	for npc in npcs:
 		if not npc.get("dead", false) and npc.get("fighting", 0) == 0 and not npc.get("fixed", false):
 			_move_npc(npc, conn["tick"])
@@ -453,8 +471,8 @@ func _spawn_npcs(map_id: int, around: Vector2) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	# [name, type, race, class, template_id] (creature templates are provisional until spec 08 data exists)
-	var specs := [["Bruma", Opcodes.ObjectType.OBJECT_PLAYER, 3, 9, 0], ["Hermano Anselmo", Opcodes.ObjectType.OBJECT_NPC, 1, 5, 0],
-		["Mercadera Inés", Opcodes.ObjectType.OBJECT_NPC, 1, 4, 0], ["Jabalí", Opcodes.ObjectType.OBJECT_CREATURE, 0, 0, 1],
+	var specs := [["Bruma", Opcodes.ObjectType.OBJECT_PLAYER, 3, 9, 0], ["Hermano Anselmo", Opcodes.ObjectType.OBJECT_NPC, 1, 5, 3],
+		["Mercadera Inés", Opcodes.ObjectType.OBJECT_NPC, 1, 4, 4], ["Jabalí", Opcodes.ObjectType.OBJECT_CREATURE, 0, 0, 1],
 		["Jabalí", Opcodes.ObjectType.OBJECT_CREATURE, 0, 0, 1], ["Lobo gris", Opcodes.ObjectType.OBJECT_CREATURE, 0, 0, 2]]
 	for spec in specs:
 		var pos := around + Vector2(rng.randf_range(-6, 6), rng.randf_range(-6, 6))
@@ -465,6 +483,7 @@ func _spawn_npcs(map_id: int, around: Vector2) -> void:
 			npcs.back()["fixed"] = true  # NPCs stay put
 			npcs.back()["vendor"] = spec[0].begins_with("Mercadera")
 			npcs.back()["quest_giver"] = spec[0].begins_with("Hermano")
+			npcs.back()["trainer"] = spec[0].begins_with("Hermano")  # once his quest is done
 		next_npc_guid += 1
 
 
@@ -623,7 +642,7 @@ func _message(type: int, channel_id: int, sender_guid: int, sender_name: String,
 func _battle_state(conn: Dictionary) -> Dictionary:
 	if battle.is_empty():
 		# Next bell at 00, 06, 12 or 18 UTC (the real server uses Europe/Madrid).
-		var now := int(Time.get_unix_time_from_system())
+		var now: int = clock.call()
 		var bell := (now / 21600 + 1) * 21600
 		battle = {"battle_id": 1, "bell_at_utc": bell, "brechas": [
 			{"brecha_id": 1, "region_id": 11, "owner": 2, "category_id": 1, "in_grace": 0, "own_estimate": Opcodes.BattleEstimate.BATTLE_ESTIMATE_PLENTY},
@@ -639,7 +658,7 @@ func _battle_state(conn: Dictionary) -> Dictionary:
 		entry["can_attack"] = int(b["owner"] != faction)
 		entry["can_defend"] = int(b["owner"] == faction)
 		list.append(entry)
-	var left := maxi(0, battle["bell_at_utc"] - int(Time.get_unix_time_from_system()))
+	var left := maxi(0, battle["bell_at_utc"] - int(clock.call()))
 	return {"battle_id": battle["battle_id"], "status": Opcodes.BattleStatus.BATTLE_OPEN if left > 300 else Opcodes.BattleStatus.BATTLE_LOCKED,
 		"bell_at_utc": battle["bell_at_utc"], "seconds_left": left, "brechas": list,
 		"choice_brecha_id": choice[0], "choice_side": choice[1], "choice_mode": Opcodes.BattleDruidMode.BATTLE_MODE_NONE, "choice_supplies": []}
@@ -824,10 +843,10 @@ func _inventory_request(opcode: int, f: Dictionary, conn: Dictionary) -> Array:
 
 func _attack_start(f: Dictionary, conn: Dictionary) -> Array:
 	var npc := _npc(f["target_guid"])
-	if not conn.has("character") or npc.is_empty() or npc["type"] != Opcodes.ObjectType.OBJECT_CREATURE:
-		return [[Opcodes.SMSG_ATTACK_SWING_ERROR, {"reason": Opcodes.AttackSwingError.SWING_CANT_ATTACK}]]
 	if npc.get("dead", false):
 		return [[Opcodes.SMSG_ATTACK_SWING_ERROR, {"reason": Opcodes.AttackSwingError.SWING_DEAD_TARGET}]]
+	if not conn.has("character") or not _can_attack(conn["character"], npc):
+		return [[Opcodes.SMSG_ATTACK_SWING_ERROR, {"reason": Opcodes.AttackSwingError.SWING_CANT_ATTACK}]]
 	var me: int = conn["character"]["guid"]
 	conn["attacking"] = npc["guid"]
 	conn["next_swing"] = conn.get("tick", 0)  # the first swing waits for range, not for the timer
@@ -837,6 +856,16 @@ func _attack_start(f: Dictionary, conn: Dictionary) -> Array:
 		conn["in_combat"] = true
 		replies.append([Opcodes.SMSG_COMBAT_STATE, {"in_combat": 1}])
 	return replies
+
+
+## The same rules as Combat::can_attack in the server (05, decision 28).
+func _can_attack(c: Dictionary, npc: Dictionary) -> bool:
+	if npc.is_empty() or npc["type"] == Opcodes.ObjectType.OBJECT_GAMEOBJECT:
+		return false
+	var allowed: bool = GameData.faction_of(c["race_id"]) != GameData.faction_of(npc["race_id"])
+	if npc["type"] == Opcodes.ObjectType.OBJECT_PLAYER:
+		allowed = allowed and contested and mini(c["level"], npc["level"]) >= PVP_MIN_LEVEL
+	return allowed
 
 
 func _attack_stop(conn: Dictionary) -> Array:
@@ -912,6 +941,12 @@ func _creature_died(conn: Dictionary, npc: Dictionary) -> Array:
 	npc["dead"] = true
 	npc["fighting"] = 0
 	npc["respawn_at"] = conn["tick"] + RESPAWN_TICKS
+	if npc["type"] == Opcodes.ObjectType.OBJECT_PLAYER:  # no loot nor experience
+		conn["attacking"] = 0
+		conn["in_combat"] = false
+		return [[Opcodes.SMSG_ATTACK_STOP, {"attacker_guid": c["guid"], "victim_guid": npc["guid"]}],
+			[Opcodes.SMSG_UNIT_DIED, {"guid": npc["guid"], "killer_guid": c["guid"]}],
+			[Opcodes.SMSG_COMBAT_STATE, {"in_combat": 0}]]
 	npc["loot"] = {"loot_id": npc["guid"] % 100000 + conn["tick"], "money": 37 + npc["level"] * 11,
 		"items": [{"loot_slot": 0, "entry": 104, "count": 2, "state": Opcodes.LootSlotState.LOOT_SLOT_AVAILABLE}]}
 	conn["attacking"] = 0
@@ -928,11 +963,13 @@ func _creature_died(conn: Dictionary, npc: Dictionary) -> Array:
 # --- Creatures (08), loot (12), death (07) ------------------------------------
 
 func _creature_template(entry: int) -> Dictionary:
-	var known := {1: ["Jabalí", "mob.boar", 0], 2: ["Lobo gris", "mob.wolf", 1]}
+	var defensive := Opcodes.CreatureDisposition.CREATURE_DEFENSIVE
+	var known := {1: ["Jabalí", "mob.boar", 0, defensive], 2: ["Lobo gris", "mob.wolf", 1, Opcodes.CreatureDisposition.CREATURE_AGGRESSIVE],
+		3: ["Hermano Anselmo", "npc/trainer_seal", 0, defensive], 4: ["Mercadera Inés", "npc/vendor_seal", 0, defensive]}
 	var t := {"entry": entry, "found": 0, "name": "", "subname": "", "creature_type": 0, "family": "", "rank": 0,
-		"sprite_key": "", "combat_radius": 0.5, "npc_flags": 0}
+		"sprite_key": "", "combat_radius": 0.5, "npc_flags": 0, "disposition": Opcodes.CreatureDisposition.CREATURE_PASSIVE}
 	if known.has(entry):
-		t.merge({"found": 1, "name": known[entry][0], "sprite_key": known[entry][1], "rank": known[entry][2], "family": "beast"}, true)
+		t.merge({"found": 1, "name": known[entry][0], "sprite_key": known[entry][1], "rank": known[entry][2], "disposition": known[entry][3], "family": "beast" if entry <= 2 else ""}, true)
 	return t
 
 
@@ -1028,10 +1065,51 @@ func _spellbook(c: Dictionary) -> Dictionary:
 	var list := []
 	SpellState.info(0)  # loads the data
 	for id in SpellState._data:
-		var info: Dictionary = SpellState._data[id]
-		if info["class_id"] == c["class_id"] and info["level"] <= c["level"]:
+		if _knows(c, int(id)):
 			list.append({"spell_id": int(id)})
 	return {"spells": list, "cooldowns": [], "secondary_power": 0}
+
+
+## Everything of its class up to its level, except what it has yet to learn.
+func _knows(c: Dictionary, spell_id: int) -> bool:
+	var info := SpellState.info(spell_id)
+	return not info.is_empty() and info["class_id"] == c["class_id"] and info["level"] <= c["level"] and not c.get("to_learn", []).has(spell_id)
+
+
+func _trainer_list(f: Dictionary, conn: Dictionary) -> Array:
+	var c: Dictionary = conn["character"]
+	var list := []
+	for id in TRAINER_SPELLS:
+		var info := SpellState.info(id)
+		if info["class_id"] == c["class_id"]:
+			var state := Opcodes.TrainerSpellState.TRAINER_SPELL_AVAILABLE
+			if _knows(c, id):
+				state = Opcodes.TrainerSpellState.TRAINER_SPELL_KNOWN
+			elif c["level"] < info["level"]:
+				state = Opcodes.TrainerSpellState.TRAINER_SPELL_LEVEL_TOO_LOW
+			list.append({"spell_id": id, "cost_copper": TRAINER_SPELLS[id], "required_level": int(info["level"]), "state": state})
+	return [] if list.is_empty() else [[Opcodes.SMSG_TRAINER_LIST, {"npc_guid": f["npc_guid"], "spells": list}]]
+
+
+## Same order as the real one: the money, the spellbook and then the result.
+func _trainer_buy(f: Dictionary, conn: Dictionary) -> Array:
+	var c: Dictionary = conn["character"]
+	var id: int = f["spell_id"]
+	var replies := []
+	var result := Opcodes.TrainerBuyResult.TRAINER_BUY_OK
+	if not TRAINER_SPELLS.has(id) or SpellState.info(id)["class_id"] != c["class_id"]:
+		result = Opcodes.TrainerBuyResult.TRAINER_BUY_NOT_AVAILABLE
+	elif _knows(c, id):
+		result = Opcodes.TrainerBuyResult.TRAINER_BUY_ALREADY_KNOWN
+	elif c["level"] < SpellState.info(id)["level"]:
+		result = Opcodes.TrainerBuyResult.TRAINER_BUY_LEVEL_TOO_LOW
+	elif c.get("money", 2500) < TRAINER_SPELLS[id]:
+		result = Opcodes.TrainerBuyResult.TRAINER_BUY_NOT_ENOUGH_MONEY
+	else:
+		c["to_learn"].erase(id)
+		replies = [_money(c, -TRAINER_SPELLS[id], Opcodes.MoneyReasonCode.MONEY_TRAINING), [Opcodes.SMSG_SPELLBOOK, _spellbook(c)]]
+	replies.append([Opcodes.SMSG_TRAINER_BUY_RESULT, {"spell_id": id, "result": result}])
+	return replies
 
 
 func _cast(f: Dictionary, conn: Dictionary) -> Array:
@@ -1041,7 +1119,7 @@ func _cast(f: Dictionary, conn: Dictionary) -> Array:
 	var info := SpellState.info(f["spell_id"])
 	var fail := func(reason: int) -> Array:
 		return [[Opcodes.SMSG_SPELL_FAILED, {"caster_guid": c["guid"], "cast_id": f["cast_id"], "spell_id": f["spell_id"], "reason": reason}]]
-	if info.is_empty() or info["class_id"] != c["class_id"] or info["level"] > c["level"]:
+	if not _knows(c, f["spell_id"]):
 		return fail.call(Opcodes.SpellFailReason.SPELL_FAILED_NOT_KNOWN)
 	if conn.get("gcd_tick", -1) > conn.get("tick", 0):
 		return fail.call(Opcodes.SpellFailReason.SPELL_FAILED_GCD_ACTIVE)
@@ -1049,7 +1127,7 @@ func _cast(f: Dictionary, conn: Dictionary) -> Array:
 	conn["gcd_tick"] = conn.get("tick", 0) + 30
 	if info["target_type"] == "ENEMY":
 		var target := _npc(f["target_guid"])
-		if target.is_empty() or target.get("dead", false):
+		if target.get("dead", false) or not _can_attack(c, target):
 			return fail.call(Opcodes.SpellFailReason.SPELL_FAILED_BAD_TARGET)
 		if Vector2(c["x"], c["y"]).distance_to(Vector2(target["x"], target["y"])) > maxf(1.6, float(info["range"]) + 0.5):
 			return fail.call(Opcodes.SpellFailReason.SPELL_FAILED_OUT_OF_RANGE)

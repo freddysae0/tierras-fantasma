@@ -420,7 +420,7 @@ void UnitStatsService::recalculate(Entity& unit, std::string_view trigger) {
     const auto us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - started).count();
     metrics().increment("stats_recalc_total." + std::string(trigger));
     if (++recalc_count_ % 100 == 1) {  // sampled: 1 of every 100
-        log::info("stats.recalculated", {{"guid", unit.guid().raw}, {"level", level_of(unit)}, {"trigger", trigger}, {"duration_us", us}});
+        log::info("stats.recalculated", {{"guid", unit.guid().raw}, {"unit_level", level_of(unit)}, {"trigger", trigger}, {"duration_us", us}});
     }
     if (auto* player = dynamic_cast<Player*>(&unit)) world_.send_to(*player, unit_stats_packet(unit));
 }

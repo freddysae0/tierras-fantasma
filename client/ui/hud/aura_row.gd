@@ -34,6 +34,7 @@ func _rebuild() -> void:
 		var icon := TextureRect.new()
 		icon.custom_minimum_size = Vector2(ICON, ICON)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		var path := "res://assets/icons/%s.png" % info.get("icon", "")
 		if ResourceLoader.exists(path):
 			icon.texture = load(path)

@@ -252,7 +252,7 @@ R1. Cada habilidad, aura, talento, habilidad racial, efecto de consumible y habi
 R2. Al arrancar, el servidor valida todos los hechizos (referencias a efectos, auras, escuelas, alcances y hechizos disparados existentes; sin ciclos de `TRIGGER_SPELL`) y no arranca si alguno es inválido.
 R3. El valor de un efecto es `base + por_nivel × (min(nivel_lanzador, nivel_max) − nivel_hechizo)`, más la parte de PA o PH según su coeficiente (05), más una tirada uniforme en `[0, dado]`.
 R4. Un personaje solo puede lanzar hechizos que figuran en `characters.character_spell` (o que le da su talento, raza, postura u objeto equipado en ese momento).
-R5. El entrenador solo enseña hechizos de su clase, de nivel igual o inferior al del personaje, que no conozca ya, y cobra exactamente el coste de `npc_trainer_spell` en una transacción; sin moneda suficiente, falla sin cambios.
+R5. El entrenador solo enseña hechizos de su clase, de nivel igual o inferior al del personaje, que no conozca ya, y cobra exactamente el coste de `npc_trainer_spell` en una transacción; sin moneda suficiente, falla sin cambios. "Su clase" es la del entrenador o, si enseña a todas (el instructor de armas de las aldeas), la de quien le habla.
 R6. Al entrar en el mundo con un personaje nuevo, este conoce las habilidades de nivel 1 de su clase y su habilidad racial.
 R7. Los talentos se desbloquean en los niveles 10, 20, 30, 40, 50 y 60; en cada fila desbloqueada el personaje puede tener como mucho una opción elegida.
 R8. Elegir o cambiar un talento solo se acepta fuera de combate, en zona de descanso, con la fila desbloqueada y 30 s después del cambio anterior; al cambiar, se quitan las auras, enfriamientos y hechizos del talento anterior en el mismo tic.
@@ -313,7 +313,7 @@ R23. Los textos (nombres, descripciones) de hechizos, talentos y auras viven en 
 
 **`spell_template_locale`**: `spell_id`, `locale`, `name`, `description`.
 
-**`npc_trainer_spell`**: PK (`trainer_id`, `spell_id`); `cost_copper`, `required_level`, `required_spell_id`. (El PNJ entrenador apunta a su `trainer_id` desde `creature_template`, 08.)
+**`npc_trainer_spell`**: PK (`trainer_id`, `spell_id`); `cost_copper`, `required_level`, `required_spell_id`. (El PNJ entrenador apunta a su `trainer_id` desde `creature_template`, 08; si esa lista no existe, el servidor no arranca.)
 
 **`spell_learn_on_create`**: `class_id`, `race_id` (0 = todas), `spell_id`. (Habilidades de nivel 1 y raciales.)
 
@@ -337,7 +337,7 @@ En **`characters`**: `talent_changed_at` (para los 30 s).
 | Opcode | Dirección | Estado de sesión | Contenido | Validación del servidor |
 |---|---|---|---|---|
 | `SMSG_INITIAL_SPELLS` | servidor → cliente | `in_world` | Hechizos conocidos, enfriamientos activos | — (al entrar) |
-| `CMSG_TRAINER_LIST` | cliente → servidor | `in_world` | `npc_guid` | El PNJ existe, es entrenador de la clase del personaje, está a alcance de interacción (08) y vivo; límite 2 por segundo |
+| `CMSG_TRAINER_LIST` | cliente → servidor | `in_world` | `npc_guid` | El PNJ existe, es entrenador de la clase del personaje o de todas, está a alcance de interacción (08) y vivo; límite 2 por segundo |
 | `SMSG_TRAINER_LIST` | servidor → cliente | — | Lista de `spell_id`, `cost`, `required_level`, estado (aprendible, nivel insuficiente, ya conocido) | — |
 | `CMSG_TRAINER_BUY_SPELL` | cliente → servidor | `in_world` | `npc_guid`, `spell_id` | Lo del listado + R5, en una transacción (moneda y `character_spell`) |
 | `SMSG_TRAINER_BUY_RESULT` | servidor → cliente | — | `spell_id`, `result` (`OK`, `NOT_ENOUGH_MONEY`, `LEVEL_TOO_LOW`, `ALREADY_KNOWN`, `NOT_AVAILABLE`) | — |
@@ -404,9 +404,12 @@ Código en `server/src/game/systems/s06_spells/`; documento ODD en [`odd/tasks/s
 - **Datos en JSON, no en tablas de `world`:** `server/data/s06_spells/spells/*.json` (un archivo por clase y otro de raciales; cada hechizo con sus efectos dentro y los talentos de la clase), `trainers.json` (`npc_trainer_spell`) y `texts_es.json` (`spell_template_locale`). Los nombres de efectos, auras, escuelas y atributos van en texto (`"SCHOOL_DAMAGE"`, `"VEIL"`…). `learn_on_create` sustituye a la tabla `spell_learn_on_create`. Al arrancar se valida todo (R2) y cualquier problema impide arrancar.
 - **Identificadores:** clase × 1000 + n (Guerrero 1001…, Monje 10001…); talentos clase × 1000 + 500 + fila × 10 + columna; hechizos auxiliares clase × 1000 + 900 + n; raciales 20000 + raza. Clases 1-10 y razas 1-8 en el orden de `02-personajes.md`.
 - **Efecto y aura nuevos:** `DISPEL_MECHANIC` (quita auras por mecánica: raciales de librarse) y `DUMMY` (aura marcador sin efecto propio: Alma agotada, Buen precio). Atributo nuevo `PHYSICAL` (el silencio no la bloquea).
-- **El entrenador** es el `trainer_id` de `CreatureInfo` (08); el alcance de interacción es de 5 casillas. Moneda y hechizo cambian juntos en memoria y llegan a la base de datos en el mismo guardado (una transacción del `CharacterStore`).
+- **Un solo instructor de armas por aldea**, en vez de uno por clase como en WoW: en `trainers.json`, un entrenador con `class_id: 0` y sin `spells` (104 en el Sello, 114 en el Velo) enseña a cada uno la lista de su clase (las de 1 a 10). Al arrancar se comprueba que ninguna lista de clase está vacía y que, si hay un entrenador así, todas las clases con hechizos tienen la suya.
+- **El entrenador** es el `trainer_id` de `CreatureInfo` (08); solo atiende a quien `ICreatures::can_interact` permite (08, R18: vivo, de su facción o neutral y a 4 casillas como mucho), también al pedir la lista o comprar sin pasar por el menú. Moneda y hechizo cambian juntos en memoria y llegan a la base de datos en el mismo guardado (una transacción del `CharacterStore`).
 - **Coeficientes:** mientras 05 no exponga PA y PH, `ap_coef` multiplica la Fuerza y `sp_coef` el Intelecto del lanzador. La Ventaja y el Temple se guardan en 06 hasta que 03 los exponga en `IUnitStats` (tras la mezcla, pasar a `modify_secondary_power`).
 - **Escudos y daño:** `ICombat::deal_damage` debe llamar a `ISpells::absorb_damage` tras la mitigación; sin 05, 06 aplica escudos y salud él mismo. El daño rompe sueño e incapacitación, y miedo y raíz al llegar al 10 % de la salud máxima, escuchando `DamageDealt`.
+- **Criatura que evade (08, R11):** un hechizo dañino contra ella da `SPELL_FAILED_IMMUNE`, también si empezó a evadir durante el lanzamiento. Los de área la dejan fuera. Al empezar a evadir pierde las auras dañinas que llevaba, así que los daños periódicos no la matan ni la siguen a casa.
+- **Hechizo hostil sin daño contra una criatura:** suma 0 de amenaza a su lanzador (`ICombat::add_threat`), así que los dos entran en combate y la criatura reacciona (08), aunque el aura no llegue a ponerse.
 - **Rendimientos decrecientes:** solo si lanzador y objetivo son jugadores; el tope de 8 s se aplica a cualquier control sobre un jugador.
 - **Talentos:** la espera de 30 s cuenta desde el último cambio o elección y no se guarda al desconectar (`talent_changed_at` vive en memoria). Las opciones pasivas se aplican como auras permanentes; las activas aparecen en el libro.
 - **Opcodes:** `SMSG_SPELLBOOK` hace de `SMSG_INITIAL_SPELLS` y de `SMSG_LEARNED_SPELL` (se reenvía entero); `SMSG_TALENTS` hace de `SMSG_TALENTS_INFO` con un `result`; `SMSG_SPELL_FAILED` sustituye a `SMSG_CAST_RESULT` e `SMSG_SPELL_INTERRUPTED` de 05; `SMSG_COOLDOWN` a `SMSG_COOLDOWN_START`.

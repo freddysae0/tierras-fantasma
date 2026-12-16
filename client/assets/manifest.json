@@ -7829,6 +7829,226 @@
   "tags": [],
   "collision": null
  },
+ "icon.field@amber": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "icon.field@ashes": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "icon.field@banner_seal": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "icon.field@banner_veil": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "icon.field@bark_salve": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "icon.field@bead": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "icon.field@boiled_bracer": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "icon.field@bracer": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "icon.field@braided_sling": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "icon.field@buckle": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "icon.field@clipped_coin": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "icon.field@flail": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "icon.field@halberd": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "icon.field@horseshoe": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "icon.field@javelins": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "icon.field@linen_bag": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "icon.field@palisade": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "icon.field@satchel": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "icon.field@shortbow": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "icon.field@sling": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "icon.field@toolbox": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "icon.field@waterskin": {
+  "group": "icons",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
  "icon.fish@cod": {
   "group": "icons",
   "size": [
@@ -12952,6 +13172,26 @@
   "collision": null
  },
  "node.herb_mandrake@picked": {
+  "group": "nature",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "node.herb_marigold@full": {
+  "group": "nature",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "node.herb_marigold@picked": {
   "group": "nature",
   "size": [
    32,
@@ -23799,7 +24039,7 @@
   "group": "ui",
   "size": [
    256,
-   128
+   144
   ],
   "frames": 1,
   "tags": [
@@ -23811,7 +24051,7 @@
   "group": "ui",
   "size": [
    256,
-   128
+   144
   ],
   "frames": 1,
   "tags": [

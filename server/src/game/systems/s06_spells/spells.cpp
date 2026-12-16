@@ -8,6 +8,7 @@
 #include "game/core/contracts/s03_stats.hpp"
 #include "game/core/contracts/s05_combat.hpp"
 #include "game/core/contracts/s07_death.hpp"
+#include "game/core/contracts/s08_creatures.hpp"
 #include "game/core/contracts/s15_social.hpp"
 #include "game/core/contracts/s21_visibility.hpp"
 #include "game/core/contracts/s22_terrain.hpp"
@@ -19,6 +20,15 @@
 namespace tf::spells {
 
 namespace {
+
+// Escudo de fe: no harmful spell of others gets through.
+bool immune_to_harm(const Entity& unit) {
+    const auto* auras = unit.get<AuraState>();
+    return auras && std::any_of(auras->auras.begin(), auras->auras.end(), [](const Aura& a) {
+               return std::any_of(a.spell->effects.begin(), a.spell->effects.end(),
+                                  [](const SpellEffect& e) { return e.aura == AuraType::school_immunity; });
+           });
+}
 
 bool is_player(const Entity& e) { return e.guid().type() == GuidType::player; }
 
@@ -74,6 +84,12 @@ bool Spells::hostile(const Entity& a, const Entity& b) const {
     if (!is_player(a) && !is_player(b)) return false;  // creatures do not fight each other
     // player vs creature: monsters (faction none) and the other faction's NPCs
     return fa == Faction::none || fb == Faction::none || fa != fb;
+}
+
+bool Spells::is_evading(const Entity& unit) const {
+    if (unit.guid().type() != GuidType::creature) return false;
+    const auto* creatures = world_.services().get<ICreatures>();
+    return creatures && creatures->is_evading(static_cast<const Creature&>(unit));
 }
 
 bool Spells::alive(const Entity& unit) const {
@@ -244,14 +260,8 @@ std::optional<SpellFailReason> Spells::check_cast(Entity& caster, const SpellTem
             if (max > 0 && stats->health(*target) * 100 >= max * spell.requires_target_health_below_pct)
                 return SpellFailReason::SPELL_FAILED_REQUIREMENTS;
         }
-        if (spell.is_negative() && target != &caster) {
-            const auto* auras = target->get<AuraState>();
-            if (auras && std::any_of(auras->auras.begin(), auras->auras.end(), [](const Aura& a) {
-                    return std::any_of(a.spell->effects.begin(), a.spell->effects.end(),
-                                       [](const SpellEffect& e) { return e.aura == AuraType::school_immunity; });
-                }))
-                return SpellFailReason::SPELL_FAILED_IMMUNE;
-        }
+        if (spell.is_negative() && is_evading(*target)) return SpellFailReason::SPELL_FAILED_IMMUNE;
+        if (spell.is_negative() && target != &caster && immune_to_harm(*target)) return SpellFailReason::SPELL_FAILED_IMMUNE;
     }
     return std::nullopt;  // castable
 }
@@ -445,6 +455,10 @@ void Spells::execute(Entity& caster, const SpellTemplate& spell, Entity* target,
         }
         if (add_aura(*t, spell, caster.guid(), is_player(caster), amounts, 0)) note_hit(*t);
     }
+    if (spell.is_negative()) {
+        for (ObjectGuid guid : hit) provoke(caster, guid);
+        for (ObjectGuid guid : aura_targets) provoke(caster, guid);  // also if the aura did not stick
+    }
 
     // Acting breaks the caster's auras that end on casting (stealth, invisibility).
     if (!triggered) {
@@ -464,6 +478,17 @@ void Spells::execute(Entity& caster, const SpellTemplate& spell, Entity* target,
     }
 }
 
+// A hostile spell is an attack even if it does no damage (roots, interrupts...):
+// the creature gets its caster on the threat table, and 08 reacts to that. It
+// also gives the loot right (05 R18), unless the creature is immune.
+void Spells::provoke(Entity& caster, ObjectGuid target) {
+    auto* combat = world_.services().get<ICombat>();
+    Entity* unit = world_.find_entity(target);
+    if (!combat || !unit || unit == &caster || is_player(*unit) || !alive(*unit) || !alive(caster)) return;
+    combat->add_threat(*unit, caster, 0.0f);
+    if (!immune_to_harm(*unit)) combat->claim_tap(*unit, caster);
+}
+
 // ----------------------------------------------------------- targets ---
 
 std::vector<Entity*> Spells::effect_targets(Entity& caster, const SpellTemplate& spell, const SpellEffect& effect, Entity* target,
@@ -472,7 +497,7 @@ std::vector<Entity*> Spells::effect_targets(Entity& caster, const SpellTemplate&
     const bool negative = spell.is_negative();
     auto wanted = [&](Entity& e) {
         if (!alive(e)) return false;
-        return negative ? hostile(caster, e) : !hostile(caster, e);
+        return negative ? hostile(caster, e) && !is_evading(e) : !hostile(caster, e);
     };
     auto around = [&](const Position& centre) {
         std::vector<Entity*> found;

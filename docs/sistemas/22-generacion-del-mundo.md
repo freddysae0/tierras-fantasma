@@ -92,6 +92,7 @@ Además de `at`, `is_walkable` y `seed`:
 | `start_location(race_id)` | Dónde aparece un personaje nuevo de esa raza (como `playercreateinfo`) | 02 |
 | `nearest_poi(map, kind, x, y, faction)` | El punto más cercano de ese tipo de la facción dada o neutral (el cementerio de un cadáver) | 07, 17 |
 | `region(map, id)` / `regions(map)` | Provincias: centro, nivel, facción (`none` = en disputa), si tiene tierra | 17, 04 |
+| `is_dry_land(map, x, y)` | Casilla andable sin ninguna esquina de agua | 08 |
 | `find_walkable_near(map, x, y, radio)` | Centro de la casilla de tierra andable más cercana (apariciones, `/atascado`) | 08, 17 |
 
 Los métodos nuevos tienen cuerpo por defecto (vacío) para que los falsos de `ITerrain` de otros tests sigan compilando.

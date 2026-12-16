@@ -90,7 +90,7 @@ El hechizo de resurrección lo lanza el vivo con `CMSG_CAST_SPELL` ([05](05-comb
 - **Explorar como ánima** (el agua es transitable y nadie la ataca): el descubrimiento de regiones (04) no cuenta en estado ánima.
 
 ## Observabilidad
-- `player.death`: `character_id`, `level`, `class`, `region_id`, `killer_type`, `killer_entry` o `killer_level`, `durability_lost_pct`, `in_party`.
+- `player.death`: `character_id`, `character_level`, `class`, `region_id`, `killer_type`, `killer_entry` o `killer_level`, `durability_lost_pct`, `in_party`.
 - `player.resurrected`: `character_id`, `source` (`CORPSE`, `GUARDIAN`, `SPELL`), `seconds_dead`, `distance_run` (para ánimas).
 - `death.pvp_reclaim_delay`: `character_id`, `deaths_in_window`, `delay_ms`.
 - Métricas: `deaths_total{region_id,killer_type}` (mapa de calor de zonas demasiado duras), `resurrections_total{source}`, histograma `seconds_dead`, `spirit_healer_resurrections_ratio` (si es muy alto, los cementerios están demasiado lejos), `corpses_persisted`.
@@ -121,7 +121,7 @@ Código en `server/src/game/systems/s07_death/`, opcodes en `shared/protocol/opc
 - **Opcodes:** `SMSG_PLAYER_DIED` (antes `SMSG_PLAYER_DEATH`) y `CMSG_SPIRIT_HEALER_ACTIVATE` (antes `CMSG_GUARDIAN_RESURRECT`); se añade `SMSG_DEATH_ACTION_FAILED` con el motivo del rechazo. Los tiempos viajan como milisegundos restantes (`auto_release_in_ms`, `reclaim_in_ms`, `expires_in_ms`), no como instantes.
 - **Constantes** (R18) en `server/data/s07_death/death_config.json`, más `repop_min_interval_ms`, `spirit_healer_range`, `spirit_healer_entry` y `spawn_spirit_healers`.
 - **Cementerios:** primero el que da el generador (`ITerrain::nearest_poi`, 22); si no hay, `graveyards.json` (provisional), cuya facción `none` la decide el dueño de la zona (`IZones`). Sin ninguno, el ánima aparece junto al cadáver.
-- **Plañideras:** si existe `ICreatures`, 07 coloca una (plantilla `spirit_healer_entry`) junto a cada cementerio en el primer tic. Vale como plañidera la criatura con `NpcFlag::spirit_healer` (o, sin 08, con esa plantilla).
+- **Plañideras:** si existe `ICreatures`, 07 coloca una (plantilla `spirit_healer_entry`) junto a cada cementerio en el primer tic. Vale como plañidera la criatura con `NpcFlag::spirit_healer` (o, sin 08, con esa plantilla). Nadie la puede atacar (05), así que está siempre en su sitio.
 - **Durabilidad:** la aplica 09 (`IItems::apply_death_durability_loss` y `apply_spirit_healer_durability_loss`); 09 quita el 25 % de la plañidera a todo lo que lleva el personaje, no solo al equipo puesto (pregunta abierta 1).
 - **Debilidad del retorno:** componente propio con el tiempo restante (se pausa desconectado); 03 y 05 leen `IDeath::primary_stat_multiplier` y `damage_done_multiplier`. Si `weakness_spell_id` ≠ 0 y existe 06, además se aplica ese aura para que se vea.
 - **Aliento del retorno:** 5 s; 05 y 06 consultan `IDeath::is_protected_from_players` y llaman a `break_return_breath`.

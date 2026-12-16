@@ -1,5 +1,8 @@
 {
   "_comment": "Ramps of the effects (docs/arte/catalogo-de-assets.md, section 8). Luminous and never black: even the darkest step is a saturated mid tone. Dark to light; shadows lean to purple, lights to yellow. fx_loot*, fx_breach* and fx_capture* are palette-swap sets (same length, same role per index).",
+  "alphas": {
+    "fx_mist": [60, 90, 125]
+  },
   "ramps": {
     "fx_gold":         ["#a24a3a", "#d0782e", "#f0b43a", "#ffe07a", "#fffbe0"],
     "fx_frost":        ["#3a3a9a", "#3a6ac8", "#5aa8e8", "#9adcf4", "#e4fcf8"],

@@ -30,7 +30,7 @@ std::optional<AuthResult> enter(test::TestWorld& tw, test::FakeClient& client, c
     const auto ticket = tw.make_ticket(username);
     client.send(Opcode::CMSG_AUTH_SESSION, [&](ByteBuffer& b) {
         b.write_bytes(crypto::from_hex(ticket).value_or(crypto::Bytes{}));
-        b.write_u32(1);
+        b.write_u32(kProtocolVersion);
     });
     tw.tick();
     auto reply = client.expect(Opcode::SMSG_AUTH_RESPONSE);

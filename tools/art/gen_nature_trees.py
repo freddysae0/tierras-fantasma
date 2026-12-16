@@ -259,7 +259,7 @@ def dragon_tree():
         thick_line(c, x0, y0, x1, y1, 6 if y0 > 60 else 4.5, 4 if y0 > 60 else 3, bark)
     outline(c, 0)
     tufts = Canvas(96, 128)
-    for k, (x, y, rx, ry) in enumerate(((16, 38, 15, 10), (80, 38, 15, 10), (34, 30, 15, 11), (62, 30, 15, 11),
+    for k, (x, y, rx, ry) in enumerate(((18, 38, 15, 10), (78, 38, 15, 10), (34, 30, 15, 11), (62, 30, 15, 11),
                                         (48, 26, 16, 12), (48, 42, 13, 8))):
         rosette(tufts, x, y, rx, ry, k * 1.7)
     outline(tufts, 0)

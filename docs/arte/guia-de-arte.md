@@ -50,7 +50,7 @@ El pixel art no se dibuja con una herramienta: se **escribe**.
 | Revisión | `python tools/art/review.py <grupo>` | Hoja con las piezas a escala, repetidas como en el mundo, junto a referencias LPC y un personaje LPC |
 | Progreso | `python tools/art/catalog.py` | Cuánto del catálogo está pintado y aprobado |
 
-**Control de calidad automático** (las reglas de la tabla de arriba que una máquina puede medir): tamaños múltiplos de 16, solo colores de la paleta, rampas con sombras hacia el morado y luces hacia el amarillo, nada de negro salvo en personajes, la única semitransparencia es la sombra `#322125` al 60 %, pocos colores por pieza, sin ruido ni tramado, tiles sin costuras, centro tranquilo en los tiles base, luz desde arriba, contraste con el suelo y margen transparente en los iconos. Lo que no se puede medir (si "se ve LPC") se decide en la hoja de revisión.
+**Control de calidad automático** (las reglas de la tabla de arriba que una máquina puede medir): tamaños múltiplos de 16, solo colores de la paleta, rampas con sombras hacia el morado y luces hacia el amarillo, nada de negro salvo en personajes, las únicas semitransparencias son la sombra `#322125` al 60 % y la niebla (`fx_mist`, con la opacidad de cada tono en `alphas` de `art/palettes/fx.json`), pocos colores por pieza, sin ruido ni tramado, tiles sin costuras, centro tranquilo en los tiles base, luz desde arriba, contraste con el suelo y margen transparente en los iconos. Lo que no se puede medir (si "se ve LPC") se decide en la hoja de revisión.
 
 **Que no se note la repetición:** cada terreno es una textura de 128 × 128 (4 × 4 tiles) y el mundo usa el trozo `(x mod 4, y mod 4)`, con sus transiciones recortadas igual. Los detalles pequeños (flores, piedras, grietas) son calcomanías que el generador del mundo esparce con la semilla, fuera de la rejilla. Las líneas continuas en una textura se leen como tablas o vetas de madera: el campo arado se dibuja con montoncitos de tierra sueltos, no con franjas. Las reglas están en el [catálogo](catalogo-de-assets.md#reglas-de-los-conjuntos-de-terreno).
 
@@ -60,6 +60,26 @@ El pixel art no se dibuja con una herramienta: se **escribe**.
 - **Variantes por paleta:** una armadura, una roca o un árbol se dibujan una vez y salen en varios colores intercambiando la paleta (hierro, acero, bronce; árbol de verano, otoño, nevado).
 - **Generadores con semilla para lo repetitivo:** variaciones de hierba, piedra, arbustos y rocas.
 - **Por versiones:** la v0.1 solo necesita el terreno de un continente, la naturaleza básica, un pueblo, las Brechas y los iconos de las 4 profesiones de partida.
+
+## Repetir la revisión de arte
+
+Aplicar [Q3 y sus cinco pruebas](../proceso/criterio-de-calidad.md#q3--arte). Desde la raíz, con Pillow y NumPy instalados, ejecutar `python -m unittest discover -s tools/art/tests`. El exportador genera `client/assets/creature_art.json` a partir de las plantillas. El cliente usa ese índice hasta que recibe la ficha del servidor. Si cambia un ID o una clave, regenerar el índice con `python -c "import sys; sys.path.insert(0, 'tools/art'); from export import export_creature_art; export_creature_art()"`.
+
+Las dos escenas de desarrollo abren ventana. Pedir permiso antes. Usar la ruta del ejecutable de Godot 4.7 en `$godot`.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/client.ps1 check
+$out = Join-Path $PWD 'art/build/audit'
+New-Item -ItemType Directory -Force $out | Out-Null
+& $godot --path client --resolution 960x540 --fixed-fps 48 res://dev/art_review.tscn -- --mute "--shots=$out"
+& $godot --path client --resolution 960x540 res://dev/catalog_review.tscn -- --mute "--shots=$out"
+```
+
+- **Actores.** Cada nombre lleva dirección (0 abajo, 1 izquierda, 2 derecha, 3 arriba), acción e índice. Revisar la marcha de las criaturas a 6 fotogramas por segundo y la de los personajes a 8. En `travel` se desplaza el fondo a 1,5 y 4 casillas por segundo respectivamente. Comparar apoyo y cierre. Comprobar ataque, daño y muerte hasta el último cuadro. La última pose de la muerte (filas 12-15) se lee como un cuerpo caído y apoyado en su sombra. Los fuegos fatuos dejan una brasa en el suelo. Solo el kraken no deja nada, porque se hunde.
+- **Criaturas pequeñas.** En una celda de 32 × 32, la marioneta vista de frente se queda en un borrón. La rata, el cuervo, la víbora y el cangrejo tienen esas vistas dibujadas a mano en `tools/art/gen_mobs_drawn.py`.
+- **Sierpes grandes.** Un cuerpo largo visto de punta es un ovillo. El Cuélebre (`mob.lindworm`) tiene su propia marioneta en `tools/art/gen_mobs_lindworm.py`: de frente y de espaldas, los anillos se extienden a lo ancho y la cabeza va en alto. De espaldas mira a un lado para que se vea el hocico.
+- **Catálogo.** Las páginas agrupan piezas por familia y número de cuadros. Las secuencias se muestran dos veces a 6 fotogramas por segundo y vuelven al inicio. Comparar ambas vueltas y mirar las transiciones. Es una velocidad de revisión para piezas que pueden tener ritmos distintos en el juego.
+- **Partida.** Contrastar las hojas con el [bucle de calidad](../proceso/bucle-de-calidad.md). El paso fijo facilita comparar poses. Para juzgar tirones y correcciones hace falta observar el desplazamiento real. Registrar fallos por ID, corregir la fuente, regenerar y entregar las nuevas capturas al verificador.
 
 ## Inventario aproximado (lo que genera Claude)
 
@@ -81,9 +101,10 @@ El pixel art no se dibuja con una herramienta: se **escribe**.
 - Orcos: cabeza de orco (OGA-BY).
 - Trolls: cabeza de troll (CC-BY).
 - Goblins: cabeza de goblin (OGA-BY / CC-BY).
-- No muertos: esqueleto y cuerpo de zombi (OGA-BY). **No usar la cabeza de zombi** (solo CC-BY-SA / GPL).
+- No muertos: esqueleto y cuerpo de zombi (OGA-BY). El zombi de LPC solo tiene un cuerpo, así que `py tools/art/gen_char_undead.py` hace los dos: el masculino es el zombi con los colores de piel de LPC, para que tome el tono de la cabeza, y el femenino es el cuerpo femenino de LPC con sus heridas. `lpc_import.py` lo ejecuta solo. **No usar la cabeza de zombi** (solo CC-BY-SA / GPL).
 - Elfos: orejas élficas "medium" (OGA-BY / CC-BY). **No usar "Elven ears"** (solo CC-BY-SA / GPL).
-- Enanos y gnomos: cuerpo bajo, barbas y orejas grandes; comprobar cada pieza, y si falta algo, lo genera Claude.
+- Enanos: cuerpo, cabeza, pelo y ropa propios, derivados de las hojas LPC con `py tools/art/gen_char_dwarf.py` (6 píxeles más bajos y 4 más anchos; los pies no se mueven). Todas las capas se cortan por el mismo sitio, así que la ropa encaja. Al añadir o cambiar una capa LPC, `lpc_import.py` genera también la de enano. Las barbas (`char.beard_dwarf`) bajan con la cabeza.
+- Gnomos: orejas y nariz grandes propias sobre el cuerpo humano.
 - Ropa y armaduras: pantalones, botas, armadura de placas y de cuero tienen opción OGA-BY.
 
 **Obligaciones:**

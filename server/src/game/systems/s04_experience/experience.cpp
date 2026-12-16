@@ -122,7 +122,7 @@ std::uint32_t Experience::grant(Player& player, std::uint32_t amount, XpSource s
     const bool sampled = source != XpSource::creature || creature_grants_++ % 10 == 0;
     if (sampled) {
         log::info("xp.granted", {{"character_id", player.guid().counter()},
-                                 {"level", static_cast<std::int64_t>(old_level)},
+                                 {"character_level", static_cast<std::int64_t>(old_level)},
                                  {"source", source_name(source)},
                                  {"source_ref", source_ref},
                                  {"base", static_cast<std::int64_t>(amount)},

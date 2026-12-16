@@ -1,0 +1,13 @@
+{
+ "notes": "Píxeles que avanza cada dibujo en un ciclo completo de andar (WalkCycle). Lo que recorren sus pies en la hoja, por dos: entre paso y paso hay un salto. 'character' es la hoja LPC; 'by_cell' vale para un dibujo que no esté en la lista, según el lado de su celda.",
+ "character": 48,
+ "by_cell": {"32": 16, "64": 32, "96": 48, "128": 48, "160": 80},
+ "mobs": {
+  "mob.basilisk": 28, "mob.bat": 24, "mob.bear": 54, "mob.black_dog": 32, "mob.boar": 24, "mob.bog_wisp": 24,
+  "mob.crab": 12, "mob.crow": 28, "mob.cultist": 36, "mob.deer": 34, "mob.draugr": 36, "mob.fox": 16,
+  "mob.giant": 80, "mob.giant_spider": 24, "mob.hare": 22, "mob.highwayman": 36, "mob.kobold": 28, "mob.kraken": 48,
+  "mob.lindworm": 48, "mob.nuckelavee": 48, "mob.plague_rat": 14, "mob.pooka": 50, "mob.selkie": 32, "mob.snake": 20,
+  "mob.veil_horror": 40, "mob.wild_goat": 29, "mob.will_o_wisp": 24, "mob.wolf": 32, "mob.wraith": 40, "mob.wyvern": 64,
+  "mount.horse": 50, "mount.ram": 50, "mount.wolf": 50, "pet.warlock_imp": 16
+ }
+}

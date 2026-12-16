@@ -80,7 +80,7 @@ Antes de la campana, cada participante puede **aportar suministros** a la Brecha
 - **Topes:** como mucho un suministro de cada grupo por personaje y batalla, y un tope por Brecha del bonus total de suministros (propuesta: +20 %), para que la profesión pese pero no decida sola.
 
 ### Decisiones de la implementación (v0.1)
-- **Datos:** `server/data/s13_professions/` (`professions.json`, `recipes.json`, `nodes.json`, `stations.json`) en vez de tablas `world`. Materiales, herramientas y resultados son objetos del catálogo del 09. Instructores: entradas de criatura 1301, 1302, 1304 y 1305.
+- **Datos:** `server/data/s13_professions/` (`professions.json`, `recipes.json`, `nodes.json`, `stations.json`) en vez de tablas `world`. Materiales, herramientas y resultados son objetos del catálogo del 09. Instructores: entradas de criatura 1301, 1302, 1304 y 1305, e Inés la Herbolaria (106), que enseña Herboristería en la capital del Sello.
 - **Versión del reino** en `Professions.RealmGameVersion` (1 = v0.1). En la v0.1 se aprenden Minería, Herboristería, Herrería y Alquimia; las secundarias son de la v0.2.
 - **Fundir** (mineral a lingote) es una receta de Minería en la forja, como en WoW.
 - **Nodos:** con el mundo generado, `per_region` nodos alrededor del centro de cada región de tierra, con los tipos según el nivel de la región; sin regiones, zonas fijas de los datos. Semilla del mapa (`ITerrain::seed`) o la de los datos. El cliente los ve como `OBJECT_GAMEOBJECT` (`IVisibility::add_entity` del 21); el estado agotado no se guarda todavía (`world_node_state` queda pendiente).

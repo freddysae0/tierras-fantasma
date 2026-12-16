@@ -64,6 +64,7 @@ public:
     ObjectGuid victim_of(const Entity& attacker) const override;
     ObjectGuid selection(const Player& player) const override;
     ObjectGuid tapped_by(const Entity& creature) const override;
+    void claim_tap(Entity& creature, const Entity& source) override;
     float threat(const Entity& creature, ObjectGuid source) const override;
     void clear_threat(Entity& creature) override;
     void remove_threat(Entity& creature, ObjectGuid source) override;
@@ -88,6 +89,7 @@ private:
     };
 
     // Why `attacker` may not start attacking `victim` (nullopt = it may).
+    bool is_evading(const Entity& unit) const;  // immune to everything (08, R11)
     std::optional<AttackSwingError> attack_problem(const Entity& attacker, const Entity& victim, bool ranged) const;
     std::optional<Weapon> weapon_of(const Entity& attacker, bool ranged) const;
     UnitCombatChances chances_of(const Entity& unit) const;

@@ -74,3 +74,96 @@ func test_server_sprite_keys_map_to_existing_mob_art() -> void:
 			"breach_goblin_chief", "stone_giant", "santa_compana", "cuelebre", "hare", "rat", "raven"]:
 		var path := "res://assets/mobs/%s.png" % MobSprite.art_for("creature/" + key)
 		assert_true(ResourceLoader.exists(path), "%s has art" % key)
+
+
+func test_creature_death_uses_sheet_then_holds_last_pose() -> void:
+	var view := EntityView.new()
+	add_child_autofree(view)
+	view.setup({"type": Opcodes.ObjectType.OBJECT_CREATURE, "template_id": 1, "guid": 1,
+		"x": 0, "y": 0, "facing": 1, "name": "Boar", "faction": 0}, false)
+	var mob := view._preview as MobSprite
+	view.set_dead(true)
+	mob._process(0.0)
+	assert_eq(mob.rotation_degrees, 0.0)
+	assert_eq(mob._sprite.frame_coords, Vector2i(0, 13))
+	mob._process(0.2)
+	assert_eq(mob._sprite.frame_coords, Vector2i(1, 13))
+	view.set_dead(true)
+	mob._process(2.0)
+	assert_eq(mob._sprite.frame_coords, Vector2i(3, 13))
+	view.set_dead(false)
+	mob._process(0.0)
+	assert_eq(mob._sprite.frame_coords, Vector2i(0, 1))
+
+
+func test_trades_have_distinct_outfits() -> void:
+	var seen := []
+	for outfit in EntityView.OUTFITS.values():
+		assert_false(seen.has(outfit))
+		seen.append(outfit)
+
+
+func test_combat_poses_return_to_walk_and_never_interrupt_death() -> void:
+	var mob := MobSprite.new()
+	add_child_autofree(mob)
+	mob.setup(1)
+	mob.play_attack()
+	assert_eq(mob._sprite.frame_coords, Vector2i(0, 6))
+	mob._process(0.51)
+	assert_eq(mob._sprite.frame_coords, Vector2i(3, 6))
+	mob._process(0.2)
+	assert_eq(mob._sprite.frame_coords, Vector2i(0, 2))
+	mob.play_hurt()
+	mob._process(0.18)
+	assert_eq(mob._sprite.frame_coords, Vector2i(1, 10))
+	mob._process(0.18)
+	assert_eq(mob._sprite.frame_coords, Vector2i(0, 2))
+	mob.set_dead(true)
+	mob.play_hurt()
+	mob.play_attack()
+	assert_eq(mob._sprite.frame_coords, Vector2i(0, 14))
+
+func test_mount_and_pet_catalogue_keys_are_preserved() -> void:
+	for key in ["mount.horse", "pet.warlock_imp"]:
+		assert_eq(MobSprite.art_for(key), key)
+
+
+func test_all_world_object_kinds_resolve_to_textures() -> void:
+	var objects: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WorldObjectView.OBJECTS_PATH))
+	for data in objects.objects:
+		var object := WorldObjectView.new()
+		add_child_autofree(object)
+		object.setup({"kind": int(data.id), "x": 1, "y": 1})
+		assert_not_null(object._sprite, data.code)
+
+
+func test_creatures_use_real_art_before_the_query_returns() -> void:
+	var keys := {1: "mob.wolf", 2: "mob.boar", 3: "mob.deer", 4: "mob.highwayman", 15: "mob.crow"}
+	for entry in keys:
+		var mob := MobSprite.new()
+		add_child_autofree(mob)
+		mob.setup(entry)
+		assert_null(mob._fallback)
+		if mob._sprite != null:
+			var expected: String = keys[entry]
+			assert_eq(mob._sprite.texture.resource_path.get_file(), expected + ".png")
+		mob.setup(entry, "mob.hare")
+		assert_eq(mob._sprite.texture.resource_path.get_file(), "mob.hare.png")
+
+
+func test_small_swimmers_keep_their_heads_above_water() -> void:
+	for entry in [13, 14]:
+		var view := EntityView.new()
+		add_child_autofree(view)
+		view.setup({"type": Opcodes.ObjectType.OBJECT_CREATURE, "template_id": entry, "guid": entry,
+			"x": 0, "y": 0, "facing": 0, "name": "", "faction": 0}, false)
+		view.set_swimming(true)
+		var mob := view._preview as MobSprite
+		var sheet := mob._sprite.texture.get_image()
+		var visible_height := int(view._clip.size.y - mob.position.y - mob._sprite.position.y)
+		for row in 4:
+			for col in 4:
+				var crop := sheet.get_region(Rect2i(col * 32, row * 32, 32, visible_height))
+				assert_gte(crop.get_used_rect().size.y, 3)
+		view.set_swimming(false)
+		assert_eq(view._clip.size.y, 128.0)

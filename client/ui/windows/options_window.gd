@@ -70,4 +70,4 @@ func _save_option(section: String, key: String, value: Variant) -> void:
 
 
 func _key_name(action: String) -> String:
-	return OS.get_keycode_string(Settings.get_value("keys", action))
+	return UiKit.key_name(Settings.get_value("keys", action))

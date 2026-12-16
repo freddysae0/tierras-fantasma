@@ -14,7 +14,7 @@
    "flags": [
     "no_sell"
    ],
-   "icon_key": "inv_hearth_insignia"
+   "icon_key": "icon.jewel@brooch_silver"
   },
   {
    "entry": 10,
@@ -27,7 +27,7 @@
    "container_slots": 6,
    "buy_price": 156,
    "sell_price": 39,
-   "icon_key": "inv_bag_10"
+   "icon_key": "icon.bag@cloth"
   },
   {
    "entry": 11,
@@ -40,7 +40,7 @@
    "container_slots": 8,
    "buy_price": 476,
    "sell_price": 119,
-   "icon_key": "inv_bag_11"
+   "icon_key": "icon.field@linen_bag"
   },
   {
    "entry": 12,
@@ -53,7 +53,7 @@
    "container_slots": 10,
    "buy_price": 912,
    "sell_price": 228,
-   "icon_key": "inv_bag_12"
+   "icon_key": "icon.bag@leather"
   },
   {
    "entry": 13,
@@ -66,7 +66,7 @@
    "container_slots": 12,
    "buy_price": 2316,
    "sell_price": 579,
-   "icon_key": "inv_bag_13"
+   "icon_key": "icon.field@satchel"
   },
   {
    "entry": 100,
@@ -85,7 +85,7 @@
    "weapon_speed_ms": 2200,
    "stats": [],
    "max_durability": 46,
-   "icon_key": "inv_weapon_100"
+   "icon_key": "icon.sword@iron"
   },
   {
    "entry": 101,
@@ -104,7 +104,7 @@
    "weapon_speed_ms": 3200,
    "stats": [],
    "max_durability": 61,
-   "icon_key": "inv_weapon_101"
+   "icon_key": "icon.greatsword@iron"
   },
   {
    "entry": 102,
@@ -123,7 +123,7 @@
    "weapon_speed_ms": 2300,
    "stats": [],
    "max_durability": 46,
-   "icon_key": "inv_weapon_102"
+   "icon_key": "icon.axe@iron"
   },
   {
    "entry": 103,
@@ -142,7 +142,7 @@
    "weapon_speed_ms": 3300,
    "stats": [],
    "max_durability": 61,
-   "icon_key": "inv_weapon_103"
+   "icon_key": "icon.greataxe@iron"
   },
   {
    "entry": 104,
@@ -161,7 +161,7 @@
    "weapon_speed_ms": 2400,
    "stats": [],
    "max_durability": 46,
-   "icon_key": "inv_weapon_104"
+   "icon_key": "icon.mace@iron"
   },
   {
    "entry": 105,
@@ -180,7 +180,7 @@
    "weapon_speed_ms": 3400,
    "stats": [],
    "max_durability": 61,
-   "icon_key": "inv_weapon_105"
+   "icon_key": "icon.warhammer@iron"
   },
   {
    "entry": 106,
@@ -199,7 +199,7 @@
    "weapon_speed_ms": 1700,
    "stats": [],
    "max_durability": 46,
-   "icon_key": "inv_weapon_106"
+   "icon_key": "icon.dagger@copper"
   },
   {
    "entry": 107,
@@ -218,7 +218,7 @@
    "weapon_speed_ms": 3200,
    "stats": [],
    "max_durability": 61,
-   "icon_key": "inv_weapon_107"
+   "icon_key": "icon.spear@iron"
   },
   {
    "entry": 108,
@@ -237,7 +237,7 @@
    "weapon_speed_ms": 3000,
    "stats": [],
    "max_durability": 61,
-   "icon_key": "inv_weapon_108"
+   "icon_key": "icon.staff@oak"
   },
   {
    "entry": 109,
@@ -256,7 +256,7 @@
    "weapon_speed_ms": 2600,
    "stats": [],
    "max_durability": 46,
-   "icon_key": "inv_weapon_109"
+   "icon_key": "icon.field@shortbow"
   },
   {
    "entry": 110,
@@ -275,7 +275,7 @@
    "weapon_speed_ms": 3000,
    "stats": [],
    "max_durability": 47,
-   "icon_key": "inv_weapon_110"
+   "icon_key": "icon.bow@ash"
   },
   {
    "entry": 111,
@@ -294,7 +294,7 @@
    "weapon_speed_ms": 3200,
    "stats": [],
    "max_durability": 47,
-   "icon_key": "inv_weapon_111"
+   "icon_key": "icon.crossbow@oak"
   },
   {
    "entry": 112,
@@ -313,7 +313,7 @@
    "weapon_speed_ms": 2100,
    "stats": [],
    "max_durability": 46,
-   "icon_key": "inv_weapon_112"
+   "icon_key": "icon.field@sling"
   },
   {
    "entry": 113,
@@ -332,7 +332,7 @@
    "weapon_speed_ms": 2400,
    "stats": [],
    "max_durability": 41,
-   "icon_key": "inv_weapon_113"
+   "icon_key": "icon.field@javelins"
   },
   {
    "entry": 120,
@@ -351,7 +351,7 @@
    "weapon_speed_ms": 2400,
    "stats": [],
    "max_durability": 50,
-   "icon_key": "inv_weapon_120"
+   "icon_key": "icon.sword@silver"
   },
   {
    "entry": 121,
@@ -370,7 +370,7 @@
    "weapon_speed_ms": 2500,
    "stats": [],
    "max_durability": 50,
-   "icon_key": "inv_weapon_121"
+   "icon_key": "icon.axe@bronze"
   },
   {
    "entry": 122,
@@ -389,7 +389,7 @@
    "weapon_speed_ms": 2600,
    "stats": [],
    "max_durability": 50,
-   "icon_key": "inv_weapon_122"
+   "icon_key": "icon.field@flail"
   },
   {
    "entry": 123,
@@ -408,7 +408,7 @@
    "weapon_speed_ms": 3400,
    "stats": [],
    "max_durability": 65,
-   "icon_key": "inv_weapon_123"
+   "icon_key": "icon.field@halberd"
   },
   {
    "entry": 124,
@@ -427,7 +427,7 @@
    "weapon_speed_ms": 1800,
    "stats": [],
    "max_durability": 50,
-   "icon_key": "inv_weapon_124"
+   "icon_key": "icon.dagger@iron"
   },
   {
    "entry": 125,
@@ -446,7 +446,7 @@
    "weapon_speed_ms": 3000,
    "stats": [],
    "max_durability": 65,
-   "icon_key": "inv_weapon_125"
+   "icon_key": "icon.staff@yew"
   },
   {
    "entry": 126,
@@ -465,7 +465,7 @@
    "weapon_speed_ms": 3300,
    "stats": [],
    "max_durability": 50,
-   "icon_key": "inv_weapon_126"
+   "icon_key": "icon.crossbow@walnut"
   },
   {
    "entry": 140,
@@ -493,7 +493,7 @@
     }
    ],
    "max_durability": 53,
-   "icon_key": "inv_weapon_140"
+   "icon_key": "icon.sword@steel"
   },
   {
    "entry": 141,
@@ -521,7 +521,7 @@
     }
    ],
    "max_durability": 68,
-   "icon_key": "inv_weapon_141"
+   "icon_key": "icon.greataxe@steel"
   },
   {
    "entry": 142,
@@ -549,7 +549,7 @@
     }
    ],
    "max_durability": 53,
-   "icon_key": "inv_weapon_142"
+   "icon_key": "icon.mace@bronze"
   },
   {
    "entry": 143,
@@ -577,7 +577,7 @@
     }
    ],
    "max_durability": 53,
-   "icon_key": "inv_weapon_143"
+   "icon_key": "icon.dagger@steel"
   },
   {
    "entry": 144,
@@ -605,7 +605,7 @@
     }
    ],
    "max_durability": 69,
-   "icon_key": "inv_weapon_144"
+   "icon_key": "icon.staff@veil"
   },
   {
    "entry": 145,
@@ -633,7 +633,7 @@
     }
    ],
    "max_durability": 54,
-   "icon_key": "inv_weapon_145"
+   "icon_key": "icon.bow@yew"
   },
   {
    "entry": 146,
@@ -657,7 +657,7 @@
     }
    ],
    "max_durability": 54,
-   "icon_key": "inv_weapon_146"
+   "icon_key": "icon.crossbow@walnut"
   },
   {
    "entry": 147,
@@ -685,7 +685,7 @@
     }
    ],
    "max_durability": 68,
-   "icon_key": "inv_weapon_147"
+   "icon_key": "icon.warhammer@steel"
   },
   {
    "entry": 148,
@@ -713,7 +713,7 @@
     }
    ],
    "max_durability": 53,
-   "icon_key": "inv_weapon_148"
+   "icon_key": "icon.field@braided_sling"
   },
   {
    "entry": 200,
@@ -730,7 +730,7 @@
    "armor": 6,
    "stats": [],
    "max_durability": 36,
-   "icon_key": "inv_armor_200"
+   "icon_key": "icon.armor_cloth@hood_apprentice"
   },
   {
    "entry": 201,
@@ -747,7 +747,7 @@
    "armor": 8,
    "stats": [],
    "max_durability": 56,
-   "icon_key": "inv_armor_201"
+   "icon_key": "icon.armor_cloth@robe_apprentice"
   },
   {
    "entry": 202,
@@ -764,7 +764,7 @@
    "armor": 7,
    "stats": [],
    "max_durability": 46,
-   "icon_key": "inv_armor_202"
+   "icon_key": "icon.armor_cloth@hose_apprentice"
   },
   {
    "entry": 203,
@@ -781,7 +781,7 @@
    "armor": 6,
    "stats": [],
    "max_durability": 31,
-   "icon_key": "inv_armor_203"
+   "icon_key": "icon.armor_cloth@shoes_apprentice"
   },
   {
    "entry": 204,
@@ -798,7 +798,7 @@
    "armor": 5,
    "stats": [],
    "max_durability": 21,
-   "icon_key": "inv_armor_204"
+   "icon_key": "icon.armor_cloth@gloves_apprentice"
   },
   {
    "entry": 205,
@@ -815,7 +815,7 @@
    "armor": 4,
    "stats": [],
    "max_durability": 21,
-   "icon_key": "inv_armor_205"
+   "icon_key": "icon.armor_cloth@sash_apprentice"
   },
   {
    "entry": 206,
@@ -832,7 +832,7 @@
    "armor": 4,
    "stats": [],
    "max_durability": 0,
-   "icon_key": "inv_armor_206"
+   "icon_key": "icon.armor_cloth@cloak_apprentice"
   },
   {
    "entry": 210,
@@ -849,7 +849,7 @@
    "armor": 13,
    "stats": [],
    "max_durability": 36,
-   "icon_key": "inv_armor_210"
+   "icon_key": "icon.armor_leather@hood_apprentice"
   },
   {
    "entry": 211,
@@ -866,7 +866,7 @@
    "armor": 16,
    "stats": [],
    "max_durability": 56,
-   "icon_key": "inv_armor_211"
+   "icon_key": "icon.armor_leather@jerkin_apprentice"
   },
   {
    "entry": 212,
@@ -883,7 +883,7 @@
    "armor": 14,
    "stats": [],
    "max_durability": 46,
-   "icon_key": "inv_armor_212"
+   "icon_key": "icon.armor_leather@leggings_apprentice"
   },
   {
    "entry": 213,
@@ -900,7 +900,7 @@
    "armor": 11,
    "stats": [],
    "max_durability": 31,
-   "icon_key": "inv_armor_213"
+   "icon_key": "icon.armor_leather@boots_apprentice"
   },
   {
    "entry": 214,
@@ -917,7 +917,7 @@
    "armor": 10,
    "stats": [],
    "max_durability": 21,
-   "icon_key": "inv_armor_214"
+   "icon_key": "icon.armor_leather@gloves_apprentice"
   },
   {
    "entry": 215,
@@ -934,7 +934,7 @@
    "armor": 9,
    "stats": [],
    "max_durability": 21,
-   "icon_key": "inv_armor_215"
+   "icon_key": "icon.armor_leather@belt_apprentice"
   },
   {
    "entry": 216,
@@ -951,7 +951,7 @@
    "armor": 7,
    "stats": [],
    "max_durability": 21,
-   "icon_key": "inv_armor_216"
+   "icon_key": "icon.field@bracer"
   },
   {
    "entry": 220,
@@ -968,7 +968,7 @@
    "armor": 29,
    "stats": [],
    "max_durability": 37,
-   "icon_key": "inv_armor_220"
+   "icon_key": "icon.armor_mail@coif_apprentice"
   },
   {
    "entry": 221,
@@ -985,7 +985,7 @@
    "armor": 36,
    "stats": [],
    "max_durability": 57,
-   "icon_key": "inv_armor_221"
+   "icon_key": "icon.armor_mail@hauberk_apprentice"
   },
   {
    "entry": 222,
@@ -1002,7 +1002,7 @@
    "armor": 32,
    "stats": [],
    "max_durability": 47,
-   "icon_key": "inv_armor_222"
+   "icon_key": "icon.armor_mail@chausses_apprentice"
   },
   {
    "entry": 223,
@@ -1019,7 +1019,7 @@
    "armor": 25,
    "stats": [],
    "max_durability": 32,
-   "icon_key": "inv_armor_223"
+   "icon_key": "icon.armor_mail@sabatons_apprentice"
   },
   {
    "entry": 224,
@@ -1036,7 +1036,7 @@
    "armor": 22,
    "stats": [],
    "max_durability": 22,
-   "icon_key": "inv_armor_224"
+   "icon_key": "icon.armor_mail@mittens_apprentice"
   },
   {
    "entry": 225,
@@ -1053,7 +1053,7 @@
    "armor": 20,
    "stats": [],
    "max_durability": 22,
-   "icon_key": "inv_armor_225"
+   "icon_key": "icon.armor_mail@belt_apprentice"
   },
   {
    "entry": 230,
@@ -1071,7 +1071,7 @@
    "block": 3,
    "stats": [],
    "max_durability": 51,
-   "icon_key": "inv_shield_230"
+   "icon_key": "icon.shield@round_apprentice"
   },
   {
    "entry": 231,
@@ -1089,7 +1089,7 @@
    "block": 12,
    "stats": [],
    "max_durability": 56,
-   "icon_key": "inv_shield_231"
+   "icon_key": "icon.shield@kite_apprentice"
   },
   {
    "entry": 235,
@@ -1110,7 +1110,7 @@
     }
    ],
    "unique_equipped": false,
-   "icon_key": "inv_misc_235"
+   "icon_key": "icon.tome@leather"
   },
   {
    "entry": 240,
@@ -1135,7 +1135,7 @@
     }
    ],
    "unique_equipped": false,
-   "icon_key": "inv_misc_240"
+   "icon_key": "icon.jewel@amulet_silver"
   },
   {
    "entry": 241,
@@ -1156,7 +1156,7 @@
     }
    ],
    "unique_equipped": false,
-   "icon_key": "inv_misc_241"
+   "icon_key": "icon.jewel@ring_copper"
   },
   {
    "entry": 242,
@@ -1181,7 +1181,7 @@
     }
    ],
    "unique_equipped": true,
-   "icon_key": "inv_misc_242"
+   "icon_key": "icon.jewel@ring_silver"
   },
   {
    "entry": 243,
@@ -1202,7 +1202,7 @@
     }
    ],
    "unique_equipped": true,
-   "icon_key": "inv_misc_243"
+   "icon_key": "icon.relic@bronze"
   },
   {
    "entry": 250,
@@ -1228,7 +1228,7 @@
     }
    ],
    "max_durability": 62,
-   "icon_key": "inv_armor_250"
+   "icon_key": "icon.armor_cloth@robe_officer"
   },
   {
    "entry": 251,
@@ -1250,7 +1250,7 @@
     }
    ],
    "max_durability": 42,
-   "icon_key": "inv_armor_251"
+   "icon_key": "icon.armor_cloth@hood_officer"
   },
   {
    "entry": 252,
@@ -1276,7 +1276,7 @@
     }
    ],
    "max_durability": 62,
-   "icon_key": "inv_armor_252"
+   "icon_key": "icon.armor_leather@jerkin_officer"
   },
   {
    "entry": 253,
@@ -1298,7 +1298,7 @@
     }
    ],
    "max_durability": 27,
-   "icon_key": "inv_armor_253"
+   "icon_key": "icon.field@boiled_bracer"
   },
   {
    "entry": 254,
@@ -1324,7 +1324,7 @@
     }
    ],
    "max_durability": 63,
-   "icon_key": "inv_armor_254"
+   "icon_key": "icon.armor_mail@hauberk_officer"
   },
   {
    "entry": 255,
@@ -1346,7 +1346,7 @@
     }
    ],
    "max_durability": 42,
-   "icon_key": "inv_armor_255"
+   "icon_key": "icon.armor_mail@mantle_apprentice"
   },
   {
    "entry": 256,
@@ -1363,7 +1363,7 @@
    "armor": 22,
    "stats": [],
    "max_durability": 40,
-   "icon_key": "inv_armor_256"
+   "icon_key": "icon.armor_leather@spaulders_apprentice"
   },
   {
    "entry": 257,
@@ -1380,7 +1380,7 @@
    "armor": 11,
    "stats": [],
    "max_durability": 40,
-   "icon_key": "inv_armor_257"
+   "icon_key": "icon.armor_cloth@mantle_apprentice"
   },
   {
    "entry": 258,
@@ -1406,7 +1406,7 @@
     }
    ],
    "max_durability": 0,
-   "icon_key": "inv_armor_258"
+   "icon_key": "icon.armor_cloth@cloak_officer"
   },
   {
    "entry": 260,
@@ -1423,7 +1423,7 @@
    "armor": 252,
    "stats": [],
    "max_durability": 55,
-   "icon_key": "inv_armor_260"
+   "icon_key": "icon.armor_plate@helm_apprentice"
   },
   {
    "entry": 300,
@@ -1437,7 +1437,7 @@
    "use_effect_id": 100,
    "buy_price": 25,
    "sell_price": 6,
-   "icon_key": "inv_consumable_300"
+   "icon_key": "icon.food@bread"
   },
   {
    "entry": 301,
@@ -1451,7 +1451,7 @@
    "use_effect_id": 101,
    "buy_price": 100,
    "sell_price": 25,
-   "icon_key": "inv_consumable_301"
+   "icon_key": "icon.food@cheese"
   },
   {
    "entry": 302,
@@ -1465,7 +1465,7 @@
    "use_effect_id": 110,
    "buy_price": 25,
    "sell_price": 6,
-   "icon_key": "inv_consumable_302"
+   "icon_key": "icon.field@waterskin"
   },
   {
    "entry": 303,
@@ -1479,7 +1479,7 @@
    "use_effect_id": 111,
    "buy_price": 100,
    "sell_price": 25,
-   "icon_key": "inv_consumable_303"
+   "icon_key": "icon.food@cider"
   },
   {
    "entry": 304,
@@ -1493,7 +1493,7 @@
    "use_effect_id": 120,
    "buy_price": 100,
    "sell_price": 25,
-   "icon_key": "inv_consumable_304"
+   "icon_key": "icon.potion_health"
   },
   {
    "entry": 305,
@@ -1507,7 +1507,7 @@
    "use_effect_id": 121,
    "buy_price": 100,
    "sell_price": 25,
-   "icon_key": "inv_consumable_305"
+   "icon_key": "icon.potion_energy"
   },
   {
    "entry": 306,
@@ -1521,7 +1521,7 @@
    "use_effect_id": 130,
    "buy_price": 300,
    "sell_price": 75,
-   "icon_key": "inv_consumable_306"
+   "icon_key": "icon.elixir@defense"
   },
   {
    "entry": 307,
@@ -1535,7 +1535,7 @@
    "use_effect_id": 140,
    "buy_price": 40,
    "sell_price": 10,
-   "icon_key": "inv_consumable_307"
+   "icon_key": "icon.bandage@linen"
   },
   {
    "entry": 308,
@@ -1549,7 +1549,7 @@
    "use_effect_id": 150,
    "buy_price": 60,
    "sell_price": 15,
-   "icon_key": "inv_consumable_308"
+   "icon_key": "icon.oil_seal@normal"
   },
   {
    "entry": 309,
@@ -1563,7 +1563,7 @@
    "use_effect_id": 141,
    "buy_price": 120,
    "sell_price": 30,
-   "icon_key": "inv_consumable_309"
+   "icon_key": "icon.bandage@salve"
   },
   {
    "entry": 400,
@@ -1574,7 +1574,7 @@
    "stack_size": 20,
    "buy_price": 0,
    "sell_price": 5,
-   "icon_key": "inv_material_400"
+   "icon_key": "icon.ore"
   },
   {
    "entry": 401,
@@ -1585,7 +1585,7 @@
    "stack_size": 20,
    "buy_price": 0,
    "sell_price": 8,
-   "icon_key": "inv_material_401"
+   "icon_key": "icon.ore@tin"
   },
   {
    "entry": 402,
@@ -1596,7 +1596,7 @@
    "stack_size": 20,
    "buy_price": 0,
    "sell_price": 12,
-   "icon_key": "inv_material_402"
+   "icon_key": "icon.bar"
   },
   {
    "entry": 403,
@@ -1607,7 +1607,7 @@
    "stack_size": 20,
    "buy_price": 0,
    "sell_price": 2,
-   "icon_key": "inv_material_403"
+   "icon_key": "icon.stone@rough"
   },
   {
    "entry": 404,
@@ -1618,7 +1618,7 @@
    "stack_size": 20,
    "buy_price": 0,
    "sell_price": 4,
-   "icon_key": "inv_material_404"
+   "icon_key": "icon.herb@rue"
   },
   {
    "entry": 405,
@@ -1629,7 +1629,7 @@
    "stack_size": 20,
    "buy_price": 0,
    "sell_price": 4,
-   "icon_key": "inv_material_405"
+   "icon_key": "icon.herb@sage"
   },
   {
    "entry": 406,
@@ -1640,7 +1640,7 @@
    "stack_size": 20,
    "buy_price": 0,
    "sell_price": 6,
-   "icon_key": "inv_material_406"
+   "icon_key": "icon.herb@henbane"
   },
   {
    "entry": 407,
@@ -1651,7 +1651,7 @@
    "stack_size": 20,
    "buy_price": 0,
    "sell_price": 4,
-   "icon_key": "inv_material_407"
+   "icon_key": "icon.leather@fur"
   },
   {
    "entry": 408,
@@ -1662,7 +1662,7 @@
    "stack_size": 20,
    "buy_price": 0,
    "sell_price": 8,
-   "icon_key": "inv_material_408"
+   "icon_key": "icon.leather@thin"
   },
   {
    "entry": 409,
@@ -1673,7 +1673,7 @@
    "stack_size": 20,
    "buy_price": 0,
    "sell_price": 6,
-   "icon_key": "inv_material_409"
+   "icon_key": "icon.bolt"
   },
   {
    "entry": 410,
@@ -1684,7 +1684,7 @@
    "stack_size": 20,
    "buy_price": 0,
    "sell_price": 2,
-   "icon_key": "inv_material_410"
+   "icon_key": "icon.cloth@wool"
   },
   {
    "entry": 411,
@@ -1695,7 +1695,7 @@
    "stack_size": 20,
    "buy_price": 0,
    "sell_price": 50,
-   "icon_key": "inv_material_411"
+   "icon_key": "icon.field@amber"
   },
   {
    "entry": 412,
@@ -1706,7 +1706,7 @@
    "stack_size": 20,
    "buy_price": 0,
    "sell_price": 3,
-   "icon_key": "inv_material_412"
+   "icon_key": "icon.meat@boar"
   },
   {
    "entry": 413,
@@ -1717,7 +1717,7 @@
    "stack_size": 20,
    "buy_price": 0,
    "sell_price": 3,
-   "icon_key": "inv_material_413"
+   "icon_key": "icon.fish@trout"
   },
   {
    "entry": 414,
@@ -1728,7 +1728,7 @@
    "stack_size": 20,
    "buy_price": 0,
    "sell_price": 6,
-   "icon_key": "inv_material_414"
+   "icon_key": "icon.parchment@ink"
   },
   {
    "entry": 415,
@@ -1739,7 +1739,7 @@
    "stack_size": 20,
    "buy_price": 0,
    "sell_price": 10,
-   "icon_key": "inv_material_415"
+   "icon_key": "icon.parchment@blank"
   },
   {
    "entry": 416,
@@ -1750,7 +1750,7 @@
    "stack_size": 20,
    "buy_price": 0,
    "sell_price": 15,
-   "icon_key": "inv_material_416"
+   "icon_key": "icon.gear@gears"
   },
   {
    "entry": 417,
@@ -1761,7 +1761,7 @@
    "stack_size": 20,
    "buy_price": 0,
    "sell_price": 40,
-   "icon_key": "inv_material_417"
+   "icon_key": "icon.field@ashes"
   },
   {
    "entry": 500,
@@ -1772,7 +1772,7 @@
    "stack_size": 1,
    "buy_price": 80,
    "sell_price": 20,
-   "icon_key": "inv_tool_500"
+   "icon_key": "icon.tool@pickaxe"
   },
   {
    "entry": 501,
@@ -1783,7 +1783,7 @@
    "stack_size": 1,
    "buy_price": 80,
    "sell_price": 20,
-   "icon_key": "inv_tool_501"
+   "icon_key": "icon.tool@skinning_knife"
   },
   {
    "entry": 502,
@@ -1794,7 +1794,7 @@
    "stack_size": 1,
    "buy_price": 80,
    "sell_price": 20,
-   "icon_key": "inv_tool_502"
+   "icon_key": "icon.tool@sickle"
   },
   {
    "entry": 503,
@@ -1805,7 +1805,7 @@
    "stack_size": 1,
    "buy_price": 80,
    "sell_price": 20,
-   "icon_key": "inv_tool_503"
+   "icon_key": "icon.tool@smith_hammer"
   },
   {
    "entry": 504,
@@ -1816,7 +1816,7 @@
    "stack_size": 1,
    "buy_price": 80,
    "sell_price": 20,
-   "icon_key": "inv_tool_504"
+   "icon_key": "icon.tool@fishing_rod"
   },
   {
    "entry": 505,
@@ -1827,7 +1827,7 @@
    "stack_size": 1,
    "buy_price": 80,
    "sell_price": 20,
-   "icon_key": "inv_tool_505"
+   "icon_key": "icon.tool@quill"
   },
   {
    "entry": 506,
@@ -1838,7 +1838,7 @@
    "stack_size": 1,
    "buy_price": 80,
    "sell_price": 20,
-   "icon_key": "inv_tool_506"
+   "icon_key": "icon.field@toolbox"
   },
   {
    "entry": 600,
@@ -1849,7 +1849,7 @@
    "stack_size": 10,
    "buy_price": 0,
    "sell_price": 3,
-   "icon_key": "inv_junk_600"
+   "icon_key": "icon.field@buckle"
   },
   {
    "entry": 601,
@@ -1860,7 +1860,7 @@
    "stack_size": 10,
    "buy_price": 0,
    "sell_price": 4,
-   "icon_key": "inv_junk_601"
+   "icon_key": "icon.junk@tooth"
   },
   {
    "entry": 602,
@@ -1871,7 +1871,7 @@
    "stack_size": 10,
    "buy_price": 0,
    "sell_price": 2,
-   "icon_key": "inv_junk_602"
+   "icon_key": "icon.junk@rag"
   },
   {
    "entry": 603,
@@ -1882,7 +1882,7 @@
    "stack_size": 10,
    "buy_price": 0,
    "sell_price": 1,
-   "icon_key": "inv_junk_603"
+   "icon_key": "icon.junk@bone"
   },
   {
    "entry": 604,
@@ -1893,7 +1893,7 @@
    "stack_size": 10,
    "buy_price": 0,
    "sell_price": 6,
-   "icon_key": "inv_junk_604"
+   "icon_key": "icon.field@horseshoe"
   },
   {
    "entry": 605,
@@ -1904,7 +1904,7 @@
    "stack_size": 10,
    "buy_price": 0,
    "sell_price": 8,
-   "icon_key": "inv_junk_605"
+   "icon_key": "icon.field@clipped_coin"
   },
   {
    "entry": 606,
@@ -1915,7 +1915,7 @@
    "stack_size": 20,
    "buy_price": 0,
    "sell_price": 2,
-   "icon_key": "inv_junk_606"
+   "icon_key": "icon.field@bead"
   },
   {
    "entry": 607,
@@ -1926,7 +1926,7 @@
    "stack_size": 10,
    "buy_price": 0,
    "sell_price": 10,
-   "icon_key": "inv_junk_607"
+   "icon_key": "icon.quest_item@tooth"
   },
   {
    "entry": 18001,
@@ -1937,7 +1937,29 @@
    "stack_size": 5,
    "buy_price": 0,
    "sell_price": 40,
-   "icon_key": "inv_consumable_18001"
+   "icon_key": "icon.oil_widen@normal"
+  },
+  {
+   "entry": 18002,
+   "item_class": 0,
+   "item_subclass": 7,
+   "quality": 1,
+   "item_level": 10,
+   "stack_size": 5,
+   "buy_price": 0,
+   "sell_price": 40,
+   "icon_key": "icon.field@palisade"
+  },
+  {
+   "entry": 18003,
+   "item_class": 0,
+   "item_subclass": 5,
+   "quality": 1,
+   "item_level": 5,
+   "stack_size": 10,
+   "buy_price": 0,
+   "sell_price": 15,
+   "icon_key": "icon.bandage@linen"
   },
   {
    "entry": 18004,
@@ -1948,7 +1970,29 @@
    "stack_size": 10,
    "buy_price": 0,
    "sell_price": 25,
-   "icon_key": "inv_consumable_18004"
+   "icon_key": "icon.field@bark_salve"
+  },
+  {
+   "entry": 18005,
+   "item_class": 0,
+   "item_subclass": 7,
+   "quality": 1,
+   "item_level": 8,
+   "stack_size": 5,
+   "buy_price": 0,
+   "sell_price": 30,
+   "icon_key": "icon.field@banner_seal"
+  },
+  {
+   "entry": 18006,
+   "item_class": 0,
+   "item_subclass": 7,
+   "quality": 1,
+   "item_level": 8,
+   "stack_size": 5,
+   "buy_price": 0,
+   "sell_price": 30,
+   "icon_key": "icon.field@banner_veil"
   }
  ]
 }

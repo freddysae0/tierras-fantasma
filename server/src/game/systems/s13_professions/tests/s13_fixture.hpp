@@ -5,6 +5,7 @@
 
 #include "common/packet.hpp"
 #include "game/core/contracts/s05_combat.hpp"
+#include "game/core/contracts/s08_creatures.hpp"
 #include "game/core/contracts/s10_inventory.hpp"
 #include "game/core/contracts/s11_money.hpp"
 #include "game/core/contracts/s13_professions.hpp"
@@ -70,6 +71,16 @@ public:
     ObjectGuid top_threat(const Entity&) const override { return {}; }
 };
 
+class FakeCreatures final : public ICreatures {
+public:
+    bool attends = true;  // false: the player is dead, of the other faction…
+    const CreatureInfo* info(std::uint32_t) const override { return nullptr; }
+    Creature* spawn(std::uint32_t, const Position&) override { return nullptr; }
+    void despawn(ObjectGuid) override {}
+    bool has_npc_flag(const Creature&, NpcFlag flag) const override { return flag == NpcFlag::profession_trainer; }
+    bool can_interact(const Player&, const Creature& npc, NpcFlag flag) const override { return attends && has_npc_flag(npc, flag); }
+};
+
 class FakeVisibility final : public IVisibility {
 public:
     std::set<std::uint64_t> shown;  // game objects added with add_entity
@@ -104,6 +115,7 @@ struct Fixture {
         tw.world().services().provide<IMoney>(money);
         tw.world().services().provide<ICombat>(combat);
         tw.world().services().provide<IVisibility>(visibility);
+        tw.world().services().provide<ICreatures>(creatures);
         player = &tw.spawn_player(client, spec);
         professions = tw.world().services().get<IProfessions>();
         tw.world().events().subscribe<ProfessionSkillUp>([this](const ProfessionSkillUp& e) { skill_ups.push_back(e); });
@@ -178,6 +190,7 @@ struct Fixture {
     std::shared_ptr<FakeMoney> money;
     std::shared_ptr<FakeCombat> combat;
     std::shared_ptr<FakeVisibility> visibility;
+    std::shared_ptr<FakeCreatures> creatures = std::make_shared<FakeCreatures>();
     Player* player = nullptr;
     IProfessions* professions = nullptr;
     std::map<std::uint32_t, ObjectGuid> trainers;  // by profession id

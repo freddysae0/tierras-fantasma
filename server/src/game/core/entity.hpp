@@ -131,7 +131,8 @@ public:
 // --- Added by system 21 (movement and visibility) --------------------------
 
 // What a character looks like (the 6 appearance fields of CMSG_CHAR_CREATE).
-// System 02 fills it when the character enters the world; 21 sends it in
+// System 02 fills it when the character enters the world (an NPC's comes from
+// its template, CreatureInfo::appearance); 21 sends it in
 // SMSG_OBJECT_CREATE. Missing = all zeros.
 struct Appearance : Component {
     std::uint8_t body_type = 0;

@@ -12,8 +12,8 @@ const NATURE_DIR := "res://assets/nature"
 ## world_objects code -> art id (client concern: which picture shows a kind).
 const ART := {
 	"tree_oak": "nature.oak", "tree_pine": "nature.pine", "tree_dead": "nature.dead_tree", "tree_birch": "nature.birch",
-	"bush": "nature.bush@0", "rock_small": "nature.rock_small", "rock_large": "nature.rock_big", "reeds": "nature.reeds",
-	"cactus_scrub": "nature.cactus_shrub",
+	"bush": "nature.bush@0", "rock_small": "nature.rock_small@0", "rock_large": "nature.rock_big@0", "reeds": "nature.reeds@0",
+	"cactus_scrub": "nature.cactus_shrub@0",
 }
 
 static var _objects := {}
@@ -49,6 +49,13 @@ static func anchor_for(art_id: String, sprite_size: Vector2) -> Vector2:
 		if shape[0] == "rect":
 			return Vector2(numbers[0].to_float() + numbers[2].to_float() / 2, numbers[1].to_float() + numbers[3].to_float() / 2)
 	return Vector2(sprite_size.x / 2, sprite_size.y - 2)
+
+
+## The picture of a kind of object, or "" if it is not exported yet.
+static func texture_path(object_kind: int) -> String:
+	var code: String = object_data(object_kind).get("code", "")
+	var path := NATURE_DIR.path_join(ART.get(code, "") + ".png")
+	return path if ART.has(code) and ResourceLoader.exists(path) else ""
 
 
 func setup(object_fields: Dictionary) -> void:

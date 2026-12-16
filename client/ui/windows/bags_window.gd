@@ -5,7 +5,7 @@ extends GameWindow
 ## of the window to destroy it (asks first if it is uncommon or better).
 ## Every change is a request: the slots show what the server answers.
 
-const SLOT_SIZE := 30
+const SLOT_SIZE := 34  # an icon (32) and its border
 const EQUIPMENT_ORDER: Array[int] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 const QUALITY_TOKENS := ["text_dim", "text", "success", "faction_seal", "power_mana"]
 
@@ -24,7 +24,9 @@ func _init() -> void:
 
 func setup(state: InventoryState) -> void:
 	inventory = state
-	inventory.changed.connect(_refresh)
+	inventory.changed.connect(func() -> void:
+		if visible:  # opening it refreshes it
+			_refresh())
 
 
 func _ready() -> void:
@@ -90,11 +92,9 @@ func ask_destroy(at: Vector2i) -> void:
 		inventory.destroy(at, false)
 		return
 	var item := inventory.item_at(at.x, at.y)
-	var dialog := ConfirmationDialog.new()
-	dialog.title = "BAGS_DESTROY_TITLE"
-	dialog.dialog_text = tr("BAGS_DESTROY_PROMPT").format({"name": inventory.template(item["item_id"]).get("name", "?")})
+	var dialog := UiKit.question("BAGS_DESTROY_TITLE",
+		tr("BAGS_DESTROY_PROMPT").format({"name": inventory.template(item["item_id"]).get("name", "?")}))
 	dialog.confirmed.connect(func() -> void: inventory.destroy(at, true))
-	dialog.visibility_changed.connect(func() -> void: if not dialog.visible: dialog.queue_free())
 	add_child(dialog)
 	dialog.popup_centered()
 

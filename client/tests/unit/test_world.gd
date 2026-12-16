@@ -35,8 +35,20 @@ func test_two_terrains_with_a_pair_use_the_corner_mask() -> void:
 	assert_eq(TerrainData.resolve(dirt, grass, grass, dirt)["mask"], 6)
 
 
-func test_pairs_without_art_fall_back_to_the_most_common_corner() -> void:
-	assert_eq(TerrainData.resolve(grass, water, water, water), {"terrain": water})
+func test_pairs_without_art_are_blended_by_layers_not_a_whole_tile() -> void:
+	# grass next to deep water has no drawn transition: no stair steps.
+	assert_eq(TerrainData.resolve(grass, water, water, water), {"blend": [grass, water, water, water]})
+	var tiles := TerrainTileSet.new()
+	var a := tiles.source_for(TerrainData.resolve(grass, water, water, water))
+	assert_eq(a, tiles.source_for(TerrainData.resolve(grass, water, water, water)), "cached")
+	assert_ne(a, tiles.source_for({"terrain": water}))
+
+
+func test_blend_layers_go_from_water_up() -> void:
+	var tiles := TerrainTileSet.new()
+	assert_eq(tiles.layers_for([grass, water, dirt, water]), [water, dirt, grass])
+	# The mask of a layer covers its corners and those of every layer above it.
+	assert_eq(TerrainTileSet.layer_mask([grass, water, dirt, water], [water, dirt, grass], 1), 1 + 4)
 
 
 func test_atlas_cell_continues_the_texture_across_tiles() -> void:
@@ -89,7 +101,10 @@ func test_prediction_moves_at_once_and_sends_inputs() -> void:
 	p.tick(3)
 	assert_almost_eq(p.position.x, 10.4, 0.0001)
 	assert_eq(sent.size(), 2)
-	assert_eq(sent[1][1], {"sequence": 2, "direction": 3})
+	var expected := {"sequence": 2, "direction": 3}
+	if Movement.rules_v2():
+		expected["flags"] = 0
+	assert_eq(sent[1][1], expected)
 	assert_eq(sent[1][2], Transport.CHANNEL_RELIABLE, "inputs go reliable (21): unreliable ones get dropped under congestion")
 
 
@@ -304,3 +319,53 @@ func test_v1_protocol_sends_no_flags_and_does_not_run() -> void:
 func test_water_tiles_are_swim_terrain() -> void:
 	assert_true(TerrainData.is_swim(water))
 	assert_false(TerrainData.is_swim(grass))
+
+
+func test_running_ack_with_effective_speed_is_not_a_correction() -> void:
+	if not Movement.rules_v2():
+		pending("needs movement v2 in the protocol")
+		return
+	var p := LocalPlayer.new(Vector2(10, 10), 4.0)
+	p.send = func(_op: int, _f: Dictionary, _ch: int) -> void: pass
+	p.running = true
+	p.tick(3)
+	p.tick(3)
+	# The server answers the first input with the speed it used: base × run.
+	var effective := 4.0 * Movement.RUN_FACTOR
+	p.acknowledge(1, Vector2(10 + effective * Movement.TICK_SECONDS, 10), effective)
+	assert_almost_eq(p.speed, 4.0, 0.0001, "the base speed stays the base")
+	assert_eq(p.corrections, 0)
+	p.tick(3)
+	assert_almost_eq(p.position.x, 10 + 3 * effective * Movement.TICK_SECONDS, 0.0001)
+
+
+# --- Names over the units -----------------------------------------------------
+
+func _npc_fields(guid: int, entity_name: String, x: float, type: int = Opcodes.ObjectType.OBJECT_NPC) -> Dictionary:
+	return {"guid": guid, "type": type, "template_id": 1, "name": entity_name, "level": 5, "faction": 0,
+		"race_id": 1, "class_id": 1, "body_type": 0, "skin_tone": 0, "head": 0, "hair_style": 0,
+		"hair_color": 0, "beard": 0, "x": x, "y": 10.0, "facing": 0, "speed": 4.0}
+
+
+func test_overlapping_names_show_only_one_and_hover_shows_the_title() -> void:
+	var view := WorldView.new()
+	add_child_autofree(view)
+	var a := EntityView.new()
+	var b := EntityView.new()
+	var node := EntityView.new()
+	for pair in [[a, _npc_fields(1, "Ragnhild Cuentaplata", 10.0)], [b, _npc_fields(2, "Martín el Herrero", 10.3)],
+			[node, _npc_fields(3, "Veta de estaño", 20.0, Opcodes.ObjectType.OBJECT_GAMEOBJECT)]]:
+		pair[0].setup(pair[1], false)
+		view.entities.add_child(pair[0])
+		view.views[pair[1]["guid"]] = pair[0]
+	a.apply_creature_template({"name": "Ragnhild Cuentaplata", "subname": "Banquera", "sprite_key": "npc/banker"})
+	view._place_names()
+	assert_ne(a._name_label.visible, b._name_label.visible, "two names in the same place: one shows")
+	assert_false(node._name_label.visible, "a gathering node has no name until hovered")
+	assert_false(a._name_label.text.contains("Banquera"), "the title only on hover or target")
+	view.hovered_guid = 1
+	view.target_guid = 3
+	view._place_names()
+	assert_true(a._name_label.visible)
+	assert_true(a._name_label.text.contains("<Banquera>"))
+	assert_true(node._name_label.visible)

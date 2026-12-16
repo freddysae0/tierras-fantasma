@@ -82,6 +82,16 @@ def thick_line(c: Canvas, x0: float, y0: float, x1: float, y1: float, width: flo
                 c.set(x, y, name)
 
 
+def rim(c: Canvas, name: str) -> None:
+    """Outline what is drawn, on the clear pixels around it."""
+    drawn = [[c.get(x, y) != "clear" for x in range(c.width)] for y in range(c.height)]
+    for y in range(c.height):
+        for x in range(c.width):
+            if not drawn[y][x] and any(0 <= x + i < c.width and 0 <= y + j < c.height and drawn[y + j][x + i]
+                                       for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                c.set(x, y, name)
+
+
 def sparkle(c: Canvas, x: int, y: int, size: int, core: str, arm: str) -> None:
     """A plus-shaped twinkle: size 0 = one pixel, 1 = 3 x 3 plus, 2 = 5 x 5 plus."""
     if size >= 1:

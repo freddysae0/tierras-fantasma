@@ -145,6 +145,7 @@ class Puppet:
     # animals): the head stays on top instead of the back showing above it
     squash: float = 0.6
     squash_pivot: float | None = None   # local y in front of which nothing is shortened (the head)
+    keep_in_cell: bool = False  # lying down: slide it up if its near side would leave the cell
 
     def cap(self, a, b, ra, rb=None, mat="body", group=0, belly=None, top_only=None):
         self.parts.append(Capsule(a, b, ra, ra if rb is None else rb, mat, group, belly, top_only))
@@ -250,6 +251,8 @@ def render_cell(puppet: Puppet, size: int, materials: dict[str, Material], facin
     ox = size / 2 if center_x is None else center_x
     oy = ground_y
     ox += _fit_shift(puppet, face, ox, oy, size)
+    if puppet.keep_in_cell:
+        oy -= max(0.0, _lowest_on_screen(puppet, face, ox, oy) - (size - 1.5))
     names = list(materials)
     index = {name: i for i, name in enumerate(names)}
     f = Frame(size)
@@ -363,6 +366,16 @@ def _fit_shift(puppet: Puppet, face, ox: float, oy: float, size: int) -> float:
     if hi > size - 1:
         return size - 1 - hi
     return 0.0
+
+
+def _lowest_on_screen(puppet: Puppet, face, ox: float, oy: float) -> float:
+    ys = []
+    for part in puppet.parts:
+        if isinstance(part, Capsule):
+            ys += [_project(_to_world(q, face), ox, oy)[1] + r for q, r in ((part.a, part.ra), (part.b, part.rb))]
+        else:
+            ys += [_project(_to_world(q, face), ox, oy)[1] for q in part.points]
+    return max(ys, default=oy)
 
 
 def _accept(f: Frame, mask, depth, light, height, mi, group, clip):
@@ -510,18 +523,21 @@ def _despeckle(mat, tone) -> None:
 ANIMATIONS = (("walk", 4), ("attack", 4), ("hurt", 2), ("death", 4))
 
 
-def render_sheet(pose, size: int, materials: dict[str, Material], ground_y: float) -> list[list[str]]:
+def render_sheet(pose, size: int, materials: dict[str, Material], ground_y: float, drawn=None) -> list[list[str]]:
     """The whole sheet as one grid: 4 columns (frames) x 16 rows
     (walk, attack, hurt, death, each in back, left, front, right).
 
-    `pose(anim, frame, facing)` returns the Puppet of that cell.
+    `pose(anim, frame, facing)` returns the Puppet of that cell. `drawn`, if
+    given, is asked first: it returns a cell drawn by hand or the direction of
+    the puppet to render.
     """
     sheet = [["clear"] * (4 * size) for _ in range(16 * size)]
     for a, (anim, frames) in enumerate(ANIMATIONS):
         for d, facing in enumerate(DIRECTIONS):
             row = a * 4 + d
             for frame in range(frames):
-                cell = render_cell(pose(anim, frame, facing), size, materials, facing, ground_y)
+                view = drawn(anim, frame, facing, size, ground_y) if drawn else facing
+                cell = view if isinstance(view, list) else render_cell(pose(anim, frame, view), size, materials, view, ground_y)
                 for y in range(size):
                     sheet[row * size + y][frame * size:(frame + 1) * size] = cell[y]
     return sheet

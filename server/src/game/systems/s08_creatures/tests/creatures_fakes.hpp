@@ -118,6 +118,7 @@ public:
 class FakeTerrain final : public ITerrain {
 public:
     std::function<bool(float, float)> blocked = [](float, float) { return false; };
+    std::function<bool(float, float)> water = [](float, float) { return false; };  // shallow: walkable
     std::vector<PointOfInterest> pois;
     std::uint8_t region_level = 0;  // 0 = no region info
     std::uint64_t world_seed = 42;
@@ -129,6 +130,7 @@ public:
         return info;
     }
     bool is_walkable(std::uint32_t, float x, float y) const override { return !blocked(x, y); }
+    bool is_dry_land(std::uint32_t, float x, float y) const override { return !blocked(x, y) && !water(x, y); }
     std::uint64_t seed(std::uint32_t) const override { return world_seed; }
     std::vector<PointOfInterest> points_of_interest(std::uint32_t, PoiKind kind) const override {
         std::vector<PointOfInterest> out;
@@ -156,7 +158,7 @@ public:
         for (float r = 0.5f; r <= max_radius; r += 0.5f) {
             for (int a = 0; a < 16; ++a) {
                 const float px = x + r * std::cos(a * 0.3927f), py = y + r * std::sin(a * 0.3927f);
-                if (!blocked(px, py)) return Position{map_id, px, py, Facing::south};
+                if (!blocked(px, py) && !water(px, py)) return Position{map_id, px, py, Facing::south};
             }
         }
         return std::nullopt;

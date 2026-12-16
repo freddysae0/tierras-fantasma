@@ -30,7 +30,7 @@ var containers := {}
 var instances := {}
 ## entry -> SMSG_ITEM_QUERY_RESPONSE fields (found = 0 kept too: never asked again)
 var templates := {}
-var _asked := {}
+var _queries := QueryQueue.new(_ask_server)
 var _next_request := 1
 var _dispatcher := PacketDispatcher.new()
 
@@ -54,7 +54,12 @@ func _init(world_connection: Transport) -> void:
 			data["max_durability"] = item["max_durability"]
 			instances[item["item_guid"]] = data
 		changed.emit())
-	world.packet_received.connect(_dispatcher.dispatch)
+	_dispatcher.listen(world)
+
+
+## Leaving the world: stops listening to the server.
+func close() -> void:
+	_dispatcher.close()
 
 
 func dispatch(opcode: int, payload: PackedByteArray) -> void:
@@ -68,11 +73,19 @@ func item_at(container: int, slot: int) -> Dictionary:
 ## The template of an item, asking the server the first time (cached, also
 ## when it does not exist: found = 0 is never asked again).
 func template(entry: int) -> Dictionary:
-	if not templates.has(entry) and not _asked.has(entry):
-		_asked[entry] = true
-		world.send_fields(Opcodes.CMSG_ITEM_QUERY, {"entry": entry})
+	if not templates.has(entry):
+		_queries.want(entry)
 	var t: Dictionary = templates.get(entry, {})
 	return t if int(t.get("found", 0)) == 1 else {}
+
+
+func _ask_server(entry: int) -> void:
+	world.send_fields(Opcodes.CMSG_ITEM_QUERY, {"entry": entry})
+
+
+## Every frame: asks for the templates that had to wait their turn.
+func poll() -> void:
+	_queries.poll()
 
 
 func instance(item_guid: int) -> Dictionary:
@@ -157,6 +170,7 @@ func _apply(f: Dictionary) -> void:
 
 
 func _on_template(f: Dictionary) -> void:
+	_queries.answered(f["entry"])
 	templates[f["entry"]] = f
 	template_arrived.emit(f["entry"])
 	changed.emit()

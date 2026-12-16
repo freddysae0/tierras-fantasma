@@ -1,0 +1,13 @@
+{
+ "notes": "Tamaño de cada dibujo, en píxeles: [alto desde los pies, ancho]. El alto es el mayor de andar, atacar y recibir un golpe en las cuatro direcciones, para que el nombre no tape la cabeza ni se mueva con el dibujo; el ancho, el mayor al andar. Las variantes (mob.wolf@white) usan el de su base. test_world_names.gd lo compara con las hojas. people: criaturas con cuerpo de persona; en el agua se hunden tanto como un personaje.",
+ "people": ["mob.cultist", "mob.draugr", "mob.giant", "mob.highwayman", "mob.kobold", "mob.wraith"],
+ "mobs": {
+  "mob.basilisk": [28, 46], "mob.bat": [16, 18], "mob.bear": [73, 80], "mob.black_dog": [34, 52], "mob.boar": [32, 52],
+  "mob.bog_wisp": [17, 14], "mob.crab": [16, 25], "mob.crow": [23, 23], "mob.cultist": [56, 40], "mob.deer": [47, 44],
+  "mob.draugr": [51, 40], "mob.fox": [13, 26], "mob.giant": [136, 84], "mob.giant_spider": [18, 28], "mob.hare": [16, 18],
+  "mob.highwayman": [51, 38], "mob.kobold": [43, 34], "mob.kraken": [116, 138], "mob.lindworm": [103, 120], "mob.nuckelavee": [70, 74],
+  "mob.plague_rat": [17, 30], "mob.pooka": [64, 80], "mob.selkie": [27, 30], "mob.snake": [20, 28], "mob.veil_horror": [76, 54],
+  "mob.wild_goat": [35, 42], "mob.will_o_wisp": [19, 15], "mob.wolf": [36, 54], "mob.wraith": [45, 34], "mob.wyvern": [70, 84],
+  "mount.horse": [64, 80], "mount.ram": [66, 76], "mount.wolf": [57, 84], "pet.warlock_imp": [23, 16]
+ }
+}

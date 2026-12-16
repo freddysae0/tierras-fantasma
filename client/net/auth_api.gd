@@ -30,6 +30,10 @@ func realms() -> Dictionary:
 	return {"status": 0, "body": {}}
 
 
+## When each pass to a realm was asked for (msec): the server gives 3 per minute.
+var tickets_asked_at: Array[int] = []
+
+
 func realm_ticket(_realm_id: int) -> Dictionary:
 	return {"status": 0, "body": {}}
 

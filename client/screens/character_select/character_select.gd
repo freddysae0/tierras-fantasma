@@ -30,7 +30,6 @@ func _ready() -> void:
 	controller.status_changed.connect(func(key: String, is_error: bool) -> void: UiKit.show_status(_status, key, is_error))
 	controller.entered_world.connect(_on_entered_world)
 	controller.first_login_intro.connect(func(race: int, text: int) -> void: Game.session["intro"] = {"race_id": race, "text_id": text})
-	Game.world.disconnected.connect(_on_disconnected)
 	# The server closes sessions idle for 15 minutes here (02, R4), among others.
 	_closed.register(Opcodes.SMSG_SESSION_CLOSED, func(f: Dictionary) -> void:
 		Game.logout_with_notice("SESSION_CLOSED_%s" % Opcodes.SessionCloseReason.find_key(f["reason"])))
@@ -137,17 +136,11 @@ func _on_entered_world(character: Dictionary, position: Dictionary) -> void:
 	Game.change_screen(WORLD)
 
 
-func _on_disconnected(reason: String) -> void:
-	if reason != Transport.LOCAL_CLOSE:
-		Game.logout_with_notice("LOGIN_DISCONNECTED")
-
-
 func _ask_delete() -> void:
 	if _selected.is_empty():
 		return
-	var dialog := ConfirmationDialog.new()
+	var dialog := UiKit.question("CHAR_DELETE_TITLE", "")
 	dialog.name = "DeleteDialog"
-	dialog.title = "CHAR_DELETE_TITLE"
 	var box := UiKit.vbox()
 	var text := UiKit.dynamic_label()
 	text.text = tr("CHAR_DELETE_PROMPT").format({"name": _selected["name"]})
@@ -158,7 +151,6 @@ func _ask_delete() -> void:
 	dialog.add_child(box)
 	var target := _selected
 	dialog.confirmed.connect(func() -> void: controller.delete(target, input.text))
-	dialog.visibility_changed.connect(func() -> void: if not dialog.visible: dialog.queue_free())
 	add_child(dialog)
 	dialog.popup_centered(Vector2i(360, 140))
 	input.grab_focus()
@@ -193,6 +185,7 @@ func _build() -> void:
 	var buttons := UiKit.hbox()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	_enter = UiKit.button("CHAR_ENTER_WORLD", func() -> void: controller.enter(_selected), "Enter")
+	_enter.disabled = true  # until there is a character to enter with
 	buttons.add_child(_enter)
 	middle.add_child(buttons)
 

@@ -30,7 +30,12 @@ func _init(world_connection: Transport) -> void:
 		if f["found"] == 1:
 			chronicle_received.emit(f["battle_id"], f["text"]))
 	_dispatcher.register(Opcodes.SMSG_HONOR_UPDATE, func(f: Dictionary) -> void: honor_updated.emit(f))
-	world.packet_received.connect(_dispatcher.dispatch)
+	_dispatcher.listen(world)
+
+
+## Leaving the world: stops listening to the server.
+func close() -> void:
+	_dispatcher.close()
 
 
 func refresh() -> void:

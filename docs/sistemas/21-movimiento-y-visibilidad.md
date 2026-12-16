@@ -49,7 +49,7 @@ R11. La dirección de mirada sale de la dirección: N arriba, S abajo, NE/E/SE d
 R12. Cada entidad del mundo que se sigue (jugadores al entrar, criaturas y objetos al aparecer) está en una celda de 16 × 16 casillas de su mapa. `players_near` y `entities_near` consultan solo las celdas que toca el radio.
 R13. Cada jugador tiene el conjunto de entidades que su cliente conoce.
 R14. Al recibir `PlayerEnteredWorld`, el jugador recibe primero su propio `SMSG_OBJECT_CREATE` y después el de todo lo que tiene en el radio; los jugadores cercanos reciben el suyo. El sistema 02 publica el evento justo después de enviar `SMSG_LOGIN_VERIFY_WORLD`.
-R15. Algo entra en el conjunto (y se envía `SMSG_OBJECT_CREATE`) al estar a 40 casillas o menos del jugador, en el mismo mapa; sale (y se envía `SMSG_OBJECT_DESTROY`) al pasar de 42, al cambiar de mapa o al desaparecer.
+R15. Algo entra en el conjunto (y se envía `SMSG_OBJECT_CREATE`) al estar a 40 casillas o menos del jugador, en el mismo mapa; sale (y se envía `SMSG_OBJECT_DESTROY`) al pasar de 42, al cambiar de mapa o al desaparecer. Con cada `SMSG_OBJECT_CREATE` se publica `EntityShown`, para que otros sistemas envíen el estado que solo viaja cuando cambia (03: salud y recurso).
 R16. La visibilidad se recalcula para todos los jugadores cada 250 ms, y al momento para quien entra al mundo, aparece, desaparece o salta lejos.
 R17. En cada tic, cada entidad que se ha movido, ha girado o ha cambiado entre andar y estar quieta envía **un** `SMSG_MOVE_UPDATE` a cada jugador que la conoce (nunca a sí misma: ella recibe `SMSG_MOVE_ACK`), por el canal no fiable, con el número de tic del servidor.
 R18. Un jugador que lleva 5 tics sin entradas pasa a quieto para los demás (por si se pierde la parada).
@@ -61,7 +61,7 @@ R22. `send_to_nearby(origen, paquete, incluirse)` envía a los jugadores que con
 ### Datos de la creación
 R23. `SMSG_OBJECT_CREATE` lleva:
 - de un jugador: tipo `OBJECT_PLAYER`, nombre, nivel, facción, raza, clase y los 6 campos de aspecto (componente `Appearance`, que rellena 02);
-- de una criatura: `OBJECT_NPC` si tiene banderas de PNJ (08) y `OBJECT_CREATURE` si no, `template_id` = entrada de la plantilla, nombre de la plantilla (08) y nivel;
+- de una criatura: `OBJECT_NPC` si tiene banderas de PNJ (08) y `OBJECT_CREATURE` si no, `template_id` = entrada de la plantilla, nombre de la plantilla (08), nivel y los 6 campos de aspecto de la plantilla (a cero si no es un PNJ). La raza va a 0: el cliente dibuja un orco si es del Velo y un humano si no;
 - de cualquier entidad con el componente `ObjectDisplay` (por ejemplo, los nodos de recolección del 13): lo que diga ese componente.
 
 Siempre lleva la posición, la dirección de mirada y la velocidad en casillas por segundo.

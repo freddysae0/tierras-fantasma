@@ -316,7 +316,20 @@ std::vector<std::string> SpellBook::validate() const {
         if (cycles(id, path)) bad(id, "TRIGGER_SPELL cycle");
     }
 
+    std::set<std::uint8_t> classes;
+    for (const auto& [id, spell] : spells_) {
+        if (spell.class_id != 0) classes.insert(spell.class_id);
+    }
     for (const auto& [trainer_id, trainer] : trainers_) {
+        if (trainer.class_id == 0) {  // teaches every class with the class lists
+            if (!trainer.spells.empty()) problems.push_back("trainer " + std::to_string(trainer_id) + ": a trainer of every class has no spells of its own");
+            for (const std::uint8_t class_id : classes) {
+                if (!this->trainer(trainer_id, class_id))
+                    problems.push_back("trainer " + std::to_string(trainer_id) + ": no list for class " + std::to_string(class_id));
+            }
+            continue;
+        }
+        if (trainer.spells.empty()) problems.push_back("trainer " + std::to_string(trainer_id) + ": teaches nothing");
         for (const auto& ts : trainer.spells) {
             const SpellTemplate* spell = find(ts.spell_id);
             if (!spell) problems.push_back("trainer " + std::to_string(trainer_id) + ": unknown spell " + std::to_string(ts.spell_id));
@@ -344,6 +357,16 @@ const SpellTemplate* SpellBook::find(std::uint32_t spell_id) const {
 const Trainer* SpellBook::trainer(std::uint32_t trainer_id) const {
     auto it = trainers_.find(trainer_id);
     return it == trainers_.end() ? nullptr : &it->second;
+}
+
+const Trainer* SpellBook::trainer(std::uint32_t trainer_id, std::uint8_t class_id) const {
+    const Trainer* own = trainer(trainer_id);
+    if (!own || own->class_id == class_id) return own;
+    if (own->class_id != 0) return nullptr;
+    for (const auto& [id, list] : trainers_) {
+        if (list.class_id == class_id) return &list;
+    }
+    return nullptr;
 }
 
 const TalentOption* SpellBook::talent(std::uint8_t class_id, std::uint8_t row, std::uint8_t column) const {

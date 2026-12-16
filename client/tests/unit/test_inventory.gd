@@ -84,3 +84,14 @@ func test_destroying_uncommon_needs_confirmation() -> void:
 	inv.destroy(Vector2i(0, 21), true)
 	world.poll()
 	assert_true(inv.item_at(0, 21).is_empty())
+
+
+func test_slot_keeps_the_icon_alive_until_cleared() -> void:
+	var slot := InventorySlotView.new()
+	add_child_autofree(slot)
+	inv.templates[42] = {"found": 1, "icon_key": "icon.ore@iron", "name": "Iron", "armor": 0,
+		"damage_max": 0, "stats": [], "required_level": 1, "description": ""}
+	slot.show_item({"item_id": 42, "item_guid": 1}, inv)
+	assert_true(ResourceLoader.has_cached("res://assets/icons/icon.ore@iron.png"))
+	slot.show_item({}, inv)
+	assert_true(slot._item.is_empty())

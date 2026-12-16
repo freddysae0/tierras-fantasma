@@ -206,12 +206,12 @@ bool StatsData::load(ContentStore& content) {
         for (int level = 1; level <= constants_.max_level; ++level) {
             const auto l = static_cast<std::uint8_t>(level);
             if (!levels_.contains(key(class_id, l))) {
-                log::error("content.stats_missing", {{"class", class_id}, {"level", level}, {"table", "player_class_level_stats"}});
+                log::error("content.stats_missing", {{"class", class_id}, {"class_level", level}, {"table", "player_class_level_stats"}});
                 content.add_error("s03_stats: missing player_class_level_stats " + std::to_string(class_id) + "/" + std::to_string(level));
                 ok = false;
             }
             if (!conversions_.contains(key(class_id, l))) {
-                log::error("content.stats_missing", {{"class", class_id}, {"level", level}, {"table", "stat_conversion"}});
+                log::error("content.stats_missing", {{"class", class_id}, {"class_level", level}, {"table", "stat_conversion"}});
                 content.add_error("s03_stats: missing stat_conversion " + std::to_string(class_id) + "/" + std::to_string(level));
                 ok = false;
             }

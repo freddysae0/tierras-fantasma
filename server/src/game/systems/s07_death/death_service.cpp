@@ -156,7 +156,7 @@ void DeathService::kill_player(Player& player, ObjectGuid killer) {
     metrics().increment("deaths_total");
     metrics().increment(std::string("deaths_total.") + killer_type_name(type));
     log::info("player.death", {{"character_id", player.guid().counter()},
-                               {"level", static_cast<int>(player.level)},
+                               {"character_level", static_cast<int>(player.level)},
                                {"class", static_cast<int>(player.class_id)},
                                {"killer_type", killer_type_name(type)},
                                {"durability_lost_pct", static_cast<int>(durability_lost)}});

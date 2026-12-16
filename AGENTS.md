@@ -21,6 +21,8 @@ Se construye en público, con agentes, como hilo conductor de un curso de YouTub
 | El cliente: pantallas, interfaz, red, mundo, tests y fases | [`docs/arquitectura/cliente.md`](docs/arquitectura/cliente.md) |
 | Lo que aprendemos de los emuladores de WoW (TrinityCore, AzerothCore, CMaNGOS) | [`docs/arquitectura/emuladores-wow.md`](docs/arquitectura/emuladores-wow.md) |
 | **Cómo trabajamos (ODD): el protocolo que sigues en cada petición** | [`docs/proceso/odd.md`](docs/proceso/odd.md) |
+| **El criterio de calidad del juego: las seis reglas que tiene que cumplir para darlo por bueno** | [`docs/proceso/criterio-de-calidad.md`](docs/proceso/criterio-de-calidad.md) |
+| Cómo un agente juega solo y arregla lo que está mal (`/jugar`) | [`docs/proceso/bucle-de-calidad.md`](docs/proceso/bucle-de-calidad.md) |
 | Documentos de funcionalidades grandes en curso | [`odd/tasks/`](odd/tasks/) |
 | Los subagentes de ODD (explorador, escritor, verificador): fuente única y generador para cada herramienta | [`tools/agentes/`](tools/agentes/) |
 | Índice de toda la documentación | [`docs/README.md`](docs/README.md) |

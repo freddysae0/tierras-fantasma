@@ -65,7 +65,12 @@ func _init(world_connection: Transport) -> void:
 	_dispatcher.register(Opcodes.SMSG_REPUTATION_UPDATE, func(f: Dictionary) -> void:
 		reputation[f["faction_id"]] = f["standing"]
 		reputation_changed.emit())
-	world.packet_received.connect(_dispatcher.dispatch)
+	_dispatcher.listen(world)
+
+
+## Leaving the world: stops listening to the server.
+func close() -> void:
+	_dispatcher.close()
 
 
 func query_status(npc_guid: int) -> void:

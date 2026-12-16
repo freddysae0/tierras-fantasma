@@ -42,7 +42,7 @@ std::int64_t elapsed_ms(std::chrono::steady_clock::time_point since) {
 
 AuthSettings settings_from_config(const Config& config) {
     AuthSettings s;
-    s.client_version = static_cast<std::uint32_t>(config.get_int("Auth.ClientVersion", 1));
+    s.client_version = static_cast<std::uint32_t>(config.get_int("Auth.ClientVersion", kProtocolVersion));
     s.session_idle_seconds = config.get_int("Auth.SessionIdleSeconds", 300);
     s.ticket_seconds = config.get_int("Auth.TicketSeconds", 60);
     s.tickets_per_minute = static_cast<std::size_t>(config.get_int("Auth.TicketsPerMinute", 3));

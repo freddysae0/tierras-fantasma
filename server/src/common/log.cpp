@@ -1,10 +1,12 @@
 #include "common/log.hpp"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <ctime>
 #include <iostream>
 #include <mutex>
+#include <vector>
 
 namespace tf::log {
 
@@ -119,9 +121,13 @@ std::string format_line(std::string_view timestamp, Level level, std::string_vie
     line += "\",\"event\":\"";
     line += json_escape(event);
     line += "\"";
+    std::vector<std::string> used{"ts", "level", "service", "event"};
     for (const auto& field : fields) {
+        std::string key = field.key();
+        while (std::find(used.begin(), used.end(), key) != used.end()) key += '_';
+        used.push_back(key);
         line += ",\"";
-        line += json_escape(field.key());
+        line += json_escape(key);
         line += "\":";
         line += field.json();
     }

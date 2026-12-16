@@ -213,7 +213,7 @@
       "fields": [
         {"name": "npc_guid", "type": "u64"}
       ],
-      "doc": "Pide la lista del entrenador de clase. El PNJ existe, es entrenador de su clase, está vivo y a 5 casillas o menos."
+      "doc": "Pide la lista del entrenador de clase. El PNJ existe, es entrenador de su clase y puede atenderle: los dos vivos, no hostiles y a 4 casillas o menos (sin contar sus radios)."
     },
     {
       "opcode": "0x060C",

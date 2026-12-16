@@ -194,6 +194,7 @@ func _show_minimum_age(minimum_age: int) -> void:
 func _show_terms() -> void:
 	var window := AcceptDialog.new()
 	window.title = "TERMS_TITLE"
+	window.ok_button_text = "COMMON_CLOSE"
 	var text := RichTextLabel.new()
 	text.custom_minimum_size = Vector2(560, 360)
 	text.text = "TERMS_TEXT"
@@ -207,6 +208,7 @@ func _show_terms() -> void:
 func _show_credits() -> void:
 	var window := AcceptDialog.new()
 	window.title = "CREDITS_TITLE"
+	window.ok_button_text = "COMMON_CLOSE"
 	var text := RichTextLabel.new()
 	text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	text.custom_minimum_size = Vector2(560, 360)

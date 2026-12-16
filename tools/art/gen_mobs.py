@@ -23,12 +23,15 @@ Sheet layout (the same for every creature, like the LPC character sheets):
                 there in the shadow color
 
 Flying creatures (crow, bat, wyvern) hover above their shadow; their "death"
-is the fall to the ground. Ghosts and lights have no legs: they float, and
-dying they fade into sparks. The sea monster rises from the water: there is
+is the fall to the ground. Ghosts and lights have no legs: they float.
+Dying, a ghost drops to the ground as an empty shroud and a light goes out and
+leaves an ember. The sea monster rises from the water: there is
 no ground, a foam line marks where the body breaks the surface.
 
 Creatures are puppets (gen_mobs_rigs.py) drawn by a small renderer
-(gen_mobs_render.py); the files gen_mobs_*.py describe each one.
+(gen_mobs_render.py); the files gen_mobs_*.py describe each one. The views of
+the smallest ones that a puppet cannot make readable are drawn by hand in
+gen_mobs_drawn.py.
 """
 
 from __future__ import annotations
@@ -51,6 +54,7 @@ class Mob:
     variants: dict[str, dict[str, str]] = field(default_factory=dict)
     ground: float | None = None       # ground line (y in the cell); default 7/8 of the cell
     scale: float = 1.0                # grow the puppet (measures are written for ~64 px cells)
+    drawn: object = None              # views drawn by hand (gen_mobs_drawn.py), for the smallest ones
 
     def build(self):
         ground = self.ground if self.ground is not None else self.size * 7 / 8
@@ -59,7 +63,7 @@ class Mob:
             puppet = self.pose(anim, frame, facing)
             puppet.scale(self.scale)
             return puppet
-        sheet = render_sheet(pose, self.size, self.materials, ground)
+        sheet = render_sheet(pose, self.size, self.materials, ground, self.drawn)
         return from_pixels(self.id, "character", [sheet], variants=self.variants)
 
 

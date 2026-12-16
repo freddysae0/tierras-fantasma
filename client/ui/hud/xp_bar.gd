@@ -30,6 +30,6 @@ func _draw() -> void:
 	for i in range(1, 20):  # 20 segments, like the classic bar
 		draw_line(Vector2(size.x * i / 20.0, 0), Vector2(size.x * i / 20.0, size.y), UiTheme.color("panel"), 1.0)
 	draw_rect(rect, UiTheme.color("panel_border"), false, 1.0)
-	_label.size = size
-	_label.position = Vector2(0, -14)
+	_label.size = Vector2(size.x, 12)
+	_label.position = Vector2(0, -15)
 	_label.text = tr("HUD_XP").format({"level": state.level, "xp": state.xp, "next": state.xp_to_next})

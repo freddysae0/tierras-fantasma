@@ -55,6 +55,9 @@ public:
     // The tile that contains (x, y) is water you swim in: its 4 corners are
     // terrains with "swim": true in shared/data/terrain.json (21 halves the speed there).
     virtual bool is_swim_tile(std::uint32_t /*map_id*/, float /*x*/, float /*y*/) const { return false; }
+    // Walkable and without any water corner: where land creatures and NPCs
+    // stand (08). Same as is_walkable in terrains without water.
+    virtual bool is_dry_land(std::uint32_t map_id, float x, float y) const { return is_walkable(map_id, x, y); }
     virtual std::uint64_t seed(std::uint32_t map_id) const = 0;
 
     // --- Added by system 22. Default bodies so fakes in tests keep compiling. ---

@@ -146,3 +146,25 @@ TF_TEST(professions_learn_list_is_sent_on_entering_the_world) {
     TF_CHECK_EQ(list->payload.read_u8().value_or(0), std::uint8_t{1});  // one recipe
     TF_CHECK_EQ(list->payload.read_u32().value_or(0), 101u);
 }
+
+// S60 of odd/tasks/calidad-del-juego.md: the menu refuses them, a tampered client skips it.
+TF_TEST(professions_a_trainer_that_does_not_attend_you_teaches_nothing) {
+    Fixture f;
+    TF_CHECK_EQ(f.learn(kBlacksmithing), code(ProfessionResult::PROF_OK));
+    f.creatures->attends = false;
+    const auto purse = f.money->copper;
+    TF_CHECK_EQ(f.learn(kMining), code(ProfessionResult::PROF_NO_TRAINER));
+    TF_CHECK_EQ(f.money->copper, purse);
+}
+
+// S55 of odd/tasks/calidad-del-juego.md: creature 106 is a profession trainer.
+TF_TEST(professions_herbalist_of_the_seal_capital_teaches_herbalism) {
+    Fixture f;
+    auto creature = std::make_unique<Creature>(ObjectGuid::make(GuidType::creature, f.tw.world().next_counter(GuidType::creature)));
+    creature->entry = 106;
+    creature->position = Position{0, 13.0f, 11.0f, Facing::south};
+    const ObjectGuid ines = f.tw.world().add_creature(std::move(creature)).guid();
+    TF_CHECK_EQ(f.learn(kHerbalism, ines), code(ProfessionResult::PROF_OK));
+    TF_CHECK_EQ(f.professions->skill(*f.player, kHerbalism), std::uint16_t{1});
+    TF_CHECK_EQ(f.learn(kMining, ines), code(ProfessionResult::PROF_NO_TRAINER));
+}

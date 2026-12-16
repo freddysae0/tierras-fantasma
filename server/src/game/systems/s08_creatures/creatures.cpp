@@ -11,8 +11,12 @@
 #include "game/world.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstdlib>
+#include <functional>
 #include <numbers>
+#include <utility>
 
 namespace tf::s08 {
 
@@ -191,12 +195,54 @@ std::vector<Anchor> resolve_anchors(const SpawnAnchor& anchor, const ITerrain* t
     return out;
 }
 
-// A walkable place at (x, y) or close to it, or nothing.
+// Dry land at (x, y) or close to it, or nothing.
 std::optional<Position> land_at(const ITerrain* terrain, std::uint32_t map_id, float x, float y, float search) {
-    if (!terrain || terrain->is_walkable(map_id, x, y)) return Position{map_id, x, y, Facing::south};
+    if (!terrain || terrain->is_dry_land(map_id, x, y)) return Position{map_id, x, y, Facing::south};
     auto near = terrain->find_walkable_near(map_id, x, y, search);
-    if (near && terrain->is_walkable(map_id, near->x, near->y)) return near;
+    if (near && terrain->is_dry_land(map_id, near->x, near->y)) return near;
     return std::nullopt;
+}
+
+// The place closest to (x, y) that can be reached from the anchor walking over
+// dry land: an NPC beyond a river or on an islet would be of no use. Places that
+// are not `clear` are only used when there is no other.
+std::optional<Position> reachable_from(const ITerrain& terrain, const Anchor& anchor, float x, float y,
+                                       const std::function<bool(const Position&)>& clear) {
+    constexpr int kReach = 16;  // tiles around the anchor
+    constexpr int kSide = 2 * kReach + 1;
+    if (!terrain.is_dry_land(anchor.map_id, anchor.x, anchor.y)) return std::nullopt;
+    const float centre_x = std::floor(anchor.x) + 0.5f;
+    const float centre_y = std::floor(anchor.y) + 0.5f;
+    std::array<bool, kSide * kSide> seen{};
+    std::vector<std::pair<int, int>> tiles{{0, 0}};  // offsets from the anchor's tile, in walking order
+    seen[kReach * kSide + kReach] = true;
+    Position nearest{anchor.map_id, centre_x, centre_y, Facing::south};
+    std::optional<Position> best;  // the nearest of the clear ones
+    auto closer = [&](const Position& a, const Position& b) {
+        return centre_distance(a.x, a.y, x, y) < centre_distance(b.x, b.y, x, y);
+    };
+    for (std::size_t next = 0; next < tiles.size(); ++next) {
+        const auto [tx, ty] = tiles[next];
+        Position at{anchor.map_id, centre_x + static_cast<float>(tx), centre_y + static_cast<float>(ty), Facing::south};
+        if (std::floor(at.x) == std::floor(x) && std::floor(at.y) == std::floor(y)) {
+            at.x = x;  // exactly where it was designed
+            at.y = y;
+            if (clear(at)) return at;
+        }
+        if (closer(at, nearest)) nearest = at;
+        if ((!best || closer(at, *best)) && clear(at)) best = at;
+        for (const auto& [dx, dy] : {std::pair{1, 0}, std::pair{-1, 0}, std::pair{0, 1}, std::pair{0, -1}}) {
+            const int nx = tx + dx, ny = ty + dy;
+            if (std::abs(nx) > kReach || std::abs(ny) > kReach) continue;
+            bool& known = seen[static_cast<std::size_t>((ny + kReach) * kSide + nx + kReach)];
+            if (known) continue;
+            known = true;
+            if (terrain.is_dry_land(anchor.map_id, centre_x + static_cast<float>(nx), centre_y + static_cast<float>(ny))) {
+                tiles.emplace_back(nx, ny);
+            }
+        }
+    }
+    return best.value_or(nearest);
 }
 
 }  // namespace
@@ -225,11 +271,34 @@ std::vector<SpawnPoint> CreaturesService::generate_spawn_points() const {
         return !graveyard || centre_distance(graveyard->x, graveyard->y, at.x, at.y) >= settings_.graveyard_clearance;
     };
 
+    // An NPC never stands on top of a new player nor of another NPC.
+    const auto starts = terrain ? terrain->points_of_interest(settings_.world_map, PoiKind::start_location)
+                                : std::vector<PointOfInterest>{};
+    auto clear_for_npc = [&](const Position& at) {
+        for (const auto& start : starts) {
+            if (start.map_id == at.map_id && centre_distance(start.x, start.y, at.x, at.y) < settings_.npc_start_clearance) {
+                return false;
+            }
+        }
+        for (const auto& npc : out) {  // only fixed ones so far
+            if (npc.position.map_id == at.map_id &&
+                centre_distance(npc.position.x, npc.position.y, at.x, at.y) < settings_.npc_spacing) {
+                return false;
+            }
+        }
+        return true;
+    };
+
     for (const auto& fixed : data_.fixed_spawns()) {
         const auto* tmpl = data_.find(fixed.entry);
         for (const auto& anchor : resolve_anchors(fixed.anchor, terrain, settings_.world_map)) {
-            auto at = land_at(terrain, anchor.map_id, anchor.x + fixed.dx, anchor.y + fixed.dy, 4.0f);
+            std::optional<Position> at;
+            if (terrain) at = reachable_from(*terrain, anchor, anchor.x + fixed.dx, anchor.y + fixed.dy, clear_for_npc);
+            if (!at) at = land_at(terrain, anchor.map_id, anchor.x + fixed.dx, anchor.y + fixed.dy, 4.0f);
             if (!at) continue;
+            if (!clear_for_npc(*at)) {
+                log::warn("creature.npc_crowded", {{"entry", fixed.entry}, {"poi_id", anchor.key}});
+            }
             SpawnPoint point;
             point.spawn_id = mix_hash(mix_hash(mix_hash(world_seed, anchor.map_id), 0xF1ED'0000ull + fixed.index), anchor.key);
             point.entry = fixed.entry;
@@ -252,7 +321,7 @@ std::vector<SpawnPoint> CreaturesService::generate_spawn_points() const {
             std::mt19937_64 rng(base);
             const auto groups = std::uniform_int_distribution<std::uint32_t>(rule.count_min, rule.count_max)(rng);
             for (std::uint32_t group = 0; group < groups; ++group) {
-                // Centre of the group: a few tries to land on clear, walkable ground.
+                // Centre of the group: a few tries to land on clear, dry ground.
                 std::optional<Position> centre;
                 for (int attempt = 0; attempt < 6 && !centre; ++attempt) {
                     const float angle = std::uniform_real_distribution<float>(0.0f, 2.0f * std::numbers::pi_v<float>)(rng);
@@ -279,7 +348,7 @@ std::vector<SpawnPoint> CreaturesService::generate_spawn_points() const {
                     if (member > 0) {
                         const float dx = std::uniform_real_distribution<float>(-rule.pack_spread, rule.pack_spread)(rng);
                         const float dy = std::uniform_real_distribution<float>(-rule.pack_spread, rule.pack_spread)(rng);
-                        if (!terrain || terrain->is_walkable(at.map_id, at.x + dx, at.y + dy)) {
+                        if (!terrain || terrain->is_dry_land(at.map_id, at.x + dx, at.y + dy)) {
                             at.x += dx;
                             at.y += dy;
                         }

@@ -121,6 +121,9 @@ public:
         const auto* i = info(c.entry);
         return i && (i->npc_flags & static_cast<std::uint32_t>(flag)) != 0;
     }
+    bool can_interact(const Player& player, const Creature& npc, NpcFlag flag) const override {  // simplified
+        return has_npc_flag(npc, flag) && std::abs(npc.position.x - player.position.x) <= 4.0f;
+    }
 };
 
 class FakeZones final : public IZones {

@@ -12,6 +12,7 @@
 #pragma once
 
 #include "common/net/enet_transport.hpp"
+#include "common/opcodes.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -32,7 +33,7 @@ class MockClient {
 public:
     // base_url "http://127.0.0.1:7400" or "https://host:7400".
     // verify_tls=false accepts self-signed certificates (local development only).
-    explicit MockClient(std::string base_url, bool verify_tls = true, std::uint32_t client_version = 1);
+    explicit MockClient(std::string base_url, bool verify_tls = true, std::uint32_t client_version = kProtocolVersion);
 
     // --- authserver (HTTP) ---
     nlohmann::json register_account(const std::string& username, const std::string& password);

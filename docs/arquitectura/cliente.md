@@ -61,7 +61,7 @@ client/
 │   ├── hud/                   unit_frame, target_frame, minimap, chat, xp_bar, action_bar, battle_panel, error_text
 │   └── windows/               bolsas, personaje, profesiones, mapa, opciones, teclas, menú
 ├── dev/                       servidor y transporte simulados (--mock); export_presets.cfg los excluye
-├── i18n/es.json               todos los textos del jugador
+├── i18n/                      todos los textos del jugador (es.json) y las notas de los créditos en español
 ├── assets/                    lo exportado de art/: tilesets, sprites, LPC, fuente, sonido
 ├── tests/                     tests de GUT
 └── CREDITOS.md                autores de todas las piezas LPC (obligatorio)
@@ -87,11 +87,13 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
 
 ### Lista de reinos
 - Nombre, población (baja, media, alta, llena) y número de personajes del jugador en cada uno. Al principio solo hay uno, Brumaria; se recuerda el último elegido y se entra directo, como en WoW.
+- Si el pase al reino se pierde (`status 0`), el cliente lo pide otra vez, una sola. Nunca pasa de 3 pases por minuto, el límite del servidor: antes de pasarse, enseña "Demasiados intentos".
 
 ### Selección de personaje
 - Lista a la derecha (hasta 10), personaje elegido en el centro animado, con nombre, nivel, raza, clase y zona.
 - Botones: **Entrar al mundo**, **Crear personaje**, **Borrar personaje** (pide escribir `BORRAR`), **Cambiar de reino**, **Volver** (al login).
 - Doble clic o Intro entra con el seleccionado. Se recuerda el último personaje usado.
+- Si la lista no llega, el cliente la vuelve a pedir hasta tenerla, con 2,1 s entre peticiones: el servidor descarta sin avisar las que llegan a menos de 2 s de la última que atendió. Sin lista no se puede entrar.
 
 ### Creación de personaje
 - Razas a la izquierda (Sello) y a la derecha (Velo); al elegir raza se ve su facción y un texto corto de su lore.
@@ -105,18 +107,47 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
 
 ### En el mundo
 - **Trozos:** el servidor envía cada trozo de 64 × 64 casillas cuando el personaje se acerca. El cliente lo guarda en caché (`user://cache/chunks/<semilla>/<cx>_<cy>.bin`, con su versión) y no lo vuelve a pedir si la versión coincide. Se descargan de pantalla los que quedan lejos.
-- **Entidades:** el servidor manda un bloque de **creación** cuando algo entra en el radio de visión, **actualizaciones** solo de los campos que cambian y un bloque de **destrucción** cuando sale. El cliente nunca inventa entidades.
+  - **Montarlos no para el juego:** leer la caché y los archivos y componer las casillas se hace en otros hilos (`ChunkPlan`, `TerrainArt`, `TextureQueue`). El hilo principal crea las texturas y monta los nodos, unos 2 ms por fotograma (6 al entrar). **Las texturas solo se crean en el hilo principal:** al crearlas desde otros, con el renderizador Compatibility, salían errores de "uninitialized RID". Cada trozo tiene su propio `TileSet`: con uno para todos, cada casilla nueva obligaba a Godot a rehacer el terreno entero.
+- **Entidades:** el servidor manda un bloque de **creación** cuando algo entra en el radio de visión, **actualizaciones** solo de los campos que cambian y un bloque de **destrucción** cuando sale. El cliente nunca inventa entidades. El dibujo de una criatura se pone cuando llega su plantilla; la figura provisional queda para las que no tienen arte.
+- **Personajes y criaturas en pantalla:**
+  - **Andar:** el fotograma depende de los píxeles recorridos, no del tiempo (`WalkCycle`), así los pies siguen al suelo andando, corriendo, nadando o persiguiendo. Lo que avanza cada dibujo por ciclo está en `client/data/strides.json`.
+  - **Pelear y morir:** `LpcAction` usa las filas `slash`, `cast` y `hurt` de las hojas LPC; `UnitPoses` traduce los mensajes del servidor. Una unidad sin vida está muerta, aunque no llegue `SMSG_UNIT_DIED` (el servidor solo lo manda para jugadores). Si alguien anda, mandan las piernas y el golpe no se dibuja. Los muertos quedan tumbados y algo más oscuros que los vivos (`EntityView.DEAD_TINT`), con sus colores; igual los jugadores y tu propio cadáver.
+  - **Golpe:** quien lo recibe se oscurece un instante, sin cambiar de color: un destello rojo convertía la ropa clara en piel.
+  - **Agua:** el recorte de las piernas solo existe en el agua; en tierra no se recorta nada. En la orilla, la casilla es de tierra para el servidor, pero parte de su dibujo es agua: `WorldView.water_at` mezcla las cuatro esquinas igual que el dibujo, y quien pisa agua dibujada se hunde poco a poco, desde los pies hasta nadar. Las criaturas con cuerpo de persona (`people` en `body_sizes.json`) se hunden tanto como un personaje. Las ondas solo se dibujan sobre agua dibujada. Solo cambia el dibujo: la velocidad y por dónde se anda siguen con `is_water`. Los muertos tampoco se recortan: flotan enteros, con ondas alrededor.
+  - **Dónde va cada nombre** (`NamePlacer`): encima de la cabeza, a la altura de cada dibujo (`client/data/body_sizes.json`, un test lo compara con las hojas). Un nombre que pisaría a otro o la cara de alguien no se enseña; el del objetivo y el que está bajo el ratón se enseñan siempre y, si no caben, van bajo los pies o más arriba. Los números del combate saltan por encima de los nombres y se apartan de las caras. **Bajo los avisos de arriba no se escribe nada:** los números se apartan al lado más cercano del aviso, los nombres que no caben se ocultan mientras dura, y el del objetivo evita siempre el sitio donde salen los avisos, haya o no, para no moverse con ellos.
+  - **Textos del mundo:** nombres y textos de combate usan las fuentes bitmap del juego, que ya llevan su contorno. El tema de la raíz no atraviesa un `Node2D`, así que cada `Label` del mundo lo recibe al entrar en el árbol.
+  - **Botín:** un cadáver que puedes saquear lleva tres estrellas (`LootSparkle`) encima de su cuerpo; quien está delante del cadáver también las tapa. Tienen contorno oscuro para que se vean en cualquier suelo.
+- **Qué es cada unidad para ti** (`UnitRelation.of`, la única función que lo decide): hostil, neutral, aliada o ninguna. De ahí salen el color del nombre, el del marco del objetivo, el de los puntos del minimapa y del mapa, y lo que hace el clic derecho.
+
+  | Relación | Color | Quién |
+  |---|---|---|
+  | Hostil | Rojo (`relation_hostile`) | Criaturas que atacan primero; jugadores y PNJ de la otra facción, aunque la zona no deje atacarlos |
+  | Neutral | Amarillo (`relation_neutral`) | Criaturas pasivas y defensivas |
+  | Aliada | Verde (`relation_ally`) | Jugadores y PNJ de tu facción, y PNJ sin facción |
+  | Ninguna | El del texto | Plantas, vetas y demás objetos |
+
+  Si una criatura ataca primero lo dice el servidor (`disposition` en `SMSG_CREATURE_QUERY_RESPONSE`); hasta que llega su plantilla es neutral. Los colores de facción quedan para lo que habla de la facción: tu propio marco, la selección y la creación de personaje y las Brechas.
+- **Ánima** (`GhostVeil`): toda la pantalla a medio blanco y negro y humo entre el mundo y la interfaz, con sombreadores propios; tu personaje, semitransparente como un solo dibujo. Va con el estado `GHOST`: empieza al liberar el espíritu, no al morir, y al resucitar no queda nada dibujándose.
+- **Tu cadáver** (`OwnCorpse`): mientras eres ánima, tu cuerpo queda tumbado, con tu aspecto, donde dice `SMSG_CORPSE_LOCATION`. Es solo un dibujo, no una entidad del mundo: no se selecciona ni se ataca, y solo lo ves tú. El minimapa lo marca con una cruz; si queda fuera de su alcance, la cruz va al borde con una flecha en su dirección.
 - **Movimiento libre:** WASD o flechas mueven en 8 direcciones (la diagonal, normalizada para no ir más rápido); clic en el suelo calcula una ruta en el cliente y la sigue con las mismas entradas que el teclado.
   - El cliente envía sus **entradas**, no su posición: dirección y número de secuencia, unas 20 veces por segundo (el ritmo del tick del servidor), por el canal no fiable.
   - **Predicción:** el cliente se mueve al momento con el mismo código de movimiento que el servidor.
-  - **Reconciliación:** el servidor simula esas entradas con su tick, choca contra el terreno real (casillas no transitables y formas de colisión de los objetos) y devuelve la posición buena con la última secuencia procesada. El cliente parte de ella y vuelve a aplicar las entradas que el servidor aún no ha visto; si la diferencia es pequeña, la suaviza en unos fotogramas en vez de saltar.
-  - **Los demás jugadores** se ven con las posiciones del servidor, **interpoladas** unos 100 ms por detrás, para que se muevan suaves aunque lleguen paquetes con retraso.
+  - **Reconciliación:** el servidor simula esas entradas con su tick, choca contra el terreno real (casillas no transitables y formas de colisión de los objetos) y devuelve la posición buena con la última secuencia procesada. El cliente parte de ella y vuelve a aplicar las entradas que el servidor aún no ha visto; si la diferencia es pequeña, la suaviza en unos fotogramas en vez de saltar. Al resucitar pasa lo mismo: `SMSG_RESURRECTED` trae la posición del servidor antes de aplicar las entradas que aún tiene en cola, así que se trata como una corrección y no como un teletransporte.
+  - **Entre tick y tick:** el personaje se dibuja entre sus dos últimas posiciones, un tick por detrás, y avanza en cada fotograma. Lo que se envía y se reconcilia es la posición del tick.
+  - **Sin ráfagas:** con 10 entradas sin respuesta (lo que cabe en la cola del servidor) el cliente espera, en vez de acumular más. Y nunca le llegan más de 30 por segundo (`Movement.MaxInputsPerSecond`), contando las que esperaban durante un parón: el servidor descarta las demás sin avisar.
+  - **Los demás jugadores** se ven con las posiciones del servidor, **interpoladas** unos 100 ms por detrás, para que se muevan suaves aunque lleguen paquetes con retraso. Cada posición se coloca por su `server_tick`, no por cuándo llega.
   - **El mismo cálculo en los dos lados:** el movimiento (velocidad, colisión, deslizarse por las paredes) se describe una vez en la spec de movimiento y se implementa en C++ y en GDScript. Un archivo de casos compartido (entradas → posiciones esperadas) se ejecuta en los dos lados para demostrar que coinciden.
+- **Clic derecho sobre una unidad:** ataca a las hostiles y neutrales vivas, también a jugadores; conversa con los PNJ aliados; al resto, solo lo selecciona. A un muerto o a un ánima no se le ataca, ni atacas tú si lo eres. Si el servidor no deja atacar a un jugador, con un golpe o con una habilidad, el aviso dice las condiciones: "Solo podéis luchar en una zona en disputa y con nivel 10 o más."
 - **Acciones:** clic derecho (o `F`) sobre algo cercano envía "quiero interactuar con X". Lo que pasa (recolectar, hablar, fabricar) lo decide el servidor y lo describe la spec de cada sistema.
 - **Salir:** el menú tiene "Volver a la selección de personaje" y "Salir del juego", como en WoW.
 
 ### Desconexión
-- Si se cae la conexión: "Se ha perdido la conexión con el servidor", con reintento automático unos segundos y después vuelta al login. Si el servidor cierra la sesión porque se ha entrado desde otro sitio: "Se ha iniciado sesión con esta cuenta desde otro lugar".
+- Si se cae la conexión: se vuelve al login con el aviso "Se ha perdido la conexión con el servidor". No hay reintento automático: queda como funcionalidad aparte. Si el servidor cierra la sesión porque se ha entrado desde otro sitio: "Se ha iniciado sesión con esta cuenta desde otro lugar".
+- **Un hilo aparte atiende la conexión** (`TransportEnet.Link`): ENet solo contesta al servidor mientras alguien lo llama, y el servidor da por perdido a quien calla entre 5 y 10 s. Abrir el mundo con el ordenador cargado podía parar el hilo principal más que eso, y el juego se quedaba en "Cargando el mundo…". El hilo principal solo deja paquetes y, en `poll()`, recoge los que han llegado, en orden.
+- **Conexión perdida:** si en 8 s no llega nada del servidor, ni siquiera las respuestas de ENet, se cierra con el motivo `no_answer`. El límite de ENet no basta: según los retrasos que haya medido, tarda hasta 50 s. Lo avisa `Game` en cualquier pantalla, también mientras se cambia de una a otra; solo la lista de reinos, hasta entrar en el reino, enseña sus propios mensajes.
+
+### Plantillas de objetos y criaturas
+- El cliente pregunta cada plantilla una vez (`QueryQueue`). El servidor contesta 20 por segundo de cada clase y calla las demás. Su segundo empieza cuando lee una pregunta, no cuando el cliente la envía, así que cada una ocupa sitio hasta un segundo después de su respuesta: nunca hay más de 20 en un segundo suyo.
 
 ## La interfaz (HUD) de la v0.1
 
@@ -125,20 +156,22 @@ Disposición tipo WoW, con arte propio:
 | Marco | Dónde | Qué enseña |
 |---|---|---|
 | Jugador | Arriba a la izquierda | Retrato redondo, nombre, nivel, barra de energía |
-| Objetivo | A su derecha | El jugador o PNJ seleccionado (clic o `Tab`) |
-| Minimapa | Arriba a la derecha, redondo | Terreno cercano, jugadores de tu facción, nombre de la zona; botones de mapa y de **cuenta atrás a la campana** |
-| Chat | Abajo a la izquierda | Pestañas General, Facción y Sistema; `Intro` para escribir; comandos `/f`, `/g`, `/s` |
+| Objetivo | A su derecha | El jugador, PNJ o criatura seleccionado (clic o `Tab`). De PNJ y criaturas, el retrato es su propio dibujo (`UnitPortrait`); la figura provisional, solo si no tienen arte |
+| Minimapa | Arriba a la derecha, redondo | Terreno cercano, unidades a la vista con el color de su nombre (los jugadores, un rombo más grande; el resto, un punto), tu cadáver si eres ánima, nombre de la zona; botones de mapa y de **cuenta atrás a la campana** |
+| Chat | Abajo a la izquierda | Pestañas General, Facción y Sistema; siempre líneas enteras; `Intro` para escribir; comandos `/f`, `/g`, `/s` |
 | Barra de acciones | Abajo al centro | Habilidad racial y lo que vayan trayendo los sistemas |
 | Experiencia | Debajo de la barra de acciones | Nivel y progreso |
 | Bolsas | Abajo a la derecha | Botones que abren el inventario |
 | Errores | Arriba al centro, en rojo | Lo que el servidor rechaza ("Estás demasiado lejos") |
 | Panel de la Brecha | Ventana (`B`) | Cuenta atrás, elegir atacar o defender, resultado y crónica de la última batalla |
 
-Nombres sobre los personajes con el color de su facción, tooltips al pasar el ratón y ventanas que se mueven y recuerdan su posición.
+Nombres sobre los personajes con el color de su relación contigo, tooltips al pasar el ratón y ventanas que se mueven y recuerdan su posición. Las ventanas son opacas y nunca pasan del tamaño de la pantalla: si no caben, se desplazan. La ventana de muerte va siempre encima de las demás, y el menú se coloca debajo de ella sin tocarla.
+
+**Abrir una ventana no para el juego:** los iconos se leen del disco en otro hilo (`IconStore`), porque con el disco en frío cada uno tarda unos 12 ms; el mapa grande solo lee y pinta los trozos que caben en su ventana, también en otro hilo; y una ventana cerrada no se rehace con cada mensaje del servidor.
 
 **Teclas por defecto** (todas se pueden cambiar en Opciones): WASD / flechas moverse (clic en el suelo para ir andando) · `Intro` chat · `B` Brecha · `I` bolsas · `C` personaje · `K` profesiones · `M` mapa · `Tab` siguiente objetivo · `Esc` cerrar ventana o menú · `F3` panel de depuración.
 
-**Design system:** colores, espaciados y tipografías son **tokens** en `ui/theme/tokens.json`, que se convierten en un `Theme` de Godot. Ningún marco escribe un color a mano.
+**Design system:** colores, espaciados y tipografías son **tokens** en `ui/theme/tokens.json`, que se convierten en un `Theme` de Godot. Ningún marco escribe un color a mano. El tema de la raíz no atraviesa un `CanvasLayer`: `Hud` se lo da a cada marco y ventana.
 
 ## Opciones del jugador
 Pantalla completa o ventana, escala del píxel (×1 a ×4, automática por defecto), escala de la interfaz, volumen general, música y efectos, teclas, idioma (solo español al principio). Se guardan en `user://settings.cfg`.
@@ -150,7 +183,7 @@ Pantalla completa o ventana, escala del píxel (×1 a ×4, automática por defec
 | Personajes (cuerpo, cabezas, pelo, ropa, animaciones) | Generador LPC con el filtro CC0 + CC-BY + OGA-BY | Creación de personaje |
 | Terreno, naturaleza, pueblo, Brechas | Claude, pixel a pixel (`art/` + script de render) | Mundo |
 | Marcos, botones, barras, retratos, iconos | Claude | Interfaz |
-| Fuente pixel con todos los caracteres del español (á, é, í, ó, ú, ü, ñ, ¿, ¡, «, ») | **Claude**, como fuente bitmap propia en estilo LPC (decisión de 2026-12-08), en **BMFont de texto (`.fnt`) + PNG**, que Godot importa como `FontFile`: `ui.font_small` (12 px, v0.1) y `ui.font_large` (16 px, v0.2). Ver `docs/arte/catalogo-de-assets.md` (rama de assets). Hasta que esté, el cliente usa la fuente por defecto de Godot | Desde la primera pantalla |
+| Fuente pixel con todos los caracteres del español (á, é, í, ó, ú, ü, ñ, ¿, ¡, «, ») | **Claude**, como fuente bitmap propia en estilo LPC (decisión de 2026-12-08), en **BMFont de texto (`.fnt`) + PNG**, que Godot importa como `FontFile`: `ui.font_small` (12 px, v0.1) y `ui.font_large` (16 px, v0.2). Ver `docs/arte/catalogo-de-assets.md` (rama de assets). Los caracteres que no tiene (`·`, `×`, `…`, `ö`) salen con la fuente por defecto de Godot | Desde la primera pantalla |
 | Música y efectos | Pendiente; la regla de licencias de siempre | Más adelante |
 
 Hasta que exista el arte, el cliente usa **piezas provisionales** (cuadrados de color con su contorno) generadas por script, para no bloquear el código.
@@ -161,6 +194,7 @@ Hasta que exista el arte, el cliente usa **piezas provisionales** (cuadrados de 
 - **Latencia:** un ping cada 5 segundos; el valor se ve en el panel de depuración y junto al minimapa.
 - **Panel `F3`:** FPS, ping, casilla y trozo actual, trozos en memoria, entidades visibles, paquetes por segundo en cada sentido, correcciones del servidor por minuto.
 - **Eventos clave:** `client.started`, `net.connected`, `net.disconnected` (con motivo), `auth.login_result`, `world.entered`, `world.chunk_loaded` (con tiempo), `move.corrected`, `client.error`.
+- **¿Juego parado o conexión muerta?** `net.main_thread_stalled` (con `ms`): el hilo principal ha estado 5 s o más sin recoger paquetes, pero la conexión sigue. `net.connection_lost` (con `silent_ms`): el servidor ha dejado de contestar.
 
 ## Modos de prueba (argumentos de arranque)
 
@@ -174,7 +208,7 @@ Para el curso, los tests y las capturas, sin tocar el juego a mano:
 | `--autochar=Nombre` | Entra al mundo con ese personaje |
 | `--shots=carpeta` | Recorre las pantallas y guarda una captura de cada una |
 | `--quit-after=N` | Se cierra tras N segundos |
-| `--mute`, `--window-position=x,y` | Sin sonido y en el segundo monitor (el autor puede estar jugando) |
+| `--mute`, `--window-position=x,y` | Sin sonido y en el monitor principal (el que graba el autor) |
 
 Antes de abrir una ventana del juego, **se pregunta** (`AGENTS.md`). Los tests de lógica corren sin ventana.
 

@@ -97,7 +97,6 @@ struct SpellsSettings {
     std::uint32_t talent_change_cooldown_ms = 30000;
     std::uint32_t dr_reset_ms = 18000;
     std::uint32_t pvp_max_control_ms = 8000;
-    std::uint32_t trainer_range = 5;
     std::uint32_t casts_per_second = 10;
     float finish_range_margin = 1.0f;
     std::uint32_t save_aura_min_remaining_ms = 30000;
@@ -153,6 +152,7 @@ private:
     std::optional<SpellFailReason> start_cast(Entity& caster, const SpellTemplate& spell, ObjectGuid target, Position point, std::uint32_t cast_id);
     void execute(Entity& caster, const SpellTemplate& spell, Entity* target, const Position& point, std::uint32_t cast_id, bool triggered);
     void pay_and_start_cooldowns(Entity& caster, const SpellTemplate& spell, bool gcd_already_started);
+    void provoke(Entity& caster, ObjectGuid target);
     std::vector<Entity*> effect_targets(Entity& caster, const SpellTemplate& spell, const SpellEffect& effect, Entity* target,
                                         const Position& point);
     std::int32_t effect_value(const Entity& caster, const SpellTemplate& spell, const SpellEffect& effect, const Entity& target);
@@ -164,6 +164,7 @@ private:
     // helpers shared by casting and auras
     bool hostile(const Entity& a, const Entity& b) const;
     bool alive(const Entity& unit) const;
+    bool is_evading(const Entity& unit) const;  // immune to everything harmful (08, R11)
     float distance(const Entity& a, const Entity& b) const;
     std::uint8_t level_of(const Entity& unit) const;
     std::uint32_t deal_damage(Entity& attacker, Entity& victim, std::uint32_t amount, DamageSchool school, std::uint32_t spell_id);

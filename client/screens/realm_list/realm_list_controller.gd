@@ -28,6 +28,10 @@ const AUTH_TEXT := {
 	Opcodes.AuthResult.AUTH_SERVER_FULL: "REALM_FULL",
 }
 
+## What the server allows (01, Auth.TicketsPerMinute), with a second of margin.
+const MAX_TICKETS := 3
+const TICKETS_WINDOW_MSEC := 61000
+
 var api: AuthApi
 ## Realms as the screen uses them: status and population as enum values.
 var realms: Array = []
@@ -72,7 +76,16 @@ func choose(realm: Dictionary) -> void:
 	busy = true
 	_realm = realm
 	status_changed.emit("REALM_CONNECTING", false)
-	var reply := await api.realm_ticket(realm["id"])
+	if not _can_ask_ticket():
+		busy = false
+		status_changed.emit("REALM_RATE_LIMITED", true)
+		return
+	var reply := await _ask_ticket(realm["id"])
+	if reply["status"] == 0 and _can_ask_ticket():
+		# No answer, or it came after our own time limit (a long stop of the
+		# game): once more, as the server had probably answered.
+		log_event.call("realm.ticket_retry", {"realm_id": realm["id"]})
+		reply = await _ask_ticket(realm["id"])
 	if reply["status"] == 401:
 		busy = false
 		session_expired.emit()
@@ -90,6 +103,18 @@ func choose(realm: Dictionary) -> void:
 	_world.packet_received.connect(_world_dispatcher.dispatch)
 	if _world.connect_to(reply["body"]["address"], int(reply["body"]["port"])) != OK:
 		_fail("REALM_CONNECTION_FAILED")
+
+
+func _can_ask_ticket() -> bool:
+	var now := Time.get_ticks_msec()
+	while not api.tickets_asked_at.is_empty() and now - api.tickets_asked_at[0] > TICKETS_WINDOW_MSEC:
+		api.tickets_asked_at.pop_front()
+	return api.tickets_asked_at.size() < MAX_TICKETS
+
+
+func _ask_ticket(realm_id: int) -> Dictionary:
+	api.tickets_asked_at.append(Time.get_ticks_msec())
+	return await api.realm_ticket(realm_id)
 
 
 func _on_world_connected() -> void:

@@ -16,7 +16,9 @@ For every layer in art/lpc/selection.json it:
   3. writes art/lpc/sheets/<slot>/<name>.png, art/lpc/CREDITOS.md (authors,
      licence used, links) and art/lpc/manifest.json for the client.
 
-Our own character pieces (char.*) are added to the same manifest.
+Our own character pieces (char.*) are added to the same manifest. The dwarf
+sheets (gen_char_dwarf.py) and the undead bodies
+(gen_char_undead.py) are derived from these ones.
 """
 
 from __future__ import annotations
@@ -29,6 +31,8 @@ from pathlib import Path
 
 from PIL import Image
 
+from gen_char_dwarf import add_dwarf_layers
+from gen_char_undead import make_undead_bodies
 from sprite import REPO
 
 LPC = REPO / "art" / "lpc"
@@ -36,6 +40,12 @@ DEFAULT_GENERATOR = REPO.parent / "Juego del curso" / "lpc-generator"
 CELL = 64
 UNIVERSAL = (13 * CELL, 21 * CELL)
 ROW_OF = {"spellcast": 0, "thrust": 4, "walk": 8, "slash": 12, "shoot": 16, "hurt": 20}
+# CC-BY asks to say what was changed.
+DWARF_NOTE = ("**Cambios:** las hojas de `lpc/dwarf/` (cuerpo, cabeza, pelo y ropa de enano) son versiones modificadas de las de esta lista: "
+              "más bajas y anchas. Las genera `tools/art/gen_char_dwarf.py`, con los mismos autores y licencias.")
+UNDEAD_NOTE = ("**Cambios:** `body_zombie_male` es `body/bodies/zombie` con los colores de la piel base. `body_zombie_female` es "
+               "`body/bodies/female`, con las luces más oscuras y las heridas de `body/bodies/zombie`. Los genera `tools/art/gen_char_undead.py`, con los mismos "
+               "autores y licencias.")
 ALLOWED = ("CC0", "CC-BY 3.0", "CC-BY 4.0", "OGA-BY 3.0", "OGA-BY 4.0")
 
 
@@ -87,16 +97,19 @@ def rebase_skin(sheet: Image.Image) -> Image.Image:
     return sheet
 
 
-def universal_sheet(generator: Path, path: str, animations: list[str]) -> Image.Image:
+def universal_sheet(generator: Path, path: str, animations: list[str], variant: str = "") -> Image.Image:
     sheet = Image.new("RGBA", UNIVERSAL)
     for animation in animations:
-        source = generator / "spritesheets" / path / f"{animation}.png"
+        folder = generator / "spritesheets" / path
+        source = folder / animation / f"{variant}.png" if variant else folder / f"{animation}.png"
         if not source.exists():
             continue
         image = Image.open(source).convert("RGBA")
         rows = 1 if animation == "hurt" else 4
         image = image.crop((0, 0, min(image.width, UNIVERSAL[0]), min(image.height, rows * CELL)))
         sheet.alpha_composite(image, (0, ROW_OF[animation] * CELL))
+    if not sheet.getbbox():
+        raise ValueError(f"Empty LPC layer: {path} ({variant})")
     return sheet
 
 
@@ -135,7 +148,7 @@ def main() -> int:
         out_name = f"{layer['slot']}/{name}_{body_names[str(body_type)]}.png"
         target = LPC / "sheets" / out_name
         target.parent.mkdir(parents=True, exist_ok=True)
-        sheet = universal_sheet(generator, path, selection["animations"])
+        sheet = universal_sheet(generator, path, selection["animations"], layer.get("variant", ""))
         if layer.get("rebase_skin"):
             sheet = rebase_skin(sheet)
         sheet.save(target)
@@ -147,6 +160,8 @@ def main() -> int:
         for credit, licence in credits:
             credit_rows[credit["file"]] = (credit, licence)
 
+    make_undead_bodies()
+
     # our own pieces (walk only for now; exported by tools/art/export.py)
     for piece in selection["our_pieces"]:
         types = [piece["body_type"]] if piece["body_type"] >= 0 else [0, 1]
@@ -156,6 +171,8 @@ def main() -> int:
                     "race_id": race, "slot": piece["slot"], "option": piece["option"], "body_type": body_type,
                     "file": f"{piece['id']}.png", "palette": piece["palette"], "z": piece["z"],
                 })
+
+    manifest_layers = add_dwarf_layers(manifest_layers)
 
     # 3. palettes: skin per race (LPC tones for the peoples of our world, our
     # ramps for the others) and hair colours, both colour-for-colour swaps
@@ -189,7 +206,8 @@ def main() -> int:
 
     lines = ["# Créditos de los personajes LPC", "",
              "Capas del [Universal LPC Spritesheet Character Generator](https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator), "
-             "usadas bajo la licencia indicada en cada una (solo CC0, CC-BY u OGA-BY). Generado por `tools/art/lpc_import.py`.", ""]
+             "usadas bajo la licencia indicada en cada una (solo CC0, CC-BY u OGA-BY). Generado por `tools/art/lpc_import.py`.", "",
+             DWARF_NOTE, "", UNDEAD_NOTE, ""]
     for file, (credit, licence) in sorted(credit_rows.items()):
         lines.append(f"## {file}")
         lines.append(f"- **Licencia usada:** {licence}")

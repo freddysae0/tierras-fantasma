@@ -9,6 +9,8 @@ enum State { ALIVE, DEAD, GHOST }
 
 signal state_changed(state: State)
 signal resurrect_offered(caster_guid: int, caster_name: String, expires_in_ms: int)
+## Our spirit is at the graveyard.
+signal released(position: Vector2, map_id: int)
 signal failed(text_key: String)
 signal resurrected(position: Vector2, map_id: int)
 
@@ -25,10 +27,13 @@ func _init(world_connection: Transport) -> void:
 	_dispatcher.register(Opcodes.SMSG_PLAYER_DIED, func(f: Dictionary) -> void:
 		auto_release_at_msec = Time.get_ticks_msec() + f["auto_release_in_ms"]
 		_change_state(State.DEAD))
-	_dispatcher.register(Opcodes.SMSG_DEATH_RELEASE_LOC, func(_f: Dictionary) -> void: _change_state(State.GHOST))
+	_dispatcher.register(Opcodes.SMSG_DEATH_RELEASE_LOC, func(f: Dictionary) -> void:
+		_change_state(State.GHOST)
+		released.emit(Vector2(f["x"], f["y"]), f["map_id"]))
 	_dispatcher.register(Opcodes.SMSG_CORPSE_LOCATION, func(f: Dictionary) -> void:
 		corpse = {"map_id": f["map_id"], "x": f["x"], "y": f["y"], "reclaim_at_msec": Time.get_ticks_msec() + f["reclaim_in_ms"]}
-		state_changed.emit(state))
+		# Entering the world as a ghost, this is all the server says.
+		_change_state(State.GHOST if state == State.ALIVE else state))
 	_dispatcher.register(Opcodes.SMSG_RESURRECT_REQUEST, func(f: Dictionary) -> void:
 		resurrect_offered.emit(f["caster_guid"], f["caster_name"], f["expires_in_ms"]))
 	_dispatcher.register(Opcodes.SMSG_RESURRECTED, func(f: Dictionary) -> void:
@@ -37,7 +42,12 @@ func _init(world_connection: Transport) -> void:
 		resurrected.emit(Vector2(f["x"], f["y"]), f["map_id"]))
 	_dispatcher.register(Opcodes.SMSG_DEATH_ACTION_FAILED, func(f: Dictionary) -> void:
 		failed.emit(Opcodes.DeathActionError.find_key(f["error"])))
-	world.packet_received.connect(_dispatcher.dispatch)
+	_dispatcher.listen(world)
+
+
+## Leaving the world: stops listening to the server.
+func close() -> void:
+	_dispatcher.close()
 
 
 func release_spirit() -> void:

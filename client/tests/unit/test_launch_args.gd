@@ -38,3 +38,34 @@ func test_bad_values_are_reported() -> void:
 	]))
 	assert_eq(args.errors.size(), 5)
 	assert_eq(args.auth_url, LaunchArgs.DEFAULT_AUTH_URL, "a bad --auth keeps the default")
+
+
+func test_play_options() -> void:
+	var args := LaunchArgs.parse(PackedStringArray(["--play=600", "--play-out=C:/partida", "--play-account=jugador",
+		"--play-character=Ana:1:2", "--play-mode=zone"]), "clave")
+	assert_eq(args.errors, [] as Array[String])
+	assert_eq(args.play_seconds, 600.0)
+	assert_eq(args.play_directory, "C:/partida")
+	assert_eq(args.play_character, {"name": "Ana", "race_id": 1, "class_id": 2})
+	assert_eq(args.play_mode, "zone")
+
+
+func test_play_without_what_it_needs_does_not_play() -> void:
+	var args := LaunchArgs.parse(PackedStringArray(["--play=600"]), "clave")
+	assert_eq(args.play_seconds, 0.0)
+	assert_eq(args.errors.size(), 1)
+
+
+func test_group_play_options() -> void:
+	var common := ["--play=600", "--play-out=C:/partida", "--play-account=jugador", "--play-character=Ana:1:2", "--play-mode=group"]
+	var args := LaunchArgs.parse(PackedStringArray(common + ["--play-role=B", "--play-sync=C:/partida/sync", "--play-attack=protocol"]), "clave")
+	assert_eq(args.errors, [] as Array[String])
+	assert_eq([args.play_mode, args.play_role, args.play_sync, args.play_attack], ["group", "B", "C:/partida/sync", "protocol"])
+	assert_eq(LaunchArgs.parse(PackedStringArray()).play_attack, "click", "as a player")
+	for missing in [["--play-role=B"], ["--play-sync=C:/partida/sync"]]:
+		args = LaunchArgs.parse(PackedStringArray(common + missing), "clave")
+		assert_eq([args.errors.size(), args.play_seconds], [1, 0.0], "a client alone would wait for nobody")
+
+
+func test_bad_group_options_are_reported() -> void:
+	assert_eq(LaunchArgs.parse(PackedStringArray(["--play-role=D", "--play-attack=magia", "--play-sync="])).errors.size(), 3)

@@ -242,7 +242,7 @@ Formato del esqueleto. Solo identificadores internos (`account_id`, `guid`); **n
 |---|---|
 | `character.create` | `result`, `account_id`, `guid`, `race`, `class`, `faction`, `duration_ms` |
 | `character.name_rejected` | `reason` (`length`, `characters`, `three_consecutive`, `reserved`, `profane`, `in_use`), `source` (`create`, `check`, `rename`) |
-| `character.delete` | `result`, `account_id`, `guid`, `level`, `mode` (`soft`, `hard`) |
+| `character.delete` | `result`, `account_id`, `guid`, `character_level`, `mode` (`soft`, `hard`) |
 | `character.restore` | `result`, `account_id`, `guid`, `days_since_delete` |
 | `character.purge` | `guid`, `rows_deleted`, `duration_ms` (job diario) |
 | `character.rename` | `result`, `guid`, `forced_by` |

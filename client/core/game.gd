@@ -11,6 +11,8 @@ const DEBUG_OVERLAY_SCENE := "res://ui/debug_overlay.tscn"
 const MOCK_TRANSPORT_SCRIPT := "res://dev/transport_mock.gd"
 const MOCK_SERVER_SCRIPT := "res://dev/mock_server.gd"
 const MOCK_AUTH_SCRIPT := "res://dev/auth_api_mock.gd"
+const AUTO_PLAYER_SCRIPT := "res://dev/auto_player.gd"
+const GROUP_PLAYER_SCRIPT := "res://dev/group_player.gd"
 
 var args: LaunchArgs
 ## The authserver (HTTPS + JSON): login, realm list, ticket.
@@ -65,6 +67,26 @@ func _ready() -> void:
 	if ResourceLoader.exists(DEBUG_OVERLAY_SCENE):
 		debug_overlay = load(DEBUG_OVERLAY_SCENE).instantiate()
 		add_child(debug_overlay)
+	if args.play_seconds > 0.0 and ResourceLoader.exists(AUTO_PLAYER_SCRIPT):
+		_start_auto_player()
+
+
+## --play: the game plays alone and leaves captures and a report.
+func _start_auto_player() -> void:
+	var in_group := args.play_mode == "group"
+	var bot: Node = load(GROUP_PLAYER_SCRIPT if in_group else AUTO_PLAYER_SCRIPT).new()
+	bot.name = "AutoPlayer"
+	bot.seconds = args.play_seconds
+	bot.out_directory = args.play_directory
+	bot.account = args.play_account
+	bot.password = args.autologin_password if args.autologin_password != "" else OS.get_environment(LaunchArgs.PASSWORD_ENV)
+	bot.character = args.play_character
+	bot.mode = args.play_mode
+	if in_group:
+		bot.role = args.play_role
+		bot.sync_directory = args.play_sync
+		bot.attack_by = args.play_attack
+	add_child(bot)
 
 
 func _process(_delta: float) -> void:
@@ -72,7 +94,7 @@ func _process(_delta: float) -> void:
 	if world != null:
 		world.poll()
 		_ping_elapsed += _delta
-		if _ping_elapsed >= PING_SECONDS and world.is_open():
+		if _ping_elapsed >= PING_SECONDS and world != null and world.is_open():
 			_ping_elapsed = 0.0
 			_ping_sequence += 1
 			_ping_sent_msec[_ping_sequence] = Time.get_ticks_msec()
@@ -121,6 +143,14 @@ func close_world() -> void:
 	if world != null:
 		world.close()
 		world = null
+
+
+## The connection is lost: the player is told, on any screen and also between
+## two of them (the world takes a while to open). Until we have joined the
+## realm, the realm list shows its own messages.
+func _on_world_disconnected(reason: String) -> void:
+	if reason != Transport.LOCAL_CLOSE and session.has("realm"):
+		logout_with_notice("LOGIN_DISCONNECTED")
 
 
 func _on_packet_for_ping(opcode: int, payload: PackedByteArray) -> void:
@@ -188,7 +218,9 @@ func _new_transport(label: String) -> Transport:
 		t = enet
 	t.connected.connect(func() -> void: Log.info("net.connected", {"server": label, "mock": args.use_mock}))
 	t.packet_received.connect(_on_packet_for_ping)
-	t.disconnected.connect(func(reason: String) -> void: Log.info("net.disconnected", {"server": label, "reason": reason}))
+	t.disconnected.connect(func(reason: String) -> void:
+		Log.info("net.disconnected", {"server": label, "reason": reason})
+		_on_world_disconnected(reason))
 	return t
 
 

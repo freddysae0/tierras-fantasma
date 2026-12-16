@@ -72,13 +72,13 @@ Todo lo que vive en el mundo y no es un jugador. Las **criaturas** (lobos, bandi
 
 R1. Cada tipo de criatura o PNJ es una fila de `world.creature_template`; cambiarla no exige recompilar, y al arrancar se validan sus referencias (botín, hechizos, entrenador, vendedor, tabla de estadísticas) o el servidor no arranca.
 R2. Las apariciones de campo abierto de un trozo se generan con `creature_spawn_rule`, la semilla del mundo y los datos de la región; dos generaciones con la misma semilla y versión de contenido producen exactamente las mismas apariciones (`spawn_id`, plantilla, posición, nivel).
-R3. Ninguna aparición generada cae en una casilla no transitable, dentro del área de una población o posada, ni a menos de 10 casillas de un cementerio.
+R3. Ninguna aparición cae en el agua ni en una casilla no transitable. Las generadas tampoco caen dentro del área de una población o posada, ni a menos de 10 casillas de un cementerio.
 R4. El nivel de cada instancia está en el cruce entre el rango de la plantilla y el de la región; si no hay cruce, la regla no puede usar esa plantilla en esa región (se comprueba al validar el contenido).
 R5. La salud, el maná, la armadura, el poder de ataque y el daño de una instancia son `creature_class_level_stats(unit_class, nivel) × modificador_plantilla × modificador_rango`.
 R6. Al morir una criatura, su `spawn_id` recibe un temporizador de reaparición (`respawn_secs` de la regla o de la plantilla, o el valor por defecto de su rango); no reaparece antes aunque su trozo se descargue y se vuelva a cargar.
 R7. Los temporizadores de élite rara, rara y jefe se guardan en `characters.creature_respawn` y sobreviven a un reinicio; en un apagado ordenado se guardan también todos los de más de 60 s.
 R8. Si al vencer el temporizador hay un jugador a menos de 2 casillas del punto de aparición, se retrasa 10 s, hasta 3 veces.
-R9. Una criatura agresiva entra en combate con el jugador que entra en su radio de agresión (05, R17) y con quien la ataque; una defensiva, solo con quien la ataque; una pasiva nunca ataca y huye si recibe daño.
+R9. Una criatura agresiva entra en combate con el jugador que entra en su radio de agresión (05, R17) y con quien la ataque; una defensiva, solo con quien la ataque; una pasiva nunca ataca y huye si recibe daño. Solo atacan primero las agresivas `HOSTILE` y los guardias (`CreatureTemplate::attacks_first`). El servidor se lo dice al cliente en `disposition`, y de ahí sale el color del nombre ([`cliente.md`](../arquitectura/cliente.md)).
 R10. Una criatura en combate persigue a su objetivo (el primero de su tabla de amenaza según 05) con ruta A\* limitada a 1.024 nodos; si no hay ruta, evade.
 R11. Una criatura evade si se aleja más de `leash_radius` del punto donde empezó el combate, si pasa 10 s persiguiendo sin hacer ni recibir daño, o si no tiene ruta; al evadir borra su tabla de amenaza y el derecho de botín, es inmune a todo, vuelve a su punto a ×1,5 de velocidad y llega con la salud y el maná al máximo.
 R12. Al entrar en combate, las criaturas de su misma `assist_group` a `assist_radius` o menos, y todas las de su manada, entran en combate con el mismo objetivo.
@@ -125,11 +125,12 @@ R26. Los textos de criaturas y PNJ (nombres, saludos, gritos de jefe) viven en t
 | `regen_health` | bool |
 | `mechanic_immune_mask`, `school_immune_mask` | |
 | `loot_id`, `skinning_loot_id`, `pickpocket_loot_id`, `money_min`, `money_max`, `skinnable` | Botín (`12-botin.md`) |
-| `trainer_id`, `vendor_entry` | Si es entrenador (06) o vendedor (11) |
+| `trainer_id`, `vendor_entry` | Si es entrenador (06) o vendedor (11). El `trainer_id` tiene que existir en la lista de entrenadores del 06 o el servidor no arranca (R1) |
 | `gossip_menu_id` | Menú de saludo |
 | `ai_script` | Solo jefes; NULL el resto |
 | `respawn_secs_override` | NULL = por rango |
 | `sprite_key` | Aspecto en el cliente |
+| `appearance` | Cuerpo del PNJ con las 6 opciones de la creación de personaje (02): `body_type` (0 hombre, 1 mujer), `skin_tone`, `head`, `hair_style`, `hair_color`, `beard`. Obligatorio si tiene `npc_flags`; el cuerpo concuerda con el nombre |
 | `min_game_version` | |
 
 **`creature_class_level_stats`**: PK (`unit_class`, `level`); `base_health`, `base_mana`, `base_armor`, `attack_power`, `damage_min`, `damage_max`.
@@ -174,7 +175,7 @@ Las instancias vivas (posición, salud, tabla de amenaza, estado de IA) son **es
 | Opcode | Dirección | Estado de sesión | Contenido | Validación del servidor |
 |---|---|---|---|---|
 | `CMSG_CREATURE_QUERY` | cliente → servidor | `in_world` | `entry` | La plantilla existe y el jugador ha recibido alguna vez una criatura con ella en esta sesión; límite 20 por segundo |
-| `SMSG_CREATURE_QUERY_RESPONSE` | servidor → cliente | — | `entry`, `name_key`, `subname_key`, `type`, `family`, `rank`, `sprite_key`, `combat_radius`, `npc_flags` | — (el cliente lo guarda en caché por versión de contenido) |
+| `SMSG_CREATURE_QUERY_RESPONSE` | servidor → cliente | — | `entry`, `name_key`, `subname_key`, `type`, `family`, `rank`, `sprite_key`, `combat_radius`, `npc_flags`, `disposition` (`CREATURE_PASSIVE`, `CREATURE_DEFENSIVE`, `CREATURE_AGGRESSIVE`: ataca primero) | — (el cliente lo guarda en caché por versión de contenido) |
 | `SMSG_MONSTER_MOVE` | servidor → cliente | — | `guid`, posición de salida, lista de puntos, `speed`, `start_time_ms` | — (a los que la ven; el cliente interpola por la ruta) |
 | `SMSG_AI_REACTION` | servidor → cliente | — | `guid`, `reaction` (`AGGRO`, `FLEE`, `EVADE`, `CALL_HELP`) | — (para el "!" y los avisos) |
 | `SMSG_CREATURE_TEXT` | servidor → cliente | — | `guid`, `text_key`, `type` | — (a los que la oyen según `14-chat.md`) |
@@ -190,7 +191,7 @@ Las ventanas de cada oficio usan los opcodes de su sistema: vendedor y reparaci�
 - **Raras y jefes reiniciando trozos o el servidor:** temporizadores por `spawn_id` en memoria y en base de datos (R6, R7).
 - **Arrastrar criaturas** a otros jugadores, a ciudades o a guardias: evasión por distancia al punto de inicio del combate (R11); los guardias evaden a 15 casillas.
 - **Atacar desde un sitio inalcanzable** (una roca a la que la criatura no puede llegar): sin ruta, la criatura evade, se vuelve inmune y se cura; no se puede matar "gratis".
-- **Robar el derecho de botín:** el derecho es del primero que daña (05); al evadir se borra, y quien provocó la evasión no lo conserva.
+- **Robar el derecho de botín:** el derecho es del primero que hace daño o una acción hostil (05, R18); al evadir se borra, y quien provocó la evasión no lo conserva.
 - **Abrir ventanas de PNJ a distancia o del otro bando:** R18 en cada petición y en cada opción del menú.
 - **Bots que "farmean" un punto:** métricas de muertes por hora por personaje y por regla de aparición; avisos a los GM (`19-gm-y-moderacion.md`), nunca castigo automático.
 - **Información de salud exacta:** solo para quien tiene el derecho de botín y su grupo (R17), como WoW clásico.
@@ -234,11 +235,20 @@ Las ventanas de cada oficio usan los opcodes de su sistema: vendedor y reparaci�
 Código en `server/src/game/systems/s08_creatures/`, datos en `server/data/s08_creatures/`, documento ODD en `odd/tasks/sistema-08-criaturas.md`.
 
 - **Datos en JSON**, no en tablas `world`: `creature_templates.json`, `creature_ranks.json`, `creature_damage.json` (daño por nivel, interpolado), `gossip_menus.json` (+ textos en `gossip_texts.es-ES.json`) y `creature_spawns.json`. La salud, el maná y la armadura por nivel y rango los calcula el 03 (`IUnitStats::init_creature`); aquí solo el daño, la experiencia por rango y la reaparición.
+- **Referencias que se validan al arrancar (R1):** el `trainer_id` contra `s06_spells/trainers.json` y el `gossip_menu_id` contra los menús propios. Las demás (vendedor, botín, oficios) las comprueba por ahora un test con los datos reales (`server/tests/test_content_references.cpp`), no el arranque.
+- **Cormac el Curtidor (116)** tiene plantilla pero no aparece: su oficio, Marroquinería, es de la v0.2 (13).
 - **Apariciones ancladas a puntos de interés del 22** mientras no haya biomas ni tipos de región por trozo: las fijas (`fixed`, decisión 20) ponen PNJ junto a capitales, zonas iniciales y cementerios; las reglas (`rules`) siembran grupos y manadas entre `min_distance` y `radius` casillas del ancla. `spawn_id` = hash(semilla del mundo, mapa, regla o índice fijo, punto de interés, grupo, miembro). Se generan en el primer tic, tras leer `creature_respawn`.
 - **Nivel por región:** `[nivel de la región, +3] + level_offset` cruzado con el rango de la plantilla; si no cruzan, se usa el de la plantilla (la validación estricta de R4 llegará con las regiones del 17).
 - **Sin A\*:** la persecución va en línea recta comprobando `ITerrain::is_walkable`; si el siguiente paso no es transitable, evade (`NO_PATH`). La vuelta a casa, si está bloqueada, recoloca a la criatura en su punto.
+- **Agua:** las criaturas aparecen y pasean solo por tierra seca (`ITerrain::is_dry_land`); perseguir, huir y volver a casa sí cruzan el agua que se vadea. Los PNJ fijos van a la casilla más cercana a su sitio a la que se llega andando desde el ancla.
+- **Sitio libre para los PNJ fijos:** ninguno queda a menos de 3 casillas de un punto de inicio ni a menos de 2 de otro PNJ fijo (entre centros). Si su sitio no cumple, va a la casilla más cercana que sí. Si no hay ninguna a 16 casillas, se queda en la más cercana y se apunta `creature.npc_crowded` (`entry`, `poi_id`).
 - **El ataque cuerpo a cuerpo lo hace el 05:** la IA llama a `ICombat::start_attack` al llegar al alcance y el 05 usa `ICreatures::attack_info`. La amenaza es la de `ICombat`; al evadir se llama a `clear_threat`.
 - **Guardias:** atacan a criaturas `HOSTILE` y a jugadores del otro bando a los que el 05 deja atacar (`can_attack`, que incluye la marca JcJ) a 10 casillas.
+- **Fin de la huida de una pasiva:** huye hasta pasar 6 s sin recibir daño. Entonces se borran su tabla de amenaza y el derecho de botín, y los dos salen de combate según el 05 (R19). No evade: no es inmune y se la puede volver a cazar. Si no pasea (`IDLE`), vuelve corriendo a su punto, aunque no haya nadie cerca; si el camino está bloqueado, se recoloca en él.
+- **La plañidera no es atacable:** el 05 (`can_attack`) rechaza a cualquier atacante si el objetivo tiene `SPIRIT_HEALER`, así que nunca sale de su cementerio.
+- **Ataques sin daño:** un golpe fallado, una provocación o un hechizo hostil que no hace daño (raíz, miedo, interrupción…) solo suman amenaza y dan el derecho de botín (05, R18), sin `DamageDealt`. Una criatura quieta con alguien vivo en su tabla reacciona como si la hubiera golpeado: la pasiva huye y las demás pelean. Al llegar a casa tras evadir, la tabla se borra otra vez.
+- **Controles (06, R16):** la IA consulta `ISpells::control_flags`. Aturdida, dormida, incapacitada o con miedo, una criatura no hace nada (con miedo la mueve el 06); inmovilizada no anda, pero pega a quien tenga a alcance. Ese tiempo no cuenta para evadir por falta de progreso, y una pasiva huye 6 s cuando queda libre. Si una inmovilizada evade, pierde la raíz y vuelve a casa; si se queda sin objetivo sin poder actuar, evade al recuperarse.
+- **Inmunidad al evadir:** la aplican el 05 (golpes, daño y amenaza) y el 06 (hechizos y auras) con `ICreatures::is_evading`; el 06 le quita las auras dañinas al oír `CreatureEvaded`. Un guardia deja de pelear con una criatura que evade.
 - **Gossip:** las opciones salen de `npc_flags` (una por oficio, `REPAIR` va dentro del vendedor) y del `gossip_menu`; al elegir una, el 08 publica `GossipOptionSelected` y el sistema dueño abre su ventana. Los que tienen ventana propia comprueban R18 con `ICreatures::can_interact`. Rechazos con `SMSG_GOSSIP_FAILED`.
 - **Fuera de la v0.1 implementada:** A\*, `creature_spell`, `creature_text`, `SMSG_MONSTER_MOVE` (el 21 difunde el movimiento), `settlement_npc_rule`, `breach_spawn_modifier`, inmunidades de jefe (`mechanic_immune_mask`) y el límite de `CMSG_CREATURE_QUERY` a plantillas ya vistas.
 

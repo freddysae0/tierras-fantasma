@@ -13,10 +13,14 @@ var _last_received := 0
 func _ready() -> void:
 	layer = 100
 	visible = false
+	var panel := PanelContainer.new()
+	panel.position = Vector2(6, 92)  # under the unit frames, over the chat
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.theme = get_tree().root.theme  # it does not go through a CanvasLayer
+	add_child(panel)
 	_label = Label.new()
-	_label.position = Vector2(4, 4)
 	_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # built with tr() below
-	add_child(_label)
+	panel.add_child(_label)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -32,13 +36,13 @@ func _process(delta: float) -> void:
 	var counts := Game.packet_counts()
 	var sent := counts.x
 	var received := counts.y
-	_label.text = "%s %d\n%s %s\n%s ↑%.0f ↓%.0f" % [
+	_label.text = "%s %d\n%s %s\n%s %.0f / %.0f" % [
 		tr("DEBUG_FPS"), Engine.get_frames_per_second(),
 		tr("DEBUG_PING"), ("%d ms" % Game.ping_ms) if Game.ping_ms >= 0 else "—",
 		tr("DEBUG_PACKETS"), (sent - _last_sent) / _elapsed, (received - _last_received) / _elapsed,
 	]
 	for key in Game.debug_info:
-		_label.text += "\n%s %s" % [key, Game.debug_info[key]]
+		_label.text += "\n%s %s" % [tr("DEBUG_" + key.to_upper()), Game.debug_info[key]]
 	_last_sent = sent
 	_last_received = received
 	_elapsed = 0.0

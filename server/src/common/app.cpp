@@ -76,7 +76,7 @@ bool load_config_and_logging(const std::string& service, const AppOptions& optio
     log::init(service, level);
 
     if (loaded.empty()) {
-        log::error("config.not_found", {{"service", service}});
+        log::error("config.not_found");
         return false;
     }
     log::info("config.loaded", {{"path", loaded}});

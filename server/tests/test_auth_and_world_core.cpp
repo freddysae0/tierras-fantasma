@@ -35,7 +35,7 @@ AuthResult auth_result(const Packet& packet) {
     return static_cast<AuthResult>(copy.read_u8().value_or(0xFF));
 }
 
-void write_auth_session(ByteBuffer& b, const std::string& ticket_hex, std::uint32_t version = 1) {
+void write_auth_session(ByteBuffer& b, const std::string& ticket_hex, std::uint32_t version = kProtocolVersion) {
     b.write_bytes(crypto::from_hex(ticket_hex).value_or(crypto::Bytes{}));
     b.write_u32(version);
 }
@@ -49,7 +49,7 @@ TF_TEST(auth_register_logon_ticket_flow) {
 
     // 01 R4: registering needs the age declaration and the current versions.
     auto reg = [](const char* user, const char* pass) {
-        return json{{"username", user}, {"password", pass}, {"client_version", 1},
+        return json{{"username", user}, {"password", pass}, {"client_version", kProtocolVersion},
                     {"age_confirmed", true}, {"privacy_version", "1"}, {"rules_version", "1"}};
     };
     TF_CHECK_EQ(result_of(service.register_account(reg("aldara", "secreto123"))), std::string("REGISTER_OK"));
@@ -57,13 +57,13 @@ TF_TEST(auth_register_logon_ticket_flow) {
     TF_CHECK_EQ(result_of(service.register_account(reg("x", "secreto123"))), std::string("REGISTER_INVALID_USERNAME"));
     TF_CHECK_EQ(result_of(service.register_account(reg("bran", "corta"))), std::string("REGISTER_WEAK_PASSWORD"));
 
-    auto bad = service.logon({{"username", "aldara"}, {"password", "mal"}, {"client_version", 1}});
-    auto unknown = service.logon({{"username", "nadie"}, {"password", "mal"}, {"client_version", 1}});
+    auto bad = service.logon({{"username", "aldara"}, {"password", "mal"}, {"client_version", kProtocolVersion}});
+    auto unknown = service.logon({{"username", "nadie"}, {"password", "mal"}, {"client_version", kProtocolVersion}});
     TF_CHECK_EQ(bad.body["result"], "LOGON_INVALID_CREDENTIALS");
     TF_CHECK_EQ(unknown.body, bad.body);  // same answer: no account enumeration
     TF_CHECK_EQ(result_of(service.logon({{"username", "aldara"}, {"password", "secreto123"}, {"client_version", 9}})), std::string("LOGON_VERSION_INVALID"));
 
-    auto ok = service.logon({{"username", "aldara"}, {"password", "secreto123"}, {"client_version", 1}});
+    auto ok = service.logon({{"username", "aldara"}, {"password", "secreto123"}, {"client_version", kProtocolVersion}});
     TF_CHECK_EQ(ok.body["result"], "LOGON_OK");
     const std::string token = ok.body["session_token"];
 

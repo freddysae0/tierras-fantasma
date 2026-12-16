@@ -1,5 +1,5 @@
 {
-  "notes": "creature_template de docs/sistemas/08-criaturas-y-pnj.md. Campos que faltan = valores por defecto (ver creature_data.cpp): rank 0, health_mod 1, mana_mod 0, armor_mod 1, damage_mod 1, experience_modifier 1, base_attack_ms 2000, speed_walk 1.5, speed_run 3.6 (casillas/s), combat_radius 0.35, ai_type AGGRESSIVE, assist_radius 3, leash_radius 25, movement_type IDLE, regen_health true. faction: HOSTILE, SEAL, VEIL, NEUTRAL_PASSIVE, NEUTRAL_DEFENSIVE. Nombres del folclore europeo, nunca de WoW.",
+  "notes": "creature_template de docs/sistemas/08-criaturas-y-pnj.md. Campos que faltan = valores por defecto (ver creature_data.cpp): rank 0, health_mod 1, mana_mod 0, armor_mod 1, damage_mod 1, experience_modifier 1, base_attack_ms 2000, speed_walk 1.5, speed_run 3.6 (casillas/s), combat_radius 0.35, ai_type AGGRESSIVE, assist_radius 3, leash_radius 25, movement_type IDLE, regen_health true. appearance: obligatorio en todo PNJ con npc_flags; body_type 0 hombre, 1 mujer, y las mismas opciones que la creación de personaje (shared/data/characters.json, humano o, en el Velo, orco). faction: HOSTILE, SEAL, VEIL, NEUTRAL_PASSIVE, NEUTRAL_DEFENSIVE. Nombres del folclore europeo, nunca de WoW.",
   "templates": [
     {
       "entry": 1,
@@ -273,7 +273,8 @@
       "leash_radius": 15,
       "aggro_radius_override": 10,
       "regen_health": true,
-      "sprite_key": "npc/guard_seal"
+      "sprite_key": "npc/guard_seal",
+      "appearance": {"body_type": 0, "skin_tone": 0, "head": 0, "hair_style": 0, "hair_color": 0, "beard": 0}
     },
     {
       "entry": 102,
@@ -294,7 +295,8 @@
         "NO_LOOT"
       ],
       "vendor_entry": 102,
-      "sprite_key": "npc/vendor_seal"
+      "sprite_key": "npc/vendor_seal",
+      "appearance": {"body_type": 1, "skin_tone": 0, "head": 0, "hair_style": 3, "hair_color": 2, "beard": 0}
     },
     {
       "entry": 103,
@@ -317,7 +319,8 @@
       ],
       "vendor_entry": 103,
       "gossip_menu_id": 2,
-      "sprite_key": "npc/innkeeper_seal"
+      "sprite_key": "npc/innkeeper_seal",
+      "appearance": {"body_type": 0, "skin_tone": 0, "head": 0, "hair_style": 4, "hair_color": 3, "beard": 1}
     },
     {
       "entry": 104,
@@ -337,7 +340,8 @@
         "NO_LOOT"
       ],
       "trainer_id": 104,
-      "sprite_key": "npc/trainer_seal"
+      "sprite_key": "npc/trainer_seal",
+      "appearance": {"body_type": 0, "skin_tone": 0, "head": 1, "hair_style": 5, "hair_color": 1, "beard": 3}
     },
     {
       "entry": 105,
@@ -356,7 +360,8 @@
         "NO_XP",
         "NO_LOOT"
       ],
-      "sprite_key": "npc/banker_seal"
+      "sprite_key": "npc/banker_seal",
+      "appearance": {"body_type": 0, "skin_tone": 1, "head": 0, "hair_style": 1, "hair_color": 0, "beard": 2}
     },
     {
       "entry": 106,
@@ -375,7 +380,8 @@
         "NO_XP",
         "NO_LOOT"
       ],
-      "sprite_key": "npc/profession_trainer_seal"
+      "sprite_key": "npc/profession_trainer_seal",
+      "appearance": {"body_type": 1, "skin_tone": 1, "head": 0, "hair_style": 2, "hair_color": 2, "beard": 0}
     },
     {
       "entry": 111,
@@ -400,7 +406,8 @@
       "leash_radius": 15,
       "aggro_radius_override": 10,
       "regen_health": true,
-      "sprite_key": "npc/guard_veil"
+      "sprite_key": "npc/guard_veil",
+      "appearance": {"body_type": 0, "skin_tone": 0, "head": 0, "hair_style": 0, "hair_color": 0, "beard": 0}
     },
     {
       "entry": 112,
@@ -421,7 +428,8 @@
         "NO_LOOT"
       ],
       "vendor_entry": 112,
-      "sprite_key": "npc/vendor_veil"
+      "sprite_key": "npc/vendor_veil",
+      "appearance": {"body_type": 1, "skin_tone": 0, "head": 0, "hair_style": 3, "hair_color": 2, "beard": 0}
     },
     {
       "entry": 113,
@@ -444,7 +452,8 @@
       ],
       "vendor_entry": 113,
       "gossip_menu_id": 2,
-      "sprite_key": "npc/innkeeper_veil"
+      "sprite_key": "npc/innkeeper_veil",
+      "appearance": {"body_type": 0, "skin_tone": 0, "head": 0, "hair_style": 4, "hair_color": 3, "beard": 1}
     },
     {
       "entry": 114,
@@ -464,7 +473,8 @@
         "NO_LOOT"
       ],
       "trainer_id": 114,
-      "sprite_key": "npc/trainer_veil"
+      "sprite_key": "npc/trainer_veil",
+      "appearance": {"body_type": 1, "skin_tone": 0, "head": 0, "hair_style": 5, "hair_color": 1, "beard": 0}
     },
     {
       "entry": 115,
@@ -483,7 +493,8 @@
         "NO_XP",
         "NO_LOOT"
       ],
-      "sprite_key": "npc/banker_veil"
+      "sprite_key": "npc/banker_veil",
+      "appearance": {"body_type": 1, "skin_tone": 0, "head": 0, "hair_style": 1, "hair_color": 0, "beard": 0}
     },
     {
       "entry": 116,
@@ -502,7 +513,8 @@
         "NO_XP",
         "NO_LOOT"
       ],
-      "sprite_key": "npc/profession_trainer_veil"
+      "sprite_key": "npc/profession_trainer_veil",
+      "appearance": {"body_type": 0, "skin_tone": 0, "head": 0, "hair_style": 2, "hair_color": 2, "beard": 2}
     },
     {
       "entry": 120,
@@ -523,7 +535,8 @@
         "NO_CORPSE"
       ],
       "gossip_menu_id": 1,
-      "sprite_key": "npc/spirit_healer"
+      "sprite_key": "npc/spirit_healer",
+      "appearance": {"body_type": 1, "skin_tone": 0, "head": 0, "hair_style": 2, "hair_color": 3, "beard": 0}
     },
     {
       "entry": 1301,
@@ -542,7 +555,8 @@
         "NO_XP",
         "NO_LOOT"
       ],
-      "sprite_key": "npc/profession_trainer_neutral"
+      "sprite_key": "npc/profession_trainer_neutral",
+      "appearance": {"body_type": 0, "skin_tone": 2, "head": 0, "hair_style": 2, "hair_color": 2, "beard": 2}
     },
     {
       "entry": 1302,
@@ -561,7 +575,8 @@
         "NO_XP",
         "NO_LOOT"
       ],
-      "sprite_key": "npc/profession_trainer_neutral"
+      "sprite_key": "npc/profession_trainer_neutral",
+      "appearance": {"body_type": 1, "skin_tone": 0, "head": 2, "hair_style": 2, "hair_color": 2, "beard": 0}
     },
     {
       "entry": 1304,
@@ -580,7 +595,8 @@
         "NO_XP",
         "NO_LOOT"
       ],
-      "sprite_key": "npc/profession_trainer_neutral"
+      "sprite_key": "npc/profession_trainer_neutral",
+      "appearance": {"body_type": 0, "skin_tone": 1, "head": 0, "hair_style": 2, "hair_color": 2, "beard": 3}
     },
     {
       "entry": 1305,
@@ -599,7 +615,8 @@
         "NO_XP",
         "NO_LOOT"
       ],
-      "sprite_key": "npc/profession_trainer_neutral"
+      "sprite_key": "npc/profession_trainer_neutral",
+      "appearance": {"body_type": 1, "skin_tone": 2, "head": 1, "hair_style": 2, "hair_color": 2, "beard": 0}
     },
     {
       "entry": 130,
@@ -618,7 +635,8 @@
         "NO_XP",
         "NO_LOOT"
       ],
-      "sprite_key": "npc/flight_master"
+      "sprite_key": "npc/flight_master",
+      "appearance": {"body_type": 0, "skin_tone": 0, "head": 2, "hair_style": 3, "hair_color": 3, "beard": 2}
     }
   ]
 }

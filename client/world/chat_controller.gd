@@ -45,7 +45,12 @@ func _init(world_connection: Transport) -> void:
 	_dispatcher.register(Opcodes.SMSG_REPORT_RESULT, func(f: Dictionary) -> void:
 		_system(TranslationServer.translate(Opcodes.ReportResult.find_key(f["result"]))))
 	_dispatcher.register(Opcodes.SMSG_SERVER_MESSAGE, _on_server_message)
-	world.packet_received.connect(_dispatcher.dispatch)
+	_dispatcher.listen(world)
+
+
+## Leaving the world: stops listening to the server.
+func close() -> void:
+	_dispatcher.close()
 
 
 ## Parses what the player typed. Returns the CMSG_MESSAGECHAT fields, or
