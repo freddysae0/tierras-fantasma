@@ -60,3 +60,69 @@ func test_who_is_what_for_whom() -> void:
 	assert_eq(GroupPlayer.expected_tone(1, 1), "green")
 	assert_eq(GroupPlayer.expected_tone(1, 2), "red")
 	assert_eq(GroupPlayer.expected_tone(2, 1), "red")
+
+
+# --- Entering with three clients at once: nothing is in time ----------------------
+
+## The hands alone, without starting a game.
+class Hands extends GroupPlayer:
+	func _ready() -> void:
+		pass
+
+	func _process(_delta: float) -> void:
+		pass
+
+
+func _hands() -> Node:
+	var hands := Hands.new()
+	add_child_autofree(hands)
+	return hands
+
+
+func _button(disabled: bool) -> Button:
+	var layer := CanvasLayer.new()
+	layer.layer = 60
+	add_child_autofree(layer)
+	var button := Button.new()
+	button.name = "SlowButton"
+	button.text = "Entrar"
+	button.position = Vector2(100, 100)
+	button.disabled = disabled
+	layer.add_child(button)
+	return button
+
+
+func test_a_button_is_pressed_when_the_server_lets_it() -> void:
+	var button := _button(true)
+	watch_signals(button)
+	get_tree().create_timer(0.4).timeout.connect(func() -> void: button.disabled = false)
+	assert_true(await _hands().press_when_ready("SlowButton", 5.0))
+	assert_signal_emit_count(button, "pressed", 1)
+
+
+func test_a_button_that_never_is_ready_is_written_down() -> void:
+	var button := _button(true)
+	watch_signals(button)
+	var hands := _hands()
+	assert_false(await hands.press_when_ready("SlowButton", 0.3))
+	assert_signal_not_emitted(button, "pressed")
+	assert_eq(hands.report["problems"][0]["problem"], "button_not_ready")
+
+
+func test_a_lost_click_is_repeated_and_written_down() -> void:
+	var button := _button(false)
+	watch_signals(button)
+	var cover := Panel.new()
+	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	button.get_parent().add_child(cover)
+	get_tree().create_timer(0.4).timeout.connect(cover.hide)
+	var hands := _hands()
+	assert_true(await hands.press_when_ready("SlowButton", 5.0))
+	assert_signal_emit_count(button, "pressed", 1)
+	assert_eq(hands.report["problems"][0]["problem"], "click_did_not_reach")
+
+
+func test_asking_to_attack_counts_even_if_the_server_refuses() -> void:
+	assert_false(GroupPlayer.asked_to_attack({"attacks": [], "swing_errors": []}))
+	assert_true(GroupPlayer.asked_to_attack({"attacks": [], "swing_errors": ["SWING_CANT_ATTACK"]}))
+	assert_true(GroupPlayer.asked_to_attack({"attacks": [900], "swing_errors": []}))

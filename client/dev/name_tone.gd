@@ -57,6 +57,12 @@ static func dot(image: Image, at: Vector2) -> Dictionary:
 	return {"color": color.to_html(false), "tone": of(color), "pixels": found.size()}
 
 
+## Whether no other of [param points] (its own can be there) is close enough
+## for the two dots to touch.
+static func is_alone(at: Vector2, points: Array) -> bool:
+	return points.all(func(p: Vector2) -> bool: return p == at or p.distance_to(at) > UnitDots.PLAYER_RADIUS * 2.0 + 1.0)
+
+
 ## Whether a player could tell one dot from the other.
 static func are_distinct(one: Dictionary, other: Dictionary) -> bool:
 	if one["tone"] != other["tone"]:

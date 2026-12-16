@@ -70,3 +70,11 @@ func test_two_dots_are_told_apart_by_colour_or_by_size() -> void:
 	assert_false(NameTone.are_distinct(at.call(10), at.call(25)))
 	assert_true(NameTone.are_distinct(at.call(10), at.call(40)))
 	assert_true(NameTone.are_distinct(at.call(10), at.call(52)))
+
+
+## Two dots that touch are one for dot(), and as big as that of a player.
+func test_only_dots_that_touch_no_other_can_be_compared() -> void:
+	var points := [Vector2(10, 10), Vector2(14, 10), Vector2(40, 10)]
+	assert_false(NameTone.is_alone(points[0], points))
+	assert_false(NameTone.is_alone(points[1], points))
+	assert_true(NameTone.is_alone(points[2], points))

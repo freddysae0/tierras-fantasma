@@ -222,6 +222,12 @@ def join_reports(reports: dict[str, dict | None], memory: dict) -> dict:
             "memory": memory, "checks": checks}
 
 
+def unfinished(report: dict) -> list[str]:
+    """Who did not get to the end: without it, the game is not valid."""
+    return [f"FALLO: el cliente {role} no ha terminado ({result})"
+            for role, result in report["results"].items() if result != "done"]
+
+
 def print_report(report: dict) -> None:
     for number, title in STEPS.items():
         checks = [c for c in report["checks"] if c["step"] == number]
@@ -298,11 +304,13 @@ def play(args) -> int:
     report = join_reports(reports, memory)
     (args.salida / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print_report(report)
+    for line in unfinished(report):
+        print(line)
     totals = report["totals"]
     print(f"{totals['yes']} comprobaciones se cumplen, {totals['no']} no y {totals['not_checked']} quedan sin comprobar")
     print("Memoria: " + ", ".join(f"{r} {m.get('peak_mb', '?')} MB" for r, m in memory["clients"].items())
           + f"; libre, {memory['free_before_mb']} MB antes y {memory['free_least_mb']} MB como minimo")
-    ended = all(r == "done" for r in report["results"].values()) and all(c.returncode == 0 for c in clients.values())
+    ended = not unfinished(report) and all(c.returncode == 0 for c in clients.values())
     return 0 if ended else 1
 
 

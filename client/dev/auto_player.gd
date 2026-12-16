@@ -492,7 +492,8 @@ func press(node_name: String) -> void:
 	await click(found)
 
 
-func click(button: BaseButton) -> void:
+## False if the click did not arrive.
+func click(button: BaseButton) -> bool:
 	var reached := [false]
 	var mark := func() -> void: reached[0] = true
 	button.pressed.connect(mark, CONNECT_ONE_SHOT)
@@ -508,6 +509,7 @@ func click(button: BaseButton) -> void:
 		await get_tree().process_frame
 	if not reached[0]:
 		problem("click_did_not_reach", {"button": label})
+	return reached[0]
 
 
 func key(code: int) -> void:
