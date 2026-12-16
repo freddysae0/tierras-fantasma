@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "notes": "Fuente única de los opcodes. No edites los archivos generados: edita este y ejecuta python tools/protocol/gen.py. Tipos: u8, u16, u32, u64, i32, f32 (IEEE 754), string (u16 de longitud + UTF-8). Todo little-endian. Cabecera: opcode u16 + longitud del contenido u16. Estados: unauthenticated < authenticated < in_world (en el authserver, unauthenticated = conectado y authenticated = con login hecho). service: authserver o worldserver (por defecto worldserver). Rangos: 0x0001-0x00FF worldserver básico, 0x0100-0x01FF authserver. Un campo puede declarar \"enum\": nombre de un enum de la sección enums (sus valores van de 0 en adelante, en orden).",
   "enums": {
     "LogonResult": {
@@ -773,9 +773,13 @@
         {
           "name": "speed",
           "type": "f32"
+        },
+        {
+          "name": "is_ghost",
+          "type": "u8"
         }
       ],
-      "doc": "Propuesta del cliente para la spec 21 (movimiento y visibilidad): algo entra en el radio de visión (también el propio personaje, el primero). Posición en casillas; speed en casillas por segundo."
+      "doc": "Propuesta del cliente para la spec 21 (movimiento y visibilidad): algo entra en el radio de visión (también el propio personaje, el primero). Posición en casillas; speed en casillas por segundo; is_ghost = 1 si es un ánima (07), que solo llega a otras ánimas."
     },
     {
       "opcode": "0x0061",

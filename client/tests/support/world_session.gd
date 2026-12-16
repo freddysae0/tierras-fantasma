@@ -65,4 +65,4 @@ func stop() -> void:
 static func creature(guid: int, template_id: int, x: float, y: float, speed: float = 2.0) -> Dictionary:
 	return {"guid": guid, "type": Opcodes.ObjectType.OBJECT_CREATURE, "template_id": template_id, "name": "Ciervo", "level": 3,
 		"faction": 0, "race_id": 0, "class_id": 0, "body_type": 0, "skin_tone": 0, "head": 0, "hair_style": 0,
-		"hair_color": 0, "beard": 0, "x": x, "y": y, "facing": 0, "speed": speed}
+		"hair_color": 0, "beard": 0, "x": x, "y": y, "facing": 0, "speed": speed, "is_ghost": 0}

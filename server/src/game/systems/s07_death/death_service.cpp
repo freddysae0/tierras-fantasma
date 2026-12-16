@@ -218,8 +218,9 @@ void DeathService::release_spirit(Player& player, DeathComponent& death) {
     if (!graveyard) {
         log::warn("death.no_graveyard", {{"character_id", player.guid().counter()}, {"map_id", death.corpse.map_id}});
     }
+    death.state = State::ghost;  // before moving: the living at the graveyard never see it arrive
     move_to(player, graveyard.value_or(death.corpse));
-    death.state = State::ghost;
+    if (auto* visibility = world_.services().get<IVisibility>()) visibility->refresh(player);
 
     ByteBuffer release;
     release.write_u32(player.position.map_id);
@@ -379,6 +380,8 @@ void DeathService::revive(Player& player, DeathComponent& death, const Position&
             stats->modify_power(player, static_cast<std::int32_t>(target - static_cast<std::int64_t>(stats->power(player))));
         }
     }
+    // With its health back: the living see it again, and it stops seeing ghosts.
+    if (auto* visibility = world_.services().get<IVisibility>()) visibility->refresh(player);
     world_.events().publish(PlayerResurrected{player.guid()});
     if (auto* stats = world_.services().get<IUnitStats>()) {
         health = stats->health(player);

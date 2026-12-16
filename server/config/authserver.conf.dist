@@ -20,7 +20,7 @@ Auth.TlsKeyFile =
 Auth.AllowPlainHttp = 1
 
 # --- Cuentas y pases --------------------------------------------------------
-Auth.ClientVersion = 2
+Auth.ClientVersion = 3
 Auth.SessionIdleSeconds = 300
 Auth.TicketSeconds = 60
 

@@ -57,7 +57,7 @@ R14. `python tools/protocol/gen.py` genera `server/src/common/opcodes.hpp` y `cl
 R15. `shared/protocol/golden.txt` tiene bytes de referencia que el servidor (C++) y el cliente (GDScript) deben producir y leer igual. `shared/protocol/crypto_vectors.json` hace lo mismo con el cifrado (R27-R31).
 
 **Versionado**
-R16. `kProtocolVersion` (el `version` de `opcodes.json`) sube cuando cambia el formato de un paquete existente. Añadir opcodes no la sube. Versión 2: `disposition` en `SMSG_CREATURE_QUERY_RESPONSE` (08).
+R16. `kProtocolVersion` (el `version` de `opcodes.json`) sube cuando cambia el formato de un paquete existente. Añadir opcodes no la sube. Versión 2: `disposition` en `SMSG_CREATURE_QUERY_RESPONSE` (08). Versión 3: `is_ghost` en `SMSG_OBJECT_CREATE` (21).
 R17. `client_version` viaja en `/v1/register`, `/v1/logon` y `CMSG_AUTH_SESSION`. Si no es la del servidor (`Auth.ClientVersion`, `World.ClientVersion`), la respuesta es `*_VERSION_INVALID` / `AUTH_VERSION_INVALID` y no se hace nada más.
 
 **Estados de la sesión del worldserver**

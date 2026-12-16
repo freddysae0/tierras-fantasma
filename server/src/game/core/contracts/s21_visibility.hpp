@@ -37,6 +37,9 @@ public:
     virtual void remove_entity(ObjectGuid /*entity*/) {}
     // True if `player`'s client knows `entity` (05: never target what you cannot see).
     virtual bool can_see(const Player& /*player*/, ObjectGuid /*entity*/) const { return true; }
+    // Who may see `entity` has changed without it moving (07: it is now a ghost,
+    // or alive again): decides it at once instead of at the next batch.
+    virtual void refresh(Entity& /*entity*/) {}
 };
 
 // How an entity looks in SMSG_OBJECT_CREATE when it is neither a player nor a

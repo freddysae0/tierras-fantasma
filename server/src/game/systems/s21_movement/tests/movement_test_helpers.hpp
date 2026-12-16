@@ -23,6 +23,7 @@ struct ObjectCreate {
     float x = 0, y = 0;
     std::uint8_t facing = 0;
     float speed = 0;
+    std::uint8_t is_ghost = 0;
 };
 
 inline ObjectCreate read_create(const Packet& packet) {
@@ -46,6 +47,7 @@ inline ObjectCreate read_create(const Packet& packet) {
     c.y = b.read_f32().value_or(0);
     c.facing = b.read_u8().value_or(0);
     c.speed = b.read_f32().value_or(0);
+    c.is_ghost = b.read_u8().value_or(0xFF);
     return c;
 }
 

@@ -508,7 +508,8 @@ func _create_fields(o: Dictionary, type: int) -> Dictionary:
 	return {"guid": o["guid"], "type": type, "template_id": o.get("template_id", 0), "name": o["name"], "level": o["level"], "faction": faction,
 		"race_id": o["race_id"], "class_id": o["class_id"], "body_type": o["body_type"], "skin_tone": o["skin_tone"],
 		"head": o["head"], "hair_style": o["hair_style"], "hair_color": o["hair_color"], "beard": o["beard"],
-		"x": o["x"], "y": o["y"], "facing": o["facing"], "speed": PLAYER_SPEED if type == Opcodes.ObjectType.OBJECT_PLAYER else 2.0}
+		"x": o["x"], "y": o["y"], "facing": o["facing"], "speed": PLAYER_SPEED if type == Opcodes.ObjectType.OBJECT_PLAYER else 2.0,
+		"is_ghost": int(o.get("ghost", false))}
 
 
 func _add_character(account: String, name: String, race_id: int, class_id: int, level: int) -> Dictionary:

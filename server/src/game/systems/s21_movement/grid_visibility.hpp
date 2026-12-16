@@ -46,6 +46,7 @@ public:
     void add_entity(Entity& entity) override;
     void remove_entity(ObjectGuid entity) override;
     bool can_see(const Player& player, ObjectGuid entity) const override;
+    void refresh(Entity& entity) override { refresh_around(entity); }
 
     // --- IMovement ---
     float speed(const Entity& entity) const override;
@@ -97,6 +98,7 @@ private:
     void run_batch();
     void send_move_updates();
     Packet object_create(const Entity& entity) const;
+    bool is_ghost(const Entity& entity) const;
 
     World& world_;
     VisibilitySettings settings_;

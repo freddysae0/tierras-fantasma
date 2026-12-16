@@ -57,10 +57,14 @@ static func dot(image: Image, at: Vector2) -> Dictionary:
 	return {"color": color.to_html(false), "tone": of(color), "pixels": found.size()}
 
 
-## Whether no other of [param points] (its own can be there) is close enough
-## for the two dots to touch.
-static func is_alone(at: Vector2, points: Array) -> bool:
-	return points.all(func(p: Vector2) -> bool: return p == at or p.distance_to(at) > UnitDots.PLAYER_RADIUS * 2.0 + 1.0)
+## Whether the dot of [param guid] joins no other of [param dots] (those of
+## UnitDots, with where they are drawn in "at"): same colour and touching.
+static func is_alone(guid: int, dots: Array) -> bool:
+	var mine: Dictionary = dots.filter(func(d: Dictionary) -> bool: return d["guid"] == guid).front()
+	return dots.all(func(d: Dictionary) -> bool:
+		var reach := (UnitDots.PLAYER_RADIUS if d["player"] else UnitDots.RADIUS) \
+			+ (UnitDots.PLAYER_RADIUS if mine["player"] else UnitDots.RADIUS) + 1.0
+		return d["guid"] == guid or d["color"] != mine["color"] or d["at"].distance_to(mine["at"]) > reach)
 
 
 ## Whether a player could tell one dot from the other.

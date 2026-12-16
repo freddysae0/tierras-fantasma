@@ -50,6 +50,7 @@ R12. Cada entidad del mundo que se sigue (jugadores al entrar, criaturas y objet
 R13. Cada jugador tiene el conjunto de entidades que su cliente conoce.
 R14. Al recibir `PlayerEnteredWorld`, el jugador recibe primero su propio `SMSG_OBJECT_CREATE` y después el de todo lo que tiene en el radio; los jugadores cercanos reciben el suyo. El sistema 02 publica el evento justo después de enviar `SMSG_LOGIN_VERIFY_WORLD`.
 R15. Algo entra en el conjunto (y se envía `SMSG_OBJECT_CREATE`) al estar a 40 casillas o menos del jugador, en el mismo mapa; sale (y se envía `SMSG_OBJECT_DESTROY`) al pasar de 42, al cambiar de mapa o al desaparecer. Con cada `SMSG_OBJECT_CREATE` se publica `EntityShown`, para que otros sistemas envíen el estado que solo viaja cuando cambia (03: salud y recurso).
+R15b. Un ánima (07) solo la ven otras ánimas: los vivos dejan de verla en el momento en que libera el espíritu y vuelven a verla al resucitar (`IVisibility::refresh`).
 R16. La visibilidad se recalcula para todos los jugadores cada 250 ms, y al momento para quien entra al mundo, aparece, desaparece o salta lejos.
 R17. En cada tic, cada entidad que se ha movido, ha girado o ha cambiado entre andar y estar quieta envía **un** `SMSG_MOVE_UPDATE` a cada jugador que la conoce (nunca a sí misma: ella recibe `SMSG_MOVE_ACK`), por el canal no fiable, con el número de tic del servidor.
 R18. Un jugador que lleva 5 tics sin entradas pasa a quieto para los demás (por si se pierde la parada).
@@ -64,7 +65,7 @@ R23. `SMSG_OBJECT_CREATE` lleva:
 - de una criatura: `OBJECT_NPC` si tiene banderas de PNJ (08) y `OBJECT_CREATURE` si no, `template_id` = entrada de la plantilla, nombre de la plantilla (08), nivel y los 6 campos de aspecto de la plantilla (a cero si no es un PNJ). La raza va a 0: el cliente dibuja un orco si es del Velo y un humano si no;
 - de cualquier entidad con el componente `ObjectDisplay` (por ejemplo, los nodos de recolección del 13): lo que diga ese componente.
 
-Siempre lleva la posición, la dirección de mirada y la velocidad en casillas por segundo.
+Siempre lleva la posición, la dirección de mirada, la velocidad en casillas por segundo e `is_ghost` (1 si es un ánima: su salud también es 0, y sin esto parecería un cadáver).
 
 ## Datos
 Nada en base de datos: la posición la guarda 02 (`characters.map_id`, `position_x`, `position_y`) y el contenido de las criaturas es de 08. Configuración en `server/config/worldserver.d/s21_movement.conf.dist`:
@@ -88,7 +89,7 @@ Acordados con el cliente Godot (`shared/protocol/opcodes.json`).
 |---|---|---|---|---|
 | `CMSG_MOVE_INPUT` 0x0070 | cliente → servidor (**canal 0, fiable**; el servidor acepta los dos) | `in_world` | `sequence` u32, `direction` u8 | Personaje en el mundo y no cadáver, dirección 0-8, secuencia mayor que la última, máximo 30 por segundo (R5-R8) |
 | `SMSG_MOVE_ACK` 0x0071 | servidor → cliente (canal 1; canal 0 tras un teletransporte) | — | `sequence`, `x`, `y`, `speed` | — |
-| `SMSG_OBJECT_CREATE` 0x0060 | servidor → cliente (canal 0) | — | `guid`, `type` (`ObjectType`), `template_id`, `name`, `level`, `faction`, `race_id`, `class_id`, `body_type`, `skin_tone`, `head`, `hair_style`, `hair_color`, `beard`, `x`, `y`, `facing`, `speed` | — |
+| `SMSG_OBJECT_CREATE` 0x0060 | servidor → cliente (canal 0) | — | `guid`, `type` (`ObjectType`), `template_id`, `name`, `level`, `faction`, `race_id`, `class_id`, `body_type`, `skin_tone`, `head`, `hair_style`, `hair_color`, `beard`, `x`, `y`, `facing`, `speed`, `is_ghost` | — |
 | `SMSG_OBJECT_DESTROY` 0x0061 | servidor → cliente (canal 0) | — | `guid` | — |
 | `SMSG_MOVE_UPDATE` 0x0062 | servidor → cliente (canal 1) | — | `guid`, `x`, `y`, `facing`, `moving`, `server_tick` | — |
 

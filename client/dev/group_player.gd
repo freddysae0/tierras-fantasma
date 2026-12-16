@@ -177,7 +177,7 @@ func _fight_to_the_death() -> void:
 			fallen = who
 	check(5, "S70", "one_dies", fallen != "", {"who": fallen})
 	if fallen == "":
-		for what in ["health_drops", "seen_dying", "seen_as_ghost", "seen_back_to_life"]:
+		for what in ["health_drops", "seen_dying", "ghost_is_not_seen", "seen_back_to_life"]:
 			check(5, "S71", what, null, {"why": "nobody_died"})
 		return
 	await _check_health(fallen)
@@ -298,16 +298,17 @@ func _check_dots(number: int, who: String, tone: String) -> void:
 	var picture := await _picture()
 	var mini_at := _minimap_point(_guids[who])
 	_check_dot(number, "minimap", who, tone, picture, mini_at)
-	var points := []
-	for guid in _world().view.views:
-		points.append(_minimap_point(guid))
-	var mine := NameTone.dot(picture, mini_at) if picture != null and NameTone.is_alone(mini_at, points) else {}
+	# Two creatures that touch look like one player: those are left out.
+	var dots := UnitDots.of(_world().view)
+	for dot in dots:
+		dot["at"] = _minimap_point(dot["guid"])
+	var mine := NameTone.dot(picture, mini_at) if picture != null else {}
 	var creatures := []
 	for guid in _world().view.views:
 		var e: Node = _world().view.views[guid]
 		if e.fields["type"] == Opcodes.ObjectType.OBJECT_CREATURE and picture != null:
 			var at := _minimap_point(guid)
-			if at != Vector2.INF and NameTone.is_alone(at, points):
+			if at != Vector2.INF and NameTone.is_alone(guid, dots):
 				creatures.append(NameTone.dot(picture, at))
 	var alike := creatures.filter(func(d: Dictionary) -> bool: return not mine.is_empty() and not d.is_empty() and not NameTone.are_distinct(mine, d))
 	check(number, "S71", "minimap_unlike_creatures_%s" % who, null if mine.is_empty() or creatures.is_empty() else alike.is_empty(),
@@ -503,9 +504,9 @@ func _see_it_come_back(fallen: String) -> void:
 	await _meet("saw_dead", 30.0)
 	await _wait_posts("at_corpse", [fallen], 180.0)
 	await _wait(1.0)
-	var e: Node = _view_of(fallen)
-	check(5, "S71", "seen_as_ghost", e != null and e.ghost and not e.dead, {"seen": e != null, "ghost": e != null and e.ghost, "dead": e != null and e.dead})
-	await shot("sees_the_ghost")
+	# It is by its body, a few steps away: the living must not know (07, R6).
+	check(5, "S71", "ghost_is_not_seen", not _sees(fallen), {"seen": _sees(fallen)})
+	await shot("does_not_see_the_ghost")
 	sync.post("saw_ghost")
 	await _wait_posts("alive", [fallen], 40.0)
 	var alive := func() -> bool: return _sees(fallen) and not _view_of(fallen).ghost and not _view_of(fallen).dead
