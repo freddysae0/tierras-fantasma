@@ -298,19 +298,18 @@ func _check_dots(number: int, who: String, tone: String) -> void:
 	var picture := await _picture()
 	var mini_at := _minimap_point(_guids[who])
 	_check_dot(number, "minimap", who, tone, picture, mini_at)
-	# Two creatures that touch look like one player: those are left out.
+	# Dots that touch or cover each other cannot be measured: they are left out.
 	var dots := UnitDots.of(_world().view)
 	for dot in dots:
 		dot["at"] = _minimap_point(dot["guid"])
-	var mine := NameTone.dot(picture, mini_at) if picture != null else {}
+	var mine := NameTone.dot(picture, mini_at) if picture != null and NameTone.is_alone(_guids[who], dots) else {}
 	var creatures := []
-	for guid in _world().view.views:
-		var e: Node = _world().view.views[guid]
-		if e.fields["type"] == Opcodes.ObjectType.OBJECT_CREATURE and picture != null:
-			var at := _minimap_point(guid)
-			if at != Vector2.INF and NameTone.is_alone(guid, dots):
-				creatures.append(NameTone.dot(picture, at))
-	var alike := creatures.filter(func(d: Dictionary) -> bool: return not mine.is_empty() and not d.is_empty() and not NameTone.are_distinct(mine, d))
+	for unit in dots:
+		if not unit["player"] and unit["at"] != Vector2.INF and picture != null and NameTone.is_alone(unit["guid"], dots):
+			var seen := NameTone.dot_of(picture, unit)
+			if not seen.is_empty():
+				creatures.append(seen)
+	var alike := creatures.filter(func(d: Dictionary) -> bool: return not mine.is_empty() and not NameTone.is_bigger(mine, d))
 	check(number, "S71", "minimap_unlike_creatures_%s" % who, null if mine.is_empty() or creatures.is_empty() else alike.is_empty(),
 		{"dot": mine, "creatures": creatures.size(), "alike": alike.slice(0, 3)})
 	await key(Settings.get_value("keys", "open_map"))

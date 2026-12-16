@@ -7,7 +7,7 @@ const MIN_SATURATION := 0.3
 const MIN_BRIGHTNESS := 0.35
 ## Degrees of hue, from and to.
 const TONES := {"red": [-20.0, 22.0], "yellow": [40.0, 66.0], "green": [75.0, 165.0]}
-## Two dots of the same colour look different if one is this much bigger.
+## The dot of a player stands out if it is this much bigger than a creature's.
 const SIZE_RATIO := 1.4
 const DOT_REACH := 5  # pixels around the centre of a dot
 
@@ -57,20 +57,25 @@ static func dot(image: Image, at: Vector2) -> Dictionary:
 	return {"color": color.to_html(false), "tone": of(color), "pixels": found.size()}
 
 
-## Whether the dot of [param guid] joins no other of [param dots] (those of
-## UnitDots, with where they are drawn in "at"): same colour and touching.
+## The dot of one of UnitDots, or empty if something covers it: what is seen at
+## its centre is not its colour.
+static func dot_of(image: Image, unit: Dictionary) -> Dictionary:
+	var seen := dot(image, unit["at"])
+	return seen if seen.get("color", "") == (unit["color"] as Color).to_html(false) else {}
+
+
+## Whether the dot of [param guid] can be measured among [param dots] (those of
+## UnitDots, with where they are drawn in "at"): it touches no other. Players are
+## drawn on top, so to theirs only those of the same colour matter.
 static func is_alone(guid: int, dots: Array) -> bool:
 	var mine: Dictionary = dots.filter(func(d: Dictionary) -> bool: return d["guid"] == guid).front()
 	return dots.all(func(d: Dictionary) -> bool:
 		var reach := (UnitDots.PLAYER_RADIUS if d["player"] else UnitDots.RADIUS) \
 			+ (UnitDots.PLAYER_RADIUS if mine["player"] else UnitDots.RADIUS) + 1.0
-		return d["guid"] == guid or d["color"] != mine["color"] or d["at"].distance_to(mine["at"]) > reach)
+		var harmless: bool = mine["player"] and not d["player"] and d["color"] != mine["color"]
+		return d["guid"] == guid or harmless or d["at"].distance_to(mine["at"]) > reach)
 
 
-## Whether a player could tell one dot from the other.
-static func are_distinct(one: Dictionary, other: Dictionary) -> bool:
-	if one["tone"] != other["tone"]:
-		return true
-	if one["tone"] == "other" and one["color"] != other["color"]:
-		return true
-	return maxf(one["pixels"], other["pixels"]) / maxf(1.0, minf(one["pixels"], other["pixels"])) >= SIZE_RATIO
+## Whether the dot of a player stands out from that of a creature.
+static func is_bigger(player: Dictionary, creature: Dictionary) -> bool:
+	return player["pixels"] >= creature["pixels"] * SIZE_RATIO

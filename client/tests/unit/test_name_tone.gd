@@ -64,16 +64,18 @@ func test_no_dot_out_of_the_picture() -> void:
 	assert_eq(NameTone.dot(_picture([]), Vector2(90, 10)), {})
 
 
-func test_two_dots_are_told_apart_by_colour_or_by_size() -> void:
+## By size whatever the colours: an enemy player and a wolf are both red.
+func test_the_dot_of_a_player_is_bigger_than_that_of_a_creature() -> void:
 	var image := _picture([[10, 2.0, Color("ff6a5a")], [25, 2.0, Color("ff6a5a")], [40, 3.0, Color("ff6a5a")], [52, 2.0, Color("f2d36b")]])
 	var at := func(x: int) -> Dictionary: return NameTone.dot(image, Vector2(x, 10))
-	assert_false(NameTone.are_distinct(at.call(10), at.call(25)))
-	assert_true(NameTone.are_distinct(at.call(10), at.call(40)))
-	assert_true(NameTone.are_distinct(at.call(10), at.call(52)))
+	assert_true(NameTone.is_bigger(at.call(40), at.call(10)))
+	assert_false(NameTone.is_bigger(at.call(10), at.call(25)), "as big as a creature")
+	assert_false(NameTone.is_bigger(at.call(10), at.call(52)), "another colour does not excuse it")
+	assert_false(NameTone.is_bigger(at.call(10), at.call(40)), "smaller")
 
 
-## Two dots that touch are one for dot(), and as big as that of a player. Those
-## of another colour, or a little further, do not matter.
+## Two dots that touch are one for dot(), and as big as that of a player. That of
+## a player is drawn on top: it only joins those of its colour, but hides the rest.
 func test_only_dots_that_join_no_other_are_compared() -> void:
 	var red := Color("ff5548")
 	var player := {"guid": 1, "at": Vector2(20, 20), "color": red, "player": true}
@@ -81,9 +83,17 @@ func test_only_dots_that_join_no_other_are_compared() -> void:
 	assert_false(NameTone.is_alone(1, dots))
 	assert_false(NameTone.is_alone(2, dots))
 	dots[1]["color"] = Color("f2d36b")
-	assert_true(NameTone.is_alone(1, dots), "another colour")
+	assert_true(NameTone.is_alone(1, dots), "another colour, underneath")
+	assert_false(NameTone.is_alone(2, dots), "covered by the player")
 	dots[1].merge({"color": red, "at": Vector2(28, 20)}, true)
 	assert_true(NameTone.is_alone(1, dots), "there is a gap")
 	dots.append({"guid": 3, "at": Vector2(32, 20), "color": red, "player": false})
 	assert_true(NameTone.is_alone(1, dots))
 	assert_false(NameTone.is_alone(2, dots), "two creatures look like a player")
+
+
+## Under the edge of another dot, or of the window, its own colour is not there.
+func test_a_dot_that_is_covered_is_not_measured() -> void:
+	var image := _picture([[10, 2.0, Color("f2d36b")], [40, 3.0, Color("190f0b")]])
+	assert_eq(NameTone.dot_of(image, {"at": Vector2(10, 10), "color": Color("f2d36b")})["pixels"], 13)
+	assert_eq(NameTone.dot_of(image, {"at": Vector2(40, 10), "color": Color("f2d36b")}), {})
