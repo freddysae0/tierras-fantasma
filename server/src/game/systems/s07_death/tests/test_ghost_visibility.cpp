@@ -118,6 +118,28 @@ TF_TEST(ghost_visibility_coming_back_to_life_changes_sides) {
     if (creates.size() == 1) TF_CHECK_EQ(int(read_create(creates[0]).is_ghost), 0);
 }
 
+// By a spell, from the far graveyard to its body: whoever sees it appear there
+// is never told that it has no health.
+TF_TEST(ghost_visibility_who_comes_back_far_away_appears_alive) {
+    GhostWorld w;
+    auto a = w.tw.connect();
+    auto b = w.tw.connect();
+    Player& one = enter(w.tw, a, "Aldara", 0.0f, 140.0f);
+    Player& living = enter(w.tw, b, "Bran", 2.0f, 140.0f);
+    w.kill(one);
+    w.release(a);
+    TF_CHECK(!w.sees(living, one));
+    TF_CHECK_EQ(w.death().corpse_position(one).value_or(Position{}).y, 140.0f);
+    std::vector<std::uint32_t> shown_with;
+    w.tw.world().events().subscribe<EntityShown>([&](const EntityShown& e) {
+        if (e.viewer == living.guid() && e.entity == one.guid()) shown_with.push_back(w.stats->health(one));
+    });
+    w.death().resurrect(one, 0.5f);
+    TF_CHECK_EQ(shown_with.size(), 1u);
+    if (!shown_with.empty()) TF_CHECK_EQ(shown_with[0], 50u);
+    TF_CHECK(!w.death().corpse_position(one).has_value());
+}
+
 TF_TEST(ghost_visibility_entering_as_a_living_next_to_a_ghost) {
     GhostWorld w;
     auto a = w.tw.connect();

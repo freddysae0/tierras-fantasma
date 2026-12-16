@@ -30,6 +30,7 @@ public:
     // --- IDeath ---
     void kill_player(Player& player, ObjectGuid killer) override;
     bool is_ghost(const Player& player) const override;
+    std::optional<Position> corpse_position(const Player& player) const override;
     void resurrect(Player& player, float health_fraction) override;
     State death_state(const Player& player) const override;
     bool request_resurrect(Player& target, const Player& caster, std::uint32_t spell_id, float health_fraction,

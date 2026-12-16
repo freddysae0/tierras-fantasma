@@ -265,7 +265,10 @@ void GridVisibility::evaluate(Player& viewer, Tracked& viewer_state, Entity& tar
             allowed = moderation->can_see(viewer, static_cast<const Player&>(target));
         }
         // Only a ghost sees another one (07, R6).
-        if (is_ghost(target) && !is_ghost(viewer)) allowed = false;
+        if (const auto* death = world_.services().get<IDeath>();
+            death && death->is_hidden_from(static_cast<const Player&>(target), viewer)) {
+            allowed = false;
+        }
     }
     if (!known && allowed && same_map && d <= settings_.radius) {
         create_for(viewer, viewer_state, target);

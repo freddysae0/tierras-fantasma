@@ -4,6 +4,7 @@
 #include "common/log.hpp"
 #include "common/metrics.hpp"
 #include "game/core/contracts/s01_accounts.hpp"
+#include "game/core/contracts/s07_death.hpp"
 #include "game/core/contracts/s15_social.hpp"
 #include "game/core/contracts/s17_zones.hpp"
 #include "game/core/contracts/s19_moderation.hpp"
@@ -324,7 +325,9 @@ std::optional<Chat::RouteFailure> Chat::route(Player& sender, ChatMsgType type, 
             out.other_faction_garbled = true;
             auto* visibility = world_.services().get<IVisibility>();
             if (!visibility) return std::nullopt;
+            const auto* death = world_.services().get<IDeath>();
             for (Player* p : visibility->players_near(sender.position, radius)) {
+                if (death && death->is_hidden_from(sender, *p)) continue;  // 07, R6
                 if (p->position.map_id == sender.position.map_id &&
                     squared_distance(p->position, sender.position) <= radius * radius) {
                     out.recipients.push_back(p);

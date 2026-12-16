@@ -240,8 +240,20 @@ std::optional<SpellFailReason> Spells::check_cast(Entity& caster, const SpellTem
         if (point.map_id != caster.position.map_id || d > spell.range + (finishing ? settings_.finish_range_margin : 0.0f))
             return SpellFailReason::SPELL_FAILED_OUT_OF_RANGE;
     } else if (target && target != &caster) {
-        if (target->position.map_id != caster.position.map_id) return SpellFailReason::SPELL_FAILED_OUT_OF_RANGE;
-        const float d = distance(caster, *target);
+        Position there = target->position;
+        float d = 0;
+        std::optional<Position> corpse;
+        if (spell.target_type == TargetType::dead_ally) {  // 07, R11: the body, wherever the spirit is
+            const auto* death = world_.services().get<IDeath>();
+            if (const auto* fallen = dynamic_cast<const Player*>(target); death && fallen) corpse = death->corpse_position(*fallen);
+        }
+        if (corpse) {
+            there = *corpse;
+            d = std::max(0.0f, centre_distance(caster.position, there) - caster.radius - target->radius);
+        } else {
+            d = distance(caster, *target);
+        }
+        if (there.map_id != caster.position.map_id) return SpellFailReason::SPELL_FAILED_OUT_OF_RANGE;
         if (d > spell.range + (finishing ? settings_.finish_range_margin : 0.0f) || d < spell.min_range)
             return SpellFailReason::SPELL_FAILED_OUT_OF_RANGE;
         if (spell.requires_behind) {

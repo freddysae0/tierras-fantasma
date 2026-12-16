@@ -26,6 +26,14 @@ public:
     // first version of this contract keep compiling; the owner overrides all.
     enum class State : std::uint8_t { alive = 0, corpse = 1, ghost = 2 };
     virtual State death_state(const Player& /*player*/) const { return State::alive; }
+    // 07, R6: the living neither see nor hear a ghost; ghosts perceive each
+    // other (21 visibility, 14 chat nearby, 20 announcements).
+    virtual bool is_hidden_from(const Player& target, const Player& viewer) const {
+        return is_ghost(target) && !is_ghost(viewer);
+    }
+    // Where the body lies, also after releasing the spirit; nothing if alive.
+    // 06: resurrection spells are cast on it, not on the spirit (R11).
+    virtual std::optional<Position> corpse_position(const Player& /*player*/) const { return std::nullopt; }
     // Corpse or ghost: cannot move (corpse), attack, cast, trade or interact.
     virtual bool is_dead(const Player& player) const { return death_state(player) != State::alive; }
     // 06 calls it when a resurrection spell finishes on a dead ally: the dead
