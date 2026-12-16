@@ -302,7 +302,11 @@ func _check_dots(number: int, who: String, tone: String) -> void:
 	var dots := UnitDots.of(_world().view)
 	for dot in dots:
 		dot["at"] = _minimap_point(dot["guid"])
-	var mine := NameTone.dot(picture, mini_at) if picture != null and NameTone.is_alone(_guids[who], dots) else {}
+	var measurable := picture != null and mini_at != Vector2.INF and NameTone.is_alone(_guids[who], dots) \
+		and _distance(_guids[who]) >= MIN_APART - 0.5
+	var mine := {}
+	if measurable:
+		mine = NameTone.dot_of(picture, dots.filter(func(d: Dictionary) -> bool: return d["guid"] == _guids[who]).front())
 	var creatures := []
 	for unit in dots:
 		if not unit["player"] and unit["at"] != Vector2.INF and picture != null and NameTone.is_alone(unit["guid"], dots):
@@ -310,7 +314,7 @@ func _check_dots(number: int, who: String, tone: String) -> void:
 			if not seen.is_empty():
 				creatures.append(seen)
 	var alike := creatures.filter(func(d: Dictionary) -> bool: return not mine.is_empty() and not NameTone.is_bigger(mine, d))
-	check(number, "S71", "minimap_unlike_creatures_%s" % who, null if mine.is_empty() or creatures.is_empty() else alike.is_empty(),
+	check(number, "S71", "minimap_unlike_creatures_%s" % who, null if not measurable or creatures.is_empty() else not mine.is_empty() and alike.is_empty(),
 		{"dot": mine, "creatures": creatures.size(), "alike": alike.slice(0, 3)})
 	await key(Settings.get_value("keys", "open_map"))
 	await _wait(1.5)
@@ -337,7 +341,7 @@ func _minimap_point(guid: int) -> Vector2:
 	var minimap: Control = _world().hud.minimap
 	var radius := minimap.size.x / 2.0
 	var away: Vector2 = (_tile_of(guid) - _world().player.position) * radius / minimap.TILES_RADIUS
-	if away.length() >= radius - 3.0:
+	if away.length() >= radius - UnitDots.PLAYER_RADIUS:
 		return Vector2.INF
 	return minimap.get_global_transform_with_canvas() * (Vector2(radius, radius) + away)
 

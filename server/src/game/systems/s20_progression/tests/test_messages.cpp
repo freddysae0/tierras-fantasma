@@ -1,7 +1,10 @@
 // Opcodes of system 20: announcements (R6), batched criteria, achievement
 // lists, titles (R10-R14), privacy (R20) and statistics.
+#include "game/core/contracts/s07_death.hpp"
 #include "game/systems/s20_progression/tests/s20_fixture.hpp"
 #include "tests/tf_test.hpp"
+
+#include <algorithm>
 
 using namespace tf;
 using namespace tf::s20;
@@ -31,6 +34,37 @@ TF_TEST(s20_messages_announced_achievement_reaches_nearby_and_guild_only) {
         TF_CHECK_EQ(b.read_string().value_or(""), std::string("Aldara"));
         TF_CHECK_EQ(b.read_u32().value_or(0), 7u);
     }
+}
+
+namespace {
+
+class FakeDeath final : public IDeath {
+public:
+    std::vector<std::uint64_t> ghosts;
+    void kill_player(Player&, ObjectGuid) override {}
+    bool is_ghost(const Player& p) const override { return std::ranges::find(ghosts, p.guid().raw) != ghosts.end(); }
+    void resurrect(Player&, float) override {}
+};
+
+}  // namespace
+
+// 07, R6: the living do not know that there is a ghost beside them.
+TF_TEST(s20_messages_the_achievement_of_a_ghost_is_not_announced_to_the_living) {
+    Fixture f;
+    auto death = std::make_shared<FakeDeath>();
+    f.tw.world().services().provide<IDeath>(death);
+    auto ghost = f.add("Aldara", Faction::seal, 0.0f);
+    auto living = f.add("Cerca", Faction::seal, 10.0f);
+    auto other_ghost = f.add("Duna", Faction::seal, 12.0f);
+    auto guildmate = f.add("Hermana", Faction::seal, 14.0f);
+    f.social->guilds[ghost.player->guid().raw] = 7;
+    f.social->guilds[guildmate.player->guid().raw] = 7;
+    death->ghosts = {ghost.player->guid().raw, other_ghost.player->guid().raw};
+
+    f.regions(*ghost.player, 50);  // up to "Trazamapas", the announced one
+    TF_CHECK_EQ(living.client.count(Opcode::SMSG_ACHIEVEMENT_EARNED), 0u);
+    TF_CHECK_EQ(other_ghost.client.count(Opcode::SMSG_ACHIEVEMENT_EARNED), 1u);
+    TF_CHECK_EQ(guildmate.client.count(Opcode::SMSG_ACHIEVEMENT_EARNED), 1u);
 }
 
 TF_TEST(s20_messages_criteria_updates_are_batched_once_per_second) {
