@@ -5,7 +5,7 @@
 
 namespace tf {
 
-constexpr std::uint32_t kProtocolVersion = 2;
+constexpr std::uint32_t kProtocolVersion = 3;
 
 // Resultado de CMSG_AUTH_LOGON (docs/sistemas/01-cuentas-y-acceso.md, R11-R18). Viaja por nombre en el JSON del authserver HTTPS.
 enum class LogonResult : std::uint8_t {
@@ -919,7 +919,7 @@ enum class Opcode : std::uint16_t {
     SMSG_CHUNK_AVAILABLE = 0x0050,  // worldserver · map_id:u16, chunks:[cx:i32, cy:i32, version:u32]
     CMSG_CHUNK_REQUEST = 0x0051,  // worldserver · map_id:u16, chunks:[cx:i32, cy:i32]
     SMSG_CHUNK_DATA = 0x0052,  // worldserver · map_id:u16, cx:i32, cy:i32, version:u32, decal_seed:u32, corners:bytes, objects:[kind:u16, x:f32, y:f32]
-    SMSG_OBJECT_CREATE = 0x0060,  // worldserver · guid:u64, type:ObjectType, template_id:u32, name:string, level:u8, faction:u8, race_id:u8, class_id:u8, body_type:u8, skin_tone:u8, head:u8, hair_style:u8, hair_color:u8, beard:u8, x:f32, y:f32, facing:u8, speed:f32
+    SMSG_OBJECT_CREATE = 0x0060,  // worldserver · guid:u64, type:ObjectType, template_id:u32, name:string, level:u8, faction:u8, race_id:u8, class_id:u8, body_type:u8, skin_tone:u8, head:u8, hair_style:u8, hair_color:u8, beard:u8, x:f32, y:f32, facing:u8, speed:f32, is_ghost:u8
     SMSG_OBJECT_DESTROY = 0x0061,  // worldserver · guid:u64
     SMSG_MOVE_UPDATE = 0x0062,  // worldserver · guid:u64, x:f32, y:f32, facing:u8, moving:u8, server_tick:u32
     CMSG_MOVE_INPUT = 0x0070,  // worldserver · sequence:u32, direction:u8, flags:u8

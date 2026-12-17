@@ -1,5 +1,7 @@
 {
   "spells": [
+    {"spell_id": 199, "class_id": 7, "school": "HOLY", "target_type": "DEAD_ALLY", "range": 8, "cast_time_ms": 1000,
+     "effects": [{"type": "RESURRECT", "base_points": 35}]},
     {"spell_id": 100, "class_id": 7, "school": "FIRE", "spell_level": 1, "max_level": 30, "power_type": "MANA", "power_cost": 10,
      "cast_time_ms": 2000, "target_type": "ENEMY", "range": 8, "attributes": ["NEGATIVE"], "learn_on_create": true,
      "effects": [{"type": "SCHOOL_DAMAGE", "base_points": 20, "points_per_level": 3}]},

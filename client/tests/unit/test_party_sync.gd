@@ -59,3 +59,12 @@ func test_a_half_written_file_is_not_read() -> void:
 	file.close()
 	assert_eq(b.missing("self", ["A"]), ["A"])
 	assert_eq(b.read("self", "A"), {})
+
+
+## On Windows a file can exist for an instant before it can be read: whoever
+## waits for it must not take it for an empty answer.
+func test_a_file_that_cannot_be_read_yet_has_not_arrived() -> void:
+	FileAccess.open(directory.path_join("health.A.json"), FileAccess.WRITE).close()
+	assert_eq(b.missing("health", ["A"]), ["A"])
+	a.post("health")
+	assert_eq(b.missing("health", ["A"]), [])

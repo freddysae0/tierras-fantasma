@@ -158,6 +158,10 @@ class Report(unittest.TestCase):
         self.assertEqual(joined["totals"], {"yes": 1, "no": 1, "not_checked": 1})
         self.assertEqual(joined["results"], {"A": "done", "B": "no_report", "C": "done"})
 
+    def test_it_says_who_did_not_finish(self):
+        self.assertEqual(multi.unfinished({"results": {"A": "somebody_missing", "B": "done", "C": "enter_failed"}}),
+                         ["FALLO: el cliente A no ha terminado (somebody_missing)", "FALLO: el cliente C no ha terminado (enter_failed)"])
+
 
 if __name__ == "__main__":
     unittest.main()

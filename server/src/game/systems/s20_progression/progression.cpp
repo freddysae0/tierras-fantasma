@@ -2,6 +2,7 @@
 
 #include "common/log.hpp"
 #include "common/metrics.hpp"
+#include "game/core/contracts/s07_death.hpp"
 #include "game/core/contracts/s11_mail.hpp"
 #include "game/core/contracts/s13_professions.hpp"
 #include "game/core/contracts/s15_social.hpp"
@@ -395,7 +396,9 @@ void Progression::announce(const Player& player, const Achievement& achievement,
 
     std::unordered_set<std::uint64_t> told{player.guid().raw};
     if (auto* visibility = world_.services().get<IVisibility>()) {
+        const auto* death = world_.services().get<IDeath>();
         for (Player* other : visibility->players_near(player.position, settings_.announce_radius)) {
+            if (death && death->is_hidden_from(player, *other)) continue;  // 07, R6
             if (told.insert(other->guid().raw).second) world_.send_to(*other, packet);
         }
     }

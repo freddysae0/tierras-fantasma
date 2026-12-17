@@ -245,6 +245,19 @@ func test_another_player_that_walks_after_dying_is_a_spirit() -> void:
 	assert_false(screen.view.views[800].ghost)
 
 
+## Only ghosts see ghosts (07). One that stands still must not look like a body.
+func test_a_ghost_that_stands_still_is_not_a_corpse() -> void:
+	await _enter_world()
+	session.receive(Opcodes.SMSG_OBJECT_CREATE, _fields(800, PLAYER).merged({"is_ghost": 1}, true))
+	_health(800, 0)
+	for i in 3:
+		await wait_process_frames(1)
+	var ghost: EntityView = screen.view.views[800]
+	assert_eq([ghost.ghost, ghost.dead], [true, false])
+	_health(800, 50)
+	assert_eq([ghost.ghost, ghost.dead], [false, false])
+
+
 # --- S24: the target's portrait ------------------------------------------------------------
 
 func _portrait_of(guid: int) -> Node2D:

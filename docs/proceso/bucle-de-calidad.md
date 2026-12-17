@@ -52,13 +52,13 @@ Un fallo de arte se apunta para Codex y no se arregla aquí. Un cambio del proto
 2. **Territorio seguro.** A y C son de nivel 12, pero el ataque se rechaza, con aviso.
 3. **Tierras Rasgadas.** Los tres se ven en el mundo, en el minimapa y en el mapa.
 4. **Andar.** A anda y corre; B y C miden si lo ven sin saltos ni parones.
-5. **Combate.** A ataca a C con clic derecho y con una habilidad, y C se defiende. Uno muere, vuelve como ánima y resucita, y los otros lo ven.
+5. **Combate.** A ataca a C con clic derecho y con una habilidad, y C se defiende. Uno muere y los otros ven el cuerpo; vuelve como ánima, que los vivos no ven, y al resucitar lo ven otra vez.
 6. **Aliados.** A no puede atacar a B en la zona en disputa.
 7. **Irse.** B sale y vuelve con nivel 9: C no puede atacarlo. A se aleja y C se desconecta: dejan de verse.
 
 Cómo funciona:
 
-- El guion está en `client/dev/group_player.gd`. Los clientes se esperan con archivos en `sync/` (`<paso>.<quién>.json`), no con pausas a ojo.
+- El guion está en `client/dev/group_player.gd`. Los clientes se esperan con archivos en `sync/` (`<paso>.<quién>.json`), no con pausas a ojo. Los botones se pulsan cuando se pueden pulsar. Si uno de los tres no llega a entrar, la partida acaba y la consola dice quién.
 - `tools/multijugador.py` abre los clientes y prepara el nivel y el sitio en la base de datos de la partida, con los personajes fuera del mundo. El servidor no tiene ningún atajo.
 - Los clics son eventos de ratón que pasan por la interfaz. No mueven el puntero de quien usa el ordenador.
 - El color se lee de lo que se dibuja: el texto del nombre y los puntos de la captura.

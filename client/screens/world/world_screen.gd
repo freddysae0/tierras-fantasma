@@ -177,6 +177,8 @@ func _on_object_created(fields: Dictionary) -> void:
 		if loot.lootable.has(fields["guid"]):
 			entity.set_lootable(true)
 	_refresh_relation(entity)
+	if not local and fields["is_ghost"] == 1:
+		entity.set_ghost(true)  # its health is 0 too: without this it would be a body
 	if local:
 		if my_faction != fields["faction"]:
 			my_faction = fields["faction"]

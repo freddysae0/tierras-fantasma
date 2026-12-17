@@ -273,3 +273,20 @@ TF_TEST(spells_aura_update_packets_and_events) {
     TF_CHECK_EQ(removed, 1);
     TF_CHECK_EQ(client.count(Opcode::SMSG_AURA_UPDATE), 2u);
 }
+
+// 05 R20: what was cast where fighting was allowed goes on until it ends, like
+// WoW, even where nobody can attack any more. Only new attacks are refused.
+TF_TEST(spells_aura_periodic_damage_goes_on_where_attacks_are_not_allowed) {
+    SpellsWorld sw;
+    Creature& caster = sw.creature(0.0f);
+    Creature& target = sw.creature(2.0f);
+    TF_CHECK(sw.spells().apply_aura(target, 102, caster.guid()));  // 5 every 3 s, 18 s
+    sw.tw.advance(milliseconds(3100));
+    TF_CHECK_EQ(sw.stats->of(target).health, 995);
+    sw.combat->truce = true;
+    sw.tw.advance(milliseconds(6000));
+    TF_CHECK_EQ(sw.stats->of(target).health, 985);
+    sw.tw.advance(milliseconds(12000));
+    TF_CHECK_EQ(sw.stats->of(target).health, 970);
+    TF_CHECK(!sw.spells().has_aura(target, 102));
+}

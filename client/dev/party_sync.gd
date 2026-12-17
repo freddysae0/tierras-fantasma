@@ -36,16 +36,25 @@ func post(step: String, data: Dictionary = {}) -> void:
 
 ## What [param who] posted, or empty if it has not yet.
 func read(step: String, who: String) -> Dictionary:
+	var data: Variant = _parse(step, who)
+	return data if data != null else {}
+
+
+## null if it is not there, or not readable yet: an instant after it appears,
+## Windows can still keep it closed to others.
+func _parse(step: String, who: String) -> Variant:
 	var path := _path(step, who)
 	if not FileAccess.file_exists(path):
-		return {}
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	return data if data is Dictionary else {}
+		return null
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Dictionary:
+		return null
+	return json.data
 
 
 ## Who of [param roles] has not arrived yet, without those who have gone.
 func missing(step: String, roles: Array) -> Array:
-	return roles.filter(func(who: String) -> bool: return not FileAccess.file_exists(_path(step, who)) and not is_gone(who))
+	return roles.filter(func(who: String) -> bool: return _parse(step, who) == null and not is_gone(who))
 
 
 func is_gone(who: String) -> bool:

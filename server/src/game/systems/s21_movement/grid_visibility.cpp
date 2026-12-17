@@ -1,6 +1,7 @@
 #include "game/systems/s21_movement/grid_visibility.hpp"
 
 #include "common/metrics.hpp"
+#include "game/core/contracts/s07_death.hpp"
 #include "game/core/contracts/s08_creatures.hpp"
 #include "game/core/contracts/s19_moderation.hpp"
 #include "game/core/game_events.hpp"
@@ -246,6 +247,12 @@ void GridVisibility::destroy_for(Player& viewer, Tracked& viewer_state, ObjectGu
     metrics().increment("visibility.destroys");
 }
 
+bool GridVisibility::is_ghost(const Entity& entity) const {
+    if (entity.guid().type() != GuidType::player) return false;
+    const auto* death = world_.services().get<IDeath>();
+    return death && death->is_ghost(static_cast<const Player&>(entity));
+}
+
 void GridVisibility::evaluate(Player& viewer, Tracked& viewer_state, Entity& target) {
     if (target.guid() == viewer.guid()) return;
     const bool known = viewer_state.known.contains(target.guid());
@@ -256,6 +263,11 @@ void GridVisibility::evaluate(Player& viewer, Tracked& viewer_state, Entity& tar
     if (target.guid().type() == GuidType::player) {
         if (const auto* moderation = world_.services().get<IModeration>()) {
             allowed = moderation->can_see(viewer, static_cast<const Player&>(target));
+        }
+        // Only a ghost sees another one (07, R6).
+        if (const auto* death = world_.services().get<IDeath>();
+            death && death->is_hidden_from(static_cast<const Player&>(target), viewer)) {
+            allowed = false;
         }
     }
     if (!known && allowed && same_map && d <= settings_.radius) {
@@ -429,6 +441,7 @@ Packet GridVisibility::object_create(const Entity& entity) const {
     b.write_f32(entity.position.y);
     b.write_u8(facing_to_wire(entity.position.facing));
     b.write_f32(speed(entity));
+    b.write_u8(is_ghost(entity) ? 1 : 0);
     return packet;
 }
 

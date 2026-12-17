@@ -72,6 +72,12 @@ IDeath::State DeathService::death_state(const Player& player) const {
 
 bool DeathService::is_ghost(const Player& player) const { return death_state(player) == State::ghost; }
 
+std::optional<Position> DeathService::corpse_position(const Player& player) const {
+    const auto* death = player.get<DeathComponent>();
+    if (!death || death->state == State::alive) return std::nullopt;
+    return death->corpse;
+}
+
 float DeathService::movement_speed_multiplier(const Player& player) const {
     return is_ghost(player) ? config_.ghost_speed_mult : 1.0f;
 }
@@ -218,8 +224,9 @@ void DeathService::release_spirit(Player& player, DeathComponent& death) {
     if (!graveyard) {
         log::warn("death.no_graveyard", {{"character_id", player.guid().counter()}, {"map_id", death.corpse.map_id}});
     }
+    death.state = State::ghost;  // before moving: the living at the graveyard never see it arrive
     move_to(player, graveyard.value_or(death.corpse));
-    death.state = State::ghost;
+    if (auto* visibility = world_.services().get<IVisibility>()) visibility->refresh(player);
 
     ByteBuffer release;
     release.write_u32(player.position.map_id);
@@ -367,7 +374,6 @@ void DeathService::revive(Player& player, DeathComponent& death, const Position&
     death.offer.reset();
     death.release_on_enter = false;
     death.breath_ends_ms = world_.now_ms() + config_.return_breath_ms;  // R16
-    move_to(player, at);
 
     std::uint32_t health = 0, power = 0;
     if (auto* stats = world_.services().get<IUnitStats>()) {
@@ -379,6 +385,10 @@ void DeathService::revive(Player& player, DeathComponent& death, const Position&
             stats->modify_power(player, static_cast<std::int32_t>(target - static_cast<std::int64_t>(stats->power(player))));
         }
     }
+    // With its health back, or whoever sees it appear would see a corpse.
+    move_to(player, at);
+    // The living see it again, and it stops seeing ghosts.
+    if (auto* visibility = world_.services().get<IVisibility>()) visibility->refresh(player);
     world_.events().publish(PlayerResurrected{player.guid()});
     if (auto* stats = world_.services().get<IUnitStats>()) {
         health = stats->health(player);

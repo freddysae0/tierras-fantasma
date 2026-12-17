@@ -65,6 +65,7 @@ class FakeCombat final : public ICombat {
 public:
     FakeCombat(World& world, FakeStats& stats) : world_(world), stats_(stats) {}
     bool fighting = false;
+    bool truce = false;  // nobody may attack anybody, as in a safe zone
 
     std::uint32_t deal_damage(Entity& attacker, Entity& victim, std::uint32_t amount, DamageSchool school, std::uint32_t spell_id, bool critical = false,
                               bool = false) override {
@@ -85,7 +86,7 @@ public:
             if (auto* c = dynamic_cast<const Creature*>(&e)) return c->faction;
             return Faction::none;
         };
-        if (a.guid() == b.guid()) return false;
+        if (truce || a.guid() == b.guid()) return false;
         return faction(a) != faction(b) || faction(a) == Faction::none;
     }
     void add_threat(Entity&, const Entity&, float amount) override { threat += amount; }

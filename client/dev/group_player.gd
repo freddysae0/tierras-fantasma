@@ -51,7 +51,10 @@ func _run() -> void:
 		await _finish("enter_failed")
 		return
 	_world_since = Time.get_ticks_msec()
-	await _meet("in_world")
+	# Without one of the three, the rest would look like faults of the game.
+	if not await _meet("in_world") or EVERYBODY.any(sync.is_gone):
+		await _finish("somebody_missing")
+		return
 	await _allies_meet()
 	await _go_where_it_is_prepared("safe")
 	await _no_attacks_where_it_is_safe()
@@ -174,7 +177,7 @@ func _fight_to_the_death() -> void:
 			fallen = who
 	check(5, "S70", "one_dies", fallen != "", {"who": fallen})
 	if fallen == "":
-		for what in ["health_drops", "seen_dying", "seen_as_ghost", "seen_back_to_life"]:
+		for what in ["health_drops", "seen_dying", "ghost_is_not_seen", "seen_back_to_life"]:
 			check(5, "S71", what, null, {"why": "nobody_died"})
 		return
 	await _check_health(fallen)
@@ -295,16 +298,23 @@ func _check_dots(number: int, who: String, tone: String) -> void:
 	var picture := await _picture()
 	var mini_at := _minimap_point(_guids[who])
 	_check_dot(number, "minimap", who, tone, picture, mini_at)
-	var mine := NameTone.dot(picture, mini_at) if picture != null else {}
+	# Dots that touch or cover each other cannot be measured: they are left out.
+	var dots := UnitDots.of(_world().view)
+	for dot in dots:
+		dot["at"] = _minimap_point(dot["guid"])
+	var measurable := picture != null and mini_at != Vector2.INF and NameTone.is_alone(_guids[who], dots) \
+		and _distance(_guids[who]) >= MIN_APART - 0.5
+	var mine := {}
+	if measurable:
+		mine = NameTone.dot_of(picture, dots.filter(func(d: Dictionary) -> bool: return d["guid"] == _guids[who]).front())
 	var creatures := []
-	for guid in _world().view.views:
-		var e: Node = _world().view.views[guid]
-		if e.fields["type"] == Opcodes.ObjectType.OBJECT_CREATURE and picture != null:
-			var at := _minimap_point(guid)
-			if at != Vector2.INF and at.distance_to(mini_at) > 6.0:
-				creatures.append(NameTone.dot(picture, at))
-	var alike := creatures.filter(func(d: Dictionary) -> bool: return not mine.is_empty() and not d.is_empty() and not NameTone.are_distinct(mine, d))
-	check(number, "S71", "minimap_unlike_creatures_%s" % who, null if mine.is_empty() or creatures.is_empty() else alike.is_empty(),
+	for unit in dots:
+		if not unit["player"] and unit["at"] != Vector2.INF and picture != null and NameTone.is_alone(unit["guid"], dots):
+			var seen := NameTone.dot_of(picture, unit)
+			if not seen.is_empty():
+				creatures.append(seen)
+	var alike := creatures.filter(func(d: Dictionary) -> bool: return not mine.is_empty() and not NameTone.is_bigger(mine, d))
+	check(number, "S71", "minimap_unlike_creatures_%s" % who, null if not measurable or creatures.is_empty() else not mine.is_empty() and alike.is_empty(),
 		{"dot": mine, "creatures": creatures.size(), "alike": alike.slice(0, 3)})
 	await key(Settings.get_value("keys", "open_map"))
 	await _wait(1.5)
@@ -331,7 +341,7 @@ func _minimap_point(guid: int) -> Vector2:
 	var minimap: Control = _world().hud.minimap
 	var radius := minimap.size.x / 2.0
 	var away: Vector2 = (_tile_of(guid) - _world().player.position) * radius / minimap.TILES_RADIUS
-	if away.length() >= radius - 3.0:
+	if away.length() >= radius - UnitDots.PLAYER_RADIUS:
 		return Vector2.INF
 	return minimap.get_global_transform_with_canvas() * (Vector2(radius, radius) + away)
 
@@ -400,7 +410,9 @@ func _try_to_attack(number: int, who: String, case: String, allowed: bool) -> vo
 	if allowed:
 		check(number, "S69", "right_click_attacks_" + case, started, _heard.duplicate(true))
 	else:
-		check(number, "S69", "right_click_does_not_attack_" + case, not started, _heard.duplicate(true))
+		# An ally is not even asked for; an enemy is, and the server refuses.
+		var harmless := not (asked_to_attack(_heard) if _faction(who) == _faction(role) else started)
+		check(number, "S69", "right_click_does_not_attack_" + case, harmless, _heard.duplicate(true))
 		if _faction(who) != _faction(role):
 			check(number, "S69", "refusal_is_explained_" + case, _heard["messages"].any(_is_spanish), {"messages": _heard["messages"]})
 	if attack_by == "protocol" and not started:
@@ -419,6 +431,11 @@ func _try_to_attack(number: int, who: String, case: String, allowed: bool) -> vo
 		_heard.duplicate(true))
 	_world().combat.stop()
 	await _forget_target()
+
+
+## Whether the game asked the server to attack, with leave or without it.
+static func asked_to_attack(heard: Dictionary) -> bool:
+	return not heard["attacks"].is_empty() or not heard["swing_errors"].is_empty()
 
 
 ## Esc, but only with a target: without one it opens the menu.
@@ -490,9 +507,9 @@ func _see_it_come_back(fallen: String) -> void:
 	await _meet("saw_dead", 30.0)
 	await _wait_posts("at_corpse", [fallen], 180.0)
 	await _wait(1.0)
-	var e: Node = _view_of(fallen)
-	check(5, "S71", "seen_as_ghost", e != null and e.ghost and not e.dead, {"seen": e != null, "ghost": e != null and e.ghost, "dead": e != null and e.dead})
-	await shot("sees_the_ghost")
+	# It is by its body, a few steps away: the living must not know (07, R6).
+	check(5, "S71", "ghost_is_not_seen", not _sees(fallen), {"seen": _sees(fallen)})
+	await shot("does_not_see_the_ghost")
 	sync.post("saw_ghost")
 	await _wait_posts("alive", [fallen], 40.0)
 	var alive := func() -> bool: return _sees(fallen) and not _view_of(fallen).ghost and not _view_of(fallen).dead
@@ -511,8 +528,8 @@ static func _is_spanish(text: String) -> bool:
 func _register() -> bool:
 	if not await _wait_screen("login"):
 		return false
-	await _wait(0.5)
-	await press("Register")
+	if not await press_when_ready("Register"):
+		return false
 	await _wait(0.5)
 	_type("Account", account)
 	_type("Password", password)
@@ -520,6 +537,8 @@ func _register() -> bool:
 	await press("AcceptTerms")
 	await press("Submit")
 	await _wait(2.5)
+	if not await _wait_ready("Submit"):  # the account is still being created
+		return false
 	_type("Account", account)
 	_type("Password", password)
 	await press("Submit")
@@ -532,8 +551,8 @@ func _register() -> bool:
 
 
 func _create() -> bool:
-	await _wait(1.0)
-	await press("Create")
+	if not await press_when_ready("Create"):
+		return false
 	if not await _wait_screen("create"):
 		return false
 	var controller: RefCounted = get_tree().current_scene.controller
@@ -553,7 +572,10 @@ func _create() -> bool:
 func _enter() -> bool:
 	if Game.world != null and not Game.world.packet_received.is_connected(_on_packet):
 		Game.world.packet_received.connect(_on_packet)
-	await press("Enter")
+	# The server gives a list of characters every 2 s: until then, no button.
+	if not await press_when_ready("Enter"):
+		await shot("enter_failed")
+		return false
 	if not await _wait_screen("world") or not await _wait_for(func() -> bool: return _in_world() and _world()._ready_logged):
 		await shot("enter_failed")
 		return false
@@ -646,6 +668,42 @@ static func _faction(who: String) -> int:
 
 
 # --- Hands and waits ---------------------------------------------------------------
+
+## Presses a button as soon as it can be pressed, and again if the click is
+## lost, as a person would. Each lost click is written down all the same.
+func press_when_ready(node_name: String, timeout: float = 15.0) -> bool:
+	var until := Time.get_ticks_msec() + int(timeout * 1000)
+	while Time.get_ticks_msec() < until:
+		var button := await _wait_ready(node_name, (until - Time.get_ticks_msec()) / 1000.0)
+		if button == null:
+			return false
+		if await click(button):
+			return true
+		await _wait(0.3)
+	return false
+
+
+## The visible button of that name once it is enabled and does not move any
+## more; null if it never is.
+func _wait_ready(node_name: String, timeout: float = 15.0) -> BaseButton:
+	var until := Time.get_ticks_msec() + int(timeout * 1000)
+	var still_frames := 0
+	var last: BaseButton = null
+	var place := Rect2()
+	while Time.get_ticks_msec() < until:
+		var found: BaseButton = null
+		for node: BaseButton in get_tree().root.find_children(node_name, "BaseButton", true, false):
+			if node.is_visible_in_tree() and not node.disabled:
+				found = node
+		still_frames = still_frames + 1 if found != null and found == last and found.get_global_rect() == place else 0
+		if still_frames >= 3:
+			return found
+		last = found
+		place = found.get_global_rect() if found != null else Rect2()
+		await get_tree().process_frame
+	problem("button_not_ready", {"button": node_name})
+	return null
+
 
 ## Clicks on the body of a unit with an event of the mouse, where it is drawn:
 ## if the interface covers it, the interface gets the click.

@@ -66,7 +66,7 @@ R2. El texto tiene como máximo 255 caracteres Unicode después de normalizar (N
 R3. El servidor elimina caracteres de control, caracteres de dirección bidireccional y caracteres invisibles (ancho cero) antes de filtrar. Un texto que queda vacío se descarta sin entregar.
 R4. **Decir** llega a todos los personajes del mismo mapa cuya posición (según el servidor) está a 20 casillas o menos de la del emisor (distancia euclídea sobre posiciones libres, configurable `Chat.SayRadius`) y a nadie más. Un personaje a 20,1 casillas no lo recibe.
 R5. **Gritar** llega a 80 casillas (`Chat.YellRadius`) con las mismas reglas que decir.
-R6. El **emote libre** (`/me`) tiene el alcance de decir.
+R6. El **emote libre** (`/me`) tiene el alcance de decir. Lo que dice, grita o gesticula un ánima solo lo reciben otras ánimas (07, R6).
 R7. Para decir, gritar y emote libre, los receptores de la otra facción reciben el texto convertido a la lengua de la facción del emisor (R8); el emote libre les llega como «hace gestos extraños».
 R8. La conversión de idioma es determinista: la misma palabra normalizada produce siempre la misma palabra de la lengua, con el mismo número de palabras que el original. El texto original nunca se envía a un receptor de la otra facción.
 R9. **Susurro:** solo a un personaje conectado de la misma facción en el mismo reino. Si el destinatario no existe, está desconectado, es de la otra facción, te ignora, tiene `/ocupado` o es una cuenta protegida que no te tiene como amigo, grupo ni hermandad, el emisor recibe siempre la misma respuesta `SMSG_CHAT_PLAYER_NOT_AVAILABLE`, para no revelar cuál de los motivos es.
