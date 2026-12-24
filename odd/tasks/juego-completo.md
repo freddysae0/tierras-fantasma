@@ -109,13 +109,13 @@ Definidos en `shared/protocol/opcodes/` (el campo `doc` de cada uno es el contra
 T1: `place`, `mark` en el continente y estampado de plantas. T3: `load_static_map`, `add_static_map`, `remove_static_map`, `static_map`, `mark` en los demás mapas, y el paso, los trozos y la zona de esos mapas. Los dos usan el mismo lector.
 
 ## Tasks
-- T1 | S1, S2 | Servidor, mundo: plantas de lugares, POI con clave, zonas de la tabla, apariciones por zona y por marca, exploración por clave · escritor A | pendiente | commit: —
-- T2 | S5, S9 | Servidor, criaturas: hechizos de criatura, guiones de jefe, áreas avisadas, rodear obstáculos, patrullas · escritor B | pendiente | commit: —
-- T3 | S5, S9 | Servidor, mazmorras (sistema 25): copias, entrada y salida, muerte dentro, ajuste al grupo, límites · escritor C | pendiente | commit: —
-- T4 | S1, S2, S6 | Cliente y arte: edificios enteros a partir de `build.*`, muebles, murallas, suelos no transitables, luces · escritor D | pendiente | commit: —
-- T5 | S6, S7 | Cliente, interfaz: seguimiento y marcas de misión, mapa con nombres, cartel de zona, subida de nivel, efectos, áreas avisadas, marco de jefe, talentos, grupo, pantalla de carga · escritor E | pendiente | commit: —
-- T6 | S6 | Cliente, ambiente: audio generado, música por zona, día y noche, clima · escritor F | pendiente | commit: —
-- T7 | S3 | Contenido: criaturas, botín, equipo, hechizos y talentos hasta el 60; `tools/content/check.py` · escritor G | pendiente | commit: —
+- T1 | S1, S2 | Servidor, mundo: plantas de lugares, POI con clave, zonas de la tabla, apariciones por zona y por marca, exploración por clave · escritor A | en curso | commit: —
+- T2 | S5, S9 | Servidor, criaturas: hechizos de criatura, guiones de jefe, áreas avisadas, rodear obstáculos, patrullas · escritor B | en curso | commit: —
+- T3 | S5, S9 | Servidor, mazmorras (sistema 25): copias, entrada y salida, muerte dentro, ajuste al grupo, límites · escritor C | en curso | commit: —
+- T4 | S1, S2, S6 | Cliente y arte: edificios enteros a partir de `build.*`, muebles, murallas, suelos no transitables, luces · escritor D | en curso | commit: —
+- T5 | S6, S7 | Cliente, interfaz: seguimiento y marcas de misión, mapa con nombres, cartel de zona, subida de nivel, efectos, áreas avisadas, marco de jefe, talentos, grupo, pantalla de carga · escritor E | en curso | commit: —
+- T6 | S6 | Cliente, ambiente: audio generado, música por zona, día y noche, clima · escritor F | en curso | commit: —
+- T7 | S3 | Contenido: criaturas, botín, equipo, hechizos y talentos hasta el 60; `tools/content/check.py` · escritor G | en curso | commit: —
 - T8 | S3, S4 | Contenido: historia y misiones de las 8 razas y todas las zonas · escritores H | pendiente | commit: —
 - T9 | S5 | Contenido: plantas, jefes y botín de las ocho mazmorras · escritores I | pendiente | commit: —
 - T10 | S3-S5, S8 | Simulación de 1 a 60, historia y mazmorras en el servidor real; rendimiento con el mundo lleno · principal | pendiente | commit: —
@@ -126,3 +126,4 @@ L1. Petición original, palabra por palabra: "tener un juego que se sienta inmer
 L2. Punto de partida (2026-12-24, 1e3d6d8, `feature/bucle-de-calidad`, 100 commits por delante de `codex/calidad-arte`): servidor 100 % en verde. Hay 10 misiones (nivel 2-6), criaturas con experiencia hasta el 30, hechizos hasta el 20, equipo hasta el 15, capitales sin edificios, un solo mapa y ningún sonido. Un personaje se queda parado en el nivel 38.
 L3. Decisiones tomadas sin preguntar, por ser reversibles y seguir a WoW (decisión 1 de `AGENTS.md`): adelantar a esta versión misiones hasta el 60, instancias, talentos de las 6 filas y objetos raros y épicos.
 L4. Para no molestar mientras se usa el ordenador: compilar con prioridad baja y 2 trabajos, y ninguna ventana del juego sin permiso.
+L5. T1-T7 en curso a la vez, cada una en su copia (`jc/<nombre>`); se fusionan en `feature/juego-completo` según acaban, primero T1-T3. La trama de T8 y T9 está en `docs/lore/historia.md`.
