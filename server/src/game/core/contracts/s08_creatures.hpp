@@ -79,6 +79,17 @@ struct CreatureAttack {
     std::uint8_t school = 0;  // DamageSchool
 };
 
+// A creature placed by another system (dungeon copies, story events). It never
+// comes back by itself: its owner spawns it again if it has to.
+struct SpawnRequest {
+    std::uint32_t entry = 0;
+    Position position;
+    std::uint8_t level = 0;       // 0 = from the template
+    float health_mult = 1.0f;     // on top of rank and template (group size)
+    float damage_mult = 1.0f;
+    std::uint32_t pack_id = 0;    // the same number = they fight together (0 = alone)
+};
+
 class ICreatures {
 public:
     virtual ~ICreatures() = default;
@@ -103,6 +114,14 @@ public:
     virtual void corpse_looted(ObjectGuid /*creature*/) {}
     // True between CreatureKilled and the despawn of the corpse.
     virtual bool is_corpse(ObjectGuid /*creature*/) const { return false; }
+
+    // --- Added for odd/tasks/juego-completo.md -----------------------------
+    // nullptr if the entry does not exist or it cannot stand there.
+    virtual Creature* spawn_at(const SpawnRequest& /*request*/) { return nullptr; }
+    // Everything on that map goes away: creatures, corpses and their timers.
+    virtual void despawn_map(std::uint32_t /*map_id*/) {}
+    // Fighting now (not idle, evading nor dead): to close a boss room.
+    virtual bool in_combat(const Creature& /*creature*/) const { return false; }
 };
 
 }  // namespace tf

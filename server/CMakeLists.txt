@@ -147,6 +147,12 @@ add_executable(tf_dbtool tools/dbtool/main.cpp)
 target_link_libraries(tf_dbtool PRIVATE tf_common)
 tf_strict_warnings(tf_dbtool)
 
+# World map dump: regions, points of interest and an image of the continent,
+# to place content (docs/sistemas/22-generacion-del-mundo.md).
+add_executable(tf_worldmap tools/worldmap/main.cpp)
+target_link_libraries(tf_worldmap PRIVATE tf_game)
+tf_strict_warnings(tf_worldmap)
+
 # ---------------------------------------------------------------------------
 # Tests: tests/*.cpp, tests/support/*.cpp and src/game/systems/*/tests/*.cpp
 # ---------------------------------------------------------------------------

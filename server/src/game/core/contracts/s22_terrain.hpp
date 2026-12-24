@@ -6,7 +6,10 @@
 
 #include "game/core/entity.hpp"
 
+#include <cstddef>
 #include <cstdint>
+#include <map>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -25,7 +28,16 @@ struct TerrainInfo {
 // --- Added by system 22 (points of interest and regions) ------------------
 
 // Generated places other systems ask for (17 zones, 07 death, 18 breaches, 02 characters).
-enum class PoiKind : std::uint8_t { start_location = 1, capital = 2, graveyard = 3, breach = 4 };
+enum class PoiKind : std::uint8_t {
+    start_location = 1, capital = 2, graveyard = 3, breach = 4,
+    // Added for odd/tasks/juego-completo.md. New points go after the old ones, so saved poi_ids stay valid.
+    town = 5,      // town_<zone>: inn, post house, vendors, quests
+    hamlet = 6,    // hamlet_<zone>
+    camp = 7,      // camp_<zone>_<seal|veil>
+    dungeon = 8,   // dungeon_<n>_<seal|veil>: an entrance
+    landmark = 9,  // poi_<zone>_<name>: places of the story
+};
+constexpr std::size_t kPoiKindCount = 10;  // to index arrays by PoiKind
 
 struct PointOfInterest {
     std::uint32_t poi_id = 0;  // stable for (seed, map size, generator version)
@@ -35,6 +47,10 @@ struct PointOfInterest {
     std::uint32_t region_id = 0;
     Faction faction = Faction::none;  // none = neutral (graveyards of contested regions, breaches)
     std::uint8_t race_id = 0;         // start_location and capital: the race it belongs to
+    // Stable name that content uses ("city_human", "town_20"): see "Lugares" in
+    // odd/tasks/juego-completo.md. Empty for graveyards and breaches.
+    std::string key;
+    std::string name;                 // shown to the player ("Puerto Borondón"); may be empty
 };
 
 // A Voronoi province of the generator (17 adds names and region kinds on top).
@@ -45,6 +61,22 @@ struct RegionInfo {
     std::uint8_t level = 1;                  // grows with the distance to its faction's home
     Faction faction = Faction::none;         // none = contested (frontier, has a breach)
     bool land = false;                       // false = open sea
+};
+
+// A map that is not generated: a dungeon copy. Its floor is a blueprint, the same
+// format as the towns (server/data/s22_worldgen/structures/README.md).
+struct StaticMap {
+    struct Object {
+        std::uint16_t kind = 0;  // id of shared/data/world_objects.json
+        float x = 0.0f, y = 0.0f;
+    };
+    int width_chunks = 1, height_chunks = 1;  // chunks (0, 0) .. (width - 1, height - 1)
+    std::uint32_t version = 1;                // of the chunks: a hash of the content (client cache)
+    std::uint32_t zone_id = 0;                // zone of the whole map (17)
+    std::uint8_t level = 1;
+    std::vector<std::uint8_t> corners;        // (width * 64 + 1) x (height * 64 + 1), row by row
+    std::vector<Object> objects;
+    std::map<std::string, Position> marks;    // named places of the blueprint; map_id 0 in them
 };
 
 class ITerrain {
@@ -81,6 +113,26 @@ public:
                                                        float /*max_radius*/) const {
         return std::nullopt;
     }
+
+    // --- Added for odd/tasks/juego-completo.md: named places and static maps ---
+    // The place with that key on the continent.
+    virtual std::optional<PointOfInterest> place(std::string_view /*key*/) const { return std::nullopt; }
+    // A named mark inside a place ("city_human", "bank"), or of a static map if
+    // `place_key` is empty and `map_id` is one of them.
+    virtual std::optional<Position> mark(std::string_view /*place_key*/, std::string_view /*mark*/,
+                                         std::uint32_t /*map_id*/ = 0) const {
+        return std::nullopt;
+    }
+    // Reads a blueprint file under server/data ("s25_dungeons/nao.json") as a whole map.
+    // nullptr and `error` if it is not valid.
+    virtual std::shared_ptr<const StaticMap> load_static_map(std::string_view /*data_path*/, std::string& /*error*/) {
+        return nullptr;
+    }
+    // From now on every method answers for `map_id` with that floor, and its chunks
+    // are sent to whoever is on it. False if the id is in use.
+    virtual bool add_static_map(std::uint32_t /*map_id*/, std::shared_ptr<const StaticMap> /*map*/) { return false; }
+    virtual void remove_static_map(std::uint32_t /*map_id*/) {}
+    virtual const StaticMap* static_map(std::uint32_t /*map_id*/) const { return nullptr; }
 };
 
 }  // namespace tf
