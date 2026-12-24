@@ -58,7 +58,7 @@ Los POI nuevos van **detrás** de los que ya hay (los `poi_id` guardados no camb
 
 ### Plantas de los lugares
 Datos en `server/data/s22_worldgen/structures/*.json`: rejilla de caracteres con leyenda (suelo, muro, edificio, mueble, marca). Una letra de marca es un ancla local con nombre (`inn_door`, `trainer_1`, `boss`…), que usan las apariciones: `{"place": "city_human", "mark": "bank"}`.
-- **La colisión va en el suelo.** Bajo muros y edificios se pinta un terreno no transitable (`wall_*`, `foundation`). Cliente y servidor ya deciden el paso por las esquinas, así que el protocolo no cambia.
+- Lector y formato: `s22_worldgen/blueprint.hpp` y el README de `structures/` (ya hechos). **La colisión va en el suelo.** Bajo muros y edificios se pinta un terreno no transitable (`wall_*`, `foundation`). Cliente y servidor ya deciden el paso por las esquinas, así que el protocolo no cambia.
 - Un edificio es un solo objeto del mundo con su dibujo entero. Se coloca por el centro de la base.
 
 ### Ids de objetos del mundo (`shared/data/world_objects.json`)
