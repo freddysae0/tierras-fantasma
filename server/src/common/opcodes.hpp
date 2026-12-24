@@ -264,6 +264,35 @@ enum class DeathActionError : std::uint8_t {
     DEATH_ERR_RATE_LIMITED = 8,
 };
 
+// Forma de un área avisada.
+enum class GroundShape : std::uint8_t {
+    GROUND_CIRCLE = 0,
+    GROUND_RING = 1,
+    GROUND_LINE = 2,
+    GROUND_CONE = 3,
+    GROUND_TILES = 4,
+};
+
+// Aspecto de un área avisada. GROUND_SAFE marca un sitio seguro, no un peligro.
+enum class GroundStyle : std::uint8_t {
+    GROUND_DANGER = 0,
+    GROUND_SAFE = 1,
+    GROUND_FIRE = 2,
+    GROUND_POISON = 3,
+    GROUND_WATER = 4,
+    GROUND_SHADOW = 5,
+    GROUND_HOLY = 6,
+    GROUND_INK = 7,
+};
+
+// Estado del combate contra un jefe.
+enum class EncounterState : std::uint8_t {
+    ENCOUNTER_START = 0,
+    ENCOUNTER_PHASE = 1,
+    ENCOUNTER_WON = 2,
+    ENCOUNTER_RESET = 3,
+};
+
 // Qué abre cada opción del menú de un PNJ (gossip_menu.action). La ventana la abre el sistema dueño (11, 06, 10, 17, 07, 16, 13) al recibir el evento GossipOptionSelected.
 enum class GossipAction : std::uint8_t {
     GOSSIP_ACTION_CLOSE = 0,
@@ -893,6 +922,18 @@ enum class StatisticId : std::uint8_t {
     STAT_HONOR_EARNED = 11,
 };
 
+// Por qué no se puede entrar en una mazmorra.
+enum class DungeonResult : std::uint8_t {
+    DUNGEON_OK = 0,
+    DUNGEON_TOO_FAR = 1,
+    DUNGEON_LEVEL_TOO_LOW = 2,
+    DUNGEON_FULL = 3,
+    DUNGEON_IN_COMBAT = 4,
+    DUNGEON_DEAD = 5,
+    DUNGEON_TOO_MANY = 6,
+    DUNGEON_NOT_AVAILABLE = 7,
+};
+
 enum class Opcode : std::uint16_t {
     CMSG_PING = 0x0001,  // worldserver · sequence:u32
     SMSG_PONG = 0x0002,  // worldserver · sequence:u32
@@ -975,6 +1016,9 @@ enum class Opcode : std::uint16_t {
     CMSG_GOSSIP_SELECT_OPTION = 0x0812,  // worldserver · npc_guid:u64, option_index:u8
     SMSG_GOSSIP_CLOSE = 0x0813,  // worldserver · npc_guid:u64
     SMSG_GOSSIP_FAILED = 0x0814,  // worldserver · npc_guid:u64, reason:GossipFailure
+    SMSG_GROUND_ZONE = 0x0815,  // worldserver · zone_id:u32, caster_guid:u64, spell_id:u32, shape:GroundShape, style:GroundStyle, x:f32, y:f32, size_a:f32, size_b:f32, angle:f32, warn_ms:u32, active_ms:u32, tiles:[x:i32, y:i32]
+    SMSG_GROUND_ZONE_REMOVED = 0x0816,  // worldserver · zone_id:u32
+    SMSG_ENCOUNTER = 0x0817,  // worldserver · boss_guid:u64, template_id:u32, state:EncounterState, phase:u8, elapsed_ms:u32
     CMSG_ITEM_QUERY = 0x0900,  // worldserver · entry:u32
     SMSG_ITEM_QUERY_RESPONSE = 0x0901,  // worldserver · entry:u32, found:u8, name:string, description:string, quality:u8, item_class:u8, item_subclass:u8, inventory_type:u8, item_level:u16, required_level:u8, allowed_classes:u32, allowed_races:u32, bonding:u8, max_stack:u32, max_count:u16, unique_equipped:u8, bag_slots:u8, buy_price:u32, sell_price:u32, armor:u32, block:u32, damage_min:u32, damage_max:u32, weapon_speed_ms:u32, max_durability:u32, stats:[type:u8, value:i32], icon_key:string, display_id:u32, flags:u32
     SMSG_ITEM_INSTANCE_DATA = 0x0902,  // worldserver · item_guid:u64, entry:u32, count:u32, durability:u32, max_durability:u32, bound:u8, charges:u16, creator_guid:u64
@@ -1100,6 +1144,7 @@ enum class Opcode : std::uint16_t {
     SMSG_REPUTATION_LIST = 0x1020,  // worldserver · watched_faction_id:u32, factions:[faction_id:u32, standing:i32, flags:u8]
     SMSG_REPUTATION_UPDATE = 0x1021,  // worldserver · faction_id:u32, standing:i32, delta:i32
     CMSG_SET_WATCHED_FACTION = 0x1022,  // worldserver · faction_id:u32
+    SMSG_QUEST_AREAS = 0x1023,  // worldserver · quest_id:u32, areas:[objective:u8, map_id:u32, x:f32, y:f32, radius:f32]
     SMSG_ZONE_CHANGED = 0x1101,  // worldserver · zone_id:u32, name:string, min_level:u8, max_level:u8, owner:u8, sanctuary:u8, rest_area:u8, pvp:u8
     SMSG_EXPLORATION = 0x1102,  // worldserver · region_id:u32, zone_id:u32, name:string
     CMSG_BINDER_ACTIVATE = 0x1103,  // worldserver · npc_guid:u64
@@ -1112,6 +1157,7 @@ enum class Opcode : std::uint16_t {
     CMSG_ACTIVATE_TAXI = 0x110A,  // worldserver · npc_guid:u64, dest_node:u32
     SMSG_TAXI_RESULT = 0x110B,  // worldserver · result:TaxiResult, dest_node:u32, duration_s:u32
     SMSG_TAXI_NODE_DISCOVERED = 0x110C,  // worldserver · node_id:u32, name:string
+    SMSG_MAP_PLACES = 0x110D,  // worldserver · more:u8, places:[poi_id:u32, kind:u8, zone_id:u32, name:string, x:f32, y:f32]
     CMSG_BATTLE_STATE_QUERY = 0x1201,  // worldserver · sin campos
     SMSG_BATTLE_STATE = 0x1202,  // worldserver · battle_id:u32, status:BattleStatus, bell_at_utc:u64, seconds_left:u32, brechas:[brecha_id:u32, region_id:u32, owner:u8, category_id:u16, in_grace:u8, can_attack:u8, can_defend:u8, own_estimate:BattleEstimate], choice_brecha_id:u32, choice_side:BattleSide, choice_mode:BattleDruidMode, choice_supplies:[item_id:u32]
     CMSG_BATTLE_CHOOSE = 0x1203,  // worldserver · brecha_id:u32, side:BattleSide, druid_mode:BattleDruidMode, supplies:[item_id:u32]
@@ -1155,6 +1201,12 @@ enum class Opcode : std::uint16_t {
     SMSG_PRIVACY = 0x140E,  // worldserver · hide_public:u8, hide_ingame:u8
     CMSG_STATISTICS_QUERY = 0x140F,  // worldserver · sin campos
     SMSG_STATISTICS = 0x1410,  // worldserver · stats:[stat:StatisticId, value:u32]
+    SMSG_DUNGEON_OFFER = 0x1901,  // worldserver · dungeon_id:u32, name:string, description:string, min_level:u8, max_level:u8, players_inside:u8, bosses_killed:u8, bosses_total:u8
+    CMSG_DUNGEON_ENTER = 0x1902,  // worldserver · dungeon_id:u32
+    CMSG_DUNGEON_LEAVE = 0x1903,  // worldserver · sin campos
+    CMSG_DUNGEON_RESET = 0x1904,  // worldserver · dungeon_id:u32
+    SMSG_DUNGEON_RESULT = 0x1905,  // worldserver · dungeon_id:u32, result:DungeonResult
+    SMSG_DUNGEON_STATE = 0x1906,  // worldserver · dungeon_id:u32, name:string, group_size:u8, bosses:[template_id:u32, name:string, killed:u8]
     CMSG_ENCRYPTION_START = 0x2301,  // worldserver · ticket_id:bytes, proof:bytes
     SMSG_ENCRYPTION_READY = 0x2302,  // worldserver · sin campos
 };
@@ -1244,6 +1296,9 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::CMSG_GOSSIP_SELECT_OPTION: return 2;
         case Opcode::SMSG_GOSSIP_CLOSE: return 2;
         case Opcode::SMSG_GOSSIP_FAILED: return 2;
+        case Opcode::SMSG_GROUND_ZONE: return 2;
+        case Opcode::SMSG_GROUND_ZONE_REMOVED: return 2;
+        case Opcode::SMSG_ENCOUNTER: return 2;
         case Opcode::CMSG_ITEM_QUERY: return 2;
         case Opcode::SMSG_ITEM_QUERY_RESPONSE: return 2;
         case Opcode::SMSG_ITEM_INSTANCE_DATA: return 2;
@@ -1369,6 +1424,7 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::SMSG_REPUTATION_LIST: return 2;
         case Opcode::SMSG_REPUTATION_UPDATE: return 2;
         case Opcode::CMSG_SET_WATCHED_FACTION: return 2;
+        case Opcode::SMSG_QUEST_AREAS: return 2;
         case Opcode::SMSG_ZONE_CHANGED: return 2;
         case Opcode::SMSG_EXPLORATION: return 2;
         case Opcode::CMSG_BINDER_ACTIVATE: return 2;
@@ -1381,6 +1437,7 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::CMSG_ACTIVATE_TAXI: return 2;
         case Opcode::SMSG_TAXI_RESULT: return 2;
         case Opcode::SMSG_TAXI_NODE_DISCOVERED: return 2;
+        case Opcode::SMSG_MAP_PLACES: return 2;
         case Opcode::CMSG_BATTLE_STATE_QUERY: return 2;
         case Opcode::SMSG_BATTLE_STATE: return 2;
         case Opcode::CMSG_BATTLE_CHOOSE: return 2;
@@ -1424,6 +1481,12 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::SMSG_PRIVACY: return 2;
         case Opcode::CMSG_STATISTICS_QUERY: return 2;
         case Opcode::SMSG_STATISTICS: return 2;
+        case Opcode::SMSG_DUNGEON_OFFER: return 2;
+        case Opcode::CMSG_DUNGEON_ENTER: return 2;
+        case Opcode::CMSG_DUNGEON_LEAVE: return 2;
+        case Opcode::CMSG_DUNGEON_RESET: return 2;
+        case Opcode::SMSG_DUNGEON_RESULT: return 2;
+        case Opcode::SMSG_DUNGEON_STATE: return 2;
         case Opcode::CMSG_ENCRYPTION_START: return 0;
         case Opcode::SMSG_ENCRYPTION_READY: return 0;
     }
@@ -1513,6 +1576,9 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::CMSG_GOSSIP_SELECT_OPTION: return "CMSG_GOSSIP_SELECT_OPTION";
         case Opcode::SMSG_GOSSIP_CLOSE: return "SMSG_GOSSIP_CLOSE";
         case Opcode::SMSG_GOSSIP_FAILED: return "SMSG_GOSSIP_FAILED";
+        case Opcode::SMSG_GROUND_ZONE: return "SMSG_GROUND_ZONE";
+        case Opcode::SMSG_GROUND_ZONE_REMOVED: return "SMSG_GROUND_ZONE_REMOVED";
+        case Opcode::SMSG_ENCOUNTER: return "SMSG_ENCOUNTER";
         case Opcode::CMSG_ITEM_QUERY: return "CMSG_ITEM_QUERY";
         case Opcode::SMSG_ITEM_QUERY_RESPONSE: return "SMSG_ITEM_QUERY_RESPONSE";
         case Opcode::SMSG_ITEM_INSTANCE_DATA: return "SMSG_ITEM_INSTANCE_DATA";
@@ -1638,6 +1704,7 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::SMSG_REPUTATION_LIST: return "SMSG_REPUTATION_LIST";
         case Opcode::SMSG_REPUTATION_UPDATE: return "SMSG_REPUTATION_UPDATE";
         case Opcode::CMSG_SET_WATCHED_FACTION: return "CMSG_SET_WATCHED_FACTION";
+        case Opcode::SMSG_QUEST_AREAS: return "SMSG_QUEST_AREAS";
         case Opcode::SMSG_ZONE_CHANGED: return "SMSG_ZONE_CHANGED";
         case Opcode::SMSG_EXPLORATION: return "SMSG_EXPLORATION";
         case Opcode::CMSG_BINDER_ACTIVATE: return "CMSG_BINDER_ACTIVATE";
@@ -1650,6 +1717,7 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::CMSG_ACTIVATE_TAXI: return "CMSG_ACTIVATE_TAXI";
         case Opcode::SMSG_TAXI_RESULT: return "SMSG_TAXI_RESULT";
         case Opcode::SMSG_TAXI_NODE_DISCOVERED: return "SMSG_TAXI_NODE_DISCOVERED";
+        case Opcode::SMSG_MAP_PLACES: return "SMSG_MAP_PLACES";
         case Opcode::CMSG_BATTLE_STATE_QUERY: return "CMSG_BATTLE_STATE_QUERY";
         case Opcode::SMSG_BATTLE_STATE: return "SMSG_BATTLE_STATE";
         case Opcode::CMSG_BATTLE_CHOOSE: return "CMSG_BATTLE_CHOOSE";
@@ -1693,6 +1761,12 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::SMSG_PRIVACY: return "SMSG_PRIVACY";
         case Opcode::CMSG_STATISTICS_QUERY: return "CMSG_STATISTICS_QUERY";
         case Opcode::SMSG_STATISTICS: return "SMSG_STATISTICS";
+        case Opcode::SMSG_DUNGEON_OFFER: return "SMSG_DUNGEON_OFFER";
+        case Opcode::CMSG_DUNGEON_ENTER: return "CMSG_DUNGEON_ENTER";
+        case Opcode::CMSG_DUNGEON_LEAVE: return "CMSG_DUNGEON_LEAVE";
+        case Opcode::CMSG_DUNGEON_RESET: return "CMSG_DUNGEON_RESET";
+        case Opcode::SMSG_DUNGEON_RESULT: return "SMSG_DUNGEON_RESULT";
+        case Opcode::SMSG_DUNGEON_STATE: return "SMSG_DUNGEON_STATE";
         case Opcode::CMSG_ENCRYPTION_START: return "CMSG_ENCRYPTION_START";
         case Opcode::SMSG_ENCRYPTION_READY: return "SMSG_ENCRYPTION_READY";
     }

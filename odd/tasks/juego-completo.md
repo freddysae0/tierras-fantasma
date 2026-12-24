@@ -94,7 +94,19 @@ Mapa de cada copia: `map_id` de 1000 a 65000 (cabe en el u16 de los trozos). Pla
 
 ### Habilidades de criatura y guiones de jefe
 En la plantilla: `spells: [{spell_id, cooldown_ms, initial_ms, target: "victim|random|self|lowest_ally", below_health_pct?, phase?}]` y `script` (clave de `server/data/s08_creatures/scripts/<clave>.json`). El guion son datos: fases por salud y tiempo, y acciones `cast`, `summon`, `say`, `zone` (área avisada en el suelo), `push`, `shield_until_dead`, `set_phase`, `enrage`, `hazard_map` (patrón de casillas).
-Área avisada: `SMSG_GROUND_ZONE` {id, forma (circle, ring, line, cone, tiles), centro, medidas, ángulo, aviso_ms, dura_ms, estilo}. Se ve desde que empieza el aviso; el daño lo decide el servidor al cumplirse.
+Área avisada: `SMSG_GROUND_ZONE`. Se ve desde que empieza el aviso; el daño lo decide el servidor al cumplirse.
+
+### Mensajes de red nuevos y quién los manda
+Definidos en `shared/protocol/opcodes/` (el campo `doc` de cada uno es el contrato). Nadie más añade opcodes sin avisar al principal.
+
+| Mensaje | Servidor | Cliente |
+|---|---|---|
+| `SMSG_GROUND_ZONE`, `SMSG_GROUND_ZONE_REMOVED`, `SMSG_ENCOUNTER` | T2 | T5 |
+| `SMSG_MAP_PLACES`, `SMSG_QUEST_AREAS` | T1 | T5 |
+| `*_DUNGEON_*` | T3 | T5 |
+
+### Reparto de `ITerrain`
+T1: `place`, `mark` en el continente y estampado de plantas. T3: `load_static_map`, `add_static_map`, `remove_static_map`, `static_map`, `mark` en los demás mapas, y el paso, los trozos y la zona de esos mapas. Los dos usan el mismo lector.
 
 ## Tasks
 - T1 | S1, S2 | Servidor, mundo: plantas de lugares, POI con clave, zonas de la tabla, apariciones por zona y por marca, exploración por clave · escritor A | pendiente | commit: —

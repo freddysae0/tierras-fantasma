@@ -287,6 +287,14 @@
       "state": "in_world",
       "fields": [{"name": "faction_id", "type": "u32"}],
       "doc": "Facción seguida en la barra (R42; 0 = ninguna). Solo preferencia de interfaz."
+    },
+    {
+      "opcode": "0x1023", "name": "SMSG_QUEST_AREAS", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        {"name": "quest_id", "type": "u32"},
+        {"name": "areas", "type": "array", "of": [{"name": "objective", "type": "u8"}, {"name": "map_id", "type": "u32"}, {"name": "x", "type": "f32"}, {"name": "y", "type": "f32"}, {"name": "radius", "type": "f32"}]}
+      ],
+      "doc": "Dónde se cumple cada objetivo de una misión del registro (se manda al entrar y al aceptarla). objective 255: dónde se entrega. radius 0: un punto."
     }
   ]
 }
