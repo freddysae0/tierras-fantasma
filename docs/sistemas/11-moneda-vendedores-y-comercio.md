@@ -161,7 +161,7 @@ Los mensajes reales están en `shared/protocol/opcodes/11-economy.json` (0x0B00-
 | `CMSG_BUYBACK_ITEM` | cliente → servidor | `in_world` | `request_id`, `vendor_guid`, `buyback_slot` | R6, R11 |
 | `CMSG_REPAIR_ITEM` | cliente → servidor | `in_world` | `request_id`, `vendor_guid`, `item_guid` (0 = todo) | R14 |
 | `SMSG_VENDOR_RESULT` | servidor → cliente | — | `request_id`, resultado, error (`NOT_ENOUGH_MONEY`, `OUT_OF_STOCK`, `INV_FULL`, `PRICE_CHANGED`, `MONEY_CAP`, `CANT_SELL`…) | — |
-| `SMSG_MONEY_UPDATE` | servidor → cliente | — | `money`, `delta`, `reason` | Solo tras confirmar |
+| `SMSG_MONEY_UPDATE` | servidor → cliente | — | `money`, `delta`, `reason` | Solo tras confirmar, y al entrar en el mundo con `delta` 0 |
 | `CMSG_INITIATE_TRADE` | cliente → servidor | `in_world` | `target_guid` | R15; máximo 1 propuesta cada 3 segundos |
 | `CMSG_BEGIN_TRADE` | cliente → servidor | `in_world` | `trade_id` | Es el destinatario de esa propuesta y sigue cumpliendo R15 |
 | `CMSG_SET_TRADE_ITEM` | cliente → servidor | `in_world` | `trade_id`, `trade_slot` (0-6), `container`, `slot`, `item_guid` | R16-R17; la casilla 6 solo en v0.3 |

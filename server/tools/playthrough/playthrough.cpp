@@ -109,7 +109,13 @@ public:
             if (beast) ++killers_[beast->entry];
             trace("DIES to " + (beast ? name_of(beast->entry) + " " + std::to_string(beast->level) : std::string("?")) + ", " + std::to_string(enemies_now_) +
                   " on it at " + std::to_string(static_cast<int>(me().position.x)) + "," + std::to_string(static_cast<int>(me().position.y)) + ", fight of " + std::to_string((world().now_ms() - fight_began_) / 1000) + " s from hp" +
-                  std::to_string(static_cast<int>(fight_from_ * 100)) + " with up to " + std::to_string(fight_peak_));
+                  std::to_string(static_cast<int>(fight_from_ * 100)) + " with up to " + std::to_string(fight_peak_) + "; it dealt" + dealt_in_fight() + (anything_broken() ? ", with broken gear" : ""));
+        });
+        world().events().subscribe<DamageDealt>([this](const DamageDealt& e) {
+            if (e.attacker != guid_) return;
+            auto& [hits, amount] = dealt_[e.spell_id];
+            ++hits;
+            amount += e.amount;
         });
         world().events().subscribe<QuestCompleted>([this](const QuestCompleted& e) {
             if (e.player != guid_) return;
@@ -731,6 +737,7 @@ private:
             enemies_now_ = enemies.size();
             fight_peak_ = began == fight_began_ ? std::max(fight_peak_, enemies_now_) : enemies_now_;
             if (began != fight_began_) fight_from_ = health();
+            if (began != fight_began_) dealt_.clear();
             fight_began_ = began;
             Creature* target = world().find_creature(current);
             if (!target || !alive(*target) || creatures().is_evading(*target)) {
@@ -1197,6 +1204,21 @@ private:
             out.push_back(lesson.spell);
         }
         return out;
+    }
+
+    // With what it has hit in this fight: spell 0 is the weapon.
+    std::string dealt_in_fight() const {
+        std::string out;
+        for (const auto& [spell, blows] : dealt_) out += " " + std::to_string(blows.second) + " in " + std::to_string(blows.first) + " of " + std::to_string(spell);
+        return out.empty() ? " nothing" : out;
+    }
+
+    bool anything_broken() {
+        for (std::uint8_t slot = 0; slot < s10::kEquipmentSlotCount; ++slot) {
+            const auto* instance = items().instance(me(), inventory().equipped_item_guid(me(), slot));
+            if (instance && instance->max_durability > 0 && instance->durability == 0) return true;
+        }
+        return false;
     }
 
     // With an empty purse the smith is a wasted walk: it fights on to earn it.
@@ -2027,6 +2049,12 @@ private:
             if (away) walk_to(Reach::centre(reach, *away, me().position.map_id), 0.8f, false);
         }
         if (defend()) rest();
+        // The healer leaves it weak, with a quarter of its strength: like anybody, it
+        // waits by the graveyard. Fighting like that only brings the next death.
+        for (int i = 0; i < 660 && !dead() && death.damage_done_multiplier(me()) < 1.0f; ++i) {
+            step(1000);
+            defend();
+        }
     }
 
     // Nothing to do at this level: whoever gives the most experience around.
@@ -2137,6 +2165,7 @@ private:
 
     Position away_;
     std::vector<Position> posts_, known_posts_;
+    std::map<std::uint32_t, std::pair<int, std::uint64_t>> dealt_;  // spell -> blows and damage in this fight
     std::vector<std::uint32_t> vendors_, smiths_, grocers_, trainers_;
     std::unordered_map<std::uint32_t, std::vector<Position>> positions_;
     std::unordered_map<std::uint32_t, std::vector<std::uint32_t>> droppers_;

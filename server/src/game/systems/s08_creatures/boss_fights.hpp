@@ -39,6 +39,8 @@ public:
     void won(ObjectGuid boss);
     void reset(ObjectGuid boss, const char* reason);
     void update(std::chrono::milliseconds elapsed);
+    // Back with a new client, that knows nothing of the fight: it is told again.
+    void on_entered_world(ObjectGuid player);
 
     // The living players of the fight; empty if there is no fight.
     std::vector<Player*> participants(ObjectGuid boss) const;

@@ -215,6 +215,7 @@ public:
     // False if it cannot be now: another cast, nobody in range, in sight...
     bool cast_at(Creature& creature, CreatureState& state, std::uint32_t spell_id, SpellTarget who);
     const BossFights& fights() const { return fights_; }
+    void on_entered_world(ObjectGuid player) { fights_.on_entered_world(player); }
 
     void join_pack(Creature& creature, const PackKey& pack);
     std::size_t awake_count() const { return awake_.size(); }
