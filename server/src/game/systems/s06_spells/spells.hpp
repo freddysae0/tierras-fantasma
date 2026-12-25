@@ -70,6 +70,7 @@ struct Aura {
     std::uint64_t expires_at = 0;   // 0 = never
     std::array<std::int32_t, kMaxEffects> amounts{};     // computed when applied (decision 9)
     std::array<std::uint64_t, kMaxEffects> next_tick{};  // periodic effects
+    std::array<std::uint64_t, kMaxEffects> proc_ready{};  // PROC_TRIGGER_SPELL: not again before
     std::uint32_t absorb_left = 0;
     std::uint8_t charges = 0;
     std::uint32_t damage_taken = 0;  // fear and root break at 10 % of max health
@@ -187,6 +188,9 @@ private:
     void send_aura_cleared(const Entity& unit, std::uint8_t slot);
     std::size_t dispel(Entity& caster, Entity& target, std::int32_t dispel_mask, std::int32_t count);
     void on_damage(const DamageDealt& event);
+    // Runs the procs of `owner` that this event sets off; `other` is the enemy of the event.
+    void run_procs(Entity& owner, ProcEvent event, std::uint32_t spell_id, Entity* other);
+    bool cheat_death(Entity& victim);
     void on_death(Entity& unit);
     Packet aura_packet(const Entity& unit, const Aura& aura) const;
 
@@ -194,6 +198,8 @@ private:
     SpellBook book_;
     SpellsSettings settings_;
     std::mt19937 rng_;
+    bool in_proc_ = false;  // what a proc does never sets off another one
+    bool ticking_ = false;  // the damage being dealt is a tick
     std::unordered_set<ObjectGuid, ObjectGuidHash> active_;  // entities with auras or a cast in progress
 };
 

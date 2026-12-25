@@ -1,6 +1,7 @@
 // CMSG_MOVE_INPUT -> SMSG_MOVE_ACK and the anti-cheat rules
 // (docs/sistemas/21-movimiento-y-visibilidad.md, R5-R11).
 #include "common/metrics.hpp"
+#include "game/core/contracts/s06_spells.hpp"
 #include "game/core/contracts/s21_movement.hpp"
 #include "game/systems/s21_movement/tests/movement_test_helpers.hpp"
 #include "tests/tf_test.hpp"
@@ -171,4 +172,49 @@ TF_TEST(movement_speed_comes_from_the_server) {
         TF_CHECK(close_to(read_ack(*ack).x, 10.9f));
     }
     TF_CHECK(movement->is_moving(player));
+}
+
+// The auras of 06 on a player: slows, roots and stuns (control_flags' contract).
+TF_TEST(movement_auras_slow_and_hold_the_player) {
+    struct Auras final : ISpells {
+        std::int32_t speed_pct = 0;
+        std::uint32_t control = 0;
+        bool cast(Entity&, std::uint32_t, ObjectGuid) override { return false; }
+        bool apply_aura(Entity&, std::uint32_t, ObjectGuid, std::uint32_t) override { return false; }
+        void remove_aura(Entity&, std::uint32_t) override {}
+        bool has_aura(const Entity&, std::uint32_t) const override { return false; }
+        bool knows_spell(const Player&, std::uint32_t) const override { return false; }
+        void learn_spell(Player&, std::uint32_t) override {}
+        std::int32_t aura_stat_modifier(const Entity&, std::uint8_t) const override { return 0; }
+        std::int32_t aura_modifier(const Entity&, AuraModifier kind) const override { return kind == AuraModifier::speed_pct ? speed_pct : 0; }
+        std::uint32_t control_flags(const Entity&) const override { return control; }
+    };
+    test::TestWorld tw({"s21_movement"});
+    auto auras = std::make_shared<Auras>();
+    tw.world().services().provide<ISpells>(auras);
+    auto client = tw.connect();
+    Player& player = enter(tw, client, "Aldara", 10.5f, 10.5f);
+    client.take_received();
+    std::uint32_t sequence = 0;
+    auto step_east = [&] {
+        const float before = player.position.x;
+        send_input(client, ++sequence, 3);
+        tw.tick();
+        auto ack = client.expect(Opcode::SMSG_MOVE_ACK);
+        TF_CHECK(ack.has_value());
+        if (ack) TF_CHECK(close_to(read_ack(*ack).x, player.position.x));
+        return player.position.x - before;
+    };
+    TF_CHECK(close_to(step_east(), 0.2f));
+    auras->speed_pct = -50;
+    TF_CHECK(close_to(step_east(), 0.1f));
+    auras->speed_pct = -300;  // slows never stop or turn a unit around
+    TF_CHECK(close_to(step_east(), 0.02f));
+    auras->speed_pct = 0;
+    for (auto held : {ISpells::control_rooted, ISpells::control_stunned, ISpells::control_asleep, ISpells::control_incapacitated, ISpells::control_feared}) {
+        auras->control = held;
+        TF_CHECK(close_to(step_east(), 0.0f));
+    }
+    auras->control = ISpells::control_silenced;
+    TF_CHECK(close_to(step_east(), 0.2f));
 }

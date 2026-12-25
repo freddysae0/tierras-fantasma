@@ -317,9 +317,11 @@ void Spells::subscribe_events() {
 
     events.subscribe<PlayerDied>([this](const PlayerDied& e) {
         if (Player* player = world_.find_player(e.player)) on_death(*player);
+        if (Entity* killer = world_.find_entity(e.killer); killer && e.killer != e.player) run_procs(*killer, ProcEvent::kill, 0, nullptr);
     });
     events.subscribe<CreatureKilled>([this](const CreatureKilled& e) {
         if (Creature* creature = world_.find_creature(e.creature)) on_death(*creature);
+        if (Entity* killer = world_.find_entity(e.killer)) run_procs(*killer, ProcEvent::kill, 0, nullptr);
     });
     // An evading creature is immune (08, R11), and what it carried does not follow it home.
     events.subscribe<CreatureEvaded>([this](const CreatureEvaded& e) {

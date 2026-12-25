@@ -31,6 +31,7 @@ public:
         std::int32_t power = 100, max_power = 100;
         PowerType power_type = PowerType::mana;
         std::uint32_t recalculations = 0;
+        DerivedStats derived;
     };
     std::unordered_map<std::uint64_t, Unit> units;
     Unit& of(const Entity& e) { return units[e.guid().raw]; }
@@ -58,9 +59,10 @@ public:
     std::uint32_t stat(const Entity&, Stat) const override { return 0; }
     std::uint32_t armor(const Entity&) const override { return 0; }
     void recalculate(Entity& u) override { ++of(u).recalculations; }
+    DerivedStats derived(const Entity& u) const override { return of(u).derived; }
 };
 
-// ICombat as 05 will behave: shields from 06, then health, then DamageDealt.
+// ICombat as 05 behaves: damage auras and shields from 06, then health, then DamageDealt.
 class FakeCombat final : public ICombat {
 public:
     FakeCombat(World& world, FakeStats& stats) : world_(world), stats_(stats) {}
@@ -69,7 +71,11 @@ public:
 
     std::uint32_t deal_damage(Entity& attacker, Entity& victim, std::uint32_t amount, DamageSchool school, std::uint32_t spell_id, bool critical = false,
                               bool = false) override {
-        if (auto* spells = world_.services().get<ISpells>()) amount = spells->absorb_damage(victim, amount, school);
+        if (auto* spells = world_.services().get<ISpells>()) {
+            amount = amount * static_cast<std::uint32_t>(100 + spells->aura_modifier(attacker, ISpells::AuraModifier::damage_done_pct)) / 100;
+            amount = amount * static_cast<std::uint32_t>(100 + spells->aura_modifier(victim, ISpells::AuraModifier::damage_taken_pct)) / 100;
+            amount = spells->absorb_damage(victim, amount, school);
+        }
         const auto applied = static_cast<std::uint32_t>(-stats_.modify_health(victim, -static_cast<std::int32_t>(amount)));
         world_.events().publish(DamageDealt{attacker.guid(), victim.guid(), applied, school, spell_id, critical});
         return applied;

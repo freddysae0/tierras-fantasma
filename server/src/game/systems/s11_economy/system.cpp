@@ -31,7 +31,7 @@ public:
         const EconomySettings settings = EconomySettings::from(world.config());
 
         VendorCatalog catalog;
-        auto data = world.content().load("s11_economy/vendors.json");
+        auto data = world.content().load_merged("s11_economy/vendors.json");
         std::string error;
         if (!data || !catalog.load(*data, error)) {
             log::error("economy.vendors_invalid", {{"error", data ? error : std::string("missing s11_economy/vendors.json")}});

@@ -108,6 +108,7 @@ TF_TEST(combat_math_weapon_damage_and_speed) {
     TF_CHECK(near(weapon_raw_damage(10, 20, 0.5, 140, 2800, t), 43.0, 1e-9));
     TF_CHECK_EQ(swing_interval_ms(2000, 0), 2000u);
     TF_CHECK_EQ(swing_interval_ms(2000, 25), 1600u);
+    TF_CHECK_EQ(swing_interval_ms(2000, -20), 2500u);
 }
 
 TF_TEST(combat_math_parse_tuning) {

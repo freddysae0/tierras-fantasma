@@ -28,7 +28,7 @@ std::optional<spells::SpellBook> load_book(World& world) {
     }
     if (auto trainers = content.load("s06_spells/trainers.json")) book.add_trainers(*trainers, problems);
     for (auto& problem : book.validate()) problems.push_back(std::move(problem));
-    if (auto texts = content.load("s06_spells/texts_es.json")) {
+    if (auto texts = content.load_merged("s06_spells/texts_es.json")) {
         for (const auto& [id, spell] : book.all()) {
             const auto key = std::to_string(id);
             if (!texts->contains(key) || !(*texts)[key].contains("name")) problems.push_back("spell " + key + ": no name in texts_es.json");

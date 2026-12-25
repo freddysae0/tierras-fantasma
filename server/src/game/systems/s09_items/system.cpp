@@ -31,7 +31,7 @@ public:
             {"s09_items/proficiency.json", &files.proficiency},
             {"s09_items/durability.json", &files.durability}};
         for (const auto& [path, target] : sources) {
-            auto data = world.content().load(path);
+            auto data = world.content().load_merged(path);
             if (!data) {
                 log::error("items.content_missing", {{"file", path}});
                 return false;

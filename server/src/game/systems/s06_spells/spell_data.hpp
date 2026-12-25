@@ -97,6 +97,15 @@ enum AuraInterruptFlag : std::uint32_t {
     aura_interrupt_on_combat = 1u << 4,
 };
 
+// PROC_TRIGGER_SPELL: what sets it off. Always about the owner of the aura.
+enum class ProcEvent : std::uint8_t {
+    hit = 0,    // it deals damage (ticks only count when proc_spell_id names their spell)
+    swing,      // one of its automatic attacks deals damage
+    hit_taken,  // it takes damage from someone else (ticks do not count)
+    cast,       // it finishes a spell
+    kill,       // it gives the killing blow
+};
+
 struct SpellEffect {
     EffectType type = EffectType::none;
     AuraType aura = AuraType::none;
@@ -104,7 +113,8 @@ struct SpellEffect {
     std::int32_t die_sides = 0;
     float points_per_level = 0.0f;
     float ap_coef = 0.0f;  // v0.1: times the caster's strength
-    float sp_coef = 0.0f;  // v0.1: times the caster's intellect
+    float sp_coef = 0.0f;  // times intellect + the spell power of gear and auras
+    float attack_power_coef = 0.0f;  // times the attack power (ranged for hunters)
     bool pct_of_max_health = false;  // points are % of the target's max health
     std::uint32_t period_ms = 0;
     EffectTarget target = EffectTarget::target;
@@ -112,6 +122,11 @@ struct SpellEffect {
     std::uint8_t max_targets = 0;  // 0 = no limit
     std::int32_t misc = 0;  // stat, power type, dispel mask, mechanic mask (by type)
     std::uint32_t trigger_spell_id = 0;
+    // PROC_TRIGGER_SPELL
+    ProcEvent proc_on = ProcEvent::hit;
+    std::uint8_t proc_chance_pct = 100;
+    std::uint32_t proc_cooldown_ms = 0;
+    std::uint32_t proc_spell_id = 0;  // only with this spell; 0 = any
 };
 
 struct SpellTemplate {
@@ -147,7 +162,7 @@ struct SpellTemplate {
     std::uint8_t max_stacks = 1;
     std::string exclusive_group;
     std::uint32_t aura_interrupt_flags = 0;
-    std::uint8_t proc_charges = 0;  // DAMAGE_REFLECT_FLAT: hits before it fades (0 = unlimited)
+    std::uint8_t proc_charges = 0;  // DAMAGE_REFLECT_FLAT and PROC_TRIGGER_SPELL: times before it fades (0 = unlimited)
     bool learn_on_create = false;  // spell_learn_on_create
     std::vector<SpellEffect> effects;  // 1-3
 
