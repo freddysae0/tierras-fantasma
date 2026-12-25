@@ -6,6 +6,8 @@ extends Node
 const MockServer := preload("res://dev/mock_server.gd")
 const WORLD := "res://screens/world/world_screen.tscn"
 
+const QUEST := 501
+
 var _screen: Node
 var _hud: Hud
 var _folder := ""
@@ -35,6 +37,8 @@ func _ready() -> void:
 	await _fight()
 	await _hurt()
 	await _dead()
+	await _company()
+	await _windows()
 	get_tree().quit()
 
 
@@ -71,6 +75,54 @@ func _dead() -> void:
 	_health(_hud.target_frame.guid, 0.0)
 	await _seconds(0.4)
 	await _shot("target_dead")
+
+
+## With a companion, a quest being followed and a boss.
+func _company() -> void:
+	_health(1, 0.8)
+	_health(_foe(), 0.6)
+	Game.world.send_fields(Opcodes.CMSG_GROUP_ACCEPT, {})
+	var giver := _named("Hermano Anselmo")
+	Game.world.send_fields(Opcodes.CMSG_QUESTGIVER_HELLO, {"npc_guid": giver})
+	await _seconds(0.2)
+	_screen.quests.open_quest(giver, {"quest_id": QUEST, "status": Opcodes.QuestGiverStatus.QUESTGIVER_AVAILABLE})
+	await _seconds(0.2)
+	_screen.quests.accept(giver, QUEST)
+	await _seconds(4.0)  # the messages of the fight go away
+	_close_windows()
+	await _seconds(0.3)
+	await _shot("company")
+	_hud.chat.submit("jefe")
+	await _seconds(1.2)
+	await _shot("boss")
+	await _seconds(7.0)
+
+
+func _windows() -> void:
+	var extras := _hud.extras
+	_screen.systems.trade.propose(_named("Bruma"))
+	await _seconds(0.6)
+	await _shot("trade")
+	_close_windows()
+	_receive(Opcodes.SMSG_DUNGEON_OFFER, {"dungeon_id": 1, "name": "Cripta de la Marea", "description": "Bajo la abadía hay una cripta que el mar llena cada noche.",
+		"min_level": 8, "max_level": 12, "players_inside": 0, "bosses_killed": 0, "bosses_total": 2})
+	for window: Control in [extras.dungeon_window, extras.talents_window, extras.group_window, extras.friends_window, extras.professions_window, extras.achievements_window]:
+		_close_windows()
+		window.open()
+		await _seconds(0.5)
+		await _shot(window.name.to_snake_case())
+
+
+func _close_windows() -> void:
+	for window in _hud.find_children("*", "GameWindow", true, false):
+		window.visible = false
+
+
+func _named(who: String) -> int:
+	for guid: int in _screen.view.views:
+		if _screen.view.views[guid].fields["name"] == who:
+			return guid
+	return 0
 
 
 func _foe() -> int:
