@@ -111,11 +111,16 @@ Las dos escenas de desarrollo abren ventana. Pedir permiso antes. Usar la ruta d
 powershell -ExecutionPolicy Bypass -File tools/client.ps1 check
 $out = Join-Path $PWD 'art/build/audit'
 New-Item -ItemType Directory -Force $out | Out-Null
-& $godot --path client --resolution 960x540 --fixed-fps 48 res://dev/art_review.tscn -- --mute "--shots=$out"
+& $godot --path client --resolution 1920x1080 res://dev/cartoon_review.tscn -- --mute "--shots=$out"
 & $godot --path client --resolution 960x540 res://dev/catalog_review.tscn -- --mute "--shots=$out"
 ```
 
-- **Actores.** Cada nombre lleva dirección (0 abajo, 1 izquierda, 2 derecha, 3 arriba), acción e índice. Revisar la marcha de las criaturas a 6 fotogramas por segundo y la de los personajes a 8. En `travel` se desplaza el fondo a 1,5 y 4 casillas por segundo respectivamente. Comparar apoyo y cierre. Comprobar ataque, daño y muerte hasta el último cuadro. La última pose de la muerte (filas 12-15) se lee como un cuerpo caído y apoyado en su sombra. Los fuegos fatuos dejan una brasa en el suelo. Solo el kraken no deja nada, porque se hunde.
+- **Marionetas.** Una hoja por tema: `cartoon_races`, `classes`, `blow`, `cast`, `walk`, `fall`, `creatures` y `creature_moves`. Para sacar solo algunas: `$env:TF_PAGES='races,blow'`. En cada personaje, de frente, de lado y de espaldas:
+  - Las dos manos se ven de frente y de espaldas. De perfil, el brazo lejano queda detrás del cuerpo.
+  - En reposo, ningún brazo cruza el pecho. En el golpe sí.
+  - Hombros y hombreras van por debajo de la barbilla: a su altura parecen mofletes.
+  - El arma no tapa la cara en reposo.
+  - De un fotograma al siguiente, ningún brazo salta de detrás del cuerpo a delante de la cara.
 - **Criaturas pequeñas.** En una celda de 32 × 32, la marioneta vista de frente se queda en un borrón. La rata, el cuervo, la víbora y el cangrejo tienen esas vistas dibujadas a mano en `tools/art/gen_mobs_drawn.py`.
 - **Sierpes grandes.** Un cuerpo largo visto de punta es un ovillo. El Cuélebre (`mob.lindworm`) tiene su propia marioneta en `tools/art/gen_mobs_lindworm.py`: de frente y de espaldas, los anillos se extienden a lo ancho y la cabeza va en alto. De espaldas mira a un lado para que se vea el hocico.
 - **Catálogo.** Las páginas agrupan piezas por familia y número de cuadros. Las secuencias se muestran dos veces a 6 fotogramas por segundo y vuelven al inicio. Comparar ambas vueltas y mirar las transiciones. Es una velocidad de revisión para piezas que pueden tener ritmos distintos en el juego.
