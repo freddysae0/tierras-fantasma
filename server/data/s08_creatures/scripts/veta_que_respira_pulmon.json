@@ -40,10 +40,10 @@
             {
               "action": "zone",
               "shape": "circle",
-              "radius": 2.7,
+              "radius": 3.2,
               "safe": true,
               "at": [{"mark": "alveolo_1"}, {"mark": "alveolo_2"}, {"mark": "alveolo_3"}, {"mark": "alveolo_4"}],
-              "warn_ms": 6000,
+              "warn_ms": 7000,
               "damage_pct": 35,
               "school": "NATURE",
               "style": "safe"
@@ -107,10 +107,10 @@
             {
               "action": "zone",
               "shape": "circle",
-              "radius": 2.7,
+              "radius": 3.2,
               "safe": true,
               "at": [{"mark": "alveolo_1"}, {"mark": "alveolo_2"}, {"mark": "alveolo_3"}, {"mark": "alveolo_4"}],
-              "warn_ms": 6000,
+              "warn_ms": 7000,
               "damage_pct": 35,
               "school": "NATURE",
               "style": "safe"
@@ -158,10 +158,10 @@
             {
               "action": "zone",
               "shape": "circle",
-              "radius": 2.7,
+              "radius": 3.2,
               "safe": true,
               "at": [{"mark": "alveolo_1"}, {"mark": "alveolo_2"}, {"mark": "alveolo_3"}, {"mark": "alveolo_4"}],
-              "warn_ms": 5700,
+              "warn_ms": 6700,
               "damage_pct": 30,
               "school": "NATURE",
               "style": "safe"

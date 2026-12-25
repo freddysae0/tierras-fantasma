@@ -105,6 +105,7 @@ private:
     void send_result(Player& player, std::uint32_t quest_id, QuestResult result, std::uint8_t slot = 0);
     void send_log(Player& player);
     void send_areas(Player& player, const QuestTemplate& quest);  // quest_areas.cpp
+    std::vector<const QuestTemplate*> ways_to_get(Player& player, std::uint32_t item);
 
     void set_progress(Player& player, QuestLogEntry& entry, std::size_t index, std::uint32_t value);
     void refresh_status(Player& player, QuestLogEntry& entry);

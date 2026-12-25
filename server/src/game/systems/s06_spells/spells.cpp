@@ -178,7 +178,7 @@ bool Spells::knows_or_talent(const Player& player, std::uint32_t spell_id) const
 std::uint32_t Spells::power_cost(const Entity& caster, const SpellTemplate& spell) const {
     std::int64_t cost = spell.power_cost;
     if (spell.power_cost_pct > 0) {
-        if (auto* stats = world_.services().get<IUnitStats>()) cost += stats->max_power(caster) * spell.power_cost_pct / 100;
+        if (auto* stats = world_.services().get<IUnitStats>()) cost += stats->base_power(caster) * spell.power_cost_pct / 100;
     }
     const std::int32_t pct = aura_modifier(caster, AuraModifier::power_cost_pct);
     cost = cost * (100 + pct) / 100;

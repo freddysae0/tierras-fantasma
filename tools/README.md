@@ -11,4 +11,6 @@
 
 - `jugar.ps1`: el juego se juega solo y deja capturas e informe ([`bucle-de-calidad.md`](../docs/proceso/bucle-de-calidad.md)). Con `-Multijugador` usa `multijugador.py`, que abre tres clientes a la vez. Tests: `py -m unittest discover -s tools/tests`.
 
+- `tf_playthrough` (en `server/tools/playthrough/`): un personaje juega solo del 1 al 60 contra el servidor de verdad, sin cliente. Ver [`server/README.md`](../server/README.md).
+
 Aquí irán también la importación de tiles a Godot y utilidades de desarrollo.
