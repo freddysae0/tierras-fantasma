@@ -1,5 +1,32 @@
 # Arte del juego
 
+## Decisión (2026-12-25): cartoon vectorial
+
+La persona ha redefinido la dirección de arte. **Todo lo del mundo es cartoon vectorial dibujado por código** (`client/cartoon/`), en la línea de Among Us: siluetas de judía, contorno grueso y movimiento de goma. El pixel art LPC deja de usarse en el mundo; la interfaz y los iconos siguen como están hasta que se decida.
+
+| Regla | Valor |
+|---|---|
+| **Cámara** | Ortográfica e inclinada: ni cenital ni plana. El suelo se ve al 80 % de su alto y lo que está en pie, entero |
+| **Parallax** | Lo alto se inclina alejándose del centro de la cámara, más cuanto más alto |
+| **Forma** | Bolas, judías y brazos de goma. Pocas piezas y grandes: se reconoce por la silueta |
+| **Contorno** | Un solo tono muy oscuro y algo violeta, de unos 1,7 píxeles del mundo, alrededor de cada grupo de piezas y no de cada pieza |
+| **Color** | Plano y saturado, con una sola sombra dura abajo a la derecha. Sin degradados ni textura en los cuerpos |
+| **Luz** | Arriba a la izquierda. Las sombras caen abajo a la derecha |
+| **Sombras** | Una proyectada (la silueta tumbada en el suelo) y una de contacto, difusa, bajo la base. Las que se cruzan no se suman |
+| **Movimiento** | Anticipación, estirón y rebote. Los brazos cambian de largo; el volumen se conserva al aplastarse |
+| **Ojos** | Grandes y blancos con pupila: dicen hacia dónde mira |
+| **Suelo** | Manchas planas de bordes redondeados con un reborde más oscuro. Detalle suelto y escaso |
+
+**Las piezas no se pintan: se describen.** Un personaje sale de su raza, su clase y su aspecto; una criatura, de su ficha en `client/data/creatures_cartoon.json`. Los colores y tamaños van en datos; el código solo sabe dibujar y mover.
+
+Para ver las marionetas: `res://dev/cartoon_review.tscn` (abre ventana, pide permiso antes).
+
+---
+
+# Histórico: pixel art LPC (hasta el 2026-12-25)
+
+Lo que sigue ya no manda sobre el mundo. Se conserva porque la interfaz y los iconos salen de ese proceso, y por las licencias de las hojas LPC mientras estén en el repositorio.
+
 ## Decisión (2026-12-08)
 
 - **Personajes:** el **generador LPC** ([Universal LPC Spritesheet Character Generator](https://liberatedpixelcup.github.io/Universal-LPC-Spritesheet-Character-Generator/)), siempre con el filtro de licencias en **CC0 + CC-BY + OGA-BY**. Ya vienen animados (andar, atacar, lanzar, disparar, morir) en 4 direcciones.
