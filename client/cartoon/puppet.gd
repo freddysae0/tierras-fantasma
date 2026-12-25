@@ -103,11 +103,15 @@ func _process(delta: float) -> void:
 	_until_draw -= delta
 	var lively := every_frame or spin or action.is_busy()
 	if (_until_draw <= 0.0 or lively) and _in_sight():
-		if action.kind == UnitAction.Kind.DEATH and not lively:
-			_until_draw = 1.0  # it does not move any more
-		else:
-			_until_draw = 1.0 / (WALK_FPS if moving else IDLE_FPS)
-		show_pose()
+		PuppetStage.ask(self)
+
+
+## How much it needs a new pose: the longer it has waited, the more.
+func urgency() -> float:
+	if every_frame:
+		return INF
+	var late := maxf(0.0, -_until_draw) + 0.01
+	return late * PuppetStage.BUSY_FIRST if action.is_busy() else late
 
 
 ## The light it gives: its colour, and in the alpha how much (0: none).
@@ -143,10 +147,21 @@ func reach() -> Rect2:
 	return Rect2(-most, -most * 1.2, most * 2.0, most * 1.7)
 
 
-## Works out how it is now and gives it to the graphics card.
+## Works out how it is now and gives it to the graphics card, without waiting.
 func show_pose() -> void:
 	var start := Time.get_ticks_usec()
 	pose()
+	put_pose_on()
+	drawn += 1
+	spent_usec += Time.get_ticks_usec() - start
+
+
+## Gives the graphics card the pose that pose() has worked out.
+func put_pose_on() -> void:
+	if action.kind == UnitAction.Kind.DEATH and not action.is_busy():
+		_until_draw = 1.0  # it does not move any more
+	else:
+		_until_draw = 1.0 / (WALK_FPS if moving else IDLE_FPS)
 	_pen.show_on(material)
 	var mesh := PuppetPen.mesh_for(_pen.part_count())
 	if mesh != _mesh:
@@ -155,8 +170,6 @@ func show_pose() -> void:
 		queue_redraw()
 	if shadow != null:
 		shadow.show_shape(_pen, reach())
-	drawn += 1
-	spent_usec += Time.get_ticks_usec() - start
 
 
 ## The mesh is always the same: the pose is in the material.
@@ -165,7 +178,8 @@ func _draw() -> void:
 		draw_mesh(_mesh, null)
 
 
-## Works out the pieces of this moment.
+## Works out the pieces of this moment. PuppetStage calls it from other threads:
+## it can read and write what is ours, but not touch the scene.
 func pose() -> PuppetPen:
 	_pen.clear()
 	_pen.yaw = _yaw

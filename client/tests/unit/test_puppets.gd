@@ -126,3 +126,41 @@ func test_the_arms_hang_at_the_sides_and_under_the_chin() -> void:
 			var head: float = puppet._race.get("head", 1.0)
 			var chin := CharacterPuppet.SHOULDER * puppet._tall + (CharacterPuppet.NECK - CharacterPuppet.HEAD_SIZE.y) * head
 			assert_lt(puppet.shoulder(1.0).y + CharacterPuppet.ARM_WIDTH, chin + 0.6, what)
+
+
+## In a crowd there is not time for all of them in every frame, but nobody is
+## forgotten and our own character never waits.
+func test_a_crowd_takes_turns() -> void:
+	var us := _person()
+	us.every_frame = true
+	var crowd: Array[Puppet] = [us]
+	for i in 39:
+		crowd.append(_person())
+	for puppet in crowd:
+		if puppet.get_parent() == null:
+			add_child_autofree(puppet)
+		puppet.set_process(false)
+	var turns := {}
+	for frame in 12:
+		PuppetStage.pose_ms = PuppetStage.BUDGET_MS / 8.0  # there is time for eight
+		var before := Puppet.drawn
+		for puppet in crowd:
+			puppet._until_draw -= 1.0 / 60.0
+			puppet._pen.parts.clear()
+			PuppetStage.ask(puppet)
+		await get_tree().process_frame
+		assert_between(Puppet.drawn - before, PuppetStage.AT_LEAST, 8, "what fits in the frame")
+		for puppet in crowd:
+			if puppet._pen.part_count() > 0:
+				turns[puppet] = turns.get(puppet, 0) + 1
+	assert_eq(turns[us], 12, "ours, in every frame")
+	assert_eq(turns.size(), crowd.size(), "everybody had a turn")
+
+
+func test_who_leaves_while_waiting_is_forgotten() -> void:
+	var gone := CharacterPuppet.new()
+	gone.setup(1, {})
+	PuppetStage.ask(gone)
+	gone.free()
+	await get_tree().process_frame
+	assert_true(PuppetStage._waiting.is_empty())
