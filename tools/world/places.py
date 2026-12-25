@@ -4,6 +4,8 @@
     tf_worldmap --natural 1 --step 1 --ppm land.ppm > land.json
     py tools/world/places.py land.json land.ppm      # needs numpy, scipy and Pillow
     py tools/world/places.py --check                 # are the plans up to date?
+    py tools/world/places.py --plans                 # write the plans again; every place stays where it is
+    py tools/world/places.py --show town_20 out.json # the plan of one place with its style filled in, to paint it
 
 The names and the kind of each place are here; the site is chosen on dry land,
 connected on foot to the rest, away from graveyards, breaches and other places.
@@ -14,6 +16,7 @@ import sys
 
 import cities
 import small
+import starts
 from plan import ROOT, TERRAIN
 
 DATA = ROOT / "server" / "data"
@@ -86,6 +89,10 @@ def plans():
         plan = make()
         plan.check(CITY)
         out[f"city_{race}"] = (plan, " ".join(make.__doc__.split()))
+    for race, make in starts.STARTS.items():
+        plan = make()
+        plan.check(starts.MARKS)
+        out[f"start_{race}"] = (plan, " ".join(make.__doc__.split()))
     for name, (make, marks) in small.PLANS.items():
         plan = make()
         plan.check(marks)
@@ -98,7 +105,8 @@ def rows(everything, zones):
     side = {z["zone_id"]: z["owner"] for z in zones}
     for i, race in enumerate(RACES):
         faction = "seal" if i < 4 else "veil"
-        yield dict(key=f"start_{race}", name=STARTS[i], kind="start_location", race_id=i + 1, faction=faction)
+        yield dict(key=f"start_{race}", name=STARTS[i], kind="start_location", race_id=i + 1, faction=faction,
+                   plan=f"start_{race}", style=race, zone=1 + i)
     for i, race in enumerate(RACES):
         faction = "seal" if i < 4 else "veil"
         yield dict(key=f"city_{race}", name=CITIES[i], kind="capital", race_id=i + 1, faction=faction, plan=f"city_{race}", zone=11 + i)
@@ -162,8 +170,16 @@ def choose_sites(land_json, land_ppm, everything, places, zones):
         near = lambda i: min(math.dist((regions[i]["x"], regions[i]["y"]), h) for h in home.values())
         return sorted(ids, key=near)
 
+    # Where a race begins is decided by the generator: the square goes there.
+    begins = []
+    for place in (p for p in places if p["kind"] == "start_location"):
+        poi = next(p for p in world["pois"] if p["kind"] == 1 and p["race"] == place["race_id"])
+        plan = everything[place["plan"]][0]
+        place["x"], place["y"] = int(poi["x"]), int(poi["y"])
+        begins.append((place["x"] - plan.origin[0] + plan.width / 2, place["y"] - plan.origin[1] + plan.height / 2, plan.width, plan.height))
+
     # Big plans first: a city has few sites, a camp fire has thousands.
-    for place in sorted((p for p in places if "plan" in p), key=lambda p: -everything[p["plan"]][0].width * everything[p["plan"]][0].height):
+    for place in sorted((p for p in places if p["kind"] != "start_location"), key=lambda p: -everything[p["plan"]][0].width * everything[p["plan"]][0].height):
         plan, ids = everything[place["plan"]][0], members(place["zone"])
         margin = 5
         w, h = plan.width + 2 * margin, plan.height + 2 * margin
@@ -193,6 +209,8 @@ def choose_sites(land_json, land_ppm, everything, places, zones):
             sea = inside(not_dry) + 4 * inside(not_walkable)
             for x, y in grave:
                 ok &= (np.abs(cx - x) > w / 2 + 12) | (np.abs(cy - y) > h / 2 + 12)
+        for x, y, tw, th in begins:
+            ok &= (np.abs(cx - x) > (w + tw) / 2) | (np.abs(cy - y) > (h + th) / 2)
         for x, y, tw, th in taken:
             gap = 100 if place["kind"] == "capital" else 24
             ok &= (np.abs(cx - x) > (w + tw) / 2 + gap) | (np.abs(cy - y) > (h + th) / 2 + gap)
@@ -268,17 +286,7 @@ def voronoi(world, size):
     return out
 
 
-def main():
-    everything = plans()
-    files = {STRUCTURES / f"{name}.json": plan.to_json(note) for name, (plan, note) in everything.items()}
-    if sys.argv[1:] == ["--check"]:
-        old = [p.name for p, text in files.items() if not p.exists() or p.read_text("utf8") != text]
-        if old:
-            raise SystemExit("out of date, run tools/world/places.py: " + ", ".join(old))
-        return
-    zones = json.loads((DATA / "s17_zones" / "zones.json").read_text("utf8"))["zones"]
-    places = list(rows(everything, zones))
-    choose_sites(sys.argv[1], sys.argv[2], everything, places, zones)
+def write(files, world):
     for path, text in files.items():
         path.write_text(text, "utf8", newline="\n")
     keep = ("key", "name", "kind", "race_id", "faction", "plan", "style", "x", "y", "region")
@@ -287,11 +295,38 @@ def main():
              "cambian allí. x, y: casilla donde cae el origin de la planta. Las coordenadas valen solo para esta semilla y este "
              "tamaño; en otro mundo solo se colocan las capitales. styles: valores de los {nombres} de las plantas compartidas.")
     text = [
-        "{", f'  "notes": {row(notes)},', f'  "seed": {json.loads(open(sys.argv[1], encoding="utf8").read())["seed"]},', '  "map_chunks": 64,',
+        "{", f'  "notes": {row(notes)},', f'  "seed": {world["seed"]},', '  "map_chunks": 64,',
         '  "styles": {', ",\n".join(f"    {row(k)}: {row(v)}" for k, v in small.STYLES.items()), "  },", '  "places": [',
-        ",\n".join("    " + row({k: p[k] for k in keep if k in p}) for p in places), "  ]", "}"]
+        ",\n".join("    " + row({k: p[k] for k in keep if k in p}) for p in world["places"]), "  ]", "}"]
     (OUT / "places.json").write_text("\n".join(text) + "\n", "utf8", newline="\n")
-    print(f"{len(files)} plans, {len(places)} places")
+    print(f"{len(files)} plans, {len(world['places'])} places")
+
+
+def main():
+    everything = plans()
+    files = {STRUCTURES / f"{name}.json": plan.to_json(note) for name, (plan, note) in everything.items()}
+    if sys.argv[1:] == ["--check"]:
+        old = [p.name for p, text in files.items() if not p.exists() or p.read_text("utf8") != text]
+        if old:
+            raise SystemExit("out of date, run tools/world/places.py: " + ", ".join(old))
+        return
+    if sys.argv[1:2] == ["--show"]:
+        world = json.loads((OUT / "places.json").read_text("utf8"))
+        place = next((p for p in world["places"] if p["key"] == sys.argv[2]), None)
+        if not place or "plan" not in place:
+            raise SystemExit(f"no place with a plan is called {sys.argv[2]}")
+        plan = everything[place["plan"]][0]
+        plan.name, plan.style = place["name"], small.STYLES.get(place.get("style"), {})
+        with open(sys.argv[3], "w", encoding="utf8", newline="\n") as out:
+            out.write(plan.styled(plan.to_json()))
+        return
+    if sys.argv[1:] == ["--plans"]:
+        write(files, json.loads((OUT / "places.json").read_text("utf8")))
+        return
+    zones = json.loads((DATA / "s17_zones" / "zones.json").read_text("utf8"))["zones"]
+    places = list(rows(everything, zones))
+    choose_sites(sys.argv[1], sys.argv[2], everything, places, zones)
+    write(files, {"seed": json.loads(open(sys.argv[1], encoding="utf8").read())["seed"], "places": places})
 
 
 if __name__ == "__main__":
