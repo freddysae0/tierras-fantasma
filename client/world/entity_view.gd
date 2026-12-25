@@ -66,6 +66,7 @@ const GHOST_BREATH := 0.14
 const GHOST_BREATH_SECONDS := 4.0
 ## Quest giver marker ("!" or "?", colour token), empty if none (16).
 var quest_marker: Array = []
+var _quest_sign: QuestSign
 ## In the water, swimming or wading by the shore: the lower body is hidden as
 ## if under the water, with ripples around; set by the world every frame.
 var swimming := false
@@ -92,9 +93,6 @@ var highlighted := false:
 			_refresh_label()
 var _base_name := ""
 var _title := ""
-## Bottom of the name over a character (or what has no art yet), in pixels
-## above the feet. Creatures have their own height (BodySize).
-const NAME_BOTTOM := -54
 const NAME_GAP := 4  # between the head of a creature and its name
 const LABEL_SIZE := Vector2(200, 32)
 ## How far the name is now from its usual place (NamePlacer).
@@ -213,7 +211,7 @@ func label_rect() -> Rect2:
 
 func _name_bottom() -> float:
 	var tall := (_preview as MobSprite).body_size.y if _preview is MobSprite else 0.0
-	return -tall - NAME_GAP if tall > 0.0 else float(NAME_BOTTOM)
+	return -tall - NAME_GAP if tall > 0.0 else -OverFeet.NAME
 
 
 ## Puts the name [param shift] pixels away from its usual place.
@@ -384,6 +382,7 @@ func show_combat_pose(attacking: bool) -> void:
 			(_preview as MobSprite).play_attack()
 		else:
 			(_preview as MobSprite).play_hurt()
+			HitFlash.on(_clip)
 	elif _preview is LpcCharacter:
 		if attacking:
 			(_preview as LpcCharacter).action.attack()
@@ -517,7 +516,8 @@ func _update_waterline() -> void:
 
 func set_quest_marker(marker: Array) -> void:
 	quest_marker = marker
-	queue_redraw()
+	_quest_sign = QuestSign.update(_quest_sign, self, marker,
+		func() -> float: return _name_bottom() + label_shift - _name_label.get_minimum_size().y)
 
 
 func _draw() -> void:
@@ -526,9 +526,6 @@ func _draw() -> void:
 	elif swimming:
 		# Ripples on the water line, pulsing; fainter behind the body.
 		_draw_ripples(300.0, 0.7, 0.35)
-	if not quest_marker.is_empty():
-		var font: Font = UiTheme.title_font() if UiTheme.title_font() != null else ThemeDB.fallback_font
-		draw_string(font, Vector2(-6, -70), quest_marker[0], HORIZONTAL_ALIGNMENT_CENTER, 12, UiTheme.size("font_title"), UiTheme.color(quest_marker[1]))
 
 
 ## Two rings that open, one after the other, every [param period] msec.

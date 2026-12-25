@@ -49,7 +49,8 @@ var _reclaim := UiKit.button("DEATH_RECLAIM", func() -> void: death.reclaim_corp
 var player_position := Vector2.ZERO
 var inventory: InventoryState
 var menu := PanelContainer.new()
-var loading := UiKit.label("WORLD_LOADING", "Loading")
+var loading := LoadingScreen.new()
+var extras := HudExtras.new()
 var _bell := UiKit.dynamic_label("Bell")
 var _combat := UiKit.label("HUD_IN_COMBAT", "InCombat")
 
@@ -69,7 +70,7 @@ func setup(unit_state: UnitState, chat_controller: ChatController, battle_contro
 	character_window.setup(state)
 	chat.error.connect(errors.show_message)
 	state.leveled_up.connect(func(level: int) -> void:
-		errors.show_message(tr("HUD_LEVEL_UP").format({"level": level}), "gold"))
+		system_line(tr("HUD_LEVEL_UP").format({"level": level})))
 	state.xp_gained.connect(func(amount: int, source: int) -> void:
 		system_line(tr("HUD_XP_GAINED").format({"amount": amount, "source": tr(Opcodes.XpGainSource.find_key(source))})))
 	battle.bell_warning.connect(func(minutes: int) -> void:
@@ -160,6 +161,8 @@ func _ready() -> void:
 	player_frame.resized.connect(_place_target)
 	_place_target()
 
+	extras.build_frames(self)
+
 	var bottom_right := UiKit.hbox(2)
 	bottom_right.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	bottom_right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -173,6 +176,7 @@ func _ready() -> void:
 
 	for w in [battle_window, character_window, options_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window, quest_window, quest_log_window, vendor_window, help_window, taxi_window]:
 		add_child(w)
+	extras.build_windows(bottom_right)
 	_death_panel.name = "DeathPanel"
 	_death_panel.visible = false
 	_death_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -193,8 +197,6 @@ func _ready() -> void:
 	_death_panel.add_child(death_box)
 	add_child(_death_panel)
 
-	loading.set_anchors_preset(Control.PRESET_CENTER)
-	loading.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	add_child(loading)
 
 	menu.name = "Menu"
@@ -216,6 +218,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	extras.systems = null  # they know each other: neither would be freed
 	IconStore.finish()
 
 
@@ -297,15 +300,21 @@ func system_line(text: String) -> void:
 	chat_frame._on_line({"message_id": 0, "chat_type": ChatController.SYSTEM, "channel_id": 0, "sender": "", "text": text})
 
 
+func is_death_shown() -> bool:
+	return _death_panel.visible
+
+
 func _process(_delta: float) -> void:
 	_update_death_panel()
+	extras.update()
 	if battle != null and not battle.state.is_empty():
 		_bell.text = "%s %s" % [tr("BATTLE_BELL_SHORT"), BattleController.format_countdown(battle.seconds_left())]
 
 
 ## Whether the world should ignore movement keys (typing, menu open).
 func blocks_movement() -> bool:
-	return chat_frame.is_typing() or menu.visible or options_window.visible
+	return chat_frame.is_typing() or menu.visible or options_window.visible or loading.active \
+		or get_viewport().gui_get_focus_owner() is LineEdit
 
 
 func set_in_combat(on: bool) -> void:
@@ -313,10 +322,16 @@ func set_in_combat(on: bool) -> void:
 
 
 func any_window_open() -> bool:
-	for w in [options_window, battle_window, character_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window, quest_window, quest_log_window, vendor_window, help_window, taxi_window]:
-		if w.visible:
-			return true
-	return menu.visible
+	return menu.visible or _top_window() != null
+
+
+## The open window in front of the others, or null.
+func _top_window() -> GameWindow:
+	for i in range(get_child_count() - 1, -1, -1):
+		var w := get_child(i) as GameWindow
+		if w != null and w.visible:
+			return w
+	return null
 
 
 ## Quests and vendors arrive after setup (they need the world connection).
@@ -361,15 +376,16 @@ func setup_spells(state: SpellState, cast_on_target: Callable) -> void:
 func set_target(guid: int) -> void:
 	if spells != null:
 		target_auras.setup(spells, guid)
+		extras.target_cast.follow(spells, guid)
 	target_frame.setup(state, guid)
 
 
 func handle_key(event: InputEvent) -> bool:
 	if event.is_action_pressed("ui_cancel"):
-		for w in [options_window, battle_window, character_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window, quest_window, quest_log_window, vendor_window, help_window, taxi_window]:
-			if w.visible:
-				w.close()
-				return true
+		var top := _top_window()
+		if top != null:
+			top.close()
+			return true
 		menu.visible = not menu.visible
 		return true
 	if chat_frame.is_typing():
@@ -392,9 +408,7 @@ func handle_key(event: InputEvent) -> bool:
 	if event.is_action_pressed("open_quest_log"):
 		quest_log_window.toggle()
 		return true
-	if action_bar.handle_key(event):
-		return true
-	return false
+	return extras.handle_key(event) or action_bar.handle_key(event)
 
 
 func _on_battle_result(f: Dictionary) -> void:

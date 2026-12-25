@@ -4,10 +4,15 @@ extends GameWindow
 ## Saved in user://settings.cfg and applied at once.
 
 const ACTIONS: Array[String] = ["move_up", "move_down", "move_left", "move_right", "open_battle",
-	"open_bags", "open_character", "open_map", "open_spellbook", "open_quest_log", "target_next", "toggle_debug_overlay"]
+	"open_bags", "open_character", "open_map", "open_spellbook", "open_quest_log", "open_talents", "open_friends",
+	"open_professions", "open_achievements", "open_group", "target_next", "toggle_debug_overlay"]
 
 var _waiting_action := ""
 var _key_buttons := {}
+var _checks := {}  # key of the option -> its CheckBox
+
+## An option of yes or no has changed.
+signal toggled(option: String)
 
 
 func _init() -> void:
@@ -19,6 +24,8 @@ func _ready() -> void:
 	super()
 	_add_switch("OPTIONS_FULLSCREEN", "video", "fullscreen")
 	_add_switch("OPTIONS_WEATHER", "video", "weather")
+	_add_switch("OPTIONS_SCREEN_SHAKE", "video", "screen_shake")
+	_add_switch("OPTIONS_HINTS", "ui", "hints")
 	_add_switch("OPTIONS_SOUND", "audio", "enabled")
 	for pair in [["OPTIONS_VOLUME_MASTER", "master"], ["OPTIONS_VOLUME_MUSIC", "music"], ["OPTIONS_VOLUME_SFX", "sfx"], ["OPTIONS_VOLUME_AMBIENCE", "ambience"]]:
 		var row := UiKit.hbox()
@@ -36,7 +43,7 @@ func _ready() -> void:
 		row.add_child(slider)
 		body.add_child(row)
 	var keys := GridContainer.new()
-	keys.columns = 2
+	keys.columns = 4
 	for action in ACTIONS:
 		keys.add_child(UiKit.label("KEY_" + action.to_upper()))
 		var b := UiKit.dynamic_button(_key_name(action), _start_rebind.bind(action))
@@ -50,8 +57,16 @@ func _add_switch(text_key: String, section: String, key: String) -> void:
 	box.name = "Switch_" + key
 	box.text = text_key
 	box.button_pressed = Settings.get_value(section, key)
-	box.toggled.connect(func(on: bool) -> void: _save_option(section, key, on))
+	box.toggled.connect(func(on: bool) -> void:
+		_save_option(section, key, on)
+		toggled.emit(key))
 	body.add_child(box)
+	_checks[key] = box
+
+
+## The hints can also be turned off from their own panel.
+func _on_open() -> void:
+	(_checks["hints"] as CheckBox).set_pressed_no_signal(Settings.get_value("ui", "hints"))
 
 
 func _start_rebind(action: String) -> void:

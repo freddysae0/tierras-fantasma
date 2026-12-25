@@ -34,6 +34,15 @@ static func dynamic_label(node_name: String = "") -> Label:
 	return l
 
 
+## A text that fits in [param width] pixels on one line, ending in "…" if it was longer.
+static func shortened(text: String, font: Font, width: float, font_size: int = UiTheme.size("font")) -> String:
+	if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= width:
+		return text
+	while text != "" and font.get_string_size(text + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+		text = text.left(-1)
+	return text.strip_edges() + "…"
+
+
 ## A number with decimals for the player: in Spanish they go after a comma.
 static func decimal(value: float, digits: int) -> String:
 	return String.num(value, digits).pad_decimals(digits).replace(".", ",")

@@ -7,6 +7,8 @@ extends RefCounted
 signal spellbook_changed
 signal cast_started(spell_id: int, cast_time_ms: int)
 signal cast_ended(spell_id: int, ok: bool)
+## Somebody in sight starts or ends a cast with a bar (also us).
+signal unit_cast_changed(unit_guid: int)
 signal failed(text_key: String)
 ## Instead of failed: the server does not let us attack the target.
 signal attack_refused(text_key: String)
@@ -25,6 +27,7 @@ var known: Array[int] = []
 var cooldown_until := {}  # spell_id -> msec
 var gcd_until := 0
 var casting := {}  # {spell_id, cast_id, ends_at_msec, total_ms}
+var casts := {}  # unit_guid -> the same as casting, for whoever we see
 var auras := {}  # unit_guid -> {slot -> fields + "ends_at"}
 var talents := {}
 var _next_cast := 0
@@ -43,15 +46,20 @@ func _init(world_connection: Transport, own_guid: int) -> void:
 	_dispatcher.state = Opcodes.STATE_IN_WORLD
 	_dispatcher.register(Opcodes.SMSG_SPELLBOOK, _on_spellbook)
 	_dispatcher.register(Opcodes.SMSG_SPELL_START, func(f: Dictionary) -> void:
+		casts[f["caster_guid"]] = {"spell_id": f["spell_id"], "cast_id": f["cast_id"], "total_ms": f["cast_time_ms"],
+			"ends_at_msec": Time.get_ticks_msec() + f["cast_time_ms"]}
+		unit_cast_changed.emit(f["caster_guid"])
 		if f["caster_guid"] == my_guid:
 			casting = {"spell_id": f["spell_id"], "cast_id": f["cast_id"], "total_ms": f["cast_time_ms"],
 				"ends_at_msec": Time.get_ticks_msec() + f["cast_time_ms"]}
 			cast_started.emit(f["spell_id"], f["cast_time_ms"]))
 	_dispatcher.register(Opcodes.SMSG_SPELL_GO, func(f: Dictionary) -> void:
+		_end_cast(f["caster_guid"], f["spell_id"])
 		if f["caster_guid"] == my_guid:
 			casting = {}
 			cast_ended.emit(f["spell_id"], true))
 	_dispatcher.register(Opcodes.SMSG_SPELL_FAILED, func(f: Dictionary) -> void:
+		_end_cast(f["caster_guid"], f["spell_id"])
 		if f["caster_guid"] == my_guid:
 			casting = {}
 			cast_ended.emit(f["spell_id"], false)
@@ -119,9 +127,28 @@ func cooldown_left(spell_id: int) -> float:
 
 
 func cast_progress() -> float:
-	if casting.is_empty() or casting["total_ms"] <= 0:
+	return progress_of(casting)
+
+
+## The cast a unit is on now, or {}. One that never ended (its caster went out
+## of sight) stops counting a moment after its time.
+func cast_of(unit_guid: int) -> Dictionary:
+	var cast: Dictionary = casts.get(unit_guid, {})
+	return cast if not cast.is_empty() and Time.get_ticks_msec() < cast["ends_at_msec"] + 500 else {}
+
+
+## How much of a cast is done, 0 to 1.
+static func progress_of(cast: Dictionary) -> float:
+	if cast.is_empty() or cast["total_ms"] <= 0:
 		return 0.0
-	return clampf(1.0 - float(casting["ends_at_msec"] - Time.get_ticks_msec()) / casting["total_ms"], 0.0, 1.0)
+	return clampf(1.0 - float(cast["ends_at_msec"] - Time.get_ticks_msec()) / cast["total_ms"], 0.0, 1.0)
+
+
+## Another spell can be rejected while this one goes on.
+func _end_cast(unit_guid: int, spell_id: int) -> void:
+	if casts.get(unit_guid, {}).get("spell_id", 0) == spell_id:
+		casts.erase(unit_guid)
+		unit_cast_changed.emit(unit_guid)
 
 
 ## Visible auras of a unit (hidden ones only for ourselves).

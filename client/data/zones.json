@@ -1,0 +1,243 @@
+{
+ "notes": "Generado por tools/protocol/gen.py desde server/data/s17_zones. No lo edites a mano.",
+ "zones": {
+  "1": {
+   "name": "Campos del Desembarco",
+   "min_level": 1,
+   "max_level": 10,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "2": {
+   "name": "Valle de los Fundidores",
+   "min_level": 1,
+   "max_level": 10,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "3": {
+   "name": "Bosques de la Primera Niebla",
+   "min_level": 1,
+   "max_level": 10,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "4": {
+   "name": "Talleres de Alambique",
+   "min_level": 1,
+   "max_level": 10,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "5": {
+   "name": "Valle de las Cadenas Rotas",
+   "min_level": 1,
+   "max_level": 10,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "6": {
+   "name": "Pinares de Buss",
+   "min_level": 1,
+   "max_level": 10,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "7": {
+   "name": "Muelles de la Primera Ciudad",
+   "min_level": 1,
+   "max_level": 10,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "8": {
+   "name": "Cementerios de Último Puerto",
+   "min_level": 1,
+   "max_level": 10,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "11": {
+   "name": "Puerto Borondón",
+   "min_level": 5,
+   "max_level": 10,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "12": {
+   "name": "Hondaveta",
+   "min_level": 5,
+   "max_level": 10,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "13": {
+   "name": "Tír na Ceo",
+   "min_level": 5,
+   "max_level": 10,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "14": {
+   "name": "Alambique",
+   "min_level": 5,
+   "max_level": 10,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "15": {
+   "name": "Gorthul",
+   "min_level": 5,
+   "max_level": 10,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "16": {
+   "name": "Sol Caído",
+   "min_level": 5,
+   "max_level": 10,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "17": {
+   "name": "Las Siete",
+   "min_level": 5,
+   "max_level": 10,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "18": {
+   "name": "Último Puerto",
+   "min_level": 5,
+   "max_level": 10,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "20": {
+   "name": "Marcas del Concilio",
+   "min_level": 9,
+   "max_level": 18,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "22": {
+   "name": "Sierra de la Plata Negra",
+   "min_level": 17,
+   "max_level": 26,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "24": {
+   "name": "Costa de los Calafates",
+   "min_level": 25,
+   "max_level": 33,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "26": {
+   "name": "Bosque de Mag Mell",
+   "min_level": 32,
+   "max_level": 40,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "28": {
+   "name": "Páramos de la Vigilia",
+   "min_level": 38,
+   "max_level": 46,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "29": {
+   "name": "Confín de los Relojes",
+   "min_level": 45,
+   "max_level": 53,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "40": {
+   "name": "Islas del Sudario",
+   "min_level": 51,
+   "max_level": 58,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "21": {
+   "name": "Costas del Juramento",
+   "min_level": 9,
+   "max_level": 18,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "23": {
+   "name": "Marismas de los Remeros",
+   "min_level": 17,
+   "max_level": 26,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "25": {
+   "name": "Estepa de los Tratos",
+   "min_level": 25,
+   "max_level": 33,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "27": {
+   "name": "Bosques de Piedra",
+   "min_level": 32,
+   "max_level": 40,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "31": {
+   "name": "Riberas de Antilia",
+   "min_level": 38,
+   "max_level": 46,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "33": {
+   "name": "Colmillos de Thule",
+   "min_level": 45,
+   "max_level": 53,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "41": {
+   "name": "Arenas del Fin del Mapa",
+   "min_level": 51,
+   "max_level": 58,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "30": {
+   "name": "Tierras Rasgadas",
+   "min_level": 40,
+   "max_level": 50,
+   "owner": "none",
+   "map_id": 0
+  },
+  "32": {
+   "name": "Bosque Partido",
+   "min_level": 46,
+   "max_level": 54,
+   "owner": "none",
+   "map_id": 0
+  },
+  "34": {
+   "name": "Desierto de la Sed",
+   "min_level": 50,
+   "max_level": 58,
+   "owner": "none",
+   "map_id": 0
+  },
+  "36": {
+   "name": "Cima del Velo",
+   "min_level": 56,
+   "max_level": 60,
+   "owner": "none",
+   "map_id": 0
+  }
+ }
+}

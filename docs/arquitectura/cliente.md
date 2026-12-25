@@ -105,7 +105,7 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
 - Nombre: el cliente solo comprueba lo evidente (2 a 12 letras) para avisar antes; **el servidor decide** (único, filtro de palabras) y el cliente enseña su error tal cual.
 
 ### Pantalla de carga
-- Ilustración y un consejo o fragmento de lore. Barra de progreso hasta tener los trozos alrededor del personaje. Si tarda más de lo normal, "Esperando al servidor…".
+- `LoadingScreen` tapa el mundo al entrar y en cada **cambio de mapa** (viaje, mazmorra): nombre del sitio, una frase del mundo (`LOADING_LORE_*`), barra con los trozos listos alrededor y, a los 8 s, el aviso de que es el servidor el que tarda. Se va cuando está pintado el trozo que se pisa. Mientras está, el personaje no se mueve y los carteles esperan. El menú (`Esc`) queda por encima. Falta la ilustración de fondo.
 
 ### En el mundo
 - **Trozos:** el servidor envía cada trozo de 64 × 64 casillas cuando el personaje se acerca. El cliente lo guarda en caché (`user://cache/chunks/<semilla>/<cx>_<cy>.bin`, con su versión) y no lo vuelve a pedir si la versión coincide. Se descargan de pantalla los que quedan lejos.
@@ -138,6 +138,7 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
   - **Predicción:** el cliente se mueve al momento con el mismo código de movimiento que el servidor.
   - **Reconciliación:** el servidor simula esas entradas con su tick, choca contra el terreno real (casillas no transitables y formas de colisión de los objetos) y devuelve la posición buena con la última secuencia procesada. El cliente parte de ella y vuelve a aplicar las entradas que el servidor aún no ha visto; si la diferencia es pequeña, la suaviza en unos fotogramas en vez de saltar. Al resucitar pasa lo mismo: `SMSG_RESURRECTED` trae la posición del servidor antes de aplicar las entradas que aún tiene en cola, así que se trata como una corrección y no como un teletransporte.
   - **Entre tick y tick:** el personaje se dibuja entre sus dos últimas posiciones, un tick por detrás, y avanza en cada fotograma. Lo que se envía y se reconcilia es la posición del tick.
+  - **Empujes:** lo que empuja un jefe llega como más `SMSG_MOVE_ACK` con la última secuencia, también si estás quieto: se aceptan y se suavizan igual que una corrección.
   - **Sin ráfagas:** con 10 entradas sin respuesta (lo que cabe en la cola del servidor) el cliente espera, en vez de acumular más. Y nunca le llegan más de 30 por segundo (`Movement.MaxInputsPerSecond`), contando las que esperaban durante un parón: el servidor descarta las demás sin avisar.
   - **Los demás jugadores** se ven con las posiciones del servidor, **interpoladas** unos 100 ms por detrás, para que se muevan suaves aunque lleguen paquetes con retraso. Cada posición se coloca por su `server_tick`, no por cuándo llega.
   - **El mismo cálculo en los dos lados:** el movimiento (velocidad, colisión, deslizarse por las paredes) se describe una vez en la spec de movimiento y se implementa en C++ y en GDScript. Un archivo de casos compartido (entradas → posiciones esperadas) se ejecuta en los dos lados para demostrar que coinciden.
@@ -169,16 +170,41 @@ Disposición tipo WoW, con arte propio:
 | Errores | Arriba al centro, en rojo | Lo que el servidor rechaza ("Estás demasiado lejos") |
 | Panel de la Brecha | Ventana (`B`) | Cuenta atrás, elegir atacar o defender, resultado y crónica de la última batalla |
 
+### Lo que cuelga de `WorldSystems`
+
+`WorldSystems` crea y cierra los controladores que se añadieron después de la v0.1; `HudExtras` pone sus marcos y ventanas. Un archivo por ventana y por controlador.
+
+| Pieza | Dónde | Qué hace |
+|---|---|---|
+| Seguimiento de misiones (`QuestTracker`) | Bajo el minimapa | Hasta 8 misiones con su progreso en vivo. La cabecera lo pliega; un clic abre el diario. El servidor solo manda el identificador y los contadores: los textos se recuerdan en `user://cache/quests.json` (`QuestTexts`); si faltan, se ve el contador sin nombre |
+| Marcas de misión (`MapMarks`) | Mapa y minimapa | Zona de cada objetivo pendiente (`SMSG_QUEST_AREAS`) y, al completarlo, a quién volver. Flecha en el borde del minimapa hacia lo más cercano. Quien da o recibe misiones lleva su signo: `!` disponible, `?` en curso (gris) y `?` entregable (dorado), también sobre su cabeza |
+| Mapa grande | `M` | Zonas con su rango de nivel, coloreado según el nuestro (`PlacesState.level_token`), lugares conocidos con una forma por tipo, rueda para acercar y arrastre para moverse |
+| Carteles (`Announcer`) | Arriba al centro, bajo los mensajes | Zona, ciudad, pueblo, aldea o mazmorra al entrar, lugar descubierto, nivel nuevo con lo que se gana, logro y lo que dice el jefe. De uno en uno; el jefe pasa delante |
+| Áreas avisadas (`GroundZones`) | Sobre el suelo, bajo los personajes | Las cinco formas de `SMSG_GROUND_ZONE`. El aviso se llena durante `warn_ms`. El peligro lleva borde continuo, rayas y `!`; el sitio seguro, borde a trazos y una marca de visto: se distinguen sin el color |
+| Marco de jefe (`BossFrame`) | Arriba, junto al minimapa | Salud, fase, tiempo y lanzamiento, mientras dura `SMSG_ENCOUNTER`. Lo que dice el jefe llega como un mensaje de chat suyo y sale también en grande |
+| Grupo (`PartyFrames`) | Bajo tu marco | Compañeros; la salud, solo de los que están a la vista (el servidor no manda la de los demás) |
+| Lanzamiento del objetivo (`UnitCastBar`) | Bajo su marco | Hechizo y progreso |
+| Pistas (`Hints`) | Sobre la barra de acciones | Moverse, hablar, atacar y coger botín. Cada una sale cuando hace falta y no vuelve cuando ya se ha hecho. Se apagan en su botón o en Opciones |
+| Ventanas | Teclas o botón "Más…" | Talentos, grupo, amigos, profesiones, logros, comercio, correo y mazmorra. Clic derecho en el marco de un jugador aliado: susurrar, invitar, comerciar, añadir o ignorar |
+
+**Combate (`CombatFx`):** los efectos salen de `client/data/fx.json` (escuela, hechizo o arma → arte de `client/assets/fx`). El número y el impacto de un hechizo que vuela esperan a que llegue. Color del número: rojo lo que recibes, dorado el crítico y, si no, el de su escuela. La cámara solo tiembla con un golpe del 15 % de tu salud o más, y se puede apagar. Al recibir un golpe, el cuerpo se oscurece un instante (también las criaturas): un destello rojo confundía la ropa con la piel.
+
+**Alturas sobre los pies (`OverFeet`):** a qué altura van los números de daño, los avisos de combate, los impactos y los nombres está en un solo archivo, y sigue la escala del cuerpo. El signo de misión (`QuestSign`) va justo encima del nombre.
+
+**Señales para el sonido:** `UnitState.leveled_up` y `level_gained` · `CombatFx.landed` y `big_blow` · `SpellState.cast_started`, `cast_ended` y `unit_cast_changed` · `QuestController.quest_accepted`, `quest_completed` y `quest_rewarded` · `EncounterController.started`, `phase_changed`, `boss_defeated` y `reset` · `PlacesState.zone_changed` y `discovered` · `GroundZones.appeared` · `AchievementController.earned` · `ProfessionController.crafted` y `gathered` · `MailController.unread_changed` · `LoadingScreen.finished`.
+
+**Datos generados:** `tools/protocol/gen.py` saca de los datos del servidor `zones.json`, `talents.json`, `professions.json` y `achievements.json` (y la escuela de cada hechizo en `spells.json`). Si cambian los del servidor, se vuelve a ejecutar.
+
 Nombres sobre los personajes con el color de su relación contigo, tooltips al pasar el ratón y ventanas que se mueven y recuerdan su posición. Las ventanas son opacas y nunca pasan del tamaño de la pantalla: si no caben, se desplazan. La ventana de muerte va siempre encima de las demás, y el menú se coloca debajo de ella sin tocarla.
 
 **Abrir una ventana no para el juego:** los iconos se leen del disco en otro hilo (`IconStore`), porque con el disco en frío cada uno tarda unos 12 ms; el mapa grande solo lee y pinta los trozos que caben en su ventana, también en otro hilo; y una ventana cerrada no se rehace con cada mensaje del servidor.
 
-**Teclas por defecto** (todas se pueden cambiar en Opciones): WASD / flechas moverse (clic en el suelo para ir andando) · `Intro` chat · `B` Brecha · `I` bolsas · `C` personaje · `K` profesiones · `M` mapa · `Tab` siguiente objetivo · `Esc` cerrar ventana o menú · `F3` panel de depuración.
+**Teclas por defecto** (todas se pueden cambiar en Opciones): WASD / flechas moverse (clic en el suelo para ir andando) · `Intro` chat · `B` Brecha · `I` bolsas · `C` personaje · `K` profesiones · `M` mapa · `P` habilidades · `L` diario · `N` talentos · `O` amigos · `Y` logros · `G` grupo · `Tab` siguiente objetivo · `Esc` cerrar ventana o menú · `F3` panel de depuración.
 
 **Design system:** colores, espaciados y tipografías son **tokens** en `ui/theme/tokens.json`, que se convierten en un `Theme` de Godot. Ningún marco escribe un color a mano. El tema de la raíz no atraviesa un `CanvasLayer`: `Hud` se lo da a cada marco y ventana.
 
 ## Opciones del jugador
-Pantalla completa o ventana, escala del píxel (×1 a ×4, automática por defecto), escala de la interfaz, sonido (encendido o apagado), volumen general, de música, de efectos y de ambiente, clima (encendido o apagado), teclas, idioma (solo español al principio). Se guardan en `user://settings.cfg`.
+Pantalla completa o ventana, escala del píxel (×1 a ×4, automática por defecto), escala de la interfaz, sonido (encendido o apagado), volumen general, de música, de efectos y de ambiente, clima (encendido o apagado), temblor de la cámara, pistas para empezar, teclas, idioma (solo español al principio). Se guardan en `user://settings.cfg`.
 
 ## Día, noche y clima
 Todo cuelga de un nodo, `WorldAmbience` (`client/ambience/`), que la pantalla del mundo añade una vez. Solo mira y escucha: no cambia nada del juego. Los datos están en `client/data/ambience.json`.
@@ -216,7 +242,7 @@ Para el curso, los tests y las capturas, sin tocar el juego a mano:
 | Argumento | Qué hace |
 |---|---|
 | `--server=host:puerto` | Servidor al que conectarse (por defecto, el local) |
-| `--mock` | Usa el servidor simulado: todo funciona sin servidor real |
+| `--mock` | Usa el servidor simulado: todo funciona sin servidor real. Decir `jefe` en el chat enseña una pelea con áreas avisadas, y la entrada de la mazmorra está en (60, 60) (`dev/mock_extra.gd`) |
 | `--autologin=cuenta` | Entra solo; la contraseña se lee de la variable de entorno `TF_PASSWORD`, nunca del argumento |
 | `--autochar=Nombre` | Entra al mundo con ese personaje |
 | `--shots=carpeta` | Recorre las pantallas y guarda una captura de cada una |

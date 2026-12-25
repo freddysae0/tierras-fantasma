@@ -13,6 +13,8 @@ var view: WorldView
 var player_position := Vector2.ZERO
 ## Where our body lies while we are a spirit (tiles); INF if it is not in this map.
 var corpse_position := Vector2.INF
+## Quests and quest givers.
+var marks: MapMarks
 var _elapsed := 0.0
 
 
@@ -39,11 +41,60 @@ func _draw() -> void:
 			var t := _terrain_at(floori(player_position.x) + dx, floori(player_position.y) + dy)
 			if t >= 0:
 				draw_rect(Rect2(center + Vector2(dx, dy) * scale, Vector2.ONE * step * scale), TerrainData.color(t))
+	if marks != null:
+		for goal in goals():
+			MapMarks.draw_goal(self, goal["at_px"], goal["radius"] * scale, goal["turn_in"])
 	for dot in dots():
 		UnitDots.draw(self, dot["at"], dot)
+	for giver in givers():
+		MapMarks.draw_sign(self, giver["at"], giver["sign"], giver["color"])
 	draw_circle(center, 2.5, Color.WHITE)
 	draw_string(get_theme_default_font(), Vector2(radius - 3, 11), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.size("font"), UiTheme.color("gold"))
+	var way := goal_mark()
+	if way["shown"]:
+		MapMarks.draw_arrow(self, way["tip"], way["out"], UiTheme.color("gold"))
 	_draw_corpse_mark(center)
+
+
+## The goals of our quests that fit whole inside, with their place in pixels.
+func goals() -> Array[Dictionary]:
+	var inside: Array[Dictionary] = []
+	if marks == null:
+		return inside
+	var radius := size.x / 2.0
+	for goal in marks.goals():
+		var away: Vector2 = (goal["at"] - player_position) * radius / TILES_RADIUS
+		if away.length() + goal["radius"] * radius / TILES_RADIUS <= radius:
+			goal["at_px"] = Vector2(radius, radius) + away
+			inside.append(goal)
+	return inside
+
+
+## The quest givers with a sign that fit inside, with their place in pixels ("at").
+func givers() -> Array[Dictionary]:
+	var inside: Array[Dictionary] = []
+	if marks == null:
+		return inside
+	var radius := size.x / 2.0
+	for giver in marks.givers():
+		var away: Vector2 = (giver["tiles"] - player_position) * radius / TILES_RADIUS
+		if away.length() < radius - 6.0:
+			giver["at"] = Vector2(radius, radius) + away
+			inside.append(giver)
+	return inside
+
+
+## The way to the nearest goal when its area is not drawn whole inside: an
+## arrow on the edge. Nothing if we are already in it.
+func goal_mark() -> Dictionary:
+	var goal := marks.nearest_goal(player_position) if marks != null else {}
+	if goal.is_empty():
+		return {"shown": false}
+	var away: Vector2 = goal["at"] - player_position
+	if away.length() <= goal["radius"] or away.length() + goal["radius"] <= TILES_RADIUS:
+		return {"shown": false}
+	var out := away.normalized()
+	return {"shown": true, "quest_id": goal["quest_id"], "out": out, "tip": Vector2.ONE * size.x / 2.0 + out * (size.x / 2.0 + 4.0)}
 
 
 ## The units that fit inside, with the place of each one in pixels ("at").
@@ -82,11 +133,7 @@ func _draw_corpse_mark(center: Vector2) -> void:
 		draw_rect(part, UiTheme.color("text"))
 	if mark["outside"]:
 		var out := (at - center).normalized()
-		var side := out.orthogonal() * 5.0
-		var tip := center + out * (size.x / 2.0 + 4.0)
-		var arrow := PackedVector2Array([tip, tip - out * 7.0 + side, tip - out * 7.0 - side])
-		draw_polyline(arrow + PackedVector2Array([arrow[0], arrow[1]]), UiTheme.color("window"), 3.0)
-		draw_colored_polygon(arrow, UiTheme.color("text"))
+		MapMarks.draw_arrow(self, center + out * (size.x / 2.0 + 4.0), out, UiTheme.color("text"))
 
 
 func _terrain_at(tx: int, ty: int) -> int:
