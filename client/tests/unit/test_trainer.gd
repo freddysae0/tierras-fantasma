@@ -33,13 +33,13 @@ func after_each() -> void:
 func test_the_trainer_shows_what_it_teaches_and_why_not() -> void:
 	await _open_trainer()
 	assert_eq(_texts(), [
-		"Grito de mesnada · 90 c · aprendido",
-		"Carga · 2 p 50 c · aprendido",
-		"Desjarretar · 4 p 90 c · aprendido",
-		"Golpe de pomo · 8 p 10 c · aprendido",
-		"Postura de baluarte · 12 p 10 c",
-		"Provocar · 16 p 90 c · requiere nivel 13",
-		"Remate · 36 p 10 c · requiere nivel 19",
+		"Grito de mesnada · 90\ue002 · aprendido",
+		"Carga · 2\ue001 50\ue002 · aprendido",
+		"Desjarretar · 4\ue001 90\ue002 · aprendido",
+		"Golpe de pomo · 8\ue001 10\ue002 · aprendido",
+		"Postura de baluarte · 12\ue001 10\ue002",
+		"Provocar · 16\ue001 90\ue002 · requiere nivel 13",
+		"Remate · 36\ue001 10\ue002 · requiere nivel 19",
 	])
 	assert_eq(_rows().map(func(b: Button) -> bool: return b.disabled), [true, true, true, true, false, true, true])
 	assert_eq(UiAudit.audit(get_tree().root).filter(func(p: Dictionary) -> bool: return "TrainerWindow" in str(p["where"])), [])
@@ -53,7 +53,7 @@ func test_learning_a_spell_and_using_it() -> void:
 	await wait_process_frames(4)
 	assert_true(screen.spells.known.has(TO_LEARN))
 	assert_eq(hud.trainer_window._status.text, "TRAINER_BUY_OK")
-	assert_eq(_texts()[4], "Postura de baluarte · 12 p 10 c · aprendido")
+	assert_eq(_texts()[4], "Postura de baluarte · 12\ue001 10\ue002 · aprendido")
 	assert_true(_rows()[4].disabled)
 	assert_eq(screen.economy.money, money - PRICE)
 	hud.trainer_window.close()

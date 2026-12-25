@@ -12,6 +12,10 @@ static var _positions := {}
 
 var title_key := ""
 var body := UiKit.vbox(UiTheme.size("gap"))
+## What is always in sight, under the part that scrolls. Hidden until it is used.
+var footer := UiKit.vbox(UiTheme.size("gap"))
+## The contents scroll from this height on, even with room left on the screen.
+var body_limit := INF
 var _bar := UiKit.hbox()
 var _scroll := ScrollContainer.new()
 var _dragging := false
@@ -44,6 +48,10 @@ func _ready() -> void:
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(body)
 	body.minimum_size_changed.connect(_ask_fit)
+	footer.visible = false
+	box.add_child(footer)
+	footer.minimum_size_changed.connect(_ask_fit)
+	footer.visibility_changed.connect(_ask_fit)
 
 
 func toggle() -> void:
@@ -91,7 +99,9 @@ func _fit() -> void:
 	var screen := get_viewport_rect().size
 	var wanted := body.get_combined_minimum_size()
 	var around := _bar.get_combined_minimum_size().y + UiTheme.size("gap") + get_theme_stylebox("panel").get_minimum_size().y
-	_scroll.custom_minimum_size.y = minf(wanted.y, screen.y - SCREEN_MARGIN * 2 - around)
+	if footer.visible:
+		around += footer.get_combined_minimum_size().y + UiTheme.size("gap")
+	_scroll.custom_minimum_size.y = minf(minf(wanted.y, body_limit), screen.y - SCREEN_MARGIN * 2 - around)
 	reset_size()
 	if _positions.has(name):
 		position = _positions[name]

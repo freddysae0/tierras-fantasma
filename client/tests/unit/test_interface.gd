@@ -65,7 +65,7 @@ func test_every_window_fits_on_the_screen_even_full_of_text() -> void:
 	for window in hud.get_children().filter(func(n: Node) -> bool: return n is GameWindow):
 		window.open()
 		for i in 60:
-			window.body.add_child(UiKit.dynamic_button("Una mercancía con un nombre largo · 12 p 40 c", Callable(self, "_frames")))
+			window.body.add_child(UiKit.dynamic_button("Una mercancía con un nombre largo · 12\ue001 40\ue002", Callable(self, "_frames")))
 		await _frames()
 		assert_true(SCREEN.encloses(window.get_global_rect()), "%s: %s" % [window.name, window.get_global_rect()])
 		assert_almost_eq(window.get_global_rect().get_center().x, 480.0, 1.0, "%s is centred" % window.name)

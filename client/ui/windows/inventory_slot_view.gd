@@ -28,7 +28,7 @@ func show_item(item: Dictionary, inventory: InventoryState) -> void:
 		IconStore.give(_icon_key, _show_icon.bind(_icon_key))
 	_instance = inventory.instance(item["item_guid"]) if not item.is_empty() else {}
 	_broken = not item.is_empty() and inventory.is_broken(item["item_guid"])
-	tooltip_text = _tooltip() if not item.is_empty() else (tr(hint_key) if hint_key != "" else "")
+	tooltip_text = describe(_template, _instance, _broken) if not item.is_empty() else (tr(hint_key) if hint_key != "" else "")
 	queue_redraw()
 
 
@@ -64,24 +64,26 @@ func _draw() -> void:
 		draw_string(font, Vector2(0, size.y - 3), str(_item["count"]), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 3, UiTheme.size("font_small"), Color.WHITE)
 
 
-func _tooltip() -> String:
-	if _template.is_empty():
-		return tr("BAGS_LOADING_ITEM")
-	var lines: Array[String] = [_template["name"]]
-	if int(_template["armor"]) > 0:
-		lines.append(tr("ITEM_ARMOR").format({"value": _template["armor"]}))
-	if int(_template["damage_max"]) > 0:
-		lines.append(tr("ITEM_DAMAGE").format({"min": _template["damage_min"], "max": _template["damage_max"],
-			"speed": UiKit.decimal(int(_template["weapon_speed_ms"]) / 1000.0, 1)}))
-	for s in _template["stats"]:
-		lines.append(tr("ITEM_STAT").format({"value": s["value"], "stat": tr(STAT_KEYS.get(int(s["type"]), "ITEM_STAT_ATTACK"))}))
-	var max_durability := int(_instance.get("max_durability", 0))
+## What there is to know of an item. Also of one we do not carry yet (rewards).
+static func describe(template: Dictionary, instance: Dictionary = {}, broken: bool = false) -> String:
+	var say := func(key: String) -> String: return TranslationServer.translate(key)
+	if template.is_empty():
+		return say.call("BAGS_LOADING_ITEM")
+	var lines: Array[String] = [template["name"]]
+	if int(template["armor"]) > 0:
+		lines.append(say.call("ITEM_ARMOR").format({"value": template["armor"]}))
+	if int(template["damage_max"]) > 0:
+		lines.append(say.call("ITEM_DAMAGE").format({"min": template["damage_min"], "max": template["damage_max"],
+			"speed": UiKit.decimal(int(template["weapon_speed_ms"]) / 1000.0, 1)}))
+	for s in template["stats"]:
+		lines.append(say.call("ITEM_STAT").format({"value": s["value"], "stat": say.call(STAT_KEYS.get(int(s["type"]), "ITEM_STAT_ATTACK"))}))
+	var max_durability := int(instance.get("max_durability", 0))
 	if max_durability > 0:
-		lines.append(tr("ITEM_BROKEN") if _broken else tr("ITEM_DURABILITY").format({"value": _instance["durability"], "max": max_durability}))
-	if int(_template["required_level"]) > 1:
-		lines.append(tr("ITEM_REQUIRED_LEVEL").format({"level": _template["required_level"]}))
-	if String(_template["description"]) != "":
-		lines.append("\"%s\"" % _template["description"])
+		lines.append(say.call("ITEM_BROKEN") if broken else say.call("ITEM_DURABILITY").format({"value": instance["durability"], "max": max_durability}))
+	if int(template["required_level"]) > 1:
+		lines.append(say.call("ITEM_REQUIRED_LEVEL").format({"level": template["required_level"]}))
+	if String(template["description"]) != "":
+		lines.append("\"%s\"" % template["description"])
 	return "
 ".join(lines)
 

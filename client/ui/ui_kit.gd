@@ -94,6 +94,13 @@ static func question(title_key: String, text: String, ok_key: String = "COMMON_A
 	return dialog
 
 
+## The colour of the letters alone: `modulate` would also paint the coins and
+## the icons inside the text.
+static func color_text(control: Control, color: Color) -> void:
+	for state in (["font_color"] if control is Label else ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]):
+		control.add_theme_color_override(state, color)
+
+
 static func vbox(separation: int = 6) -> VBoxContainer:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", separation)
