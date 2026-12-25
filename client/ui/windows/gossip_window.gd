@@ -2,7 +2,11 @@ class_name GossipWindow
 extends GameWindow
 ## What an NPC says and the options it offers (08, gossip menu).
 
+## We go away without choosing anything.
+signal left
+
 var gossip: GossipController
+var _chosen := false
 var _text := UiKit.dynamic_label("Text")
 var _options := UiKit.vbox(2)
 
@@ -24,9 +28,13 @@ func _ready() -> void:
 	_text.custom_minimum_size = Vector2(240, 0)
 	body.add_child(_text)
 	body.add_child(_options)
+	visibility_changed.connect(func() -> void:
+		if not visible and not _chosen:
+			left.emit())
 
 
 func _show(menu: Dictionary) -> void:
+	_chosen = false
 	open()
 	_text.text = text_of(menu["text_key"])
 	for child in _options.get_children():
@@ -40,6 +48,7 @@ func _show(menu: Dictionary) -> void:
 ## The window of the option (vendor, trainer…) takes the place of this one; if
 ## the server answers with another menu, it opens again.
 func _choose(index: int) -> void:
+	_chosen = true
 	close()
 	gossip.select(index)
 

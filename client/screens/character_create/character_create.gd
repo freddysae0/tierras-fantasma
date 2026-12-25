@@ -33,7 +33,9 @@ func _ready() -> void:
 	_build()
 	controller.changed.connect(_refresh)
 	controller.status_changed.connect(func(key: String, is_error: bool) -> void: UiKit.show_status(_status, key, is_error))
-	controller.created.connect(func(_guid: int) -> void: Game.change_screen(SELECT))
+	controller.created.connect(func(_guid: int) -> void:
+		Audio.play("char_create")
+		Game.change_screen(SELECT))
 	_refresh()
 	if await Game.take_shot("character_create"):
 		Game.change_screen(SELECT)
@@ -135,10 +137,16 @@ func _add_races(faction: int, node_name: String, left: float) -> void:
 	var races := GameData.races_of_faction(faction)
 	for i in races.size():
 		var id := int(races[i]["race_id"])
-		var card := RaceCard.new(races[i], controller.set_race.bind(id))
+		var card := RaceCard.new(races[i], _choose_race.bind(id))
 		card.position = Vector2(i % 2 * (RaceCard.SIZE.x + 12.0), 82 + i / 2 * (RaceCard.SIZE.y + 12.0))
 		_race_buttons[id] = card
 		side.add_child(card)
+
+
+func _choose_race(id: int) -> void:
+	if id != controller.race_id:
+		Audio.play("faction_seal" if GameData.faction_of(id) == GameData.FACTION_SEAL else "faction_veil")
+	controller.set_race(id)
 
 
 ## Who they are, on a piece of parchment.

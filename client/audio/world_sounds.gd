@@ -1,74 +1,100 @@
 class_name WorldSounds
 extends RefCounted
-## Turns what the server says into sounds: blows, spells, creatures, loot,
-## quests, levels… It only listens: it never decides whether something has
+## Turns what the server says of a fight into sounds: blows, spells, creatures.
+## What happens to us is in StateSounds, the bosses in BossSounds and the rest in
+## EventSounds. It only listens: it never decides whether something has
 ## happened. Nothing sounds until set_ready(), so entering the world does not
 ## play at once everything that was already so.
 
 ## A blow from further than this (tiles) comes from an arrow.
 const MELEE_RANGE := 3.0
 const HURT_ODDS := 0.4
+const ATTACK_ODDS := 0.25  # a creature shouts in some of its blows
+const PLAYER_ATTACK_ODDS := 0.1  # and a player, us too, in fewer
+const FALL_SECONDS := 0.35  # from the last shout to the ground
 const OURS := 2  # more priority for what has to do with us
 
 ## A boss with a script: starts, changes phase, falls, starts over.
 signal encounter(state: int)
-signal victory
 
 var view: WorldView
 var creatures: CreatureCache
-var inventory: InventoryState
 var sfx: SfxPlayer
 var my_guid := 0
+var states: StateSounds
+var bosses: BossSounds
+## With it, our blows sound like the weapon we carry; without it, like the one
+## that is drawn.
+var inventory: InventoryState
 
 var _dispatcher := PacketDispatcher.new()
 var _ready := false
 var _alive := {}  # guid -> whether it was, the last we knew
 var _casts := {}  # caster guid -> [spell_id, number of its sound]
 var _schools := {}  # spell_id -> the school the damage said
-var _zones := {}  # zone_id -> [msec when it strikes, position]
+var _falling: Array = []  # [second when the body reaches the ground, position]
+var _in_combat := false
+var _told_combat := false  # the last that was heard
 
 
-func _init(world: Transport, world_view: WorldView, creature_cache: CreatureCache, items: InventoryState, player: SfxPlayer, own_guid: int) -> void:
+func _init(world: Transport, world_view: WorldView, creature_cache: CreatureCache, player: SfxPlayer, own_guid: int) -> void:
 	view = world_view
 	creatures = creature_cache
-	inventory = items
 	sfx = player
 	my_guid = own_guid
 	_dispatcher.state = Opcodes.STATE_IN_WORLD
+	states = StateSounds.new(world, view, sfx, my_guid)
+	bosses = BossSounds.new(world, view, sfx)
+	bosses.encounter.connect(encounter.emit)
 	_listen_fight()
-	_listen_rewards()
-	_listen_world()
 	_dispatcher.listen(world)
 
 
 func close() -> void:
 	_dispatcher.close()
+	states.close()
+	bosses.close()
 
 
 func set_ready() -> void:
 	_ready = true
+	states.set_ready()
+	bosses.set_ready()
 
 
-## Every frame: the areas that strike now.
+## Every frame: the zones of the bosses, the bodies that reach the ground
+## and whether we fight. That one waits for the frame because on dying we also
+## leave the combat, and there nobody sheathes the sword.
 func poll() -> void:
-	var now := Time.get_ticks_msec()
-	for id in _zones.keys():
-		if now >= _zones[id][0]:
-			_at("danger_hit", _zones[id][1])
-			_zones.erase(id)
+	bosses.poll()
+	while not _falling.is_empty() and _falling[0][0] <= sfx.now.call():
+		_at("body_fall", _falling.pop_front()[1])
+	if _in_combat != _told_combat:
+		_told_combat = _in_combat
+		if not states.dead:
+			_tell_combat()
+	states.poll()
+
+
+func _tell_combat() -> void:
+	_ours("combat_enter" if _in_combat else "combat_leave")
+	var me: EntityView = view.views.get(my_guid)
+	if me != null and _weapon(me).get("draw", false):
+		_ours("weapon_draw" if _in_combat else "weapon_sheathe")
 
 
 func _listen_fight() -> void:
 	_dispatcher.register(Opcodes.SMSG_DAMAGE_LOG, _on_damage)
 	_dispatcher.register(Opcodes.SMSG_SPELL_START, func(f: Dictionary) -> void:
 		if f["cast_time_ms"] > 0:
-			var id := _by_unit(spell_school(f["spell_id"]) + "_cast", f["caster_guid"])
+			var id := _by_unit(SpellSounds.of(f["spell_id"]).get("cast", spell_school(f["spell_id"]) + "_cast"), f["caster_guid"])
 			_casts[f["caster_guid"]] = [f["spell_id"], id])
 	_dispatcher.register(Opcodes.SMSG_SPELL_GO, _on_spell_go)
 	_dispatcher.register(Opcodes.SMSG_SPELL_FAILED, func(f: Dictionary) -> void:
-		_end_cast(f["caster_guid"], f["spell_id"])
-		if f["caster_guid"] == my_guid and f["reason"] != Opcodes.SpellFailReason.SPELL_FAILED_CANCELLED:
-			_ours("ui_error"))
+		var was_casting := _end_cast(f["caster_guid"], f["spell_id"])
+		if f["caster_guid"] == my_guid:
+			_on_own_failure(f["reason"], was_casting))
+	_dispatcher.register(Opcodes.SMSG_COMBAT_STATE, func(f: Dictionary) -> void: _in_combat = f["in_combat"] == 1)
 	_dispatcher.register(Opcodes.SMSG_ATTACK_SWING_ERROR, func(_f: Dictionary) -> void: _ours("ui_error"))
 	_dispatcher.register(Opcodes.SMSG_UNIT_HEALTH, func(f: Dictionary) -> void:
 		if f["max_health"] > 0:
@@ -78,76 +104,21 @@ func _listen_fight() -> void:
 	_dispatcher.register(Opcodes.SMSG_AI_REACTION, func(f: Dictionary) -> void:
 		if f["reaction"] == Opcodes.AiReaction.AI_REACTION_AGGRO:
 			_voice(f["guid"], "alert", 2))
-	_dispatcher.register(Opcodes.SMSG_PLAYER_DIED, func(_f: Dictionary) -> void: _ours("own_death"))
-	_dispatcher.register(Opcodes.SMSG_RESURRECTED, func(_f: Dictionary) -> void: _ours("resurrect"))
-	_dispatcher.register(Opcodes.SMSG_GROUND_ZONE, func(f: Dictionary) -> void:
-		if f["style"] == Opcodes.GroundStyle.GROUND_SAFE:
-			return
-		var at := Vector2(f["x"], f["y"]) * TerrainData.TILE_PIXELS
-		_at("danger", at)
-		_zones[f["zone_id"]] = [Time.get_ticks_msec() + int(f["warn_ms"]), at])
-	_dispatcher.register(Opcodes.SMSG_GROUND_ZONE_REMOVED, func(f: Dictionary) -> void: _zones.erase(f["zone_id"]))
-	_dispatcher.register(Opcodes.SMSG_ENCOUNTER, func(f: Dictionary) -> void:
-		if f["state"] == Opcodes.EncounterState.ENCOUNTER_START:
-			_ours("boss_start")
-		elif f["state"] == Opcodes.EncounterState.ENCOUNTER_PHASE:
-			_ours("boss_phase")
-		encounter.emit(f["state"]))
 
 
-func _listen_rewards() -> void:
-	_dispatcher.register(Opcodes.SMSG_LOOT_RESPONSE, func(f: Dictionary) -> void:
-		if f["result"] == Opcodes.LootResult.LOOT_OK:
-			_ours("loot_rare" if f["items"].any(func(i: Dictionary) -> bool: return _is_rare(i["entry"])) else "loot_open"))
-	_dispatcher.register(Opcodes.SMSG_LOOT_REMOVED, func(_f: Dictionary) -> void: _ours("loot_item"))
-	_dispatcher.register(Opcodes.SMSG_MONEY_UPDATE, func(f: Dictionary) -> void:
-		if f["delta"] > 0 and f["delta_negative"] == 0:  # paying is no prize
-			_ours("money"))
-	_dispatcher.register(Opcodes.SMSG_QUEST_RESULT, func(f: Dictionary) -> void:
-		if f["result"] == Opcodes.QuestResult.QUEST_RESULT_ACCEPTED:
-			_ours("quest_accept")
-		elif f["result"] == Opcodes.QuestResult.QUEST_RESULT_ABANDONED:
-			_ours("page")
-		else:
-			_ours("ui_error"))
-	for pair in [[Opcodes.SMSG_QUESTUPDATE_PROGRESS, "quest_progress"], [Opcodes.SMSG_QUESTUPDATE_COMPLETE, "quest_ready"],
-			[Opcodes.SMSG_QUESTUPDATE_FAILED, "quest_fail"], [Opcodes.SMSG_QUEST_REWARD, "quest_done"], [Opcodes.SMSG_LEVELUP_INFO, "level_up"]]:
-		_dispatcher.register(pair[0], func(_f: Dictionary) -> void: _ours(pair[1]))
-	_dispatcher.register(Opcodes.SMSG_LEVELUP_VISUAL, func(f: Dictionary) -> void:
-		if f["guid"] != my_guid:
-			_by_unit("level_up", f["guid"]))
-	_dispatcher.register(Opcodes.SMSG_ACHIEVEMENT_EARNED, func(f: Dictionary) -> void:
-		if f["character_guid"] == my_guid:
-			_ours("achievement"))
-	_dispatcher.register(Opcodes.SMSG_GATHER_START, func(f: Dictionary) -> void:
-		var node: EntityView = view.views.get(f["node_guid"])
-		if node != null:
-			_at("gather_" + ("herb" if is_plant(node.fields) else "ore"), node.position))
-	_dispatcher.register(Opcodes.SMSG_CRAFT_START, func(_f: Dictionary) -> void: _ours("craft"))
+## "You cannot" is one thing, and a cast that was going well and is cut, another.
+func _on_own_failure(reason: int, was_casting: bool) -> void:
+	if not was_casting:
+		if reason != Opcodes.SpellFailReason.SPELL_FAILED_CANCELLED:
+			_ours("ui_error")
+	elif reason == Opcodes.SpellFailReason.SPELL_FAILED_INTERRUPTED:
+		_ours("cast_interrupt")
+	elif reason != Opcodes.SpellFailReason.SPELL_FAILED_CASTER_DEAD:
+		_ours("cast_fail")
 
 
-func _listen_world() -> void:
-	_dispatcher.register(Opcodes.SMSG_MESSAGECHAT, func(f: Dictionary) -> void:
-		if f["chat_type"] == Opcodes.ChatMsgType.CHAT_MSG_WHISPER:
-			_ours("ui_message"))
-	_dispatcher.register(Opcodes.SMSG_NEW_MAIL, func(_f: Dictionary) -> void: _ours("ui_message"))
-	_dispatcher.register(Opcodes.SMSG_TELEPORT, func(f: Dictionary) -> void:
-		_zones.clear()
-		_ours("door_heavy" if f["map_id"] != view.map_id else "teleport"))
-	_dispatcher.register(Opcodes.SMSG_TAXI_RESULT, func(f: Dictionary) -> void:
-		if f["result"] == Opcodes.TaxiResult.TAXI_OK:
-			_ours("gallop"))
-	_dispatcher.register(Opcodes.SMSG_BATTLE_BELL_WARNING, func(_f: Dictionary) -> void: _ours("bell_big"))
-	_dispatcher.register(Opcodes.SMSG_BATTLE_RESULT, func(f: Dictionary) -> void:
-		if f["participated"] == 1 and f["won"] == 1:
-			if _ready:
-				victory.emit()
-		else:
-			_ours("bell_big"))
-
-
-## The school of a spell: what the damage of another time said and, if not,
-## what its icon or its class suggest (the messages of casting do not say it).
+## The school of a spell: what the damage of another time said, what its data
+## say or, if not, what its icon or its class suggest.
 func spell_school(spell_id: int) -> String:
 	if _schools.has(spell_id):
 		return _schools[spell_id]
@@ -155,12 +126,9 @@ func spell_school(spell_id: int) -> String:
 	var info := SpellState.info(spell_id)
 	if info.is_empty():
 		return rules["school_unknown"]
+	if rules["school_by_name"].has(info.get("school", "")):
+		return rules["school_by_name"][info["school"]]
 	return rules["school_by_icon"].get(info["icon"], rules["school_by_class"].get(str(int(info["class_id"])), rules["school_unknown"]))
-
-
-static func is_plant(node_fields: Dictionary) -> bool:
-	var art := NodeSprite.art_for(node_fields["template_id"], node_fields["name"])
-	return art.begins_with("node.herb") or art in ["node.cotton", "node.mushroom_ring"]
 
 
 func _on_damage(f: Dictionary) -> void:
@@ -172,24 +140,45 @@ func _on_damage(f: Dictionary) -> void:
 		_schools[spell] = schools[f["school"]]
 	if victim == null:
 		return
+	var ours := _has_to_do(f["attacker_guid"], f["victim_guid"])
+	if SpellSounds.is_in("dots", spell) and states.has_aura(victim.guid, spell):
+		if ours:
+			_by_unit(SpellSounds.data()["dot_schools"].get(spell_school(spell), ""), victim.guid)
+		return
 	var far := attacker != null and attacker.tile_position().distance_to(victim.tile_position()) > MELEE_RANGE
+	var weapon := _weapon(attacker, far)
+	# A player always has something to shoot with; a creature, only if we see it.
+	var shot: String = weapon.get("shot", "arrow_shot" if attacker != null and attacker.fields["type"] == Opcodes.ObjectType.OBJECT_PLAYER else "")
+	far = far and shot != ""
+	var lands: bool = f["hit_result"] not in [Opcodes.AttackHitResult.HIT_MISS, Opcodes.AttackHitResult.HIT_DODGE]
+	var shouted := false
 	if spell == 0 and attacker != null:
-		_by_unit("arrow_shot" if far else "swing", attacker.guid)
+		if far:
+			_by_unit(shot, attacker.guid)
+		elif randf() < _attack_odds(attacker) and _voice(attacker.guid, "attack"):
+			shouted = true
+		elif lands:  # the sound of a miss already has its air
+			_by_unit(weapon["swing"], attacker.guid)
 	var sound := ""
 	match f["hit_result"]:
-		Opcodes.AttackHitResult.HIT_MISS, Opcodes.AttackHitResult.HIT_DODGE: pass
+		Opcodes.AttackHitResult.HIT_MISS: sound = "arrow_miss" if far else "miss"
+		Opcodes.AttackHitResult.HIT_DODGE: sound = "dodge"
 		Opcodes.AttackHitResult.HIT_PARRY: sound = "parry"
 		Opcodes.AttackHitResult.HIT_BLOCK: sound = "block"
-		_: sound = _blow(f, far, victim)
-	if sound == "":
-		return
-	var extra := 0 if _has_to_do(f["attacker_guid"], f["victim_guid"]) else -1
-	_by_unit(sound, victim.guid, extra)
-	if f["amount"] > 0 and sound not in ["parry", "block"] and randf() < HURT_ODDS:
+		_: sound = _blow(f, weapon, far, victim)
+	_by_unit(sound, victim.guid, 0 if ours else -1)
+	if f["amount"] > 0 and not shouted and sound not in ["parry", "block"] and randf() < HURT_ODDS:
 		_voice(victim.guid, "hurt")
 
 
-func _blow(f: Dictionary, far: bool, victim: EntityView) -> String:
+func _attack_odds(e: EntityView) -> float:
+	return PLAYER_ATTACK_ODDS if e.fields["type"] == Opcodes.ObjectType.OBJECT_PLAYER else ATTACK_ODDS
+
+
+func _blow(f: Dictionary, weapon: Dictionary, far: bool, victim: EntityView) -> String:
+	var own := SpellSounds.of(f["spell_id"])
+	if own.has("hit"):
+		return own["hit"]
 	var school: String = spell_school(f["spell_id"]) if f["spell_id"] != 0 else "physical"
 	if school != "physical":
 		return school + "_hit"
@@ -197,67 +186,78 @@ func _blow(f: Dictionary, far: bool, victim: EntityView) -> String:
 		return "hit_crit"
 	if far:
 		return "arrow_hit"
-	if f["spell_id"] != 0:
-		return "hit_blunt"
-	return "hit_armor" if victim.fields["type"] in [Opcodes.ObjectType.OBJECT_PLAYER, Opcodes.ObjectType.OBJECT_NPC] else "hit_flesh"
+	return UnitBlow.hit(weapon, victim.fields, _template(victim))
+
+
+## What a unit fights with; claws, if we do not see who it is.
+func _weapon(e: EntityView, far: bool = false) -> Dictionary:
+	if e == null:
+		return SoundBank.rules()["weapons"]["claw"]
+	return UnitBlow.weapon_of(e.fields, _template(e), inventory if e.guid == my_guid else null, far)
+
+
+func _template(e: EntityView) -> Dictionary:
+	return creatures.templates.get(e.fields["template_id"], {})
 
 
 func _on_spell_go(f: Dictionary) -> void:
 	_end_cast(f["caster_guid"], f["spell_id"])
+	var caster: EntityView = view.views.get(f["caster_guid"])
+	if caster == null or SpellSounds.is_by_itself(f, caster):
+		return
 	var info := SpellState.info(f["spell_id"])
-	var school := spell_school(f["spell_id"])
 	var bow: bool = info.get("target_type", "") == "ENEMY" and float(info.get("range", 0.0)) > MELEE_RANGE and int(info.get("class_id", 0)) == int(SoundBank.rules()["bow_class"])
-	_by_unit("arrow_shot" if bow else school + "_go", f["caster_guid"])
-	if info.get("target_type", "") in ["ALLY", "DEAD_ALLY"]:
-		for target in f["targets"]:
-			_by_unit("heal", target["guid"])
+	var usual: String = _weapon(caster, true).get("shot", "arrow_shot") if bow else spell_school(f["spell_id"]) + "_go"
+	_by_unit(SpellSounds.of(f["spell_id"]).get("go", usual), caster.guid)
 
 
-func _end_cast(caster: int, spell_id: int) -> void:
-	if _casts.has(caster) and _casts[caster][0] == spell_id:
-		sfx.stop(_casts[caster][1])
-		_casts.erase(caster)
+## Whether that is what it was casting: another spell can be refused meanwhile.
+func _end_cast(caster: int, spell_id: int) -> bool:
+	if not _casts.has(caster) or _casts[caster][0] != spell_id:
+		return false
+	sfx.stop(_casts[caster][1])
+	_casts.erase(caster)
+	return true
 
 
 ## Someone falls only if we had seen them standing.
 func _set_alive(guid: int, alive: bool) -> void:
 	if not alive and _alive.get(guid, false) and guid != my_guid:
 		_voice(guid, "death", 2)
+		var e: EntityView = view.views.get(guid)
+		if e != null and UnitVoice.has_steps(UnitVoice.art_of(e.fields, _template(e))):  # a ghost or a crow weigh nothing
+			_falling.append([sfx.now.call() + FALL_SECONDS, e.position])
 	_alive[guid] = alive
-
-
-func _is_rare(entry: int) -> bool:
-	return int(inventory.templates.get(entry, {}).get("quality", 0)) >= 3
 
 
 func _has_to_do(a: int, b: int) -> bool:
 	return a == my_guid or b == my_guid
 
 
-## What a creature or a player says.
-func _voice(guid: int, what: String, extra_priority: int = 0) -> void:
+## What a creature or a player says. Not all of them say everything: false if
+## this one is silent.
+func _voice(guid: int, what: String, extra_priority: int = 0) -> bool:
 	var e: EntityView = view.views.get(guid)
 	if e == null or not _ready:
-		return
-	var voice := UnitVoice.of(e.fields, creatures.templates.get(e.fields["template_id"], {}))
-	if voice[0] != "":
-		sfx.play("%s_%s" % [voice[0], what], e.position, 0.0, voice[1], extra_priority)
+		return false
+	var line := UnitVoice.line(e.fields, _template(e), what)
+	return line != "" and sfx.play(line, e.position, 0.0, 1.0, extra_priority) != 0
 
 
 ## Where a unit is. Others sound a bit lower than us.
 func _by_unit(sound: String, guid: int, extra_priority: int = 0) -> int:
 	var e: EntityView = view.views.get(guid)
-	if e == null or not _ready:
+	if e == null or not _ready or sound == "":
 		return 0
 	var ours := guid == my_guid
 	return sfx.play(sound, e.position, 0.0 if ours else float(SoundBank.rules()["others_db"]) * 0.5, 1.0, extra_priority + (OURS if ours else 0))
 
 
 func _at(sound: String, position: Vector2) -> void:
-	if _ready:
+	if _ready and sound != "":
 		sfx.play(sound, position)
 
 
 func _ours(sound: String) -> void:
-	if _ready:
+	if _ready and sound != "":
 		sfx.play(sound)

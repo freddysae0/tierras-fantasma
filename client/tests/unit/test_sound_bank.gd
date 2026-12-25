@@ -1,7 +1,7 @@
 extends GutTest
 ## S6 (juego-completo.md): the files of the sound, their rules and their names.
 
-const SURFACES := ["grass", "dirt", "sand", "stone", "wood", "snow", "mud", "water", "metal", "flesh"]
+const SURFACES := ["grass", "dirt", "sand", "stone", "wood", "snow", "mud", "water", "metal", "flesh", "leaves", "bone", "ice", "parchment"]
 
 
 func test_every_file_of_the_manifest_loads_and_lasts_what_it_says() -> void:
@@ -66,8 +66,24 @@ func test_every_sound_the_code_asks_for_exists() -> void:
 			var sound := found.get_string(1)
 			asked += 1
 			assert_true(sound.ends_with("_") or not SoundBank.takes(sound).is_empty(), "%s in %s" % [sound, path])
-	assert_gt(asked, 15)
-	for sound: String in UiSounds.WINDOWS.values() + ["hit_crit", "hit_armor", "hit_flesh", "hit_blunt", "parry", "block", "arrow_shot", "arrow_hit",
+	# In these, also the names of an "a if … else b".
+	call = RegEx.create_from_string("(?:_ours|_at|_by_unit|_finished|_npc_says|_click|play|emit)\\((.*)\\)")
+	var quoted := RegEx.create_from_string("(?<!\\[)\"(\\w+)\"(?!\\])")
+	for path in ["res://audio/event_sounds.gd", "res://audio/footsteps.gd", "res://audio/ui_sounds.gd", "res://audio/stray_sounds.gd", "res://ambience/world_ambience.gd",
+			"res://ui/hud/chat_frame.gd", "res://ui/windows/inventory_slot_view.gd", "res://screens/login/login_screen.gd",
+			"res://screens/character_create/character_create.gd", "res://screens/character_select/character_select.gd"]:
+		for found in call.search_all(FileAccess.get_file_as_string(path)):
+			for literal in quoted.search_all(found.get_string(1)):
+				var sound := literal.get_string(1)
+				asked += 1
+				assert_true(sound.ends_with("_") or not SoundBank.takes(sound).is_empty(), "%s in %s" % [sound, path])
+	assert_gt(asked, 40)
+	var listed: Array = UiSounds.WINDOW_SOUNDS + EventSounds.LOOT_BY_QUALITY + WorldAmbience.CROWD.values()
+	for windows: Array in SoundBank.rules()["windows"].values():
+		listed += windows.filter(func(sound: String) -> bool: return sound != "")
+	for list in ["equip", "use", "craft", "steps_by_art"]:
+		listed += SoundBank.rules()[list].values()
+	for sound: String in listed + ["hit_crit", "hit_armor", "hit_flesh", "hit_blunt", "parry", "block", "arrow_shot", "arrow_hit",
 			"gather_herb", "gather_ore", "quest_progress", "quest_ready", "quest_fail", "quest_done", "level_up", "boss_start", "boss_phase"]:
 		assert_false(SoundBank.takes(sound).is_empty(), sound)
 
@@ -87,13 +103,13 @@ func test_the_longest_rule_wins() -> void:
 
 func test_creatures_and_people_have_their_voice() -> void:
 	var creature := {"type": Opcodes.ObjectType.OBJECT_CREATURE, "template_id": 900000, "race_id": 0, "body_type": 0}
-	assert_eq(UnitVoice.of(creature, {"sprite_key": "mob.wolf@white"})[0], "canine")
-	assert_eq(UnitVoice.of(creature, {"sprite_key": "creature/bandit"})[0], "human")
-	assert_eq(UnitVoice.of(creature, {"sprite_key": "mob.bone_dragon"})[0], "dragon", "not in the list yet: by its name")
-	assert_eq(UnitVoice.of(creature, {"sprite_key": "mob.never_seen"})[0], SoundBank.rules()["voice_default"])
+	assert_eq(UnitVoice.of(creature, {"sprite_key": "mob.wolf@white"}), "wolf")
+	assert_eq(UnitVoice.of(creature, {"sprite_key": "creature/bandit"}), "highwayman")
+	assert_eq(UnitVoice.of(creature, {"sprite_key": "mob.bone_dragon"}), "lindworm", "not in the list yet: by its name")
+	assert_eq(UnitVoice.of(creature, {"sprite_key": "mob.never_seen"}), SoundBank.rules()["voice_default"])
 	var orc := {"type": Opcodes.ObjectType.OBJECT_PLAYER, "template_id": 0, "race_id": 5, "body_type": 0}
 	var woman := orc.duplicate()
 	woman["body_type"] = 1
-	assert_lt(UnitVoice.of(orc, {})[1], 1.0, "lower than a human")
-	assert_gt(UnitVoice.of(woman, {})[1], UnitVoice.of(orc, {})[1])
-	assert_eq(UnitVoice.of({"type": Opcodes.ObjectType.OBJECT_GAMEOBJECT}, {})[0], "", "a plant says nothing")
+	assert_eq(UnitVoice.of(orc, {}), "orc_m")
+	assert_eq(UnitVoice.of(woman, {}), "orc_f")
+	assert_eq(UnitVoice.of({"type": Opcodes.ObjectType.OBJECT_GAMEOBJECT}, {}), "", "a plant says nothing")

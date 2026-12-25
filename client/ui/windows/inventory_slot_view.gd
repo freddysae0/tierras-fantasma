@@ -168,6 +168,7 @@ func _get_drag_data(_at: Vector2) -> Variant:
 	preview.size = icon_rect().size
 	set_drag_preview(preview)
 	_dragging = true
+	Audio.play("item_pick")
 	return {"from": address}
 
 
@@ -176,6 +177,9 @@ func _can_drop_data(_at: Vector2, data: Variant) -> bool:
 
 
 func _drop_data(_at: Vector2, data: Variant) -> void:
+	var was_worn: bool = data["from"].x == 0 and data["from"].y < SHAPES.size()
+	if not _is_worn() and not was_worn:  # putting it on or off has its own sound
+		Audio.play("item_drop")
 	if Input.is_key_pressed(KEY_SHIFT) and int(window.inventory.item_at(data["from"].x, data["from"].y).get("count", 1)) > 1:
 		var count := int(window.inventory.item_at(data["from"].x, data["from"].y)["count"]) / 2
 		window.inventory.split(data["from"], address, count)

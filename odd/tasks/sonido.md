@@ -14,19 +14,24 @@ S4. "Quiero varias versiones por sonido. Y yo te voy a decir cuál me gusta."
 S5. Observabilidad: no aplica; es una herramienta de contenido y no cambia nada en los servidores.
 
 ## Tasks
-- T1 | S1-S2 | Catálogo, prompts, herramienta y página · principal | en curso | commit: —
-- T2 | S3-S4 | `interfaz` y `recompensas` · escritor | pendiente | commit: —
-- T3 | S3-S4 | `movimiento` y `oficios` · escritor | pendiente | commit: —
-- T4 | S3-S4 | `armas` y `clases_a` · escritor | pendiente | commit: —
-- T5 | S3-S4 | `magia` y `clases_b` · escritor | pendiente | commit: —
-- T6 | S3-S4 | `bestias` · escritor | pendiente | commit: —
-- T7 | S3-S4 | `monstruos` · escritor | pendiente | commit: —
-- T8 | S3-S4 | `jefes` y `brechas` · escritor | pendiente | commit: —
-- T9 | S3-S4 | `voces` y `ambientes` · escritor | pendiente | commit: —
-- T10 | S4 | Meter en el juego lo que elija Freddy, con sus tomas · principal | esperando a que elija | commit: —
+- T1 | S1-S2 | Catálogo, prompts, herramienta y página · principal | hecha | commit: 3540cd5
+- T2 | S3-S4 | `interfaz` y `recompensas` · escritor | hecha | commit: 8e05ca9
+- T3 | S3-S4 | `movimiento` y `oficios` · escritor | hecha | commit: c74f365
+- T4 | S3-S4 | `armas` y `clases_a` · escritor | hecha | commit: c1ac315
+- T5 | S3-S4 | `magia` y `clases_b` · escritor | hecha | commit: d9c0b73
+- T6 | S3-S4 | `bestias` · escritor | hecha | commit: 437a2df
+- T7 | S3-S4 | `monstruos` · escritor | hecha | commit: f6933d7
+- T8 | S3-S4 | `jefes` y `brechas` · escritor | hecha | commit: c0bdbf6
+- T9 | S3-S4 | `voces` y `ambientes` · escritor | hecha | commit: 31e382f
+- T10 | S4 | Versiones elegidas al juego: `chosen.py`, `picks.txt`, 1.050 archivos · principal | hecha | commit: 5d54ae1 y el de los audios
+- T10a | S4 | Conectar combate, hechizos, jefes y voces de razas (`world_sounds.gd`, `spell_sounds.gd`, `state_sounds.gd`, `boss_sounds.gd`, `unit_blow.gd`) · escritor | escrita a medias, SIN PROBAR | commit: —
+- T10b | S4 | Conectar interfaz, premios, oficios, movimiento, Brechas, PNJ, vida suelta y fondos nuevos (`event_sounds.gd`, `ui_sounds.gd`, `stray_sounds.gd`) · escritor | escrita a medias, SIN PROBAR | commit: —
+- T11 | S4 | Pasar los tests del cliente, retirar las voces `human_*`, `goblin_*` y `undead_*` sin sexo, y escucharlo en el juego · principal | pendiente | commit: —
 
 ## Log
 L1. Petición original, palabra por palabra: "Hola, tu trabajo va a ser encargarte de todo el sonido del juego. Vamos a listar absolutamente todo el sonido que necesitamos. Tanto SFX como temas de canciones. Los temas de canciones los vamos a generar con Sonnet. Así que para cada tema de canción necesito el prompt que lo vamos a pasar a Sonnet. No es Sonnet, es SUNO Y pues lista todos los SFX y lo vas a ir CREANDO orquestando con SUBagenteS. Quiero varias versiones por sonido. Y yo te voy a decir cuál me gusta."
 L2. Ya había un sintetizador y una primera tanda en `tools/audio/` (juego-completo, T6). Se parte de `jc/integracion` y se aprovecha: la versión actual sale en la página junto a las nuevas.
 L3. La música pasa a hacerse con Suno porque lo pide el autor (L1). Es la excepción a "todo el audio se genera en el repo"; mientras no haya tema de Suno, suena la pieza actual.
 L4. Los subagentes no oyen: comprueban con medidas y espectros. Quien juzga cómo suena es Freddy.
+L5. 2026-12-25, Freddy: "Confío en ti plenamente para que elijas el mejor. Y lo uses." Claude elige en `picks.txt`; lo que Freddy marca en la página (`choices.json`) manda.
+L6. Godot no se lanza sobre la copia de F: (tarda más de una hora). Se prueba en una copia en el SSD con `client/build/sonido/probar.sh`, que está fuera de git.

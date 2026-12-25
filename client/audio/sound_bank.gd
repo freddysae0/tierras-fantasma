@@ -34,6 +34,12 @@ static func seconds(id: String) -> float:
 	return files().get(id, {}).get("seconds", 0.0)
 
 
+## Whether there is such an effect, for what may well not exist (the shout of
+## a creature that has none): asking does not count as missing.
+static func has(sound: String) -> bool:
+	return files().has("sfx/%s_1" % sound)
+
+
 ## The takes of an effect, as ids of files(); empty if there is no such sound.
 static func takes(sound: String) -> Array:
 	if not _takes.has(sound):

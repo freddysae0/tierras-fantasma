@@ -61,7 +61,7 @@ func _on_characters(characters: Array, last_guid: int) -> void:
 	_select({})
 	var preselect := {}
 	for c in characters:
-		var b := UiKit.dynamic_button(_row_text(c), _select.bind(c))
+		var b := UiKit.dynamic_button(_row_text(c), _pick.bind(c))
 		b.name = "Char%d" % c["guid"]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.toggle_mode = true
@@ -111,6 +111,12 @@ func _row_text(c: Dictionary) -> String:
 	return text
 
 
+func _pick(c: Dictionary) -> void:
+	if c != _selected:
+		Audio.play("char_select")
+	_select(c)
+
+
 func _select(c: Dictionary) -> void:
 	_selected = c
 	for b in _list.get_children():
@@ -128,6 +134,7 @@ func _select(c: Dictionary) -> void:
 
 
 func _on_entered_world(character: Dictionary, position: Dictionary) -> void:
+	Audio.play("enter_world")
 	Game.start_world_backlog()
 	Game.session["character"] = character
 	Game.session["position"] = position

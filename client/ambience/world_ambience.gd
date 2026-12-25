@@ -12,6 +12,10 @@ const WATER_TILES := 12  # how far away the sea is heard
 const BREACH_HOURS := 6  # the bells of the Breaches: 0, 6, 12 and 18
 const BREACH_STROKES := 4
 const STROKE_SECONDS := 2.6
+## The result of a battle may come a moment before our clock gives the hour.
+const BATTLE_WAIT := 2.0
+## How the people of a city take the result.
+const CROWD := {"battle_won": "crowd_cheer", "battle_lost": "crowd_gasp"}
 
 var view: WorldView
 var battle: BattleController
@@ -23,13 +27,16 @@ var day_night := DayNight.new()
 var weather_view := WeatherView.new()
 var life := SmallLife.new()
 var sounds: WorldSounds
+var events: EventSounds
 var footsteps: Footsteps
+var stray := StraySounds.new(Audio.sfx)
 
 var zone_id := 0
 var dungeon_id := 0
 var in_boss_fight := false
 var weather := {"kind": "clear", "strength": 0.0}
 var near_inn := false
+var _arrived := false  # false until we have looked around after entering or being moved
 var water := 0.0  # how much water there is around, 0 to 1
 
 var _dispatcher := PacketDispatcher.new()
@@ -38,6 +45,7 @@ var _heard_objects := {}
 var _map_id := -1
 var _until_look := 0.0
 var _last_hour := -1
+var _was_night := false
 var _strokes: Array = []  # [seconds left, sound]
 var _last_turn := 0  # of the lightning
 var _thunder: Array = []  # [seconds left, how far, 0 to 1]
@@ -50,9 +58,11 @@ func _init(world: Transport, world_view: WorldView, controller: WorldController,
 	battle = battle_controller
 	death = death_controller
 	my_guid = own_guid
-	sounds = WorldSounds.new(world, view, creatures, items, Audio.sfx, my_guid)
+	sounds = WorldSounds.new(world, view, creatures, Audio.sfx, my_guid)
+	events = EventSounds.new(world, view, items, Audio.sfx, my_guid)
 	sounds.encounter.connect(_on_encounter)
-	sounds.victory.connect(func() -> void: Audio.music.play_once("victory"))
+	events.battle_told.connect(_after_the_bell)
+	events.victory.connect(_after_the_bell.bind("victory"))
 	footsteps = Footsteps.new(view, creatures, Audio.sfx, life)
 	battle.state_changed.connect(func() -> void: clock.hear_server(battle.state))
 	controller.chunk_ready.connect(_on_chunk)
@@ -65,6 +75,7 @@ func _init(world: Transport, world_view: WorldView, controller: WorldController,
 	_dispatcher.register(Opcodes.SMSG_DUNGEON_STATE, func(f: Dictionary) -> void:
 		dungeon_id = f["dungeon_id"]
 		_until_look = 0.0)
+	_dispatcher.register(Opcodes.SMSG_TELEPORT, func(_f: Dictionary) -> void: _arrived = false)
 	_dispatcher.listen(world)
 	add_child(day_night)
 	add_child(weather_view)
@@ -76,6 +87,7 @@ func _init(world: Transport, world_view: WorldView, controller: WorldController,
 func _exit_tree() -> void:
 	_dispatcher.close()
 	sounds.close()
+	events.close()
 	Audio.sfx.stop_all()
 	Audio.menu()
 
@@ -97,12 +109,16 @@ func _process(delta: float) -> void:
 	_update_light()
 	_update_life(eye)
 	_ring_bells(delta)
+	_greet_the_sun()
+	if events.is_ready():
+		stray.poll(delta, _now(), eye)
 	_until_look -= delta
 	if _until_look <= 0.0:
 		_until_look = LOOK_SECONDS
 		_look_around(me)
 		if view.chunk_built_at(me.tile_position()):
 			sounds.set_ready()
+			events.set_ready()
 	sounds.poll()
 
 
@@ -110,6 +126,7 @@ func _on_map_changed() -> void:
 	if _map_id >= 0:
 		in_boss_fight = false
 	_map_id = view.map_id
+	stray.rest()
 	_until_look = 0.0
 	_update_light()
 	day_night.jump()
@@ -177,12 +194,19 @@ func _look_around(me: EntityView) -> void:
 	places.sort_custom(func(a: Array, b: Array) -> bool: return a[2] < b[2])
 	if inn != near_inn:
 		near_inn = inn
-		Audio.play("door_open" if inn else "door_close")
-	var chosen := choose({"zone_id": zone_id, "dungeon_id": dungeon_id, "indoors": is_indoors(), "ghost": death.state == DeathController.State.GHOST,
-		"night": DayNight.is_night(clock.hour()), "near_inn": near_inn, "water": water, "weather": weather, "boss": in_boss_fight})
+		if _arrived:  # appearing next to an inn is not going through its door
+			Audio.play("door_open" if inn else "door_close")
+	_arrived = view.chunk_built_at(me.tile_position())
+	var chosen := choose(_now())
 	Audio.music.want(chosen["music"], chosen["urgent"])
 	Audio.layers.want(chosen["ambience"])
 	Audio.layers.want_places(places)
+
+
+## Where we are and how things are there.
+func _now() -> Dictionary:
+	return {"zone_id": zone_id, "dungeon_id": dungeon_id, "indoors": is_indoors(), "ghost": death.state == DeathController.State.GHOST,
+		"night": DayNight.is_night(clock.hour()), "near_inn": near_inn, "water": water, "weather": weather, "boss": in_boss_fight}
 
 
 ## What music and which background fit: {music, urgent, ambience}. A boss
@@ -245,16 +269,47 @@ func _ring_bells(delta: float) -> void:
 	if hour != _last_hour:
 		if _last_hour >= 0 and not is_indoors():
 			if hour % BREACH_HOURS == 0:
-				for i in BREACH_STROKES:
-					_strokes.append([i * STROKE_SECONDS, "bell_big"])
+				_ring_breaches()
 			elif AmbienceData.zone(zone_id).get("bells", false):
 				_strokes.append([0.0, "bell_small"])
 		_last_hour = hour
 	for stroke in _strokes.duplicate():
 		stroke[0] -= delta
 		if stroke[0] <= 0.0:
-			Audio.play(stroke[1])
+			if stroke[1] == "victory":
+				Audio.music.play_once("victory")
+			else:
+				Audio.play(stroke[1])
 			_strokes.erase(stroke)
+
+
+## The battles begin: the bell and, under it, the Veil that tears. What was
+## waiting to be told waits for the last stroke.
+func _ring_breaches() -> void:
+	for waiting in _strokes:
+		waiting[0] += BREACH_STROKES * STROKE_SECONDS
+	for i in BREACH_STROKES:
+		_strokes.append([i * STROKE_SECONDS, "bell_big"])
+	_strokes.append([STROKE_SECONDS / 2.0, "breach_open"])
+
+
+## How a battle went, one thing after another and none over the bell.
+func _after_the_bell(sound: String) -> void:
+	var start := BATTLE_WAIT
+	for stroke in _strokes:
+		var takes := SoundBank.takes(stroke[1])
+		start = maxf(start, stroke[0] + (0.0 if takes.is_empty() else SoundBank.seconds(takes[0])))
+	_strokes.append([start, sound])
+	if CROWD.has(sound) and AmbienceData.zone(zone_id).get("bells", false) and not is_indoors():
+		_after_the_bell(CROWD[sound])
+
+
+## Dawn and dusk, for who sees them.
+func _greet_the_sun() -> void:
+	var night := DayNight.is_night(clock.hour())
+	if night != _was_night and events.is_ready() and not is_indoors():
+		Audio.play("night_fall" if night else "day_break")
+	_was_night = night
 
 
 func _on_chunks_announced(_map: int, wanted: Array) -> void:

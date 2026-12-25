@@ -50,13 +50,13 @@ func test_it_does_not_repeat_itself() -> void:
 
 
 func test_the_same_sound_does_not_pile_up() -> void:
-	assert_gt(sfx.play("canine_alert", Vector2.ZERO), 0)
+	assert_gt(sfx.play("wolf_alert", Vector2.ZERO), 0)
 	time += 0.05
-	assert_eq(sfx.play("canine_alert", Vector2.ZERO), 0, "too soon")
+	assert_eq(sfx.play("wolf_alert", Vector2.ZERO), 0, "too soon")
 	for i in 6:
 		time += 0.1
-		sfx.play("canine_alert", Vector2.ZERO)
-	assert_eq(sfx.playing("canine_alert"), 3, "a pack is not thirty wolves")
+		sfx.play("wolf_alert", Vector2.ZERO)
+	assert_eq(sfx.playing("wolf_alert"), 3, "a pack is not thirty wolves")
 
 
 func test_the_important_goes_first() -> void:
