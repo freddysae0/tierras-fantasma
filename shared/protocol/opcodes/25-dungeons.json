@@ -1,0 +1,60 @@
+{
+  "system": "25 · Mazmorras (docs/sistemas/25-mazmorras.md)",
+  "range": ["0x1900", "0x19FF"],
+  "enums": {
+    "DungeonResult": {"type": "u8", "doc": "Por qué no se puede entrar en una mazmorra.", "values": ["DUNGEON_OK", "DUNGEON_TOO_FAR", "DUNGEON_LEVEL_TOO_LOW", "DUNGEON_FULL", "DUNGEON_IN_COMBAT", "DUNGEON_DEAD", "DUNGEON_TOO_MANY", "DUNGEON_NOT_AVAILABLE"]}
+  },
+  "opcodes": [
+    {
+      "opcode": "0x1901", "name": "SMSG_DUNGEON_OFFER", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        {"name": "dungeon_id", "type": "u32"},
+        {"name": "name", "type": "string"},
+        {"name": "description", "type": "string"},
+        {"name": "min_level", "type": "u8"},
+        {"name": "max_level", "type": "u8"},
+        {"name": "players_inside", "type": "u8"},
+        {"name": "bosses_killed", "type": "u8"},
+        {"name": "bosses_total", "type": "u8"}
+      ],
+      "doc": "El personaje está en la entrada de una mazmorra: el cliente ofrece entrar. dungeon_id 0: ya no está en ella."
+    },
+    {
+      "opcode": "0x1902", "name": "CMSG_DUNGEON_ENTER", "direction": "client_to_server", "state": "in_world",
+      "fields": [
+        {"name": "dungeon_id", "type": "u32"}
+      ],
+      "doc": "Entrar en la copia de su grupo (o en la suya). Con DUNGEON_OK llega un SMSG_TELEPORT."
+    },
+    {
+      "opcode": "0x1903", "name": "CMSG_DUNGEON_LEAVE", "direction": "client_to_server", "state": "in_world",
+      "fields": [],
+      "doc": "Salir a la entrada. No se puede en combate."
+    },
+    {
+      "opcode": "0x1904", "name": "CMSG_DUNGEON_RESET", "direction": "client_to_server", "state": "in_world",
+      "fields": [
+        {"name": "dungeon_id", "type": "u32"}
+      ],
+      "doc": "Reiniciar la copia propia (solo el líder y sin nadie dentro)."
+    },
+    {
+      "opcode": "0x1905", "name": "SMSG_DUNGEON_RESULT", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        {"name": "dungeon_id", "type": "u32"},
+        {"name": "result", "type": "u8", "enum": "DungeonResult"}
+      ],
+      "doc": "Respuesta a entrar, salir o reiniciar."
+    },
+    {
+      "opcode": "0x1906", "name": "SMSG_DUNGEON_STATE", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        {"name": "dungeon_id", "type": "u32"},
+        {"name": "name", "type": "string"},
+        {"name": "group_size", "type": "u8"},
+        {"name": "bosses", "type": "array", "of": [{"name": "template_id", "type": "u32"}, {"name": "name", "type": "string"}, {"name": "killed", "type": "u8"}]}
+      ],
+      "doc": "Al entrar en la copia y cada vez que cae un jefe. dungeon_id 0: ha salido."
+    }
+  ]
+}

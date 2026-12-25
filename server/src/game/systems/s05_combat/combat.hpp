@@ -45,6 +45,8 @@ struct CombatState : Component {
     std::vector<ThreatEntry> threat;
     ObjectGuid threat_target;
     ObjectGuid tapped_by;
+    std::uint32_t tapped_group = 0;  // of tapped_by at that moment, and who was in it
+    std::vector<ObjectGuid> tapped_members;
 };
 
 class Combat final : public ICombat {
@@ -66,6 +68,7 @@ public:
     ObjectGuid tapped_by(const Entity& creature) const override;
     void claim_tap(Entity& creature, const Entity& source) override;
     float threat(const Entity& creature, ObjectGuid source) const override;
+    std::vector<ObjectGuid> threat_list(const Entity& creature) const override;
     void clear_threat(Entity& creature) override;
     void remove_threat(Entity& creature, ObjectGuid source) override;
     void stop_combat(Entity& unit) override;
@@ -75,6 +78,7 @@ public:
     void handle_attack_start(Player& player, ObjectGuid target, bool ranged);
     void update();
     // A unit left the world (logout, despawn): nobody keeps attacking or hating it.
+    void entered_world(ObjectGuid player);
     void forget(ObjectGuid unit);
     // PlayerDied from 07 (also for deaths that did not come through 05).
     void player_died(ObjectGuid player);
@@ -105,6 +109,7 @@ private:
 
     void mark_hostile(Entity& unit);
     void enter_combat(Entity& unit, CombatState& state);
+    void send_combat_state(const Player& player, bool in_combat);
     void leave_combat(Entity& unit, CombatState& state);
     bool on_any_threat_table(ObjectGuid unit) const;
     void choose_threat_target(Entity& creature, CombatState& state);

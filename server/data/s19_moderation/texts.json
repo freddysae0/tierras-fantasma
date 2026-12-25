@@ -22,6 +22,7 @@
   "traer.ok": "{0} está junto a ti.",
   "traer.refused": "{0} no ha aceptado venir.",
   "tele.ok": "Teletransportado a {0}.",
+  "tele.no_map": "Ese mapa no existe ahora mismo.",
   "volver.nowhere": "No hay ningún lugar al que volver.",
   "expulsar.ok": "{0} ha sido expulsado.",
   "congelar.player": "Un miembro del equipo de moderación te ha congelado: {0}",

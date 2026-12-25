@@ -53,6 +53,8 @@ public:
             if (Player* player = world.player_of(session)) combat_->stop_attack(*player);
         });
 
+        // It may come back to a body that stayed in a fight (02, R43).
+        world.events().subscribe<PlayerEnteredWorld>([this](const PlayerEnteredWorld& e) { combat_->entered_world(e.player); });
         world.events().subscribe<PlayerLeavingWorld>([this](const PlayerLeavingWorld& e) { combat_->forget(e.player); });
         world.events().subscribe<EntityDespawned>([this](const EntityDespawned& e) { combat_->forget(e.entity); });
         world.events().subscribe<PlayerDied>([this](const PlayerDied& e) { combat_->player_died(e.player); });

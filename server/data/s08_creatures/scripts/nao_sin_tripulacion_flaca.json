@@ -1,0 +1,47 @@
+{
+  "name": "Las Tres Ratas del Pañol: la Flaca",
+  "notes": "Llama crías. A la mitad de su salud aprende a escupir, como la Tuerta.",
+  "arena_radius": 26,
+  "on_death": "¿Y ahora... quién hace la segunda voz?",
+  "phases": [
+    {
+      "id": "crias",
+      "timers": [
+        {"at_ms": 3000, "actions": [{"action": "say", "text": "¡Críos! ¡A la mesa!"}]},
+        {
+          "at_ms": 3000,
+          "every_ms": 14000,
+          "actions": [{"action": "summon", "entry": 3104, "group": "crias", "at": {"from": "boss", "distance": 2, "count": 2}, "max_alive": 2}]
+        }
+      ]
+    },
+    {
+      "id": "aprende",
+      "health_below_pct": 50,
+      "on_enter": [{"action": "say", "text": "¡Tuerta, mira! ¡También sé escupir!"}],
+      "timers": [
+        {
+          "at_ms": 2000,
+          "every_ms": 9000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "radius": 2,
+              "at": "random",
+              "warn_ms": 1800,
+              "damage_pct": 18,
+              "school": "NATURE",
+              "style": "poison"
+            }
+          ]
+        },
+        {
+          "at_ms": 9000,
+          "every_ms": 14000,
+          "actions": [{"action": "summon", "entry": 3104, "group": "crias", "at": {"from": "boss", "distance": 2, "count": 2}, "max_alive": 2}]
+        }
+      ]
+    }
+  ]
+}

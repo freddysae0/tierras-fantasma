@@ -4,6 +4,7 @@
 #include "game/core/contracts/s06_spells.hpp"
 #include "game/core/contracts/s21_visibility.hpp"
 #include "game/core/game_events.hpp"
+#include "game/systems/s08_creatures/tests/boss_fixture.hpp"
 #include "game/systems/s08_creatures/tests/creatures_fakes.hpp"
 #include "tests/tf_test.hpp"
 
@@ -35,6 +36,8 @@ public:
     void learn_spell(Player&, std::uint32_t) override {}
     std::int32_t aura_stat_modifier(const Entity&, std::uint8_t) const override { return 0; }
     std::uint32_t control_flags(const Entity&) const override { return flags; }
+    std::int32_t speed_pct = 0;
+    std::int32_t aura_modifier(const Entity&, AuraModifier kind) const override { return kind == AuraModifier::speed_pct ? speed_pct : 0; }
 };
 
 struct ControlFixture : Fixture {
@@ -65,7 +68,7 @@ constexpr std::uint32_t kAreaRoots = 7005;     // around the caster
 constexpr std::uint32_t kImmunity = 2008;      // to every harmful spell
 
 struct Scene {
-    tf::test::TestWorld tw{{"s03_stats", "s05_combat", "s06_spells", "s08_creatures", "s21_movement"}};
+    tf::test::TestWorld tw;
     ICombat& combat = *tw.world().services().get<ICombat>();
     ISpells& spells = *tw.world().services().get<ISpells>();
     IUnitStats& stats = *tw.world().services().get<IUnitStats>();
@@ -75,7 +78,8 @@ struct Scene {
     int evasions = 0;
     int damage_to_player = 0;
 
-    Scene(std::uint32_t entry, float away, std::uint8_t level = 60) {
+    Scene(std::uint32_t entry, float away, std::uint8_t level = 60, std::string config = "")
+        : tw({"s03_stats", "s05_combat", "s06_spells", "s08_creatures", "s21_movement"}, std::move(config)) {
         tw.tick();
         player = &tw.spawn_player(client, {.name = "Aldara", .class_id = 7, .level = level, .position = {0, 100, 100, Facing::east}});
         tw.world().events().publish(PlayerEnteredWorld{player->guid(), false});
@@ -99,8 +103,11 @@ struct Scene {
         });
         tw.tick();
         for (int i = 0; i < 100 && spells.is_casting(*player); ++i) tw.tick();
-        TF_CHECK_EQ(client.count(Opcode::SMSG_SPELL_FAILED), 0u);
         TF_CHECK(client.count(Opcode::SMSG_SPELL_GO) >= 1u);
+        while (auto failed = client.expect(Opcode::SMSG_SPELL_FAILED)) {
+            // An interrupt also tells everybody that the cast of its victim failed.
+            TF_CHECK(failed->payload.read_u64() != player->guid().raw);
+        }
         tw.tick();
     }
     void player_leaves() { tw.world().services().get<IVisibility>()->relocate(*player, {0, 100, 170, Facing::south}); }
@@ -133,6 +140,21 @@ TF_TEST(creatures_control_stops_a_chase_without_evading) {
         TF_CHECK(f.state(boar).state == AiState::combat);
         TF_CHECK(boar.position.x > before.x + 2.0f);  // after the player again
     }
+}
+
+TF_TEST(creatures_control_slowed_chases_at_its_slower_speed) {
+    auto advanced = [](std::int32_t pct) {
+        ControlFixture f(12.0f);
+        Creature& boar = f.spawn(kBoar, 0, 0, 3);
+        f.hit(boar);
+        f.spells->speed_pct = pct;
+        const Position before = boar.position;
+        f.tw.advance(1000ms);
+        return distance_between(boar.position, before);
+    };
+    const float normal = advanced(0);
+    TF_CHECK(normal > 1.0f);
+    TF_CHECK(std::abs(advanced(-50) - normal / 2) < 0.1f);
 }
 
 TF_TEST(creatures_control_rooted_fights_back_but_helpless_does_not) {
@@ -328,4 +350,90 @@ TF_TEST(creatures_control_an_immune_creature_gives_no_loot_right) {
     s.cast(kAreaRoots);
     TF_CHECK(!s.spells.has_aura(*s.creature, kAreaRoots));
     TF_CHECK(s.combat.tapped_by(*s.creature).empty());
+}
+
+// --- Immunity (R16), with the real spells ---
+
+namespace {
+
+constexpr std::uint32_t kSilence = 7511, kSlow = 7920, kSleep = 60011;
+constexpr std::uint32_t kBlizzard = 7551;  // periodic damage and a slow
+constexpr std::uint32_t kTaunt = 1007;
+constexpr std::uint32_t kEveryControl[] = {kStun, kFear, kSleep, kRoots, kSilence, kIncapacitate, kSlow};
+
+std::string without_script(const std::string& name, const char* fields) {
+    return boss_config(name, nlohmann::json(), nlohmann::json::parse(fields));
+}
+
+bool lands(Scene& s, std::uint32_t spell_id) {
+    const bool applied = s.spells.apply_aura(*s.creature, spell_id, s.player->guid(), 0);
+    TF_CHECK_EQ(applied, s.spells.has_aura(*s.creature, spell_id));
+    s.spells.remove_aura(*s.creature, spell_id);
+    return applied;
+}
+
+}  // namespace
+
+TF_TEST(creatures_bosses_are_immune_to_every_control) {
+    Scene s(kBoss, 12.0f, 60, without_script("s08_immune_boss", "{}"));
+    for (const auto spell_id : kEveryControl) TF_CHECK(!lands(s, spell_id));
+    TF_CHECK_EQ(s.spells.control_flags(*s.creature), 0u);
+    TF_CHECK(lands(s, kCurse));  // the rest does work on it
+
+    // Of a spell that hurts and slows, only the slow is lost.
+    TF_CHECK(s.spells.apply_aura(*s.creature, kBlizzard, s.player->guid(), 0));
+    TF_CHECK_EQ(s.spells.aura_modifier(*s.creature, ISpells::AuraModifier::speed_pct), 0);
+}
+
+TF_TEST(creatures_normal_ones_are_not_immune) {
+    Scene s(kBoar, 12.0f);
+    for (const auto spell_id : kEveryControl) TF_CHECK(lands(s, spell_id));
+    TF_CHECK(s.spells.apply_aura(*s.creature, kBlizzard, s.player->guid(), 0));
+    TF_CHECK(s.spells.aura_modifier(*s.creature, ISpells::AuraModifier::speed_pct) < 0);
+}
+
+TF_TEST(creatures_template_says_its_own_immunities) {
+    Scene weak(kBoss, 12.0f, 60, without_script("s08_immune_none", R"({"immune_to": []})"));
+    for (const auto spell_id : kEveryControl) TF_CHECK(lands(weak, spell_id));
+
+    Scene steady(kBoss, 12.0f, 60, without_script("s08_immune_some", R"({"rank": 0, "immune_to": ["STUN", "SLOW"]})"));
+    for (const auto spell_id : kEveryControl) TF_CHECK_EQ(lands(steady, spell_id), spell_id != kStun && spell_id != kSlow);
+}
+
+TF_TEST(creatures_boss_control_fails_as_immune_and_costs_nothing) {
+    Scene s(kBoss, 12.0f, 60, without_script("s08_immune_cast", "{}"));
+    s.spells.learn_spell(*s.player, kRoots);
+    s.stats.modify_power(*s.player, 100000);
+    const auto mana = s.stats.power(*s.player);
+    s.client.take_received();
+    s.client.send(Opcode::CMSG_CAST_SPELL, [&](ByteBuffer& b) {
+        b.write_u32(1);
+        b.write_u32(kRoots);
+        b.write_u64(s.creature->guid().raw);
+        b.write_f32(0.0f);
+        b.write_f32(0.0f);
+    });
+    s.tw.tick();
+    TF_CHECK_EQ(s.client.count(Opcode::SMSG_SPELL_FAILED), 1u);
+    TF_CHECK(!s.spells.is_casting(*s.player));
+    TF_CHECK_EQ(s.stats.power(*s.player), mana);
+}
+
+// The scripts count on both: the cut of a cast, and the tank that holds it.
+TF_TEST(creatures_bosses_are_still_interrupted_and_taunted) {
+    constexpr std::uint32_t kFireball = 60007;  // 2 s, interruptible
+    Scene s(kBoss, 6.0f, 60, without_script("s08_immune_interrupt", "{}"));
+    TF_CHECK(s.spells.cast(*s.creature, kFireball, s.player->guid()));
+    TF_CHECK(s.spells.is_casting(*s.creature));
+    s.cast(kInterrupt);
+    TF_CHECK(!s.spells.is_casting(*s.creature));
+
+    auto client = s.tw.connect();
+    Player& tank = s.tw.spawn_player(client, {.name = "Bran", .class_id = 1, .level = 60, .position = {0, 104.5f, 100, Facing::east}, .account_id = 2});
+    s.tw.world().events().publish(PlayerEnteredWorld{tank.guid(), false});
+    s.combat.add_threat(*s.creature, *s.player, 500.0f);
+    TF_CHECK(s.combat.top_threat(*s.creature) == s.player->guid());
+    TF_CHECK(s.spells.cast(tank, kTaunt, s.creature->guid()));
+    s.tw.tick();
+    TF_CHECK(s.combat.top_threat(*s.creature) == tank.guid());
 }

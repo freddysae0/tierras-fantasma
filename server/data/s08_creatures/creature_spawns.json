@@ -1,158 +1,37 @@
 {
-  "notes": "Apariciones de docs/sistemas/08-criaturas-y-pnj.md. fixed = creature_spawn_fixed (lugares diseñados): una criatura por punto de interés del ancla, a (dx, dy) casillas de él. rules = creature_spawn_rule: puntos sembrados alrededor del ancla, entre min_distance y radius casillas, con count_min-count_max grupos de pack_min-pack_max criaturas separadas hasta pack_spread casillas. Ancla: {\"poi\": START_LOCATION | CAPITAL | GRAVEYARD | BREACH, \"faction\": SEAL | VEIL (opcional), \"max_anchors\": n (opcional)} o {\"map\": 0, \"x\": .., \"y\": ..}. Mientras el 17 y el 22 no den biomas por trozo, las reglas se anclan a los puntos de interés que genera el 22. respawn_secs 0 = por rango.",
+  "notes": "Apariciones de docs/sistemas/08-criaturas-y-pnj.md. fixed = creature_spawn_fixed (sitios diseñados): una criatura por ancla, a (dx, dy) casillas de ella (0 si no se dice). rules = creature_spawn_rule: puntos sembrados alrededor del ancla, entre min_distance y radius casillas, con count_min-count_max grupos de pack_min-pack_max criaturas separadas hasta pack_spread casillas. Ancla, una de: {\"place\": \"city_human\", \"mark\": \"bank\"} (lugar con clave de s22_worldgen/places.json y marca de su planta; sin mark, el centro); {\"poi\": START_LOCATION | CAPITAL | TOWN | HAMLET | CAMP | DUNGEON | LANDMARK | GRAVEYARD | BREACH, \"faction\": SEAL | VEIL, \"mark\": \"inn\", \"max_anchors\": n} (todos los de ese tipo; lo demás es opcional); {\"zone\": 20, \"regions\": [148]} (solo rules: todas las regiones de la zona, o esas; con density = grupos por cada 10 000 casillas en vez de count, y radius desde el centro de cada región, 200 si no se dice); {\"map\": 0, \"x\": .., \"y\": ..}. Las rules no caen en el agua, ni junto a un cementerio, ni dentro de un lugar (salvo las ancladas a él). Un ancla que no existe sale en el log como creature.anchor_missing. respawn_secs 0 = por rango. Los índices de fixed entran en el spawn_id: lo nuevo, al final.",
   "fixed": [
     {
-      "entry": 101,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL"
-      },
-      "dx": 3,
-      "dy": 3
-    },
-    {
-      "entry": 101,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL"
-      },
-      "dx": -3,
-      "dy": 3
-    },
-    {
-      "entry": 102,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL"
-      },
-      "dx": 2,
-      "dy": -2
-    },
-    {
-      "entry": 103,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL"
-      },
-      "dx": -2,
-      "dy": -2
-    },
-    {
-      "entry": 104,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL"
-      },
-      "dx": 4,
-      "dy": 0
-    },
-    {
-      "entry": 105,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL"
-      },
-      "dx": -4,
-      "dy": 0
-    },
-    {
-      "entry": 106,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL"
-      },
-      "dx": 0,
-      "dy": -4
-    },
-    {
-      "entry": 111,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL"
-      },
-      "dx": 3,
-      "dy": 3
-    },
-    {
-      "entry": 111,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL"
-      },
-      "dx": -3,
-      "dy": 3
-    },
-    {
-      "entry": 112,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL"
-      },
-      "dx": 2,
-      "dy": -2
-    },
-    {
-      "entry": 113,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL"
-      },
-      "dx": -2,
-      "dy": -2
-    },
-    {
-      "entry": 114,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL"
-      },
-      "dx": 4,
-      "dy": 0
-    },
-    {
-      "entry": 115,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL"
-      },
-      "dx": -4,
-      "dy": 0
-    },
-    {
       "entry": 102,
       "anchor": {
         "poi": "START_LOCATION",
-        "faction": "SEAL"
-      },
-      "dx": 3,
-      "dy": -2
+        "faction": "SEAL",
+        "mark": "vendor_1"
+      }
     },
     {
       "entry": 104,
       "anchor": {
         "poi": "START_LOCATION",
-        "faction": "SEAL"
-      },
-      "dx": -3,
-      "dy": -2
+        "faction": "SEAL",
+        "mark": "class_1"
+      }
     },
     {
       "entry": 112,
       "anchor": {
         "poi": "START_LOCATION",
-        "faction": "VEIL"
-      },
-      "dx": 3,
-      "dy": -2
+        "faction": "VEIL",
+        "mark": "vendor_1"
+      }
     },
     {
       "entry": 114,
       "anchor": {
         "poi": "START_LOCATION",
-        "faction": "VEIL"
-      },
-      "dx": -3,
-      "dy": -2
+        "faction": "VEIL",
+        "mark": "class_1"
+      }
     },
     {
       "entry": 120,
@@ -163,92 +42,18 @@
       "dy": 0
     },
     {
-      "entry": 1301,
+      "entry": 130,
       "anchor": {
         "poi": "CAPITAL",
-        "faction": "SEAL"
-      },
-      "dx": 5,
-      "dy": 2
-    },
-    {
-      "entry": 1302,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL"
-      },
-      "dx": 5,
-      "dy": -2
-    },
-    {
-      "entry": 1304,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL"
-      },
-      "dx": -5,
-      "dy": 2
-    },
-    {
-      "entry": 1305,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL"
-      },
-      "dx": -5,
-      "dy": -2
-    },
-    {
-      "entry": 1301,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL"
-      },
-      "dx": 5,
-      "dy": 2
-    },
-    {
-      "entry": 1302,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL"
-      },
-      "dx": 5,
-      "dy": -2
-    },
-    {
-      "entry": 1304,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL"
-      },
-      "dx": -5,
-      "dy": 2
-    },
-    {
-      "entry": 1305,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL"
-      },
-      "dx": -5,
-      "dy": -2
+        "mark": "flight"
+      }
     },
     {
       "entry": 130,
       "anchor": {
-        "poi": "CAPITAL"
-      },
-      "dx": 0,
-      "dy": 6
-    },
-    {
-      "entry": 130,
-      "anchor": {
-        "poi": "START_LOCATION"
-      },
-      "dx": 0,
-      "dy": 6
+        "poi": "START_LOCATION",
+        "mark": "flight"
+      }
     },
     {
       "entry": 130,
@@ -257,6 +62,194 @@
       },
       "dx": 0,
       "dy": 6
+    },
+    {
+      "entry": 103,
+      "anchor": {
+        "poi": "TOWN",
+        "faction": "SEAL",
+        "mark": "inn"
+      }
+    },
+    {
+      "entry": 102,
+      "anchor": {
+        "poi": "TOWN",
+        "faction": "SEAL",
+        "mark": "vendor_1"
+      }
+    },
+    {
+      "entry": 101,
+      "anchor": {
+        "poi": "TOWN",
+        "faction": "SEAL",
+        "mark": "guard_1"
+      }
+    },
+    {
+      "entry": 101,
+      "anchor": {
+        "poi": "TOWN",
+        "faction": "SEAL",
+        "mark": "guard_2"
+      }
+    },
+    {
+      "entry": 102,
+      "anchor": {
+        "poi": "HAMLET",
+        "faction": "SEAL",
+        "mark": "vendor_1"
+      }
+    },
+    {
+      "entry": 101,
+      "anchor": {
+        "poi": "HAMLET",
+        "faction": "SEAL",
+        "mark": "guard_1"
+      }
+    },
+    {
+      "entry": 101,
+      "anchor": {
+        "poi": "HAMLET",
+        "faction": "SEAL",
+        "mark": "guard_2"
+      }
+    },
+    {
+      "entry": 102,
+      "anchor": {
+        "poi": "CAMP",
+        "faction": "SEAL",
+        "mark": "vendor_1"
+      }
+    },
+    {
+      "entry": 101,
+      "anchor": {
+        "poi": "CAMP",
+        "faction": "SEAL",
+        "mark": "guard_1"
+      }
+    },
+    {
+      "entry": 101,
+      "anchor": {
+        "poi": "CAMP",
+        "faction": "SEAL",
+        "mark": "guard_2"
+      }
+    },
+    {
+      "entry": 113,
+      "anchor": {
+        "poi": "TOWN",
+        "faction": "VEIL",
+        "mark": "inn"
+      }
+    },
+    {
+      "entry": 112,
+      "anchor": {
+        "poi": "TOWN",
+        "faction": "VEIL",
+        "mark": "vendor_1"
+      }
+    },
+    {
+      "entry": 111,
+      "anchor": {
+        "poi": "TOWN",
+        "faction": "VEIL",
+        "mark": "guard_1"
+      }
+    },
+    {
+      "entry": 111,
+      "anchor": {
+        "poi": "TOWN",
+        "faction": "VEIL",
+        "mark": "guard_2"
+      }
+    },
+    {
+      "entry": 112,
+      "anchor": {
+        "poi": "HAMLET",
+        "faction": "VEIL",
+        "mark": "vendor_1"
+      }
+    },
+    {
+      "entry": 111,
+      "anchor": {
+        "poi": "HAMLET",
+        "faction": "VEIL",
+        "mark": "guard_1"
+      }
+    },
+    {
+      "entry": 111,
+      "anchor": {
+        "poi": "HAMLET",
+        "faction": "VEIL",
+        "mark": "guard_2"
+      }
+    },
+    {
+      "entry": 112,
+      "anchor": {
+        "poi": "CAMP",
+        "faction": "VEIL",
+        "mark": "vendor_1"
+      }
+    },
+    {
+      "entry": 111,
+      "anchor": {
+        "poi": "CAMP",
+        "faction": "VEIL",
+        "mark": "guard_1"
+      }
+    },
+    {
+      "entry": 111,
+      "anchor": {
+        "poi": "CAMP",
+        "faction": "VEIL",
+        "mark": "guard_2"
+      }
+    },
+    {
+      "entry": 130,
+      "anchor": {
+        "poi": "TOWN",
+        "mark": "flight"
+      }
+    },
+    {
+      "entry": 131,
+      "anchor": {
+        "poi": "START_LOCATION",
+        "mark": "mailbox"
+      }
+    },
+    {
+      "entry": 131,
+      "anchor": {
+        "poi": "CAPITAL",
+        "mark": "mailbox"
+      }
+    },
+    {
+      "entry": 131,
+      "anchor": {
+        "poi": "TOWN",
+        "mark": "mailbox"
+      }
     }
   ],
   "rules": [
@@ -279,8 +272,8 @@
       "anchor": {
         "poi": "START_LOCATION"
       },
-      "min_distance": 6,
-      "radius": 30,
+      "min_distance": 26,
+      "radius": 48,
       "count_min": 3,
       "count_max": 5,
       "movement_type": "WANDER",
@@ -301,8 +294,8 @@
       "anchor": {
         "poi": "START_LOCATION"
       },
-      "min_distance": 15,
-      "radius": 45,
+      "min_distance": 28,
+      "radius": 58,
       "count_min": 4,
       "count_max": 6
     },

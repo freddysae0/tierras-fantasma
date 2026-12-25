@@ -96,6 +96,12 @@ float armor_reduction(float armor, int attacker_level, const CombatTuning& t) {
     return std::min(reduction, t.armor_cap);
 }
 
+float resistance_reduction(std::int32_t resistance, int attacker_level, const CombatTuning& t) {
+    if (resistance <= 0) return 0.0f;
+    const float reduction = 0.75f * static_cast<float>(resistance) / (5.0f * static_cast<float>(std::max(1, attacker_level)));
+    return std::min(reduction, t.resistance_cap);
+}
+
 double weapon_raw_damage(std::uint32_t min, std::uint32_t max, double roll01, float attack_power,
                          std::uint32_t speed_ms, const CombatTuning& t) {
     const double base = min + roll01 * (static_cast<double>(max) - min);
@@ -103,7 +109,7 @@ double weapon_raw_damage(std::uint32_t min, std::uint32_t max, double roll01, fl
 }
 
 std::uint32_t swing_interval_ms(std::uint32_t speed_ms, float haste_pct) {
-    const double interval = speed_ms / (1.0 + std::max(0.0f, haste_pct) / 100.0);
+    const double interval = speed_ms / (1.0 + std::max(-75.0f, haste_pct) / 100.0);
     return std::max<std::uint32_t>(1, static_cast<std::uint32_t>(std::lround(interval)));
 }
 

@@ -1,13 +1,19 @@
 class_name Hud
 extends CanvasLayer
 ## The v0.1 interface, laid out like WoW with our own art (cliente.md, "La
-## interfaz (HUD) de la v0.1"): player and target frames top left, minimap
-## and bell countdown top right, red errors top centre, chat bottom left,
-## action bar and experience bar at the bottom, bag button bottom right, and
-## the windows (Breach, character, options) and the Esc menu.
+## interfaz (HUD) de la v0.1"): player and target frames top left, minimap,
+## sign of the zone and bell top right, the rabbit with the messages top
+## centre, chat bottom left, action bar and road of experience at the bottom,
+## the things that open windows bottom right, and the windows and the Esc menu.
 
 ## Space between the player's frame and the target's.
 const FRAME_GAP := 8.0
+## The centre of the minimap, from the top right corner: its serpent needs room.
+const MINIMAP_CENTER := Vector2(-80, 70)
+const BELL_SIZE := Vector2(60, 50)
+const BAR_WIDTH := 448.0
+## How often the slow things (bell, zone) are looked at, in seconds.
+const SLOW := 0.25
 
 signal logout_requested
 signal quit_requested
@@ -49,8 +55,15 @@ var _reclaim := UiKit.button("DEATH_RECLAIM", func() -> void: death.reclaim_corp
 var player_position := Vector2.ZERO
 var inventory: InventoryState
 var menu := PanelContainer.new()
-var loading := UiKit.label("WORLD_LOADING", "Loading")
+var loading := LoadingScreen.new()
+var extras := HudExtras.new()
+var herald := Herald.new()
+var bell := BellView.new()
 var _bell := UiKit.dynamic_label("Bell")
+var _bell_note := UiKit.dynamic_label("BellNote")
+var _slow_left := 0.0
+var _zone := UiKit.dynamic_label("Zone")
+var _objects: Array[ObjectButton] = []
 var _combat := UiKit.label("HUD_IN_COMBAT", "InCombat")
 
 
@@ -60,6 +73,7 @@ func setup(unit_state: UnitState, chat_controller: ChatController, battle_contro
 	battle = battle_controller
 	player_frame.setup(state, my_guid)
 	target_frame.setup(state, 0)
+	player_frame.view = view
 	target_frame.view = view
 	minimap.view = view
 	map_window.view = view
@@ -69,7 +83,7 @@ func setup(unit_state: UnitState, chat_controller: ChatController, battle_contro
 	character_window.setup(state)
 	chat.error.connect(errors.show_message)
 	state.leveled_up.connect(func(level: int) -> void:
-		errors.show_message(tr("HUD_LEVEL_UP").format({"level": level}), "gold"))
+		system_line(tr("HUD_LEVEL_UP").format({"level": level})))
 	state.xp_gained.connect(func(amount: int, source: int) -> void:
 		system_line(tr("HUD_XP_GAINED").format({"amount": amount, "source": tr(Opcodes.XpGainSource.find_key(source))})))
 	battle.bell_warning.connect(func(minutes: int) -> void:
@@ -86,7 +100,8 @@ func _init() -> void:
 	# and window hung from it has to receive it.
 	child_entered_tree.connect(func(node: Node) -> void:
 		if node is Control or node is Window:
-			node.theme = node.get_tree().root.theme)
+			if node.theme == null:  # the windows bring theirs, of vellum
+				node.theme = node.get_tree().root.theme)
 
 
 func _ready() -> void:
@@ -94,27 +109,14 @@ func _ready() -> void:
 	player_frame.name = "PlayerFrame"
 	player_frame.position = Vector2(6, 4)
 	add_child(player_frame)
-	_combat.position = Vector2(56, 52)
+	_combat.position = Vector2(8, 85)
 	_combat.modulate = UiTheme.color("error")
 	_combat.visible = false
-	add_child(UiKit.backed(_combat))
+	add_child(UiKit.inked(_combat))
 	target_frame.name = "TargetFrame"
-	target_frame.position = Vector2(184, 4)
+	target_frame.mirrored = true
 	add_child(target_frame)
-
-	var top_right := Control.new()
-	top_right.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	add_child(top_right)
-	minimap.name = "Minimap"
-	var mm := UiTheme.size("minimap")
-	minimap.size = Vector2(mm, mm)
-	minimap.position = Vector2(-mm - 8, 6)
-	top_right.add_child(minimap)
-	_bell.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_bell.add_theme_font_size_override("font_size", UiTheme.size("font_small"))
-	top_right.add_child(UiKit.backed(_bell))
-	_bell.position = Vector2(-mm - 8, mm + 10)
-	_bell.size = Vector2(mm, 12)
+	_build_top_right()
 
 	var top := Control.new()
 	top.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -123,61 +125,75 @@ func _ready() -> void:
 	errors.position = Vector2(-200, 92)
 	errors.custom_minimum_size = Vector2(400, 0)
 	errors.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	herald.setup(errors)
+	herald.position = Vector2(0, errors.position.y - Herald.SIZE.y + 5.0)
+	top.add_child(herald)
 	top.add_child(errors)
+	top.add_child(herald.paws)
 
 	var bottom_left := Control.new()
 	bottom_left.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	add_child(bottom_left)
-	chat_frame.position = Vector2(6, -150)
+	chat_frame.position = Vector2(8, -140)
 	bottom_left.add_child(chat_frame)
 
 	var bottom := Control.new()
 	bottom.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bottom)
-	# One panel behind the keys, the action bar and the experience text.
+	# One panel behind the action bar; under it, the road of the snail.
 	var bottom_panel := Panel.new()
 	bottom_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	bottom_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bottom_panel.add_theme_stylebox_override("panel", UiTheme.window_style())
-	bottom_panel.position = Vector2(-172, -80)
-	bottom_panel.size = Vector2(346, 80)
+	bottom_panel.add_theme_stylebox_override("panel", _bar_style())
+	bottom_panel.position = Vector2(-BAR_WIDTH / 2.0, -118)
+	bottom_panel.size = Vector2(BAR_WIDTH, 63)
 	bottom.add_child(bottom_panel)
 	xp_bar.name = "XpBar"
 	xp_bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	xp_bar.position = Vector2(-172, -10)
-	xp_bar.size = Vector2(346, 8)
+	xp_bar.position = Vector2(-BAR_WIDTH / 2.0, -23)
+	xp_bar.size = Vector2(BAR_WIDTH, 18)
+	xp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom.add_child(xp_bar)
 	action_bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	action_bar.position = Vector2(-168, -62)
+	action_bar.position = Vector2(-(ActionBar.SLOTS * (ActionBar.SLOT_SIZE + 3) - 3) / 2.0, -100)
 	bottom.add_child(action_bar)
 	cast_bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	cast_bar.position = Vector2(-100, -100)
+	cast_bar.position = Vector2(-100, -138)
 	bottom.add_child(cast_bar)
-	player_auras.position = Vector2(54, 70)
+	player_auras.position = Vector2(82, 64)
 	add_child(player_auras)
 	add_child(target_auras)
 	player_frame.resized.connect(_place_target)
 	_place_target()
+
+	extras.build_frames(self)
 
 	var bottom_right := UiKit.hbox(2)
 	bottom_right.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	bottom_right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	bottom_right.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	bottom_right.offset_right = -6
-	bottom_right.offset_bottom = -14
-	bottom_right.add_child(UiKit.button("HUD_CHARACTER", func() -> void: character_window.toggle(), "CharacterButton"))
-	bottom_right.add_child(UiKit.button("HUD_BATTLE", func() -> void: battle_window.toggle(), "BattleButton"))
-	bottom_right.add_child(UiKit.button("HUD_BAGS", func() -> void: bags_window.toggle(), "BagsButton"))
+	bottom_right.offset_bottom = -6
+	for thing: Array in [["helmet", "HUD_CHARACTER", "open_character", character_window, "CharacterButton"],
+			["sack", "HUD_BAGS", "open_bags", bags_window, "BagsButton"], ["tear", "HUD_BATTLE", "open_battle", battle_window, "BattleButton"],
+			["map", "KEY_OPEN_MAP", "open_map", map_window, "MapButton"], ["book", "KEY_OPEN_QUEST_LOG", "open_quest_log", quest_log_window, "QuestLogButton"]]:
+		var object := ObjectButton.new(thing[0], thing[1], thing[2], thing[3].toggle, thing[4])
+		_objects.append(object)
+		bottom_right.add_child(object)
+	options_window.visibility_changed.connect(func() -> void:  # the keys may be others now
+		for object in _objects:
+			object.queue_redraw())
 	add_child(bottom_right)
 
 	for w in [battle_window, character_window, options_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window, quest_window, quest_log_window, vendor_window, help_window, taxi_window]:
 		add_child(w)
+	extras.build_windows(bottom_right)
 	_death_panel.name = "DeathPanel"
 	_death_panel.visible = false
 	_death_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_death_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_death_panel.offset_top = 156  # under the messages
+	_death_panel.offset_top = 160  # under the messages
 	_death_panel.custom_minimum_size = Vector2(280, 0)
 	_death_panel.add_theme_stylebox_override("panel", UiTheme.window_style())
 	var death_box := UiKit.vbox()
@@ -193,8 +209,6 @@ func _ready() -> void:
 	_death_panel.add_child(death_box)
 	add_child(_death_panel)
 
-	loading.set_anchors_preset(Control.PRESET_CENTER)
-	loading.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	add_child(loading)
 
 	menu.name = "Menu"
@@ -216,19 +230,67 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	extras.systems = null  # they know each other: neither would be freed
 	IconStore.finish()
+
+
+## The minimap, the sign with the zone and the bell.
+func _build_top_right() -> void:
+	var top_right := Control.new()
+	top_right.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	add_child(top_right)
+	minimap.name = "Minimap"
+	var mm := UiTheme.size("minimap")
+	minimap.size = Vector2(mm, mm)
+	minimap.position = MINIMAP_CENTER - minimap.size / 2.0
+	top_right.add_child(minimap)
+	_zone.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_zone.add_theme_color_override("font_color", UiTheme.color("ink"))
+	_zone.add_theme_stylebox_override("normal", ErrorText._sign())
+	UiTheme.style_title(_zone)
+	_zone.add_theme_font_size_override("font_size", UiTheme.size("font_sign"))
+	_zone.visible = false
+	top_right.add_child(_zone)
+	bell.name = "BellView"
+	bell.size = BELL_SIZE
+	bell.position = Vector2(MINIMAP_CENTER.x - 74, 158)
+	top_right.add_child(bell)
+	_bell.position = Vector2(bell.position.x + BELL_SIZE.x - 3, 161)
+	_bell.add_theme_font_size_override("font_size", UiTheme.size("font_title"))
+	top_right.add_child(UiKit.inked(_bell))
+	_bell_note.position = _bell.position + Vector2(0, 23)
+	_bell_note.modulate = UiTheme.color("vellum")
+	top_right.add_child(UiKit.inked(_bell_note))
+
+
+static func _bar_style() -> StyleBoxFlat:
+	var s := Ink.style(UiTheme.color("bar_panel"), 17, UiTheme.size("ink")).duplicate() as StyleBoxFlat
+	s.shadow_color = UiTheme.color("ink")
+	s.shadow_size = 1
+	s.shadow_offset = Vector2(0, 3)
+	return s
+
+
+## The name of the zone we are in, on its sign under the minimap.
+func set_zone(zone_name: String) -> void:
+	_zone.visible = zone_name != ""
+	_zone.text = UiKit.shortened(zone_name, UiTheme.title_font(), 136.0, UiTheme.size("font_sign"))
+	_zone.reset_size()
+	_zone.position = Vector2(roundf(MINIMAP_CENTER.x - _zone.get_combined_minimum_size().x / 2.0), 131)
 
 
 ## The target goes after our frame, which grows with a long name.
 func _place_target() -> void:
 	target_frame.position = Vector2(player_frame.position.x + player_frame.size.x + FRAME_GAP, 4)
-	target_auras.position = Vector2(target_frame.position.x + 48, 70)
+	target_auras.position = Vector2(target_frame.position.x + 4, 62)
 
 
 ## The inventory arrives after setup (it needs the world connection).
 func setup_inventory(state: InventoryState) -> void:
 	inventory = state
 	bags_window.setup(state)
+	character_window.setup_inventory(bags_window)
+	character_window.find_player = func() -> EntityView: return player_frame.portrait.entity
 	state.failed.connect(errors.show_message)
 
 
@@ -297,15 +359,35 @@ func system_line(text: String) -> void:
 	chat_frame._on_line({"message_id": 0, "chat_type": ChatController.SYSTEM, "channel_id": 0, "sender": "", "text": text})
 
 
-func _process(_delta: float) -> void:
+func is_death_shown() -> bool:
+	return _death_panel.visible
+
+
+func _process(delta: float) -> void:
 	_update_death_panel()
-	if battle != null and not battle.state.is_empty():
-		_bell.text = "%s %s" % [tr("BATTLE_BELL_SHORT"), BattleController.format_countdown(battle.seconds_left())]
+	extras.update()
+	_slow_left -= delta
+	if _slow_left <= 0.0:
+		_slow_left = SLOW
+		_update_bell()
+
+
+func _update_bell() -> void:
+	var known := battle != null and not battle.state.is_empty()
+	for part: Control in [bell, _bell, _bell_note]:
+		part.visible = known
+	if not known:
+		return
+	var seconds := battle.seconds_left()
+	bell.mood = BellView.mood_for(seconds, battle.is_ringing())
+	_bell.text = BattleController.format_countdown(seconds)
+	_bell_note.text = tr("HUD_BELL_NOW" if bell.mood == BellView.Mood.RING else "HUD_BELL_WAIT")
 
 
 ## Whether the world should ignore movement keys (typing, menu open).
 func blocks_movement() -> bool:
-	return chat_frame.is_typing() or menu.visible or options_window.visible
+	return chat_frame.is_typing() or menu.visible or options_window.visible or loading.active \
+		or get_viewport().gui_get_focus_owner() is LineEdit
 
 
 func set_in_combat(on: bool) -> void:
@@ -313,10 +395,16 @@ func set_in_combat(on: bool) -> void:
 
 
 func any_window_open() -> bool:
-	for w in [options_window, battle_window, character_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window, quest_window, quest_log_window, vendor_window, help_window, taxi_window]:
-		if w.visible:
-			return true
-	return menu.visible
+	return menu.visible or _top_window() != null
+
+
+## The open window in front of the others, or null.
+func _top_window() -> GameWindow:
+	for i in range(get_child_count() - 1, -1, -1):
+		var w := get_child(i) as GameWindow
+		if w != null and w.visible:
+			return w
+	return null
 
 
 ## Quests and vendors arrive after setup (they need the world connection).
@@ -361,15 +449,16 @@ func setup_spells(state: SpellState, cast_on_target: Callable) -> void:
 func set_target(guid: int) -> void:
 	if spells != null:
 		target_auras.setup(spells, guid)
+		extras.target_cast.follow(spells, guid)
 	target_frame.setup(state, guid)
 
 
 func handle_key(event: InputEvent) -> bool:
 	if event.is_action_pressed("ui_cancel"):
-		for w in [options_window, battle_window, character_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window, quest_window, quest_log_window, vendor_window, help_window, taxi_window]:
-			if w.visible:
-				w.close()
-				return true
+		var top := _top_window()
+		if top != null:
+			top.close()
+			return true
 		menu.visible = not menu.visible
 		return true
 	if chat_frame.is_typing():
@@ -392,9 +481,7 @@ func handle_key(event: InputEvent) -> bool:
 	if event.is_action_pressed("open_quest_log"):
 		quest_log_window.toggle()
 		return true
-	if action_bar.handle_key(event):
-		return true
-	return false
+	return extras.handle_key(event) or action_bar.handle_key(event)
 
 
 func _on_battle_result(f: Dictionary) -> void:

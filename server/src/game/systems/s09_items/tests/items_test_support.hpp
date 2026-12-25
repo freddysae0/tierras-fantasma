@@ -69,10 +69,8 @@ public:
 inline IItems& items_of(TestWorld& tw) { return *tw.world().services().get<IItems>(); }
 
 inline tf::s09::CatalogFiles real_catalog_files() {
-    auto read = [](const char* name) {
-        std::ifstream in(std::filesystem::path(TF_DATA_DIR) / "s09_items" / name);
-        return nlohmann::json::parse(in);
-    };
+    ContentStore content(TF_DATA_DIR);
+    auto read = [&](const char* name) { return content.load_merged(std::string("s09_items/") + name).value(); };
     return {read("items.json"), read("item_texts.es-ES.json"), read("proficiency.json"), read("durability.json")};
 }
 

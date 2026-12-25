@@ -87,7 +87,7 @@ func test_the_smoke_is_under_the_interface_and_the_grey_over_it() -> void:
 ## How solid our character is drawn.
 func _opacity() -> float:
 	var view: EntityView = screen.player_view
-	return view._preview.modulate.a * view._preview.self_modulate.a
+	return view._clip.self_modulate.a * view._preview.modulate.a
 
 
 func test_our_spirit_is_translucent_all_the_time() -> void:

@@ -35,20 +35,9 @@ public:
 
     bool install(World& world) override {
         s08::ContentFiles files;
-        const std::pair<const char*, nlohmann::json*> sources[] = {
-            {"s08_creatures/creature_templates.json", &files.templates},
-            {"s08_creatures/creature_ranks.json", &files.ranks},
-            {"s08_creatures/creature_damage.json", &files.damage},
-            {"s08_creatures/gossip_menus.json", &files.gossip},
-            {"s08_creatures/creature_spawns.json", &files.spawns},
-            {"s06_spells/trainers.json", &files.trainers}};
-        for (const auto& [path, target] : sources) {
-            auto data = world.content().load(path);
-            if (!data) {
-                log::error("creatures.content_missing", {{"file", path}});
-                return false;
-            }
-            *target = std::move(*data);
+        if (!s08::read_content_files(world.content(), files)) {
+            for (const auto& error : world.content().errors()) log::error("creatures.content_missing", {{"problem", error}});
+            return false;
         }
         s08::CreatureData data;
         std::vector<std::string> errors;
@@ -58,7 +47,8 @@ public:
         }
         log::info("creatures.loaded", {{"templates", data.templates().size()},
                                        {"fixed_spawns", data.fixed_spawns().size()},
-                                       {"spawn_rules", data.rules().size()}});
+                                       {"spawn_rules", data.rules().size()},
+                                       {"scripts", data.script_count()}});
 
         const Config& config = world.config();
         s08::Settings settings;
@@ -67,7 +57,13 @@ public:
         settings.sleep_radius = config_float(config, "Creatures.SleepRadius", settings.sleep_radius);
         settings.interact_range = config_float(config, "Creatures.InteractRange", settings.interact_range);
         settings.gossip_close_range = config_float(config, "Creatures.GossipCloseRange", settings.gossip_close_range);
+        settings.stealth_front = config_float(config, "Creatures.StealthFront", settings.stealth_front);
+        settings.stealth_per_level = config_float(config, "Creatures.StealthPerLevel", settings.stealth_per_level);
+        settings.stealth_behind = config_float(config, "Creatures.StealthBehind", settings.stealth_behind);
         settings.seed = static_cast<std::uint64_t>(config.get_int("Creatures.Seed", 1347));
+        settings.path_max_nodes = static_cast<std::uint32_t>(config.get_int("Creatures.PathMaxNodes", settings.path_max_nodes));
+        settings.path_nodes_per_tick =
+            static_cast<std::uint32_t>(config.get_int("Creatures.PathNodesPerTick", settings.path_nodes_per_tick));
         settings.world_map = static_cast<std::uint32_t>(config.get_int("Creatures.WorldMap", 0));
 
         service_ = std::make_shared<CreaturesService>(world, std::move(data), settings);

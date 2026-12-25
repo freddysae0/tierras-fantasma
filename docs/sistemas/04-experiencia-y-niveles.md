@@ -1,6 +1,6 @@
 # Experiencia y niveles
 
-> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 (criaturas, exploración, recolección, fabricación, Brechas, descanso, bono humano) / v0.2 (reparto en grupo) / v0.3 (misiones) · **Depende de:** personajes (`02-personajes.md`), [03 · Atributos y recursos](03-atributos-y-recursos.md), [05 · Combate](05-combate.md) (quién mata a quién), [06 · Habilidades, talentos y auras](06-habilidades-talentos-y-auras.md), [08 · Criaturas y PNJ](08-criaturas-y-pnj.md), profesiones (`13-profesiones-y-fabricacion.md`), social y grupos (`15-social-grupos-y-hermandades.md`), mundo y zonas (`17-mundo-zonas-y-viaje.md`), batallas por las Brechas (`18-brechas-y-jcj.md`)
+> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 (criaturas, exploración, recolección, fabricación, Brechas, descanso, bono humano) y reparto en grupo / v0.3 (misiones) · **Depende de:** personajes (`02-personajes.md`), [03 · Atributos y recursos](03-atributos-y-recursos.md), [05 · Combate](05-combate.md) (quién mata a quién), [06 · Habilidades, talentos y auras](06-habilidades-talentos-y-auras.md), [08 · Criaturas y PNJ](08-criaturas-y-pnj.md), profesiones (`13-profesiones-y-fabricacion.md`), social y grupos (`15-social-grupos-y-hermandades.md`), mundo y zonas (`17-mundo-zonas-y-viaje.md`), batallas por las Brechas (`18-brechas-y-jcj.md`)
 
 ## Qué es
 Los personajes empiezan en el nivel 1 y suben hasta un **nivel máximo** ganando **experiencia** (PX): matando criaturas, descubriendo regiones, recolectando, fabricando, participando en las batallas por las Brechas y, desde la v0.3, completando misiones. Cada nivel da más salud, recurso y atributos, habilidades nuevas en el entrenador y, cada cinco niveles, un talento. El jugador ve una barra de experiencia con una parte "descansada" en otro color y un aviso al subir de nivel.
@@ -91,7 +91,7 @@ Sea `P` el nivel del personaje y `MXP(x) = 45 + 5 × x`.
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | ZD | 5 | 6 | 7 | 8 | 9 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
 
-**Grupo (v0.2):** la experiencia de cada criatura se calcula con el nivel del **miembro de nivel más alto** (MXP del grupo) y se reparte en proporción a los niveles: `PX_i = MXP_grupo × multiplicador × P_i / Σ P`. Multiplicador por tamaño: 1 (1-2), 1,166 (3), 1,3 (4), 1,4 (5). Solo cuentan los miembros vivos a menos de 40 casillas del cadáver. Si la criatura es gris para el miembro de nivel más alto, nadie gana nada.
+**Grupo:** la experiencia de cada criatura se calcula con el nivel del **miembro de nivel más alto** (MXP del grupo) y se reparte en proporción a los niveles: `PX_i = MXP_grupo × multiplicador × P_i / Σ P`. Multiplicador por tamaño: 1 (1-2), 1,166 (3), 1,3 (4), 1,4 (5). Solo cuentan los miembros vivos a 40 casillas o menos del cadáver, en su mismo mapa. Si la criatura es gris para el miembro de nivel más alto, nadie gana nada.
 
 **Orden de aplicación** (cada concesión):
 1. Base según la fuente (con rango, grupo y modificadores de plantilla).
@@ -121,7 +121,8 @@ Sea `P` el nivel del personaje y `MXP(x) = 45 + 5 × x`.
 Código en `server/src/game/systems/s04_experience/`; documento ODD en `odd/tasks/sistema-04-experience.md`.
 - **Datos:** las tablas `player_xp_for_level`, `xp_level_rules` y `xp_source_config` son JSON en `server/data/s04_experience/`. El bono racial vive en `xp_source_config.race_xp_bonus_pct` (`{"1": 5}`) mientras 02 no exponga `race_template.xp_bonus_pct`.
 - **Tablas propias:** `character_experience` (`xp`, `rest_xp`, `rest_state`, `rest_updated_at`) y `character_exploration`, en vez de columnas en `characters`. El nivel sigue en `characters.level` (lo guarda 02).
-- **Grupo:** en la v0.1 la experiencia de una criatura va entera al que tiene el derecho de botín (`tapped_by`; si llega vacío, el que da el golpe final), aunque exista `ISocial`. El reparto de R17 llega en la v0.2.
+- **Grupo:** el reparto de R17 está en `XpRules::group_share`, con la prima (`group_mult`) y la distancia (`group_range_tiles`) en `xp_source_config.json`. Quiénes reparten lo decide `kill_sharers` (`game/core/kill_credit.hpp`), que también usan las misiones (16). `group_bonus` de `SMSG_XP_GAINED` es la parte del total que da la prima. Cada miembro aplica después su bono de raza y su descanso.
+- **Quién reparte:** los miembros vivos, en el mismo mapa que el cadáver y a 40 casillas o menos. La criatura es del grupo que la reclamó con el primer golpe: si quien lo dio muere, se desconecta o deja el grupo, no cobra, pero el resto sí. Si ese grupo se deshace, cuentan quienes lo formaban al reclamarla. Quien va solo también tiene que estar vivo y cerca. Si solo queda uno, se lleva la experiencia entera, calculada con su nivel. Vale igual dentro de una mazmorra.
 - **Recolección y fabricación:** el color y el nivel llegan en los campos `difficulty_color` y `content_level` de `ResourceGathered` e `ItemCrafted`, que rellena 13. Si el color es desconocido (255), no se da experiencia.
 - **Brechas:** 18 calcula `k × PX_siguiente(P)` y llama a `grant_xp(..., BREACH_BATTLE, brecha)`; aquí solo se aplica el bono humano (sin descanso).
 - **Descanso:** el reloj es el de pared del arranque más el reloj del mundo. La zona de descanso se comprueba cada segundo con `IZones::is_rest_area` (sin 17, nadie descansa conectado).
@@ -146,7 +147,7 @@ R13. Una concesión que supera el tope del nivel sube todos los niveles que corr
 R14. Al subir de nivel, el servidor recalcula atributos (03), pone salud y recurso principal al máximo (la ira, a su valor actual) y envía `SMSG_LEVELUP_INFO` con las diferencias.
 R15. Al subir de nivel se notifica a los jugadores cercanos (efecto visual) y al grupo.
 R16. La experiencia y el nivel se guardan en `characters` en la misma transacción que la causa cuando la causa ya es transaccional (exploración, fabricación, Brechas); en el resto, en el guardado periódico y al desconectar, como el resto del estado del personaje.
-R17. En grupo (v0.2), el reparto sigue la fórmula de la sección "Grupo" y solo incluye miembros vivos a menos de 40 casillas del cadáver.
+R17. En grupo, el reparto sigue la fórmula de la sección "Grupo" y solo incluye miembros vivos a menos de 40 casillas del cadáver.
 R18. Matar a otro jugador no concede experiencia.
 R19. Todos los valores numéricos de este documento (multiplicadores de rango, factores de color, ZD, gris, `k` de las Brechas, ritmo de descanso) viven en datos o configuración.
 R20. Cada concesión emite el evento `xp.granted` con su desglose (base, racial, descanso, fuente).

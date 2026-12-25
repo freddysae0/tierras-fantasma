@@ -19,6 +19,11 @@ public:
     virtual void set_speed(Entity& entity, float tiles_per_second) = 0;
     // True while the entity walks (05 cancels casts that need standing still).
     virtual bool is_moving(const Entity& entity) const = 0;
+
+    // --- Added by system 08 (default keeps older fakes compiling) ----------
+    // The floor or a blow moves a player (dx, dy) tiles, sliding along walls. It
+    // is not a teleport: the player's own inputs still count on top of it.
+    virtual void carry(Player& /*player*/, float /*dx*/, float /*dy*/) {}
 };
 
 }  // namespace tf

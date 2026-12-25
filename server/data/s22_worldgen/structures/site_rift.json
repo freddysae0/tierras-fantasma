@@ -1,0 +1,48 @@
+{
+  "name": "Grieta del Velo",
+  "legend": { "1": { "terrain": "{ground}" }, "x": { "terrain": "breach_ground" } },
+  "origin": [13, 14],
+  "rows": [
+    "                          ",
+    "                          ",
+    "         111111111        ",
+    "       1111111111111      ",
+    "     11111111111111111    ",
+    "    1111111111111111111   ",
+    "   1111111xxxxxxx1111111  ",
+    "   11111xxxxxxxxxxx11111  ",
+    "  11111xxxxxxxxxxxxx11111 ",
+    "  11111xxxxxxxxxxxxx11111 ",
+    "  11111xxxxxxxxxxxxx11111 ",
+    "  11111xxxxxxxxxxxxx11111 ",
+    "  11111xxxxxxxxxxxxx11111 ",
+    "  11111xxxxxxxxxxxxx11111 ",
+    "  11111xxxxxxxxxxxxx11111 ",
+    "  111111xxxxxxxxxxx111111 ",
+    "  11111111xxxxxxx11111111 ",
+    "   111111111111111111111  ",
+    "   111111111111111111111  ",
+    "    1111111111111111111   ",
+    "     11111111111111111    ",
+    "       1111111111111      ",
+    "         111111111        ",
+    "                          "
+  ],
+  "objects": [
+    { "object": "rift", "x": 13.5, "y": 10.5 },
+    { "object": "pylon", "x": 20.5, "y": 15.5 },
+    { "object": "debris_b", "x": 13.5, "y": 18.5 },
+    { "object": "pylon", "x": 6.5, "y": 15.5 },
+    { "object": "debris_b", "x": 6.5, "y": 7.5 },
+    { "object": "pylon", "x": 13.5, "y": 4.5 },
+    { "object": "debris_b", "x": 20.5, "y": 7.5 }
+  ],
+  "marks": {
+    "center": [13.5, 14.5],
+    "quest_1": [13.5, 18.5],
+    "spawn_1": [9.5, 9.5],
+    "spawn_2": [17.5, 13.5],
+    "spawn_3": [8.5, 14.5],
+    "spawn_4": [17.5, 8.5]
+  }
+}

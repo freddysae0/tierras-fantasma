@@ -7,6 +7,11 @@ void Metrics::increment(const std::string& name, std::uint64_t amount) {
     counters_[name] += amount;
 }
 
+void Metrics::set(const std::string& name, std::uint64_t value) {
+    std::lock_guard lock(mutex_);
+    counters_[name] = value;
+}
+
 std::uint64_t Metrics::counter(const std::string& name) const {
     std::lock_guard lock(mutex_);
     const auto it = counters_.find(name);

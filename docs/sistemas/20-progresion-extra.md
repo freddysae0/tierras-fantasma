@@ -23,7 +23,7 @@ Lo que da metas a largo plazo además de subir de nivel: **logros** (hazañas qu
 4. **Títulos en una tabla** (no una máscara de bits): más legible y sin límite de 192 títulos. Prefijo o sufijo: «Escudero Aldara», «Aldara, la Cartógrafa». Los títulos tienen forma masculina y femenina.
 5. **Temporadas** de 8 semanas (propuesta) con clasificaciones calculadas por el servidor cada hora: por facción y general. Al final, recompensas **solo de aspecto** (títulos, estandartes, tintes) y el honor de temporada a cero (`18-brechas-y-jcj.md`).
 6. **Privacidad en las clasificaciones:** con menores en la comunidad, cada jugador puede **ocultarse** de las clasificaciones públicas (fuera del juego). Dentro del juego aparecen los nombres de personaje (ya visibles al jugar) salvo que se oculte también.
-7. **Mazmorras generadas por semilla (más adelante):** cada mazmorra es un mapa instanciado cuya planta sale de `H(semilla_del_mundo, mazmorra, semana)`. La misma semana, el mismo trazado para todos (se puede compartir y comparar), y cambia cada semana.
+7. **Mazmorras con plantas hechas a mano**, como las de WoW: cada una es un mapa instanciado que se dibuja en su archivo de datos. Su spec es [`25-mazmorras.md`](25-mazmorras.md).
 8. **Eventos de mundo por datos,** con fiestas reales del calendario medieval y del folclore que encaja con el lore del Velo: **Samhain / Noche de Difuntos** (31 de octubre, cuando el Velo es más fino según la tradición celta), **Noche de San Juan** (hogueras del solsticio), **Carnaval** y **ferias de mercaderes**. Más **eventos de Brecha**: si una facción controla una Brecha muchos ciclos seguidos, ocurre algo en su región (una **Marea del Velo** de criaturas o una **Procesión del Sello**).
 9. **Fuera:** bandas grandes, buscador de grupo automático entre reinos, logros que se compran, recompensas de temporada con poder.
 
@@ -68,10 +68,10 @@ R19. Al terminar la temporada, el servidor guarda la clasificación final, entre
 R20. La opción «ocultarme de las clasificaciones» tiene dos niveles: fuera del juego (por defecto, oculto para cuentas protegidas) y dentro del juego.
 R21. Las clasificaciones se publican con el nombre del personaje, su facción, raza, clase y valor; nunca con datos de la cuenta.
 
-**Mazmorras e instancias (más adelante)**
-R22. Una mazmorra es una plantilla (`world.dungeon_template`) con tamaño de grupo (5), nivel, entrada (ancla en el mundo, `17-mundo-zonas-y-viaje.md`) y reglas de generación.
-R23. Al entrar un grupo por la entrada, el servidor crea una copia (instancia) con su propio mapa y su hilo de actualización, o reutiliza la copia ya creada por ese grupo.
-R24. La planta de la mazmorra se genera con `H(semilla_del_mundo, dungeon_id, semana)`; misma semana, misma planta.
+**Mazmorras e instancias** (implementadas en [`25-mazmorras.md`](25-mazmorras.md))
+R22. Una mazmorra es un archivo de datos (`server/data/s25_dungeons/`) con su nivel, sus entradas (lugares del continente, una por facción), su planta, sus enemigos y sus jefes. El grupo es de 5 como máximo.
+R23. Al entrar un grupo por la entrada, el servidor crea una copia (instancia) con su propio mapa, o reutiliza la copia ya creada por ese grupo.
+R24. La planta de la mazmorra está hecha a mano en sus datos: es la misma para todos y no cambia con la semilla ni con la semana.
 R25. Un personaje puede entrar como mucho en 5 copias nuevas por hora (como el límite de WoW) para frenar el granjeo.
 R26. Las copias vacías se destruyen a los 30 minutos (configurable); el progreso de una copia (jefes muertos) dura hasta que se destruye.
 R27. Número máximo de copias simultáneas por servidor configurable; si se alcanza, el grupo espera en cola en la entrada.
@@ -109,8 +109,7 @@ R34. Ningún evento da equipo con poder superior al que se consigue fuera de eve
 **`leaderboard_snapshot`**: (`season_id`, `board`, `faction_side` nullable, `rank`, `character_guid`, `value`, `computed_at`).
 **`season_final`**: (`season_id`, `board`, `faction_side`, `rank`, `character_guid`, `value`).
 **`season_reward_delivery`**: (`season_id`, `character_guid`, `reward_index`) con clave única (R19).
-**`instance`** (más adelante): (`instance_id`, `dungeon_id`, `week`, `seed`, `created_at`, `owner_group_id`, `bosses_killed_mask`, `expires_at`).
-**`character_instance_entry`**: (`character_guid`, `instance_id`, `entered_at`) para R25.
+Las tablas, los mensajes y los eventos de las mazmorras están en [`25-mazmorras.md`](25-mazmorras.md).
 **`world_event_state`**: (`event_id`, `active` bool, `started_at`, `ends_at`, `trigger_ref`).
 **`brecha_hold_streak`**: (`brecha_id` PK, `owner_side`, `cycles_held`) para R32.
 
@@ -130,14 +129,13 @@ R34. Ningún evento da equipo con poder superior al que se consigue fuera de eve
 | `SMSG_WORLD_EVENT_LIST` | servidor → cliente | — | Eventos activos y próximos con fecha UTC | — |
 | `SMSG_WORLD_EVENT_STARTED` / `SMSG_WORLD_EVENT_ENDED` | servidor → cliente | — | `event_id`, región si aplica | — |
 | `CMSG_INSTANCE_ENTER` (más adelante) | cliente → servidor | `in_world` | `entrance_id` | En la entrada (distancia del servidor); en grupo; nivel; R25; R27 |
-| `SMSG_INSTANCE_RESULT` | servidor → cliente | — | `result` (`ok`, `queued`, `too_many_instances`, `level`, `not_in_group`) | — |
 
 ## Reglas de autoridad y anti-trampas
 - **El progreso nace de eventos del servidor** (R3): matar, descubrir, ganar una batalla. El cliente no puede «reclamar» un logro.
 - **Clasificaciones sin cálculo en directo** (R17): no se pueden usar para tumbar el servidor con consultas.
 - **Inflar clasificaciones:** el honor ya tiene rendimientos decrecientes y detección de intercambio de muertes (`18-brechas-y-jcj.md`); las batallas ganadas cuentan por participación validada; los GM y sancionados quedan fuera (R18).
 - **Logros con cuentas múltiples** (por ejemplo, matarse entre dos cuentas propias para un logro de JcJ): los criterios de JcJ usan solo muertes honorables (que ya excluyen esos casos).
-- **Granjeo de instancias:** límite de copias por hora (R25) y semilla semanal (R24).
+- **Granjeo de instancias:** límite de copias por hora (R25).
 - **Eventos sin poder** (R34) y recompensas de temporada solo de aspecto (decisión 5): el que juega 30 minutos no queda atrás.
 - **Privacidad:** ocultarse de las clasificaciones (R20) y cuentas protegidas ocultas fuera del juego por defecto.
 
@@ -150,13 +148,11 @@ Sin nombres de personajes.
 - `leaderboard.computed`: `season_id`, `board`, `rows`, `excluded`, `duration_ms`.
 - `season.closed`: `season_id`, `rewards_delivered`, `duration_ms`.
 - `world_event.state`: `event_id`, `active`, `trigger` (`calendar`, `brecha`, `manual`).
-- `instance.created` / `instance.destroyed`: `dungeon_id`, `group_size`, `lifetime_s`, `bosses_killed`.
 
 **Métricas:**
 - `achievements_earned_total{category}`, porcentaje de personajes con cada logro (para encontrar logros imposibles o triviales).
 - `achievement_counter_updates_per_event` (presupuesto R8).
 - `leaderboard_compute_ms`, `players_hidden_from_boards_ratio`.
-- `instances_active`, `instance_queue_length`.
 - Participación en eventos (`event_participants{event_id}`).
 
 ## Casos de prueba
@@ -172,8 +168,7 @@ Sin nombres de personajes.
 **Límites**
 8. Logro de una vez: cumplir sus criterios otra vez no lo vuelve a dar.
 9. Personaje oculto de las clasificaciones: no aparece en la foto; su puesto propio se le muestra solo a él.
-10. Sexta copia nueva de mazmorra en una hora: `too_many_instances`.
-11. Misma mazmorra la misma semana: misma planta; la semana siguiente, otra.
+10. Mazmorras: los casos de [`25-mazmorras.md`](25-mazmorras.md).
 
 **Abusos**
 12. Un cliente envía un `SMSG_` de logro falso al servidor o un opcode de progreso inexistente: descartado.
@@ -188,7 +183,7 @@ Sin nombres de personajes.
 3. **Logros de cuenta:** ¿algunos logros (de aspecto) compartidos entre los personajes de la cuenta, o todo por personaje como en WotLK?
 4. **Clasificaciones públicas fuera del juego:** ¿quieres una web o un vídeo con las clasificaciones? Si sí, ¿con nombres de personaje y con qué consentimiento?
 5. **Eventos del calendario:** ¿Noche de Difuntos (Samhain), San Juan, Carnaval y ferias? ¿Alguno más ligado a España y Latinoamérica (por ejemplo, Día de Muertos el 1 y 2 de noviembre, que encaja con los no muertos)?
-6. **Mazmorras por semilla semanal:** ¿te gusta que cambien cada semana, o prefieres mazmorras fijas diseñadas a mano como las de WoW?
+6. **Mazmorras:** decidido, plantas fijas diseñadas a mano como las de WoW (R24).
 7. **«Primeros del reino»:** ¿los quieres? Premian a quien juega más horas, salvo que se den por batalla a todos los participantes, como se propone.
 
 ## Fuentes

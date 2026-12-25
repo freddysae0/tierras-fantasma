@@ -1,0 +1,24 @@
+{
+ "notes": "Nombres del botín de la mazmorra.",
+ "items": {
+  "7300": {"name": "Hábito del hermano sin renglones", "description": "Se torcía al escribir. Al rezar, también."},
+  "7301": {"name": "Guantes de dedos negros", "description": "La mancha no sale. La culpa, tampoco."},
+  "7302": {"name": "Cortaplumas de Tintero", "description": "Afilaba plumas. Un día se le acabaron."},
+  "7303": {"name": "Cinto de los nueve tinteros", "description": "Ocho van vacíos. El otro, mejor no abrirlo."},
+  "7304": {"name": "Cuaderno de manchas", "description": "Si lo miras un rato, las manchas son costas."},
+  "7310": {"name": "Cuera cosida con be", "description": "Le sobra una manga y no se sabe cuál."},
+  "7311": {"name": "Hespada", "description": "Corta igual con hache."},
+  "7312": {"name": "Sortija del punto y coma", "description": "No termina nada; tampoco lo deja seguir."},
+  "7313": {"name": "Capacete del corrector", "description": "Lleva una abolladura por cada vez que tuvo razón."},
+  "7314": {"name": "Arco de la tilde", "description": "Siempre cae donde debe."},
+  "7320": {"name": "Tabla de Frislanda", "description": "El mapa está raspado. La madera aún huele a puerto."},
+  "7321": {"name": "Vara de medir ausencias", "description": "Tiene una muesca por isla. No cabe ninguna más."},
+  "7322": {"name": "Zahones de bajar a oscuras", "description": "De alguien que entró a buscar un nombre y salió con otro."},
+  "7323": {"name": "Muceta del Prior", "description": "Pesa poco para lo que ha tapado."},
+  "7324": {"name": "Medalla de Antilia", "description": "Raspada dos veces. La primera no agarró."},
+  "7325": {"name": "Pisapapeles de Hy-Brasil", "description": "Dentro del cristal hay una isla. A veces llueve."},
+  "7330": {"name": "La Piadosa", "description": "El Prior llamaba así a su cuchilla. Las islas la llamaban de otra manera."},
+  "7331": {"name": "Última gota de tinta viva", "description": "Dibuja sola. Siempre la misma niña."},
+  "7340": {"name": "Anillo del que pidió perdón", "description": "Por dentro pone: «No contestaron»."}
+ }
+}

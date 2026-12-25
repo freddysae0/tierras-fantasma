@@ -4,7 +4,7 @@ Instrucciones para cualquier agente de IA (Claude Code, OpenCode…) que trabaje
 
 ## Qué es
 
-**Tierras Fantasma** (título provisional): un MMO 2D en pixel art. Mundo medieval de 1347, cuando la peste negra rasga el Velo entre nuestro mundo y el Otro Mundo de la mitología, y emergen en el Atlántico las islas fantasma de los mapas medievales. Dos facciones (el **Sello** y el **Velo**) se disputan las **Brechas** en batallas cada 6 horas. Mundo enorme generado por semillas.
+**Tierras Fantasma** (título provisional): un MMO 2D de estilo cartoon. Mundo medieval de 1347, cuando la peste negra rasga el Velo entre nuestro mundo y el Otro Mundo de la mitología, y emergen en el Atlántico las islas fantasma de los mapas medievales. Dos facciones (el **Sello** y el **Velo**) se disputan las **Brechas** en batallas cada 6 horas. Mundo enorme generado por semillas.
 
 Se construye en público, con agentes, como hilo conductor de un curso de YouTube sobre ingeniería de software ("Software Engineer Senior en 2027"), y lo juega la comunidad del canal. El código tiene que ser **legible**: es material del curso.
 
@@ -16,7 +16,10 @@ Se construye en público, con agentes, como hilo conductor de un curso de YouTub
 |---|---|
 | La idea completa: mundo, facciones, clases, razas, profesiones, ciclo de juego, batallas, progresión, versiones | [`docs/diseno/idea.md`](docs/diseno/idea.md) |
 | El lore de cada raza, su cronología y **qué clases puede ser cada raza** (y por qué) | [`docs/lore/razas.md`](docs/lore/razas.md) |
-| El arte: qué se usa, la guía de estilo LPC, cómo se genera el pixel art y las licencias | [`docs/arte/guia-de-arte.md`](docs/arte/guia-de-arte.md) |
+| La historia que se juega (trama, personajes, zonas, mazmorras) y cómo se escriben las misiones | [`docs/lore/historia.md`](docs/lore/historia.md) |
+| El diseño de las ocho mazmorras: recorrido, jefes y mecánicas | [`docs/diseno/mazmorras.md`](docs/diseno/mazmorras.md) |
+| El arte: el estilo cartoon, sus reglas, y el histórico del pixel art y sus licencias | [`docs/arte/guia-de-arte.md`](docs/arte/guia-de-arte.md) |
+| El sonido: cómo se genera la música y los efectos, y cómo se añade un sonido, una zona o un clima | [`docs/arte/audio.md`](docs/arte/audio.md), [`tools/audio/`](tools/audio/) |
 | La arquitectura multijugador: authserver, worldserver, cuentas y personajes, bases de datos, protocolo, movimiento, batallas, stack del servidor | [`docs/arquitectura/multijugador.md`](docs/arquitectura/multijugador.md) |
 | El cliente: pantallas, interfaz, red, mundo, tests y fases | [`docs/arquitectura/cliente.md`](docs/arquitectura/cliente.md) |
 | Lo que aprendemos de los emuladores de WoW (TrinityCore, AzerothCore, CMaNGOS) | [`docs/arquitectura/emuladores-wow.md`](docs/arquitectura/emuladores-wow.md) |
@@ -51,8 +54,8 @@ tierras-fantasma/
 4. **Red:** protocolo propio con opcodes sobre **ENet** (`ENetConnection` de Godot) para el juego; el login va por HTTPS. Sin versión web. **No uses** el multijugador de alto nivel de Godot (RPCs, `MultiplayerSynchronizer`, `MultiplayerSpawner`).
 5. **Servidor ligero:** el disco del autor es limitado. **Nada de Boost** ni dependencias grandes. Librerías pequeñas y de licencia permisiva (ver la tabla en `multijugador.md`).
 6. **Emuladores de WoW:** se estudian para aprender su arquitectura, **nunca se copia su código** (son GPL/AGPL y contaminarían la licencia del servidor).
-7. **Arte:** personajes del **generador LPC** con el filtro de licencias en CC0 + CC-BY + OGA-BY; **todo lo demás lo genera Claude**, pixel a pixel, siguiendo la guía de estilo LPC (tiles de 32 × 32). No se usan otras librerías de arte.
-8. **Licencias de cualquier recurso externo:** solo **CC0, CC-BY u OGA-BY**. Nada de CC-BY-SA, GPL ni packs de pago. Cada recurso externo se apunta en un archivo de créditos.
+7. **Arte (redefinido el 2026-12-25):** el mundo es **cartoon vectorial dibujado por código** en el cliente (`client/cartoon/`), en la línea de Among Us: contorno grueso, brazos de goma, cámara inclinada, parallax, sombras y luces. Nada de pixel art nuevo para el mundo. No se usan librerías de arte externas. Reglas en `docs/arte/guia-de-arte.md`.
+8. **Licencias de cualquier recurso externo:** solo **CC0, CC-BY u OGA-BY**; en las **fuentes**, también **OFL**. Nada de CC-BY-SA, GPL ni packs de pago. Cada recurso externo se apunta en un archivo de créditos.
 9. **Mundo por semilla generado en el servidor** y enviado al cliente por trozos de 64 × 64 casillas.
 10. **Proceso de trabajo: ODD (Organic Driven Development)**, el protocolo de Gentle AI. Lo pequeño se hace directamente; lo grande tiene un documento de funcionalidad en `odd/tasks/`. Léelo en [`docs/proceso/odd.md`](docs/proceso/odd.md) y síguelo en cada petición.
 11. **Observabilidad desde el día 1:** logs estructurados, métricas y trazas en los servidores.

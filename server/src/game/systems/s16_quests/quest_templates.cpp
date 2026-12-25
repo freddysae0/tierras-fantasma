@@ -4,6 +4,7 @@
 #include "common/metrics.hpp"
 #include "game/core/contracts/s08_creatures.hpp"
 #include "game/core/contracts/s09_items.hpp"
+#include "game/core/contracts/s22_terrain.hpp"
 #include "game/systems/s16_quests/reputation.hpp"
 
 #include <set>
@@ -55,7 +56,8 @@ QuestTemplate parse_quest(const json& q) {
     for (const auto& o : q.value("objectives", json::array())) {
         QuestObjective objective;
         objective.type = parse_objective_type(o.at("type").get<std::string>());
-        objective.target = o.at("target").get<std::uint32_t>();
+        if (objective.type == ObjectiveType::explore) objective.place = o.value("place", std::string());
+        objective.target = objective.place.empty() ? o.at("target").get<std::uint32_t>() : 0u;
         objective.count = o.value("count", std::uint16_t{1});
         quest.objectives.push_back(objective);
     }
@@ -121,7 +123,7 @@ void QuestCatalog::validate(const ReputationData& reputation) {
     for (auto& [id, quest] : quests_) {
         if (quest.objectives.empty() || quest.objectives.size() > kMaxObjectives) disable(quest, "objective_count");
         for (const auto& o : quest.objectives) {
-            if (o.count == 0 || o.target == 0) disable(quest, "objective_not_positive");
+            if (o.count == 0 || (o.target == 0 && o.place.empty())) disable(quest, "objective_not_positive");
         }
         if (quest.fixed_rewards.size() > kMaxFixedRewards || quest.choice_rewards.size() > kMaxChoiceRewards ||
             quest.rep_rewards.size() > kMaxRepRewards) {
@@ -157,7 +159,7 @@ void QuestCatalog::validate(const ReputationData& reputation) {
     }
 }
 
-void QuestCatalog::validate_against(const ICreatures* creatures, const IItems* items) {
+void QuestCatalog::validate_against(const ICreatures* creatures, const IItems* items, const ITerrain* terrain) {
     for (auto& [id, quest] : quests_) {
         if (creatures) {
             if (!creatures->info(quest.starter_npc) || !creatures->info(quest.ender_npc)) disable(quest, "unknown_npc");
@@ -165,6 +167,11 @@ void QuestCatalog::validate_against(const ICreatures* creatures, const IItems* i
                 if ((o.type == ObjectiveType::kill || o.type == ObjectiveType::talk) && !creatures->info(o.target)) {
                     disable(quest, "unknown_creature");
                 }
+            }
+        }
+        if (terrain) {
+            for (const auto& o : quest.objectives) {
+                if (!o.place.empty() && !terrain->place(o.place)) disable(quest, "unknown_place " + o.place);
             }
         }
         if (items) {

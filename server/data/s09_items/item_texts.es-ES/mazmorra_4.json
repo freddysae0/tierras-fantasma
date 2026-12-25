@@ -1,0 +1,24 @@
+{
+ "notes": "Nombres del botín de la mazmorra.",
+ "items": {
+  "7400": {"name": "Loriga de conchas", "description": "Con marea alta se cierra un poco."},
+  "7401": {"name": "Chapines de marea baja", "description": "Dejan huella mojada en cualquier suelo."},
+  "7402": {"name": "Rascacascos", "description": "Quitó percebes a cien barcos. A este rey, no pudo."},
+  "7403": {"name": "Cinto de sedal y colmillo", "description": "Aguanta a un hombre. Está comprobado una vez."},
+  "7404": {"name": "Alianza tragada", "description": "Salió de un pez que salió de una ballena."},
+  "7410": {"name": "Casulla de la misa en el lomo", "description": "Tiene el bajo mojado desde el siglo VI."},
+  "7411": {"name": "Campanilla del abad", "description": "Toca a misa aunque la sujetes."},
+  "7412": {"name": "Capucha de fray Mernoc", "description": "Curaba a todos. Nadie le preguntó a él."},
+  "7413": {"name": "Tapa de la olla", "description": "Piedras con romero, ochocientos años. No se ha movido."},
+  "7414": {"name": "Cruz de hueso de isla", "description": "Era un altar. Antes, una vértebra."},
+  "7420": {"name": "Primer arpón de Roque", "description": "Quedan dos ahí dentro. Ella dice que ya no los nota."},
+  "7421": {"name": "Botas de la segunda calle", "description": "Hechas para volver a casa con el agua por la rodilla."},
+  "7422": {"name": "Manoplas de sujetar el pulso", "description": "Tiemblan una vez cada seis segundos."},
+  "7423": {"name": "Censo de la aldea de dentro", "description": "Treinta y un nombres. Ninguno sale en otro libro."},
+  "7424": {"name": "Hombreras de musgo tibio", "description": "El musgo sigue creciendo hacia el corazón."},
+  "7425": {"name": "Ballesta del que no disparó", "description": "Tenía el corazón a tiro. Bajó el arma y se quedó a vivir."},
+  "7430": {"name": "Latido", "description": "Da un golpe. Espera. Da otro."},
+  "7431": {"name": "Costilla de Jasconius", "description": "Se la dio ella. Le sobraban."},
+  "7440": {"name": "Vinajera de san Brandán", "description": "El vino no se acabó. Se hizo mar."}
+ }
+}

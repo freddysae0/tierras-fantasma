@@ -29,8 +29,10 @@ std::optional<PoiKind> parse_poi_kind(const std::string& text) {
 bool parse_zone(const json& z, ZoneDef& out, std::string& error) {
     const auto kind = parse_kind(z.value("kind", std::string()));
     const auto& rect = z.value("rect", json::array());
-    if (!kind || !z.contains("zone_id") || !z.contains("name") || !rect.is_array() || rect.size() != 4) {
-        error = "zona sin zone_id, name, kind válido o rect de 4 números";
+    // A zone is a list of regions (22) or, without regions, a rectangle.
+    const bool has_rect = rect.is_array() && rect.size() == 4;
+    if (!kind || !z.contains("zone_id") || !z.contains("name") || (!has_rect && !z.contains("regions"))) {
+        error = "zona sin zone_id, name, kind válido, o sin regions ni rect de 4 números";
         return false;
     }
     out.info.zone_id = z["zone_id"].get<std::uint32_t>();
@@ -44,11 +46,14 @@ bool parse_zone(const json& z, ZoneDef& out, std::string& error) {
     out.info.capital = out.kind == ZoneKind::capital;  // 14: the trade channel works only in capitals
     out.race_id = z.value("race_id", std::uint8_t{0});
     out.map_id = z.value("map_id", std::uint32_t{0});
-    out.x0 = rect[0].get<float>();
-    out.y0 = rect[1].get<float>();
-    out.x1 = rect[2].get<float>();
-    out.y1 = rect[3].get<float>();
-    if (out.info.min_level == 0 || out.info.min_level > out.info.max_level || out.x0 >= out.x1 || out.y0 >= out.y1) {
+    if (has_rect) {
+        out.x0 = rect[0].get<float>();
+        out.y0 = rect[1].get<float>();
+        out.x1 = rect[2].get<float>();
+        out.y1 = rect[3].get<float>();
+    }
+    if (out.info.min_level == 0 || out.info.min_level > out.info.max_level ||
+        (has_rect && (out.x0 >= out.x1 || out.y0 >= out.y1))) {
         error = "zona " + std::to_string(out.info.zone_id) + ": niveles o rectángulo incoherentes";
         return false;
     }
@@ -147,6 +152,9 @@ std::optional<ZoneData> parse_zone_data(const json& zones, const json& travel, s
         r.pvp_min_level = travel.at("pvp_min_level").get<std::uint8_t>();
         r.capital_rest_radius = travel.at("rest").at("capital_radius").get<float>();
         r.start_rest_radius = travel.at("rest").at("start_location_radius").get<float>();
+        r.town_rest_radius = travel.at("rest").at("town_inn_radius").get<float>();
+        r.place_margin = travel.at("places").at("margin").get<float>();
+        r.start_place_radius = travel.at("places").at("start_location_radius").get<float>();
         const auto& hearth = travel.at("hearthstone");
         r.hearth_cast_s = hearth.at("cast_s").get<std::uint32_t>();
         r.hearth_cooldown_s = hearth.at("cooldown_s").get<std::uint32_t>();

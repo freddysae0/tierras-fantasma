@@ -1,0 +1,112 @@
+{
+ "notes": "Cómo se dibujan los edificios de raza (client/cartoon/building_puppet.gd). La clave de un edificio es building.<raza>@<tipo>: el tipo (kinds) dice los volúmenes y dónde va cada cosa; la raza (races), las formas, los materiales y los colores. Todo en píxeles del mundo (32 = una casilla), con el origen en el centro del borde de abajo y la altura hacia arriba. volumes, de detrás a delante: x (centro), wide, wall (alto de la pared), foot (a qué altura empieza), roof (side: alero al frente; gable: hastial al frente; spire: torre; none), chimney (x), floor (altura del forjado), open (cobertizo abierto), ledge (cornisa arriba), plain (sin las marcas del material). windows: [x, y del alféizar, small]. door: [x, ancho, alto]. grand: lleva grand_roof si la raza lo tiene. light_height: a qué altura alumbra de noche.",
+ "kinds": {
+  "house_small": {
+   "volumes": [{"x": 0, "wide": 110, "wall": 66, "roof": "side", "chimney": 30}],
+   "door": [-24, 32, 50], "windows": [[25, 24]], "yard": 50, "light_height": 34
+  },
+  "house_large": {
+   "volumes": [{"x": 42, "wide": 98, "wall": 66, "roof": "side", "chimney": 64}, {"x": -40, "wide": 92, "wall": 74, "roof": "gable"}],
+   "door": [32, 32, 50], "windows": [[-60, 24], [-22, 24], [-41, 72, "small"], [70, 24]], "yard": 92, "light_height": 34
+  },
+  "inn": {
+   "volumes": [{"x": 78, "wide": 88, "wall": 58, "roof": "side", "chimney": 98}, {"x": -42, "wide": 158, "wall": 110, "roof": "side", "floor": 60, "chimney": -86}],
+   "door": [-42, 36, 52], "windows": [[-97, 22], [12, 22], [-97, 76], [-42, 76], [12, 76], [92, 24]],
+   "sign": [50, 64, "jug"], "barrels": 118, "lantern": [-73, 42], "yard": -120, "light_height": 40
+  },
+  "workshop": {
+   "volumes": [{"x": 46, "wide": 92, "wall": 64, "roof": "side", "open": true, "chimney": 70, "stack": true}, {"x": -46, "wide": 88, "wall": 68, "roof": "side"}],
+   "door": [-28, 32, 50], "windows": [[-68, 26]],
+   "sign": [11, 58, "hammer"], "craft": [54, 6], "anvil": 10, "yard": -90, "light_height": 28
+  },
+  "shop": {
+   "volumes": [{"x": 0, "wide": 142, "wall": 82, "roof": "side", "chimney": 44}],
+   "door": [47, 32, 50], "stall": [-23, 84], "sign": [48, 78, "purse"], "light_height": 40
+  },
+  "hall": {
+   "grand": true,
+   "volumes": [{"x": -86, "wide": 96, "wall": 62, "roof": "side", "plain": true}, {"x": 86, "wide": 96, "wall": 62, "roof": "side", "plain": true},
+    {"x": -132, "wide": 46, "wall": 96, "roof": "spire", "plain": true}, {"x": 132, "wide": 46, "wall": 96, "roof": "spire", "plain": true},
+    {"x": 0, "wide": 124, "wall": 98, "roof": "gable"}],
+   "door": [0, 48, 64], "windows": [[-84, 24], [84, 24], [-132, 50, "small"], [132, 50, "small"]],
+   "banners": [[-43, 88], [43, 88]], "emblem": [0, 106, 15], "light_height": 44
+  },
+  "tower": {
+   "grand": true,
+   "volumes": [{"x": 0, "wide": 98, "wall": 44, "foot": 132, "roof": "spire"}, {"x": 0, "wide": 80, "wall": 132, "roof": "none", "ledge": true, "plinth": 106}],
+   "door": [0, 36, 54], "windows": [[-24, 142, "small"], [24, 142, "small"]], "emblem": [0, 98, 17], "light_height": 40
+  },
+  "temple": {
+   "grand": true,
+   "volumes": [{"x": -74, "wide": 74, "wall": 58, "roof": "side"}, {"x": 74, "wide": 74, "wall": 58, "roof": "side"}, {"x": 0, "wide": 112, "wall": 112, "roof": "gable"}],
+   "door": [0, 42, 58], "windows": [[-82, 22], [82, 22]], "emblem": [0, 108, 27], "lit_emblem": true, "braziers": [-42, 42], "finial": true, "light_height": 60
+  }
+ },
+ "races": {
+  "human": {
+   "wall": {"texture": "timber", "color": "f6e6c4", "mark": "96603e", "base": "a7a1b1"},
+   "roof": {"form": "slope", "texture": "thatch", "color": "eebb4b", "mark": "bd8330", "hem": "d79c3a", "pitch": 0.95, "rise": 50},
+   "grand_roof": {"form": "slope", "texture": "scales", "color": "e2583f", "mark": "a93a38", "hem": "b9443a", "pitch": 0.95, "rise": 50},
+   "spire": "cone", "spire_pitch": 1.35,
+   "door": {"shape": "square", "color": "a9683c", "frame": "7a4a33", "metal": "3d3148"},
+   "window": {"shape": "square", "frame": "96603e", "lamp": "ffd46b"},
+   "accent": "3f78dc", "trim": "f4c84a", "emblem": "rose", "craft": "forge", "yard": "flowers", "finial": "flag"
+  },
+  "dwarf": {
+   "wall": {"texture": "stone", "color": "a29cb0", "mark": "7f788f", "base": "7b7490"},
+   "roof": {"form": "stepped", "texture": "scales", "color": "4e6aa0", "mark": "364b7a", "hem": "7b7490", "pitch": 0.8, "rise": 44},
+   "spire": "battlements", "spire_pitch": 0.9,
+   "door": {"shape": "arch", "color": "a5623a", "frame": "6d6681", "metal": "f3b63c"},
+   "window": {"shape": "square", "frame": "6d6681", "lamp": "ffc255"},
+   "accent": "f3b63c", "trim": "f3b63c", "emblem": "rune", "craft": "furnace", "yard": "barrel", "finial": "none"
+  },
+  "elf": {
+   "wall": {"texture": "marble", "color": "f7f4ee", "mark": "cfc8d6", "base": "cfc8da"},
+   "roof": {"form": "flare", "texture": "leaves", "color": "3fae74", "mark": "26835f", "hem": "2c9167", "pitch": 1.2, "rise": 66},
+   "spire": "cone", "spire_pitch": 1.9,
+   "door": {"shape": "arch", "color": "4f9f6e", "frame": "c9c2d6", "metal": "f2e3a0"},
+   "window": {"shape": "arch", "frame": "c9c2d6", "lamp": "ffe48c"},
+   "accent": "38a56c", "trim": "8ceaf2", "emblem": "moon", "craft": "loom", "yard": "ivy", "finial": "crystal"
+  },
+  "gnome": {
+   "wall": {"texture": "brick", "color": "d5644a", "mark": "a8443c", "base": "a8443c"},
+   "roof": {"form": "round", "texture": "plates", "color": "55c0a0", "mark": "2f8f7d", "hem": "f2b93c", "pitch": 0.8, "rise": 52},
+   "spire": "dome", "spire_pitch": 1.0,
+   "door": {"shape": "round", "color": "8d553b", "frame": "f2b93c", "metal": "55c0a0"},
+   "window": {"shape": "round", "frame": "f2b93c", "lamp": "ffe07a"},
+   "accent": "55c0a0", "trim": "f2b93c", "emblem": "lens", "craft": "still", "yard": "pipe", "finial": "bulb"
+  },
+  "orc": {
+   "wall": {"texture": "stone", "color": "6a5870", "mark": "4b3d55", "base": "43364d"},
+   "roof": {"form": "tents", "texture": "hide", "color": "d99d5c", "mark": "9c6240", "hem": "f7ead0", "pitch": 1.05, "rise": 50},
+   "spire": "cone", "spire_pitch": 1.25,
+   "door": {"shape": "square", "color": "8b5a40", "frame": "43364d", "metal": "f7ead0", "tusks": true},
+   "window": {"shape": "slit", "frame": "43364d", "lamp": "ff9f45"},
+   "accent": "dc3f3c", "trim": "f7ead0", "emblem": "shackle", "craft": "forge", "yard": "spikes", "finial": "poles"
+  },
+  "troll": {
+   "wall": {"texture": "logs", "color": "b57a48", "mark": "87532f", "base": "908aa0"},
+   "roof": {"form": "round", "texture": "turf", "color": "74bf4c", "mark": "4c9445", "hem": "5aa548", "pitch": 0.85, "rise": 54},
+   "spire": "dome", "spire_pitch": 0.95,
+   "door": {"shape": "round", "color": "8a5535", "frame": "908aa0", "metal": "3d3148"},
+   "window": {"shape": "round", "frame": "7a4a33", "lamp": "ffbe58"},
+   "accent": "5aa548", "trim": "aaa5b8", "emblem": "spiral", "craft": "hide", "yard": "menhir", "finial": "none"
+  },
+  "goblin": {
+   "wall": {"texture": "planks", "color": "2fb0a5", "mark": "1f827f", "base": "f3bf3f"},
+   "roof": {"form": "canvas", "texture": "stripes", "color": "fff3df", "mark": "e64a45", "hem": "e64a45", "pitch": 0.95, "rise": 32},
+   "spire": "cone", "spire_pitch": 1.25,
+   "door": {"shape": "square", "color": "e64a45", "frame": "f3bf3f", "metal": "fff3df"},
+   "window": {"shape": "square", "frame": "f3bf3f", "lamp": "ffdf70"},
+   "accent": "4a7ee0", "trim": "f3bf3f", "emblem": "coin", "craft": "gadgets", "yard": "crates", "finial": "flag"
+  },
+  "undead": {
+   "wall": {"texture": "wreck", "color": "76897f", "mark": "52655f", "base": "4b5a5c"},
+   "roof": {"form": "hull", "texture": "strakes", "color": "8a5257", "mark": "613845", "hem": "613845", "pitch": 0.9, "rise": 50},
+   "spire": "cone", "spire_pitch": 1.1,
+   "door": {"shape": "arch", "color": "5b4a55", "frame": "3f4a50", "metal": "b9c4b4"},
+   "window": {"shape": "round", "frame": "3f4a50", "lamp": "8dffb4"},
+   "accent": "d9d5bf", "trim": "b9c4b4", "emblem": "bell", "craft": "bottles", "yard": "weeds", "finial": "mast"
+  }
+ }
+}

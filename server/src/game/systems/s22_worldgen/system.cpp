@@ -15,7 +15,7 @@
 #include <chrono>
 #include <cstdlib>
 #include <filesystem>
-#include <set>
+#include <map>
 #include <utility>
 
 namespace tf {
@@ -23,9 +23,11 @@ namespace {
 
 using namespace worldgen;
 
-// Chunks already sent to this player while they stay in its radius (R17).
+// Chunks already sent to this player while they stay in its radius (R17), with
+// their version: one that has changed can be asked for again.
 struct ChunkStreamState : Component {
-    std::set<std::pair<std::int32_t, std::int32_t>> sent;
+    std::uint32_t map_id = kContinentMapId;
+    std::map<std::pair<std::int32_t, std::int32_t>, std::uint32_t> sent;
 };
 
 constexpr std::uint64_t kSweepIntervalMs = 1000;
@@ -41,7 +43,8 @@ public:
 
         const auto start = std::chrono::steady_clock::now();
         std::string error;
-        auto generator = load_generator(world, error);
+        ObjectTypes object_types;
+        auto generator = load_generator(world, object_types, error);
         if (!generator || !generator->build_layout(error)) {
             log::error("worldgen.layout_failed", {{"reason", error}});
             return false;
@@ -58,6 +61,12 @@ public:
                                             {"duration_ms", static_cast<std::int64_t>(ms.count())}});
 
         terrain_ = std::make_shared<WorldTerrain>(std::move(generator), [&world] { return world.now_ms(); });
+        terrain_->set_blueprint_source(world.content().root(), std::move(object_types));
+        terrain_->on_static_map_changed([this, &world](std::uint32_t map_id) {
+            world.for_each_player([&](Player& player) {
+                if (player.position.map_id == map_id) send_available(world, player);
+            });
+        });
         world.services().provide<ITerrain>(terrain_);  // replaces the core's FlatTerrain
 
         world.opcodes().add(Opcode::CMSG_CHUNK_REQUEST, SessionState::in_world,
@@ -92,26 +101,19 @@ public:
     }
 
 private:
-    static std::unique_ptr<WorldGenerator> load_generator(World& world, std::string& error) {
+    static std::unique_ptr<WorldGenerator> load_generator(World& world, ObjectTypes& object_types, std::string& error) {
         const Config& config = world.config();
         std::filesystem::path shared = config.get_string("Worldgen.SharedDataDir", "");
         if (shared.empty()) shared = TF_SHARED_DATA_DIR;
-        auto terrain = read_json_file(shared / "terrain.json", error);
-        if (!terrain) return nullptr;
+        // The plans of the static maps (dungeons) use the same objects.
         auto objects = read_json_file(shared / "world_objects.json", error);
-        if (!objects) return nullptr;
-        auto characters = read_json_file(shared / "characters.json", error);
-        if (!characters) return nullptr;
-        auto settings = world.content().load("s22_worldgen/worldgen.json");
-        if (!settings) {
-            error = "cannot load s22_worldgen/worldgen.json";
-            return nullptr;
-        }
-        auto data = load_worldgen_data(*terrain, *objects, *characters, *settings, error);
-        if (!data) return nullptr;
-        data->settings.seed = static_cast<std::uint64_t>(config.get_int("Worldgen.Seed", 1347));
-        data->settings.map_chunks = static_cast<int>(std::clamp<std::int64_t>(config.get_int("Worldgen.MapChunks", 64), 4, 1024));
-        return std::make_unique<WorldGenerator>(std::move(*data));
+        if (!objects || !load_object_types(*objects, object_types, error)) return nullptr;
+        auto sources = load_world_sources(shared, world.content().root(), error);
+        if (!sources) return nullptr;
+        auto& data = sources->data;
+        data.settings.seed = static_cast<std::uint64_t>(config.get_int("Worldgen.Seed", 1347));
+        data.settings.map_chunks = static_cast<int>(std::clamp<std::int64_t>(config.get_int("Worldgen.MapChunks", 64), 4, 1024));
+        return std::make_unique<WorldGenerator>(std::move(data), std::move(sources->places));
     }
 
     bool in_radius(const Player& player, std::int32_t cx, std::int32_t cy) const {
@@ -121,29 +123,38 @@ private:
     // SMSG_CHUNK_AVAILABLE: the chunks of the player's radius that exist, with their version.
     void send_available(World& world, Player& player) {
         auto& state = player.get_or_add<ChunkStreamState>();
-        // Forget what left the radius: it can be requested again later.
+        const std::uint32_t map_id = player.position.map_id;
+        if (state.map_id != map_id) state.sent.clear();
+        state.map_id = map_id;
+        // Forget what left the radius or has changed: it can be requested again.
         std::erase_if(state.sent, [&](const auto& c) {
-            return player.position.map_id != kContinentMapId || !in_radius(player, c.first, c.second);
+            const auto [cx, cy] = c.first;
+            return !in_radius(player, cx, cy) || terrain_->chunk_version(map_id, cx, cy) != c.second;
         });
-        if (player.position.map_id != kContinentMapId) return;
+        if (map_id != kContinentMapId && !terrain_->static_map(map_id)) return;
 
-        const WorldGenerator& generator = terrain_->generator();
         const auto pcx = chunk_of(player.position.x);
         const auto pcy = chunk_of(player.position.y);
-        std::vector<std::pair<std::int32_t, std::int32_t>> chunks;
+        struct Available {
+            std::int32_t cx, cy;
+            std::uint32_t version;
+        };
+        std::vector<Available> chunks;
         for (int dy = -radius_; dy <= radius_; ++dy) {
             for (int dx = -radius_; dx <= radius_; ++dx) {
-                if (generator.chunk_in_map(pcx + dx, pcy + dy)) chunks.emplace_back(pcx + dx, pcy + dy);
+                if (const auto version = terrain_->chunk_version(map_id, pcx + dx, pcy + dy)) {
+                    chunks.push_back({pcx + dx, pcy + dy, *version});
+                }
             }
         }
         if (chunks.size() > 255) chunks.resize(255);  // u8 count in the protocol
         ByteBuffer payload;
-        payload.write_u16(static_cast<std::uint16_t>(player.position.map_id));
+        payload.write_u16(static_cast<std::uint16_t>(map_id));
         payload.write_u8(static_cast<std::uint8_t>(chunks.size()));
-        for (const auto& [cx, cy] : chunks) {
-            payload.write_i32(cx);
-            payload.write_i32(cy);
-            payload.write_u32(generator.chunk_version());
+        for (const auto& chunk : chunks) {
+            payload.write_i32(chunk.cx);
+            payload.write_i32(chunk.cy);
+            payload.write_u32(chunk.version);
         }
         world.send_to(player, {Opcode::SMSG_CHUNK_AVAILABLE, std::move(payload)});
     }
@@ -166,16 +177,16 @@ private:
         }
         auto& state = player->get_or_add<ChunkStreamState>();
         for (const auto& [cx, cy] : wanted) {
-            if (*map_id != player->position.map_id || player->position.map_id != kContinentMapId ||
-                !terrain_->generator().chunk_in_map(cx, cy) || !in_radius(*player, cx, cy)) {
+            const auto version = terrain_->chunk_version(*map_id, cx, cy);
+            if (*map_id != player->position.map_id || !version || !in_radius(*player, cx, cy)) {
                 metrics().increment("worldgen.chunk_request_rejected");
                 continue;
             }
-            if (!state.sent.insert({cx, cy}).second) {
+            if (!state.sent.emplace(std::pair{cx, cy}, *version).second) {
                 metrics().increment("worldgen.chunk_request_duplicate");
                 continue;
             }
-            send_chunk(session, *terrain_->chunk(cx, cy));
+            send_chunk(session, *terrain_->chunk(*map_id, cx, cy));
         }
     }
 

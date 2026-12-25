@@ -27,7 +27,7 @@ struct ZoneDef {
     ZoneKind kind = ZoneKind::leveled;
     std::uint8_t race_id = 0;  // starter and capital zones
     std::uint32_t map_id = 0;
-    float x0 = 0, y0 = 0, x1 = 0, y1 = 0;  // fallback rectangle [x0, x1) x [y0, y1)
+    float x0 = 0, y0 = 0, x1 = 0, y1 = 0;  // fallback rectangle [x0, x1) x [y0, y1); empty if it has none
 
     bool contains(const Position& p) const {
         return p.map_id == map_id && p.x >= x0 && p.x < x1 && p.y >= y0 && p.y < y1;
@@ -38,6 +38,9 @@ struct TravelRules {
     std::uint8_t pvp_min_level = 10;
     float capital_rest_radius = 24.0f;
     float start_rest_radius = 8.0f;
+    float town_rest_radius = 8.0f;      // around the mark "inn" of a town
+    float place_margin = 4.0f;          // tiles from the plan of a place where you are already "there" (up to 8)
+    float start_place_radius = 24.0f;   // the start locations have no plan
     std::uint32_t hearth_cast_s = 10;
     std::uint32_t hearth_cooldown_s = 1800;
     float taxi_speed = 12.0f;  // tiles per second
@@ -59,7 +62,8 @@ struct ZoneData {
     // First zone whose rectangle contains the position.
     const ZoneDef* at_rect(const Position& position) const;
     // The zone that a region of this kind belongs to: the starter or capital
-    // zone of `race_id`, or the leveled zone of `owner` (none = contested).
+    // zone of `race_id`, or the first leveled zone of `owner` (none = contested).
+    // For worlds without designed zones (RegionInfo::zone_id is 0).
     const ZoneDef* for_kind(ZoneKind kind, std::uint8_t race_id, Faction owner) const;
 };
 

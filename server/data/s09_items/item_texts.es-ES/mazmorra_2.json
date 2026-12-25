@@ -1,0 +1,24 @@
+{
+ "items": {
+  "7200": {"name": "Voz del capataz", "description": "No le hacía falta gritar."},
+  "7201": {"name": "Despabiladera de galería", "description": "Apaga una llama a doce pasos. O la enciende."},
+  "7202": {"name": "Hombreras de acarreador", "description": "Tienen la forma exacta de una viga."},
+  "7203": {"name": "Cinta del canario", "description": "Amarilla. Atada a una muñeca, para acordarse de respirar."},
+  "7204": {"name": "Casco sin nadie", "description": "Dentro sigue oliendo a grisú y a prisa."},
+  "7210": {"name": "Pico de la corte", "description": "La reina nombraba caballeros con él. Pocos sobrevivían al nombramiento."},
+  "7211": {"name": "Arco de entibo", "description": "Aguantaba la montaña. Una flecha no le cuesta nada."},
+  "7212": {"name": "Calzas de polvo azul", "description": "No destiñen. Quien las lleva, sí."},
+  "7213": {"name": "Azulejo del trono", "description": "Era el respaldo. Está caliente."},
+  "7214": {"name": "Sortija de cobalto", "description": "Los mineros culpaban al cobold de este metal. El cobold, al minero."},
+  "7220": {"name": "Costilla de la montaña", "description": "No se la arrancaste. Te la dio al toser."},
+  "7221": {"name": "Cayado del aire bueno", "description": "Donde se apoya, la llama deja de temblar."},
+  "7222": {"name": "Manoplas de Hondaveta", "description": "El cuño es el mismo que el del sello."},
+  "7223": {"name": "Velo de la enferma grande", "description": "Se hincha y se deshincha. No hay viento."},
+  "7224": {"name": "Coleto de fuelle", "description": "Suspira cuando te lo quitas."},
+  "7225": {"name": "Esquirla envuelta en lana", "description": "La envolvió quien la clavó. Le dio pena tarde."},
+  "7226": {"name": "El Martillo que Clavó el Sello", "description": "Un solo golpe. Quien lo dio no volvió a usarlo."},
+  "7227": {"name": "Primer Aliento", "description": "La montaña lo soltó al curarse. Lo llevaba dentro desde antes de los mapas."},
+  "7290": {"name": "Pico de Wenzel", "description": "Mellado por el mismo sitio. Le faltaba un palmo para salir."},
+  "7291": {"name": "Papel del almuerzo de Wenzel", "description": "«Wenzel: han dicho que cierran la galería el jueves. Sal el miércoles. Marta.» La fecha está debajo de una mancha de grasa."}
+ }
+}

@@ -54,7 +54,7 @@ func test_the_hud_and_its_windows_use_the_game_theme() -> void:
 			fail_test("%s does not have the font of the game" % node.get_path())
 			return
 	assert_gt(checked, 50)
-	assert_eq(hud.options_window.get_theme_stylebox("panel").border_color, UiTheme.color("panel_border"))
+	assert_eq(hud.options_window.get_theme_stylebox("panel").border_color, UiTheme.color("ink"))
 	for node in Game.debug_overlay.find_children("*", "Label", true, false):
 		assert_eq(node.get_theme_font("font"), theme.default_font, "F3")
 
@@ -65,11 +65,13 @@ func test_every_window_fits_on_the_screen_even_full_of_text() -> void:
 	for window in hud.get_children().filter(func(n: Node) -> bool: return n is GameWindow):
 		window.open()
 		for i in 60:
-			window.body.add_child(UiKit.dynamic_button("Una mercancía con un nombre largo · 12 p 40 c", Callable(self, "_frames")))
+			window.body.add_child(UiKit.dynamic_button("Una mercancía con un nombre largo · 12\ue001 40\ue002", Callable(self, "_frames")))
 		await _frames()
 		assert_true(SCREEN.encloses(window.get_global_rect()), "%s: %s" % [window.name, window.get_global_rect()])
-		assert_almost_eq(window.get_global_rect().get_center().x, 480.0, 1.0, "%s is centred" % window.name)
-		assert_eq(window.get_theme_stylebox("panel").bg_color.a, 1.0, "%s hides what is under it" % window.name)
+		var home: float = window._home_x(960.0) + window.size.x / 2.0  # the sack and the sheet leave room for each other
+		assert_almost_eq(window.get_global_rect().get_center().x, home, 1.0, "%s is in its place" % window.name)
+		if window != hud.bags_window:  # a drawing
+			assert_eq(window.get_theme_stylebox("panel").bg_color.a, 1.0, "%s hides what is under it" % window.name)
 		window.visible = false
 
 
@@ -81,6 +83,26 @@ func test_a_window_with_little_text_does_not_need_to_scroll() -> void:
 		assert_true(SCREEN.encloses(window.get_global_rect()), "%s: %s" % [window.name, window.get_global_rect()])
 	var text: Label = hud.gossip_window._text
 	assert_true(hud.gossip_window.get_global_rect().encloses(text.get_global_rect()), "all the text shows")
+
+
+## The bar took room from the text, the text grew, the bar went away… and the
+## game closed without drawing another frame.
+func test_a_text_that_wraps_does_not_make_the_window_dance() -> void:
+	var window := GameWindow.new("DUNGEON_TITLE", Vector2(330, 120))
+	hud.add_child(window)
+	for lines in range(1, 40):
+		var text := UiKit.dynamic_label()
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.text = "Bajo la abadía hay una cripta que el mar llena cada noche. ".repeat(lines % 5 + 1)
+		window.body.add_child(text)
+	window.open()
+	var sizes := {}
+	for i in 10:
+		await get_tree().process_frame
+		if i >= 5:
+			sizes[window.size] = true
+	assert_eq(sizes.size(), 1)
+	window.queue_free()
 
 
 func test_a_dragged_window_stays_on_the_screen() -> void:
@@ -157,7 +179,7 @@ func test_the_bottom_bars_do_not_touch() -> void:
 	screen.units._on_xp_state({"level": 1, "xp": 0, "xp_to_next": 400, "rest_xp": 0})
 	await _frames()
 	var experience := _text_rect(hud.xp_bar._label)
-	assert_false(experience.intersects(hud.xp_bar.get_global_rect()), "the text goes over the bar, not on it")
+	assert_true(hud.xp_bar.get_global_rect().encloses(experience), "the text fits on the road")
 	for button in hud.action_bar.get_children():
 		assert_false(experience.intersects(button.get_global_rect()))
 		var number: Label = button.get_node("Number")

@@ -188,6 +188,8 @@ private:
     // R5: nobody acts on a level equal or higher than their own.
     bool outranks(const CommandContext& context, const Player& target) const;
     void teleport(Player& player, const Position& to);
+    // Dungeon copies (25) open and close: their map may not be there.
+    bool map_exists(std::uint32_t map_id) const;
 
     // --- tickets.cpp ---
     std::uint32_t create_ticket(Ticket ticket);

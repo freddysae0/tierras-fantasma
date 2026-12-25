@@ -92,6 +92,9 @@ private:
         events.subscribe<PlayerEnteredWorld>([&world, svc](const PlayerEnteredWorld& e) {
             if (Player* p = world.find_player(e.player)) svc->enter_world(*p);
         });
+        events.subscribe<EntitySpawned>([&world, svc](const EntitySpawned& e) {  // from now on update() knows it
+            if (Creature* creature = world.find_creature(e.entity)) svc->state(*creature);
+        });
         // Health and resource only travel when they change: who starts seeing a
         // unit needs the current ones.
         events.subscribe<EntityShown>([&world, svc](const EntityShown& e) {

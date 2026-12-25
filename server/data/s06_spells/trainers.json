@@ -35,9 +35,69 @@
      "required_level": 13
     },
     {
+     "spell_id": 1120,
+     "cost_copper": 2560,
+     "required_level": 16
+    },
+    {
      "spell_id": 1008,
      "cost_copper": 3610,
      "required_level": 19
+    },
+    {
+     "spell_id": 1100,
+     "cost_copper": 4410,
+     "required_level": 21
+    },
+    {
+     "spell_id": 1101,
+     "cost_copper": 5290,
+     "required_level": 23
+    },
+    {
+     "spell_id": 1102,
+     "cost_copper": 7290,
+     "required_level": 27
+    },
+    {
+     "spell_id": 1103,
+     "cost_copper": 9610,
+     "required_level": 31
+    },
+    {
+     "spell_id": 1104,
+     "cost_copper": 12250,
+     "required_level": 35
+    },
+    {
+     "spell_id": 1105,
+     "cost_copper": 15210,
+     "required_level": 39
+    },
+    {
+     "spell_id": 1106,
+     "cost_copper": 18490,
+     "required_level": 43
+    },
+    {
+     "spell_id": 1107,
+     "cost_copper": 22090,
+     "required_level": 47
+    },
+    {
+     "spell_id": 1108,
+     "cost_copper": 26010,
+     "required_level": 51
+    },
+    {
+     "spell_id": 1109,
+     "cost_copper": 30250,
+     "required_level": 55
+    },
+    {
+     "spell_id": 1110,
+     "cost_copper": 34810,
+     "required_level": 59
     }
    ]
   },
@@ -74,6 +134,61 @@
      "spell_id": 2008,
      "cost_copper": 2890,
      "required_level": 17
+    },
+    {
+     "spell_id": 2100,
+     "cost_copper": 4410,
+     "required_level": 21
+    },
+    {
+     "spell_id": 2101,
+     "cost_copper": 5290,
+     "required_level": 23
+    },
+    {
+     "spell_id": 2102,
+     "cost_copper": 7290,
+     "required_level": 27
+    },
+    {
+     "spell_id": 2103,
+     "cost_copper": 9610,
+     "required_level": 31
+    },
+    {
+     "spell_id": 2104,
+     "cost_copper": 12250,
+     "required_level": 35
+    },
+    {
+     "spell_id": 2105,
+     "cost_copper": 15210,
+     "required_level": 39
+    },
+    {
+     "spell_id": 2106,
+     "cost_copper": 18490,
+     "required_level": 43
+    },
+    {
+     "spell_id": 2107,
+     "cost_copper": 22090,
+     "required_level": 47
+    },
+    {
+     "spell_id": 2108,
+     "cost_copper": 26010,
+     "required_level": 51
+    },
+    {
+     "spell_id": 2109,
+     "cost_copper": 30250,
+     "required_level": 55
+    },
+    {
+     "spell_id": 2110,
+     "cost_copper": 34810,
+     "required_level": 59
     }
    ]
   },
@@ -102,9 +217,69 @@
      "required_level": 9
     },
     {
+     "spell_id": 3120,
+     "cost_copper": 2250,
+     "required_level": 15
+    },
+    {
      "spell_id": 3006,
      "cost_copper": 3610,
      "required_level": 19
+    },
+    {
+     "spell_id": 3100,
+     "cost_copper": 4410,
+     "required_level": 21
+    },
+    {
+     "spell_id": 3101,
+     "cost_copper": 5290,
+     "required_level": 23
+    },
+    {
+     "spell_id": 3102,
+     "cost_copper": 7290,
+     "required_level": 27
+    },
+    {
+     "spell_id": 3103,
+     "cost_copper": 9610,
+     "required_level": 31
+    },
+    {
+     "spell_id": 3104,
+     "cost_copper": 12250,
+     "required_level": 35
+    },
+    {
+     "spell_id": 3105,
+     "cost_copper": 15210,
+     "required_level": 39
+    },
+    {
+     "spell_id": 3106,
+     "cost_copper": 18490,
+     "required_level": 43
+    },
+    {
+     "spell_id": 3107,
+     "cost_copper": 22090,
+     "required_level": 47
+    },
+    {
+     "spell_id": 3108,
+     "cost_copper": 26010,
+     "required_level": 51
+    },
+    {
+     "spell_id": 3109,
+     "cost_copper": 30250,
+     "required_level": 55
+    },
+    {
+     "spell_id": 3110,
+     "cost_copper": 34810,
+     "required_level": 59
     }
    ]
   },
@@ -133,9 +308,69 @@
      "required_level": 9
     },
     {
+     "spell_id": 4120,
+     "cost_copper": 2250,
+     "required_level": 15
+    },
+    {
      "spell_id": 4007,
      "cost_copper": 3610,
      "required_level": 19
+    },
+    {
+     "spell_id": 4100,
+     "cost_copper": 4410,
+     "required_level": 21
+    },
+    {
+     "spell_id": 4101,
+     "cost_copper": 5290,
+     "required_level": 23
+    },
+    {
+     "spell_id": 4102,
+     "cost_copper": 7290,
+     "required_level": 27
+    },
+    {
+     "spell_id": 4103,
+     "cost_copper": 9610,
+     "required_level": 31
+    },
+    {
+     "spell_id": 4104,
+     "cost_copper": 12250,
+     "required_level": 35
+    },
+    {
+     "spell_id": 4105,
+     "cost_copper": 15210,
+     "required_level": 39
+    },
+    {
+     "spell_id": 4106,
+     "cost_copper": 18490,
+     "required_level": 43
+    },
+    {
+     "spell_id": 4107,
+     "cost_copper": 22090,
+     "required_level": 47
+    },
+    {
+     "spell_id": 4108,
+     "cost_copper": 26010,
+     "required_level": 51
+    },
+    {
+     "spell_id": 4109,
+     "cost_copper": 30250,
+     "required_level": 55
+    },
+    {
+     "spell_id": 4110,
+     "cost_copper": 34810,
+     "required_level": 59
     }
    ]
   },
@@ -177,6 +412,61 @@
      "spell_id": 5009,
      "cost_copper": 3610,
      "required_level": 19
+    },
+    {
+     "spell_id": 5100,
+     "cost_copper": 4410,
+     "required_level": 21
+    },
+    {
+     "spell_id": 5101,
+     "cost_copper": 5290,
+     "required_level": 23
+    },
+    {
+     "spell_id": 5102,
+     "cost_copper": 7290,
+     "required_level": 27
+    },
+    {
+     "spell_id": 5103,
+     "cost_copper": 9610,
+     "required_level": 31
+    },
+    {
+     "spell_id": 5104,
+     "cost_copper": 12250,
+     "required_level": 35
+    },
+    {
+     "spell_id": 5105,
+     "cost_copper": 15210,
+     "required_level": 39
+    },
+    {
+     "spell_id": 5106,
+     "cost_copper": 18490,
+     "required_level": 43
+    },
+    {
+     "spell_id": 5107,
+     "cost_copper": 22090,
+     "required_level": 47
+    },
+    {
+     "spell_id": 5108,
+     "cost_copper": 26010,
+     "required_level": 51
+    },
+    {
+     "spell_id": 5109,
+     "cost_copper": 30250,
+     "required_level": 55
+    },
+    {
+     "spell_id": 5110,
+     "cost_copper": 34810,
+     "required_level": 59
     }
    ]
   },
@@ -210,9 +500,69 @@
      "required_level": 13
     },
     {
+     "spell_id": 6120,
+     "cost_copper": 2560,
+     "required_level": 16
+    },
+    {
      "spell_id": 6008,
      "cost_copper": 3610,
      "required_level": 19
+    },
+    {
+     "spell_id": 6100,
+     "cost_copper": 4410,
+     "required_level": 21
+    },
+    {
+     "spell_id": 6101,
+     "cost_copper": 5290,
+     "required_level": 23
+    },
+    {
+     "spell_id": 6102,
+     "cost_copper": 7290,
+     "required_level": 27
+    },
+    {
+     "spell_id": 6103,
+     "cost_copper": 9610,
+     "required_level": 31
+    },
+    {
+     "spell_id": 6104,
+     "cost_copper": 12250,
+     "required_level": 35
+    },
+    {
+     "spell_id": 6105,
+     "cost_copper": 15210,
+     "required_level": 39
+    },
+    {
+     "spell_id": 6106,
+     "cost_copper": 18490,
+     "required_level": 43
+    },
+    {
+     "spell_id": 6107,
+     "cost_copper": 22090,
+     "required_level": 47
+    },
+    {
+     "spell_id": 6108,
+     "cost_copper": 26010,
+     "required_level": 51
+    },
+    {
+     "spell_id": 6109,
+     "cost_copper": 30250,
+     "required_level": 55
+    },
+    {
+     "spell_id": 6110,
+     "cost_copper": 34810,
+     "required_level": 59
     }
    ]
   },
@@ -244,6 +594,66 @@
      "spell_id": 7007,
      "cost_copper": 1690,
      "required_level": 13
+    },
+    {
+     "spell_id": 7120,
+     "cost_copper": 2560,
+     "required_level": 16
+    },
+    {
+     "spell_id": 7100,
+     "cost_copper": 4410,
+     "required_level": 21
+    },
+    {
+     "spell_id": 7101,
+     "cost_copper": 5290,
+     "required_level": 23
+    },
+    {
+     "spell_id": 7102,
+     "cost_copper": 7290,
+     "required_level": 27
+    },
+    {
+     "spell_id": 7103,
+     "cost_copper": 9610,
+     "required_level": 31
+    },
+    {
+     "spell_id": 7104,
+     "cost_copper": 12250,
+     "required_level": 35
+    },
+    {
+     "spell_id": 7105,
+     "cost_copper": 15210,
+     "required_level": 39
+    },
+    {
+     "spell_id": 7106,
+     "cost_copper": 18490,
+     "required_level": 43
+    },
+    {
+     "spell_id": 7107,
+     "cost_copper": 22090,
+     "required_level": 47
+    },
+    {
+     "spell_id": 7108,
+     "cost_copper": 26010,
+     "required_level": 51
+    },
+    {
+     "spell_id": 7109,
+     "cost_copper": 30250,
+     "required_level": 55
+    },
+    {
+     "spell_id": 7110,
+     "cost_copper": 34810,
+     "required_level": 59
     }
    ]
   },
@@ -272,9 +682,69 @@
      "required_level": 9
     },
     {
+     "spell_id": 8120,
+     "cost_copper": 2250,
+     "required_level": 15
+    },
+    {
      "spell_id": 8007,
      "cost_copper": 3610,
      "required_level": 19
+    },
+    {
+     "spell_id": 8100,
+     "cost_copper": 4410,
+     "required_level": 21
+    },
+    {
+     "spell_id": 8101,
+     "cost_copper": 5290,
+     "required_level": 23
+    },
+    {
+     "spell_id": 8102,
+     "cost_copper": 7290,
+     "required_level": 27
+    },
+    {
+     "spell_id": 8103,
+     "cost_copper": 9610,
+     "required_level": 31
+    },
+    {
+     "spell_id": 8104,
+     "cost_copper": 12250,
+     "required_level": 35
+    },
+    {
+     "spell_id": 8105,
+     "cost_copper": 15210,
+     "required_level": 39
+    },
+    {
+     "spell_id": 8106,
+     "cost_copper": 18490,
+     "required_level": 43
+    },
+    {
+     "spell_id": 8107,
+     "cost_copper": 22090,
+     "required_level": 47
+    },
+    {
+     "spell_id": 8108,
+     "cost_copper": 26010,
+     "required_level": 51
+    },
+    {
+     "spell_id": 8109,
+     "cost_copper": 30250,
+     "required_level": 55
+    },
+    {
+     "spell_id": 8110,
+     "cost_copper": 34810,
+     "required_level": 59
     }
    ]
   },
@@ -303,9 +773,69 @@
      "required_level": 13
     },
     {
+     "spell_id": 9120,
+     "cost_copper": 2560,
+     "required_level": 16
+    },
+    {
      "spell_id": 9007,
      "cost_copper": 3610,
      "required_level": 19
+    },
+    {
+     "spell_id": 9100,
+     "cost_copper": 4410,
+     "required_level": 21
+    },
+    {
+     "spell_id": 9101,
+     "cost_copper": 5290,
+     "required_level": 23
+    },
+    {
+     "spell_id": 9102,
+     "cost_copper": 7290,
+     "required_level": 27
+    },
+    {
+     "spell_id": 9103,
+     "cost_copper": 9610,
+     "required_level": 31
+    },
+    {
+     "spell_id": 9104,
+     "cost_copper": 12250,
+     "required_level": 35
+    },
+    {
+     "spell_id": 9105,
+     "cost_copper": 15210,
+     "required_level": 39
+    },
+    {
+     "spell_id": 9106,
+     "cost_copper": 18490,
+     "required_level": 43
+    },
+    {
+     "spell_id": 9107,
+     "cost_copper": 22090,
+     "required_level": 47
+    },
+    {
+     "spell_id": 9108,
+     "cost_copper": 26010,
+     "required_level": 51
+    },
+    {
+     "spell_id": 9109,
+     "cost_copper": 30250,
+     "required_level": 55
+    },
+    {
+     "spell_id": 9110,
+     "cost_copper": 34810,
+     "required_level": 59
     }
    ]
   },
@@ -347,6 +877,61 @@
      "spell_id": 10008,
      "cost_copper": 3610,
      "required_level": 19
+    },
+    {
+     "spell_id": 10100,
+     "cost_copper": 4410,
+     "required_level": 21
+    },
+    {
+     "spell_id": 10101,
+     "cost_copper": 5290,
+     "required_level": 23
+    },
+    {
+     "spell_id": 10102,
+     "cost_copper": 7290,
+     "required_level": 27
+    },
+    {
+     "spell_id": 10103,
+     "cost_copper": 9610,
+     "required_level": 31
+    },
+    {
+     "spell_id": 10104,
+     "cost_copper": 12250,
+     "required_level": 35
+    },
+    {
+     "spell_id": 10105,
+     "cost_copper": 15210,
+     "required_level": 39
+    },
+    {
+     "spell_id": 10106,
+     "cost_copper": 18490,
+     "required_level": 43
+    },
+    {
+     "spell_id": 10107,
+     "cost_copper": 22090,
+     "required_level": 47
+    },
+    {
+     "spell_id": 10108,
+     "cost_copper": 26010,
+     "required_level": 51
+    },
+    {
+     "spell_id": 10109,
+     "cost_copper": 30250,
+     "required_level": 55
+    },
+    {
+     "spell_id": 10110,
+     "cost_copper": 34810,
+     "required_level": 59
     }
    ]
   },

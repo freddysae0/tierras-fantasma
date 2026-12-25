@@ -40,8 +40,6 @@ func _init(world_connection: Transport) -> void:
 		notice.emit(TranslationServer.translate(key).format({"s": f["seconds"]}), "gold"))
 	_dispatcher.register(Opcodes.SMSG_BIND_POINT, func(f: Dictionary) -> void:
 		notice.emit(TranslationServer.translate("HEARTH_BOUND").format({"place": f["name"]}), "gold"))
-	_dispatcher.register(Opcodes.SMSG_EXPLORATION, func(f: Dictionary) -> void:
-		notice.emit(TranslationServer.translate("ZONE_DISCOVERED").format({"name": f["name"]}), "gold"))
 	_dispatcher.register(Opcodes.SMSG_TAXI_NODES, func(f: Dictionary) -> void: taxi_nodes.emit(f))
 	_dispatcher.register(Opcodes.SMSG_TAXI_NODE_DISCOVERED, func(f: Dictionary) -> void:
 		notice.emit(TranslationServer.translate("TAXI_DISCOVERED").format({"name": f["name"]}), "gold"))

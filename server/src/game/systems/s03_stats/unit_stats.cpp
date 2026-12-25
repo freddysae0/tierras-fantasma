@@ -79,10 +79,29 @@ std::uint32_t non_negative(std::int64_t v) { return static_cast<std::uint32_t>(s
 
 StatsState& UnitStatsService::mutable_state(const Entity& unit) const {
     // See the header: lazy regeneration needs to write on reads.
-    return const_cast<UnitStatsService*>(this)->state(const_cast<Entity&>(unit));
+    return const_cast<UnitStatsService*>(this)->synced(const_cast<Entity&>(unit));
 }
 
 StatsState& UnitStatsService::state(Entity& unit) {
+    auto& s = synced(unit);
+    list(unit, s);
+    return s;
+}
+
+void UnitStatsService::list(const Entity& unit, StatsState& s) {
+    if (s.listed || unit.guid().type() != GuidType::creature) return;  // players are always visited
+    s.listed = true;
+    active_.push_back(unit.guid());
+}
+
+bool UnitStatsService::at_rest(const StatsState& s) const {
+    if (s.was_in_combat || s.sitting) return false;
+    if (s.health == 0) return true;
+    if (s.health < s.max_health || s.secondary > 0) return false;
+    return power_info(s).decay_per_tick > 0 ? s.power <= 0 : s.power >= s.max_power;
+}
+
+StatsState& UnitStatsService::synced(Entity& unit) {
     auto& s = unit.get_or_add<StatsState>();
     if (!s.initialized) {
         if (auto* creature = dynamic_cast<Creature*>(&unit); creature && !s.creature) {
@@ -111,6 +130,7 @@ void UnitStatsService::initialize(Entity& unit, StatsState& s, std::string_view 
     apply_login_values(unit, s);
     s.initialized = true;
     s.send_now = true;
+    list(unit, s);
     metrics().increment("stats_recalc_total." + std::string(trigger));
 }
 
@@ -181,7 +201,15 @@ void UnitStatsService::compute(Entity& unit, StatsState& s) {
             }
         }
     }
-    if (auto* spells = world_.services().get<ISpells>()) bonus += aura_bonuses(*spells, unit);
+    std::array<std::int32_t, 5> primary_pct{};
+    if (auto* spells = world_.services().get<ISpells>()) {
+        bonus += aura_bonuses(*spells, unit);
+        for (std::uint8_t i = 0; i < 5; ++i) primary_pct[i] = spells->aura_stat_pct(unit, i);
+    }
+    // Auras in percent come last: they also count gear and flat bonuses.
+    auto primary_total = [&](std::size_t i, std::int32_t base) {
+        return static_cast<std::int32_t>(std::max<std::int64_t>(static_cast<std::int64_t>(base + bonus.primary[i]) * (100 + primary_pct[i]) / 100, 0));
+    };
 
     const ClassInfo* klass = player ? data_.class_info(player->class_id) : nullptr;
     const LevelStats* table = player ? data_.level_stats(player->class_id, level) : nullptr;
@@ -193,7 +221,7 @@ void UnitStatsService::compute(Entity& unit, StatsState& s) {
         const auto race = data_.race_mods(player->race_id);
         for (std::size_t i = 0; i < 5; ++i) {
             s.base[i] = table->stats[i] + race[i];
-            s.total[i] = std::max(s.base[i] + bonus.primary[i], 0);
+            s.total[i] = primary_total(i, s.base[i]);
         }
         const auto str = s.total[0], agi = s.total[1], sta = s.total[2], intel = s.total[3];
         s.max_health = s03::max_health(table->base_health, sta, bonus.max_health);
@@ -235,9 +263,9 @@ void UnitStatsService::compute(Entity& unit, StatsState& s) {
         const CreatureBase base = s.creature.value_or(CreatureBase{});
         for (std::size_t i = 0; i < 5; ++i) {
             s.base[i] = 0;
-            s.total[i] = std::max(bonus.primary[i], 0);
+            s.total[i] = primary_total(i, 0);
         }
-        s.max_health = static_cast<std::uint32_t>(std::max<std::int64_t>(static_cast<std::int64_t>(base.health) + bonus.max_health, 1));
+        s.max_health = static_cast<std::uint32_t>(std::max<std::int64_t>(std::llround(static_cast<double>(base.health) * s.health_scale) + bonus.max_health, 1));
         s.base_mana = base.mana;
         s.power_type = base.mana > 0 ? PowerType::mana : PowerType::none;
         s.max_power = base.mana > 0 ? non_negative(static_cast<std::int64_t>(base.mana) + bonus.max_power) : 0;
@@ -253,6 +281,16 @@ void UnitStatsService::compute(Entity& unit, StatsState& s) {
     d.spell_power = non_negative(bonus.spell_power);
     d.mana_per_5 = non_negative(bonus.mana_per_5);
     d.resistances = bonus.resistances;
+    if (const auto* spells = world_.services().get<ISpells>()) {  // auras in percentage (06)
+        using Mod = ISpells::AuraModifier;
+        s.armor = non_negative(static_cast<std::int64_t>(s.armor) * (100 + spells->aura_modifier(unit, Mod::armor_pct)) / 100);
+        const auto crit = static_cast<float>(spells->aura_modifier(unit, Mod::crit_pct));
+        d.crit_melee += crit;
+        d.crit_ranged += crit;
+        d.crit_spell += crit;
+        d.haste += static_cast<float>(spells->aura_modifier(unit, Mod::haste_pct));
+        s.power_regen_mult *= static_cast<float>(std::max(0, 100 + spells->aura_modifier(unit, Mod::power_regen_pct))) / 100.0f;
+    }
     s.derived = d;
 }
 
@@ -283,6 +321,14 @@ double UnitStatsService::mana_tick_amount(const Entity& unit, const StatsState& 
 void UnitStatsService::sync(Entity& unit, StatsState& s) {
     if (!s.initialized) return;
     const auto now = world_.now_ms();
+    // At rest every tick would do nothing: hours of them are skipped at once.
+    if (s.next_tick_ms <= now && at_rest(s)) {
+        const auto tick = data_.constants().regen_tick_ms;
+        s.next_tick_ms += ((now - s.next_tick_ms) / tick + 1) * tick;
+        s.last_continuous_ms = now;
+        s.was_in_combat = in_combat(unit, s);
+        return;
+    }
     while (s.next_tick_ms <= now) {
         advance_continuous(s, s.next_tick_ms);
         apply_tick(unit, s, s.next_tick_ms);
@@ -331,6 +377,7 @@ void UnitStatsService::apply_tick(Entity& unit, StatsState& s, std::uint64_t t) 
         double amount = mana_tick_amount(unit, s, false);
         if (!paused) amount += (mana_tick_amount(unit, s, true) - amount) * (combat ? 1.0 : sit_mult);
         if (s.creature && !combat && s.creature->regen_health) amount += s.max_power * c.creature_ooc_health_regen_pct / 100.0;
+        amount *= s.power_regen_mult;
         s.power = std::min<double>(s.power + std::floor(amount + 1e-9), s.max_power);
     }
     if (info.decay_per_tick > 0 && !combat && t >= s.out_of_combat_since_ms + info.decay_delay_ms) {
@@ -460,11 +507,28 @@ void UnitStatsService::init_creature(Creature& creature, std::uint8_t level, std
     initialize(creature, s, "creature");
 }
 
+void UnitStatsService::set_health_scale(Creature& creature, float scale) {
+    auto& s = state(creature);
+    if (s.health_scale == scale) return;
+    const double fraction = static_cast<double>(s.health) / std::max<std::uint32_t>(s.max_health, 1);
+    s.health_scale = scale;
+    recalculate(creature, "group_size");
+    if (fraction > 0) s.health = std::clamp(floor_u32(fraction * s.max_health + 0.5), 1u, s.max_health);
+}
+
 bool UnitStatsService::is_sitting(const Entity& unit) const { return mutable_state(unit).sitting; }
 
 void UnitStatsService::stand_up(Entity& unit) {
     auto& s = state(unit);
     if (s.sitting) stand(unit, s, true);
+}
+
+void UnitStatsService::sit_down(Entity& unit) {
+    auto& s = state(unit);
+    if (s.sitting || s.health == 0) return;
+    s.sitting = true;
+    s.sitting_since_ms = world_.now_ms();
+    broadcast(unit, stand_state_packet(unit, s));
 }
 
 void UnitStatsService::stand(Entity& unit, StatsState& s, bool notify) {
@@ -590,7 +654,19 @@ void UnitStatsService::update() {
         s.sent_secondary = s.secondary;
     };
     world_.for_each_player([&](Player& p) { visit(p); });
-    world_.for_each_creature([&](Creature& c) { visit(c); });
+    std::vector<ObjectGuid> visiting;
+    visiting.swap(active_);
+    metrics().increment("stats.creatures_visited", visiting.size());
+    for (const auto guid : visiting) {
+        Creature* creature = world_.find_creature(guid);
+        if (!creature) continue;
+        visit(*creature);
+        auto& s = *creature->get<StatsState>();
+        const bool told = s.ever_sent && s.health == s.sent_health && s.max_health == s.sent_max_health &&
+                          floor_u32(s.power) == s.sent_power && s.max_power == s.sent_max_power;
+        if (told && at_rest(s) && !in_combat(*creature, s)) s.listed = false;
+        else active_.push_back(guid);
+    }
 }
 
 void UnitStatsService::broadcast(const Entity& unit, const Packet& packet) {

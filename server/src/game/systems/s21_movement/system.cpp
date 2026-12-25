@@ -71,11 +71,15 @@ public:
 
         auto visibility = visibility_;
         world.events().subscribe<PlayerEnteredWorld>([visibility, &world](const PlayerEnteredWorld& e) {
-            if (Player* player = world.find_player(e.player)) visibility->enter_world(*player);
+            Player* player = world.find_player(e.player);
+            if (!player) return;
+            player->remove<movement::MoveInputs>();  // a body that stayed (02, R43): the new client counts from 1
+            visibility->enter_world(*player);
         });
         world.events().subscribe<PlayerLeavingWorld>([visibility](const PlayerLeavingWorld& e) { visibility->untrack(e.player); });
-        world.events().subscribe<SessionClosed>([visibility](const SessionClosed& e) {
-            if (!e.player.empty()) visibility->untrack(e.player);
+        world.events().subscribe<SessionClosed>([visibility, &world](const SessionClosed& e) {
+            // Unless its body stays in a fight (02, R42).
+            if (!e.player.empty() && !world.find_player(e.player)) visibility->untrack(e.player);
         });
         world.events().subscribe<EntitySpawned>([visibility, &world](const EntitySpawned& e) {
             if (Entity* entity = world.find_entity(e.entity)) visibility->track(*entity);
@@ -146,11 +150,22 @@ private:
             if (++inputs->idle_ticks >= limits_.idle_ticks && visibility_->is_moving(player)) {
                 visibility_->move_by_input(player, player.position, false);
             }
+            // Pushed while it stands still: nothing else would tell its client.
+            // The last one is reliable, or a lost packet would leave it elsewhere.
+            using Carried = movement::MoveInputs::Carried;
+            if (inputs->carried != Carried::no) {
+                const bool last = inputs->carried == Carried::before;
+                world.send_to(player, movement::make_move_ack(inputs->last_applied, player.position, visibility_->speed(player),
+                                                              last ? kReliableChannel : kUnreliableChannel));
+                inputs->carried = last ? Carried::no : Carried::before;
+            }
             return;
         }
         inputs->idle_ticks = 0;
         const movement::MoveInput input = inputs->queue.front();
         inputs->queue.pop_front();
+        inputs->last_applied = input.sequence;
+        inputs->carried = movement::MoveInputs::Carried::no;  // its answer says where it is
 
         const ITerrain* terrain = world.services().get<ITerrain>();
         const auto map_id = player.position.map_id;

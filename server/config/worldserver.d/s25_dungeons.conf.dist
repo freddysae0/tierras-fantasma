@@ -1,0 +1,16 @@
+# --- Mazmorras (docs/sistemas/25-mazmorras.md) --------------------------------
+# Carpeta de server/data con un JSON por mazmorra (su formato está en su README).
+Dungeons.Folder = s25_dungeons
+# Copias abiertas a la vez en todo el servidor (20, R27). Al llegar al máximo,
+# los grupos esperan turno en la entrada.
+Dungeons.MaxCopies = 100
+# Copias nuevas en las que puede entrar un personaje cada hora (20, R25).
+Dungeons.MaxNewCopiesPerHour = 5
+# Minutos sin nadie dentro antes de cerrar una copia y perder su progreso (20, R26).
+Dungeons.EmptyMinutes = 30
+# Segundos que puede seguir dentro quien deja el grupo.
+Dungeons.KickSeconds = 60
+# Segundos desde que empieza un jefe hasta que se cierran las puertas de su sala.
+Dungeons.SealSeconds = 3
+# Distancia (en casillas) a la entrada para que se ofrezca entrar.
+Dungeons.EntranceRangeTiles = 3

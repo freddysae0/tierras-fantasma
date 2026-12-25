@@ -1,0 +1,529 @@
+{
+ "notes": "Cómo se dibujan los objetos de pueblo y las piezas de las Brechas (client/cartoon/prop_puppet.gd). La clave es el art de world_objects.json. size: ancho (el doble de lo que se aleja del centro) y alto en píxeles del mundo (32 = una casilla). contact: la sombra de contacto (radios y, si hace falta, su y). moves: se vuelve a dibujar 12 veces por segundo mientras se ve. light_height: altura de lo que alumbra. foot: dónde acaba por abajo lo que se extiende por debajo de su posición (una cama), para su sombra. parts: las piezas, de atrás hacia delante: [forma, x, y, {opciones}], con la y hacia arriba; cada forma es una función de client/cartoon/prop_shapes.gd, que explica sus opciones. Un color es un nombre de paint o un número (ff8800).",
+ "paint": {
+  "wood": "b07a45", "wood_light": "d8a564", "wood_dark": "74492f", "iron": "6c7290", "iron_light": "a9b0c9", "steel": "e3e9f4", "stone": "a19dae",
+  "stone_light": "c9c6d4", "stone_dark": "777189", "gold": "ffc83d", "cloth": "f5f0e4", "red": "e0453f", "blue": "3f6fd8", "green": "4fa84a",
+  "leaf": "58ab4c", "purple": "8a4fc7", "leather": "cf8f56", "sack": "d9b77c", "bread": "d98e3f", "straw": "f2c74e", "earth": "96663f",
+  "fire": "ff8a2b", "fire_light": "ffd84a", "ember": "d9401f", "water": "3f9fdc", "water_light": "a8e4f7", "glass": "cfeaf2", "potion": "6fd84f",
+  "teal": "7ff0dc", "rift": "9a5cf5", "rift_light": "e3c4ff", "rift_dark": "2b1650", "crimson": "b9303a"
+ },
+ "props": {
+  "prop.barrel@closed": {"size": [29, 32], "contact": [17, 6], "parts": [
+   ["barrel", 0, -2]
+  ]},
+  "prop.crate@a": {"size": [33, 29], "contact": [19, 6], "parts": [
+   ["crate", 0, -3, {"wide": 30, "tall": 20, "deep": 10}]
+  ]},
+  "prop.crate@b": {"size": [27, 25], "contact": [16, 5], "parts": [
+   ["crate", 0, -3, {"wide": 24, "tall": 18, "deep": 8, "cross": true}]
+  ]},
+  "prop.sack@a": {"size": [28, 30], "contact": [15, 5], "parts": [
+   ["sack", 0, -2, {"size": 1.15}]
+  ]},
+  "prop.sack@b": {"size": [41, 31], "contact": [22, 6], "parts": [
+   ["sack", -7, 1, {"size": 1.0}],
+   ["sack", 8, 2, {"size": 1.05}],
+   ["sack", 1, -5, {"size": 0.85, "color": "leather"}]
+  ]},
+  "prop.cart": {"size": [69, 52], "contact": [32, 9, -3], "parts": [
+   ["beam", 22, 17, {"to": [9, -7], "width": 1.8}],
+   ["sack", -14, 22],
+   ["sack", 9, 23, {"size": 1.05}],
+   ["sack", -2, 20, {"size": 0.95, "color": "leather"}],
+   ["box", -4, 11, {"wide": 50, "tall": 18, "deep": 3, "planks": 4}],
+   ["mark", -28, 20, {"to": [48, 0], "width": 1, "color": "wood_light"}],
+   ["wheel", -17, 9, {"size": 10.5}],
+   ["wheel", 10, 9, {"size": 10.5}]
+  ]},
+  "prop.well": {"size": [70, 88], "contact": [33, 11, -9], "parts": [
+   ["beam", -23, 30, {"to": [0, 38], "width": 2.6}],
+   ["beam", 23, 30, {"to": [0, 38], "width": 2.6}],
+   ["basin", 0, 0, {"wide": 30, "tall": 15}],
+   ["beam", -22, 57, {"to": [44, 0], "width": 2, "color": "wood_dark"}],
+   ["mark", 0, 57, {"to": [0, -14], "width": 0.9, "color": "cloth"}],
+   ["box", 0, 34, {"wide": 10, "tall": 9, "deep": 2, "line": 1.2}],
+   ["awning", 0, 66, {"wide": 66, "tall": 18, "lean": 0.16, "color": "red", "second": "red"}],
+   ["mark", -26, 71, {"to": [7, 0], "bend": [0, -1.5], "color": "crimson"}],
+   ["mark", -15, 71, {"to": [7, 0], "bend": [0, -1.5], "color": "crimson"}],
+   ["mark", -4, 71, {"to": [7, 0], "bend": [0, -1.5], "color": "crimson"}],
+   ["mark", 7, 71, {"to": [7, 0], "bend": [0, -1.5], "color": "crimson"}],
+   ["mark", 18, 71, {"to": [7, 0], "bend": [0, -1.5], "color": "crimson"}],
+   ["mark", -20, 78, {"to": [7, 0], "bend": [0, -1.5], "color": "crimson"}],
+   ["mark", -9, 78, {"to": [7, 0], "bend": [0, -1.5], "color": "crimson"}],
+   ["mark", 2, 78, {"to": [7, 0], "bend": [0, -1.5], "color": "crimson"}],
+   ["mark", 13, 78, {"to": [7, 0], "bend": [0, -1.5], "color": "crimson"}],
+   ["beam", -26, 84, {"to": [52, 0], "width": 2.6, "color": "crimson"}]
+  ]},
+  "prop.fountain": {"size": [65, 54], "contact": [35, 12, -10], "moves": true, "parts": [
+   ["basin", 0, 0, {"wide": 31, "tall": 11}],
+   ["ripples", 0, 17, {"wide": 34, "join": true}],
+   ["box", 0, 16, {"wide": 9, "tall": 24, "corner": 1.5, "color": "stone"}],
+   ["jets", 0, 43, {"wide": 39, "tall": 25, "from": 22, "line": 1.1}],
+   ["disc", 0, 42, {"wide": 13, "tall": 5, "color": "stone"}],
+   ["disc", 0, 43, {"wide": 10.5, "tall": 3.2, "color": "water", "flat": true}],
+   ["beam", 0, 43, {"to": [0, 7], "width": 2.4, "end": 1.6, "color": "water_light", "line": 1.1}],
+   ["motes", 0, 46, {"count": 3, "wide": 9, "tall": 10, "color": "water_light", "size": 1.6, "speed": 0.8, "join": true}]
+  ]},
+  "prop.torch": {"size": [20, 68], "contact": [8, 3], "moves": true, "light_height": 52, "parts": [
+   ["beam", 0, 1, {"to": [0, 36], "width": 2.6}],
+   ["board", 0, 40, {"wide": 11, "tall": 8, "color": "iron", "corner": 2}],
+   ["board", 0, 43, {"wide": 13, "tall": 3, "color": "iron_light"}],
+   ["flame", 0, 42, {"tall": 21, "wide": 0.27}],
+   ["motes", 0, 56, {"count": 3, "wide": 9, "tall": 16, "color": "fire_light", "size": 1.2}]
+  ]},
+  "prop.campfire@lit": {"size": [41, 36], "contact": [21, 8, 2], "moves": true, "light_height": 14, "parts": [
+   ["rock", -10, 3, {"wide": 9, "tall": 7}],
+   ["rock", 0, 5, {"wide": 9, "tall": 7}],
+   ["rock", 10, 3, {"wide": 9, "tall": 7}],
+   ["beam", -10, -1, {"to": [18, 6], "width": 2.6, "color": "wood_dark"}],
+   ["beam", 10, -1, {"to": [-18, 6], "width": 2.6}],
+   ["flame", 0, -1, {"tall": 27, "wide": 0.3}],
+   ["rock", -14, -3, {"wide": 10, "tall": 8}],
+   ["rock", 14, -3, {"wide": 10, "tall": 8}],
+   ["rock", -6, -7, {"wide": 10, "tall": 8}],
+   ["rock", 6, -7, {"wide": 10, "tall": 8}],
+   ["motes", 0, 20, {"count": 4, "wide": 14, "tall": 20, "color": "fire_light", "size": 1.3}]
+  ]},
+  "prop.lamp_post": {"size": [22, 70], "contact": [10, 4], "moves": true, "light_height": 52, "parts": [
+   ["board", 0, 3, {"wide": 12, "tall": 8, "color": "iron", "corner": 2}],
+   ["beam", 0, 6, {"to": [0, 36], "width": 2.1, "color": "iron"}],
+   ["board", 0, 43, {"wide": 11, "tall": 3.5, "color": "iron"}],
+   ["board", 0, 52, {"wide": 14, "tall": 17, "color": "fire_light", "corner": 2.5}],
+   ["flame", 0, 45, {"tall": 12, "wide": 0.22, "line": 0.8}],
+   ["mark", -6.5, 44, {"to": [0, 16], "width": 1, "color": "iron"}],
+   ["mark", 6.5, 44, {"to": [0, 16], "width": 1, "color": "iron"}],
+   ["beam", -7, 61, {"to": [14, 0], "width": 2.2, "color": "iron"}],
+   ["beam", 0, 62, {"to": [0, 5], "width": 5, "end": 0.8, "color": "iron"}]
+  ]},
+  "prop.signpost": {"size": [41, 61], "contact": [9, 4], "parts": [
+   ["beam", 0, 1, {"to": [0, 56], "width": 2.7}],
+   ["arrow", 3, 49, {"way": 1}],
+   ["arrow", -3, 37, {"way": -1}],
+   ["arrow", 2, 25, {"way": 1}],
+   ["tuft", -5, -1, {"line": 1.2}]
+  ]},
+  "prop.notice_board": {"size": [65, 56], "contact": [31, 5], "parts": [
+   ["beam", -23, 1, {"to": [0, 44], "width": 2.7}],
+   ["beam", 23, 1, {"to": [0, 44], "width": 2.7}],
+   ["board", 0, 30, {"wide": 52, "tall": 32, "color": "wood_dark", "corner": 2}],
+   ["mark", -24, 30, {"to": [48, 0], "color": "wood"}],
+   ["paper", -16, 33, {"wide": 12, "tall": 16, "turn": 0.08, "seal": true, "line": 1}],
+   ["paper", 0, 36, {"wide": 11, "tall": 12, "turn": -0.1, "line": 1}],
+   ["paper", 1, 21, {"wide": 13, "tall": 9, "turn": 0.06, "color": "fire_light", "line": 1}],
+   ["paper", 16, 31, {"wide": 12, "tall": 17, "turn": -0.05, "seal": true, "line": 1}],
+   ["board", 0, 50, {"wide": 62, "tall": 8, "color": "red", "corner": 2.5}],
+   ["mark", -28, 48, {"to": [56, 0], "width": 1, "color": "crimson"}]
+  ]},
+  "prop.mailbox": {"size": [34, 54], "contact": [9, 4], "parts": [
+   ["beam", 0, 1, {"to": [0, 26], "width": 2.7}],
+   ["board", 0, 41, {"wide": 24, "tall": 22, "color": "red", "corner": 8}],
+   ["board", 0, 35, {"wide": 24, "tall": 10, "color": "red", "corner": 2, "join": true}],
+   ["mark", -7, 45, {"to": [14, 0], "width": 1.4, "color": "rift_dark"}],
+   ["mark", -6, 49.5, {"to": [7, 0], "width": 0.9, "color": "cloth"}],
+   ["board", 0, 36, {"wide": 14, "tall": 9, "color": "cloth", "line": 1}],
+   ["mark", -6, 39.5, {"to": [6, -4], "width": 0.6, "color": "stone_dark"}],
+   ["mark", 6, 39.5, {"to": [-6, -4], "width": 0.6, "color": "stone_dark"}],
+   ["disc", 0, 35.5, {"wide": 1.6, "tall": 1.6, "color": "red", "flat": true}],
+   ["board", 14.5, 43, {"wide": 3, "tall": 10, "color": "gold", "line": 1.2}]
+  ]},
+  "prop.bench": {"size": [57, 20], "contact": [29, 5], "parts": [
+   ["table", 0, -3, {"wide": 54, "tall": 13, "deep": 8, "planks": 2}]
+  ]},
+  "prop.table": {"size": [65, 46], "contact": [33, 10, -7], "parts": [
+   ["table", 0, 0, {"wide": 62, "tall": 22, "deep": 22}],
+   ["mug", -19, 27],
+   ["bread", 3, 32],
+   ["cheese", 20, 26],
+   ["disc", -3, 27, {"wide": 6, "tall": 2.8, "color": "cloth", "line": 1.2}]
+  ]},
+  "prop.chair": {"size": [22, 36], "contact": [12, 4], "parts": [
+   ["board", 0, 24, {"wide": 17, "tall": 20, "corner": 3}],
+   ["mark", -4, 17, {"to": [0, 12], "width": 1}],
+   ["mark", 4, 17, {"to": [0, 12], "width": 1}],
+   ["table", 0, -3, {"wide": 19, "tall": 13, "deep": 7, "planks": 1}]
+  ]},
+  "prop.bed": {"size": [36, 41], "contact": [18, 18, 0], "foot": -19, "parts": [
+   ["bed", 0, -19]
+  ]},
+  "prop.chest@closed": {"size": [32, 22], "contact": [17, 5], "parts": [
+   ["chest", 0, -3]
+  ]},
+  "prop.chest@open": {"size": [30, 27], "contact": [17, 5], "parts": [
+   ["chest", 0, -3, {"open": true}]
+  ]},
+  "prop.anvil": {"size": [39, 28], "contact": [13, 4], "parts": [
+   ["box", 0, -3, {"wide": 19, "tall": 13, "deep": 6, "corner": 3}],
+   ["anvil", 0, -2]
+  ]},
+  "prop.forge": {"size": [71, 72], "contact": [34, 10, -6], "moves": true, "light_height": 34, "parts": [
+   ["box", -6, 46, {"wide": 22, "tall": 20, "deep": 4, "color": "stone", "bricks": 3}],
+   ["box", -6, 28, {"wide": 36, "tall": 20, "deep": 3, "color": "stone", "bricks": 3}],
+   ["box", -6, 0, {"wide": 50, "tall": 20, "deep": 14, "color": "stone", "bricks": 3}],
+   ["disc", -6, 27, {"wide": 20, "tall": 5, "color": "rift_dark"}],
+   ["disc", -20, 27, {"wide": 3.4, "tall": 2.4, "color": "ember", "line": 0.6}],
+   ["disc", -13, 25.5, {"wide": 3.4, "tall": 2.4, "color": "fire", "line": 0.6}],
+   ["disc", 1, 25.5, {"wide": 3.4, "tall": 2.4, "color": "fire", "line": 0.6}],
+   ["disc", 9, 27, {"wide": 3.4, "tall": 2.4, "color": "ember", "line": 0.6}],
+   ["disc", -6, 25, {"wide": 3.4, "tall": 2.4, "color": "ember", "line": 0.6}],
+   ["flame", -12, 26, {"tall": 16, "line": 1.2}],
+   ["flame", 0, 26, {"tall": 20, "line": 1.2}],
+   ["board", -8, 7, {"wide": 18, "tall": 12, "color": "rift_dark", "corner": 5}],
+   ["disc", -8, 5, {"wide": 6.5, "tall": 3, "color": "ember", "flat": true}],
+   ["disc", -8, 4.3, {"wide": 4, "tall": 1.8, "color": "fire_light", "flat": true}],
+   ["beam", 27, 0, {"to": [0, 10], "width": 1.8, "color": "wood_dark"}],
+   ["beam", 12, 9, {"to": [7, 1], "width": 1.6, "color": "iron"}],
+   ["beam", 17, 11, {"to": [10, 1], "width": 2, "end": 6.5, "color": "leather"}],
+   ["mark", 21, 14, {"to": [0, -6], "width": 0.8}],
+   ["mark", 25, 17, {"to": [0, -11], "width": 0.8}],
+   ["mark", 29, 18, {"to": [0, -12], "width": 0.8}],
+   ["beam", 15, 14, {"to": [17, 9], "width": 1.7, "color": "wood_light"}]
+  ]},
+  "prop.alchemy_table": {"size": [65, 70], "contact": [33, 9, -5], "moves": true, "parts": [
+   ["table", 0, 0, {"wide": 62, "tall": 22, "deep": 16}],
+   ["flask", 17, 30, {"narrow": true, "color": "red", "line": 1.2}],
+   ["flask", 26, 27, {"narrow": true, "color": "blue", "line": 1.2}],
+   ["flask", -14, 25, {"size": 1.45, "bubbles": true, "line": 1.3}],
+   ["flask", 4, 26, {"size": 0.95, "color": "purple", "line": 1.2}],
+   ["paper", 13, 24.5, {"wide": 9, "tall": 6, "turn": 0.1, "line": 1}]
+  ]},
+  "prop.smelter": {"size": [66, 99], "contact": [34, 11, -6], "moves": true, "light_height": 14, "parts": [
+   ["beam", 0, 24, {"to": [0, 42], "width": 26, "end": 14, "color": "stone"}],
+   ["board", 0, 6, {"wide": 54, "tall": 12, "color": "stone", "corner": 3}],
+   ["mark", -23, 32, {"to": [46, 0], "bend": [0, -3], "width": 0.6, "color": "stone_dark"}],
+   ["mark", -19, 46, {"to": [38, 0], "bend": [0, -3], "width": 0.6, "color": "stone_dark"}],
+   ["mark", -15, 59, {"to": [30, 0], "bend": [0, -3], "width": 0.6, "color": "stone_dark"}],
+   ["mark", -12, 70, {"to": [24, 0], "bend": [0, -3], "width": 0.6, "color": "stone_dark"}],
+   ["mark", -14, 31, {"to": [0, 8], "width": 0.6, "color": "stone_dark"}],
+   ["mark", 8, 31, {"to": [0, 8], "width": 0.6, "color": "stone_dark"}],
+   ["mark", 16, 33, {"to": [0, 8], "width": 0.6, "color": "stone_dark"}],
+   ["mark", -6, 43, {"to": [0, 8], "width": 0.6, "color": "stone_dark"}],
+   ["mark", 10, 44, {"to": [0, 8], "width": 0.6, "color": "stone_dark"}],
+   ["mark", -9, 57, {"to": [0, 8], "width": 0.6, "color": "stone_dark"}],
+   ["mark", 4, 56, {"to": [0, 8], "width": 0.6, "color": "stone_dark"}],
+   ["mark", -17, 20, {"to": [0, 8], "width": 0.6, "color": "stone_dark"}],
+   ["mark", 19, 20, {"to": [0, 8], "width": 0.6, "color": "stone_dark"}],
+   ["disc", 0, 77, {"wide": 14.5, "tall": 5.5, "color": "stone_light"}],
+   ["disc", 0, 77, {"wide": 10.5, "tall": 3.4, "color": "ember", "flat": true}],
+   ["disc", 0, 76.4, {"wide": 7, "tall": 2, "color": "fire_light", "flat": true}],
+   ["board", 0, 14, {"wide": 27, "tall": 28, "color": "stone_light", "corner": 12}],
+   ["board", 0, 12, {"wide": 19, "tall": 22, "color": "rift_dark", "corner": 9, "flat": true}],
+   ["flame", 0, 1, {"tall": 19, "line": 1}],
+   ["rock", -25, -1, {"wide": 13, "tall": 11, "color": "bread"}],
+   ["rock", -17, -3, {"wide": 9, "tall": 8, "color": "gold"}],
+   ["box", 23, -1, {"wide": 15, "tall": 5, "deep": 3, "color": "iron_light"}],
+   ["motes", 0, 78, {"count": 4, "wide": 16, "tall": 24, "color": "fire_light", "size": 1.5}]
+  ]},
+  "prop.drying_rack": {"size": [68, 62], "contact": [33, 7, -2], "parts": [
+   ["beam", -25, 58, {"to": [-5, -57], "width": 2.3, "color": "wood_dark"}],
+   ["beam", 25, 58, {"to": [5, -57], "width": 2.3, "color": "wood_dark"}],
+   ["beam", -28, 55, {"to": [56, 0], "width": 2.1}],
+   ["beam", -29, 33, {"to": [58, 0], "width": 2.1}],
+   ["herbs", -19, 54, {"color": "leaf", "line": 1.2}],
+   ["herbs", -9.5, 54, {"color": "purple", "line": 1.2}],
+   ["herbs", 0, 54, {"color": "leaf", "line": 1.2}],
+   ["herbs", 9.5, 54, {"color": "gold", "line": 1.2}],
+   ["herbs", 19, 54, {"color": "purple", "line": 1.2}],
+   ["herbs", -19, 32, {"color": "purple", "line": 1.2}],
+   ["herbs", -9.5, 32, {"color": "leaf", "line": 1.2}],
+   ["herbs", 0, 32, {"color": "red", "line": 1.2}],
+   ["herbs", 9.5, 32, {"color": "leaf", "line": 1.2}],
+   ["herbs", 19, 32, {"color": "gold", "line": 1.2}],
+   ["ball", 0, 5, {"wide": 13, "tall": 6, "color": "wood_light"}],
+   ["disc", 0, 8, {"wide": 11.5, "tall": 3.4, "color": "leaf", "line": 1.2}]
+  ]},
+  "prop.tanning_rack": {"size": [66, 65], "contact": [33, 7, -1], "parts": [
+   ["beam", -26, 1, {"to": [0, 60], "width": 2.6}],
+   ["beam", 26, 1, {"to": [0, 60], "width": 2.6}],
+   ["beam", -29, 55, {"to": [58, 0], "width": 2.4}],
+   ["beam", -29, 9, {"to": [58, 0], "width": 2.4}],
+   ["hide", 0, 32, {"wide": 38, "tall": 34, "line": 1.3}]
+  ]},
+  "prop.loom": {"size": [65, 67], "contact": [33, 7, -1], "parts": [
+   ["weave", 0, 14, {"wide": 42, "tall": 40}],
+   ["beam", -26, 1, {"to": [0, 62], "width": 2.7}],
+   ["beam", 26, 1, {"to": [0, 62], "width": 2.7}],
+   ["beam", -28, 56, {"to": [56, 0], "width": 3}],
+   ["beam", -28, 12, {"to": [56, 0], "width": 3}],
+   ["beam", -24, 36, {"to": [48, 0], "width": 1.5, "color": "wood_light"}],
+   ["ball", 12, 36, {"wide": 6, "tall": 2.5, "color": "red", "line": 1.2}],
+   ["ball", -14, 2, {"wide": 5.5, "tall": 5, "color": "blue"}],
+   ["ball", -4, 0, {"wide": 5, "tall": 4.5, "color": "red"}]
+  ]},
+  "prop.jeweler_bench": {"size": [65, 49], "contact": [33, 9, -5], "parts": [
+   ["table", 0, 0, {"wide": 62, "tall": 22, "deep": 16}],
+   ["box", -16, 24, {"wide": 22, "tall": 3, "deep": 9, "color": "purple", "line": 1.3}],
+   ["gem", -22.5, 28, {"size": 0.75, "color": "red", "line": 0.9}],
+   ["gem", -16, 28, {"size": 0.75, "color": "teal", "line": 0.9}],
+   ["gem", -9.5, 28, {"size": 0.75, "color": "gold", "line": 0.9}],
+   ["gem", 6, 25, {"size": 1.6, "color": "blue", "line": 1.2}],
+   ["magnifier", 22, 26, {"line": 1.3}],
+   ["disc", 15, 24.6, {"wide": 3.4, "tall": 2.2, "color": "gold", "line": 0.9}],
+   ["disc", 15, 24.6, {"wide": 1.8, "tall": 1, "color": "wood_dark", "flat": true}]
+  ]},
+  "prop.scribe_desk": {"size": [61, 49], "contact": [31, 9, -6], "moves": true, "parts": [
+   ["table", 0, 0, {"wide": 58, "tall": 22, "deep": 18}],
+   ["candle", -22, 27, {"tall": 11, "line": 1.2}],
+   ["book", -1, 24, {"line": 1.3}],
+   ["quill", 20, 27, {"line": 1.2}]
+  ]},
+  "prop.workbench": {"size": [65, 41], "contact": [33, 9, -5], "parts": [
+   ["table", 0, 0, {"wide": 62, "tall": 22, "deep": 16}],
+   ["gear", -20, 31, {"size": 5.5, "line": 1.2}],
+   ["gear", -10, 28, {"size": 3.6, "color": "gold", "line": 1.1}],
+   ["hammer", -2, 27, {"line": 1.2}],
+   ["box", 22, 24, {"wide": 13, "tall": 7, "deep": 4, "color": "red", "line": 1.3}],
+   ["mark", 18, 33, {"to": [8, 0], "width": 1, "color": "iron"}]
+  ]},
+  "prop.cooking_pot": {"size": [32, 47], "contact": [18, 6, 1], "moves": true, "light_height": 8, "parts": [
+   ["beam", -9, 0, {"to": [17, 4], "width": 2.4, "color": "wood_dark"}],
+   ["beam", 9, 0, {"to": [-17, 4], "width": 2.4}],
+   ["flame", -6, 0, {"tall": 13, "line": 1.2}],
+   ["flame", 6, 0, {"tall": 13, "line": 1.2}],
+   ["beam", -13, -2, {"to": [3, 14], "width": 1.4, "color": "iron"}],
+   ["beam", 13, -2, {"to": [-3, 14], "width": 1.4, "color": "iron"}],
+   ["ball", 0, 17, {"wide": 14, "tall": 11, "color": "iron"}],
+   ["disc", 0, 25, {"wide": 13, "tall": 5, "color": "iron_light"}],
+   ["disc", 0, 25, {"wide": 10, "tall": 3.2, "color": "bread", "flat": true}],
+   ["disc", -3, 25.5, {"wide": 2, "tall": 1.2, "color": "red", "flat": true}],
+   ["disc", 4, 24.5, {"wide": 2, "tall": 1.2, "color": "leaf", "flat": true}],
+   ["motes", 0, 28, {"count": 3, "wide": 12, "tall": 20, "color": "cloth", "size": 2.6, "speed": 0.3}]
+  ]},
+  "prop.market_stall": {"size": [100, 72], "contact": [49, 10, -5], "parts": [
+   ["beam", -41, 20, {"to": [0, 36], "width": 2.4, "color": "wood_dark"}],
+   ["beam", 41, 20, {"to": [0, 36], "width": 2.4, "color": "wood_dark"}],
+   ["box", 0, 0, {"wide": 90, "tall": 17, "deep": 12, "planks": 8}],
+   ["fruit", -31, 19, {"color": "leaf", "line": 1.2}],
+   ["fruit", -10.5, 19, {"color": "red", "line": 1.2}],
+   ["fruit", 10.5, 19, {"color": "gold", "line": 1.2}],
+   ["fruit", 31, 19, {"color": "purple", "line": 1.2}],
+   ["awning", 0, 53, {"wide": 96, "tall": 17, "color": "red"}]
+  ]},
+  "prop.market_stall@blue": {"size": [100, 72], "contact": [49, 10, -5], "parts": [
+   ["beam", -41, 20, {"to": [0, 36], "width": 2.4, "color": "wood_dark"}],
+   ["beam", 41, 20, {"to": [0, 36], "width": 2.4, "color": "wood_dark"}],
+   ["box", 0, 0, {"wide": 90, "tall": 17, "deep": 12, "planks": 8}],
+   ["fruit", -31, 19, {"color": "leaf", "line": 1.2}],
+   ["fruit", -10.5, 19, {"color": "red", "line": 1.2}],
+   ["fruit", 10.5, 19, {"color": "gold", "line": 1.2}],
+   ["fruit", 31, 19, {"color": "purple", "line": 1.2}],
+   ["awning", 0, 53, {"wide": 96, "tall": 17, "color": "blue"}]
+  ]},
+  "prop.market_stall@green": {"size": [100, 72], "contact": [49, 10, -5], "parts": [
+   ["beam", -41, 20, {"to": [0, 36], "width": 2.4, "color": "wood_dark"}],
+   ["beam", 41, 20, {"to": [0, 36], "width": 2.4, "color": "wood_dark"}],
+   ["box", 0, 0, {"wide": 90, "tall": 17, "deep": 12, "planks": 8}],
+   ["fruit", -31, 19, {"color": "leaf", "line": 1.2}],
+   ["fruit", -10.5, 19, {"color": "red", "line": 1.2}],
+   ["fruit", 10.5, 19, {"color": "gold", "line": 1.2}],
+   ["fruit", 31, 19, {"color": "purple", "line": 1.2}],
+   ["awning", 0, 53, {"wide": 96, "tall": 17, "color": "green"}]
+  ]},
+  "prop.weapon_rack": {"size": [66, 64], "contact": [33, 7, -1], "parts": [
+   ["beam", -28, 1, {"to": [0, 42], "width": 2.6}],
+   ["beam", 28, 1, {"to": [0, 42], "width": 2.6}],
+   ["beam", -29, 8, {"to": [58, 0], "width": 2.3}],
+   ["beam", -29, 30, {"to": [58, 0], "width": 2.3}],
+   ["spear", -20, 4, {"tall": 48}],
+   ["sword", -9, 8],
+   ["sword", 3, 8],
+   ["shield", 18, 20, {"size": 11.5}]
+  ]},
+  "prop.training_dummy": {"size": [40, 62], "contact": [10, 4], "parts": [
+   ["beam", 0, 1, {"to": [0, 28], "width": 2.7}],
+   ["beam", -16, 35, {"to": [32, 0], "width": 2.4}],
+   ["ball", 0, 31, {"wide": 11, "tall": 13, "color": "sack"}],
+   ["disc", 0, 31, {"wide": 7, "tall": 7, "color": "red", "line": 0}],
+   ["disc", 0, 31, {"wide": 4.6, "tall": 4.6, "color": "cloth", "flat": true}],
+   ["disc", 0, 31, {"wide": 2.1, "tall": 2.1, "color": "red", "flat": true}],
+   ["ball", 0, 51, {"wide": 9.5, "tall": 9, "color": "sack"}],
+   ["mark", -3.5, 43, {"to": [7, 0], "width": 1.2, "color": "wood_dark"}],
+   ["mark", -5.4, 50.5, {"to": [3.2, 3.2], "width": 0.75, "color": "rift_dark"}],
+   ["mark", -5.4, 53.7, {"to": [3.2, -3.2], "width": 0.75, "color": "rift_dark"}],
+   ["mark", 2.1999999999999997, 50.5, {"to": [3.2, 3.2], "width": 0.75, "color": "rift_dark"}],
+   ["mark", 2.1999999999999997, 53.7, {"to": [3.2, -3.2], "width": 0.75, "color": "rift_dark"}],
+   ["mark", -3, 47, {"to": [6, 0], "width": 0.7, "color": "rift_dark"}]
+  ]},
+  "prop.gravestone@cross": {"size": [35, 31], "contact": [14, 5], "parts": [
+   ["cross", 0, -1, {"tall": 30, "wide": 20, "width": 6.5}],
+   ["mound", 0, -4, {"wide": 30, "tall": 8}],
+   ["tuft", 11, -4, {"line": 1.2}]
+  ]},
+  "prop.gravestone@old": {"size": [35, 27], "contact": [14, 5], "parts": [
+   ["board", 1, 11, {"wide": 17, "tall": 25, "turn": -0.2, "color": "stone", "corner": 2.5}],
+   ["mark", -3, 21, {"to": [5, -12], "bend": [2, 1], "width": 0.9, "color": "stone_dark"}],
+   ["mark", 2, 16, {"to": [5, 1], "width": 0.7, "color": "stone_dark"}],
+   ["ball", -6, 5, {"wide": 4.5, "tall": 3.4, "color": "leaf", "line": 1.2}],
+   ["mound", 0, -4, {"wide": 30, "tall": 8}],
+   ["tuft", 11, -4, {"line": 1.2}]
+  ]},
+  "prop.gravestone@round": {"size": [35, 29], "contact": [14, 5], "parts": [
+   ["board", 0, 13, {"wide": 20, "tall": 28, "color": "stone", "corner": 9}],
+   ["mark", 8, 3, {"to": [0, 16], "width": 1.4, "color": "stone_dark"}],
+   ["mark", -1, 13, {"to": [0, 9], "width": 1.1, "color": "stone_dark"}],
+   ["mark", -4, 19, {"to": [6, 0], "width": 1.1, "color": "stone_dark"}],
+   ["mound", 0, -4, {"wide": 30, "tall": 8}],
+   ["tuft", -11, -4, {"line": 1.2}]
+  ]},
+  "prop.grave_cross@barrow": {"size": [43, 40], "contact": [18, 7, 3], "parts": [
+   ["cross", 0, 9, {"tall": 29, "wide": 17, "width": 4.5, "color": "wood"}],
+   ["mound", 0, -7, {"wide": 40, "tall": 23}],
+   ["rock", -10, -6, {"wide": 9, "tall": 7, "line": 1.3}],
+   ["rock", 1, -8, {"wide": 10, "tall": 7, "line": 1.3}],
+   ["rock", 11, -5, {"wide": 8, "tall": 6, "line": 1.3}]
+  ]},
+  "prop.grave_cross@cross": {"size": [31, 46], "contact": [13, 5], "parts": [
+   ["cross", 0, -1, {"tall": 45, "wide": 26, "width": 5, "color": "wood"}],
+   ["mark", 2, 29, {"to": [2, -9], "width": 1.2, "color": "cloth"}],
+   ["mound", 0, -4, {"wide": 28, "tall": 9}],
+   ["rock", -9, -5, {"wide": 8, "tall": 6, "line": 1.3}]
+  ]},
+  "prop.boat": {"size": [69, 35], "contact": [31, 9, -6], "parts": [
+   ["boat", 0, 0, {"wide": 66}],
+   ["beam", -22, 24, {"to": [40, 6], "width": 1.4, "color": "wood_light", "line": 1.3}],
+   ["ball", 20, 30.5, {"wide": 6.5, "tall": 2.6, "color": "wood_light", "turn": 0.15, "line": 1.3}]
+  ]},
+  "prop.shipwreck": {"size": [133, 86], "contact": [63, 15, -6], "parts": [
+   ["beam", -8, 20, {"to": [-12, 62], "width": 3.4, "end": 2.6}],
+   ["cloth", -34, 71, {"wide": 40, "tall": 26, "strips": 8, "hangs": true, "tails": [[0.13, 4.5, 9], [0.4, 5.5, 5], [0.66, 5, 12], [0.9, 3.5, 6]], "field": [["cloth"]]}],
+   ["beam", -37, 72, {"to": [46, -3], "width": 2}],
+   ["beam", -56, 46, {"to": [62, -32], "bend": [-12, -14], "width": 3, "end": 8, "color": "wood_dark"}],
+   ["beam", -42, 8, {"to": [-7, 28], "bend": [-3, 0], "width": 2.4, "end": 1.6, "color": "wood_light"}],
+   ["beam", -31, 8, {"to": [-5, 30], "bend": [-3, 0], "width": 2.4, "end": 1.6, "color": "wood_light"}],
+   ["beam", -20, 8, {"to": [-3, 33], "bend": [-3, 0], "width": 2.4, "end": 1.6, "color": "wood_light"}],
+   ["beam", -9, 8, {"to": [-2, 30], "bend": [-3, 0], "width": 2.4, "end": 1.6, "color": "wood_light"}],
+   ["beam", 57, 54, {"to": [-60, -40], "bend": [9, -13], "width": 8, "end": 15}],
+   ["beam", 40, 24, {"to": [-34, -8], "bend": [2, -3], "width": 14, "end": 14, "join": true}],
+   ["mark", 58, 42, {"to": [-62, -30], "bend": [10, -9], "width": 0.8}],
+   ["mark", 54, 51, {"to": [-57, -29], "bend": [8, -11], "width": 0.8}],
+   ["mark", 50, 20, {"to": [-52, -16], "bend": [8, -5], "width": 0.8}],
+   ["beam", 59, 58, {"to": [-58, -29], "bend": [8, -11], "width": 2.4, "color": "wood_light"}],
+   ["disc", 22, 15, {"wide": 9, "tall": 6.5, "color": "rift_dark", "turn": 0.3}],
+   ["beam", 15, 20, {"to": [13, -9], "width": 1.5, "color": "wood_light", "line": 1.2}],
+   ["beam", -60, 1, {"to": [24, 3], "width": 2.2, "color": "wood_light"}],
+   ["tuft", 48, -1],
+   ["tuft", -30, -2],
+   ["rock", 56, -2, {"wide": 13, "tall": 9}]
+  ]},
+  "prop.haystack": {"size": [43, 44], "contact": [19, 6], "parts": [
+   ["beam", 8, 8, {"to": [9, 33], "width": 1.7, "color": "wood_dark"}],
+   ["mound", 0, -5, {"wide": 40, "tall": 29, "color": "straw", "straw": true}]
+  ]},
+  "prop.woodpile": {"size": [62, 22], "contact": [30, 6, 2], "parts": [
+   ["logs", 0, -6, {"size": 4.9, "rows": 3, "count": 6}]
+  ]},
+  "prop.shrine_seal": {"size": [67, 66], "contact": [35, 10, -6], "moves": true, "light_height": 44, "parts": [
+   ["box", 0, 0, {"wide": 64, "tall": 8, "deep": 9, "color": "stone"}],
+   ["box", 0, 9, {"wide": 48, "tall": 18, "deep": 10, "color": "stone_light"}],
+   ["board", 0, 24, {"wide": 24, "tall": 25, "color": "cloth", "corner": 1}],
+   ["mark", -11, 13, {"to": [22, 0], "width": 1, "color": "gold"}],
+   ["seal", 0, 20.5, {"size": 0.95, "join": true}],
+   ["board", 0, 42, {"wide": 16, "tall": 16, "color": "gold"}],
+   ["beam", -7, 50, {"to": [7, 7], "width": 1.8, "color": "gold"}],
+   ["beam", 7, 50, {"to": [-7, 7], "width": 1.8, "color": "gold"}],
+   ["board", 0, 41, {"wide": 8, "tall": 9, "color": "water_light", "corner": 3, "flat": true}],
+   ["mark", 0, 57, {"to": [0, 8], "width": 1.1, "color": "gold"}],
+   ["mark", -2.5, 62, {"to": [5, 0], "width": 1.1, "color": "gold"}],
+   ["candle", -20, 32, {"tall": 11, "line": 1.2}],
+   ["candle", -13, 29, {"tall": 7, "line": 1.2}],
+   ["candle", 20, 32, {"tall": 11, "line": 1.2}],
+   ["candle", 13, 29, {"tall": 7, "line": 1.2}],
+   ["shine", 0, 42, {"wide": 34, "tall": 28, "color": "fire_light", "alpha": 0.22}]
+  ]},
+  "prop.shrine_veil": {"size": [64, 61], "contact": [35, 10, -4], "moves": true, "light_height": 32, "parts": [
+   ["beam", -23, 5, {"to": [-1, 34], "width": 7.5, "end": 5, "color": "stone_dark"}],
+   ["beam", 22, 5, {"to": [2, 44], "width": 8, "end": 5, "color": "stone_dark"}],
+   ["mark", -24, 14, {"to": [0, 5], "width": 1.1, "color": "rift_light"}],
+   ["mark", -24, 26, {"to": [0, 5], "width": 1.1, "color": "rift_light"}],
+   ["mark", 23, 14, {"to": [0, 5], "width": 1.1, "color": "rift_light"}],
+   ["mark", 24, 27, {"to": [0, 5], "width": 1.1, "color": "rift_light"}],
+   ["mark", 24, 39, {"to": [0, 5], "width": 1.1, "color": "rift_light"}],
+   ["box", 0, 0, {"wide": 18, "tall": 12, "color": "stone_dark"}],
+   ["crystal", -4, 17, {"tall": 21, "wide": 4, "lean": -6, "line": 1.3}],
+   ["crystal", 4, 17, {"tall": 19, "wide": 4, "lean": 6, "line": 1.3}],
+   ["crystal", 0, 16, {"tall": 30, "wide": 5, "line": 1.3}],
+   ["ball", 0, 16, {"wide": 16, "tall": 6.5, "color": "crimson"}],
+   ["disc", 0, 20, {"wide": 14.5, "tall": 3, "color": "rift_dark", "flat": true}],
+   ["crystal", -5, 17, {"tall": 11, "wide": 3, "lean": -2, "line": 1}],
+   ["crystal", 5, 17, {"tall": 12, "wide": 3, "lean": 2, "line": 1}],
+   ["motes", 0, 34, {"count": 4, "wide": 38, "tall": 32, "color": "rift_light", "size": 2.2, "speed": 0.25}],
+   ["shine", 0, 30, {"wide": 34, "tall": 30, "color": "rift", "alpha": 0.3}]
+  ]},
+  "prop.flag_kingdom@aragon": {"size": [82, 79], "contact": [8, 3], "moves": true, "parts": [
+   ["beam", 0, 1, {"to": [0, 70], "width": 2.1}],
+   ["ball", 0, 74, {"wide": 3.4, "tall": 3.4, "color": "gold"}],
+   ["cloth", 1.5, 69, {"wide": 38, "tall": 33, "line": 1.7, "strips": 9, "field": [["gold", "red", "gold", "red", "gold", "red", "gold", "red", "gold"]]}]
+  ]},
+  "prop.flag_kingdom@castile": {"size": [82, 79], "contact": [8, 3], "moves": true, "parts": [
+   ["beam", 0, 1, {"to": [0, 70], "width": 2.1}],
+   ["ball", 0, 74, {"wide": 3.4, "tall": 3.4, "color": "gold"}],
+   ["cloth", 1.5, 69, {"wide": 38, "tall": 33, "line": 1.7, "field": [["red", "cloth"], ["cloth", "red"]], "charges": [["castle", 0.25, 0.25, 1.35, "gold"], ["lion", 0.75, 0.25, 1.45, "purple"], ["lion", 0.25, 0.75, 1.45, "purple"], ["castle", 0.75, 0.75, 1.35, "gold"]]}]
+  ]},
+  "prop.flag_kingdom@england": {"size": [82, 79], "contact": [8, 3], "moves": true, "parts": [
+   ["beam", 0, 1, {"to": [0, 70], "width": 2.1}],
+   ["ball", 0, 74, {"wide": 3.4, "tall": 3.4, "color": "gold"}],
+   ["cloth", 1.5, 69, {"wide": 38, "tall": 33, "line": 1.7, "field": [["blue", "red"], ["red", "blue"]], "charges": [["lily", 0.14, 0.13, 0.85, "gold"], ["lily", 0.37, 0.13, 0.85, "gold"], ["lily", 0.25, 0.36, 0.85, "gold"], ["lily", 0.64, 0.63, 0.85, "gold"], ["lily", 0.87, 0.63, 0.85, "gold"], ["lily", 0.75, 0.86, 0.85, "gold"], ["lion", 0.75, 0.13, 0.7, "gold"], ["lion", 0.75, 0.38, 0.7, "gold"], ["lion", 0.25, 0.63, 0.7, "gold"], ["lion", 0.25, 0.88, 0.7, "gold"]]}]
+  ]},
+  "prop.flag_kingdom@france": {"size": [82, 79], "contact": [8, 3], "moves": true, "parts": [
+   ["beam", 0, 1, {"to": [0, 70], "width": 2.1}],
+   ["ball", 0, 74, {"wide": 3.4, "tall": 3.4, "color": "gold"}],
+   ["cloth", 1.5, 69, {"wide": 38, "tall": 33, "line": 1.7, "field": [["blue"]], "charges": [["lily", 0.17, 0.17, 1.15, "gold"], ["lily", 0.5, 0.17, 1.15, "gold"], ["lily", 0.83, 0.17, 1.15, "gold"], ["lily", 0.33, 0.5, 1.15, "gold"], ["lily", 0.67, 0.5, 1.15, "gold"], ["lily", 0.17, 0.83, 1.15, "gold"], ["lily", 0.5, 0.83, 1.15, "gold"], ["lily", 0.83, 0.83, 1.15, "gold"]]}]
+  ]},
+  "prop.flag_kingdom@portugal": {"size": [82, 79], "contact": [8, 3], "moves": true, "parts": [
+   ["beam", 0, 1, {"to": [0, 70], "width": 2.1}],
+   ["ball", 0, 74, {"wide": 3.4, "tall": 3.4, "color": "gold"}],
+   ["cloth", 1.5, 69, {"wide": 38, "tall": 33, "line": 1.7, "strips": 9, "cuts": [0.14, 0.86], "field": [["red", "red", "red", "red", "red", "red", "red", "red", "red"], ["red", "cloth", "cloth", "cloth", "cloth", "cloth", "cloth", "cloth", "red"], ["red", "red", "red", "red", "red", "red", "red", "red", "red"]], "charges": [["quina", 0.5, 0.27, 0.9, "blue"], ["quina", 0.27, 0.5, 0.9, "blue"], ["quina", 0.5, 0.5, 0.9, "blue"], ["quina", 0.73, 0.5, 0.9, "blue"], ["quina", 0.5, 0.73, 0.9, "blue"], ["castle", 0.06, 0.07, 0.45, "gold"], ["castle", 0.5, 0.06, 0.45, "gold"], ["castle", 0.94, 0.07, 0.45, "gold"], ["castle", 0.06, 0.93, 0.45, "gold"], ["castle", 0.5, 0.94, 0.45, "gold"], ["castle", 0.94, 0.93, 0.45, "gold"], ["castle", 0.06, 0.5, 0.45, "gold"], ["castle", 0.94, 0.5, 0.45, "gold"]]}]
+  ]},
+  "breach.banner@seal": {"size": [37, 77], "contact": [8, 3], "moves": true, "parts": [
+   ["beam", 0, 1, {"to": [0, 68], "width": 2.1, "color": "iron"}],
+   ["cloth", -13, 61, {"wide": 26, "tall": 36, "hangs": true, "tails": [[0.26, 6, 13], [0.74, 6, 13]], "field": [["blue", "cloth", "cloth", "cloth", "cloth", "cloth", "cloth", "blue"]], "charges": [["seal", 0.5, 0.45, 1.35, "blue"]]}],
+   ["beam", -15, 62, {"to": [30, 0], "width": 1.9, "color": "iron"}],
+   ["ball", 0, 71, {"wide": 4, "tall": 4, "color": "water_light"}]
+  ]},
+  "breach.banner@veil": {"size": [37, 80], "contact": [8, 3], "moves": true, "parts": [
+   ["beam", 0, 1, {"to": [0, 68], "width": 2.1, "color": "wood_dark"}],
+   ["cloth", -13, 61, {"wide": 26, "tall": 36, "hangs": true, "tails": [[0.13, 3.2, 8], [0.38, 3.6, 15], [0.64, 3.2, 10], [0.87, 3.2, 14]], "field": [["rift_dark", "purple", "purple", "purple", "purple", "purple", "purple", "rift_dark"]], "charges": [["tear", 0.5, 0.46, 1.25, "rift_light"]]}],
+   ["beam", -15, 62, {"to": [30, 0], "width": 1.9, "color": "wood_dark"}],
+   ["beam", 0, 69, {"to": [5, 9], "bend": [-3, 2], "width": 2.4, "end": 0.4, "color": "cloth"}]
+  ]},
+  "breach.rift": {"size": [96, 115], "contact": [34, 11], "moves": true, "light_height": 62, "parts": [
+   ["disc", 0, 0, {"wide": 31, "tall": 9, "color": "rift", "line": 1.7}],
+   ["disc", 0, 0, {"wide": 24, "tall": 6.4, "color": "rift_dark", "flat": true}],
+   ["disc", 0, 0, {"wide": 13, "tall": 3, "color": "rift", "flat": true}],
+   ["rift", 0, 14, {"tall": 98}],
+   ["debris", -38, 74, {"wide": 14, "tall": 16}],
+   ["debris", 39, 46, {"wide": 16, "tall": 17}],
+   ["debris", -34, 26, {"wide": 11, "tall": 12}],
+   ["motes", 0, 4, {"count": 6, "wide": 54, "tall": 96, "color": "teal", "size": 2, "speed": 0.22}]
+  ]},
+  "breach.pylon": {"size": [33, 71], "contact": [17, 5], "light_height": 57, "parts": [
+   ["box", 0, -3, {"wide": 30, "tall": 7, "deep": 5, "color": "stone"}],
+   ["beam", 0, 10, {"to": [0, 26], "width": 8, "end": 5.5, "color": "stone"}],
+   ["board", 0, 9, {"wide": 19, "tall": 8, "color": "stone"}],
+   ["disc", 0, 18, {"wide": 1.7, "tall": 2.2, "color": "teal", "line": 0.9}],
+   ["disc", 0, 26, {"wide": 1.7, "tall": 2.2, "color": "teal", "line": 0.9}],
+   ["disc", 0, 34, {"wide": 1.7, "tall": 2.2, "color": "teal", "line": 0.9}],
+   ["crystal", 0, 45, {"tall": 24, "wide": 7, "foot": 0.06, "color": "teal"}],
+   ["shine", 0, 57, {"wide": 22, "tall": 22, "color": "teal", "alpha": 0.34}]
+  ]},
+  "breach.debris@a": {"size": [36, 33], "contact": [12, 4], "moves": true, "parts": [
+   ["debris", -3, 18, {"wide": 24, "tall": 24}],
+   ["debris", 13, 29, {"wide": 8, "tall": 9, "line": 1.3}]
+  ]},
+  "breach.debris@b": {"size": [31, 33], "contact": [9, 4], "moves": true, "parts": [
+   ["debris", 0, 18, {"wide": 18, "tall": 20}],
+   ["debris", -11, 28, {"wide": 7, "tall": 8, "line": 1.3}]
+  ]},
+  "breach.debris@c": {"size": [18, 23], "contact": [9, 4], "moves": true, "parts": [
+   ["debris", 0, 17, {"wide": 14, "tall": 17}]
+  ]},
+  "prop.fence_wood@straight_h": {"size": [41, 21], "contact": [18, 3], "parts": [
+   ["fence", 0, -2, {"long": 32}]
+  ]},
+  "prop.fence_wood@straight_v": {"size": [9, 34], "contact": [5, 14], "foot": -14, "parts": [
+   ["fence", 0, -2, {"long": 25.6, "down": true}]
+  ]},
+  "prop.fence_wood@post": {"size": [9, 21], "contact": [6, 3], "parts": [
+   ["post", 0, -2]
+  ]}
+ }
+}

@@ -87,6 +87,15 @@ enum ResurrectSource { RESURRECT_CORPSE = 0, RESURRECT_SPIRIT_HEALER = 1, RESURR
 ## Motivo por el que el servidor rechaza una acción de muerte (SMSG_DEATH_ACTION_FAILED).
 enum DeathActionError { DEATH_ERR_NOT_CORPSE = 0, DEATH_ERR_NOT_GHOST = 1, DEATH_ERR_NOT_DEAD = 2, DEATH_ERR_TOO_FAR = 3, DEATH_ERR_RECLAIM_DELAY = 4, DEATH_ERR_NO_SPIRIT_HEALER = 5, DEATH_ERR_NO_REQUEST = 6, DEATH_ERR_REQUEST_EXPIRED = 7, DEATH_ERR_RATE_LIMITED = 8 }
 
+## Forma de un área avisada.
+enum GroundShape { GROUND_CIRCLE = 0, GROUND_RING = 1, GROUND_LINE = 2, GROUND_CONE = 3, GROUND_TILES = 4 }
+
+## Aspecto de un área avisada. GROUND_SAFE marca un sitio seguro, no un peligro.
+enum GroundStyle { GROUND_DANGER = 0, GROUND_SAFE = 1, GROUND_FIRE = 2, GROUND_POISON = 3, GROUND_WATER = 4, GROUND_SHADOW = 5, GROUND_HOLY = 6, GROUND_INK = 7 }
+
+## Estado del combate contra un jefe.
+enum EncounterState { ENCOUNTER_START = 0, ENCOUNTER_PHASE = 1, ENCOUNTER_WON = 2, ENCOUNTER_RESET = 3 }
+
 ## Qué abre cada opción del menú de un PNJ (gossip_menu.action). La ventana la abre el sistema dueño (11, 06, 10, 17, 07, 16, 13) al recibir el evento GossipOptionSelected.
 enum GossipAction { GOSSIP_ACTION_CLOSE = 0, GOSSIP_ACTION_OPEN_VENDOR = 1, GOSSIP_ACTION_OPEN_TRAINER = 2, GOSSIP_ACTION_OPEN_BANK = 3, GOSSIP_ACTION_BIND_HOME = 4, GOSSIP_ACTION_SPIRIT_HEAL = 5, GOSSIP_ACTION_QUEST_LIST = 6, GOSSIP_ACTION_OPEN_PROFESSION_TRAINER = 7, GOSSIP_ACTION_OPEN_AUCTION = 8, GOSSIP_ACTION_OPEN_BATTLEMASTER = 9, GOSSIP_ACTION_OPEN_FLIGHT_MASTER = 10, GOSSIP_ACTION_TEXT = 11 }
 
@@ -98,6 +107,9 @@ enum AiReaction { AI_REACTION_AGGRO = 0, AI_REACTION_FLEE = 1, AI_REACTION_EVADE
 
 ## Cómo trata una criatura a quien se le acerca (R9): huye y nunca pega, solo se defiende o ataca primero. El cliente la usa para el color del nombre.
 enum CreatureDisposition { CREATURE_PASSIVE = 0, CREATURE_DEFENSIVE = 1, CREATURE_AGGRESSIVE = 2 }
+
+## Respuesta a CMSG_USE_ITEM (09, "Usar un objeto"). Con USE_ITEM_CAST_FAILED, reason dice por qué (SpellFailReason); con las demás vale 0.
+enum UseItemResult { USE_ITEM_OK = 0, USE_ITEM_NOT_FOUND = 1, USE_ITEM_NO_EFFECT = 2, USE_ITEM_REQUIREMENTS = 3, USE_ITEM_CONFIRM_BIND = 4, USE_ITEM_LOCKED = 5, USE_ITEM_CAST_FAILED = 6 }
 
 ## Motivo de SMSG_INVENTORY_ERROR (10-inventario-y-equipo.md, R25). Los textos para el jugador van en la tabla de textos del cliente.
 enum InventoryError { INV_ITEM_NOT_FOUND = 0, INV_INVALID_SLOT = 1, INV_WRONG_SLOT = 2, INV_NOT_EQUIPPABLE = 3, INV_CANT_EQUIP_LEVEL = 4, INV_CANT_EQUIP_PROFICIENCY = 5, INV_CANT_EQUIP_IN_COMBAT = 6, INV_CANT_DUAL_WIELD = 7, INV_FULL = 8, INV_BAG_NOT_EMPTY = 9, INV_NOT_A_BAG = 10, INV_INVALID_COUNT = 11, INV_CANT_STACK = 12, INV_CONFIRM_REQUIRED = 13, INV_DEAD = 14, INV_INTERNAL_ERROR = 15 }
@@ -249,6 +261,9 @@ enum LeaderboardResult { LEADERBOARD_OK = 0, LEADERBOARD_UNKNOWN_BOARD = 1, LEAD
 ## Estadísticas por personaje que cuenta el servidor (SMSG_STATISTICS).
 enum StatisticId { STAT_CREATURES_KILLED = 0, STAT_DEATHS = 1, STAT_QUESTS_COMPLETED = 2, STAT_REGIONS_DISCOVERED = 3, STAT_ITEMS_CRAFTED = 4, STAT_RESOURCES_GATHERED = 5, STAT_BATTLES_PARTICIPATED = 6, STAT_BATTLES_WON = 7, STAT_BRECHAS_FLIPPED = 8, STAT_HONORABLE_KILLS = 9, STAT_ACHIEVEMENT_POINTS = 10, STAT_HONOR_EARNED = 11 }
 
+## Por qué no se puede entrar en una mazmorra.
+enum DungeonResult { DUNGEON_OK = 0, DUNGEON_TOO_FAR = 1, DUNGEON_LEVEL_TOO_LOW = 2, DUNGEON_FULL = 3, DUNGEON_IN_COMBAT = 4, DUNGEON_DEAD = 5, DUNGEON_TOO_MANY = 6, DUNGEON_NOT_AVAILABLE = 7 }
+
 const CMSG_PING := 0x0001  # worldserver
 const SMSG_PONG := 0x0002  # worldserver
 const CMSG_AUTH_SESSION := 0x0010  # worldserver
@@ -330,10 +345,15 @@ const SMSG_GOSSIP_MENU := 0x0811  # worldserver
 const CMSG_GOSSIP_SELECT_OPTION := 0x0812  # worldserver
 const SMSG_GOSSIP_CLOSE := 0x0813  # worldserver
 const SMSG_GOSSIP_FAILED := 0x0814  # worldserver
+const SMSG_GROUND_ZONE := 0x0815  # worldserver
+const SMSG_GROUND_ZONE_REMOVED := 0x0816  # worldserver
+const SMSG_ENCOUNTER := 0x0817  # worldserver
 const CMSG_ITEM_QUERY := 0x0900  # worldserver
 const SMSG_ITEM_QUERY_RESPONSE := 0x0901  # worldserver
 const SMSG_ITEM_INSTANCE_DATA := 0x0902  # worldserver
 const SMSG_DURABILITY_UPDATE := 0x0903  # worldserver
+const CMSG_USE_ITEM := 0x0904  # worldserver
+const SMSG_USE_ITEM_RESULT := 0x0905  # worldserver
 const SMSG_INVENTORY_FULL := 0x0A00  # worldserver
 const SMSG_INVENTORY_UPDATE := 0x0A01  # worldserver
 const SMSG_INVENTORY_ERROR := 0x0A02  # worldserver
@@ -455,6 +475,7 @@ const SMSG_QUEST_LOG := 0x1011  # worldserver
 const SMSG_REPUTATION_LIST := 0x1020  # worldserver
 const SMSG_REPUTATION_UPDATE := 0x1021  # worldserver
 const CMSG_SET_WATCHED_FACTION := 0x1022  # worldserver
+const SMSG_QUEST_AREAS := 0x1023  # worldserver
 const SMSG_ZONE_CHANGED := 0x1101  # worldserver
 const SMSG_EXPLORATION := 0x1102  # worldserver
 const CMSG_BINDER_ACTIVATE := 0x1103  # worldserver
@@ -467,6 +488,7 @@ const SMSG_TAXI_NODES := 0x1109  # worldserver
 const CMSG_ACTIVATE_TAXI := 0x110A  # worldserver
 const SMSG_TAXI_RESULT := 0x110B  # worldserver
 const SMSG_TAXI_NODE_DISCOVERED := 0x110C  # worldserver
+const SMSG_MAP_PLACES := 0x110D  # worldserver
 const CMSG_BATTLE_STATE_QUERY := 0x1201  # worldserver
 const SMSG_BATTLE_STATE := 0x1202  # worldserver
 const CMSG_BATTLE_CHOOSE := 0x1203  # worldserver
@@ -510,6 +532,12 @@ const CMSG_SET_PRIVACY := 0x140D  # worldserver
 const SMSG_PRIVACY := 0x140E  # worldserver
 const CMSG_STATISTICS_QUERY := 0x140F  # worldserver
 const SMSG_STATISTICS := 0x1410  # worldserver
+const SMSG_DUNGEON_OFFER := 0x1901  # worldserver
+const CMSG_DUNGEON_ENTER := 0x1902  # worldserver
+const CMSG_DUNGEON_LEAVE := 0x1903  # worldserver
+const CMSG_DUNGEON_RESET := 0x1904  # worldserver
+const SMSG_DUNGEON_RESULT := 0x1905  # worldserver
+const SMSG_DUNGEON_STATE := 0x1906  # worldserver
 const CMSG_ENCRYPTION_START := 0x2301  # worldserver
 const SMSG_ENCRYPTION_READY := 0x2302  # worldserver
 
@@ -596,10 +624,15 @@ const NAMES := {
 	CMSG_GOSSIP_SELECT_OPTION: "CMSG_GOSSIP_SELECT_OPTION",
 	SMSG_GOSSIP_CLOSE: "SMSG_GOSSIP_CLOSE",
 	SMSG_GOSSIP_FAILED: "SMSG_GOSSIP_FAILED",
+	SMSG_GROUND_ZONE: "SMSG_GROUND_ZONE",
+	SMSG_GROUND_ZONE_REMOVED: "SMSG_GROUND_ZONE_REMOVED",
+	SMSG_ENCOUNTER: "SMSG_ENCOUNTER",
 	CMSG_ITEM_QUERY: "CMSG_ITEM_QUERY",
 	SMSG_ITEM_QUERY_RESPONSE: "SMSG_ITEM_QUERY_RESPONSE",
 	SMSG_ITEM_INSTANCE_DATA: "SMSG_ITEM_INSTANCE_DATA",
 	SMSG_DURABILITY_UPDATE: "SMSG_DURABILITY_UPDATE",
+	CMSG_USE_ITEM: "CMSG_USE_ITEM",
+	SMSG_USE_ITEM_RESULT: "SMSG_USE_ITEM_RESULT",
 	SMSG_INVENTORY_FULL: "SMSG_INVENTORY_FULL",
 	SMSG_INVENTORY_UPDATE: "SMSG_INVENTORY_UPDATE",
 	SMSG_INVENTORY_ERROR: "SMSG_INVENTORY_ERROR",
@@ -721,6 +754,7 @@ const NAMES := {
 	SMSG_REPUTATION_LIST: "SMSG_REPUTATION_LIST",
 	SMSG_REPUTATION_UPDATE: "SMSG_REPUTATION_UPDATE",
 	CMSG_SET_WATCHED_FACTION: "CMSG_SET_WATCHED_FACTION",
+	SMSG_QUEST_AREAS: "SMSG_QUEST_AREAS",
 	SMSG_ZONE_CHANGED: "SMSG_ZONE_CHANGED",
 	SMSG_EXPLORATION: "SMSG_EXPLORATION",
 	CMSG_BINDER_ACTIVATE: "CMSG_BINDER_ACTIVATE",
@@ -733,6 +767,7 @@ const NAMES := {
 	CMSG_ACTIVATE_TAXI: "CMSG_ACTIVATE_TAXI",
 	SMSG_TAXI_RESULT: "SMSG_TAXI_RESULT",
 	SMSG_TAXI_NODE_DISCOVERED: "SMSG_TAXI_NODE_DISCOVERED",
+	SMSG_MAP_PLACES: "SMSG_MAP_PLACES",
 	CMSG_BATTLE_STATE_QUERY: "CMSG_BATTLE_STATE_QUERY",
 	SMSG_BATTLE_STATE: "SMSG_BATTLE_STATE",
 	CMSG_BATTLE_CHOOSE: "CMSG_BATTLE_CHOOSE",
@@ -776,6 +811,12 @@ const NAMES := {
 	SMSG_PRIVACY: "SMSG_PRIVACY",
 	CMSG_STATISTICS_QUERY: "CMSG_STATISTICS_QUERY",
 	SMSG_STATISTICS: "SMSG_STATISTICS",
+	SMSG_DUNGEON_OFFER: "SMSG_DUNGEON_OFFER",
+	CMSG_DUNGEON_ENTER: "CMSG_DUNGEON_ENTER",
+	CMSG_DUNGEON_LEAVE: "CMSG_DUNGEON_LEAVE",
+	CMSG_DUNGEON_RESET: "CMSG_DUNGEON_RESET",
+	SMSG_DUNGEON_RESULT: "SMSG_DUNGEON_RESULT",
+	SMSG_DUNGEON_STATE: "SMSG_DUNGEON_STATE",
 	CMSG_ENCRYPTION_START: "CMSG_ENCRYPTION_START",
 	SMSG_ENCRYPTION_READY: "SMSG_ENCRYPTION_READY",
 }
@@ -863,10 +904,15 @@ const MIN_STATE := {
 	CMSG_GOSSIP_SELECT_OPTION: STATE_IN_WORLD,
 	SMSG_GOSSIP_CLOSE: STATE_IN_WORLD,
 	SMSG_GOSSIP_FAILED: STATE_IN_WORLD,
+	SMSG_GROUND_ZONE: STATE_IN_WORLD,
+	SMSG_GROUND_ZONE_REMOVED: STATE_IN_WORLD,
+	SMSG_ENCOUNTER: STATE_IN_WORLD,
 	CMSG_ITEM_QUERY: STATE_IN_WORLD,
 	SMSG_ITEM_QUERY_RESPONSE: STATE_IN_WORLD,
 	SMSG_ITEM_INSTANCE_DATA: STATE_IN_WORLD,
 	SMSG_DURABILITY_UPDATE: STATE_IN_WORLD,
+	CMSG_USE_ITEM: STATE_IN_WORLD,
+	SMSG_USE_ITEM_RESULT: STATE_IN_WORLD,
 	SMSG_INVENTORY_FULL: STATE_IN_WORLD,
 	SMSG_INVENTORY_UPDATE: STATE_IN_WORLD,
 	SMSG_INVENTORY_ERROR: STATE_IN_WORLD,
@@ -988,6 +1034,7 @@ const MIN_STATE := {
 	SMSG_REPUTATION_LIST: STATE_IN_WORLD,
 	SMSG_REPUTATION_UPDATE: STATE_IN_WORLD,
 	CMSG_SET_WATCHED_FACTION: STATE_IN_WORLD,
+	SMSG_QUEST_AREAS: STATE_IN_WORLD,
 	SMSG_ZONE_CHANGED: STATE_IN_WORLD,
 	SMSG_EXPLORATION: STATE_IN_WORLD,
 	CMSG_BINDER_ACTIVATE: STATE_IN_WORLD,
@@ -1000,6 +1047,7 @@ const MIN_STATE := {
 	CMSG_ACTIVATE_TAXI: STATE_IN_WORLD,
 	SMSG_TAXI_RESULT: STATE_IN_WORLD,
 	SMSG_TAXI_NODE_DISCOVERED: STATE_IN_WORLD,
+	SMSG_MAP_PLACES: STATE_IN_WORLD,
 	CMSG_BATTLE_STATE_QUERY: STATE_IN_WORLD,
 	SMSG_BATTLE_STATE: STATE_IN_WORLD,
 	CMSG_BATTLE_CHOOSE: STATE_IN_WORLD,
@@ -1043,6 +1091,12 @@ const MIN_STATE := {
 	SMSG_PRIVACY: STATE_IN_WORLD,
 	CMSG_STATISTICS_QUERY: STATE_IN_WORLD,
 	SMSG_STATISTICS: STATE_IN_WORLD,
+	SMSG_DUNGEON_OFFER: STATE_IN_WORLD,
+	CMSG_DUNGEON_ENTER: STATE_IN_WORLD,
+	CMSG_DUNGEON_LEAVE: STATE_IN_WORLD,
+	CMSG_DUNGEON_RESET: STATE_IN_WORLD,
+	SMSG_DUNGEON_RESULT: STATE_IN_WORLD,
+	SMSG_DUNGEON_STATE: STATE_IN_WORLD,
 	CMSG_ENCRYPTION_START: STATE_UNAUTHENTICATED,
 	SMSG_ENCRYPTION_READY: STATE_UNAUTHENTICATED,
 }
@@ -1130,10 +1184,15 @@ const SERVICE := {
 	CMSG_GOSSIP_SELECT_OPTION: "worldserver",
 	SMSG_GOSSIP_CLOSE: "worldserver",
 	SMSG_GOSSIP_FAILED: "worldserver",
+	SMSG_GROUND_ZONE: "worldserver",
+	SMSG_GROUND_ZONE_REMOVED: "worldserver",
+	SMSG_ENCOUNTER: "worldserver",
 	CMSG_ITEM_QUERY: "worldserver",
 	SMSG_ITEM_QUERY_RESPONSE: "worldserver",
 	SMSG_ITEM_INSTANCE_DATA: "worldserver",
 	SMSG_DURABILITY_UPDATE: "worldserver",
+	CMSG_USE_ITEM: "worldserver",
+	SMSG_USE_ITEM_RESULT: "worldserver",
 	SMSG_INVENTORY_FULL: "worldserver",
 	SMSG_INVENTORY_UPDATE: "worldserver",
 	SMSG_INVENTORY_ERROR: "worldserver",
@@ -1255,6 +1314,7 @@ const SERVICE := {
 	SMSG_REPUTATION_LIST: "worldserver",
 	SMSG_REPUTATION_UPDATE: "worldserver",
 	CMSG_SET_WATCHED_FACTION: "worldserver",
+	SMSG_QUEST_AREAS: "worldserver",
 	SMSG_ZONE_CHANGED: "worldserver",
 	SMSG_EXPLORATION: "worldserver",
 	CMSG_BINDER_ACTIVATE: "worldserver",
@@ -1267,6 +1327,7 @@ const SERVICE := {
 	CMSG_ACTIVATE_TAXI: "worldserver",
 	SMSG_TAXI_RESULT: "worldserver",
 	SMSG_TAXI_NODE_DISCOVERED: "worldserver",
+	SMSG_MAP_PLACES: "worldserver",
 	CMSG_BATTLE_STATE_QUERY: "worldserver",
 	SMSG_BATTLE_STATE: "worldserver",
 	CMSG_BATTLE_CHOOSE: "worldserver",
@@ -1310,6 +1371,12 @@ const SERVICE := {
 	SMSG_PRIVACY: "worldserver",
 	CMSG_STATISTICS_QUERY: "worldserver",
 	SMSG_STATISTICS: "worldserver",
+	SMSG_DUNGEON_OFFER: "worldserver",
+	CMSG_DUNGEON_ENTER: "worldserver",
+	CMSG_DUNGEON_LEAVE: "worldserver",
+	CMSG_DUNGEON_RESET: "worldserver",
+	SMSG_DUNGEON_RESULT: "worldserver",
+	SMSG_DUNGEON_STATE: "worldserver",
 	CMSG_ENCRYPTION_START: "worldserver",
 	SMSG_ENCRYPTION_READY: "worldserver",
 }
@@ -1397,10 +1464,15 @@ const FIELDS := {
 	CMSG_GOSSIP_SELECT_OPTION: [["npc_guid", "u64"], ["option_index", "u8"]],
 	SMSG_GOSSIP_CLOSE: [["npc_guid", "u64"]],
 	SMSG_GOSSIP_FAILED: [["npc_guid", "u64"], ["reason", "u8"]],
+	SMSG_GROUND_ZONE: [["zone_id", "u32"], ["caster_guid", "u64"], ["spell_id", "u32"], ["shape", "u8"], ["style", "u8"], ["x", "f32"], ["y", "f32"], ["size_a", "f32"], ["size_b", "f32"], ["angle", "f32"], ["warn_ms", "u32"], ["active_ms", "u32"], ["tiles", "array", [["x", "i32"], ["y", "i32"]]]],
+	SMSG_GROUND_ZONE_REMOVED: [["zone_id", "u32"]],
+	SMSG_ENCOUNTER: [["boss_guid", "u64"], ["template_id", "u32"], ["state", "u8"], ["phase", "u8"], ["elapsed_ms", "u32"]],
 	CMSG_ITEM_QUERY: [["entry", "u32"]],
 	SMSG_ITEM_QUERY_RESPONSE: [["entry", "u32"], ["found", "u8"], ["name", "string"], ["description", "string"], ["quality", "u8"], ["item_class", "u8"], ["item_subclass", "u8"], ["inventory_type", "u8"], ["item_level", "u16"], ["required_level", "u8"], ["allowed_classes", "u32"], ["allowed_races", "u32"], ["bonding", "u8"], ["max_stack", "u32"], ["max_count", "u16"], ["unique_equipped", "u8"], ["bag_slots", "u8"], ["buy_price", "u32"], ["sell_price", "u32"], ["armor", "u32"], ["block", "u32"], ["damage_min", "u32"], ["damage_max", "u32"], ["weapon_speed_ms", "u32"], ["max_durability", "u32"], ["stats", "array", [["type", "u8"], ["value", "i32"]]], ["icon_key", "string"], ["display_id", "u32"], ["flags", "u32"]],
 	SMSG_ITEM_INSTANCE_DATA: [["item_guid", "u64"], ["entry", "u32"], ["count", "u32"], ["durability", "u32"], ["max_durability", "u32"], ["bound", "u8"], ["charges", "u16"], ["creator_guid", "u64"]],
 	SMSG_DURABILITY_UPDATE: [["items", "array", [["item_guid", "u64"], ["durability", "u32"], ["max_durability", "u32"]]]],
+	CMSG_USE_ITEM: [["request_id", "u32"], ["container", "u8"], ["slot", "u8"], ["item_guid", "u64"], ["target_guid", "u64"], ["confirm_bind", "u8"]],
+	SMSG_USE_ITEM_RESULT: [["request_id", "u32"], ["result", "u8"], ["reason", "u8"]],
 	SMSG_INVENTORY_FULL: [["containers", "array", [["container", "u8"], ["size", "u8"]]], ["slots", "array", [["container", "u8"], ["slot", "u8"], ["item_guid", "u64"], ["item_id", "u32"], ["count", "u32"]]]],
 	SMSG_INVENTORY_UPDATE: [["request_id", "u32"], ["containers", "array", [["container", "u8"], ["size", "u8"]]], ["slots", "array", [["container", "u8"], ["slot", "u8"], ["item_guid", "u64"], ["item_id", "u32"], ["count", "u32"]]]],
 	SMSG_INVENTORY_ERROR: [["request_id", "u32"], ["error", "u8"]],
@@ -1522,6 +1594,7 @@ const FIELDS := {
 	SMSG_REPUTATION_LIST: [["watched_faction_id", "u32"], ["factions", "array", [["faction_id", "u32"], ["standing", "i32"], ["flags", "u8"]]]],
 	SMSG_REPUTATION_UPDATE: [["faction_id", "u32"], ["standing", "i32"], ["delta", "i32"]],
 	CMSG_SET_WATCHED_FACTION: [["faction_id", "u32"]],
+	SMSG_QUEST_AREAS: [["quest_id", "u32"], ["areas", "array", [["objective", "u8"], ["map_id", "u32"], ["x", "f32"], ["y", "f32"], ["radius", "f32"]]]],
 	SMSG_ZONE_CHANGED: [["zone_id", "u32"], ["name", "string"], ["min_level", "u8"], ["max_level", "u8"], ["owner", "u8"], ["sanctuary", "u8"], ["rest_area", "u8"], ["pvp", "u8"]],
 	SMSG_EXPLORATION: [["region_id", "u32"], ["zone_id", "u32"], ["name", "string"]],
 	CMSG_BINDER_ACTIVATE: [["npc_guid", "u64"]],
@@ -1534,6 +1607,7 @@ const FIELDS := {
 	CMSG_ACTIVATE_TAXI: [["npc_guid", "u64"], ["dest_node", "u32"]],
 	SMSG_TAXI_RESULT: [["result", "u8"], ["dest_node", "u32"], ["duration_s", "u32"]],
 	SMSG_TAXI_NODE_DISCOVERED: [["node_id", "u32"], ["name", "string"]],
+	SMSG_MAP_PLACES: [["more", "u8"], ["places", "array", [["poi_id", "u32"], ["kind", "u8"], ["zone_id", "u32"], ["name", "string"], ["x", "f32"], ["y", "f32"]]]],
 	CMSG_BATTLE_STATE_QUERY: [],
 	SMSG_BATTLE_STATE: [["battle_id", "u32"], ["status", "u8"], ["bell_at_utc", "u64"], ["seconds_left", "u32"], ["brechas", "array", [["brecha_id", "u32"], ["region_id", "u32"], ["owner", "u8"], ["category_id", "u16"], ["in_grace", "u8"], ["can_attack", "u8"], ["can_defend", "u8"], ["own_estimate", "u8"]]], ["choice_brecha_id", "u32"], ["choice_side", "u8"], ["choice_mode", "u8"], ["choice_supplies", "array", [["item_id", "u32"]]]],
 	CMSG_BATTLE_CHOOSE: [["brecha_id", "u32"], ["side", "u8"], ["druid_mode", "u8"], ["supplies", "array", [["item_id", "u32"]]]],
@@ -1577,6 +1651,12 @@ const FIELDS := {
 	SMSG_PRIVACY: [["hide_public", "u8"], ["hide_ingame", "u8"]],
 	CMSG_STATISTICS_QUERY: [],
 	SMSG_STATISTICS: [["stats", "array", [["stat", "u8"], ["value", "u32"]]]],
+	SMSG_DUNGEON_OFFER: [["dungeon_id", "u32"], ["name", "string"], ["description", "string"], ["min_level", "u8"], ["max_level", "u8"], ["players_inside", "u8"], ["bosses_killed", "u8"], ["bosses_total", "u8"]],
+	CMSG_DUNGEON_ENTER: [["dungeon_id", "u32"]],
+	CMSG_DUNGEON_LEAVE: [],
+	CMSG_DUNGEON_RESET: [["dungeon_id", "u32"]],
+	SMSG_DUNGEON_RESULT: [["dungeon_id", "u32"], ["result", "u8"]],
+	SMSG_DUNGEON_STATE: [["dungeon_id", "u32"], ["name", "string"], ["group_size", "u8"], ["bosses", "array", [["template_id", "u32"], ["name", "string"], ["killed", "u8"]]]],
 	CMSG_ENCRYPTION_START: [["ticket_id", "bytes"], ["proof", "bytes"]],
 	SMSG_ENCRYPTION_READY: [],
 }

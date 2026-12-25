@@ -1,0 +1,14 @@
+{
+ "61300": {
+  "name": "Goterón",
+  "description": "Tinta a distancia. Se puede interrumpir."
+ },
+ "61301": {
+  "name": "Reventar en tinta",
+  "description": "Estalla y salpica a quien esté a 2,5 casillas. Da 2 s para apartarse."
+ },
+ "61302": {
+  "name": "Partida en sílabas",
+  "description": "Casi no recibe daño mientras vivan sus manchas."
+ }
+}

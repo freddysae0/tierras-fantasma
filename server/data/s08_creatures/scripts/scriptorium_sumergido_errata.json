@@ -1,0 +1,218 @@
+{
+ "name": "La Errata",
+ "notes": "Cambia de forma cada 25 s: araña, pluma y mancha. Las faltas de ortografía son suyas.",
+ "arena_radius": 25,
+ "on_start": [
+  {
+   "action": "say",
+   "text": "¡Oy bienen hinbitados!"
+  }
+ ],
+ "on_death": "Aquí... bibía... gente.",
+ "on_reset": "Me e hecho la muerta. Con hache.",
+ "timers": [
+  {
+   "at_ms": 360000,
+   "actions": [
+    {
+     "action": "say",
+     "text": "¡FIN! ¡FINN! ¡FINNN!"
+    },
+    {
+     "action": "enrage",
+     "damage_pct": 150,
+     "haste_pct": 40
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "id": "arana",
+   "duration_ms": 25000,
+   "next": "pluma",
+   "on_enter": [
+    {
+     "action": "say",
+     "text": "Soi una araña. Hocho patas. Cuéntalas.",
+     "delay_ms": 300
+    }
+   ],
+   "timers": [
+    {
+     "at_ms": 3000,
+     "every_ms": 4500,
+     "actions": [
+      {
+       "action": "zone",
+       "shape": "circle",
+       "radius": 2.2,
+       "at": "each_player",
+       "warn_ms": 1600,
+       "damage_pct": 25,
+       "school": "VEIL",
+       "style": "ink"
+      }
+     ]
+    },
+    {
+     "at_ms": 5500,
+     "every_ms": 9000,
+     "actions": [
+      {
+       "action": "zone",
+       "shape": "line",
+       "length": 9,
+       "width": 1.4,
+       "arms": 6,
+       "angle": "random",
+       "warn_ms": 1800,
+       "damage_pct": 28,
+       "school": "VEIL",
+       "style": "ink"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pluma",
+   "duration_ms": 25000,
+   "next": "mancha",
+   "movement": "home",
+   "on_enter": [
+    {
+     "action": "say",
+     "text": "¡Haora soy pluma! ¡No te salgas del renglón!"
+    }
+   ],
+   "timers": [
+    {
+     "at_ms": 2000,
+     "actions": [
+      {
+       "action": "zone",
+       "shape": "line",
+       "at": "home",
+       "length": 21,
+       "width": 1.6,
+       "arms": 4,
+       "angle": "random",
+       "warn_ms": 1500,
+       "damage_pct": 14,
+       "school": "VEIL",
+       "style": "ink",
+       "sweep": {
+        "steps": 34,
+        "step_ms": 600,
+        "angle": 6
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mancha",
+   "duration_ms": 25000,
+   "next": "arana",
+   "movement": "home",
+   "on_enter": [
+    {
+     "action": "say",
+     "text": "Me e partido en tres sí-la-bas."
+    },
+    {
+     "action": "summon",
+     "entry": 3320,
+     "group": "manchas",
+     "max_alive": 3,
+     "at": {
+      "from": "home",
+      "distance": 6,
+      "count": 3
+     }
+    },
+    {
+     "action": "shield_until_dead",
+     "group": "manchas",
+     "damage_taken_pct": 20,
+     "aura": 61302,
+     "delay_ms": 200
+    }
+   ],
+   "timers": [
+    {
+     "at_ms": 3000,
+     "every_ms": 5000,
+     "actions": [
+      {
+       "action": "zone",
+       "shape": "circle",
+       "radius": 2.4,
+       "at": "random",
+       "warn_ms": 1700,
+       "active_ms": 8000,
+       "damage_pct": 9,
+       "school": "VEIL",
+       "style": "ink"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tachon",
+   "health_below_pct": 20,
+   "movement": "home",
+   "on_enter": [
+    {
+     "action": "say",
+     "text": "¡No me tachéis! ¡Io también cuento algo!"
+    }
+   ],
+   "timers": [
+    {
+     "at_ms": 2000,
+     "every_ms": 19000,
+     "actions": [
+      {
+       "action": "zone",
+       "shape": "line",
+       "at": "home",
+       "length": 21,
+       "width": 1.6,
+       "arms": 2,
+       "angle": "random",
+       "warn_ms": 1500,
+       "damage_pct": 14,
+       "school": "VEIL",
+       "style": "ink",
+       "sweep": {
+        "steps": 24,
+        "step_ms": 600,
+        "angle": -6
+       }
+      }
+     ]
+    },
+    {
+     "at_ms": 5000,
+     "every_ms": 6000,
+     "actions": [
+      {
+       "action": "zone",
+       "shape": "circle",
+       "radius": 2.0,
+       "at": "each_player",
+       "warn_ms": 1800,
+       "damage_pct": 25,
+       "school": "VEIL",
+       "style": "ink"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
