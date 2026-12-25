@@ -6,6 +6,7 @@ extends Node2D
 
 const SELECT := "res://screens/character_select/character_select.tscn"
 const TARGET_RANGE := 30.0  # tiles, for Tab
+const HINT_RANGE := 8.0  # tiles: something to talk to, fight or loot
 const CLICK_RADIUS := 0.8  # tiles around an entity that select it
 
 var controller: WorldController
@@ -28,6 +29,7 @@ var quests: QuestController
 var economy: EconomyController
 var support: SupportController
 var poses: UnitPoses
+var systems: WorldSystems
 var ghost_veil := GhostVeil.new()
 var own_corpse := OwnCorpse.new()
 var hud := Hud.new()
@@ -90,7 +92,8 @@ func _ready() -> void:
 	spells = SpellState.new(Game.world, my_guid)
 	spells.attack_refused.connect(_on_attack_refused)
 	hud.setup_spells(spells, func(spell_id: int) -> void: spells.cast(spell_id, hud.target_frame.guid))
-	quests = QuestController.new(Game.world)
+	# The texts of the quests seen are kept for the tracker: the log only has their ids.
+	quests = QuestController.new(Game.world, QuestTexts.new("" if Game.args.use_mock else "user://cache/quests.json"))
 	quests.giver_status_changed.connect(func(guid: int, status: int) -> void:
 		var e: EntityView = view.views.get(guid)
 		if e != null:
@@ -99,6 +102,9 @@ func _ready() -> void:
 	hud.setup_quests_and_economy(quests, economy)
 	support = SupportController.new(Game.world)
 	hud.setup_support(support)
+	systems = WorldSystems.new(Game.world, view, units, quests, creatures, my_guid)
+	hud.extras.setup(systems, view)
+	_connect_systems()
 	gossip.option_chosen.connect(_on_gossip_option)
 	hud.map_window.cache = controller.cache
 	hud.logout_requested.connect(func() -> void: Game.world.send_fields(Opcodes.CMSG_LOGOUT_REQUEST, {}))
@@ -137,9 +143,7 @@ func _ready() -> void:
 			var key: String = {Opcodes.AiReaction.AI_REACTION_AGGRO: "COMBAT_AGGRO", Opcodes.AiReaction.AI_REACTION_FLEE: "COMBAT_FLEE",
 				Opcodes.AiReaction.AI_REACTION_EVADE: "COMBAT_EVADE"}.get(f["reaction"], "")
 			if key != "":
-				FloatingText.spawn(view.entities, e.position + Vector2(0, -60), tr(key), UiTheme.color("error"), true))
-	_dispatcher.register(Opcodes.SMSG_ZONE_CHANGED, func(f: Dictionary) -> void:
-		hud.errors.show_message(f["name"], "gold"))
+				FloatingText.spawn(view.entities, OverFeet.at(e, OverFeet.WORDS), tr(key), UiTheme.color("error"), true))
 	_dispatcher.listen(Game.world)
 	# Packets that arrived while the screen was changing (verify world, our own
 	# object, chunks, health, death state…): replayed through the connection's
@@ -155,13 +159,48 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_dispatcher.close()
-	for system in [controller, units, chat, battle, inventory, combat, creatures, death, loot, gossip, spells, quests, economy, support, poses]:
+	for system in [controller, units, chat, battle, inventory, combat, creatures, death, loot, gossip, spells, quests, economy, support, poses, systems]:
 		system.close()
 	if player != null:
 		Log.info("world.left", {"x": snappedf(player.position.x, 0.01), "y": snappedf(player.position.y, 0.01),
 			"inputs": player.sequence, "pending": player.pending.size(), "corrections": player.corrections,
 			"chunks_downloaded": controller.chunks_downloaded, "chunks_from_cache": controller.chunks_from_cache,
 			"entities": view.views.size()})
+
+
+func _connect_systems() -> void:
+	units.leveled_up.connect(func(_level: int) -> void: quests.refresh_givers())  # some may have new ones for us
+	hud.extras.party_frames.selected.connect(func(guid: int) -> void:
+		if view.views.has(guid):
+			_set_target(guid))
+	var hints := systems.hints
+	hud.options_window.toggled.connect(func(_option: String) -> void: hints.refresh())
+	gossip.menu_opened.connect(func(_menu: Dictionary) -> void: hints.done("talk"))
+	quests.list_opened.connect(func(_f: Dictionary) -> void: hints.done("talk"))
+	quests.details_opened.connect(func(_f: Dictionary) -> void: hints.done("talk"))
+	loot.opened.connect(func(_loot: Dictionary) -> void: hints.done("loot"))
+	combat.damage.connect(func(f: Dictionary) -> void:
+		if f["attacker_guid"] == my_guid:
+			hints.done("attack"))
+	hud.loading.begin("")
+
+
+## What is within reach decides which hint is of use.
+func _update_hints() -> void:
+	systems.hints.at(player.position)
+	var near := {"talk": false, "attack": false, "loot": false}
+	if death.state == DeathController.State.ALIVE:
+		for e: EntityView in view.views.values():
+			if e.is_local or e.tile_position().distance_to(player.position) > HINT_RANGE:
+				continue
+			if e.dead:
+				near["loot"] = near["loot"] or e.lootable
+			elif e.relation in [UnitRelation.Kind.HOSTILE, UnitRelation.Kind.NEUTRAL] and e.fields["type"] == Opcodes.ObjectType.OBJECT_CREATURE:
+				near["attack"] = true
+			elif e.fields["type"] == Opcodes.ObjectType.OBJECT_NPC:
+				near["talk"] = true
+	for hint: String in near:
+		systems.hints.offer(hint, near[hint])
 
 
 func _on_object_created(fields: Dictionary) -> void:
@@ -203,6 +242,7 @@ func _refresh_relation(e: EntityView) -> void:
 func _on_object_destroyed(guid: int) -> void:
 	view.destroy_entity(guid)
 	units.remove_unit(guid)
+	quests.forget_giver(guid)
 	if hud.target_frame.guid == guid:
 		_set_target(0)
 
@@ -217,6 +257,8 @@ func _on_teleport(f: Dictionary) -> void:
 		return
 	if f["map_id"] != view.map_id:
 		view.keep_only(f["map_id"], [])  # another map: its chunks will be announced
+		systems.changed_map()
+		hud.loading.begin(systems.dungeon.state.get("name", ""))
 	player.teleport(Vector2(f["x"], f["y"]), f["facing"])
 	player_view.set_local_position(player.position, player.facing)
 	Log.info("world.teleported", {"cause": Opcodes.TeleportCause.find_key(f["cause"]), "map_id": f["map_id"]})
@@ -269,7 +311,7 @@ func _process(delta: float) -> void:
 	view.target_guid = hud.target_frame.guid
 	view.notices = hud.errors.taken_area()
 	view.usual_notices = hud.errors.usual_area()
-	_update_status()
+	_update_status(delta)
 
 
 ## Keyboard first; otherwise follow the route to the clicked point.
@@ -304,6 +346,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and player != null:
 		_right_click(view.get_global_mouse_position() / TerrainData.TILE_PIXELS)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and player != null:
+		get_viewport().gui_release_focus()  # from a name being written in a window
 		var at := view.get_global_mouse_position() / TerrainData.TILE_PIXELS
 		var clicked := _entity_at(at)
 		if clicked != 0:
@@ -339,9 +382,16 @@ func _right_click(at: Vector2) -> void:
 		else:
 			hud.set_target(clicked)
 			combat.attack(clicked)
+	elif type == Opcodes.ObjectType.OBJECT_GAMEOBJECT:
+		if player.position.distance_to(e.tile_position()) <= ProfessionController.GATHER_RANGE:
+			systems.professions.gather(clicked)
+		else:
+			hud.errors.show_message("GATHER_TOO_FAR")
 	elif type == Opcodes.ObjectType.OBJECT_NPC:
 		_set_target(clicked)
-		if quests.is_quest_giver(clicked):
+		if MailController.is_mailbox(creatures.get_template(e.fields["template_id"])):
+			systems.mail.open(clicked)
+		elif quests.is_quest_giver(clicked):
 			quests.hello(clicked)
 		else:
 			gossip.hello(clicked)  # also vendors, trainers and the spirit healer as a ghost
@@ -364,6 +414,9 @@ func _on_gossip_option(npc_guid: int, action: int) -> void:
 	match action:
 		Opcodes.GossipAction.GOSSIP_ACTION_OPEN_VENDOR: economy.open_vendor(npc_guid)
 		Opcodes.GossipAction.GOSSIP_ACTION_OPEN_TRAINER: spells.trainer_list(npc_guid)
+		Opcodes.GossipAction.GOSSIP_ACTION_OPEN_PROFESSION_TRAINER:
+			if view.views.has(npc_guid):
+				hud.extras.profession_trainer_window.show_trainer(npc_guid, view.views[npc_guid].fields["template_id"])
 		Opcodes.GossipAction.GOSSIP_ACTION_BIND_HOME: support.bind_at(npc_guid)
 		Opcodes.GossipAction.GOSSIP_ACTION_OPEN_FLIGHT_MASTER: support.ask_taxi(npc_guid)
 		Opcodes.GossipAction.GOSSIP_ACTION_SPIRIT_HEAL: death.spirit_healer(npc_guid)
@@ -398,20 +451,22 @@ func _show_death_state() -> void:
 
 
 func _on_damage(f: Dictionary) -> void:
+	systems.fx.show_damage(f, _show_damage)
 	var attacker: EntityView = view.views.get(f["attacker_guid"])
 	if attacker != null and f["spell_id"] == 0:
 		attacker.show_combat_pose(true)
+
+
+## When the blow or its spell arrives.
+func _show_damage(f: Dictionary) -> void:
 	var victim: EntityView = view.views.get(f["victim_guid"])
 	if victim == null:
 		return
 	if f["amount"] > 0:
 		victim.show_combat_pose(false)
-	var mine: bool = f["victim_guid"] == my_guid
-	var color := UiTheme.color("error") if mine else Color.WHITE
 	var crit: bool = f["critical"] == 1 or f["hit_result"] == Opcodes.AttackHitResult.HIT_CRIT
-	if crit and not mine:
-		color = UiTheme.color("gold")
-	FloatingText.spawn(view.entities, victim.position + Vector2(0, -56), CombatController.damage_text(f), color, crit)
+	FloatingText.spawn(view.entities, OverFeet.at(victim, OverFeet.DAMAGE), CombatController.damage_text(f),
+		UiTheme.color(CombatFx.number_token(f, my_guid)), crit)
 
 
 func _entity_at(tiles: Vector2) -> int:
@@ -448,11 +503,16 @@ func _target_next() -> void:
 	_set_target(candidates[index][1])
 
 
-func _update_status() -> void:
+func _update_status(delta: float = 0.0) -> void:
 	var loading := not view.chunk_built_at(player.position)
-	# Only the first load shows the message: after that, chunks around are
+	# Only when entering or changing of map: after that, the chunks around are
 	# prepared before the player reaches them.
-	hud.loading.visible = loading and not _ready_logged
+	if hud.loading.active and systems.places.zone.get("name", "") != "" and hud.loading.place() == "":
+		hud.loading.set_place(systems.places.zone["name"])
+	hud.loading.update(not loading, systems.built_around(player.position), delta)
+	if not hud.loading.active:
+		systems.places.at(player.position, view.map_id)
+		_update_hints()
 	var size := TerrainData.CHUNK_SIZE
 	Game.debug_info = {
 		"pos": "%s · %s" % [UiKit.decimal(player.position.x, 2), UiKit.decimal(player.position.y, 2)],

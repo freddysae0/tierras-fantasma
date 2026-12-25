@@ -31,6 +31,11 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	if spells == null:
 		return
-	draw_rect(Rect2(Vector2.ZERO, size), UiTheme.color("power_bg"))
-	draw_rect(Rect2(Vector2.ZERO, Vector2(size.x * spells.cast_progress(), size.y)), UiTheme.color("gold").darkened(0.2))
-	draw_rect(Rect2(Vector2.ZERO, size), UiTheme.color("panel_border_light"), false, 1.0)
+	draw_bar(self, spells.cast_progress())
+
+
+## The same bar for anyone who casts.
+static func draw_bar(bar: Control, progress: float, token: String = "gold") -> void:
+	bar.draw_rect(Rect2(Vector2.ZERO, bar.size), UiTheme.color("power_bg"))
+	bar.draw_rect(Rect2(Vector2.ZERO, Vector2(bar.size.x * progress, bar.size.y)), UiTheme.color(token).darkened(0.2))
+	bar.draw_rect(Rect2(Vector2.ZERO, bar.size), UiTheme.color("panel_border_light"), false, 1.0)

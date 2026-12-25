@@ -1,0 +1,138 @@
+{
+ "notes": "Generado por tools/protocol/gen.py desde server/data/s17_zones. No lo edites a mano.",
+ "zones": {
+  "1": {
+   "name": "Campos del Desembarco",
+   "min_level": 1,
+   "max_level": 10,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "2": {
+   "name": "Valle de los Fundidores",
+   "min_level": 1,
+   "max_level": 10,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "3": {
+   "name": "Bosques de la Primera Niebla",
+   "min_level": 1,
+   "max_level": 10,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "4": {
+   "name": "Talleres de Alambique",
+   "min_level": 1,
+   "max_level": 10,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "5": {
+   "name": "Valle de las Cadenas Rotas",
+   "min_level": 1,
+   "max_level": 10,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "6": {
+   "name": "Pinares de Buss",
+   "min_level": 1,
+   "max_level": 10,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "7": {
+   "name": "Muelles de la Primera Ciudad",
+   "min_level": 1,
+   "max_level": 10,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "8": {
+   "name": "Cementerios de Último Puerto",
+   "min_level": 1,
+   "max_level": 10,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "11": {
+   "name": "Puerto Borondón",
+   "min_level": 1,
+   "max_level": 60,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "12": {
+   "name": "Hondaveta",
+   "min_level": 1,
+   "max_level": 60,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "13": {
+   "name": "Tír na Ceo",
+   "min_level": 1,
+   "max_level": 60,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "14": {
+   "name": "Alambique",
+   "min_level": 1,
+   "max_level": 60,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "15": {
+   "name": "Gorthul",
+   "min_level": 1,
+   "max_level": 60,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "16": {
+   "name": "Sol Caído",
+   "min_level": 1,
+   "max_level": 60,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "17": {
+   "name": "Las Siete",
+   "min_level": 1,
+   "max_level": 60,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "18": {
+   "name": "Último Puerto",
+   "min_level": 1,
+   "max_level": 60,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "20": {
+   "name": "Marcas del Concilio",
+   "min_level": 10,
+   "max_level": 30,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "21": {
+   "name": "Costas del Juramento",
+   "min_level": 10,
+   "max_level": 30,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "30": {
+   "name": "Tierras Rasgadas",
+   "min_level": 20,
+   "max_level": 60,
+   "owner": "none",
+   "map_id": 0
+  }
+ }
+}

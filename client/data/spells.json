@@ -12,7 +12,8 @@
    "power_cost": 12,
    "power_type": "RAGE",
    "passive": false,
-   "icon": "icon.skill.warrior@cleave"
+   "icon": "icon.skill.warrior@cleave",
+   "school": ""
   },
   "1002": {
    "name": "Grito de mesnada",
@@ -25,7 +26,8 @@
    "power_cost": 10,
    "power_type": "RAGE",
    "passive": false,
-   "icon": "icon.skill.warrior@war_cry"
+   "icon": "icon.skill.warrior@war_cry",
+   "school": ""
   },
   "1003": {
    "name": "Carga",
@@ -38,7 +40,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": false,
-   "icon": "icon.skill.warrior@charge"
+   "icon": "icon.skill.warrior@charge",
+   "school": ""
   },
   "1901": {
    "name": "Carga (aturdimiento)",
@@ -51,7 +54,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": false,
-   "icon": "icon.buff@stun"
+   "icon": "icon.buff@stun",
+   "school": ""
   },
   "1004": {
    "name": "Desjarretar",
@@ -64,7 +68,8 @@
    "power_cost": 8,
    "power_type": "RAGE",
    "passive": false,
-   "icon": "icon.skill.warrior@sunder"
+   "icon": "icon.skill.warrior@sunder",
+   "school": ""
   },
   "1005": {
    "name": "Golpe de pomo",
@@ -77,7 +82,8 @@
    "power_cost": 10,
    "power_type": "RAGE",
    "passive": false,
-   "icon": "icon.mace@iron"
+   "icon": "icon.mace@iron",
+   "school": ""
   },
   "1500": {
    "name": "Ira contenida",
@@ -90,7 +96,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.stat@attack"
+   "icon": "icon.stat@attack",
+   "school": ""
   },
   "1501": {
    "name": "Sangre caliente",
@@ -103,7 +110,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.skill.warrior@bloodrage"
+   "icon": "icon.skill.warrior@bloodrage",
+   "school": ""
   },
   "1502": {
    "name": "Golpe certero",
@@ -116,7 +124,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.stat@energy"
+   "icon": "icon.stat@energy",
+   "school": ""
   },
   "1006": {
    "name": "Postura de baluarte",
@@ -129,7 +138,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": false,
-   "icon": "icon.skill.warrior@endurance"
+   "icon": "icon.skill.warrior@endurance",
+   "school": ""
   },
   "1007": {
    "name": "Provocar",
@@ -142,7 +152,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": false,
-   "icon": "icon.skill.warrior@bloodrage"
+   "icon": "icon.skill.warrior@bloodrage",
+   "school": ""
   },
   "1008": {
    "name": "Remate",
@@ -155,7 +166,8 @@
    "power_cost": 20,
    "power_type": "RAGE",
    "passive": false,
-   "icon": "icon.skill.warrior@heavy_strike"
+   "icon": "icon.skill.warrior@heavy_strike",
+   "school": ""
   },
   "1510": {
    "name": "Grito intimidatorio",
@@ -168,7 +180,8 @@
    "power_cost": 10,
    "power_type": "RAGE",
    "passive": false,
-   "icon": "icon.buff@fear"
+   "icon": "icon.buff@fear",
+   "school": ""
   },
   "1511": {
    "name": "Golpe atronador",
@@ -181,7 +194,8 @@
    "power_cost": 10,
    "power_type": "RAGE",
    "passive": false,
-   "icon": "icon.skill.warrior@whirlwind"
+   "icon": "icon.skill.warrior@whirlwind",
+   "school": ""
   },
   "1512": {
    "name": "Pomo pesado",
@@ -194,7 +208,8 @@
    "power_cost": 10,
    "power_type": "RAGE",
    "passive": false,
-   "icon": "icon.warhammer@iron"
+   "icon": "icon.warhammer@iron",
+   "school": ""
   },
   "2001": {
    "name": "Golpe consagrado",
@@ -207,7 +222,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.paladin@consecration"
+   "icon": "icon.skill.paladin@consecration",
+   "school": "HOLY"
   },
   "2002": {
    "name": "Imposición de reliquia",
@@ -220,7 +236,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.paladin@healing_light"
+   "icon": "icon.skill.paladin@healing_light",
+   "school": "HOLY"
   },
   "2003": {
    "name": "Aura de la orden",
@@ -233,7 +250,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": false,
-   "icon": "icon.skill.paladin@aegis"
+   "icon": "icon.skill.paladin@aegis",
+   "school": "HOLY"
   },
   "2004": {
    "name": "Juicio",
@@ -246,7 +264,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.paladin@judgement_hammer"
+   "icon": "icon.skill.paladin@judgement_hammer",
+   "school": "HOLY"
   },
   "2005": {
    "name": "Martillo de la orden",
@@ -259,7 +278,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.warhammer@steel"
+   "icon": "icon.warhammer@steel",
+   "school": "HOLY"
   },
   "2500": {
    "name": "Fervor",
@@ -272,7 +292,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.buff@blessing"
+   "icon": "icon.buff@blessing",
+   "school": ""
   },
   "2501": {
    "name": "Devoción",
@@ -285,7 +306,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.glyph@paladin"
+   "icon": "icon.glyph@paladin",
+   "school": ""
   },
   "2502": {
    "name": "Austeridad",
@@ -298,7 +320,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.skill.paladin@sacrifice"
+   "icon": "icon.skill.paladin@sacrifice",
+   "school": ""
   },
   "2006": {
    "name": "Juramento protector",
@@ -311,7 +334,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.paladin@bless_gear"
+   "icon": "icon.skill.paladin@bless_gear",
+   "school": "HOLY"
   },
   "2007": {
    "name": "Retorno de los fieles",
@@ -324,7 +348,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.paladin@guiding_lantern"
+   "icon": "icon.skill.paladin@guiding_lantern",
+   "school": "HOLY"
   },
   "2008": {
    "name": "Escudo de fe",
@@ -337,7 +362,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.paladin@holy_shield"
+   "icon": "icon.skill.paladin@holy_shield",
+   "school": "HOLY"
   },
   "2510": {
    "name": "Luz cegadora",
@@ -350,7 +376,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.scroll@holy"
+   "icon": "icon.scroll@holy",
+   "school": ""
   },
   "2511": {
    "name": "Cadena de la orden",
@@ -363,7 +390,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.trap@padlock"
+   "icon": "icon.trap@padlock",
+   "school": ""
   },
   "2512": {
    "name": "Voto de silencio",
@@ -376,7 +404,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.buff@sleep"
+   "icon": "icon.buff@sleep",
+   "school": ""
   },
   "3001": {
    "name": "Disparo certero",
@@ -389,7 +418,8 @@
    "power_cost": 25,
    "power_type": "FOCUS",
    "passive": false,
-   "icon": "icon.bow@yew"
+   "icon": "icon.bow@yew",
+   "school": ""
   },
   "3002": {
    "name": "Marca del montero",
@@ -402,7 +432,8 @@
    "power_cost": 10,
    "power_type": "FOCUS",
    "passive": false,
-   "icon": "icon.skill.hunter@track"
+   "icon": "icon.skill.hunter@track",
+   "school": ""
   },
   "3003": {
    "name": "Paso de montero",
@@ -415,7 +446,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.skill.hunter@scout"
+   "icon": "icon.skill.hunter@scout",
+   "school": ""
   },
   "3004": {
    "name": "Disparo de conmoción",
@@ -428,7 +460,8 @@
    "power_cost": 15,
    "power_type": "FOCUS",
    "passive": false,
-   "icon": "icon.skill.hunter@snare"
+   "icon": "icon.skill.hunter@snare",
+   "school": ""
   },
   "3005": {
    "name": "Disparo firme",
@@ -441,7 +474,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": false,
-   "icon": "icon.skill.hunter@aimed_shot"
+   "icon": "icon.skill.hunter@aimed_shot",
+   "school": ""
   },
   "3500": {
    "name": "Respiración pausada",
@@ -454,7 +488,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.glyph@hunter"
+   "icon": "icon.glyph@hunter",
+   "school": ""
   },
   "3501": {
    "name": "Ojo de halcón",
@@ -467,7 +502,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.skill.hunter@hawk_eye"
+   "icon": "icon.skill.hunter@hawk_eye",
+   "school": ""
   },
   "3502": {
    "name": "Munición medida",
@@ -480,7 +516,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.ammo@arrows"
+   "icon": "icon.ammo@arrows",
+   "school": ""
   },
   "3006": {
    "name": "Ráfaga de virotes",
@@ -493,7 +530,8 @@
    "power_cost": 40,
    "power_type": "FOCUS",
    "passive": false,
-   "icon": "icon.skill.hunter@volley"
+   "icon": "icon.skill.hunter@volley",
+   "school": ""
   },
   "3510": {
    "name": "Disparo de dispersión",
@@ -506,7 +544,8 @@
    "power_cost": 20,
    "power_type": "FOCUS",
    "passive": false,
-   "icon": "icon.buff@sleep"
+   "icon": "icon.buff@sleep",
+   "school": ""
   },
   "3511": {
    "name": "Red de caza",
@@ -519,7 +558,8 @@
    "power_cost": 20,
    "power_type": "FOCUS",
    "passive": false,
-   "icon": "icon.trap@jaw_trap"
+   "icon": "icon.trap@jaw_trap",
+   "school": ""
   },
   "3512": {
    "name": "Flecha silenciadora",
@@ -532,7 +572,8 @@
    "power_cost": 20,
    "power_type": "FOCUS",
    "passive": false,
-   "icon": "icon.ammo@bolts"
+   "icon": "icon.ammo@bolts",
+   "school": ""
   },
   "4001": {
    "name": "Puñalada",
@@ -545,7 +586,8 @@
    "power_cost": 40,
    "power_type": "ENERGY",
    "passive": false,
-   "icon": "icon.dagger@iron"
+   "icon": "icon.dagger@iron",
+   "school": ""
   },
   "4002": {
    "name": "Sigilo",
@@ -558,7 +600,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": false,
-   "icon": "icon.skill.rogue@stealth"
+   "icon": "icon.skill.rogue@stealth",
+   "school": ""
   },
   "4003": {
    "name": "Destripar",
@@ -571,7 +614,8 @@
    "power_cost": 35,
    "power_type": "ENERGY",
    "passive": false,
-   "icon": "icon.skill.rogue@poison_blade"
+   "icon": "icon.skill.rogue@poison_blade",
+   "school": ""
   },
   "4004": {
    "name": "Puñalada trasera",
@@ -584,7 +628,8 @@
    "power_cost": 60,
    "power_type": "ENERGY",
    "passive": false,
-   "icon": "icon.skill.rogue@backstab"
+   "icon": "icon.skill.rogue@backstab",
+   "school": ""
   },
   "4005": {
    "name": "Golpe en la sien",
@@ -597,7 +642,8 @@
    "power_cost": 40,
    "power_type": "ENERGY",
    "passive": false,
-   "icon": "icon.fist@leather"
+   "icon": "icon.fist@leather",
+   "school": ""
   },
   "4006": {
    "name": "Patada",
@@ -610,7 +656,8 @@
    "power_cost": 25,
    "power_type": "ENERGY",
    "passive": false,
-   "icon": "icon.skill.rogue@sabotage"
+   "icon": "icon.skill.rogue@sabotage",
+   "school": ""
   },
   "4500": {
    "name": "Vigor",
@@ -623,7 +670,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.stat@energy"
+   "icon": "icon.stat@energy",
+   "school": ""
   },
   "4501": {
    "name": "Manos rápidas",
@@ -636,7 +684,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.skill.rogue@pickpocket"
+   "icon": "icon.skill.rogue@pickpocket",
+   "school": ""
   },
   "4502": {
    "name": "Economía de movimientos",
@@ -649,7 +698,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.skill.rogue@lockpick"
+   "icon": "icon.skill.rogue@lockpick",
+   "school": ""
   },
   "4007": {
    "name": "Tajo en los tendones",
@@ -662,7 +712,8 @@
    "power_cost": 25,
    "power_type": "ENERGY",
    "passive": false,
-   "icon": "icon.skill.rogue@caltrops"
+   "icon": "icon.skill.rogue@caltrops",
+   "school": ""
   },
   "4510": {
    "name": "Polvo cegador",
@@ -675,7 +726,8 @@
    "power_cost": 20,
    "power_type": "ENERGY",
    "passive": false,
-   "icon": "icon.skill.rogue@smoke_bomb"
+   "icon": "icon.skill.rogue@smoke_bomb",
+   "school": ""
   },
   "4511": {
    "name": "Garrote",
@@ -688,7 +740,8 @@
    "power_cost": 20,
    "power_type": "ENERGY",
    "passive": false,
-   "icon": "icon.thread"
+   "icon": "icon.thread",
+   "school": ""
   },
   "4512": {
    "name": "Golpe bajo",
@@ -701,7 +754,8 @@
    "power_cost": 20,
    "power_type": "ENERGY",
    "passive": false,
-   "icon": "icon.fist@linen"
+   "icon": "icon.fist@linen",
+   "school": ""
   },
   "5001": {
    "name": "Plegaria de alivio",
@@ -714,7 +768,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.priest@heal"
+   "icon": "icon.skill.priest@heal",
+   "school": "HOLY"
   },
   "5002": {
    "name": "Castigo",
@@ -727,7 +782,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.priest@candle"
+   "icon": "icon.skill.priest@candle",
+   "school": "HOLY"
   },
   "5003": {
    "name": "Palabra de amparo",
@@ -740,7 +796,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.priest@ward"
+   "icon": "icon.skill.priest@ward",
+   "school": "HOLY"
   },
   "5901": {
    "name": "Alma agotada",
@@ -753,7 +810,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": false,
-   "icon": "icon.buff@shield"
+   "icon": "icon.buff@shield",
+   "school": "HOLY"
   },
   "5004": {
    "name": "Bálsamo",
@@ -766,7 +824,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.priest@renew"
+   "icon": "icon.skill.priest@renew",
+   "school": "HOLY"
   },
   "5005": {
    "name": "Tormento",
@@ -779,7 +838,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.scroll@shadow"
+   "icon": "icon.scroll@shadow",
+   "school": "SHADOW"
   },
   "5006": {
    "name": "Purificar",
@@ -792,7 +852,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.priest@remedy"
+   "icon": "icon.skill.priest@remedy",
+   "school": "HOLY"
   },
   "5500": {
    "name": "Recogimiento",
@@ -805,7 +866,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.glyph@priest"
+   "icon": "icon.glyph@priest",
+   "school": ""
   },
   "5501": {
    "name": "Contemplación",
@@ -818,7 +880,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.skill.priest@wisdom"
+   "icon": "icon.skill.priest@wisdom",
+   "school": ""
   },
   "5502": {
    "name": "Ayuno",
@@ -831,7 +894,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.food@bread"
+   "icon": "icon.food@bread",
+   "school": ""
   },
   "5007": {
    "name": "Volver a la vida",
@@ -844,7 +908,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.priest@resurrect"
+   "icon": "icon.skill.priest@resurrect",
+   "school": "HOLY"
   },
   "5008": {
    "name": "Clamor",
@@ -857,7 +922,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.buff@fear"
+   "icon": "icon.buff@fear",
+   "school": "SHADOW"
   },
   "5009": {
    "name": "Plegaria comunal",
@@ -870,7 +936,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.priest@prayer"
+   "icon": "icon.skill.priest@prayer",
+   "school": "HOLY"
   },
   "5510": {
    "name": "Grito psíquico",
@@ -883,7 +950,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.buff@fear"
+   "icon": "icon.buff@fear",
+   "school": ""
   },
   "5511": {
    "name": "Silencio sagrado",
@@ -896,7 +964,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.scroll@holy"
+   "icon": "icon.scroll@holy",
+   "school": ""
   },
   "5512": {
    "name": "Cadenas de luz",
@@ -909,7 +978,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.trap@padlock"
+   "icon": "icon.trap@padlock",
+   "school": ""
   },
   "6001": {
    "name": "Chispa de la roca",
@@ -922,7 +992,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.shaman@earth_shock"
+   "icon": "icon.skill.shaman@earth_shock",
+   "school": "NATURE"
   },
   "6002": {
    "name": "Agua de manantial",
@@ -935,7 +1006,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.shaman@healing_rain"
+   "icon": "icon.skill.shaman@healing_rain",
+   "school": "NATURE"
   },
   "6003": {
    "name": "Golpe de piedra",
@@ -948,7 +1020,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.shaman@lightning"
+   "icon": "icon.skill.shaman@lightning",
+   "school": "NATURE"
   },
   "6004": {
    "name": "Tótem de roca viva",
@@ -961,7 +1034,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.shaman@stone_totem"
+   "icon": "icon.skill.shaman@stone_totem",
+   "school": "NATURE"
   },
   "6005": {
    "name": "Mordisco de escarcha",
@@ -974,7 +1048,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.scroll@frost"
+   "icon": "icon.scroll@frost",
+   "school": "FROST"
   },
   "6006": {
    "name": "Grito del espíritu",
@@ -987,7 +1062,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.totem@bone"
+   "icon": "icon.totem@bone",
+   "school": "NATURE"
   },
   "6500": {
    "name": "Corriente ancestral",
@@ -1000,7 +1076,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.skill.shaman@nature_energy"
+   "icon": "icon.skill.shaman@nature_energy",
+   "school": ""
   },
   "6501": {
    "name": "Raíz profunda",
@@ -1013,7 +1090,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.glyph@shaman"
+   "icon": "icon.glyph@shaman",
+   "school": ""
   },
   "6502": {
    "name": "Ofrenda ligera",
@@ -1026,7 +1104,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.totem@wood"
+   "icon": "icon.totem@wood",
+   "school": ""
   },
   "6007": {
    "name": "Llamada a los ancestros",
@@ -1039,7 +1118,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.shaman@ancestor"
+   "icon": "icon.skill.shaman@ancestor",
+   "school": "NATURE"
   },
   "6008": {
    "name": "Escudo de esquirlas",
@@ -1052,7 +1132,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.shaman@storm_totem"
+   "icon": "icon.skill.shaman@storm_totem",
+   "school": "NATURE"
   },
   "6510": {
    "name": "Temblor",
@@ -1065,7 +1146,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.stone@rough"
+   "icon": "icon.stone@rough",
+   "school": ""
   },
   "6511": {
    "name": "Raíces de piedra",
@@ -1078,7 +1160,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.stone@block"
+   "icon": "icon.stone@block",
+   "school": ""
   },
   "6512": {
    "name": "Viento helado",
@@ -1091,7 +1174,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.shaman@wind"
+   "icon": "icon.skill.shaman@wind",
+   "school": ""
   },
   "7001": {
    "name": "Saeta ígnea",
@@ -1104,7 +1188,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.mage@fireball"
+   "icon": "icon.skill.mage@fireball",
+   "school": "FIRE"
   },
   "7002": {
    "name": "Esquirla de escarcha",
@@ -1117,7 +1202,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.scroll@frost"
+   "icon": "icon.scroll@frost",
+   "school": "FROST"
   },
   "7003": {
    "name": "Velo protector",
@@ -1130,7 +1216,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.mage@arcane_ward"
+   "icon": "icon.skill.mage@arcane_ward",
+   "school": "VEIL"
   },
   "7004": {
    "name": "Estallido del Velo",
@@ -1143,7 +1230,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.mage@arcane_bolt"
+   "icon": "icon.skill.mage@arcane_bolt",
+   "school": "VEIL"
   },
   "7005": {
    "name": "Escarcha en los pies",
@@ -1156,7 +1244,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.mage@frost_nova"
+   "icon": "icon.skill.mage@frost_nova",
+   "school": "FROST"
   },
   "7006": {
    "name": "Palabra de cierre",
@@ -1169,7 +1258,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.glyph@mage"
+   "icon": "icon.glyph@mage",
+   "school": "VEIL"
   },
   "7500": {
    "name": "Mente clara",
@@ -1182,7 +1272,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.potion_energy@normal"
+   "icon": "icon.potion_energy@normal",
+   "school": ""
   },
   "7501": {
    "name": "Erudición",
@@ -1195,7 +1286,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.tome@leather"
+   "icon": "icon.tome@leather",
+   "school": ""
   },
   "7502": {
    "name": "Conservación",
@@ -1208,7 +1300,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.skill.mage@teleport"
+   "icon": "icon.skill.mage@teleport",
+   "school": ""
   },
   "7007": {
    "name": "Encantamiento de liebre",
@@ -1221,7 +1314,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.mage@enchant"
+   "icon": "icon.skill.mage@enchant",
+   "school": "VEIL"
   },
   "7510": {
    "name": "Anillo de escarcha",
@@ -1234,7 +1328,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.mage@blizzard"
+   "icon": "icon.skill.mage@blizzard",
+   "school": ""
   },
   "7511": {
    "name": "Contrahechizo",
@@ -1247,7 +1342,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.tome@veil"
+   "icon": "icon.tome@veil",
+   "school": ""
   },
   "7512": {
    "name": "Aliento de dragón",
@@ -1260,7 +1356,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.mage@flame_rain"
+   "icon": "icon.skill.mage@flame_rain",
+   "school": ""
   },
   "8001": {
    "name": "Saeta negra",
@@ -1273,7 +1370,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.warlock@shadow_bolt"
+   "icon": "icon.skill.warlock@shadow_bolt",
+   "school": "SHADOW"
   },
   "8002": {
    "name": "Podredumbre",
@@ -1286,7 +1384,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.warlock@corruption"
+   "icon": "icon.skill.warlock@corruption",
+   "school": "SHADOW"
   },
   "8003": {
    "name": "Pacto de sangre",
@@ -1299,7 +1398,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": false,
-   "icon": "icon.skill.warlock@dark_pact"
+   "icon": "icon.skill.warlock@dark_pact",
+   "school": "SHADOW"
   },
   "8004": {
    "name": "Maldición del desgaste",
@@ -1312,7 +1412,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.warlock@curse"
+   "icon": "icon.skill.warlock@curse",
+   "school": "SHADOW"
   },
   "8005": {
    "name": "Espanto",
@@ -1325,7 +1426,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.warlock@fear"
+   "icon": "icon.skill.warlock@fear",
+   "school": "SHADOW"
   },
   "8006": {
    "name": "Drenar vida",
@@ -1338,7 +1440,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.warlock@drain"
+   "icon": "icon.skill.warlock@drain",
+   "school": "SHADOW"
   },
   "8500": {
    "name": "Pacto oscuro",
@@ -1351,7 +1454,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.glyph@warlock"
+   "icon": "icon.glyph@warlock",
+   "school": ""
   },
   "8501": {
    "name": "Sangre fría",
@@ -1364,7 +1468,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.stat@health"
+   "icon": "icon.stat@health",
+   "school": ""
   },
   "8502": {
    "name": "Avaricia del alma",
@@ -1377,7 +1482,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.skill.warlock@summon_helper"
+   "icon": "icon.skill.warlock@summon_helper",
+   "school": ""
   },
   "8007": {
    "name": "Maldición de la herrumbre",
@@ -1390,7 +1496,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.warlock@hex_breach"
+   "icon": "icon.skill.warlock@hex_breach",
+   "school": "SHADOW"
   },
   "8510": {
    "name": "Aullido del terror",
@@ -1403,7 +1510,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.buff@fear"
+   "icon": "icon.buff@fear",
+   "school": ""
   },
   "8511": {
    "name": "Espiral mortal",
@@ -1416,7 +1524,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.buff@fear"
+   "icon": "icon.buff@fear",
+   "school": ""
   },
   "8512": {
    "name": "Sello del silencio",
@@ -1429,7 +1538,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.scroll@shadow"
+   "icon": "icon.scroll@shadow",
+   "school": ""
   },
   "9001": {
    "name": "Espina",
@@ -1442,7 +1552,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.druid@thorns"
+   "icon": "icon.skill.druid@thorns",
+   "school": "NATURE"
   },
   "9002": {
    "name": "Savia",
@@ -1455,7 +1566,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.druid@herb_lore"
+   "icon": "icon.skill.druid@herb_lore",
+   "school": "NATURE"
   },
   "9003": {
    "name": "Raíces",
@@ -1468,7 +1580,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.druid@entangle"
+   "icon": "icon.skill.druid@entangle",
+   "school": "NATURE"
   },
   "9004": {
    "name": "Brote",
@@ -1481,7 +1594,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.druid@rejuvenation"
+   "icon": "icon.skill.druid@rejuvenation",
+   "school": "NATURE"
   },
   "9005": {
    "name": "Luz de luna",
@@ -1494,7 +1608,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.druid@moonbeam"
+   "icon": "icon.skill.druid@moonbeam",
+   "school": "NATURE"
   },
   "9500": {
    "name": "Savia viva",
@@ -1507,7 +1622,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.glyph@druid"
+   "icon": "icon.glyph@druid",
+   "school": ""
   },
   "9501": {
    "name": "Corteza",
@@ -1520,7 +1636,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.skill.druid@barkskin"
+   "icon": "icon.skill.druid@barkskin",
+   "school": ""
   },
   "9502": {
    "name": "Ciclo del bosque",
@@ -1533,7 +1650,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.herb@mist_moss"
+   "icon": "icon.herb@mist_moss",
+   "school": ""
   },
   "9006": {
    "name": "Despertar",
@@ -1546,7 +1664,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.herb@sage"
+   "icon": "icon.herb@sage",
+   "school": "NATURE"
   },
   "9007": {
    "name": "Renacer",
@@ -1559,7 +1678,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.druid@dual_form"
+   "icon": "icon.skill.druid@dual_form",
+   "school": "NATURE"
   },
   "9510": {
    "name": "Ciclón",
@@ -1572,7 +1692,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.buff@sleep"
+   "icon": "icon.buff@sleep",
+   "school": ""
   },
   "9511": {
    "name": "Raíces masivas",
@@ -1585,7 +1706,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.druid@entangle"
+   "icon": "icon.skill.druid@entangle",
+   "school": ""
   },
   "9512": {
    "name": "Rugido aturdidor",
@@ -1598,7 +1720,8 @@
    "power_cost": 0,
    "power_type": "MANA",
    "passive": false,
-   "icon": "icon.skill.druid@claw"
+   "icon": "icon.skill.druid@claw",
+   "school": ""
   },
   "10001": {
    "name": "Golpe de palma",
@@ -1611,7 +1734,8 @@
    "power_cost": 40,
    "power_type": "ENERGY",
    "passive": false,
-   "icon": "icon.skill.monk@palm_strike"
+   "icon": "icon.skill.monk@palm_strike",
+   "school": ""
   },
   "10002": {
    "name": "Puño de la quietud",
@@ -1624,7 +1748,8 @@
    "power_cost": 30,
    "power_type": "ENERGY",
    "passive": false,
-   "icon": "icon.fist@leather"
+   "icon": "icon.fist@leather",
+   "school": ""
   },
   "10003": {
    "name": "Patada en arco",
@@ -1637,7 +1762,8 @@
    "power_cost": 45,
    "power_type": "ENERGY",
    "passive": false,
-   "icon": "icon.skill.monk@chi_flow"
+   "icon": "icon.skill.monk@chi_flow",
+   "school": ""
   },
   "10004": {
    "name": "Paso de viento",
@@ -1650,7 +1776,8 @@
    "power_cost": 20,
    "power_type": "ENERGY",
    "passive": false,
-   "icon": "icon.skill.monk@flying_kick"
+   "icon": "icon.skill.monk@flying_kick",
+   "school": ""
   },
   "10005": {
    "name": "Golpe a la garganta",
@@ -1663,7 +1790,8 @@
    "power_cost": 25,
    "power_type": "ENERGY",
    "passive": false,
-   "icon": "icon.fist@linen"
+   "icon": "icon.fist@linen",
+   "school": ""
   },
   "10500": {
    "name": "Aliento sereno",
@@ -1676,7 +1804,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.skill.monk@lotus"
+   "icon": "icon.skill.monk@lotus",
+   "school": ""
   },
   "10501": {
    "name": "Disciplina",
@@ -1689,7 +1818,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.skill.monk@beads"
+   "icon": "icon.skill.monk@beads",
+   "school": ""
   },
   "10502": {
    "name": "Gesto justo",
@@ -1702,7 +1832,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": true,
-   "icon": "icon.glyph@monk"
+   "icon": "icon.glyph@monk",
+   "school": ""
   },
   "10006": {
    "name": "Postura de la piedra",
@@ -1715,7 +1846,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": false,
-   "icon": "icon.skill.monk@iron_body"
+   "icon": "icon.skill.monk@iron_body",
+   "school": ""
   },
   "10007": {
    "name": "Respiración del claustro",
@@ -1728,7 +1860,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": false,
-   "icon": "icon.skill.monk@meditation"
+   "icon": "icon.skill.monk@meditation",
+   "school": ""
   },
   "10008": {
    "name": "Barrido",
@@ -1741,7 +1874,8 @@
    "power_cost": 30,
    "power_type": "ENERGY",
    "passive": false,
-   "icon": "icon.skill.monk@deflect"
+   "icon": "icon.skill.monk@deflect",
+   "school": ""
   },
   "10510": {
    "name": "Palma paralizante",
@@ -1754,7 +1888,8 @@
    "power_cost": 20,
    "power_type": "ENERGY",
    "passive": false,
-   "icon": "icon.buff@sleep"
+   "icon": "icon.buff@sleep",
+   "school": ""
   },
   "10511": {
    "name": "Patada de anillo",
@@ -1767,7 +1902,8 @@
    "power_cost": 20,
    "power_type": "ENERGY",
    "passive": false,
-   "icon": "icon.fist@veil"
+   "icon": "icon.fist@veil",
+   "school": ""
   },
   "10512": {
    "name": "Golpe al nervio",
@@ -1780,7 +1916,8 @@
    "power_cost": 20,
    "power_type": "ENERGY",
    "passive": false,
-   "icon": "icon.trap@padlock"
+   "icon": "icon.trap@padlock",
+   "school": ""
   },
   "20001": {
    "name": "Voluntad del superviviente",
@@ -1793,7 +1930,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": false,
-   "icon": "icon.racial@human"
+   "icon": "icon.racial@human",
+   "school": ""
   },
   "20002": {
    "name": "Piel de piedra",
@@ -1806,7 +1944,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": false,
-   "icon": "icon.racial@dwarf"
+   "icon": "icon.racial@dwarf",
+   "school": ""
   },
   "20003": {
    "name": "Paso entre la niebla",
@@ -1819,7 +1958,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": false,
-   "icon": "icon.racial@elf"
+   "icon": "icon.racial@elf",
+   "school": ""
   },
   "20004": {
    "name": "Mente inquieta",
@@ -1832,7 +1972,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": false,
-   "icon": "icon.racial@gnome"
+   "icon": "icon.racial@gnome",
+   "school": ""
   },
   "20005": {
    "name": "Furia de Thule",
@@ -1845,7 +1986,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": false,
-   "icon": "icon.racial@orc"
+   "icon": "icon.racial@orc",
+   "school": ""
   },
   "20006": {
    "name": "Regeneración",
@@ -1858,7 +2000,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": false,
-   "icon": "icon.racial@troll"
+   "icon": "icon.racial@troll",
+   "school": ""
   },
   "20007": {
    "name": "Buen precio",
@@ -1871,7 +2014,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": false,
-   "icon": "icon.racial@goblin"
+   "icon": "icon.racial@goblin",
+   "school": ""
   },
   "20008": {
    "name": "Voluntad del ahogado",
@@ -1884,7 +2028,8 @@
    "power_cost": 0,
    "power_type": "",
    "passive": false,
-   "icon": "icon.racial@undead"
+   "icon": "icon.racial@undead",
+   "school": ""
   }
  }
 }
