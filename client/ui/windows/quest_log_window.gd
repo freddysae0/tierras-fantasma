@@ -33,15 +33,18 @@ func _rebuild() -> void:
 		_list.add_child(UiKit.label("QUESTLOG_EMPTY"))
 		return
 	for e in quests.log_entries:
+		var entry := UiKit.vbox(0)
 		var row := UiKit.hbox()
 		var text := UiKit.dynamic_label()
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var progress: Array[String] = []
-		for k in 4:
-			if e["progress%d" % k] > 0:
-				progress.append(str(e["progress%d" % k]))
-		text.text = "%s%s%s" % [e["title"], (" · " + tr("QUEST_DONE")) if e["state"] == Opcodes.QuestState.QUEST_COMPLETE else "",
-			(" · " + " / ".join(progress)) if not progress.is_empty() else ""]
+		text.text = "%s%s" % [e["title"], (" · " + tr("QUEST_DONE")) if e["state"] == Opcodes.QuestState.QUEST_COMPLETE else ""]
 		row.add_child(text)
 		row.add_child(UiKit.button("QUEST_ABANDON", quests.abandon.bind(e["slot"])))
-		_list.add_child(row)
+		entry.add_child(row)
+		for line in QuestTracker.lines_of(quests, e["quest_id"]):
+			var l := UiKit.dynamic_label()
+			l.text = "   " + line
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.modulate = UiTheme.color("text_dim")
+			entry.add_child(l)
+		_list.add_child(entry)

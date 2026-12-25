@@ -1,0 +1,17 @@
+{
+  "notes": "Prueba de s16_quests: misiones repartidas en varios archivos (este y split_quests/*.json).",
+  "quests": [
+    {
+      "id": 9001,
+      "starter_npc": 9101,
+      "ender_npc": 9101,
+      "objectives": [
+        {
+          "type": "kill",
+          "target": 9201,
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

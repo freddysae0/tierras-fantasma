@@ -64,7 +64,11 @@ public:
     const XpRules& rules() const { return rules_; }
 
 private:
-    std::uint32_t grant(Player& player, std::uint32_t amount, XpSource source, std::uint64_t source_ref);
+    struct GroupShare {
+        std::size_t size = 1;
+        std::uint32_t bonus = 0;  // the part of the amount that comes from being a group
+    };
+    std::uint32_t grant(Player& player, std::uint32_t amount, XpSource source, std::uint64_t source_ref, GroupShare group = {});
     void settle_rest(Player& player, XpState& state);
     bool in_rest_area(const Player& player) const;
     void apply_level_change(Player& player, std::uint8_t old_level);

@@ -6,6 +6,7 @@
 #include "game/core/contracts/s01_accounts.hpp"
 #include "game/core/contracts/s11_mail.hpp"
 #include "game/core/contracts/s19_moderation.hpp"
+#include "game/core/contracts/s22_terrain.hpp"
 #include "game/core/game_events.hpp"
 #include "game/systems/s19_moderation/moderation.hpp"
 #include "tests/support/test_world.hpp"
@@ -241,6 +242,36 @@ TF_TEST(s19_cmd_ir_tele_and_volver) {
     f.run(gm, ".volver");
     TF_CHECK(me.position.map_id == 0u && me.position.x == 30.0f);
     TF_CHECK_EQ(f.run(gm, ".ir Nadie").second, std::string("Nadie no está conectado."));
+}
+
+// Dungeon copies (25) open and close: nobody goes to a map that is not there.
+TF_TEST(s19_cmd_tele_and_volver_only_to_a_dungeon_copy_that_is_open) {
+    struct Maps final : ITerrain {
+        std::map<std::uint32_t, StaticMap> open;
+        TerrainInfo at(std::uint32_t, float, float) const override { return {}; }
+        bool is_walkable(std::uint32_t, float, float) const override { return true; }
+        std::uint64_t seed(std::uint32_t) const override { return 0; }
+        const StaticMap* static_map(std::uint32_t map_id) const override {
+            const auto it = open.find(map_id);
+            return it == open.end() ? nullptr : &it->second;
+        }
+    };
+    Fixture f;
+    auto maps = std::make_shared<Maps>();
+    f.tw.world().services().provide<ITerrain>(maps);
+    auto gm = f.tw.connect();
+    auto& me = f.spawn(gm, "Moderna", 10, 1, {0, 1.0f, 1.0f});
+
+    TF_CHECK_EQ(f.run(gm, ".tele 64000 5 5").second, std::string("Ese mapa no existe ahora mismo."));
+    TF_CHECK_EQ(me.position.map_id, 0u);
+
+    maps->open[64000];
+    f.run(gm, ".tele 64000 5 5");
+    TF_CHECK_EQ(me.position.map_id, 64000u);
+    f.run(gm, ".tele 0 9 9");
+    maps->open.clear();  // it closes while they are away
+    f.run(gm, ".volver");
+    TF_CHECK(me.position.map_id == 0u && me.position.x == 9.0f);
 }
 
 TF_TEST(s19_cmd_traer_asks_the_player_first) {

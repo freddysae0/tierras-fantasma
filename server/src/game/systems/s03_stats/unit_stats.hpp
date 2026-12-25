@@ -115,6 +115,7 @@ public:
     void set_health_scale(Creature& creature, float scale) override;
     bool is_sitting(const Entity& unit) const override;
     void stand_up(Entity& unit) override;
+    void sit_down(Entity& unit) override;
 
     // --- used by the system (events, handlers, update) ---
     // The state to change it: created and initialised if needed, brought up to

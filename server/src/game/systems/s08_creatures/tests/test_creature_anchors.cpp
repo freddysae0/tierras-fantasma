@@ -185,11 +185,13 @@ TF_TEST(creatures_services_of_every_city_town_hamlet_and_camp_are_at_their_marks
         }
     }
     // No wolf walks about a square. Only the sites of the wild have creatures
-    // inside: the camp of the bandits is the camp of the bandits.
+    // inside: the camp of the bandits is the camp of the bandits. Rats and
+    // crows live in the streets of the capitals.
     for (const auto& point : points) {
         if (creatures.info(point.entry)->npc_flags != 0) continue;
         const auto place = terrain.place_at(0, point.position.x, point.position.y, 2.0f);
-        const bool allowed = !place || place->kind == PoiKind::landmark;
+        const bool critter = creatures.info(point.entry)->creature_type == static_cast<std::uint8_t>(CreatureKind::critter);
+        const bool allowed = !place || place->kind == PoiKind::landmark || (critter && place->kind == PoiKind::capital);
         if (!allowed) std::cout << "    creature " << point.entry << " inside " << place->key << "\n";
         TF_CHECK(allowed);
     }

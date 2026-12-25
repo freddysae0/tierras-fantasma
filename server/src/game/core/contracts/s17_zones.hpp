@@ -47,6 +47,9 @@ public:
     // --- Added for odd/tasks/juego-completo.md (25, dungeons) --------------
     // The zone of the static maps (22) whose zone_id is this one.
     virtual void add_static_zone(const ZoneInfo& /*zone*/) {}
+    // Starts the journey home (the pilgrim's badge, also when used as an item).
+    // The answer reaches the player in SMSG_HEARTHSTONE_RESULT.
+    virtual void use_hearthstone(Player& /*player*/) {}
 };
 
 }  // namespace tf

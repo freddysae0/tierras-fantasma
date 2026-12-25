@@ -1,5 +1,5 @@
 {
- "notes": "Apariciones por zona: count criaturas repartidas entre las regiones de la zona, en un círculo de radius casillas alrededor de cada sitio; respawn_s segundos. npcs: mercaderes del pueblo de cada zona (en las zonas en disputa, uno en cada campamento).",
+ "notes": "Apariciones por zona: count criaturas repartidas entre las regiones de la zona, en un círculo de radius casillas alrededor de cada sitio; respawn_s segundos. En las capitales (11-18), solo animales sin experiencia. npcs: mercaderes del pueblo de cada zona (en las zonas en disputa, uno en cada campamento).",
  "spawns": [
   {"entry": 2360, "zone": 1, "count": 14, "radius": 22, "respawn_s": 180},
   {"entry": 2361, "zone": 1, "count": 14, "radius": 22, "respawn_s": 180},
@@ -174,7 +174,23 @@
   {"entry": 2343, "zone": 36, "count": 16, "radius": 22, "respawn_s": 180},
   {"entry": 2344, "zone": 36, "count": 14, "radius": 22, "respawn_s": 180},
   {"entry": 2345, "zone": 36, "count": 3, "radius": 10, "respawn_s": 480},
-  {"entry": 2346, "zone": 36, "count": 1, "radius": 10, "respawn_s": 3600}
+  {"entry": 2346, "zone": 36, "count": 1, "radius": 10, "respawn_s": 3600},
+  {"entry": 14, "zone": 11, "count": 10, "radius": 30, "respawn_s": 120},
+  {"entry": 15, "zone": 11, "count": 8, "radius": 30, "respawn_s": 120},
+  {"entry": 14, "zone": 12, "count": 8, "radius": 30, "respawn_s": 120},
+  {"entry": 2520, "zone": 12, "count": 6, "radius": 30, "respawn_s": 120},
+  {"entry": 13, "zone": 13, "count": 8, "radius": 30, "respawn_s": 120},
+  {"entry": 15, "zone": 13, "count": 8, "radius": 30, "respawn_s": 120},
+  {"entry": 14, "zone": 14, "count": 10, "radius": 30, "respawn_s": 120},
+  {"entry": 2520, "zone": 14, "count": 3, "radius": 30, "respawn_s": 120},
+  {"entry": 2520, "zone": 15, "count": 6, "radius": 30, "respawn_s": 120},
+  {"entry": 15, "zone": 15, "count": 8, "radius": 30, "respawn_s": 120},
+  {"entry": 13, "zone": 16, "count": 6, "radius": 30, "respawn_s": 120},
+  {"entry": 15, "zone": 16, "count": 8, "radius": 30, "respawn_s": 120},
+  {"entry": 14, "zone": 17, "count": 14, "radius": 30, "respawn_s": 120},
+  {"entry": 15, "zone": 17, "count": 6, "radius": 30, "respawn_s": 120},
+  {"entry": 14, "zone": 18, "count": 10, "radius": 30, "respawn_s": 120},
+  {"entry": 15, "zone": 18, "count": 14, "radius": 30, "respawn_s": 120}
  ],
  "npcs": [
   {"entry": 2017, "place": "town_20", "mark": "vendor"},

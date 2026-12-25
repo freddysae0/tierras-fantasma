@@ -55,10 +55,11 @@ func test_our_body_stays_where_we_died_with_our_looks() -> void:
 		return
 	var body: EntityView = _bodies()[0]
 	assert_eq(body.tile_position(), died_at)
-	var layers: Array = body._preview._layers
-	assert_eq(layers.map(func(l: Sprite2D) -> Texture2D: return l.texture),
-		screen.player_view._preview._layers.map(func(l: Sprite2D) -> Texture2D: return l.texture))
-	assert_eq(layers[0].frame_coords, Vector2i(5, 20), "lying, without falling again")
+	var doll: CharacterPuppet = body.puppet()
+	var us: CharacterPuppet = screen.player_view.puppet()
+	assert_eq([doll.race_id, doll._wear, doll._skin, doll._hair], [us.race_id, us._wear, us._skin, us._hair])
+	assert_eq(doll.action.kind, UnitAction.Kind.DEATH)
+	assert_false(doll.action.is_busy(), "lying, without falling again")
 	assert_false(body._name_label.visible)
 	assert_false(screen.player_view.dead, "and the spirit stands")
 

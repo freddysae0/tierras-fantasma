@@ -34,6 +34,9 @@ public:
     virtual bool can_return(const Player& /*player*/) const { return false; }
     // 05: the damage a creature of a copy does, for the size of the group.
     virtual float damage_multiplier(const Entity& /*creature*/) const { return 1.0f; }
+    // 08: the same for the damage given as a part of the victim's health, which
+    // uses this one instead of damage_multiplier().
+    virtual float mechanic_multiplier(const Entity& /*creature*/) const { return 1.0f; }
 };
 
 }  // namespace tf

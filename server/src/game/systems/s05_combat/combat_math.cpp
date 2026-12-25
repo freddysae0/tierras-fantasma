@@ -96,6 +96,12 @@ float armor_reduction(float armor, int attacker_level, const CombatTuning& t) {
     return std::min(reduction, t.armor_cap);
 }
 
+float resistance_reduction(std::int32_t resistance, int attacker_level, const CombatTuning& t) {
+    if (resistance <= 0) return 0.0f;
+    const float reduction = 0.75f * static_cast<float>(resistance) / (5.0f * static_cast<float>(std::max(1, attacker_level)));
+    return std::min(reduction, t.resistance_cap);
+}
+
 double weapon_raw_damage(std::uint32_t min, std::uint32_t max, double roll01, float attack_power,
                          std::uint32_t speed_ms, const CombatTuning& t) {
     const double base = min + roll01 * (static_cast<double>(max) - min);

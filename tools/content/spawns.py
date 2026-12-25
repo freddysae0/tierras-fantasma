@@ -83,10 +83,16 @@ def build(zone_spawns, creatures, regions, places, chosen):
         if entries:
             rules.add({"zone": zone, "regions": [region["id"]]}, entries, density=DENSITY, pack_max=2)
 
+    # Animals of the capitals: loose in its streets.
+    cities = {p["zone"]: p["key"] for p in places if p["key"].startswith("city_")}
+    for s in zone_spawns["spawns"]:
+        if s["zone"] in cities:
+            rules.add({"place": cities[s["zone"]]}, [s["entry"]], radius=s["radius"], count_min=s["count"], count_max=s["count"])
+
     region_at = {r["id"]: r for r in regions}
     sites = {}
     for p in places:
-        if p["key"].startswith("poi_") and p["zone"] not in starts and p["zone"] in by_zone:
+        if p["key"].startswith("poi_") and p["zone"] not in starts and p["zone"] in by_zone and p["zone"] not in cities:
             sites.setdefault(p["zone"], []).append(p)
     for zone, rows in sorted(sites.items()):
         rows.sort(key=lambda p: (-region_at[p["region"]]["level"], p["key"]))

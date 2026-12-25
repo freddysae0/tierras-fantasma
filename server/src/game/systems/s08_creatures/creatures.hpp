@@ -53,6 +53,10 @@ struct Settings {
     std::uint32_t flee_ms = 6'000;            // R13
     float evade_speed_mult = 1.5f;            // R11
     float guard_radius = 10.0f;               // R20
+    float stealth_front = 3.0f;               // stealth: tiles a creature sees them, facing it
+    float stealth_per_level = 0.5f;           //      more (or less) for each level it has over the player
+    float stealth_front_min = 1.0f, stealth_front_max = 6.0f;
+    float stealth_behind = 0.5f;              //      from behind: almost touching
     std::uint32_t respawn_retry_ms = 10'000;  // R8
     std::uint32_t respawn_max_delays = 3;     // R8
     float respawn_blocking_radius = 2.0f;     // R8
@@ -248,6 +252,8 @@ private:
     void check_threat(Creature& creature, CreatureState& state);
     void attacked_by(Creature& creature, CreatureState& state, Entity& attacker);
     void check_aggro(Creature& creature, CreatureState& state);
+    // How far it notices the candidate: no limit unless it hides (06: stealth, invisibility).
+    float sight_of_hidden(const Creature& creature, const Entity& candidate) const;
     void update_idle(Creature& creature, CreatureState& state, float dt);
     void update_combat(Creature& creature, CreatureState& state, float dt);
     void update_flee(Creature& creature, CreatureState& state, float dt);

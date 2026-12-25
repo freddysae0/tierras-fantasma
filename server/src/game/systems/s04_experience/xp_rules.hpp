@@ -31,6 +31,8 @@ struct XpRules {
     double explore_mult = 3.0;
     double explore_gray_mult = 0.1;
     double gather_mult = 0.4;
+    std::vector<double> group_mult;    // by members, from 1
+    float group_range_tiles = 40.0f;   // from the corpse
     double craft_mult = 0.6;
     std::array<double, 4> color_mult{0.0, 0.5, 0.75, 1.0};
     double rest_rate_inn = 0.05;       // of the level's XP per rest period
@@ -56,6 +58,12 @@ struct XpRules {
     // With rank multiplier and experience_modifier (floor at the end).
     std::uint32_t creature_kill_xp(std::uint8_t player_level, std::uint8_t creature_level, std::uint8_t rank,
                                    float experience_modifier) const;
+    // What a member of a group gets of a creature worth `creature_xp` (R17): the
+    // bonus for the size of the group, split by level. `bonus` is part of `xp`.
+    struct Share {
+        std::uint32_t xp = 0, bonus = 0;
+    };
+    Share group_share(std::uint32_t creature_xp, std::size_t members, std::uint8_t level, std::uint32_t level_sum) const;
     std::uint32_t exploration_xp(std::uint8_t player_level, std::uint8_t region_level) const;
     std::uint32_t gathering_xp(std::uint8_t resource_level, DifficultyColor color) const;
     std::uint32_t crafting_xp(std::uint8_t recipe_level, DifficultyColor color) const;

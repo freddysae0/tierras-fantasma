@@ -1,0 +1,52 @@
+{
+ "notes": "Qué efecto (client/assets/fx) enseña cada golpe y cada hechizo. damage_schools: por la escuela de SMSG_DAMAGE_LOG (0 física, 1 sagrada, 2 fuego, 3 naturaleza, 4 escarcha, 5 sombra, 6 Velo): impact es el efecto sobre quien recibe el daño y color el token del número. weapons: el golpe físico según la clase de quien pega (0: criaturas). spell_schools: por la escuela del hechizo (client/data/spells.json): flight viaja hasta el objetivo si está lejos; on_target sale sobre cada aliado o sobre uno mismo. spells: excepciones por hechizo, con los mismos campos.",
+ "flight_tiles_per_second": 16,
+ "flight_min_tiles": 2.5,
+ "damage_schools": {
+  "0": {"impact": "", "color": "text"},
+  "1": {"impact": "fx.holy", "color": "school_holy"},
+  "2": {"impact": "fx.fireball@impact", "color": "school_fire"},
+  "3": {"impact": "fx.lightning", "color": "school_nature"},
+  "4": {"impact": "fx.frost@impact", "color": "school_frost"},
+  "5": {"impact": "fx.shadow@impact", "color": "school_shadow"},
+  "6": {"impact": "fx.shadow@impact", "color": "school_veil"}
+ },
+ "weapons": {
+  "0": "fx.hit@slash", "1": "fx.hit@slash", "2": "fx.hit@blunt", "3": "fx.hit@pierce", "4": "fx.hit@pierce", "5": "fx.hit@blunt",
+  "6": "fx.hit@blunt", "7": "fx.hit@blunt", "8": "fx.hit@pierce", "9": "fx.hit@blunt", "10": "fx.chi"
+ },
+ "spell_schools": {
+  "": {"flight": "fx.arrow"},
+  "HOLY": {"on_target": "fx.holy"},
+  "FIRE": {"flight": "fx.fireball@flight"},
+  "NATURE": {"on_target": "fx.nature"},
+  "FROST": {"flight": "fx.frost@flight"},
+  "SHADOW": {"flight": "fx.shadow@flight"},
+  "VEIL": {"flight": "fx.shadow@flight"}
+ },
+ "spells": {
+  "1003": {"flight": "", "on_target": "fx.smoke"},
+  "1007": {"flight": ""},
+  "2002": {"on_target": "fx.heal"},
+  "2511": {"flight": ""},
+  "2512": {"flight": ""},
+  "4002": {"on_target": "fx.smoke"},
+  "4510": {"on_target": "fx.smoke"},
+  "5001": {"on_target": "fx.heal"},
+  "5004": {"on_target": "fx.heal"},
+  "5009": {"on_target": "fx.heal"},
+  "5511": {"flight": ""},
+  "5512": {"flight": ""},
+  "6002": {"on_target": "fx.heal"},
+  "6004": {"on_target": "fx.totem_aura"},
+  "6511": {"flight": ""},
+  "7511": {"flight": ""},
+  "8511": {"flight": "fx.shadow@flight"},
+  "8512": {"flight": ""},
+  "9002": {"on_target": "fx.heal"},
+  "9510": {"flight": ""},
+  "10004": {"on_target": "fx.chi"},
+  "10006": {"on_target": "fx.chi"},
+  "10007": {"on_target": "fx.chi"}
+ }
+}

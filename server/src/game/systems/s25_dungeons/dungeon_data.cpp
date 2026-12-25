@@ -165,6 +165,11 @@ std::optional<GroupSizeRules> parse_group_size(const nlohmann::json& json, std::
                 }
             }
         }
+        json.at("mechanics").get_to(out.mechanics);
+        if (std::any_of(out.mechanics.begin(), out.mechanics.end(), [](float v) { return v <= 0.0f; })) {
+            error = "group_size: mechanics has a multiplier that is not above 0";
+            return std::nullopt;
+        }
     } catch (const nlohmann::json::exception& e) {
         error = std::string("group_size: ") + e.what();
         return std::nullopt;

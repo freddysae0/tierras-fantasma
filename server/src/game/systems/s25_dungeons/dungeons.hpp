@@ -32,6 +32,11 @@ struct DungeonSettings {
     float entrance_range = 3.0f;
 };
 
+// What the players read (server/data/s25_dungeons/rules/texts.json).
+struct DungeonTexts {
+    std::string leave_group, waiting, your_turn;
+};
+
 // A character and dungeons. The first block is saved (persistence.cpp).
 struct DungeonPresence : Component {
     std::uint64_t copy_id = 0;  // the copy it is in, or was in when it left the game; 0 = none
@@ -47,7 +52,8 @@ struct DungeonPresence : Component {
 
 class Dungeons final : public IDungeons {
 public:
-    Dungeons(World& world, DungeonSettings settings, GroupSizeRules sizes, std::vector<Dungeon> dungeons);
+    Dungeons(World& world, DungeonSettings settings, GroupSizeRules sizes, DungeonTexts texts,
+             std::vector<Dungeon> dungeons);
 
     // --- IDungeons ---
     std::uint32_t dungeon_of_map(std::uint32_t map_id) const override;
@@ -55,6 +61,7 @@ public:
     std::optional<Position> respawn_for(const Player& player) const override;
     bool can_return(const Player& player) const override;
     float damage_multiplier(const Entity& creature) const override;
+    float mechanic_multiplier(const Entity& creature) const override;
 
     // --- client requests ---
     void handle_enter(Player& player, std::uint32_t dungeon_id);
@@ -126,7 +133,7 @@ private:
     void depart(const Player& player, Copy& copy);
     void take_out(Player& player, const char* reason);
     void teleport(Player& player, const Position& to);
-    bool take_turn(const Player& player, std::uint32_t dungeon_id);
+    bool take_turn(Player& player, std::uint32_t dungeon_id);
     void update_queue();
 
     void update_bosses(Copy& copy, Loaded& dungeon);
@@ -139,12 +146,15 @@ private:
     void update_offer(Player& player);
     void send_result(const Player& player, std::uint32_t dungeon_id, DungeonResult result);
     void send_state(Player& player);
+    // In the system chat, with the number in place of `what` ("{seconds}").
+    void tell(Player& player, std::string text, std::string_view what, std::uint64_t number);
     void ask_for_state(const Copy& copy);
     void prune_entries(DungeonPresence& presence) const;
 
     World& world_;
     DungeonSettings settings_;
     GroupSizeRules sizes_;
+    DungeonTexts texts_;
     std::map<std::uint32_t, Loaded> dungeons_;
     std::map<std::uint32_t, Copy> copies_;  // by map id
     std::vector<Waiting> waiting_;          // first come, first served

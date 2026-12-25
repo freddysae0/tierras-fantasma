@@ -238,6 +238,22 @@ TF_TEST(s03_recalc_percentage_auras) {
     TF_CHECK(std::abs(stats.combat_chances(mage).haste_pct - 20.0f) < 0.01f);
 }
 
+TF_TEST(s03_recalc_percentage_of_a_primary_stat) {
+    test::TestWorld tw({"s03_stats"});
+    auto client = tw.connect();
+    auto& mage = tw.spawn_player(client, {.race_id = 1, .class_id = 7, .level = 30});
+    auto& stats = stats_of(tw);
+    const auto stamina = stats.stat(mage, Stat::stamina), strength = stats.stat(mage, Stat::strength);
+    const auto health = stats.max_health(mage);
+    auto spells = provide_fake<FakeSpells, ISpells>(tw.world());
+    spells->modifiers = {{static_cast<std::uint8_t>(Stat::stamina), 20}};
+    spells->stat_pcts = {{static_cast<std::uint8_t>(Stat::stamina), 50}};
+    stats.recalculate(mage);
+    TF_CHECK_EQ(stats.stat(mage, Stat::stamina), (stamina + 20) * 3 / 2);  // the percentage also counts the flat bonuses
+    TF_CHECK_EQ(stats.stat(mage, Stat::strength), strength);
+    TF_CHECK(stats.max_health(mage) > health);
+}
+
 TF_TEST(s03_regen_percentage_aura_for_mana_and_energy) {
     test::TestWorld tw({"s03_stats"});
     auto spells = provide_fake<FakeSpells, ISpells>(tw.world());

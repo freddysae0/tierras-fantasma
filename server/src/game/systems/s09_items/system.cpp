@@ -2,12 +2,14 @@
 //
 //   install: loads and validates server/data/s09_items/*.json (no start if a
 //            template is wrong), reserves the first guid block, provides
-//            IItems, registers the "s09_items" CharacterPart and CMSG_ITEM_QUERY.
+//            IItems, registers the "s09_items" CharacterPart CMSG_ITEM_QUERY
+//            and CMSG_USE_ITEM (use_item.cpp).
 #include "common/log.hpp"
 #include "common/metrics.hpp"
 #include "game/core/game_events.hpp"
 #include "game/core/system.hpp"
 #include "game/systems/s09_items/items_service.hpp"
+#include "game/systems/s09_items/use_item.hpp"
 #include "game/world.hpp"
 
 #include <memory>
@@ -57,6 +59,11 @@ public:
         }
         world.services().provide<IItems>(service_);
         query_limit_ = static_cast<std::uint32_t>(world.config().get_int("Items.QueryRateLimit", 20));
+
+        use_ = std::make_shared<s09::UseItem>(world, *service_, static_cast<std::uint32_t>(world.config().get_int("Items.UseRateLimit", 5)));
+        world.opcodes().add(Opcode::CMSG_USE_ITEM, SessionState::in_world,
+                            [use = use_](Session& session, Packet& packet) { use->handle(session, packet); });
+        world.events().subscribe<SessionClosed>([use = use_](const SessionClosed& e) { use->forget_session(e.session_id); });
 
         add_character_part(world);
         world.opcodes().add(Opcode::CMSG_ITEM_QUERY, SessionState::in_world,
@@ -173,6 +180,7 @@ private:
     }
 
     std::shared_ptr<ItemsService> service_;
+    std::shared_ptr<s09::UseItem> use_;
     std::uint32_t query_limit_ = 20;
     std::unordered_map<std::uint64_t, QueryWindow> query_windows_;
 };

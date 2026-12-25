@@ -50,13 +50,13 @@ Rangos por defecto al fundar: **Maestre** (todos), **Oficial** (0-12), **Veteran
 
 ## Implementación v0.1 (decisiones del 2026-12-08)
 Código en `server/src/game/systems/s15_social/`, opcodes en `shared/protocol/opcodes/15-social.json` (0x0F00-0x0FFF), tablas en `server/sql/characters/15_001_social.sql`, rangos por defecto en `server/data/s15_social/guild_ranks.json` y ajustes en `server/config/worldserver.d/s15_social.conf.dist`. Documento ODD: `odd/tasks/sistema-15-social.md`.
-- **Hecho:** amigos e ignorados (R1-R11 salvo el filtro de la nota), aparecer desconectado (R6), grupos de 5 (R12-R19 y el modo y umbral de botín de R20), hermandades (R29-R35, R38 solo el mensaje del día, R40) y los eventos y métricas de observabilidad.
+- **Hecho:** amigos e ignorados (R1-R11 salvo el filtro de la nota), aparecer desconectado (R6), grupos de 5 (R12-R19 y el modo y umbral de botín de R20), hermandades (R29-R35, R38 solo el mensaje del día, R40) y los eventos y métricas de observabilidad. La experiencia compartida (R21) la hace 04.
 - **Fundar sin carta:** en la v0.1 la hermandad se crea con `CMSG_GUILD_CREATE` pagando `Social.Guild.CreateCost` (1000 cobres) con nivel `Social.Guild.CreateLevel` (10). La carta con 4 firmas (R27-R28) llega después. Sin el sistema de moneda instalado no se puede fundar.
 - **Mensajes:** los errores de amigos, grupo y hermandad van todos en `SMSG_SOCIAL_RESULT` (orden, resultado, nombre) en vez de `SMSG_PARTY_COMMAND_RESULT` y `SMSG_GUILD_COMMAND_RESULT`; la lista de contactos se llama `SMSG_FRIEND_LIST` (amigos e ignorados). `CMSG_GUILD_RANKS` edita, añade o borra rangos; `CMSG_GUILD_MOTD` cambia el mensaje del día.
 - **La facción de un desconectado** sale de `characters.faction` (sistema 02).
 - **Contactos:** se escriben en cada cambio y en cada guardado del personaje. La amistad mutua con un desconectado se calcula al cargar.
 - **Liderazgo del grupo (R17):** pasa al miembro más antiguo que esté conectado; si no hay nadie conectado, espera.
-- **Fuera de la v0.1:** filtro del chat en notas y mensaje del día (el contrato de 14 aún no lo ofrece), `CMSG_SET_CONTACT_NOTE`, `CMSG_CONTACT_LIST`, `SMSG_PARTY_MEMBER_STATS` (R22), Brechas en grupo (R23), experiencia compartida (R21, la hace 04 con `group_members`), bandas, carta de fundación, información, notas y registro de la hermandad, Maestre inactivo, disolver con confirmación, nombres reservados y cambio de nombre por GM.
+- **Fuera de la v0.1:** filtro del chat en notas y mensaje del día (el contrato de 14 aún no lo ofrece), `CMSG_SET_CONTACT_NOTE`, `CMSG_CONTACT_LIST`, `SMSG_PARTY_MEMBER_STATS` (R22), Brechas en grupo (R23), bandas, carta de fundación, información, notas y registro de la hermandad, Maestre inactivo, disolver con confirmación, nombres reservados y cambio de nombre por GM.
 
 ## Requisitos
 

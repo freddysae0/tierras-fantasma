@@ -117,7 +117,9 @@ public:
     bool has_aura(const Entity& target, std::uint32_t spell_id) const override;
     bool knows_spell(const Player& player, std::uint32_t spell_id) const override;
     void learn_spell(Player& player, std::uint32_t spell_id) override;
+    std::optional<SpellFailReason> try_cast(Entity& caster, std::uint32_t spell_id, ObjectGuid target) override;
     std::int32_t aura_stat_modifier(const Entity& unit, std::uint8_t stat) const override;
+    std::int32_t aura_stat_pct(const Entity& unit, std::uint8_t stat) const override;
     std::uint32_t control_flags(const Entity& unit) const override;
     std::int32_t aura_modifier(const Entity& unit, AuraModifier kind) const override;
     std::uint32_t absorb_damage(Entity& victim, std::uint32_t amount, DamageSchool school) override;
@@ -174,7 +176,10 @@ private:
     bool resists_aura(const Entity& unit, const SpellTemplate& spell, ObjectGuid caster) const;
     float distance(const Entity& a, const Entity& b) const;
     std::uint8_t level_of(const Entity& unit) const;
-    std::uint32_t deal_damage(Entity& attacker, Entity& victim, std::uint32_t amount, DamageSchool school, std::uint32_t spell_id);
+    std::uint32_t deal_damage(Entity& attacker, Entity& victim, std::uint32_t amount, DamageSchool school, std::uint32_t spell_id,
+                              bool critical = false);
+    // Rolls the crit of a player's direct damage or heal: x1 or its multiplier (05, R7).
+    double crit_multiplier(const Entity& caster, const SpellTemplate& spell, bool physical);
     std::uint32_t heal(Entity& healer, Entity& target, std::uint32_t amount, std::uint32_t spell_id);
     void send_to_viewers(const Entity& source, const Packet& packet, bool include_self);
     void send_to_player(const Entity& unit, Packet packet);

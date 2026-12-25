@@ -256,8 +256,6 @@ func quit(exit_code: int = 0, reason: String = "") -> void:
 
 
 func _apply_window_options() -> void:
-	if args.mute:
-		AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), true)
 	if args.has_window_position and DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_position(args.window_position)
 
@@ -283,10 +281,4 @@ func apply_video_audio() -> void:
 		var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if Settings.get_value("video", "fullscreen") else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != mode:
 			DisplayServer.window_set_mode(mode)
-	for bus_name in ["Music", "SFX"]:
-		if AudioServer.get_bus_index(bus_name) == -1:
-			AudioServer.add_bus()
-			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus_name)
-	for pair in [["Master", "master"], ["Music", "music"], ["SFX", "sfx"]]:
-		var volume: float = Settings.get_value("audio", pair[1])
-		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(pair[0]), linear_to_db(maxf(volume, 0.0001)))
+	AudioBuses.apply_settings()

@@ -30,7 +30,7 @@ func setup(chat: ChatController) -> void:
 
 func _ready() -> void:
 	name = "Chat"
-	custom_minimum_size = Vector2(300, 130)
+	custom_minimum_size = Vector2(240, 132)
 	var box := UiKit.vbox(2)
 	add_child(box)
 	for key in ["CHAT_TAB_GENERAL", "CHAT_TAB_FACTION", "CHAT_TAB_SYSTEM"]:

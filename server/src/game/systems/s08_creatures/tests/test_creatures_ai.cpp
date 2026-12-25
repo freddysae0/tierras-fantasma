@@ -592,6 +592,8 @@ TF_TEST(creatures_ai_wander_goes_round_the_walls) {
     Creature& boar = f.spawn(2, 0.5f, 0.5f, 5);
     f.state(boar).movement = MovementType::wander;
     f.state(boar).wander_radius = 6.0f;
+    auto client = f.tw.connect();
+    add_player(f, client, 25.0f, 0.5f, 5);  // somebody to see it: alone, it sleeps (R25)
     bool inside = false, left = false, right = false;
     float farthest = 0;
     for (int i = 0; i < 20 * 600; ++i) {

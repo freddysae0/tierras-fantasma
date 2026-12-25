@@ -41,7 +41,7 @@ R5. `CMSG_MOVE_INPUT` solo se acepta `in_world`, con un personaje en el mundo y 
 R6. La secuencia solo puede avanzar: una entrada con secuencia igual o menor que la última recibida se descarta (repetida, desordenada o reenviada).
 R7. Las entradas van a una cola por jugador. En cada tic se aplica **una sola** entrada, la más vieja, en orden.
 R8. Como mucho se aceptan 4 entradas por jugador y tic; las demás se descartan. La cola guarda como mucho 10 (medio segundo); si se llena, se tira la más vieja.
-R9. Tras aplicar una entrada se envía `SMSG_MOVE_ACK` con su secuencia, la posición resultante y la velocidad actual.
+R9. Tras aplicar una entrada se envía `SMSG_MOVE_ACK` con su secuencia, la posición resultante y la velocidad actual. Con ella predice el cliente: una ralentización o un acelerón (06) cuesta una sola corrección, la de la primera entrada. La velocidad 0 (inmovilizado, aturdido…) también cuenta: el cliente deja de avanzar.
 R10. Sin entradas en la cola el personaje no se mueve (no se repite la última dirección): el cliente manda la parada una sola vez y, si se pierde, el servidor no lo deja andando solo.
 R11. La dirección de mirada sale de la dirección: N arriba, S abajo, NE/E/SE derecha, SO/O/NO izquierda; quieto la conserva.
 

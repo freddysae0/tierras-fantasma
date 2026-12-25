@@ -3,8 +3,9 @@ extends Node2D
 ## A fixed object from a chunk: a tree, a house, a torch… The kind is an id of
 ## shared/data/world_objects.json, which says its picture (art, an id of
 ## client/assets/manifest.json), what it occupies (footprint), its frames and
-## its light. The node is on the object's position and the picture rises from
-## there, so characters sort correctly in front of and behind it.
+## its light. Nature has no picture: it is drawn by code (SceneryPuppet). The
+## node is on the object's position and the drawing rises from there, so
+## characters sort correctly in front of and behind it.
 ##
 ## What changes with the time or with the player (the frames, the light, being
 ## seen through) is done by WorldObjectDirector.
@@ -20,7 +21,10 @@ static var _by_place := {}  # Vector2i cell -> {WorldObjectView: true}
 
 var kind := 0
 var frames: Array[Texture2D] = []
+## Its drawing, or null if it uses a picture.
+var puppet: SceneryPuppet
 var _sprite: Sprite2D
+var _veil: CanvasGroup  # around the puppet while it is seen through
 var _cell := Vector2i.ZERO
 
 
@@ -63,9 +67,12 @@ static func anchor_for(art_id: String, sprite_size: Vector2) -> Vector2:
 	return base.get_center() if base.has_area() else Vector2(sprite_size.x / 2, sprite_size.y - 2)
 
 
-## The pictures of a kind of object, one per frame; none if not exported yet.
+## The pictures of a kind of object, one per frame; none if it is drawn by code
+## or not exported yet.
 static func texture_paths(object_kind: int) -> Array:
 	var data := object_data(object_kind)
+	if SceneryPuppet.has_card(data.get("code", "")):
+		return []
 	var art: String = data.get("art", "")
 	var entry: Dictionary = assets_manifest().get(art, {})
 	if entry.is_empty():
@@ -94,6 +101,13 @@ static func near(area: Rect2) -> Array[WorldObjectView]:
 func setup(object_fields: Dictionary) -> void:
 	kind = object_fields["kind"]
 	position = (Vector2(object_fields["x"], object_fields["y"]) * TerrainData.TILE_PIXELS).round()
+	scale = WorldTilt.UPRIGHT
+	var code: String = object_data(kind).get("code", "")
+	if SceneryPuppet.has_card(code):
+		puppet = SceneryPuppet.new()
+		puppet.setup(code, position)
+		add_child(puppet)
+		return
 	for path in texture_paths(kind):
 		var texture: Texture2D = load(path) if ResourceLoader.exists(path) else null
 		if texture != null:
@@ -109,6 +123,20 @@ func setup(object_fields: Dictionary) -> void:
 	_sprite.centered = false
 	_sprite.position = -anchor.round()
 	add_child(_sprite)
+
+
+## Casts its shadow in the layer of shadows, if it is drawn by code. It has to
+## be in its place already: the shadow does not follow it.
+func cast_shadow_in(layer: Node) -> void:
+	if puppet != null:
+		puppet.cast_shadow_in(layer, self)
+		puppet.shadow.still = true
+
+
+func _notification(what: int) -> void:
+	# A still shadow does not look for its owner, so it goes with it.
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(puppet) and is_instance_valid(puppet.shadow):
+		puppet.shadow.queue_free()
 
 
 func _enter_tree() -> void:
@@ -129,9 +157,15 @@ func occupies() -> bool:
 	return object_data(kind).has("footprint")
 
 
-## What its picture covers, in pixels of the world.
+## What its drawing covers, in pixels of the world.
 func covered() -> Rect2:
-	return Rect2(position + _sprite.position, _sprite.texture.get_size()) if _sprite != null else Rect2(position, Vector2.ZERO)
+	var drawn := Rect2()
+	if puppet != null:
+		var tall := puppet.body_size * puppet.scale
+		drawn = Rect2(Vector2(-tall.x / 2.0, -tall.y), tall)
+	elif _sprite != null:
+		drawn = Rect2(_sprite.position, _sprite.texture.get_size())
+	return Rect2(position + drawn.position * scale, drawn.size * scale)
 
 
 func show_frame(i: int) -> void:
@@ -141,7 +175,25 @@ func show_frame(i: int) -> void:
 
 ## 1: whole; less: what is behind can be seen.
 func set_opacity(alpha: float) -> void:
-	_sprite.self_modulate.a = alpha
+	if _sprite != null:
+		_sprite.self_modulate.a = alpha
+	elif puppet != null:
+		_veil_puppet(alpha)
+
+
+## The pieces of a puppet are one over another: they have to fade as a single
+## drawing, or the ones below would show.
+func _veil_puppet(alpha: float) -> void:
+	if alpha < 1.0 and _veil == null:
+		_veil = CanvasGroup.new()
+		add_child(_veil)
+		puppet.reparent(_veil, false)
+	elif alpha >= 1.0 and _veil != null:
+		puppet.reparent(self, false)
+		_veil.queue_free()
+		_veil = null
+	if _veil != null:
+		_veil.self_modulate.a = alpha
 
 
 ## {"radius" in tiles, "color"} or empty.
@@ -155,12 +207,12 @@ func light_point() -> Vector2:
 		return position
 	var footprint: Array = object_data(kind).get("footprint", [0, 0])
 	if footprint[0] >= 3:
-		return position - Vector2(0, 20)
-	return position + Vector2(0, minf(0.0, _sprite.position.y + _sprite.texture.get_height() * 0.3))
+		return position - Vector2(0, 20) * scale
+	return position + Vector2(0, minf(0.0, _sprite.position.y + _sprite.texture.get_height() * 0.3)) * scale
 
 
 func _draw() -> void:
-	if _sprite != null:
+	if _sprite != null or puppet != null:
 		return
 	# Provisional shape until the art exists.
 	var color := Color(object_data(kind).get("color", "ff00ff"))

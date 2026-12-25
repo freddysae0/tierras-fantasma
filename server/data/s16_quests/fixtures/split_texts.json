@@ -1,0 +1,10 @@
+{
+  "locale": "es-ES",
+  "quests": {
+    "9001": {
+      "title": "De la base",
+      "details": "Caza un lobo.",
+      "objectives": "Caza 1 lobo."
+    }
+  }
+}

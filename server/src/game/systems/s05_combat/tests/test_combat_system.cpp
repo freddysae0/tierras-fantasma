@@ -76,6 +76,19 @@ TF_TEST(combat_selection_valid_unknown_and_rate_limited) {
     TF_CHECK(f.combat().selection(player) == wolf.guid());
 }
 
+TF_TEST(combat_resistances_only_stop_their_school) {
+    CombatFixture f;
+    auto client = f.tw.connect();
+    Player& player = f.spawn_player(client, "Aldara");
+    player.level = 10;
+    Creature& wolf = f.spawn_creature(1, 0);
+    f.stats->of(wolf).derived.resistances[static_cast<std::size_t>(DamageSchool::fire) - 1] = 25;
+    TF_CHECK_EQ(f.combat().deal_damage(player, wolf, 100, DamageSchool::fire, 77), 62u);  // 37.5 % less
+    TF_CHECK_EQ(f.combat().deal_damage(player, wolf, 100, DamageSchool::frost, 77), 100u);
+    TF_CHECK_EQ(f.combat().deal_damage(player, wolf, 100, DamageSchool::physical, 77), 100u);
+    TF_CHECK_EQ(f.combat().deal_damage(player, wolf, 1, DamageSchool::fire, 77), 1u);  // R9: never less than 1
+}
+
 TF_TEST(combat_auto_attack_swings_by_weapon_speed) {
     CombatFixture f;
     f.give_weapon(14, 10, 10, 2000);

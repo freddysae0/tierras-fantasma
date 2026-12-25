@@ -103,8 +103,11 @@ struct Scene {
         });
         tw.tick();
         for (int i = 0; i < 100 && spells.is_casting(*player); ++i) tw.tick();
-        TF_CHECK_EQ(client.count(Opcode::SMSG_SPELL_FAILED), 0u);
         TF_CHECK(client.count(Opcode::SMSG_SPELL_GO) >= 1u);
+        while (auto failed = client.expect(Opcode::SMSG_SPELL_FAILED)) {
+            // An interrupt also tells everybody that the cast of its victim failed.
+            TF_CHECK(failed->payload.read_u64() != player->guid().raw);
+        }
         tw.tick();
     }
     void player_leaves() { tw.world().services().get<IVisibility>()->relocate(*player, {0, 100, 170, Facing::south}); }

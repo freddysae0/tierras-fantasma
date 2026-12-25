@@ -1,0 +1,42 @@
+# Estilo cartoon: marionetas, cámara viva, sombras y luces
+Cambia el aspecto del juego de pixel art a un cartoon vectorial de contorno grueso, con la cámara inclinada y profundidad. Solo cliente: ni el servidor, ni el protocolo, ni los datos compartidos cambian. Fuera: la interfaz y los iconos, y los edificios y muebles (llegan con `feature/juego-completo`).
+Rama: feature/estilo-cartoon (sale de feature/juego-completo) · Tests: `tools/client.ps1 test`
+
+## Specs
+S1. "darle un poco estilo cartoon, en plan estilo Among Us". Todo lo del mundo se dibuja con formas vectoriales: silueta de judía, contorno oscuro y grueso, color plano con una sombra dura.
+    Aceptación: no queda ninguna hoja de pixel art en personajes, criaturas, terreno, naturaleza ni nodos de recolección. Comprobación: tests y capturas.
+S2. "al mover el mouse voy a poder mover la cámara un poco hacia los lados, donde esté el mouse". La cámara se adelanta hacia el ratón, con suavidad y un tope; vuelve al centro si el ratón sale de la ventana o hay una ventana del juego debajo.
+    Aceptación: con el ratón en un borde, el personaje no sale de la zona central y el clic sigue cayendo donde se ve. Comprobación: test de los límites y del clic.
+S3. "Las animaciones de los jugadores. Quisiera que fuesen más cartoon, menos pixel art. Que los brazos se deformen, queden espadazos". Brazos de goma: se encogen al coger impulso, se estiran al golpear y dejan una estela. El cuerpo se aplasta y se estira. Se puede golpear andando.
+    Aceptación: en el espadazo, el brazo mide más de 1,4 veces su largo en reposo. Comprobación: test y tira de fotogramas.
+S4. "un poco de parallax al juego, orientando la cámara de tal forma que quede como que en diagonal, no totalmente desde arriba, no totalmente plano". El suelo se ve en escorzo y lo alto se inclina según dónde esté respecto a la cámara, así que copas y bases se mueven a distinta velocidad.
+    Aceptación: al mover la cámara, la copa de un árbol se desplaza respecto a su tronco. El movimiento, los clics y los nombres siguen siendo correctos. Comprobación: tests y capturas.
+S5. "Añadimos sombras. Oclusión ambiental, luces". Sombra proyectada de todo lo que está en pie, sombra de contacto bajo cada base, suelo más oscuro junto a muros y orillas, y luces de color (fuego, magia, criaturas que brillan).
+    Aceptación: se ven en las capturas; las sombras que se cruzan no se oscurecen dos veces. Las luces usan el grupo `night_lights` de `jc/ambiente`.
+S6. "El mismo estilo de animaciones también lo pondríamos para los mobs, los otros jugadores, los animales, etc." Todas las criaturas usan el mismo motor: andar, atacar, recibir un golpe y morir.
+    Aceptación: toda clave de criatura que existe hoy tiene su marioneta. Comprobación: test que las recorre.
+S7. Rendimiento: 60 FPS a 1080p con 100 unidades a la vista (objetivo de `cliente.md`). Comprobación: escena de medida.
+S8. Observabilidad: el panel F3 enseña cuántas marionetas se redibujan y lo que cuestan por fotograma.
+
+## Tasks
+- T1 | S1, S3, S6 | Motor de marionetas (`client/cartoon/`) y personajes · principal | en curso | commit: —
+- T2 | S6 | Criaturas por datos (`client/data/creatures_cartoon.json`) · principal | pendiente | commit: —
+- T3 | S1, S5 | Terreno por shader, naturaleza y nodos · escritor | pendiente | commit: —
+- T4 | S2, S4 | Cámara con ratón, escorzo y parallax · principal | pendiente | commit: —
+- T5 | S5 | Sombras, oclusión y luces · principal | pendiente | commit: —
+- T6 | S7, S8 | Medir, tests y documentos · principal | pendiente | commit: —
+- T7 | S6 | Quitar `NPC_HAIR` y `_race_for` de `entity_view.gd` cuando el servidor mande `race_id` en los PNJ · principal | bloqueada: espera a que `jc/mazmorras` se fusione | commit: —
+- T8 | S6 | Marionetas propias para los jefes de mazmorra que hoy repiten dibujo: Contramaestre (3101), Reina Cobalto (3202), las ratas (3102, 3105, 3106) y Pulmón de Plata (3203) · principal | bloqueada: espera la lista de las ocho mazmorras (`jc/plantas`) | commit: —
+
+## Log
+L1. Petición original, palabra por palabra: "Al estilo del juego, de jugabilidad, quiero darle un poco estilo cartoon, en plan estilo Among Us, donde al mover el mouse voy a poder mover la cámara un poco hacia los lados, donde esté el mouse. Las animaciones de los jugadores. Quisiera que fuesen más cartoon, menos pixel art. Que los brazos se deformen, queden espadazos. Vamos a darle un poco de parallax al juego, orientando la cámara de tal forma que quede como que en diagonal, no totalmente desde arriba, no totalmente plano. Añadimos sombras. Oclusión ambiental, luces. El mismo estilo de animaciones también lo pondríamos para los mobs, los otros jugadores, los animales, etc."
+L2. La persona, después: "Olvídate de la dirección de arte que podría tener el juego anteriormente, estamos redefiniéndola ahora mismo." La guía LPC deja de mandar.
+L3. La persona permite abrir ventanas del juego para capturas (sin sonido, sin foco, en el monitor Gawfolk) y pide avisar a la sesión de `juego-completo` de que pare el pixel art nuevo.
+L4. Decisión: 2D con escorzo y parallax por shader, no 3D. El movimiento, las colisiones, los clics y el trabajo en curso de otras ramas siguen valiendo.
+L5. Decisión: marionetas dibujadas por código en seudo-3D, no hojas de fotogramas. Giran de forma continua, los brazos se deforman de verdad y una criatura nueva son unas líneas de datos.
+L6. Decisión: la geometría de las marionetas la calcula el shader. Hecha en la CPU costaba casi 1 ms por marioneta y pose; escribiendo solo la lista de piezas, 0,33 ms una persona y 0,19 ms un lobo (medido sin ventana).
+L7. Decisión: las luces de las unidades (hechizos, bastones, fuegos fatuos) son 4 `PointLight2D` repartidas entre las que más brillan. Las de antorchas y ventanas las lleva `WorldObjectDirector`, de la rama `feature/juego-completo`.
+L8. Revisión de la persona, con las primeras capturas: "algunos tienen las manos por detrás o tienen cachetes grandísimos, o tienen las manos, o sea, los brazos por delante del pecho, cosa que no está bien". Causa: los hombros salían de dentro del cuerpo y a la altura de la barbilla. Ahora los brazos salen del costado y cuelgan a los lados, y las hombreras son más pequeñas y bajas. Un test lo comprueba en todas las razas y clases. En el golpe el brazo sí cruza por delante.
+L9. Aprobado por la persona ("Me gusta así") tras probar una demo jugable aparte con las marionetas, el suelo y los árboles nuevos. Quedan como referencia el tamaño de los personajes, la inclinación (0,8), lo que se asoma la cámara (120 × 90 píxeles) y las luces: suaves de día (0,25) y fuertes de noche (1,3). La demo no usa el cliente real: falta verlo en el juego.
+L10. Decisión: las poses se calculan en paralelo y con un tope de 3 ms por fotograma (`PuppetStage`). Con 100 unidades andando, calcularlas todas costaba 24 ms por fotograma y la demo bajaba a 21 FPS. Con el reparto da 101 FPS a 1920 × 1080 (RTX 3050, con el ordenador cargado), unas 23 poses por segundo cada una. En la segunda medida las unidades solo andan, sin la inteligencia improvisada de la demo. Falta medirlo en el juego.
+L11. El decorado que quedaba en pixel art (edificios, construcciones, muebles y mazmorras, ids 100-590) se redibuja en cuatro partes en paralelo.
