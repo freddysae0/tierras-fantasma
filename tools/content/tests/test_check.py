@@ -72,6 +72,8 @@ class CheckTests(unittest.TestCase):
         self.assertFinds(check.check_creatures(content(creature_rows=[{**creature, "loot_id": 9}])), "loot_id 9 no existe")
         self.assertFinds(check.check_creatures(content(creature_rows=[{**creature, "spells": [{"spell_id": 9, "cooldown_ms": 1}]}])), "hechizo 9 no existe")
         self.assertFinds(check.check_creatures(content(creature_rows=[{**creature, "spells": [{"spell_id": 60000, "cooldown_ms": 1, "target": "self"}]}])), "apunta a los suyos")
+        around = {"spell_rows": [{"spell_id": 60001, "target_type": "SELF", "effects": []}]}  # the server does not start with this one
+        self.assertFinds(check.check_creatures(content(creature_rows=[{**creature, "spells": [{"spell_id": 60001, "cooldown_ms": 1, "target": "victim"}]}], **around)), "se lanza sobre uno mismo")
         self.assertFinds(check.check_loot(content(loot_rows=[{"loot_id": 2000, "source": "CREATURE", "entries": [{"reference": 7, "chance": 1}]}])), "referencia 7")
         self.assertFinds(check.check_vendors(content(vendors=[{"creature_entry": 2000, "items": []}])), "no es vendedor")
         self.assertFinds(check.check_professions(content(recipes=[recipe(result_item=9)])), "objeto 9 no existe")

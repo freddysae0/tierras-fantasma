@@ -147,6 +147,13 @@ add_executable(tf_dbtool tools/dbtool/main.cpp)
 target_link_libraries(tf_dbtool PRIVATE tf_common)
 tf_strict_warnings(tf_dbtool)
 
+# Plays the game from level 1 to 60 by itself: every system, the real data and
+# the messages of the client (odd/tasks/juego-completo.md, S3 and S4).
+add_executable(tf_playthrough tools/playthrough/main.cpp tools/playthrough/playthrough.cpp tests/support/test_world.cpp)
+target_include_directories(tf_playthrough PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(tf_playthrough PRIVATE tf_game)
+tf_strict_warnings(tf_playthrough)
+
 # World map dump: regions, points of interest and an image of the continent,
 # to place content (docs/sistemas/22-generacion-del-mundo.md).
 add_executable(tf_worldmap tools/worldmap/main.cpp)
@@ -159,7 +166,7 @@ tf_strict_warnings(tf_worldmap)
 enable_testing()
 file(GLOB TF_TEST_SOURCES CONFIGURE_DEPENDS
   tests/*.cpp tests/support/*.cpp src/game/systems/*/tests/*.cpp src/auth/tests/*.cpp)
-add_executable(tf_tests ${TF_TEST_SOURCES})
+add_executable(tf_tests ${TF_TEST_SOURCES} tools/playthrough/playthrough.cpp)
 target_include_directories(tf_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} tests)
 target_link_libraries(tf_tests PRIVATE tf_auth tf_game)
 # shared/ holds the protocol reference bytes used by both server and client.

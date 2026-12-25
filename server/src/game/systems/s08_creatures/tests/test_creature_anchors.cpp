@@ -71,6 +71,51 @@ TF_TEST(creatures_anchor_that_does_not_exist_is_an_error) {
     TF_CHECK(!data_with({{"fixed", {{{"entry", 105}, {"anchor", {{"zone", 20}}}}}}}, errors));
 }
 
+// Two villages where players start can be close (humans and elves, 93 tiles):
+// the creatures around one do not go into the ground of the other.
+TF_TEST(creatures_rule_with_own_ground_stays_where_its_start_is_the_closest) {
+    TestWorld tw({"s22_worldgen"});
+    const auto& terrain = *tw.world().services().get<ITerrain>();
+    const auto own = *terrain.place("start_elf");
+    auto intruders = [&](bool own_ground) {
+        nlohmann::json rule = {{"rule_id", 1}, {"entries", {{{"entry", 1}}}}, {"anchor", {{"place", "start_elf"}}},
+                               {"min_distance", 60}, {"radius", 175}, {"count_min", 90}, {"count_max", 90}};
+        if (own_ground) rule["own_ground"] = true;
+        const auto points = points_of(tw.world(), {{"rules", {rule}}});
+        TF_CHECK(points.size() > 5u);
+        return std::count_if(points.begin(), points.end(), [&](const SpawnPoint& point) {
+            const float distance = std::hypot(point.position.x - own.x, point.position.y - own.y);
+            const auto starts = terrain.points_of_interest(0, PoiKind::start_location);
+            return std::any_of(starts.begin(), starts.end(), [&](const PointOfInterest& start) {
+                return std::hypot(point.position.x - start.x, point.position.y - start.y) + 0.2f < distance;
+            });
+        });
+    };
+    TF_CHECK(intruders(false) > 0);
+    TF_CHECK_EQ(intruders(true), 0);
+}
+
+// The province next to a starting village can be many levels above it: zone 23
+// (17-26) borders the undead one.
+TF_TEST(creatures_rule_with_start_clearance_leaves_the_starting_villages_alone) {
+    TestWorld tw({"s22_worldgen", "s17_zones"});
+    const auto& terrain = *tw.world().services().get<ITerrain>();
+    auto closest_to_a_start = [&](float clearance) {
+        const nlohmann::json rule = {{"rule_id", 1}, {"entries", {{{"entry", 1}}}}, {"anchor", {{"zone", 23}}}, {"density", 16}, {"start_clearance", clearance}};
+        const auto points = points_of(tw.world(), {{"rules", {rule}}});
+        TF_CHECK(points.size() > 20u);
+        float closest = 1e9f;
+        for (const auto& point : points) {
+            for (const auto& start : terrain.points_of_interest(0, PoiKind::start_location)) {
+                closest = std::min(closest, std::hypot(point.position.x - start.x, point.position.y - start.y));
+            }
+        }
+        return closest;
+    };
+    TF_CHECK(closest_to_a_start(0) < 100.0f);
+    TF_CHECK(closest_to_a_start(175) >= 175.0f);
+}
+
 TF_TEST(creatures_anchor_by_zone_spreads_over_its_regions_outside_places) {
     TestWorld tw({"s22_worldgen"});
     const auto& terrain = *tw.world().services().get<ITerrain>();

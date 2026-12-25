@@ -472,9 +472,15 @@ std::vector<SpawnPoint> CreaturesService::generate_spawn_points() const {
             return place && place->key != own_place;
         };
         const bool by_zone = rule.anchor.zone != 0;
+        const auto villages = terrain && rule.own_ground ? terrain->points_of_interest(settings_.world_map, PoiKind::start_location)
+                                                         : std::vector<PointOfInterest>{};
         auto fits = [&](const Position& at, const Anchor& anchor) {
             if (!clear_of_graveyards(at)) return false;
             if (inside_other_place(at)) return false;
+            if (std::any_of(villages.begin(), villages.end(), [&](const PointOfInterest& village) {
+                    return village.map_id == at.map_id &&
+                           std::hypot(at.x - village.x, at.y - village.y) + 0.1f < std::hypot(at.x - anchor.x, at.y - anchor.y);
+                })) return false;
             return anchor.region_id == 0 || terrain->at(at.map_id, at.x, at.y).region_id == anchor.region_id;
         };
         for (const auto& anchor : resolve_anchors(rule.anchor, terrain, settings_.world_map, missing)) {
@@ -488,9 +494,9 @@ std::vector<SpawnPoint> CreaturesService::generate_spawn_points() const {
             for (std::uint32_t group = 0; group < groups; ++group) {
                 // Centre of the group: a few tries to land on clear, dry ground.
                 std::optional<Position> centre;
-                // By zone there is only one: what falls in the sea or in the next
-                // region is lost, so the density is the same everywhere.
-                for (int attempt = 0; attempt < (by_zone ? 1 : 6) && !centre; ++attempt) {
+                // By zone, or on its own ground, there is only one: what falls in the sea
+                // or in the ground next to it is lost, so the density is the same everywhere.
+                for (int attempt = 0; attempt < (by_zone || rule.own_ground ? 1 : 6) && !centre; ++attempt) {
                     const float angle = std::uniform_real_distribution<float>(0.0f, 2.0f * std::numbers::pi_v<float>)(rng);
                     float dist = std::uniform_real_distribution<float>(rule.min_distance, rule.radius)(rng);
                     if (by_zone) {  // even over the area, not crowded in the middle

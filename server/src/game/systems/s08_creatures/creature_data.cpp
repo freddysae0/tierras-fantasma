@@ -419,6 +419,7 @@ bool CreatureData::load_spawns(const json& data, std::vector<std::string>& error
             rule.entries.push_back(we);
         }
         rule.min_distance = row.value("min_distance", 0.0f);
+        rule.own_ground = row.value("own_ground", false);
         // A region is a few hundred tiles wide; what falls outside it is dropped.
         rule.radius = row.value("radius", rule.anchor.zone != 0 ? 200.0f : 10.0f);
         rule.density = row.value("density", 0.0f);

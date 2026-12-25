@@ -32,6 +32,12 @@ class SpawnsTest(unittest.TestCase):
         ring = {r["entries"][0]["entry"]: r["radius"] for r in self.rules() if r["anchor"] == {"place": "start_human"}}
         self.assertLess(ring[1], ring[2])
 
+    def test_the_creatures_of_a_start_stay_on_its_ground(self):
+        self.assertTrue(all(r.get("own_ground") for r in self.rules() if r["anchor"] == {"place": "start_human"}))
+
+    def test_the_creatures_of_a_region_leave_the_starts_alone(self):
+        self.assertTrue(all(r.get("start_clearance") == 175 for r in self.rules() if "zone" in r["anchor"]))
+
     def test_a_region_only_has_creatures_of_its_level(self):
         self.assertEqual(self.entries(self.rules(), zone=20, regions=[7]), [10, 11])
         self.assertIn(12, self.entries(self.rules(), zone=20, regions=[8]))

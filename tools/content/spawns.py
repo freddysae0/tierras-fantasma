@@ -4,7 +4,8 @@
     python tools/content/spawns.py --check    fails if that file is out of date
     python tools/content/spawns.py --regions world.json   refreshes tools/content/regions.json from tf_worldmap
 
-- Starting zones: rings around the start, the weakest creatures closest to it.
+- Starting zones: rings around the start, the weakest creatures closest to it. Some starts are
+  close (humans and elves, 93 tiles): each keeps to the ground where its start is the closest.
 - Region of the capital of a race: the strongest creatures of its starting zone.
 - Every other region: only the creatures whose levels fit the level of the region.
 - Named sites (poi_*): a lair of one kind of creature. sites/*.json chooses which; if it says
@@ -64,9 +65,9 @@ def build(zone_spawns, creatures, regions, places, chosen):
 
     for zone, start in sorted(starts.items()):
         for entry, (near, far, groups) in zip(of_rank(zone, NORMAL), RINGS):
-            rules.add({"place": start}, [entry], min_distance=near, radius=far, count_min=groups, count_max=groups, pack_max=2)
-        rules.add({"place": start}, of_rank(zone, ELITE), min_distance=130, radius=175, count_min=2, count_max=2)
-        rules.add({"place": start}, of_rank(zone, RARE), min_distance=110, radius=165)
+            rules.add({"place": start}, [entry], min_distance=near, radius=far, count_min=groups, count_max=groups, pack_max=2, own_ground=True)
+        rules.add({"place": start}, of_rank(zone, ELITE), min_distance=130, radius=175, count_min=2, count_max=2, own_ground=True)
+        rules.add({"place": start}, of_rank(zone, RARE), min_distance=110, radius=165, own_ground=True)
 
     for region in sorted(regions, key=lambda r: r["id"]):
         zone, level = region["zone"], region["level"]

@@ -154,6 +154,7 @@ struct SpawnRule {  // creature_spawn_rule
     std::vector<WeightedEntry> entries;
     SpawnAnchor anchor;
     float min_distance = 0.0f, radius = 10.0f;
+    bool own_ground = false;  // only where its place is the closest village where players start
     std::uint32_t count_min = 1, count_max = 1;
     float density = 0.0f;  // zone anchors: groups per 10 000 tiles, instead of count
     std::uint32_t pack_min = 1, pack_max = 1;
