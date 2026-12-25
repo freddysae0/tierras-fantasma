@@ -62,6 +62,11 @@ static func _pick(colours: Array, option: Variant) -> Color:
 	return Color(String(colours[int(option) % colours.size()]))
 
 
+## Until setup() says who it is, there is nothing to draw.
+func _in_sight() -> bool:
+	return not _wear.is_empty() and super()
+
+
 ## The pose of an arm: where the hand is, how its elbow bends, where the
 ## weapon points and how thick the arm is (longer, thinner).
 class Arm:
@@ -98,8 +103,6 @@ func shoulder(side: float) -> Vector3:
 
 
 func build(pen: PuppetPen) -> void:
-	if _wear.is_empty():
-		return  # nobody has said who it is yet
 	var step := walked / STRIDE * TAU
 	var going := effort()
 	var swing := sin(step) if moving else 0.0

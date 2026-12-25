@@ -183,3 +183,13 @@ func test_a_puppet_that_asks_twice_is_drawn_once() -> void:
 	await get_tree().process_frame
 	assert_eq(Puppet.drawn, before + 1)
 	assert_false(puppet.waiting, "it can ask again")
+
+
+## The one of the character list, while there is nobody to show.
+func test_a_person_without_a_name_yet_is_not_drawn() -> void:
+	var puppet := CharacterPuppet.new()
+	puppet.position = Vector2(100, 100)
+	add_child_autofree(puppet)
+	await get_tree().process_frame
+	puppet._process(1.0)
+	assert_false(puppet.waiting)
