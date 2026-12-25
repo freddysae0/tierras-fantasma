@@ -67,7 +67,7 @@ func _walk(e: EntityView, delta: float) -> void:
 		return
 	known[1] += moved
 	var art := UnitVoice.art_of(e.fields, creatures.templates.get(e.fields["template_id"], {}))
-	var cycle := WalkCycle.character_pixels() if art == "" else maxf(WalkCycle.pixels_for(art, 64), 24.0)
+	var cycle := CharacterPuppet.STRIDE if art == "" else maxf(CreaturePuppet.stride_of(art), 24.0)
 	if known[1] < cycle:
 		return
 	known[1] = fmod(known[1], cycle)

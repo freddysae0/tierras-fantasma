@@ -87,6 +87,11 @@ func is_person() -> bool:
 	return _kind == "person"
 
 
+## The same, from its art id: the sound of its steps follows its legs.
+static func stride_of(art: String) -> float:
+	return float(card_for(art).get("stride", STRIDE))
+
+
 ## Pixels it goes in a whole cycle of its legs.
 func stride() -> float:
 	return float(_card.get("stride", STRIDE))

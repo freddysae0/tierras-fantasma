@@ -9,7 +9,7 @@ static func art_of(fields: Dictionary, template: Dictionary) -> String:
 	var key: String = template.get("sprite_key", "")
 	if key.begins_with("npc/") or fields["type"] == Opcodes.ObjectType.OBJECT_PLAYER:
 		return ""
-	var art := MobSprite.art_for(key) if key != "" else MobSprite.initial_art(fields["template_id"])
+	var art := CreaturePuppet.art_for(key) if key != "" else CreaturePuppet.initial_art(fields["template_id"])
 	return art.get_slice("@", 0)
 
 
