@@ -22,6 +22,7 @@ Se construye en público, con agentes, como hilo conductor de un curso de YouTub
 | El sonido: cómo se genera la música y los efectos, y cómo se añade un sonido, una zona o un clima | [`docs/arte/audio.md`](docs/arte/audio.md), [`tools/audio/`](tools/audio/) |
 | La arquitectura multijugador: authserver, worldserver, cuentas y personajes, bases de datos, protocolo, movimiento, batallas, stack del servidor | [`docs/arquitectura/multijugador.md`](docs/arquitectura/multijugador.md) |
 | El cliente: pantallas, interfaz, red, mundo, tests y fases | [`docs/arquitectura/cliente.md`](docs/arquitectura/cliente.md) |
+| Cuántos jugadores aguanta el servidor y cómo se mide (`tools/carga.ps1`) | [`docs/arquitectura/prueba-de-carga.md`](docs/arquitectura/prueba-de-carga.md) |
 | Lo que aprendemos de los emuladores de WoW (TrinityCore, AzerothCore, CMaNGOS) | [`docs/arquitectura/emuladores-wow.md`](docs/arquitectura/emuladores-wow.md) |
 | **Cómo trabajamos (ODD): el protocolo que sigues en cada petición** | [`docs/proceso/odd.md`](docs/proceso/odd.md) |
 | **El criterio de calidad del juego: las seis reglas que tiene que cumplir para darlo por bueno** | [`docs/proceso/criterio-de-calidad.md`](docs/proceso/criterio-de-calidad.md) |
