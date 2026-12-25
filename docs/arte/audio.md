@@ -1,6 +1,20 @@
 # Sonido del juego
 
-Toda la música, los ambientes y los efectos los genera un programa del repositorio, `tools/audio/`. No hay ninguna grabación ni recurso ajeno, así que no hay licencias que apuntar.
+Los ambientes y los efectos los genera un programa del repositorio, `tools/audio/`. No hay ninguna grabación ni recurso ajeno, así que no hay licencias que apuntar.
+
+La **música definitiva se hace con Suno** (decisión del autor, 2026-12-25): los prompts están en [`musica-suno.md`](musica-suno.md). Mientras un tema no esté, suena la pieza de `pieces.py`.
+
+## El catálogo y las versiones para elegir
+
+`tools/audio/catalog.txt` lista **todos** los sonidos del juego, los que hay y los que faltan. De cada uno se proponen tres versiones en `tools/audio/candidates/` y Freddy elige en una página:
+
+```
+py tools/audio/audition.py render     genera lo que haya cambiado, en client/build/sonido/
+py tools/audio/audition.py check      mide las versiones y avisa de las que fallan o se parecen
+py tools/audio/audition.py serve      la página: http://localhost:8347
+```
+
+Lo elegido queda en `tools/audio/choices.json` y de ahí pasa a `effects.py` o `ambiences.py`. Cómo se escribe una versión: [`candidates/README.md`](../../tools/audio/candidates/README.md).
 
 ## Cómo se genera
 
