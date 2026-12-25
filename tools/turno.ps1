@@ -4,7 +4,9 @@
   baja, para que varios agentes en paralelo no dejen el ordenador sin memoria.
 
 .DESCRIPTION
-  Hay un número fijo de turnos para todo el ordenador, sea cual sea el worktree.
+  Hay un número fijo de turnos para todo el ordenador, sea cual sea el worktree,
+  y dos colas que no se estorban: servidor (compilar C++: 1 turno con más
+  trabajos en paralelo) y cliente (Godot: 2 turnos).
   Cada turno es un archivo abierto en exclusiva: si el proceso muere, el turno
   se libera solo.
 
@@ -14,22 +16,28 @@
 #>
 $ErrorActionPreference = 'Stop'
 if ($args.Count -lt 1) { Write-Host 'Uso: tools/turno.ps1 <script.ps1 | programa> [argumentos]'; exit 2 }
-$slots = if ($env:TF_TURNOS) { [int]$env:TF_TURNOS } else { 2 }
+# Es del cliente si usa Godot, directamente o a través de un script.
+$text = $args -join ' '
+foreach ($a in $args) { if ("$a" -like '*.ps1' -and (Test-Path "$a")) { $text += ' ' + (Get-Content -Raw "$a") } }
+$isClient = ($args[0] -notlike '*server.ps1') -and ($text -match 'godot|client\.ps1')
+$queue = if ($isClient) { 'cliente' } else { 'servidor' }
+$slotNames = if ($isClient) { 'turno-2', 'turno-3' } else { , 'turno-1' }
 $dir = Join-Path $env:TEMP 'tierras-fantasma-turnos'
 New-Item -ItemType Directory -Force $dir | Out-Null
 
 # Por orden de llegada: cada uno deja un número, y solo el más antiguo puede
 # coger un turno libre. El número se borra solo si el proceso muere.
-$ticketName = 'espera-{0:D20}-{1}' -f [DateTime]::UtcNow.Ticks, $PID
+$ticketName = 'cola-{0}-{1:D20}-{2}' -f $queue, [DateTime]::UtcNow.Ticks, $PID
 $ticket = New-Object IO.FileStream((Join-Path $dir $ticketName), [IO.FileMode]::CreateNew, [IO.FileAccess]::ReadWrite, [IO.FileShare]::Delete, 1, [IO.FileOptions]::DeleteOnClose)
 $lock = $null
 $waiting = $false
 try {
   while (-not $lock) {
-    $first = Get-ChildItem $dir -Filter 'espera-*' | Sort-Object Name | Select-Object -First 1
+    $first = Get-ChildItem $dir -Filter "cola-$queue-*" | Sort-Object Name | Select-Object -First 1
     if ($first -and $first.Name -eq $ticketName) {
-      for ($i = 1; $i -le $slots -and -not $lock; $i++) {
-        try { $lock = [IO.File]::Open((Join-Path $dir "turno-$i"), 'OpenOrCreate', 'ReadWrite', 'None') } catch [IO.IOException] { }
+      foreach ($slot in $slotNames) {
+        if ($lock) { break }
+        try { $lock = [IO.File]::Open((Join-Path $dir $slot), 'OpenOrCreate', 'ReadWrite', 'None') } catch [IO.IOException] { }
       }
     }
     if (-not $lock) {
@@ -44,7 +52,7 @@ $code = 1
 try {
   # Los procesos hijos heredan la prioridad baja.
   (Get-Process -Id $PID).PriorityClass = 'BelowNormal'
-  if (-not $env:TF_BUILD_JOBS) { $env:TF_BUILD_JOBS = '3' }
+  if (-not $env:TF_BUILD_JOBS) { $env:TF_BUILD_JOBS = '6' }
   $command = $args[0]
   $rest = @($args | Select-Object -Skip 1)
   $ErrorActionPreference = 'Continue'
