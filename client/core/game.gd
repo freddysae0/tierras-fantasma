@@ -13,6 +13,7 @@ const MOCK_SERVER_SCRIPT := "res://dev/mock_server.gd"
 const MOCK_AUTH_SCRIPT := "res://dev/auth_api_mock.gd"
 const AUTO_PLAYER_SCRIPT := "res://dev/auto_player.gd"
 const GROUP_PLAYER_SCRIPT := "res://dev/group_player.gd"
+const LOOT_PLAYER_SCRIPT := "res://dev/loot_player.gd"
 
 var args: LaunchArgs
 ## The authserver (HTTPS + JSON): login, realm list, ticket.
@@ -73,8 +74,8 @@ func _ready() -> void:
 
 ## --play: the game plays alone and leaves captures and a report.
 func _start_auto_player() -> void:
-	var in_group := args.play_mode == "group"
-	var bot: Node = load(GROUP_PLAYER_SCRIPT if in_group else AUTO_PLAYER_SCRIPT).new()
+	var in_group := args.plays_with_others()
+	var bot: Node = load({"group": GROUP_PLAYER_SCRIPT, "loot": LOOT_PLAYER_SCRIPT}.get(args.play_mode, AUTO_PLAYER_SCRIPT)).new()
 	bot.name = "AutoPlayer"
 	bot.seconds = args.play_seconds
 	bot.out_directory = args.play_directory

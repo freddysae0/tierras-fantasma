@@ -67,5 +67,11 @@ func test_group_play_options() -> void:
 		assert_eq([args.errors.size(), args.play_seconds], [1, 0.0], "a client alone would wait for nobody")
 
 
+func test_the_game_about_loot_is_also_with_others() -> void:
+	var common := ["--play=600", "--play-out=C:/partida", "--play-account=jugador", "--play-character=Ana:1:2", "--play-mode=loot"]
+	assert_eq(LaunchArgs.parse(PackedStringArray(common), "clave").errors.size(), 1)
+	assert_true(LaunchArgs.parse(PackedStringArray(common + ["--play-role=B", "--play-sync=C:/partida/sync"]), "clave").plays_with_others())
+
+
 func test_bad_group_options_are_reported() -> void:
 	assert_eq(LaunchArgs.parse(PackedStringArray(["--play-role=D", "--play-attack=magia", "--play-sync="])).errors.size(), 3)

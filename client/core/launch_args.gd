@@ -30,10 +30,10 @@ var play_seconds := 0.0
 var play_directory := ""
 var play_account := ""
 var play_character := {}
-## "full", "zone" to only look around the starting zone, or "group" to play
-## with the other clients (dev/group_player.gd).
+## "full", "zone" to only look around the starting zone, or, to play with the
+## other clients, "group" (dev/group_player.gd) or "loot" (dev/loot_player.gd).
 var play_mode := "full"
-## With --play-mode=group: who we are (A, B or C) and the folder where the
+## With --play-mode=group or loot: who we are (A, B or C) and the folder where the
 ## clients wait for each other.
 var play_role := ""
 var play_sync := ""
@@ -61,8 +61,8 @@ static func parse(args: PackedStringArray, env_password: String = "") -> LaunchA
 			or result.play_character.is_empty() or env_password.is_empty()):
 		result.errors.append("--play needs --play-out, --play-account, --play-character and %s" % PASSWORD_ENV)
 		result.play_seconds = 0.0
-	if result.play_seconds > 0.0 and result.play_mode == "group" and (result.play_role.is_empty() or result.play_sync.is_empty()):
-		result.errors.append("--play-mode=group needs --play-role and --play-sync")
+	if result.play_seconds > 0.0 and result.plays_with_others() and (result.play_role.is_empty() or result.play_sync.is_empty()):
+		result.errors.append("--play-mode=%s needs --play-role and --play-sync" % result.play_mode)
 		result.play_seconds = 0.0
 	return result
 
@@ -70,6 +70,10 @@ static func parse(args: PackedStringArray, env_password: String = "") -> LaunchA
 ## Reads the real command line and environment.
 static func from_os() -> LaunchArgs:
 	return parse(OS.get_cmdline_user_args(), OS.get_environment(PASSWORD_ENV))
+
+
+func plays_with_others() -> bool:
+	return play_mode in ["group", "loot"]
 
 
 func _parse_one(arg: String) -> void:
@@ -107,10 +111,10 @@ func _parse_one(arg: String) -> void:
 		"--play-character":
 			play_character = _character(name, value)
 		"--play-mode":
-			if value in ["full", "zone", "group"]:
+			if value in ["full", "zone", "group", "loot"]:
 				play_mode = value
 			else:
-				errors.append("--play-mode needs full, zone or group")
+				errors.append("--play-mode needs full, zone, group or loot")
 		"--play-role":
 			if value in ["A", "B", "C"]:
 				play_role = value

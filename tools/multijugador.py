@@ -9,6 +9,9 @@ A y B son del Sello y C del Velo. Cada cliente juega su parte del guion
 sync/. Aqui se abren los clientes, se prepara el nivel y el sitio de los
 personajes en la base de datos de la partida cuando estan fuera del mundo, se
 mide la memoria y se juntan los tres informes en report.json.
+
+Con --guion loot (tools/jugar.ps1 -Botin) los tres son del Sello y se reparten el
+botin (client/dev/loot_player.gd; los datos y el recuento, en partida_botin.py).
 """
 
 from __future__ import annotations
@@ -24,11 +27,14 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+import partida_botin
+
 ROOT = Path(__file__).resolve().parents[1]
 ROLES = ("A", "B", "C")
 PREPARER = "P"
 # name, race, class. The first ability of A and C is free: it can always be used.
 CHARACTERS = {"A": ("Aldara", 1, 2), "B": ("Bertran", 1, 7), "C": ("Corvak", 5, 6)}
+ALLIES = {**CHARACTERS, "C": ("Clodia", 1, 1)}  # --guion loot
 
 LEVEL = 12  # from 10 on there is PvP (05, decision 28)
 NOVICE_LEVEL = 9
@@ -38,7 +44,7 @@ NOVICE_LEVEL = 9
 CONTESTED = (2167.5, 2108.5)
 OFFSETS = {"A": (0, 0), "B": (-5, 3), "C": (6, 0)}  # nobody's dot covers another's
 # Who has to be out of the world for each place.
-PLACES = {"safe": ROLES, "contested": ROLES, "novice": ("B",)}
+PLACES = {"loot": ROLES, "safe": ROLES, "contested": ROLES, "novice": ("B",)}
 
 SMALLEST = (960, 540)  # the interface is drawn for this size (client/project.godot)
 LARGEST = (1280, 720)
@@ -174,7 +180,7 @@ def prepare(database: Path, names: dict[str, str], place: str, who: list[str] | 
             db.execute("UPDATE characters SET level = ? WHERE name = ?", (NOVICE_LEVEL, names["B"]))
         else:
             center = CONTESTED
-            if place == "safe":  # the starting zone of A
+            if place in ("safe", "loot"):  # the starting zone of A
                 center = db.execute("SELECT position_x, position_y FROM characters WHERE name = ?", (names["A"],)).fetchone()
             for r in roles:
                 db.execute("UPDATE characters SET level = ?, map_id = 0, position_x = ?, position_y = ? WHERE name = ?",
@@ -212,6 +218,8 @@ def creature_tones(templates: list[dict]) -> dict:
 STEPS = {1: "Zona inicial, dos aliados", 2: "Enemigos donde no hay JcJ", 3: "Los tres en la zona en disputa",
          4: "Uno anda y los demas lo ven", 5: "Combate, muerte y resurreccion", 6: "Aliados en la zona en disputa",
          7: "Novato, alejarse y desconectarse"}
+LOOT_STEPS = {1: "Grupo de tres", 2: "Necesidad gana a codicia", 3: "Nadie contesta", 4: "Gana quien se ha ido",
+              5: "Vuelve a tiempo", 6: "Maestro despojador", 7: "Libre", 8: "Por turnos, y sale del grupo"}
 
 
 def join_reports(reports: dict[str, dict | None], memory: dict) -> dict:
@@ -229,8 +237,8 @@ def unfinished(report: dict) -> list[str]:
             for role, result in report["results"].items() if result != "done"]
 
 
-def print_report(report: dict) -> None:
-    for number, title in STEPS.items():
+def print_report(report: dict, steps: dict[int, str] = STEPS) -> None:
+    for number, title in steps.items():
         checks = [c for c in report["checks"] if c["step"] == number]
         good = sum(c["ok"] is True for c in checks)
         print(f"{number}. {title}: {good} de {len(checks)} se cumplen")
@@ -241,13 +249,17 @@ def print_report(report: dict) -> None:
 
 # --- The game -------------------------------------------------------------------------
 
+def characters_of(script: str) -> dict:
+    return ALLIES if script == "loot" else CHARACTERS
+
+
 def start_client(args, role: str, window: Window | None, sync: Sync) -> subprocess.Popen:
     out = args.salida / role
     out.mkdir(parents=True, exist_ok=True)
-    name, race, klass = CHARACTERS[role]
+    name, race, klass = characters_of(args.guion)[role]
     command = [args.godot, "--path", str(args.project)]
     command += ["--headless"] if window is None else ["--resolution", f"{window.width}x{window.height}"]
-    command += ["--", f"--auth={args.auth}", "--mute", f"--play={args.segundos}", f"--play-out={out}", "--play-mode=group",
+    command += ["--", f"--auth={args.auth}", "--mute", f"--play={args.segundos}", f"--play-out={out}", f"--play-mode={args.guion}",
                 f"--play-account=multi{role.lower()}", f"--play-character={name}:{race}:{klass}", f"--play-role={role}",
                 f"--play-sync={sync.folder}", f"--play-attack={args.ataque}", f"--quit-after={args.segundos}"]
     if window is not None:
@@ -263,7 +275,7 @@ def start_client(args, role: str, window: Window | None, sync: Sync) -> subproce
 def play(args) -> int:
     sync = Sync(args.salida / "sync")
     sync.post("creatures", PREPARER, creature_tones(read_templates()))
-    names = {r: CHARACTERS[r][0] for r in ROLES}
+    names = {r: characters_of(args.guion)[r][0] for r in ROLES}
     free_before = free_memory_mb()
     hidden = without_window(free_before, args.sin_ventana)
     if hidden and not args.sin_ventana:
@@ -303,15 +315,22 @@ def play(args) -> int:
         path = args.salida / role / "report.json"
         reports[role] = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
     report = join_reports(reports, memory)
+    counted = True
+    if args.guion == "loot":
+        saved = partida_botin.wait_until_saved(args.personajes)
+        report["loot"] = partida_botin.count(args.personajes, args.salida / "worldserver.log")
+        counted = saved and report["loot"]["dropped"] == report["loot"]["all"] > 0
     (args.salida / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    print_report(report)
+    print_report(report, LOOT_STEPS if args.guion == "loot" else STEPS)
     for line in unfinished(report):
         print(line)
+    if "loot" in report:
+        print(f"Objetos buenos: {report['loot']}: " + ("ninguno perdido ni repetido" if counted else "FALLO: no cuadran"))
     totals = report["totals"]
     print(f"{totals['yes']} comprobaciones se cumplen, {totals['no']} no y {totals['not_checked']} quedan sin comprobar")
     print("Memoria: " + ", ".join(f"{r} {m.get('peak_mb', '?')} MB" for r, m in memory["clients"].items())
           + f"; libre, {memory['free_before_mb']} MB antes y {memory['free_least_mb']} MB como minimo")
-    ended = not unfinished(report) and all(c.returncode == 0 for c in clients.values())
+    ended = counted and not unfinished(report) and all(c.returncode == 0 for c in clients.values())
     return 0 if ended else 1
 
 
@@ -323,6 +342,7 @@ def main() -> int:
     parser.add_argument("--personajes", type=Path, required=True, help="base de datos de personajes de la partida")
     parser.add_argument("--salida", type=Path, required=True)
     parser.add_argument("--segundos", type=int, default=900, help="limite de la partida entera")
+    parser.add_argument("--guion", choices=["group", "loot"], default="group")
     parser.add_argument("--ataque", choices=["click", "protocol"], default="click")
     parser.add_argument("--sin-ventana", action="store_true")
     args = parser.parse_args()
