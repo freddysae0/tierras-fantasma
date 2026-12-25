@@ -32,11 +32,11 @@ class SilentServer extends Transport:
 		pass
 
 
-func _see_creature(template_id: int) -> MobSprite:
+func _see_creature(template_id: int) -> EntityView:
 	screen.creatures.world = SilentServer.new()
 	session.receive(Opcodes.SMSG_OBJECT_CREATE, WorldSession.creature(900, template_id, 33.0, 33.0))
 	await _frames()
-	return screen.view.views[900]._preview
+	return screen.view.views[900]
 
 
 func _answer(template_id: int, found: int, sprite_key: String) -> void:
@@ -47,24 +47,22 @@ func _answer(template_id: int, found: int, sprite_key: String) -> void:
 
 
 func test_nothing_is_drawn_until_the_template_arrives() -> void:
-	var mob: MobSprite = await _see_creature(DEER)
-	assert_null(mob._fallback, "no provisional figure while waiting")
-	assert_null(mob._sprite)
+	var mob: EntityView = await _see_creature(DEER)
+	assert_null((mob._preview as Puppet)._mesh, "nothing, not even a provisional figure")
 	await _answer(DEER, 1, "creature/wolf_grey")
-	assert_not_null(mob._sprite, "its art")
-	assert_null(mob._fallback)
+	assert_true(mob.has_art(), "its art")
 
 
 func test_the_provisional_figure_is_for_creatures_without_art() -> void:
-	var mob: MobSprite = await _see_creature(DEER)
+	var mob: EntityView = await _see_creature(DEER)
 	await _answer(DEER, 1, "creature/no_such_art")
-	assert_not_null(mob._fallback)
+	assert_true((mob._preview as Puppet).provisional)
 
 
 func test_the_provisional_figure_is_also_for_unknown_templates() -> void:
-	var mob: MobSprite = await _see_creature(DEER)
+	var mob: EntityView = await _see_creature(DEER)
 	await _answer(DEER, 0, "")
-	assert_not_null(mob._fallback)
+	assert_true((mob._preview as Puppet).provisional)
 
 
 func test_a_creature_seen_before_is_drawn_at_once() -> void:
@@ -72,7 +70,7 @@ func test_a_creature_seen_before_is_drawn_at_once() -> void:
 	await _answer(DEER, 1, "creature/wolf_grey")
 	session.receive(Opcodes.SMSG_OBJECT_CREATE, WorldSession.creature(901, DEER, 34.0, 33.0))
 	await _frames()
-	assert_not_null(screen.view.views[901]._preview._sprite)
+	assert_true(screen.view.views[901].has_art())
 
 
 # --- S16: ghost ---------------------------------------------------------------------------

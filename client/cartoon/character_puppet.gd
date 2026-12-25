@@ -9,11 +9,15 @@ const STRIDE := 46.0  # pixels in two steps
 ## Where things are, before the race makes it taller or wider.
 const HIP := 12.0
 const CHEST := 20.0
-const SHOULDER := 24.5
+const SHOULDER := 24.5  # of the body: where the neck starts
+## Where an arm comes out: at the side of the belly and well under the chin,
+## or it would cross the chest and look like a cheek.
+const ARM := Vector3(9.6, 20.6, 0.0)
+const ARM_WIDTH := 2.9
 const NECK := 11.5  # from the shoulders to the middle of the head
 const HEAD := SHOULDER + NECK
 const HEAD_SIZE := Vector3(11.5, 10.5, 10.5)
-const HAND := 3.7
+const HAND := 3.4
 const BLADE := {"sword": 19.0, "dagger": 10.0, "hammer": 17.0, "mace": 15.0, "staff": 20.0, "spear": 24.0, "bow": 13.0, "": 0.0}
 const WOOD := Color("8a5a34")
 const STEEL := Color("e3e9f4")
@@ -69,11 +73,28 @@ class Arm:
 
 ## Length of an arm that hangs, to compare with one that hits.
 func arm_rest() -> float:
-	return shoulder(1.0).distance_to(Vector3(12.5 * _wide, 13.0 * _tall, 1.5))
+	return shoulder(1.0).distance_to(Vector3(14.6 * _wide, 10.6 * _tall, 1.0))
+
+
+## The magic in its hands; without it, the gem of a staff.
+func light() -> Color:
+	var color: Color = _wear.get("gem", _wear.get("trim", Color.WHITE))
+	var lift := action.cast_lift()
+	if lift > 0.0:
+		return Color(color, lift)
+	if _wear.get("weapon", "") == "staff" and action.kind != UnitAction.Kind.DEATH:
+		return Color(color, 0.3)
+	return super()
+
+
+func face_area() -> Rect2:
+	var big: float = _race.get("head", 1.0)
+	var side := 32.0 * big * size
+	return Rect2(-side / 2.0, -(SHOULDER * _tall + NECK * big) * size - side * 0.52, side, side)
 
 
 func shoulder(side: float) -> Vector3:
-	return Vector3(side * 8.5 * _wide, SHOULDER * _tall, 0.0)
+	return Vector3(side * ARM.x * _wide, ARM.y * _tall, 0.0)
 
 
 func build(pen: PuppetPen) -> void:
@@ -169,9 +190,10 @@ func _draw_body(pen: PuppetPen, up: Callable) -> void:
 	if _wear.has("shoulders"):
 		var plates: Color = _wear["shoulders"]
 		for side: float in [-1.0, 1.0]:
-			var at: Vector3 = up.call(Vector3(side * 9.0, SHOULDER + 0.6, 0))
-			pen.group(at, 9.0 if pen.depth_of(at) > -3.0 else -4.0)
-			pen.ball(at, Vector3(5.0, 4.2, 5.0), plates)
+			var at: Vector3 = up.call(Vector3(side * (ARM.x + 0.8), ARM.y - 0.4, 0))
+			at += _near_lift(pen, at)
+			pen.group(at, 8.0 if pen.depth_of(at) > 3.0 else -2.5)
+			pen.ball(at, Vector3(4.0, 3.3, 4.0), plates)
 
 
 func _draw_head(pen: PuppetPen, up: Callable, blow: float, lift: float) -> void:
@@ -212,7 +234,7 @@ func _draw_ears(pen: PuppetPen, center: Vector3, size: Vector3) -> void:
 			"long": pen.limb(root, root + Vector3(side * 4, 1.5, -1), root + Vector3(side * 8.5, 5.5, -2.5), 2.7, 0.5, _skin)
 			"wing": pen.limb(root, root + Vector3(side * 6, 0.5, -1), root + Vector3(side * 12, 3.0, -2.0), 3.8, 0.5, _skin)
 			"short": pen.limb(root, root + Vector3(side * 2, 1, 0), root + Vector3(side * 4.5, 2.8, -1), 2.6, 0.6, _skin)
-			"round": pen.ball(root + Vector3(side * 1.5, 0, 0), Vector3(3.6, 4.2, 2.0), _skin)
+			"round": pen.ball(root + Vector3(side * 0.8, 1.2, 0), Vector3(2.4, 3.2, 1.6), _skin)
 			_: pen.ball(root, Vector3(2.0, 2.6, 2.0), _skin)
 
 
@@ -384,8 +406,8 @@ func _weak_arm(blow: float, lift: float, swing: float, going: float) -> Arm:
 
 func _loose_arm(side: float, swing: float, going: float) -> Arm:
 	var arm := Arm.new()
-	arm.hand = Vector3(side * (12.6 + going * 1.5), 13.0 + absf(swing) * (2.0 + 4.0 * going) + breath() * 0.4, 1.5 + swing * (6.5 + 7.0 * going))
-	arm.elbow = Vector3(side * 14.5, 17.5, -3.0 + swing * 3.0)
+	arm.hand = Vector3(side * (14.6 + going * 1.0), 10.6 + absf(swing) * (2.0 + 4.0 * going) + breath() * 0.4, 1.0 + swing * (6.5 + 7.0 * going))
+	arm.elbow = Vector3(side * 14.8, 16.8, -1.5 + swing * 3.0)
 	return arm
 
 
@@ -435,23 +457,33 @@ func _raise(arm: Arm, side: float, lift: float) -> void:
 	arm.points_to = arm.points_to.lerp(Vector3(side * 0.4, 1.0, 0.0), lift)
 
 
+## Seen from one side, the near shoulder would be drawn on the belt and the far
+## one on the chin, because what is nearer goes lower: this puts them back.
+func _near_lift(pen: PuppetPen, from: Vector3) -> Vector3:
+	return Vector3(0, pen.depth_of(from) * 0.42, 0)
+
+
 func _draw_arm(pen: PuppetPen, side: float, arm: Arm, up: Callable, holds: String, blow: float) -> void:
-	var from: Vector3 = up.call(Vector3(side * 8.5, SHOULDER, 0))
-	var hand: Vector3 = up.call(arm.hand)
-	var elbow: Vector3 = up.call(arm.elbow)
+	var from: Vector3 = up.call(Vector3(side * ARM.x, ARM.y, 0))
+	var lift := _near_lift(pen, from)
+	from += lift
+	var hand: Vector3 = up.call(arm.hand) + lift
+	var elbow: Vector3 = up.call(arm.elbow) + lift
 	# What it wins in length it loses in thickness.
 	arm.longer = from.distance_to(hand) / arm_rest()
-	var thick := clampf(3.5 / sqrt(maxf(arm.longer, 0.6)), 2.1, 4.0)
-	# From the front both arms are over the body; seen from one side, only the near one.
-	var near := pen.depth_of(from) > -4.0
-	# (and the one that hits, for the moment of the blow).
-	pen.group(hand, 6.0 if near or (blow > 0.3 and blow < 0.7) else -14.0)
+	var thick := clampf(ARM_WIDTH / sqrt(maxf(arm.longer, 0.6)), 1.9, 3.3)
+	# Resting, they hang at both sides with the shoulder behind the body; seen from
+	# one side, the near one goes over it. A hand that goes far ahead does too.
+	var ahead := 0.0 if blow > 0.3 and blow < 0.85 else 9.0
+	var over := pen.depth_of(from) > 4.0 or (pen.depth_of(hand) > ahead and action.kind != UnitAction.Kind.CAST)
+	pen.group(from, 8.0 if over else -8.0)
 	if holds != "" and holds != "shield":
 		_draw_weapon(pen, holds, hand, arm.points_to.normalized(), 1.25 if blow > 0.3 and blow < 0.55 else 1.0, blow)
-	pen.limb(from, elbow, hand, thick + 0.4, thick, _wear["torso"])
+	pen.limb(from, elbow, hand, thick + 0.3, thick, _wear["torso"])
 	pen.ball(hand, Vector3.ONE * HAND, _skin)
 	if holds == "shield":
 		var at := hand + Vector3(side * 1.0, 1.5, 3.0)
+		pen.group(at, 9.0 if pen.depth_of(at) > 0.0 else -9.0)
 		pen.ball(at, Vector3(8.2, 9.2, 3.2), _wear["trim"])
 		pen.on_surface(at, Vector3(0, 0, 2.6), Vector2(5.6, 6.6), _wear["torso"])
 		pen.on_surface(at, Vector3(0, 0, 3.0), Vector2(2.0, 2.2), _wear["trim"].lightened(0.3))

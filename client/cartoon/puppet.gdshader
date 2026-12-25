@@ -11,8 +11,8 @@ const int RING = 24;
 const int HALF = 12;
 const int MAX_PARTS = 160;
 const float TILT = 0.5;
-const float SHADE = 0.24;
-const vec3 INK = vec3(0.165, 0.110, 0.212);
+// The shade keeps the colour alive: mixed with ink, a pale cheek looked dirty.
+const vec3 SHADE = vec3(0.82, 0.74, 0.83);
 const vec2 LOW = vec2(0.45, 0.9); // where the shade is
 
 uniform vec4 parts[640];
@@ -157,5 +157,5 @@ void fragment() {
 	} else if (shade_kind == 2) {
 		dark = step(1.0 - 0.75 * sin(PI * clamp(inside.y, 0.0, 1.0)), inside.x);
 	}
-	COLOR = vec4(mix(color, INK, dark * SHADE), paint.a);
+	COLOR = vec4(color * mix(vec3(1.0), SHADE, dark), paint.a);
 }

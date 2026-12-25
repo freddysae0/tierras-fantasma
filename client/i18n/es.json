@@ -20,6 +20,7 @@
 	"DEBUG_FPS": "FPS",
 	"DEBUG_PING": "Ping",
 	"DEBUG_PACKETS": "Paquetes/s enviados / recibidos",
+	"DEBUG_PUPPETS": "Marionetas/s y ms por fotograma",
 	"GAME_TITLE": "Tierras Fantasma",
 	"COMMON_BACK": "Volver",
 	"REALM_TITLE": "Elige un reino",

@@ -110,6 +110,25 @@ func _process(delta: float) -> void:
 		show_pose()
 
 
+## The light it gives: its colour, and in the alpha how much (0: none).
+func light() -> Color:
+	return Color(0, 0, 0, 0)
+
+
+## How far its light reaches and how high it is, in pixels.
+func light_radius() -> float:
+	return 130.0
+
+
+func light_height() -> float:
+	return body_size.y * 0.6
+
+
+## What to show of it in a portrait, in pixels of its drawing.
+func face_area() -> Rect2:
+	return Rect2(-body_size.x / 2.0, -body_size.y, body_size.x, body_size.y)
+
+
 ## Whether any of it can be on screen: what nobody sees is not worked out.
 func _in_sight() -> bool:
 	if not is_visible_in_tree():

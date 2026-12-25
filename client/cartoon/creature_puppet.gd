@@ -113,6 +113,36 @@ func _measure() -> Vector2:
 	return Vector2(fat * 2.4, _n("high") + fat * 2.0)
 
 
+func light() -> Color:
+	if _kind == "wisp" and not provisional and action.kind != UnitAction.Kind.DEATH:
+		return Color(_color, 0.8 + 0.1 * breath())
+	return super()
+
+
+func face_area() -> Rect2:
+	var fat := _n("fat")
+	var middle := 0.0
+	var side := 0.0
+	match _kind:
+		"person": return super()
+		"quadruped":
+			side = _n("head") * 3.2 + 2.0
+			middle = _n("leg") + fat * 1.05 + _n("neck") + _n("head") * 0.35 - fat * 0.3
+		"serpent":
+			side = _n("head") * 3.4 + 4.0
+			middle = fat + _n("rear")
+		"bird":
+			side = fat * 3.6
+			middle = _n("high") + fat * 1.4
+		"ghost":
+			side = fat * 2.8
+			middle = _n("high") + fat * 2.7
+		_:
+			side = maxf(fat * 2.8, 12.0)
+			middle = _n("high") + fat * (1.2 if _kind == "crawler" else (1.0 * _n("tall", 1.0) if _kind == "horror" else 0.0))
+	return Rect2(-side / 2.0, -middle - side / 2.0, side, side)
+
+
 ## On its side seen from the front, and paws up seen from one side: lying on
 ## its side it would look as if it stood on its tail.
 func fall_turn() -> float:

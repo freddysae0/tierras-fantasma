@@ -3,10 +3,6 @@ extends GutTest
 ## numbers of the fight alone (calidad-del-juego.md).
 
 const WorldSession := preload("res://tests/support/world_session.gd")
-const MOBS := "res://assets/mobs"
-## The rows of a sheet with the creature on its feet: walk, attack and hurt.
-const LIVING_ROWS := 12
-
 var session: RefCounted
 var screen: Node
 
@@ -25,23 +21,6 @@ func _enter_world() -> void:
 			session.receive(Opcodes.SMSG_OBJECT_DESTROY, {"guid": guid})
 
 
-## Pixels from the feet to the top of the highest drawing of a sheet.
-func _height_of(sheet: Image) -> int:
-	var cell := Vector2i(sheet.get_width() / MobSprite.COLUMNS, sheet.get_height() / MobSprite.ROWS)
-	var top := cell.y
-	for row in LIVING_ROWS:
-		for column in MobSprite.COLUMNS:
-			var used := sheet.get_region(Rect2i(Vector2i(column, row) * cell, cell)).get_used_rect()
-			if used.has_area():
-				top = mini(top, used.position.y)
-	return cell.y - 4 - top
-
-
-func _sheets() -> Array:
-	return Array(DirAccess.get_files_at(MOBS)).filter(func(f: String) -> bool: return f.ends_with(".png.import")) \
-		.map(func(f: String) -> String: return f.trim_suffix(".png.import"))
-
-
 func _creature(guid: int, art: String, at: Vector2, title: String = "Lobo gris") -> EntityView:
 	var f := WorldSession.creature(guid, 0, at.x, at.y)
 	f["name"] = title
@@ -53,17 +32,17 @@ func _creature(guid: int, art: String, at: Vector2, title: String = "Lobo gris")
 
 
 func test_every_name_is_over_the_head_in_every_direction() -> void:
-	assert_gt(_sheets().size(), 30)
-	for art: String in _sheets():
+	assert_gt(CreaturePuppet.cards().size(), 30)
+	for art: String in CreaturePuppet.cards():
 		var view := EntityView.new()
 		add_child_autofree(view)
 		view.setup(WorldSession.creature(900, 0, 0.0, 0.0), false)
 		view.apply_creature_template({"name": "Criatura", "sprite_key": art, "subname": "Plaga"})
 		view.highlighted = true
-		var height := _height_of((load(MOBS.path_join(art + ".png")) as Texture2D).get_image())
+		var top := view.body_rect().position.y
 		var bottom := view.label_rect().end.y
-		assert_lte(bottom, -float(height), "%s: %d px tall" % [art, height])
-		assert_gt(bottom, -float(height) - 16.0, "%s: close to it (%d px tall)" % [art, height])
+		assert_lte(bottom, top, "%s: %.0f px tall" % [art, -top])
+		assert_gt(bottom, top - 16.0, "%s: close to it (%.0f px tall)" % [art, -top])
 
 
 func test_the_name_does_not_move_with_the_drawing() -> void:
@@ -80,7 +59,7 @@ func test_the_name_does_not_move_with_the_drawing() -> void:
 
 
 func _text_rect(label: Label) -> Rect2:
-	var size := label.get_minimum_size()
+	var size := label.get_minimum_size() * label.get_global_transform().get_scale()
 	var box := label.get_global_rect()
 	return Rect2(Vector2(box.get_center().x - size.x / 2.0, box.position.y if label is FloatingText else box.end.y - size.y), size)
 
@@ -95,7 +74,7 @@ func _names() -> Dictionary:
 
 
 func _face_of_player() -> Rect2:
-	return Rect2(screen.player_view.global_position + Vector2(-12, -48), Vector2(24, 22))
+	return screen.player_view.face_rect()
 
 
 func test_no_name_covers_a_face_and_the_target_keeps_its_name() -> void:
@@ -138,7 +117,7 @@ func test_the_numbers_of_three_creatures_can_always_be_read() -> void:
 			for guid in names:
 				if _text_rect(t).grow(-1.0).intersects(names[guid]):
 					clashes.append("%s over the name of %d" % [t.text, guid])
-			if _text_rect(t).intersects(Rect2(screen.player_view.global_position + Vector2(-9, -41), Vector2(18, 14))):
+			if _text_rect(t).intersects(_face_of_player().grow_individual(-5.0, -10.0, -5.0, -4.0)):
 				clashes.append("%s on our face" % t.text)
 			for other: FloatingText in texts:
 				if other != t and _text_rect(t).grow(-1.0).intersects(_text_rect(other).grow(-1.0)):

@@ -120,7 +120,7 @@ func test_people_spirits_and_creatures() -> void:
 		assert_true(_looks_in_water(e), "spirit %s" % art)
 		_dip(e, Vector2(10.5, 10.9))
 		assert_false(_looks_in_water(e), "on land %s" % art)
-		assert_eq(e._clip.size.y, 128.0)
+		assert_eq(e._clip.size.y, EntityView.CLIP.y)
 
 
 func test_the_cut_is_never_on_the_land() -> void:
@@ -129,7 +129,7 @@ func test_the_cut_is_never_on_the_land() -> void:
 	for pixel in 40:
 		_dip(e, Vector2(10.5, 9.5 + pixel / 32.0))
 		if _looks_in_water(e):
-			assert_gte(e.position.y - (128.0 - e._clip.size.y), 9.5 * 32.0 - 1.0, "%d px from the shore" % pixel)
+			assert_gte(e.position.y - (EntityView.CLIP.y - e._clip.size.y), 9.5 * 32.0 - 1.0, "%d px from the shore" % pixel)
 
 
 func test_it_does_not_flicker_walking_along_the_shore() -> void:
@@ -154,7 +154,7 @@ func test_going_in_is_gradual_until_swimming() -> void:
 	var depths := []
 	for pixel in range(0, 48):  # from the land to the tiles where you swim
 		_dip(e, Vector2(10.5, 11.2 - pixel / 32.0))
-		depths.append(128.0 - e._clip.size.y)
+		depths.append(EntityView.CLIP.y - e._clip.size.y)
 	assert_eq(depths[0], 0.0)
 	assert_eq(depths.back(), float(EntityView.SUBMERGE_PX))
 	var sorted := depths.duplicate()
@@ -177,10 +177,10 @@ func test_creatures_with_the_body_of_a_person_sink_as_we_do() -> void:
 		assert_eq(e._clip.size.y, us._clip.size.y, art)
 		e.set_dead(true, true)
 		assert_false(e._clip.clip_contents, "%s: dead, it floats whole" % art)
-	for art in {"mob.plague_rat": 1, "mob.wolf": 5}:  # the others, as before
+	for art in ["mob.plague_rat", "mob.wolf"]:  # the others, up to their knees
 		var e := _entity(Opcodes.ObjectType.OBJECT_CREATURE, art)
 		_dip(e, deep)
-		assert_eq(128.0 - e._clip.size.y, float({"mob.plague_rat": 1, "mob.wolf": 5}[art]), art)
+		assert_between(EntityView.CLIP.y - e._clip.size.y, 1.0, e._preview.body_size.y * 0.3, art)
 
 
 ## S64: the rings on the water, alive and dead, never go over the land.
