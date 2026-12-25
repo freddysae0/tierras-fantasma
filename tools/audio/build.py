@@ -28,8 +28,8 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "client" / "assets" / "audio"
 MANIFEST = OUT / "manifest.json"
 HERE = Path(__file__).resolve().parent
-# The voices of the first batch: now each creature has its own.
-RETIRED = tuple(v + "_" for v in ("canine", "hoofed", "small", "bird", "reptile", "dragon", "ghost", "insect", "aquatic"))
+# The voices of the first batch: now each creature, and each sex of a race, has its own.
+RETIRED = tuple(v + "_" for v in ("canine", "hoofed", "small", "bird", "reptile", "dragon", "ghost", "insect", "aquatic", "human", "undead", "goblin"))
 PLACE_SECONDS = 12  # the loops that sound at a point of the world are shorter
 
 

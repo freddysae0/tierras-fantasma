@@ -2299,24 +2299,6 @@
    "seconds": 0.4617,
    "source": "6503dc74813b3896"
   },
-  "sfx/goblin_alert_1": {
-   "file": "sfx/goblin_alert_1.ogg",
-   "kind": "sfx",
-   "seconds": 0.47,
-   "source": "f0fde025ac2edad6"
-  },
-  "sfx/goblin_alert_2": {
-   "file": "sfx/goblin_alert_2.ogg",
-   "kind": "sfx",
-   "seconds": 0.47,
-   "source": "f0fde025ac2edad6"
-  },
-  "sfx/goblin_death_1": {
-   "file": "sfx/goblin_death_1.ogg",
-   "kind": "sfx",
-   "seconds": 0.83,
-   "source": "f0fde025ac2edad6"
-  },
   "sfx/goblin_f_attack_1": {
    "file": "sfx/goblin_f_attack_1.ogg",
    "kind": "sfx",
@@ -2370,18 +2352,6 @@
    "kind": "sfx",
    "seconds": 0.7377,
    "source": "f9648e081cd79bbd"
-  },
-  "sfx/goblin_hurt_1": {
-   "file": "sfx/goblin_hurt_1.ogg",
-   "kind": "sfx",
-   "seconds": 0.23,
-   "source": "f0fde025ac2edad6"
-  },
-  "sfx/goblin_hurt_2": {
-   "file": "sfx/goblin_hurt_2.ogg",
-   "kind": "sfx",
-   "seconds": 0.23,
-   "source": "f0fde025ac2edad6"
   },
   "sfx/goblin_m_attack_1": {
    "file": "sfx/goblin_m_attack_1.ogg",
@@ -3115,24 +3085,6 @@
    "seconds": 0.5161,
    "source": "6503dc74813b3896"
   },
-  "sfx/human_alert_1": {
-   "file": "sfx/human_alert_1.ogg",
-   "kind": "sfx",
-   "seconds": 0.38,
-   "source": "f0fde025ac2edad6"
-  },
-  "sfx/human_alert_2": {
-   "file": "sfx/human_alert_2.ogg",
-   "kind": "sfx",
-   "seconds": 0.38,
-   "source": "f0fde025ac2edad6"
-  },
-  "sfx/human_death_1": {
-   "file": "sfx/human_death_1.ogg",
-   "kind": "sfx",
-   "seconds": 0.98,
-   "source": "f0fde025ac2edad6"
-  },
   "sfx/human_f_attack_1": {
    "file": "sfx/human_f_attack_1.ogg",
    "kind": "sfx",
@@ -3186,18 +3138,6 @@
    "kind": "sfx",
    "seconds": 0.8895,
    "source": "f9648e081cd79bbd"
-  },
-  "sfx/human_hurt_1": {
-   "file": "sfx/human_hurt_1.ogg",
-   "kind": "sfx",
-   "seconds": 0.27,
-   "source": "f0fde025ac2edad6"
-  },
-  "sfx/human_hurt_2": {
-   "file": "sfx/human_hurt_2.ogg",
-   "kind": "sfx",
-   "seconds": 0.27,
-   "source": "f0fde025ac2edad6"
   },
   "sfx/human_m_attack_1": {
    "file": "sfx/human_m_attack_1.ogg",
@@ -5743,24 +5683,6 @@
    "seconds": 0.0832,
    "source": "570e555a7dbd3a9f"
   },
-  "sfx/undead_alert_1": {
-   "file": "sfx/undead_alert_1.ogg",
-   "kind": "sfx",
-   "seconds": 1.33,
-   "source": "f0fde025ac2edad6"
-  },
-  "sfx/undead_alert_2": {
-   "file": "sfx/undead_alert_2.ogg",
-   "kind": "sfx",
-   "seconds": 1.33,
-   "source": "f0fde025ac2edad6"
-  },
-  "sfx/undead_death_1": {
-   "file": "sfx/undead_death_1.ogg",
-   "kind": "sfx",
-   "seconds": 1.53,
-   "source": "f0fde025ac2edad6"
-  },
   "sfx/undead_f_attack_1": {
    "file": "sfx/undead_f_attack_1.ogg",
    "kind": "sfx",
@@ -5814,18 +5736,6 @@
    "kind": "sfx",
    "seconds": 0.9573,
    "source": "f9648e081cd79bbd"
-  },
-  "sfx/undead_hurt_1": {
-   "file": "sfx/undead_hurt_1.ogg",
-   "kind": "sfx",
-   "seconds": 0.43,
-   "source": "f0fde025ac2edad6"
-  },
-  "sfx/undead_hurt_2": {
-   "file": "sfx/undead_hurt_2.ogg",
-   "kind": "sfx",
-   "seconds": 0.43,
-   "source": "f0fde025ac2edad6"
   },
   "sfx/undead_m_attack_1": {
    "file": "sfx/undead_m_attack_1.ogg",
