@@ -201,13 +201,33 @@ func test_all_nature_is_drawn_by_code() -> void:
 		assert_eq(object.scale, WorldTilt.UPRIGHT)
 
 
-func test_other_kinds_keep_their_picture_or_the_provisional_shape() -> void:
-	for kind in [100, 60000]:  # a house and one that does not exist
-		var object := _object(kind)
-		assert_null(object.puppet)
-		assert_eq(object._sprite != null, kind == 100)
-		object.cast_shadow_in(shadows)
+func test_a_kind_that_does_not_exist_gets_the_provisional_shape() -> void:
+	var object := _object(60000)
+	assert_null(object.puppet)
+	assert_null(object._sprite)
+	object.cast_shadow_in(shadows)
 	assert_eq(shadows.get_child_count(), 0)
+
+
+## Whatever the server puts in the world can be shown, lit and seen through.
+func test_every_object_of_the_world_works_as_an_object() -> void:
+	WorldObjectView.object_data(1)
+	for kind: int in WorldObjectView._objects:
+		var data := WorldObjectView.object_data(kind)
+		var object := _object(kind)
+		assert_not_null(object.puppet, "%s is drawn by code" % data["code"])
+		if object.puppet == null:
+			continue
+		assert_eq(WorldObjectView.texture_paths(kind), [], data["code"])
+		object.cast_shadow_in(shadows)
+		assert_true(object.covered().has_area(), data["code"])
+		if not object.light().is_empty():
+			assert_true(object.covered().grow(8).has_point(object.light_point()), "%s shines from itself" % data["code"])
+		var moves := object.puppet.is_processing()
+		object.set_opacity(0.4)
+		object.set_opacity(1.0)
+		assert_eq(object.puppet.get_parent(), object, data["code"])
+		assert_eq(object.puppet.is_processing(), moves, "%s goes on as before" % data["code"])
 
 
 func test_all_the_nodes_are_drawn_by_code() -> void:
