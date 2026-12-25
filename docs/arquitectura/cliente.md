@@ -175,7 +175,9 @@ Disposición tipo WoW, con arte propio. La idea es que **los márgenes están vi
 | Experiencia (`XpBar`) | Debajo de la barra de acciones | Un caracol con lanza camina hacia el castillo del nivel siguiente. Nivel, progreso y descanso |
 | Accesos (`ObjectButton`) | Abajo a la derecha | Cofre (más ventanas), yelmo (personaje), saco (bolsas), lágrima del Velo (Brecha), mapa y diario, cada uno con su tecla |
 | Errores | Arriba al centro, en un cartel que sujeta un conejo (`Herald`), enfadado o contento | Lo que el servidor rechaza ("Estás demasiado lejos") |
-| Panel de la Brecha | Ventana (`B`) | Cuenta atrás, elegir atacar o defender, resultado y crónica de la última batalla |
+| Panel de la Brecha (`BattleWindow`) | Ventana (`B`), un libro abierto | A la izquierda, el frente (`BreachMap`): una rasgadura con ojo si es del Velo, cosida con un sello si es del Sello; no está a escala. A la derecha, la elegida: dueño, qué se gana, cuántos de los nuestros van, contados con caras (`CrowdView`), y los botones de atacar y defender. La campana con la cuenta atrás va entre las páginas. El resultado y la crónica salen en el chat |
+| Personaje (`CharacterWindow`) | Ventana (`C`) | Tu muñeco con las 17 casillas de equipo alrededor (la vacía enseña la silueta de lo que va ahí) y las estadísticas |
+| Mochila (`BagsWindow`) | Ventana (`I`), un saco con ojos | Las 16 casillas, cuántas llevas ocupadas y el dinero. Se abre al lado de la de personaje y los objetos se arrastran de una a otra |
 
 ### Lo que cuelga de `WorldSystems`
 
@@ -203,13 +205,13 @@ Disposición tipo WoW, con arte propio. La idea es que **los márgenes están vi
 
 **Datos generados:** `tools/protocol/gen.py` saca de los datos del servidor `zones.json`, `talents.json`, `professions.json` y `achievements.json` (y la escuela de cada hechizo en `spells.json`). Si cambian los del servidor, se vuelve a ejecutar.
 
-Nombres sobre los personajes con el color de su relación contigo, tooltips al pasar el ratón y ventanas que se mueven y recuerdan su posición. Las ventanas son opacas y nunca pasan del tamaño de la pantalla: si no caben, se desplazan. La ventana de muerte va siempre encima de las demás, y el menú se coloca debajo de ella sin tocarla.
+Nombres sobre los personajes con el color de su relación contigo, tooltips al pasar el ratón y ventanas que se mueven y recuerdan su posición. Las ventanas son opacas y nunca pasan del tamaño de la pantalla: si no caben, se desplazan. Son de pergamino (`UiTheme.paper`): la letra va en tinta y los colores con significado usan su versión oscura (`UiTheme.on_paper`), con contraste de 4,5 o más. Se cierran con un sello de lacre, o con una rasgadura si eres del Velo (`SealButton`). La calidad de un objeto se ve por el color y por la forma de su marca: triángulo, rombo o estrella. La ventana de muerte va siempre encima de las demás, y el menú se coloca debajo de ella sin tocarla.
 
 **Abrir una ventana no para el juego:** los iconos se leen del disco en otro hilo (`IconStore`), porque con el disco en frío cada uno tarda unos 12 ms; el mapa grande solo lee y pinta los trozos que caben en su ventana, también en otro hilo; y una ventana cerrada no se rehace con cada mensaje del servidor.
 
 **Teclas por defecto** (todas se pueden cambiar en Opciones): WASD / flechas moverse (clic en el suelo para ir andando) · `Intro` chat · `B` Brecha · `I` bolsas · `C` personaje · `K` profesiones · `M` mapa · `P` habilidades · `L` diario · `N` talentos · `O` amigos · `Y` logros · `G` grupo · `Tab` siguiente objetivo · `Esc` cerrar ventana o menú · `F3` panel de depuración.
 
-**Design system:** colores, espaciados y tipografías son **tokens** en `ui/theme/tokens.json`, que se convierten en un `Theme` de Godot. Ningún marco escribe un color a mano. Las formas con tinta (barras, sellos, párpados, carteles) las dibuja `Ink`; los personajes y objetos son SVG de `client/assets/ui/hud/`. Para ver el HUD en los momentos difíciles de alcanzar: `res://dev/hud_review.tscn -- --mock --mute --shots=<carpeta>`. El tema de la raíz no atraviesa un `CanvasLayer`: `Hud` se lo da a cada marco y ventana.
+**Design system:** colores, espaciados y tipografías son **tokens** en `ui/theme/tokens.json`, que se convierten en un `Theme` de Godot. Ningún marco escribe un color a mano. Las formas con tinta (barras, sellos, párpados, carteles) las dibuja `Ink`; los personajes y objetos son SVG de `client/assets/ui/hud/`. Para ver el HUD en los momentos difíciles de alcanzar: `res://dev/hud_review.tscn -- --mock --mute --shots=<carpeta>` (con `windows` al final, solo las ventanas). El tema de la raíz no atraviesa un `CanvasLayer`: `Hud` se lo da a cada marco; las ventanas traen el suyo.
 
 ## Opciones del jugador
 Pantalla completa o ventana, escala del píxel (×1 a ×4, automática por defecto), escala de la interfaz, sonido (encendido o apagado), volumen general, de música, de efectos y de ambiente, clima (encendido o apagado), temblor de la cámara, pistas para empezar, teclas, idioma (solo español al principio). Se guardan en `user://settings.cfg`.
