@@ -1,10 +1,10 @@
 {
- "notes": "Cómo se dibuja cada terreno (client/cartoon/ground.gdshader). La clave es el code de terrain.json. El orden manda: el de más abajo en la lista tapa al de más arriba. kind: ground, water (solo los que se nadan), wall, liquid (lava, tinta, ácido), void, planks, tiles, furrows, spirit (vetas que brillan), ice o cobble (cantos sueltos). color: si falta, el de terrain.json. spot: manchas del segundo tono. edge: reborde y cara de los muros; si faltan, salen del color. straight: borde recto, hecho por alguien. face: de qué es el frente de un muro (bricks, boards o plain). details: qué se reparte por encima y con qué peso (tuft, flower, pebble, shell, crack, ripple, spark). density: detalles por casilla.",
+ "notes": "Cómo se dibuja cada terreno (client/cartoon/ground.gdshader). La clave es el code de terrain.json. El orden manda: el de más abajo en la lista tapa al de más arriba. kind: ground, water (solo los que se nadan), wall, liquid (lava, tinta, ácido), void, planks, tiles, furrows, spirit (vetas que brillan), ice o cobble (cantos sueltos). color: si falta, el de terrain.json. spot: manchas del segundo tono. edge: reborde y cara de los muros; si faltan, salen del color. glows: un liquid con luz propia, que no se apaga de noche. straight: borde recto, hecho por alguien. face: de qué es el frente de un muro (bricks, boards o plain). details: qué se reparte por encima y con qué peso (tuft, flower, pebble, shell, crack, ripple, spark). density: detalles por casilla.",
  "details_per_tile": 0.13,
  "terrains": {
   "void": {"kind": "void", "color": "120c1f", "spot": "7a6ab8", "edge": "05030a", "straight": true},
-  "lava": {"kind": "liquid", "color": "f2611f", "spot": "ffc93c", "edge": "b52a1c"},
-  "acid": {"kind": "liquid", "color": "9fce2e", "spot": "e2f56a", "edge": "5c8a1e"},
+  "lava": {"kind": "liquid", "color": "f2611f", "spot": "ffc93c", "edge": "b52a1c", "glows": true},
+  "acid": {"kind": "liquid", "color": "9fce2e", "spot": "e2f56a", "edge": "5c8a1e", "glows": true},
   "ink": {"kind": "liquid", "color": "29264a", "spot": "4d4a86", "edge": "15122b"},
   "water_deep": {"kind": "water", "color": "2f7fc4", "spot": "4c9fdd"},
   "water_shallow": {"kind": "water", "color": "4fb6e8", "spot": "8fdcf7"},

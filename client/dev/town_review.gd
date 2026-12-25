@@ -85,6 +85,7 @@ func _shoot(file: String, zoom: float, light: Color) -> void:
 	_camera.zoom = Vector2(zoom, zoom * WorldTilt.GROUND)
 	WorldTilt.look_from(_camera.position)
 	_night.color = light
+	_art.ground.set_light(light)
 	await get_tree().create_timer(1.0).timeout  # the lamps come on little by little
 	var start := Time.get_ticks_usec()
 	for i in MEASURED_FRAMES:

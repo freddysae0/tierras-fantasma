@@ -67,6 +67,21 @@ func test_every_terrain_has_its_colour_and_its_kind() -> void:
 		assert_ne(look["edge"], look["color"], "%s has a rim" % code)
 
 
+func test_the_lava_keeps_its_light_at_night() -> void:
+	assert_true(CartoonGround.look(_id("lava"))["glows"])
+	assert_false(CartoonGround.look(_id("ink"))["glows"])
+	assert_almost_eq(CartoonGround.palette().get_pixel(_id("lava"), 2).a, CartoonGround.GLOWS, 0.01)
+	assert_eq(CartoonGround.palette().get_pixel(_id("ink"), 2).a, 0.0)
+	var world := WorldView.new()
+	add_child_autofree(world)
+	var night := CanvasModulate.new()
+	night.color = Color(0.5, 0.25, 0.75)
+	world.add_child(night)
+	world.director.find_night()
+	world._process(0.016)
+	assert_eq(world.terrain_art.ground.material.get_shader_parameter("night"), Vector3(0.5, 0.25, 0.75))
+
+
 func test_only_what_you_swim_in_is_drawn_as_water() -> void:
 	for id: int in TerrainData.ids():
 		assert_eq(CartoonGround.look(id)["kind"] == CartoonGround.Kind.WATER, TerrainData.is_swim(id), TerrainData.code(id))
