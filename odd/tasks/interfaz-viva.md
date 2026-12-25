@@ -28,7 +28,8 @@ S8. «Kawaii, pero para adultos»: en los menús cada raza tiene su retrato, con
 - T7 | S6 | Saco y ficha de personaje · principal | hecho | commit: 98f0adc
 - T8 | S6 | Crear personaje y botón grande · subagente en su worktree | hecho | commit: 42ccf0f, 50d2956
 - T9 | S7 | Entrada, reinos, selección de personaje y diálogos de pergamino · principal | hecho | tests: `test_menu_screens.gd` | commit: a19ef3a
-- T10 | S8 | Retratos de las ocho razas y puerto de San Borondón · principal | hecho | tests: `test_portraits.gd`, `test_menu_screens.gd`
+- T10 | S8 | Retratos de las ocho razas y puerto de San Borondón · principal | hecho | tests: `test_portraits.gd`, `test_menu_screens.gd` | commit: d716223
+- T11 | S8 | Retratos en el marco de vida y maná, la ficha y el libro de Brechas · principal | hecho | tests: `test_characters_on_screen.gd`, `test_portraits.gd`
 
 ## Log
 L1. Petición original, palabra por palabra: "Monta el HUD".
@@ -55,3 +56,5 @@ L21. Crítica de la persona: "esto es un diseño para niños"; "El diseño se de
 L22. «Cara» no cambiaba nada en el muñeco. En el retrato son tres: tal cual, con arrugas y con pintura.
 L23. Batería completa (596 tests, 1 pendiente de antes): 595 pasan. Partida automática de la entrada al mundo, con ventana y sin ella: sin problemas. Una primera partida con ventana perdió tres clics; no se repitió, y la causa no está confirmada (quizá el ratón de verdad).
 L24. `test_the_map_opens_at_once_and_fills_in` falla a veces por el ruido del equipo: nueve medidas por turnos dan una mediana de 40 ms en 9aa95b1 y 37 ms en a19ef3a, con picos por encima de 50 en las dos.
+L25. Muestra del mundo (paso 2) enseñada. Decisión de la persona: "Por ahora vamos a dejarlos así, tal cual están. No vamos a usar este nuevo estilo"; el retrato va "en cualquier lugar donde enseñemos la cara del player en grande, incluido el widget de la vida y el maná. Pero el jugador en sí, el muñeco que estaremos moviendo, será este simplificado".
+L26. Batería completa (598 tests, 1 pendiente de antes): 597 pasan.

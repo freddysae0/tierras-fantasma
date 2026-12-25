@@ -50,3 +50,13 @@ func test_a_new_race_starts_with_its_own_look() -> void:
 		controller.set_race(int(race["race_id"]))
 		for slot in GameData.APPEARANCE_SLOTS:
 			assert_between(int(controller.appearance[slot]), 0, GameData.appearance_options(controller.race_id, slot) - 1, "%s: %s" % [race["code"], slot])
+
+
+## The highest knot and the tallest hair fit over the ring of the frame.
+func test_no_head_is_cut_in_the_frame_of_a_unit() -> void:
+	for race in GameData.races():
+		for hair in GameData.appearance_options(int(race["race_id"]), "hair_style"):
+			var figure: Sprite2D = autofree(PortraitArt.figure(int(race["race_id"]), {"hair_style": hair}, UnitPortrait.DIAMETER * UnitPortrait.PLAYER_TALL))
+			var top := (figure.offset.y - figure.texture.get_height() / 2.0 + figure.texture.get_image().get_used_rect().position.y) * figure.scale.y
+			var room := UnitPortrait.OUT + UnitPortrait.DIAMETER * (0.5 + UnitPortrait.PLAYER_DOWN)
+			assert_gte(top, -room, "%s, hair %d" % [race["code"], hair])

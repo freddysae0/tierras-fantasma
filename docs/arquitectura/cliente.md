@@ -170,8 +170,8 @@ Disposición tipo WoW, con arte propio. La idea es que **los márgenes están vi
 
 | Marco | Dónde | Qué enseña |
 |---|---|---|
-| Jugador | Arriba a la izquierda | Retrato con la cabeza por fuera del marco, nombre, nivel en su sello, salud y recurso. Con menos del 25 % de salud, suda; muerto, gris y con aureola |
-| Objetivo | A su derecha | El jugador, PNJ o criatura seleccionado (clic o `Tab`). De PNJ y criaturas, el retrato es su propio dibujo (`UnitPortrait`); la figura provisional, solo si no tienen arte. Va al revés que el nuestro. Las criaturas hostiles y neutrales dicen cómo lo llevan ("Tranquilo", "Mosqueado", "Se arrepiente de todo", "Criando malvas") |
+| Jugador | Arriba a la izquierda | Su retrato (`PortraitArt`, el de crear personaje), con la cabeza por fuera del marco y los ojos cerrados si ha muerto; nombre, nivel en su sello, salud y recurso. Con menos del 25 % de salud, suda; muerto, gris y con aureola |
+| Objetivo | A su derecha | El jugador, PNJ o criatura seleccionado (clic o `Tab`). De un jugador, su retrato; de PNJ y criaturas, su propio dibujo (`UnitPortrait`); la figura provisional, solo si no tienen arte. Va al revés que el nuestro. Las criaturas hostiles y neutrales dicen cómo lo llevan ("Tranquilo", "Mosqueado", "Se arrepiente de todo", "Criando malvas") |
 | Minimapa | Arriba a la derecha, redondo, con una serpiente marina enroscada | Terreno cercano, unidades a la vista con el color de su nombre (los jugadores, un rombo más grande; el resto, un punto), tu cadáver si eres ánima, y el nombre de la zona en su cartel |
 | Campana (`BellView`) | Bajo el minimapa | **Cuenta atrás a la campana.** Duerme; abre un ojo a los 30 minutos, se despierta a los 5 y grita al sonar |
 | Chat | Abajo a la izquierda | Pestañas General, Facción y Sistema; siempre líneas enteras; `Intro` para escribir; comandos `/f`, `/g`, `/s` |
