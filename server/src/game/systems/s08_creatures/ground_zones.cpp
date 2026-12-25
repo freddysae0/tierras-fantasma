@@ -10,6 +10,7 @@
 #include "game/core/contracts/s21_movement.hpp"
 #include "game/core/contracts/s21_visibility.hpp"
 #include "game/core/contracts/s22_terrain.hpp"
+#include "game/core/contracts/s25_dungeons.hpp"
 #include "game/world.hpp"
 
 #include <algorithm>
@@ -250,7 +251,14 @@ void GroundZones::hit(std::uint32_t id) {
         Player* player = world_.find_player(guid);
         if (!caster || !player || !zones_.contains(id)) return;
         float amount = static_cast<float>(std::uniform_int_distribution<std::uint32_t>(what.damage_min, what.damage_max)(rng_));
-        if (stats) amount += static_cast<float>(stats->max_health(*player)) * what.damage_pct / 100.0f;
+        if (stats && what.damage_pct > 0) {
+            float part = static_cast<float>(stats->max_health(*player)) * what.damage_pct / 100.0f;
+            // 05 puts damage_multiplier() on the whole hit; this part has its own (25, R14).
+            if (const auto* dungeons = world_.services().get<IDungeons>()) {
+                part *= dungeons->mechanic_multiplier(*caster) / dungeons->damage_multiplier(*caster);
+            }
+            amount += part;
+        }
         // 05 scales the damage of spells by itself (spell_damage_multiplier).
         if (what.spell_id == 0 && creatures && caster->guid().type() == GuidType::creature) {
             amount *= creatures->spell_damage_multiplier(static_cast<const Creature&>(*caster));

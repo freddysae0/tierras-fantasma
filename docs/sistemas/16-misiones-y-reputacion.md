@@ -78,7 +78,7 @@ R10. Al aceptar una misión que pide objetos, los que el personaje ya lleva cuen
 R11. Abandonar una misión la quita del diario, pone a cero sus contadores y destruye los objetos de misión que dio al aceptarla (marcados como tales); no devuelve nada más.
 
 **Progreso por tipo**
-R12. **Matar:** cuenta cuando muere una criatura de la plantilla indicada y el personaje tiene derecho a botín (la «etiqueta» de quién la atacó primero) o es de su grupo a 40 casillas o menos. Nunca por encima de la cantidad pedida.
+R12. **Matar:** cuenta cuando muere una criatura de la plantilla indicada y el personaje tiene derecho a botín (la «etiqueta» de quién la atacó primero) o es de su grupo, está vivo, en el mismo mapa y a 40 casillas o menos: los mismos que se reparten la experiencia (04, R17). Nunca por encima de la cantidad pedida.
 R13. **Recolectar:** cuenta los objetos de la plantilla en el inventario; si el personaje los vende o destruye, el contador baja. Los objetos de misión solo caen a quien tiene la misión activa y sin completar ese objetivo.
 R14. **Entregar:** se completa al hablar con el PNJ de destino teniendo el objeto; el objeto se retira del inventario en la misma transacción que da la recompensa.
 R15. **Explorar:** se completa cuando la posición del personaje, según el servidor, entra en el área del ancla (radio en casillas, por defecto 5).

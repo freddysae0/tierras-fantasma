@@ -176,7 +176,8 @@ TF_TEST(creatures_of_the_starting_settlements_stand_at_their_marks) {
         for (const auto& p : points) {
             const float d = std::hypot(p.position.x - start.x, p.position.y - start.y);
             if (creatures.info(p.entry)->npc_flags != 0 || d > 120.0f) continue;
-            TF_CHECK(!terrain.place_at(0, p.position.x, p.position.y));
+            const auto inside = terrain.place_at(0, p.position.x, p.position.y);
+            TF_CHECK(!inside || inside->kind == PoiKind::landmark);  // the places of the story do have their enemies
             if (d <= 80.0f) ++wild[p.entry <= 3 ? "to_kill" : "other"];
         }
         std::cout << "    race " << int(race) << ": " << wild["to_kill"] << " to kill, " << wild["other"] << " others\n";

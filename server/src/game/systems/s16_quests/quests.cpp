@@ -9,12 +9,12 @@
 #include "game/core/contracts/s10_inventory.hpp"
 #include "game/core/contracts/s11_money.hpp"
 #include "game/core/contracts/s12_loot.hpp"
-#include "game/core/contracts/s15_social.hpp"
 #include "game/core/contracts/s18_breaches.hpp"
 #include "game/core/contracts/s21_visibility.hpp"
 #include "game/core/contracts/s22_terrain.hpp"
 #include "game/core/game_events.hpp"
 #include "game/systems/s16_quests/reputation.hpp"
+#include "game/core/kill_credit.hpp"
 #include "game/world.hpp"
 
 #include <algorithm>
@@ -501,23 +501,8 @@ void QuestService::credit_kill(Player& player, std::uint32_t entry_id) {
 }
 
 void QuestService::on_creature_killed(const CreatureKilled& event) {
-    // R12: the player with the tag, plus the members of its group within 40 tiles.
-    const ObjectGuid credited = event.tapped_by.empty() ? event.killer : event.tapped_by;
-    Player* tapper = world_.find_player(credited);
-    if (!tapper) return;
-    std::vector<Player*> players{tapper};
-    if (auto* social = world_.services().get<ISocial>()) {
-        const Creature* corpse = world_.find_creature(event.creature);
-        const Position where = corpse ? corpse->position : tapper->position;
-        if (const auto group = social->group_id(*tapper); group != 0) {
-            for (const auto member_guid : social->group_members(group)) {
-                Player* member = world_.find_player(member_guid);
-                if (!member || member == tapper || member->position.map_id != where.map_id) continue;
-                if (centre_distance(member->position, where) <= settings_.group_kill_distance) players.push_back(member);
-            }
-        }
-    }
-    for (Player* player : players) credit_kill(*player, event.entry);
+    // R12: the same players who share its experience (04).
+    for (Player* player : kill_sharers(world_, event, settings_.group_kill_distance)) credit_kill(*player, event.entry);
 }
 
 void QuestService::on_region_discovered(const RegionDiscovered& event) {

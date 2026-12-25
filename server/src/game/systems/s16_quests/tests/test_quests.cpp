@@ -3,6 +3,8 @@
 #include "game/systems/s16_quests/tests/fakes.hpp"
 #include "tests/tf_test.hpp"
 
+#include <iostream>
+
 using namespace tf;
 using namespace tf::s16;
 using namespace tf::s16::test;
@@ -57,10 +59,14 @@ TF_TEST(s16_templates_join_the_files_of_their_folder) {
 }
 
 TF_TEST(s16_templates_real_content_loads_and_is_valid) {  // S10
-    QuestWorld qw("", /*real_content=*/true);
-    TF_CHECK(qw.tw.installed_ok());
+    // With every system: a quest is checked against the real creatures, items and places.
+    tf::test::TestWorld tw({"*"});
+    TF_CHECK(tw.installed_ok());
+    tw.tick();
+    const auto* quests = static_cast<QuestService*>(tw.world().services().get<IQuests>());
     int seal = 0, veil = 0;
-    for (const auto* quest : qw.quests().catalog().all()) {
+    for (const auto* quest : quests->catalog().all()) {
+        if (!quest->enabled) std::cout << "    quest " << quest->id << " is off\n";
         TF_CHECK(quest->enabled);
         TF_CHECK(!quest->title.empty());
         if (quest->side == Faction::seal) ++seal;
