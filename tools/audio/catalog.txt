@@ -1,0 +1,452 @@
+# Todos los efectos y fondos del juego. Lo leen catalog.py y audition.py.
+# Una línea por sonido: id | cuándo suena | segundos (orientación) | carácter
+# "+" delante del id: ya existe en effects.py o ambiences.py y se quiere mejorar.
+# "@bucle" al final: es un fondo que se repite sin corte.
+# Las secciones son "## familia | título": cada familia tiene su módulo en candidates/.
+
+## interfaz | Interfaz
++ui_click | Pulsar cualquier botón | 0.05 | seco, táctil, nada electrónico
+ui_hover | Pasar por encima de un botón importante | 0.04 | casi inaudible
+ui_tab | Cambiar de pestaña en una ventana | 0.1 | pergamino o madera
+ui_check | Marcar o desmarcar una casilla | 0.08 | pluma o pestillo
+ui_slider | Mover un control deslizante (cada paso) | 0.03 | tic mínimo
++ui_open | Abrir una ventana | 0.2 | cuero, madera o papel que se abre
++ui_close | Cerrar una ventana | 0.18 | el gesto contrario a abrir
++ui_error | No se puede hacer eso | 0.25 | grave y corto, sin castigar
++ui_message | Llega un susurro | 0.4 | dos notas que no asustan
+ui_mail | Llega una carta al buzón | 0.7 | sello de lacre y campanita
+ui_type | Teclear en el chat | 0.04 | pluma sobre pergamino
+login_ok | Entrar con la cuenta | 1.2 | portón que cede, acogedor
+enter_world | El personaje entra en el mundo | 2.5 | el Velo que se abre
+char_select | Elegir un personaje de la lista | 0.4 | peana de piedra
+char_create | Personaje creado | 1.6 | pluma, firma y sello
+faction_seal | Elegir una raza del Sello | 1.4 | campana y acero limpio
+faction_veil | Elegir una raza del Velo | 1.4 | tambor y aliento del Otro Mundo
+map_open | Abrir el mapa del mundo | 0.6 | mapa grande que se desenrolla
+map_close | Cerrar el mapa del mundo | 0.45 | mapa que se enrolla
++page | Pasar página en el libro de hechizos o misiones | 0.25 | papel grueso
++bag | Abrir la bolsa | 0.2 | tela o cuero y algo dentro
+bag_full | La bolsa está llena | 0.35 | tope blando
+item_pick | Coger un objeto con el ratón | 0.12 | roce ligero
+item_drop | Soltar un objeto en un hueco | 0.12 | se posa
+item_destroy | Destruir un objeto | 0.5 | se rompe y se deshace
+countdown_tick | Cuenta atrás de grupo o de duelo | 0.2 | golpe seco de madera
+countdown_go | Fin de la cuenta atrás | 0.7 | cuerno corto
+group_invite | Te invitan a un grupo o hermandad | 0.7 | llamada amistosa
+group_join | Alguien se une al grupo | 0.5 | sube
+group_leave | Alguien deja el grupo | 0.5 | baja
+ready_check | Pregunta si estáis listos | 0.9 | atención, sin alarma
+trade_open | Empieza un comercio con otro jugador | 0.5 | balanza
+trade_done | Comercio aceptado | 0.6 | apretón y monedas
+
+## recompensas | Botín, misiones y progresión
++loot_open | Abrir el botín | 0.3 | tela y hebilla
++loot_item | Recoger un objeto común | 0.12 | corto, satisfactorio
+loot_uncommon | Aparece un objeto poco común | 0.6 | una chispa
++loot_rare | Aparece un objeto raro | 1.1 | brillo que sube
+loot_epic | Aparece un objeto épico | 2.0 | se para el mundo un momento
++money | Recibir monedas | 0.45 | plata de verdad, varias monedas
+money_spend | Pagar | 0.35 | monedas que se van
++quest_accept | Aceptar una misión | 0.8 | pergamino y laúd
++quest_progress | Avanza un objetivo | 0.4 | pequeño paso adelante
++quest_ready | Objetivos completos | 0.8 | ve a cobrar
++quest_done | Entregar la misión | 1.6 | premio, cálido
++quest_fail | Misión fallida | 1.0 | cae sin drama
+xp_gain | Ganar experiencia | 0.3 | casi un suspiro
++level_up | Subir de nivel | 3.0 | el gran momento del juego, tema del Velo
+talent_learn | Gastar un punto de talento | 0.9 | runa que encaja
+spell_learn | Aprender un hechizo del instructor | 1.1 | página que se enciende
++achievement | Logro conseguido | 1.6 | orgullo, distinto a misión
+reputation_up | Sube la reputación | 0.9 | reconocimiento sobrio
+zone_discover | Descubrir un lugar | 2.0 | asombro, aire abierto
+equip_cloth | Ponerse tela | 0.3 | tela
+equip_leather | Ponerse cuero | 0.35 | cuero y hebilla
+equip_mail | Ponerse malla | 0.4 | anillas
+equip_plate | Ponerse placas | 0.5 | acero que encaja
+equip_weapon | Empuñar un arma | 0.4 | sale de la vaina
+equip_jewel | Ponerse anillo o amuleto | 0.35 | pequeño y brillante
+unequip | Quitarse una pieza | 0.3 | neutro
+item_broken | Se rompe una pieza por desgaste | 0.6 | metal que cede
+repair | Reparar en el herrero | 0.9 | martillo y acabado
+drink_potion | Beber una poción | 0.8 | corcho, tragos y brillo
+eat | Comer | 1.0 | pan y mordiscos
+drink | Beber agua o vino | 1.0 | tragos y jarra
+bandage | Vendarse | 1.2 | tela que se rasga y aprieta
+scroll_use | Usar un pergamino | 0.9 | se consume al leerlo
+
+## movimiento | Pasos, movimiento y puertas
++step_grass | Paso en hierba | 0.2 | blando
++step_dirt | Paso en tierra | 0.2 | seco
++step_sand | Paso en arena | 0.2 | granulado
++step_stone | Paso en piedra | 0.2 | duro, con tacón
++step_wood | Paso en madera | 0.2 | hueco
++step_snow | Paso en nieve | 0.25 | cruje
++step_mud | Paso en barro | 0.25 | chupa
++step_water | Paso vadeando agua | 0.3 | chapoteo pequeño
++step_metal | Paso en latón (Reloj de Mayda) | 0.25 | timbre corto
++step_flesh | Paso en carne (Jasconius) | 0.25 | húmedo y blando
+step_leaves | Paso en hojas secas | 0.25 | cruje fino
+step_bone | Paso en huesos | 0.25 | chasquidos
+step_ice | Paso en hielo | 0.2 | duro y agudo
+step_parchment | Paso en pergamino (Scriptorium) | 0.2 | papel grueso
++splash | Entrar al agua | 0.5 | zambullida
+swim | Brazada nadando | 0.6 | agua que se aparta
+swim_out | Salir del agua | 0.6 | escurre
+mount_horse | Montar en un caballo | 1.2 | silla y resoplido
+mount_off | Desmontar | 0.7 | caída de botas
+hoof_step | Pisada de la montura al trote | 0.25 | casco
+wolf_mount_step | Pisada del lobo de monta | 0.22 | zarpa pesada
++gallop | Salir de viaje en las postas | 1.8 | galope que se aleja
++teleport | Teletransporte | 1.1 | plegarse y aparecer
+hearth_cast | Volver a la posada (canalizar) | 2.5 | hogar que llama
+dungeon_enter | Entrar en una mazmorra | 2.2 | el aire cambia
+dungeon_exit | Salir de una mazmorra | 1.6 | aire libre
++door_open | Entrar en un edificio | 0.8 | pestillo y bisagra
++door_close | Salir de un edificio | 0.6 | cierra bien
++door_heavy | Puerta de mazmorra | 2.0 | piedra enorme
+door_seal | Se sella la sala de un jefe | 1.6 | no hay vuelta atrás
+door_locked | Puerta cerrada | 0.4 | no cede
+lock_open | Abrir una cerradura | 0.5 | ganzúa y clac
+lever | Palanca | 0.6 | mecanismo
+stairs | Subir o bajar una escala | 0.8 | peldaños
+
+## oficios | Oficios y objetos del mundo
++gather_ore | Picar una veta | 1.0 | pico en roca
+gather_ore_done | La veta suelta el mineral | 0.7 | trozos que caen
++gather_herb | Coger una hierba | 0.4 | tallo que se corta
+gather_skin | Desollar | 0.8 | cuchillo y piel, sin recrearse
+gather_empty | El recurso se agota | 0.6 | se viene abajo
+fish_cast | Lanzar el sedal | 0.9 | caña y plop
+fish_bite | Pica un pez | 0.5 | aviso claro
+fish_catch | Sacar el pez | 0.9 | coletazos
++craft | Fabricar (genérico) | 0.9 | manos trabajando
+craft_smith | Herrería: martillo en el yunque | 1.2 | acero al rojo
+craft_quench | Herrería: templar en agua | 1.4 | siseo
+craft_alchemy | Alquimia: mezclar | 1.4 | burbujas y vidrio
+craft_leather | Marroquinería: coser cuero | 1.0 | aguja y cuero
+craft_tailor | Sastrería: telar y tijera | 1.1 | lanzadera
+craft_jewel | Joyería: tallar una gema | 1.0 | lima fina
+craft_scribe | Escribanía: escribir | 1.2 | pluma y arena
+craft_engineer | Ingeniería: montar un mecanismo | 1.1 | trinquete y muelle
+craft_cook | Cocina: sartén | 1.4 | chisporroteo
+craft_done | Pieza terminada | 0.8 | bien hecho
+craft_fail | Sale mal | 0.7 | se estropea
+craft_skill_up | Sube el oficio | 0.8 | pequeño orgullo
+smelt | Fundir en el horno | 1.6 | fuego y metal que corre
+chest_open | Abrir un cofre | 0.9 | bisagra y expectación
+chest_close | Cerrar un cofre | 0.5 | tapa
+barrel_break | Romper un barril o caja | 0.7 | madera que salta
+well | Sacar agua del pozo | 1.5 | polea y cubo
+mailbox | Abrir el buzón | 0.5 | chapa y papel
+sign_read | Leer un cartel o tablón | 0.4 | madera y papel
+training_dummy | Golpear el muñeco de prácticas | 0.3 | paja y palo
+shrine_touch | Tocar un altar | 1.4 | piedra que responde
+gravestone | Reclamar el cuerpo en una tumba | 1.5 | tierra y aliento
+trap_set | Una trampa del suelo se arma | 0.5 | clac de muelle
+trap_fire | Una trampa salta | 0.5 | acero que cierra
+canary | Canario de la mina: hay gas | 0.8 | trino nervioso
+
+## armas | Combate físico
++swing | Golpe al aire (arma media) | 0.25 | aire cortado
+swing_dagger | Golpe al aire con daga | 0.15 | fino y rápido
+swing_heavy | Golpe al aire con arma a dos manos | 0.4 | peso
+swing_staff | Golpe al aire con bastón | 0.3 | madera y aire
+swing_fist | Puñetazo al aire | 0.15 | manga y aire
++hit_flesh | Golpe en carne | 0.25 | cuerpo
+hit_slash | Corte de espada o hacha | 0.3 | filo
+hit_stab | Puñalada | 0.2 | entra
++hit_blunt | Golpe de maza | 0.3 | contundente
+hit_fist | Puñetazo o patada | 0.2 | seco
+hit_claw | Garra o mordisco de criatura | 0.3 | desgarro
++hit_armor | Golpe en armadura | 0.3 | chapa
+hit_stone | Golpe a una criatura de piedra | 0.35 | esquirla
+hit_wood | Golpe a madera o muñeco | 0.25 | tablón
+hit_bone | Golpe a un esqueleto | 0.25 | hueso
+hit_ghost | Golpe a un ser sin cuerpo | 0.45 | atraviesa
++hit_crit | Golpe crítico | 0.5 | se tiene que notar
++parry | Parada con el arma | 0.4 | acero con acero
++block | Bloqueo con escudo | 0.35 | escudo
+dodge | Esquivar | 0.25 | tela y aire
+miss | Fallar | 0.25 | nada donde había algo
++arrow_shot | Disparo de arco | 0.35 | cuerda y salida
+crossbow_shot | Disparo de ballesta | 0.35 | nuez y golpe
++arrow_hit | Flecha que se clava | 0.25 | thunk
+arrow_miss | Flecha que se clava en el suelo | 0.35 | vibra
+weapon_draw | Desenvainar al entrar en combate | 0.5 | acero
+weapon_sheathe | Envainar al salir de combate | 0.45 | descanso
+combat_enter | Entras en combate | 0.7 | aviso bajo, tensión
+combat_leave | Sales de combate | 0.8 | se suelta el aire
+low_health | Vida baja | 0.9 | latido
+knockdown | Derribo | 0.5 | cae al suelo
+body_fall | Un cuerpo cae al morir | 0.6 | peso y ropa
+duel_win | Ganas un duelo | 1.3 | breve honor
+
+## magia | Escuelas de magia y efectos de estado
++physical_cast | Preparar un golpe especial | 0.7 | tensar
++physical_go | Soltar un golpe especial | 0.3 | descarga de fuerza
++holy_cast | Sagrado: canalizar | 1.6 | luz de vidriera
++holy_go | Sagrado: soltar | 0.8 | destello
++holy_hit | Sagrado: impacto | 0.8 | campana que juzga
++fire_cast | Fuego: canalizar | 1.6 | llama que crece
++fire_go | Fuego: soltar | 0.55 | bola que sale
++fire_hit | Fuego: impacto | 0.8 | explosión contenida
++nature_cast | Naturaleza: canalizar | 1.6 | savia y hojas
++nature_go | Naturaleza: soltar | 0.5 | ráfaga verde
++nature_hit | Naturaleza: impacto | 0.4 | ramas y tierra
++frost_cast | Escarcha: canalizar | 1.6 | aire que se congela
++frost_go | Escarcha: soltar | 0.45 | esquirla que vuela
++frost_hit | Escarcha: impacto | 0.5 | hielo que revienta
++shadow_cast | Sombra: canalizar | 1.6 | susurros sin palabras
++shadow_go | Sombra: soltar | 0.6 | algo que se escapa
++shadow_hit | Sombra: impacto | 0.7 | se hunde
++arcane_cast | Velo: canalizar | 1.6 | realidad que vibra
++arcane_go | Velo: soltar | 0.4 | pliegue
++arcane_hit | Velo: impacto | 0.5 | se rasga
+cast_fail | Se corta el hechizo | 0.4 | se apaga
+cast_interrupt | Te interrumpen | 0.5 | cristal que se ahoga
++heal | Recibir una cura | 0.9 | alivio
+heal_big | Cura grande | 1.4 | marea cálida
+heal_tick | Cura poco a poco | 0.35 | gota
+buff_on | Recibir un beneficio | 0.7 | sube y arropa
+debuff_on | Recibir un perjuicio | 0.7 | baja y pesa
+aura_off | Se acaba un efecto | 0.4 | se desvanece
+shield_on | Escudo mágico puesto | 0.8 | cúpula
+shield_break | Escudo mágico roto | 0.6 | cristal
+dot_bleed | Daño de sangrado | 0.25 | gota densa
+dot_poison | Daño de veneno | 0.3 | burbuja ácida
+dot_burn | Daño de quemadura | 0.3 | chasquido de brasa
+stun | Aturdido | 0.8 | campanazo en la cabeza
+root | Enraizado | 0.7 | raíces que agarran
+slow | Ralentizado | 0.6 | melaza
+silence | Silenciado | 0.7 | se come el sonido
+fear | Aterrado | 1.0 | corazón y susurro
+sleep | Dormido | 1.0 | nana de tres notas
++resurrect | Volver a la vida | 1.8 | primer aliento
++own_death | Tu personaje muere | 2.5 | campana y silencio
+spirit_release | Soltar el alma y ser fantasma | 1.8 | te despegas
+
+## clases_a | Firmas de clase: guerrero, paladín, cazador, pícaro y monje
+warrior_shout | Guerrero: gritos de mesnada | 1.0 | garganta y escudo
+warrior_charge | Guerrero: carga | 0.8 | pisadas y choque
+warrior_whirl | Guerrero: segar y baile de hierro | 0.8 | acero en círculo
+warrior_slam | Guerrero: golpe atronador | 0.8 | el suelo tiembla
+warrior_execute | Guerrero: remate | 0.6 | definitivo
+warrior_banner | Guerrero: estandarte clavado | 1.1 | asta en tierra y tela
+paladin_hammer | Paladín: martillo de la orden | 0.8 | bronce que vuela
+paladin_judgement | Paladín: juicio y sentencia | 0.9 | mazo y campana
+paladin_shield | Paladín: escudo de fe | 1.0 | puerta de luz
+paladin_consecrate | Paladín: suelo consagrado | 1.4 | brasas de altar
+paladin_aura | Paladín: aura de la orden | 1.2 | coro breve
+hunter_aim | Cazador: tiro preparado | 0.9 | cuerda que cruje
+hunter_shot | Cazador: disparo certero | 0.5 | flecha con intención
+hunter_volley | Cazador: lluvia de virotes | 1.5 | muchas flechas
+hunter_trap | Cazador: cepo | 0.6 | dientes de hierro
+hunter_net | Cazador: red de caza | 0.7 | cuerda que envuelve
+hunter_mark | Cazador: marca del montero | 0.7 | silbido de caza
+hunter_feign | Cazador: hacerse el muerto | 0.8 | se desploma
+rogue_stealth | Pícaro: entrar en sigilo | 0.8 | desaparece
+rogue_unstealth | Pícaro: salir del sigilo | 0.4 | aparece
+rogue_backstab | Pícaro: puñalada trasera | 0.45 | por donde no miras
+rogue_poison | Pícaro: hoja untada | 0.8 | líquido y filo
+rogue_blind | Pícaro: polvo cegador | 0.6 | puñado de tierra
+rogue_knives | Pícaro: abanico de cuchillos | 0.7 | muchas hojas
+rogue_steal | Pícaro: registrar los bolsillos | 0.5 | dedos y monedas
+monk_palm | Monje: golpe de palma | 0.4 | seco, con aire
+monk_flurry | Monje: quinientos golpes | 1.0 | ráfaga
+monk_kick | Monje: patada voladora | 0.6 | tela y choque
+monk_bell | Monje: palma de campana | 1.6 | cuerpo de bronce
+monk_stone | Monje: montaña sentada | 0.9 | se vuelve piedra
+monk_breath | Monje: respiración del claustro | 1.5 | exhala
+
+## clases_b | Firmas de clase: sacerdote, chamán, mago, brujo y druida
+priest_prayer | Sacerdote: plegaria de alivio | 1.3 | voz y vela
+priest_ward | Sacerdote: palabra de amparo | 0.9 | te cubre
+priest_scream | Sacerdote: grito psíquico | 1.0 | dentro de la cabeza
+priest_chains | Sacerdote: cadenas de luz | 0.8 | eslabones que cantan
+priest_torment | Sacerdote: tormento | 0.9 | culpa
+priest_wrath | Sacerdote: día de cólera | 1.8 | el cielo se abre
+shaman_totem | Chamán: clavar un tótem | 0.9 | madera tallada y zumbido
+shaman_lightning | Chamán: cadena de truenos | 1.0 | salta de uno a otro
+shaman_quake | Chamán: temblor | 1.3 | tierra que ruge
+shaman_spring | Chamán: agua de manantial | 1.2 | agua que cura
+shaman_wind | Chamán: forma de viento | 1.0 | te vuelves aire
+shaman_ancestors | Chamán: que hablen los antepasados | 1.8 | voces de humo
+mage_firebreath | Mago: aliento de dragón | 1.1 | lengua de fuego
+mage_nova | Mago: anillo de escarcha | 0.9 | círculo que cruje
+mage_hare | Mago: encantamiento de liebre | 0.7 | puf con guasa
+mage_iceblock | Mago: bloque de hielo | 0.9 | encerrado
+mage_counter | Mago: contrahechizo | 0.5 | página arrancada
+mage_ink | Mago: pared de tinta | 1.0 | tinta que sube
+mage_blink | Mago: salir del texto | 0.5 | salto corto
+mage_comet | Mago: el cometa de 1347 | 2.2 | cae el cielo
+warlock_curse | Brujo: maldiciones | 0.9 | palabra al revés
+warlock_drain | Brujo: drenar vida | 1.6 | sorber
+warlock_fear | Brujo: aullido del terror | 1.2 | jauría lejana
+warlock_plague | Brujo: peste negra | 1.4 | moscas y tos
+warlock_pact | Brujo: pacto de sangre | 1.0 | firma que quema
+warlock_summon | Brujo: invocar al ayudante | 1.8 | sale del pozo
+warlock_harvest | Brujo: la cosecha | 1.4 | guadaña y almas
+druid_roots | Druida: raíces | 0.9 | madera viva
+druid_thorn | Druida: espina | 0.4 | astilla que vuela
+druid_moon | Druida: luz de luna | 1.2 | plata fría
+druid_wasps | Druida: enjambre de avispas | 1.3 | zumbido que ataca
+druid_bear | Druida: oso por dentro | 1.2 | cuerpo que cambia
+druid_cyclone | Druida: ciclón | 1.4 | remolino
+druid_bloom | Druida: primavera y brotes | 1.2 | todo florece
+
+## bestias | Criaturas: animales
+# De cada animal salen cuatro: alert (te ve), attack (ataca), hurt (le duele) y death (muere).
+!wolf | Lobo | 1 | gruñido, dentellada; el blanco es más grave
+!dog | Perro negro | 1 | mastín del infierno, más hueco que el lobo
+!fox | Zorro | 1 | gañido agudo y seco
+!bear | Oso | 1 | pecho enorme
+!boar | Jabalí | 1 | gruñido y chillido
+!deer | Ciervo | 1 | berrea y bufido
+!goat | Cabra montés | 1 | balido áspero
+!hare | Liebre | 1 | chillido mínimo
+!rat | Rata de la peste | 1 | chirridos
+!bat | Murciélago | 1 | chasquidos y alas
+!crow | Cuervo | 1 | graznido
+!snake | Serpiente | 1 | siseo
+!spider | Araña gigante | 1 | patas y quelíceros
+!crab | Cangrejo | 1 | caparazón y pinzas
+!moth | Polilla de pergamino | 1 | alas de papel
+!horse | Caballo | 1 | relincho y resoplido
+
+## monstruos | Criaturas: monstruos, espíritus y gente
+!highwayman | Bandido y soldado | 1 | hombre, sin palabras
+!cultist | Cultista | 1 | hombre que reza mal
+!draugr | Ahogado y draugr | 1 | garganta con agua
+!skeleton | Esqueleto y danzante | 1 | huesos sin voz
+!wraith | Aparecido | 1 | lamento frío
+!wisp | Fuego fatuo | 1 | campanillas que mienten
+!kobold | Trasgo y cobold | 1 | cháchara chillona
+!imp | Diablillo del brujo | 1 | risa pequeña
+!selkie | Selkie | 1 | foca que casi canta
+!pooka | Púca | 1 | caballo que se ríe
+!nuckelavee | Nuckelavee | 1 | caballo y jinete sin piel
+!horror | Horror del Velo | 1 | nada que exista
+!basilisk | Basilisco | 1 | reptil y piedra
+!lindworm | Cuélebre | 1 | serpiente enorme con alas
+!wyvern | Guiverno | 1 | chillido de ave enorme
+!giant | Gigante de piedra | 1 | rocas que hablan
+!kraken | Kraken | 1 | lo profundo
+!automaton | Autómata de cuerda | 1 | muelles y engranajes
+!ink | Letra suelta y copista de tinta | 1 | tinta que burbujea
+
+## voces | Voces de los jugadores y PNJ
+# De cada raza salen cuatro, en hombre y en mujer dentro de la misma prueba: attack, hurt, death y laugh.
+?human | Humano | 1 | neutra
+?dwarf | Enano | 1 | pecho ancho
+?elf | Elfo | 1 | aire y elegancia
+?gnome | Gnomo | 1 | pequeña y viva
+?orc | Orco | 1 | grave y áspera
+?troll | Troll | 1 | lenta, de cueva
+?goblin | Goblin | 1 | nasal
+?undead | No muerto | 1 | seca, sin aire
+npc_hello | Hablar con un PNJ | 0.4 | murmullo amable, sin palabras
+npc_bye | Despedirse de un PNJ | 0.35 | murmullo que baja
+npc_shop | Abrir una tienda | 0.6 | mostrador
+npc_mourner | Hablar con la Plañidera | 1.2 | llanto contenido
+crowd_cheer | La gente celebra | 2.0 | plaza
+crowd_gasp | La gente se asusta | 0.9 | respiración de muchos
+
+## jefes | Jefes y mazmorras
++boss_start | Empieza un jefe | 2.5 | trompas y tambor
++boss_phase | El jefe cambia de fase | 1.2 | empeora
+boss_death | Cae un jefe | 3.0 | se derrumba y se abre el aire
+boss_enrage | El jefe se enfurece | 1.5 | último aviso
+boss_reset | El jefe vuelve a empezar | 1.2 | se aleja
++danger | Zona peligrosa en el suelo | 0.6 | SAL DE AHÍ, siempre se oye
++danger_hit | La zona golpea | 0.8 | impacto
+danger_safe | Aparece una zona segura | 0.7 | lo contrario de peligro
+ship_bell | Nao: campana de guardia | 1.8 | bronce mojado
+ship_vomit | Nao: el Contramaestre escupe | 1.0 | ron y agua podrida
+ship_rats | Nao: el coro de las Tres Ratas | 1.2 | tres chillidos en acorde
+ship_wheel | Nao: golpe de timón, el barco se inclina | 1.8 | casco que gime
+mine_inhale | Veta: la mina aspira | 2.2 | busca un nicho
+mine_exhale | Veta: la mina sopla | 2.0 | vendaval de mina
+mine_gas | Veta: explota una bolsa de grisú | 1.2 | fogonazo hueco
+mine_queen | Veta: orden de la Reina Cobalto | 1.0 | cobalto que canta
+scribe_scrape | Scriptorium: raspar el mapa | 1.0 | cuchilla en pergamino
+scribe_ink | Scriptorium: revienta un tintero | 0.8 | tinta
+scribe_draw | Scriptorium: se dibuja suelo nuevo | 1.0 | pluma enorme
+whale_beat | Jasconius: latido del corazón | 1.4 | un músculo como una casa
+whale_tide | Jasconius: sube la marea | 2.2 | agua dentro de carne
+whale_song | Jasconius: canto de la ballena | 3.5 | tristeza inmensa
+whale_barnacle | Jasconius: el Percebe Rey se cierra | 0.9 | placas de cal
+dance_step | Danza: marca el compás | 0.5 | hueso y tablado
+dance_rebec | Danza: rabel de Guillem | 1.8 | tres notas que no paran
+dance_petard | Danza: petardo del Cabezudo | 0.8 | feria
+dance_tarasca | Danza: rugido de la Tarasca | 1.6 | cartón, ruedas y fuelle
+dance_scythe | Danza: la guadaña de la Muerte | 1.1 | un corte lento
+clock_tick | Reloj: el tic del suelo | 0.4 | engranaje gigante
+clock_strike | Reloj: una campanada | 2.5 | te cae encima
+clock_rooster | Reloj: canto del Gallo de Bronce | 1.6 | gallo de metal
+clock_rewind | Reloj: el Relojero da marcha atrás | 1.6 | el tiempo al revés
+clock_egg | Reloj: el huevo de cuerda se agota | 1.5 | tic, tic, clac
+city_plate | Séptima: mesa servida | 0.7 | plata y loza
+city_sermon | Séptima: sermón de un Mitrado | 1.8 | murmullo que aplasta
+city_forget | Séptima: el Obispo olvida | 1.6 | nota que se borra
+heart_scratch | Corazón: se raspa un nombre | 1.0 | borrar a alguien
+heart_names | Corazón: llaman los Nombres Perdidos | 2.2 | muchas voces sin letra
+heart_tear | Corazón: Violante suelta la costura | 2.4 | el mundo se descose
+heart_close | Corazón: se cierra el Velo | 3.0 | fin de la historia
+heart_open | Corazón: se queda abierto el Velo | 3.0 | el otro final
+
+## brechas | Brechas y mundo vivo
++bell_big | Campana de la batalla (00, 06, 12 y 18 h) | 5.0 | toda la isla la oye
++bell_small | Campana de pueblo | 2.0 | da la hora
+breach_warning | Quedan minutos para la batalla | 1.8 | cuerno lejano
+breach_join | Te apuntas a una Brecha | 1.0 | juramento
+breach_open | La Brecha se ensancha | 2.8 | tela del mundo que se rasga
+breach_seal | La Brecha se sella | 2.8 | sutura y silencio
+breach_siege | Máquina de asedio que dispara | 1.4 | catapulta o bombarda
+battle_won | Tu bando gana la batalla | 2.6 | alivio y orgullo
+battle_lost | Tu bando pierde la batalla | 2.4 | se repliega
+chronicle | Llega la crónica de la batalla | 1.2 | pluma y pregonero
+day_break | Amanece | 2.0 | gallo lejano y luz
+night_fall | Anochece | 2.0 | último pájaro
++thunder | Trueno | 4.0 | cerca y lejos
+gust | Ráfaga de viento suelta | 2.0 | pasa de largo
+gull | Gaviota suelta | 0.9 | costa
+owl | Búho suelto | 1.2 | noche
+songbird | Pájaro suelto | 0.9 | bosque de día
+frog | Rana suelta | 0.5 | marisma
+cicada | Cigarra suelta | 1.5 | estepa con calor
+wolf_far | Lobo que aúlla a lo lejos | 3.0 | noche de montaña
+whisper | Susurro del Otro Mundo | 1.8 | cerca de una Brecha
+wood_creak | Madera que cruje | 1.0 | bosque y barco
+stone_drip | Gota en una cueva | 0.7 | con eco
+
+## ambientes | Fondos en bucle
++field_day | Campo de día | 24 | brisa, pájaros sueltos @bucle
++forest_day | Bosque de día | 24 | hojas y pájaros @bucle
++night | Noche | 24 | grillos @bucle
++sea | Costa | 24 | olas @bucle
++marsh | Marisma | 24 | ranas, agua quieta @bucle
++desert | Desierto | 24 | arena que corre @bucle
++wind | Páramo | 24 | viento medio @bucle
++wind_cold | Montaña y nieve | 24 | viento agudo @bucle
++rift | Tierras Rasgadas | 24 | el Otro Mundo respira @bucle
++rain | Lluvia | 20 | constante @bucle
++storm | Tormenta | 20 | lluvia fuerte @bucle
++city | Ciudad del Sello | 24 | plaza, martillos lejanos @bucle
+city_veil | Ciudad del Velo | 24 | tambores lejanos, fuegos @bucle
++tavern | Posada | 20 | gente, jarras, hogar @bucle
++cave | Cueva y mina | 24 | goteo @bucle
++ship | La Nao sin Tripulación | 24 | casco y temporal @bucle
+scriptorium | El Scriptorium Sumergido | 24 | mar por fuera, plumas @bucle
++whale | El Vientre de Jasconius | 24 | dentro de un ser vivo @bucle
+ossuary | La Danza Macabra | 24 | iglesia abierta, noche @bucle
++clockwork | El Reloj de Mayda | 24 | maquinaria inmensa @bucle
+cathedral | La Séptima Ciudad | 24 | nave vacía, velas @bucle
+veil_heart | El Corazón del Velo | 24 | dos mundos a la vez @bucle
+ghost_world | Siendo fantasma | 24 | el mundo desde el otro lado @bucle
++fire | Hoguera o cocina | 12 | crepita @bucle
++forge | Fragua | 12 | fuelle @bucle
++water | Fuente | 12 | agua que corre @bucle
++veil | Una Brecha de cerca | 12 | te llama @bucle
+river | Río cercano | 12 | corriente @bucle
+waterfall | Cascada | 12 | caída constante @bucle
+torch | Antorcha | 8 | llama pequeña @bucle
