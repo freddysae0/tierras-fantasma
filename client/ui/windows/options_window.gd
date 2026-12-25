@@ -4,10 +4,15 @@ extends GameWindow
 ## Saved in user://settings.cfg and applied at once.
 
 const ACTIONS: Array[String] = ["move_up", "move_down", "move_left", "move_right", "open_battle",
-	"open_bags", "open_character", "open_map", "open_spellbook", "open_quest_log", "target_next", "toggle_debug_overlay"]
+	"open_bags", "open_character", "open_map", "open_spellbook", "open_quest_log", "open_talents", "open_friends",
+	"open_professions", "open_achievements", "open_group", "target_next", "toggle_debug_overlay"]
 
 var _waiting_action := ""
 var _key_buttons := {}
+var _checks := {}  # key of the option -> its CheckBox
+
+## An option of yes or no has changed.
+signal toggled(option: String)
 
 
 func _init() -> void:
@@ -22,6 +27,15 @@ func _ready() -> void:
 	fullscreen.button_pressed = Settings.get_value("video", "fullscreen")
 	fullscreen.toggled.connect(func(on: bool) -> void: _save_option("video", "fullscreen", on))
 	body.add_child(fullscreen)
+	for option in [["OPTIONS_SCREEN_SHAKE", "video", "screen_shake"], ["OPTIONS_HINTS", "ui", "hints"]]:
+		var check := CheckBox.new()
+		check.text = option[0]
+		check.button_pressed = Settings.get_value(option[1], option[2])
+		check.toggled.connect(func(on: bool) -> void:
+			_save_option(option[1], option[2], on)
+			toggled.emit(option[2]))
+		body.add_child(check)
+		_checks[option[2]] = check
 	for pair in [["OPTIONS_VOLUME_MASTER", "master"], ["OPTIONS_VOLUME_MUSIC", "music"], ["OPTIONS_VOLUME_SFX", "sfx"]]:
 		var row := UiKit.hbox()
 		var l := UiKit.label(pair[0])
@@ -37,13 +51,18 @@ func _ready() -> void:
 		row.add_child(slider)
 		body.add_child(row)
 	var keys := GridContainer.new()
-	keys.columns = 2
+	keys.columns = 4
 	for action in ACTIONS:
 		keys.add_child(UiKit.label("KEY_" + action.to_upper()))
 		var b := UiKit.dynamic_button(_key_name(action), _start_rebind.bind(action))
 		_key_buttons[action] = b
 		keys.add_child(b)
 	body.add_child(keys)
+
+
+## The hints can also be turned off from their own panel.
+func _on_open() -> void:
+	(_checks["hints"] as CheckBox).set_pressed_no_signal(Settings.get_value("ui", "hints"))
 
 
 func _start_rebind(action: String) -> void:

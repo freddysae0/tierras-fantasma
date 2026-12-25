@@ -16,9 +16,12 @@ const DEFAULTS := {
 	"video": {
 		"fullscreen": false,
 		"pixel_scale": 0,  # 0 = automatic (largest integer scale that fits)
+		"screen_shake": true,  # softly, on big blows
 	},
 	"ui": {
 		"scale": 1.0,
+		"hints": true,
+		"hints_seen": "",  # the ones already done, "move,talk"
 	},
 	"audio": {
 		"master": 1.0,
@@ -36,6 +39,11 @@ const DEFAULTS := {
 		"open_map": KEY_M,
 		"open_spellbook": KEY_P,
 		"open_quest_log": KEY_L,
+		"open_talents": KEY_N,
+		"open_friends": KEY_O,
+		"open_professions": KEY_K,
+		"open_achievements": KEY_Y,
+		"open_group": KEY_G,
 		"target_next": KEY_TAB,
 		"toggle_debug_overlay": KEY_F3,
 	},
