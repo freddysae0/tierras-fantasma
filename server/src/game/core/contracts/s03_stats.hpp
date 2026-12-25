@@ -114,6 +114,9 @@ public:
 
     // Ventaja (rogue) or Temple (monk): points kept on the character (R14).
     virtual SecondaryPower secondary_power_type(const Entity& /*unit*/) const { return SecondaryPower::none; }
+    // What the costs in % of the spells are a part of: the mana of the class and
+    // level, without Intellect or gear. The other powers, the maximum.
+    virtual std::uint32_t base_power(const Entity& unit) const { return max_power(unit); }
     virtual std::uint32_t secondary_power(const Entity& /*unit*/) const { return 0; }
     virtual std::int32_t modify_secondary_power(Entity& /*unit*/, std::int32_t /*delta*/) { return 0; }
 

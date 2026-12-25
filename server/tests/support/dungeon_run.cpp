@@ -29,6 +29,7 @@
 #include <optional>
 #include <random>
 #include <stdexcept>
+#include <tuple>
 
 namespace tf::test {
 
@@ -49,6 +50,7 @@ constexpr std::uint32_t kGcdMs = 1500;
 
 enum class Use {
     attack,       // whenever it can
+    on_the_move,  // only while walking: it costs more than what one casts standing
     keep_on,      // on the target, again every `value` seconds
     buff,         // on oneself, while the aura is not there
     cooldown,     // in combat, whenever it can
@@ -74,11 +76,11 @@ const std::vector<Skill>& skills_of(std::uint8_t class_id) {
         {4, {{4103, Use::hurt, 50}, {4108, Use::hurt, 45}, {4120, Use::hurt, 65}, {4110, Use::cooldown}, {4106, Use::cooldown},
              {4102, Use::keep_on, 25}, {4104, Use::keep_on, 15}, {4101, Use::finisher, 4}, {4003, Use::finisher, 4, 23},
              {4109, Use::attack}, {4100, Use::attack}, {4001, Use::attack, 0, 21}}},
-        {5, {{5104, Use::heal, 80}, {5003, Use::heal, 80}, {5108, Use::heal, 25}, {5105, Use::heal, 75}, {5004, Use::heal, 75, 39},
+        {5, {{5104, Use::heal, 80}, {5003, Use::heal, 60, 35}, {5108, Use::heal, 25}, {5105, Use::heal, 75}, {5004, Use::heal, 75, 39},
              {5101, Use::heal, 50}, {5001, Use::heal, 50, 23}, {5110, Use::low_power, 40}, {5102, Use::keep_on, 18}, {5005, Use::keep_on, 18, 27},
              {5106, Use::attack}, {5109, Use::attack}, {5100, Use::attack}, {5002, Use::attack, 0, 21}}},
-        {7, {{7104, Use::cooldown}, {7003, Use::cooldown}, {7108, Use::low_power, 40}, {7120, Use::low_power, 50}, {7110, Use::cooldown},
-             {7105, Use::keep_on, 12}, {7109, Use::attack}, {7101, Use::attack}, {7100, Use::attack}, {7001, Use::attack, 0, 21}}},
+        {7, {{7104, Use::hurt, 75}, {7003, Use::hurt, 60, 35}, {7108, Use::low_power, 40}, {7120, Use::low_power, 50}, {7110, Use::cooldown},
+             {7105, Use::keep_on, 12}, {7109, Use::attack}, {7101, Use::on_the_move}, {7100, Use::attack}, {7001, Use::attack, 0, 21}}},
     };
     static const std::vector<Skill> none;
     const auto it = table.find(class_id);
@@ -89,7 +91,7 @@ struct SpellFacts {
     std::uint8_t class_id = 0, level = 0;
     float range = 0.0f;
     std::uint32_t cast_ms = 0;
-    bool on_self = true, on_enemy = false;
+    bool on_self = true, on_enemy = false, costs_health = false;
 };
 
 bool fights_from_afar(std::uint8_t class_id) { return class_id == 5 || class_id == 7 || class_id == 8; }
@@ -153,7 +155,16 @@ struct Ground {
     // Steps to walk from every cell to (x, y), in tiles.
     std::vector<float> field_to(float x, float y) const {
         std::vector<int> cost(free.size(), std::numeric_limits<int>::max());
-        const auto [sx, sy] = nearest(x, y);
+        auto [sx, sy] = nearest(x, y);
+        // A creature can stand where a character does not fit: as close as one can get.
+        const auto [px, py] = std::pair{sx, sy};
+        for (int away = 1; away <= 6 && !fits(sx, sy); ++away) {
+            for (int dy = -away; dy <= away; ++dy) {
+                for (int dx = -away; dx <= away; ++dx) {
+                    if (!fits(sx, sy) && fits(px + dx, py + dy)) std::tie(sx, sy) = std::pair{px + dx, py + dy};
+                }
+            }
+        }
         std::array<std::vector<std::pair<int, int>>, 4> rings;  // costs 2 (straight) and 3 (diagonal)
         if (fits(sx, sy)) {
             cost[index(sx, sy)] = 0;
@@ -226,6 +237,8 @@ struct Bot {
     Point stepped;               // what its own input should have moved it
     std::array<Point, 6> carried{};  // what the ground did, tick by tick
     std::size_t carried_next = 0;
+    float pull = 0.0f;  // the current it feels towards the boss, tiles per second
+    std::uint64_t pull_until = 0;
     bool was_dead = false;
 };
 
@@ -264,6 +277,7 @@ struct Runner {
                 facts.level = row.value("spell_level", std::uint8_t{1});
                 facts.range = row.value("range", 0.0f);
                 facts.cast_ms = row.value("cast_time_ms", 0u);
+                facts.costs_health = row.value("health_cost_pct", 0) > 0;
                 const auto target = row.value("target_type", std::string("SELF"));
                 facts.on_self = target == "SELF";
                 facts.on_enemy = target == "ENEMY";
@@ -578,6 +592,40 @@ struct Runner {
         return {sum.x / 0.05f, sum.y / 0.05f};  // tiles per second
     }
 
+    // A current that goes to the boss, or away from it: it turns with whoever moves
+    // around it and dies at its feet. Above 0, towards it.
+    struct Pull {
+        int x = 0, y = 0;
+        float speed = 0.0f;
+        std::pair<int, int> carry(int cx, int cy, int slice) const {
+            const auto dx = static_cast<float>(x - cx), dy = static_cast<float>(y - cy);
+            const float length = std::hypot(dx, dy);
+            if (length < 1.0f) return {0, 0};
+            const auto along = static_cast<float>(Ground::at(speed * kSlice * static_cast<float>(slice)) - Ground::at(speed * kSlice * static_cast<float>(slice - 1)));
+            const float step = std::min(along, length);
+            return {static_cast<int>(std::lround(dx / length * step)), static_cast<int>(std::lround(dy / length * step))};
+        }
+    };
+    std::optional<Pull> pull_of(Bot& bot, const Point& push) {
+        const Creature* it = world().find_creature(boss);
+        const float speed = std::hypot(push.x, push.y);
+        if (!it) return std::nullopt;
+        const Player& p = player(bot);
+        const float dx = it->position.x - p.position.x, dy = it->position.y - p.position.y, length = std::hypot(dx, dy);
+        if (speed > 0.5f && length > 1.0f) {
+            const float along = (dx * push.x + dy * push.y) / length;
+            if (std::abs(along) > 0.95f * speed) {
+                bot.pull = along;
+                bot.pull_until = now() + 600;
+            } else {
+                bot.pull_until = 0;
+            }
+        }
+        if (now() > bot.pull_until) return std::nullopt;
+        const auto [cx, cy] = ground.nearest(it->position.x, it->position.y);
+        return Pull{cx, cy, bot.pull};
+    }
+
     // Where to go now to end within `stop` tiles of the goal without being caught
     // by any area it knows of, or by as few as possible: every way of walking for
     // the next slices, a quarter of a second each.
@@ -598,6 +646,7 @@ struct Runner {
         }
         const int slices = std::clamp(static_cast<int>(static_cast<float>(last_hit - time) / 1000.0f / kSlice) + 3, 4, 28);
         const Point push = drift(bot);
+        const auto pull = pull_of(bot, push);
         const int reach = 2 * slices + static_cast<int>(std::hypot(push.x, push.y) * kSlice * static_cast<float>(slices) / kCell) + 2;
         const auto [start_x, start_y] = ground.nearest(p.position.x, p.position.y);
         const int side = 2 * reach + 1;
@@ -610,9 +659,14 @@ struct Runner {
         };
         std::vector<Node> current(static_cast<std::size_t>(side) * static_cast<std::size_t>(side)), next;
         current[local(start_x, start_y)].cost = 0.0f;
-        // Stay, half a tile or a tile straight, half a tile to each side in diagonal.
-        static constexpr std::array<std::pair<int, int>, 13> kMoves = {
-            {{0, 0}, {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -2}, {2, 0}, {0, 2}, {-2, 0}}};
+        // Stay, half a tile or a tile straight, half a tile to each side in
+        // diagonal and, one slice of every three, a whole one: that is its pace.
+        static constexpr std::array<std::pair<int, int>, 17> kMoves = {
+            {{0, 0}, {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -2}, {2, 0}, {0, 2}, {-2, 0}, {2, -2}, {2, 2}, {-2, 2}, {-2, -2}}};
+        std::vector<char> threatened(ground.free.size(), 0);
+        for (const auto* w : known) {
+            for (std::size_t i = 0; i < threatened.size(); ++i) threatened[i] |= w->danger[i];
+        }
         for (int k = 1; k <= slices; ++k) {
             const auto at = time + static_cast<std::uint64_t>(k) * 250;
             std::vector<std::pair<const Warning*, float>> now_on;
@@ -627,22 +681,29 @@ struct Runner {
             const int drift_x = shift(push.x), drift_y = shift(push.y);
             const bool casting = bot.casting_until > at;
             next.assign(current.size(), {});
-            const int far = std::min(reach - 2 - std::abs(drift_x) - std::abs(drift_y), reach);
+            const int carry = std::max(std::abs(drift_x) + std::abs(drift_y), pull ? Ground::at(std::abs(pull->speed) * kSlice) + 2 : 0);
+            const int far = reach - 2 - carry;
             for (int cy = start_y - far; cy <= start_y + far; ++cy) {
                 for (int cx = start_x - far; cx <= start_x + far; ++cx) {
                     const Node& from = current[local(cx, cy)];
                     if (from.cost >= kFar) continue;
-                    for (std::size_t m = 0; m < kMoves.size(); ++m) {
+                    const std::size_t moves = at / 250 % 3 == 0 ? kMoves.size() : kMoves.size() - 4;
+                    for (std::size_t m = 0; m < moves; ++m) {
                         const auto [mx, my] = kMoves[m];
                         int tx = cx + mx, ty = cy + my;
                         if (!ground.fits(tx, ty)) continue;
                         if (mx != 0 && my != 0 && (!ground.fits(cx + mx, cy) || !ground.fits(cx, cy + my))) continue;
-                        if (std::abs(mx) == 2 && !ground.fits(cx + mx / 2, cy)) continue;
-                        if (std::abs(my) == 2 && !ground.fits(cx, cy + my / 2)) continue;
-                        if (drift_x != 0 && ground.fits(tx + drift_x, ty)) tx += drift_x;
-                        if (drift_y != 0 && ground.fits(tx, ty + drift_y)) ty += drift_y;
-                        float cost = from.cost + (m == 0 ? 0.0f : casting ? 1.0f : 0.05f);
+                        if ((std::abs(mx) == 2 || std::abs(my) == 2) && !ground.fits(cx + mx / 2, cy + my / 2)) continue;
+                        int carry_x = drift_x, carry_y = drift_y;
+                        if (pull) std::tie(carry_x, carry_y) = pull->carry(tx, ty, k);
+                        if (carry_x != 0 && ground.fits(tx + carry_x, ty)) tx += carry_x;
+                        if (carry_y != 0 && ground.fits(tx, ty + carry_y)) ty += carry_y;
                         const auto cell = ground.index(tx, ty);
+                        // A little for every moment away from its place, or where something
+                        // is going to fall, so that it does not leave it for later.
+                        const auto length = static_cast<float>(std::max(std::abs(mx), std::abs(my)));
+                        float cost = from.cost + 0.01f * std::clamp(goal[cell] - stop, 0.0f, 10.0f) + (m != 0 && casting ? 1.0f : 0.025f * length);
+                        if (threatened[cell]) cost += 0.15f;
                         for (const auto& [w, pain] : now_on) {
                             if (w->danger[cell]) cost += pain;
                         }
@@ -670,6 +731,11 @@ struct Runner {
         const auto [mx, my] = kMoves[first];
         bot.walking = first != 0 || std::hypot(static_cast<float>(start_x) * kCell - p.position.x, static_cast<float>(start_y) * kCell - p.position.y) > 0.3f;
         bot.waypoint = {static_cast<float>(start_x + mx) * kCell, static_cast<float>(start_y + my) * kCell};
+    }
+
+    bool arrived(const Bot& bot) {
+        const Player& p = player(bot);
+        return std::abs(bot.waypoint.x - p.position.x) <= 0.1f && std::abs(bot.waypoint.y - p.position.y) <= 0.1f;
     }
 
     void walk(Bot& bot) {
@@ -758,7 +824,12 @@ struct Runner {
         }
         if (setup.verbose && time % 10000 < 50) {
             std::cout << "  " << static_cast<double>(time) / 1000 << " s: class " << int(bot.class_id) << " health " << stats.health(p) << "/" << stats.max_health(p)
-                      << " power " << stats.power(p) << "/" << stats.max_power(p) << (bot.walking ? " walking" : "") << "\n";
+                      << " power " << stats.power(p) << "/" << stats.max_power(p) << (bot.walking ? " walking" : "") << " at " << p.position.x << ", " << p.position.y;
+            if (target) {
+                std::cout << " against " << target->entry << " (" << static_cast<int>(health(*target) * 100) << " %, takes " << service<ICreatures>().damage_taken_multiplier(*target)
+                          << ") at " << target->position.x << ", " << target->position.y;
+            }
+            std::cout << "\n";
         }
         if (bot.casting_until > time || bot.gcd_until > time) return;
         const bool fighting = service<ICombat>().in_combat(p);
@@ -775,6 +846,9 @@ struct Runner {
             const auto kept = std::pair{on->guid().raw, skill.spell};
             switch (skill.use) {
                 case Use::attack: break;
+                case Use::on_the_move:
+                    if (!bot.walking) continue;
+                    break;
                 case Use::keep_on:
                     if (const auto it = bot.kept_on.find(kept); it != bot.kept_on.end() && it->second > time) continue;
                     if (stats.health(*on) < stats.max_health(p)) continue;  // not worth it
@@ -789,7 +863,7 @@ struct Runner {
                     if (!fighting || health(p) * 100 > skill.value) continue;
                     break;
                 case Use::low_power:
-                    if (!fighting || power * 100 > skill.value) continue;
+                    if (!fighting || power * 100 > skill.value || (spell.costs_health && health(p) < 0.6)) continue;
                     break;
                 case Use::finisher:
                     if (stats.secondary_power(p) < static_cast<std::uint32_t>(skill.value)) continue;
@@ -856,11 +930,11 @@ struct Runner {
                 continue;
             }
             Creature* target = foes.empty() ? nullptr : choose_target(*leader, foes);
-            if (now() >= bot.replan_at) {
+            if (now() >= bot.replan_at || (bot.walking && arrived(bot))) {
                 bot.replan_at = now() + kSliceTicks * 50;
                 if (target) {
                     const float gap = p.radius + target->radius;
-                    const float range = fights_from_afar(bot.class_id) ? 6.5f + gap : 1.1f + gap;
+                    const float range = fights_from_afar(bot.class_id) ? 6.5f + gap : 0.7f + gap;
                     plan(bot, field(target->position.x, target->position.y), range);
                 } else if (&bot != leader) {
                     plan(bot, field(player(*leader).position.x, player(*leader).position.y), 2.0f);
@@ -1015,7 +1089,7 @@ struct Runner {
                 if (on && fight_started == 0) fight_started = now();
                 if (!on && fight_started != 0) break;  // it went back to its place
                 run.health_left = health(*b);
-                step(home, 1.0f);
+                step(Point{b->position.x, b->position.y}, 1.0f);
             }
             if (fight_started != 0) run.seconds = static_cast<double>(now() - fight_started) / 1000.0;
             fight = nullptr;
