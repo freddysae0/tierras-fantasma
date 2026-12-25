@@ -26,6 +26,7 @@ class Request extends RefCounted:
 func _init() -> void:
 	CartoonGround.prepare()
 	SceneryPuppet.prepare()
+	WorldObjectView.prepare()
 
 
 ## Starts preparing a chunk in another thread; collect() says when it is ready.

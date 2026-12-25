@@ -180,11 +180,12 @@ func test_leaving_before_our_character_arrives_frees_the_camera() -> void:
 
 
 ## Reading pictures in a task of WorkerThreadPool leaves an object of the
-## engine behind for each one (Godot 4.7.2).
+## engine behind for each one (Godot 4.7.2). The world goes on meanwhile and has
+## things of its own that come and go: what is left behind grows every time.
 func test_preparing_the_terrain_leaves_nothing_in_memory() -> void:
 	var chunk := {"cx": 0, "cy": 0, "corners": screen.view.chunks.values()[0].corners, "objects": [], "decal_seed": 5}
 	var alive: Array[float] = []
-	for i in 3:
+	for i in 6:
 		var art := TerrainArt.new()
 		art.in_background = true
 		var plan := art.plan_chunk(chunk)
@@ -195,7 +196,8 @@ func test_preparing_the_terrain_leaves_nothing_in_memory() -> void:
 		art = null
 		await _frames()
 		alive.append(Performance.get_monitor(Performance.OBJECT_COUNT))
-	assert_eq(alive[2], alive[1])
+	var grown := range(2, alive.size()).map(func(i: int) -> float: return alive[i] - alive[i - 1])
+	assert_lte(grown.min(), 0.0, "objects more each time: %s" % [grown])
 
 
 ## Closing the connection (leaving the game, a session closed by the server)

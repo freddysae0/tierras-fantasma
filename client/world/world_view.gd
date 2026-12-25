@@ -225,6 +225,7 @@ func _process(delta: float) -> void:
 	_place_names()
 	var start := Time.get_ticks_usec()
 	var budget := start + int((BUILD_BUDGET_MS if _entered else ENTRY_BUDGET_MS) * 1000)
+	terrain_art.ground.set_light(director.world_light())
 	terrain_art.collect(budget)
 	_put_art_on(budget)
 	# The first chunk that is ready: one still being prepared does not block the rest.
