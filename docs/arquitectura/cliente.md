@@ -98,11 +98,14 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
 - Si la lista no llega, el cliente la vuelve a pedir hasta tenerla, con 2,1 s entre peticiones: el servidor descarta sin avisar las que llegan a menos de 2 s de la última que atendió. Sin lista no se puede entrar.
 
 ### Creación de personaje
-- Razas a la izquierda (Sello) y a la derecha (Velo); al elegir raza se ve su facción y un texto corto de su lore.
-- Clases: solo las permitidas para esa raza; las demás, grises, con un tooltip que explica por qué no (de `razas.md`).
-- Aspecto con flechas: cuerpo, tono de piel, cara, peinado, color de pelo, barba. Botón **Aleatorio**.
-- Vista previa animada, girando entre las 4 direcciones.
+- El fondo (`SplitSky`) está partido por una rasgadura: a la izquierda el cielo del Sello, a la derecha la noche del Velo, cada uno con su lema. El bando elegido le gana terreno al otro.
+- Cada raza es una ventana en arco con uno de los suyos asomado (`RaceCard`); la elegida se pone de oro. Su nombre y su historia salen en el cartel de arriba.
+- Clases: solo las permitidas para esa raza; las demás duermen, con el párpado cerrado (`ClassSlot`), con un tooltip que explica por qué no (de `razas.md`).
+- Aspecto con flechas (`LookPicker`; sin flechas si solo hay una opción): cuerpo, tono de piel, cara, peinado, color de pelo, barba. Botón **Aleatorio**.
+- El personaje gira sobre una isla, en el centro, y da un salto al cambiar de raza o de clase.
 - Nombre: el cliente solo comprueba lo evidente (2 a 12 letras) para avisar antes; **el servidor decide** (único, filtro de palabras) y el cliente enseña su error tal cual.
+- Todo va en una hoja de 960 × 540 centrada; en una ventana mayor solo crece el fondo. Para verla sin jugar: `res://dev/create_review.tscn -- --mock --mute --shots=<carpeta>`.
+- Los botones grandes de color son `BigButton` (`ui/big_button.gd`); se usan solo para lo que importa en cada pantalla.
 
 ### Pantalla de carga
 - `LoadingScreen` tapa el mundo al entrar y en cada **cambio de mapa** (viaje, mazmorra): nombre del sitio, una frase del mundo (`LOADING_LORE_*`), barra con los trozos listos alrededor y, a los 8 s, el aviso de que es el servidor el que tarda. Se va cuando está pintado el trozo que se pisa. Mientras está, el personaje no se mueve y los carteles esperan. El menú (`Esc`) queda por encima. Falta la ilustración de fondo.
