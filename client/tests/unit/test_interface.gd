@@ -68,8 +68,10 @@ func test_every_window_fits_on_the_screen_even_full_of_text() -> void:
 			window.body.add_child(UiKit.dynamic_button("Una mercancía con un nombre largo · 12\ue001 40\ue002", Callable(self, "_frames")))
 		await _frames()
 		assert_true(SCREEN.encloses(window.get_global_rect()), "%s: %s" % [window.name, window.get_global_rect()])
-		assert_almost_eq(window.get_global_rect().get_center().x, 480.0, 1.0, "%s is centred" % window.name)
-		assert_eq(window.get_theme_stylebox("panel").bg_color.a, 1.0, "%s hides what is under it" % window.name)
+		var home: float = window._home_x(960.0) + window.size.x / 2.0  # the sack and the sheet leave room for each other
+		assert_almost_eq(window.get_global_rect().get_center().x, home, 1.0, "%s is in its place" % window.name)
+		if window != hud.bags_window:  # a drawing
+			assert_eq(window.get_theme_stylebox("panel").bg_color.a, 1.0, "%s hides what is under it" % window.name)
 		window.visible = false
 
 
@@ -81,6 +83,26 @@ func test_a_window_with_little_text_does_not_need_to_scroll() -> void:
 		assert_true(SCREEN.encloses(window.get_global_rect()), "%s: %s" % [window.name, window.get_global_rect()])
 	var text: Label = hud.gossip_window._text
 	assert_true(hud.gossip_window.get_global_rect().encloses(text.get_global_rect()), "all the text shows")
+
+
+## The bar took room from the text, the text grew, the bar went away… and the
+## game closed without drawing another frame.
+func test_a_text_that_wraps_does_not_make_the_window_dance() -> void:
+	var window := GameWindow.new("DUNGEON_TITLE", Vector2(330, 120))
+	hud.add_child(window)
+	for lines in range(1, 40):
+		var text := UiKit.dynamic_label()
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.text = "Bajo la abadía hay una cripta que el mar llena cada noche. ".repeat(lines % 5 + 1)
+		window.body.add_child(text)
+	window.open()
+	var sizes := {}
+	for i in 10:
+		await get_tree().process_frame
+		if i >= 5:
+			sizes[window.size] = true
+	assert_eq(sizes.size(), 1)
+	window.queue_free()
 
 
 func test_a_dragged_window_stays_on_the_screen() -> void:

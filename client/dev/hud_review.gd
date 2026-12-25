@@ -120,12 +120,28 @@ func _windows() -> void:
 	_close_windows()
 	_screen.inventory.changed.emit()
 	_hud.bags_window.open()
+	_hud.character_window.open()
 	_receive(Opcodes.SMSG_MONEY_UPDATE, {"money": 1234567, "delta": 12345, "delta_negative": 0, "reason": Opcodes.MoneyReasonCode.MONEY_VENDOR_SELL})
 	await _seconds(0.5)
 	await _shot("bags")
+	var jerkin: InventorySlotView = _hud.bags_window._slot_views.values()[0]
+	var tag := PanelContainer.new()
+	tag.add_theme_stylebox_override("panel", _hud.bags_window.get_theme_stylebox("panel", "TooltipPanel"))
+	tag.add_child(jerkin._make_custom_tooltip(jerkin.tooltip_text))
+	tag.position = Vector2(640, 170)
+	_hud.add_child(tag)
+	await _shot("tag")
+	tag.queue_free()
 	_close_windows()
 	_receive(Opcodes.SMSG_DUNGEON_OFFER, {"dungeon_id": 1, "name": "Cripta de la Marea", "description": "Bajo la abadía hay una cripta que el mar llena cada noche.",
 		"min_level": 8, "max_level": 12, "players_inside": 0, "bosses_killed": 0, "bosses_total": 2})
+	_hud.battle_window.open()
+	await _seconds(0.3)
+	_hud.battle_window._map.chosen.emit(2)
+	_hud.battle_window._defend.pressed.emit()
+	await _seconds(0.5)
+	await _shot("breach_chosen")
+	_hud.battle_window.controller.cancel()
 	Game.world.send_fields(Opcodes.CMSG_GROUP_ACCEPT, {})
 	for window: Control in [_hud.battle_window, _hud.character_window, _hud.options_window, _hud.spellbook_window, _hud.quest_log_window,
 			_hud.help_window, _hud.map_window, extras.dungeon_window, extras.talents_window, extras.group_window, extras.friends_window, extras.professions_window, extras.achievements_window]:

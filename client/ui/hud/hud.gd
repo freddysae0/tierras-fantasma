@@ -129,6 +129,7 @@ func _ready() -> void:
 	herald.position = Vector2(0, errors.position.y - Herald.SIZE.y + 5.0)
 	top.add_child(herald)
 	top.add_child(errors)
+	top.add_child(herald.paws)
 
 	var bottom_left := Control.new()
 	bottom_left.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -288,6 +289,8 @@ func _place_target() -> void:
 func setup_inventory(state: InventoryState) -> void:
 	inventory = state
 	bags_window.setup(state)
+	character_window.setup_inventory(bags_window)
+	character_window.find_player = func() -> EntityView: return player_frame.portrait.entity
 	state.failed.connect(errors.show_message)
 
 

@@ -1,7 +1,11 @@
 class_name InventorySlotView
 extends Panel
-## One inventory slot: draws the item icon, quality border, stack
+## One inventory slot: draws the item icon, the mark of its quality, stack
 ## count and the tooltip; handles drag and drop and right click.
+
+## What each equipment slot is for (EQUIP_SLOT_*): the drawing of the empty ones.
+const SHAPES := ["helmet", "amulet", "pauldron", "cloak", "tunic", "bracer", "glove", "belt", "pants", "boot", "ring", "ring",
+	"trinket", "trinket", "sword", "shield", "bow"]
 
 var address := Vector2i.ZERO
 var hint_key := ""
@@ -10,6 +14,7 @@ var _item := {}
 var _template := {}
 # Canvas draw commands only retain the RID. Keep the texture alive between redraws.
 var _icon: Texture2D
+var _shape: Texture2D  # what goes in the empty slot
 var _icon_key := ""
 var _dragging := false
 var _instance := {}
@@ -17,6 +22,28 @@ var _broken := false
 ## Item stat types (09): 1 attack, 2 defence, 3 energy, 4 health, 5 crit, 6 recovery.
 const STAT_KEYS := {1: "ITEM_STAT_ATTACK", 2: "ITEM_STAT_DEFENSE", 3: "ITEM_STAT_ENERGY", 4: "ITEM_STAT_HEALTH",
 	5: "ITEM_STAT_CRIT", 6: "ITEM_STAT_RECOVERY"}
+
+
+## The slot [param at] of the windows; [param bags] answers for what is done with it.
+static func make(bags: BagsWindow, at: Vector2i) -> InventorySlotView:
+	var view := InventorySlotView.new()
+	view.address = at
+	view.window = bags
+	view.hint_key = "EQUIP_SLOT_%d" % at.y if view._is_worn() else ""
+	view.custom_minimum_size = Vector2(BagsWindow.SLOT_SIZE, BagsWindow.SLOT_SIZE)
+	return view
+
+
+## A small box of the sheet, for a number.
+static func chip_style() -> StyleBoxFlat:
+	var s: StyleBoxFlat = Ink.style(UiTheme.color("paper_field"), UiTheme.size("radius"), UiTheme.size("ink")).duplicate()
+	s.content_margin_left = 7
+	s.content_margin_right = 7
+	return s
+
+
+func _init() -> void:
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())  # it draws itself
 
 
 func show_item(item: Dictionary, inventory: InventoryState) -> void:
@@ -39,29 +66,74 @@ func _show_icon(icon: Texture2D, icon_key: String) -> void:
 		queue_redraw()
 
 
-## Where the icon goes: inside the quality border.
+## Where the icon goes: inside the ink and the mark of its quality.
 func icon_rect() -> Rect2:
-	return Rect2(Vector2.ONE, size - Vector2(2, 2))
+	return Rect2(Vector2(3, 3), size - Vector2(6, 6))
 
 
 func _draw() -> void:
+	var whole := Rect2(Vector2.ZERO, size)
+	var radius := UiTheme.size("radius")
+	Ink.box(self, whole, UiTheme.color("paper_slot" if _item.is_empty() else "paper_field"), radius, 0.0)
 	if _item.is_empty():
+		if _shape == null and _is_worn():
+			_shape = Ink.art("slot_" + SHAPES[address.y])
+		if _shape != null:  # what goes here, as a mark left on the cloth
+			var side := size.x * 0.6
+			draw_texture_rect(_shape, Rect2((size - Vector2(side, side)) / 2, Vector2(side, side)), false, Color(0.45, 0.35, 0.3, 0.45))
 		return
-	var color := BagsWindow.quality_color(int(_template.get("quality", 1)))
+	var quality := int(_template.get("quality", 1))
 	if _icon != null:
-		var tint := UiTheme.color("error") if _broken else Color.WHITE  # broken items in red (09)
-		draw_texture_rect(_icon, icon_rect(), false, tint)
-		draw_rect(Rect2(Vector2.ZERO, size), color, false, 1.0)
-		if int(_item.get("count", 1)) > 1:
-			draw_string(get_theme_default_font(), Vector2(0, size.y - 3), str(_item["count"]), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 3, UiTheme.size("font_small"), Color.WHITE)
-		return
-	draw_rect(Rect2(Vector2(3, 3), size - Vector2(6, 6)), color.darkened(0.6))
-	draw_rect(Rect2(Vector2(3, 3), size - Vector2(6, 6)), color, false, 1.0)
-	var font := get_theme_default_font()
-	var letter: String = String(_template.get("name", "?")).left(1)
-	draw_string(font, Vector2(0, size.y / 2 + 4), letter, HORIZONTAL_ALIGNMENT_CENTER, size.x, UiTheme.size("font"), color)
+		draw_texture_rect(_icon, icon_rect(), false, UiTheme.color("error") if _broken else Color.WHITE)  # broken items in red (09)
+	else:
+		Ink.text(self, get_theme_default_font(), size / 2, String(_template.get("name", "?")).left(1), UiTheme.size("font"))
+	_draw_quality(whole, quality)
 	if int(_item.get("count", 1)) > 1:
-		draw_string(font, Vector2(0, size.y - 3), str(_item["count"]), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 3, UiTheme.size("font_small"), Color.WHITE)
+		var font := get_theme_default_font()
+		var width := font.get_string_size(str(_item["count"]), HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.size("font_small")).x
+		Ink.text(self, font, Vector2(size.x - 4 - width / 2, size.y - 8), str(_item["count"]), UiTheme.size("font_small"))
+
+
+## A ring of its colour and a shape: triangle, diamond or star. Nobody has to
+## tell green from blue to know which one is better.
+func _draw_quality(whole: Rect2, quality: int) -> void:
+	if quality < 2:
+		return
+	var color := UiTheme.color("quality_mark_%d" % clampi(quality, 2, 4))
+	var ring := StyleBoxFlat.new()
+	ring.draw_center = false
+	ring.border_color = color
+	ring.set_border_width_all(2)
+	ring.set_corner_radius_all(UiTheme.size("radius") - 2)
+	draw_style_box(ring, whole.grow(-2))
+	var points := PackedVector2Array()
+	var corners: int = [3, 4, 10][clampi(quality, 2, 4) - 2]
+	for i in corners:
+		points.append(Vector2(7, 7) + Vector2.from_angle(TAU * i / corners - PI / 2.0) * (2.8 if corners == 10 and i % 2 == 1 else 6.0))
+	Ink.shape(self, points, color, 1.5)
+
+
+func _is_worn() -> bool:
+	return address.x == 0 and address.y < SHAPES.size()
+
+
+## The label tied to an item: its name, in the colour of its quality, and the rest.
+func _make_custom_tooltip(for_text: String) -> Object:
+	if _item.is_empty() or _template.is_empty():
+		return null
+	var box := UiKit.vbox(2)
+	var lines := for_text.split("\n", true, 1)
+	var title := UiKit.dynamic_label("ItemName")
+	title.text = lines[0]
+	UiTheme.style_title(title)
+	UiKit.color_text(title, BagsWindow.quality_color(int(_template.get("quality", 1)), true))
+	box.add_child(title)
+	if lines.size() > 1:
+		var rest := UiKit.dynamic_label()
+		rest.text = lines[1]
+		UiKit.color_text(rest, UiTheme.color("ink"))
+		box.add_child(rest)
+	return box
 
 
 ## What there is to know of an item. Also of one we do not carry yet (rewards).
@@ -91,9 +163,9 @@ static func describe(template: Dictionary, instance: Dictionary = {}, broken: bo
 func _get_drag_data(_at: Vector2) -> Variant:
 	if _item.is_empty():
 		return null
-	var preview := ColorRect.new()
-	preview.color = BagsWindow.quality_color(int(_template.get("quality", 1))).darkened(0.4)
-	preview.size = Vector2(20, 20)
+	var preview := TextureRect.new()
+	preview.texture = _icon
+	preview.size = icon_rect().size
 	set_drag_preview(preview)
 	_dragging = true
 	return {"from": address}

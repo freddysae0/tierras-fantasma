@@ -62,12 +62,12 @@ func test_a_name_that_arrives_only_changes_its_line() -> void:
 
 
 func test_the_closed_bags_do_no_work() -> void:
-	var view: InventorySlotView = hud.bags_window._slot_views[Vector2i(0, 0)]
-	hud.bags_window.close()
+	var view: InventorySlotView = hud.character_window._slot_views[Vector2i(0, 0)]
+	hud.character_window.close()
 	screen.inventory.slots[Vector2i(0, 0)] = {"container": 0, "slot": 0, "item_guid": 900, "item_id": 5000, "count": 1}
 	screen.inventory.changed.emit()
 	assert_ne(int(view._item.get("item_id", 0)), 5000)
-	hud.bags_window.open()
+	hud.character_window.open()
 	assert_eq(int(view._item.get("item_id", 0)), 5000, "up to date when they open")
 
 

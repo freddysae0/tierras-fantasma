@@ -11,6 +11,10 @@ const SCREEN_MARGIN := 8.0
 ## above them does not cover them.
 const BOTTOM_HUD := 142.0
 
+## A text that wraps can ask for another size each time it gets one: from here
+## on, it waits for the next frame.
+const FITS_PER_FRAME := 4
+
 static var _positions := {}
 
 var title_key := ""
@@ -23,6 +27,8 @@ var _bar := UiKit.hbox()
 var _scroll := ScrollContainer.new()
 var _dragging := false
 var _fit_pending := false
+var _fits := 0
+var _fits_frame := -1
 
 
 func _init(window_title_key: String, min_size: Vector2) -> void:
@@ -91,7 +97,15 @@ func _on_open() -> void:
 func _ask_fit() -> void:
 	if visible and not _fit_pending:
 		_fit_pending = true
-		_fit.call_deferred()
+		var frame := Engine.get_process_frames()
+		if frame != _fits_frame:
+			_fits_frame = frame
+			_fits = 0
+		_fits += 1
+		if _fits <= FITS_PER_FRAME:
+			_fit.call_deferred()
+		else:
+			get_tree().process_frame.connect(_fit, CONNECT_ONE_SHOT)
 
 
 ## Takes the size of the contents, without going over the screen, and goes to
@@ -105,14 +119,23 @@ func _fit() -> void:
 	var around := _bar.get_combined_minimum_size().y + UiTheme.size("gap") + get_theme_stylebox("panel").get_minimum_size().y
 	if footer.visible:
 		around += footer.get_combined_minimum_size().y + UiTheme.size("gap")
-	_scroll.custom_minimum_size.y = minf(minf(wanted.y, body_limit), screen.y - SCREEN_MARGIN * 2 - around)
+	var room := minf(body_limit, screen.y - SCREEN_MARGIN * 2 - around)
+	_scroll.custom_minimum_size.y = minf(wanted.y, room)
+	# Decided here: if the bar came and went on its own, the text would wrap in
+	# another place, change its height and bring the bar back, for ever.
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS if wanted.y > room else ScrollContainer.SCROLL_MODE_DISABLED
 	reset_size()
 	if _positions.has(name):
 		position = _positions[name]
 	else:
-		position = ((screen - size) / 2).round()
+		position = Vector2(_home_x(screen.x), (screen.y - size.y) / 2).round()
 		position.y = maxf(minf(position.y, screen.y - BOTTOM_HUD - size.y), minf(position.y, SCREEN_MARGIN))
 	_keep_on_screen()
+
+
+## Where it opens the first time: in the centre.
+func _home_x(screen_width: float) -> float:
+	return (screen_width - size.x) / 2
 
 
 func _keep_on_screen() -> void:

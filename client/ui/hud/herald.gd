@@ -12,7 +12,8 @@ const MIN_X := 24.0
 var errors: ErrorText
 var angry := false
 var _rabbit := TextureRect.new()
-var _paws := Control.new()
+## They hold the sign: whoever adds us puts them over it.
+var paws := Control.new()
 var _out := false
 var _tween: Tween
 
@@ -30,16 +31,14 @@ func _init() -> void:
 	_rabbit.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_rabbit.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_rabbit.size = SIZE
-	_paws.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_paws.z_index = 1  # they hold the sign
-	_paws.draw.connect(func() -> void:
+	paws.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	paws.draw.connect(func() -> void:
 		for x: float in [6.0, SIZE.x - 18.0]:
-			Ink.box(_paws, Rect2(x, SIZE.y - 10.0, 12, 11), UiTheme.color("rabbit"), 5, 0.0))
+			Ink.box(paws, Rect2(x, SIZE.y - 10.0, 12, 11), UiTheme.color("rabbit"), 5, 0.0))
 
 
 func _ready() -> void:
 	add_child(_rabbit)
-	_rabbit.add_child(_paws)
 	_rabbit.position.y = HIDDEN_Y
 
 
@@ -55,6 +54,7 @@ func _on_shown(token: String, width: float) -> void:
 
 
 func _process(_delta: float) -> void:
+	paws.position = position + _rabbit.position
 	if _out and errors.get_child_count() == 0:
 		_move(false)
 
