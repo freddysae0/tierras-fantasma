@@ -16,6 +16,7 @@
 #include <cstdlib>
 #include <functional>
 #include <numbers>
+#include <set>
 #include <utility>
 
 namespace tf::s08 {
@@ -265,20 +266,58 @@ namespace {
 struct Anchor {
     std::uint32_t map_id = 0;
     float x = 0.0f, y = 0.0f;
-    std::uint64_t key = 0;  // poi_id (or 0 for a fixed point)
+    std::uint64_t key = 0;  // poi_id, or something else that never changes (0 for a fixed point)
     std::string place;      // whose marks it uses (22)
+    std::uint32_t region_id = 0;  // zone anchors: stay in this region
 };
 
-std::vector<Anchor> resolve_anchors(const SpawnAnchor& anchor, const ITerrain* terrain, std::uint32_t world_map) {
+// Content that points at nothing is a mistake of the data: say it once, loud.
+void anchor_missing(std::set<std::string>& told, const std::string& what) {
+    if (!told.insert(what).second) return;
+    log::error("creature.anchor_missing", {{"anchor", what}});
+    metrics().increment("creature_anchor_missing_total");
+}
+
+std::vector<Anchor> resolve_anchors(const SpawnAnchor& anchor, const ITerrain* terrain, std::uint32_t world_map,
+                                    std::set<std::string>& missing) {
     std::vector<Anchor> out;
-    if (!anchor.poi) {
+    if (!anchor.poi && anchor.zone == 0 && anchor.place.empty()) {
         out.push_back({anchor.map_id, anchor.x, anchor.y, 0, {}});
         return out;
     }
     if (!terrain) return out;
+    if (!anchor.place.empty()) {
+        const auto place = terrain->place(anchor.place);
+        const auto at = place && !anchor.mark.empty() ? terrain->mark(anchor.place, anchor.mark) : std::nullopt;
+        if (!place || (!anchor.mark.empty() && !at)) {
+            anchor_missing(missing, anchor.place + (anchor.mark.empty() ? "" : "/" + anchor.mark));
+        } else {
+            out.push_back({place->map_id, at ? at->x : place->x, at ? at->y : place->y, place->poi_id, anchor.place});
+        }
+        return out;
+    }
+    if (anchor.zone != 0) {
+        for (const auto& region : terrain->regions(world_map)) {
+            if (!region.land || region.zone_id != anchor.zone) continue;
+            if (!anchor.regions.empty() &&
+                std::find(anchor.regions.begin(), anchor.regions.end(), region.region_id) == anchor.regions.end()) continue;
+            out.push_back({region.map_id, region.center_x, region.center_y, (1ull << 40) + region.region_id, {}, region.region_id});
+        }
+        if (out.empty()) anchor_missing(missing, "zone " + std::to_string(anchor.zone));
+        return out;
+    }
     for (const auto& poi : terrain->points_of_interest(world_map, *anchor.poi)) {
         if (anchor.faction && poi.faction != *anchor.faction) continue;
-        out.push_back({poi.map_id, poi.x, poi.y, poi.poi_id, poi.key});
+        Anchor found{poi.map_id, poi.x, poi.y, poi.poi_id, poi.key};
+        if (!anchor.mark.empty()) {
+            if (const auto at = terrain->mark(poi.key, anchor.mark)) {
+                found.x = at->x;
+                found.y = at->y;
+            } else {  // the centre of the place is better than no banker at all
+                anchor_missing(missing, (poi.key.empty() ? "poi " + std::to_string(poi.poi_id) : poi.key) + "/" + anchor.mark);
+            }
+        }
+        out.push_back(found);
         if (anchor.max_anchors != 0 && out.size() >= anchor.max_anchors) break;
     }
     return out;
@@ -360,6 +399,8 @@ std::vector<SpawnPoint> CreaturesService::generate_spawn_points() const {
         return !graveyard || centre_distance(graveyard->x, graveyard->y, at.x, at.y) >= settings_.graveyard_clearance;
     };
 
+    std::set<std::string> missing;
+
     // An NPC never stands on top of a new player nor of another NPC.
     const auto starts = terrain ? terrain->points_of_interest(settings_.world_map, PoiKind::start_location)
                                 : std::vector<PointOfInterest>{};
@@ -380,7 +421,7 @@ std::vector<SpawnPoint> CreaturesService::generate_spawn_points() const {
 
     for (const auto& fixed : data_.fixed_spawns()) {
         const auto* tmpl = data_.find(fixed.entry);
-        for (const auto& anchor : resolve_anchors(fixed.anchor, terrain, settings_.world_map)) {
+        for (const auto& anchor : resolve_anchors(fixed.anchor, terrain, settings_.world_map, missing)) {
             std::optional<Position> at;
             if (terrain) at = reachable_from(*terrain, anchor, anchor.x + fixed.dx, anchor.y + fixed.dy, clear_for_npc);
             if (!at) at = land_at(terrain, anchor.map_id, anchor.x + fixed.dx, anchor.y + fixed.dy, 4.0f);
@@ -406,19 +447,38 @@ std::vector<SpawnPoint> CreaturesService::generate_spawn_points() const {
     for (const auto& rule : data_.rules()) {
         std::uint32_t total_weight = 0;
         for (const auto& e : rule.entries) total_weight += e.weight;
-        for (const auto& anchor : resolve_anchors(rule.anchor, terrain, settings_.world_map)) {
+        // Wild creatures stay out of towns, unless the rule is about that place.
+        const bool wild = terrain && rule.anchor.place.empty() && rule.anchor.mark.empty();
+        const bool by_zone = rule.anchor.zone != 0;
+        auto fits = [&](const Position& at, const Anchor& anchor) {
+            if (!clear_of_graveyards(at)) return false;
+            if (wild && terrain->place_at(at.map_id, at.x, at.y, settings_.place_clearance)) return false;
+            return anchor.region_id == 0 || terrain->at(at.map_id, at.x, at.y).region_id == anchor.region_id;
+        };
+        for (const auto& anchor : resolve_anchors(rule.anchor, terrain, settings_.world_map, missing)) {
             const std::uint64_t base = mix_hash(mix_hash(mix_hash(world_seed, anchor.map_id), rule.rule_id), anchor.key);
             std::mt19937_64 rng(base);
-            const auto groups = std::uniform_int_distribution<std::uint32_t>(rule.count_min, rule.count_max)(rng);
+            auto groups = std::uniform_int_distribution<std::uint32_t>(rule.count_min, rule.count_max)(rng);
+            if (by_zone) {
+                const float tiles = std::numbers::pi_v<float> * (rule.radius * rule.radius - rule.min_distance * rule.min_distance);
+                groups = static_cast<std::uint32_t>(std::lround(tiles * rule.density / 10'000.0f));
+            }
             for (std::uint32_t group = 0; group < groups; ++group) {
                 // Centre of the group: a few tries to land on clear, dry ground.
                 std::optional<Position> centre;
-                for (int attempt = 0; attempt < 6 && !centre; ++attempt) {
+                // By zone there is only one: what falls in the sea or in the next
+                // region is lost, so the density is the same everywhere.
+                for (int attempt = 0; attempt < (by_zone ? 1 : 6) && !centre; ++attempt) {
                     const float angle = std::uniform_real_distribution<float>(0.0f, 2.0f * std::numbers::pi_v<float>)(rng);
-                    const float dist = std::uniform_real_distribution<float>(rule.min_distance, rule.radius)(rng);
+                    float dist = std::uniform_real_distribution<float>(rule.min_distance, rule.radius)(rng);
+                    if (by_zone) {  // even over the area, not crowded in the middle
+                        const float t = (dist - rule.min_distance) / (rule.radius - rule.min_distance);
+                        const float near2 = rule.min_distance * rule.min_distance;
+                        dist = std::sqrt(near2 + t * (rule.radius * rule.radius - near2));
+                    }
                     auto at = land_at(terrain, anchor.map_id, anchor.x + dist * std::cos(angle),
                                       anchor.y + dist * std::sin(angle), 3.0f);
-                    if (at && clear_of_graveyards(*at)) centre = at;
+                    if (at && fits(*at, anchor)) centre = at;
                 }
                 if (!centre) continue;
                 std::uint32_t pick = std::uniform_int_distribution<std::uint32_t>(1, total_weight)(rng);
@@ -478,6 +538,20 @@ std::shared_ptr<const PatrolRoute> CreaturesService::resolve_patrol(const FixedS
     }
     if (route.stops.empty()) return nullptr;
     return std::make_shared<const PatrolRoute>(std::move(route));
+}
+
+std::vector<Position> CreaturesService::spawn_positions(std::uint32_t entry) const {
+    std::vector<Position> out;
+    for (const auto& point : points_) {
+        if (point.entry == entry) out.push_back(point.position);
+    }
+    return out;
+}
+
+std::vector<std::uint32_t> CreaturesService::entries() const {
+    std::vector<std::uint32_t> out;
+    for (const auto& [entry, tmpl] : data_.templates()) out.push_back(entry);
+    return out;
 }
 
 void CreaturesService::add_spawn_point(SpawnPoint point) {

@@ -66,6 +66,9 @@ public:
     std::optional<RegionInfo> region(std::uint32_t map_id, std::uint32_t region_id) const override;
     std::vector<RegionInfo> regions(std::uint32_t map_id) const override;
     std::optional<Position> find_walkable_near(std::uint32_t map_id, float x, float y, float max_radius) const override;
+    std::optional<PointOfInterest> place(std::string_view key) const override;
+    std::optional<PointOfInterest> place_at(std::uint32_t map_id, float x, float y, float margin = 0.0f) const override;
+    std::optional<Position> mark(std::string_view place_key, std::string_view mark, std::uint32_t map_id = 0) const override;
 
 private:
     std::unique_ptr<WorldGenerator> generator_;

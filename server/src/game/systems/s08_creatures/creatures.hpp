@@ -59,6 +59,7 @@ struct Settings {
     float graveyard_clearance = 10.0f;        // R3
     float npc_start_clearance = 3.0f;         // R3: fixed NPCs, from any start location
     float npc_spacing = 2.0f;                 // R3: fixed NPCs, from each other
+    float place_clearance = 6.0f;             // wild creatures, from the plan of any place (up to 8)
     std::uint32_t persist_on_shutdown_secs = 60;  // R7
     std::uint32_t gossip_per_second = 2;
     std::uint32_t query_per_second = 20;
@@ -176,6 +177,8 @@ public:
     bool in_combat(const Creature& creature) const override;
     float spell_damage_multiplier(const Creature& creature) const override;
     float damage_taken_multiplier(const Creature& creature) const override;
+    std::vector<Position> spawn_positions(std::uint32_t entry) const override;
+    std::vector<std::uint32_t> entries() const override;
 
     // --- driven by the system ---
     void update(std::chrono::milliseconds elapsed);

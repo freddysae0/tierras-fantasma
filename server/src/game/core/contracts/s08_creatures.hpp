@@ -138,6 +138,10 @@ public:
     // hurts it (a boss behind a shield).
     virtual float spell_damage_multiplier(const Creature& /*creature*/) const { return 1.0f; }
     virtual float damage_taken_multiplier(const Creature& /*creature*/) const { return 1.0f; }
+    // Where creatures of this entry appear in the world (16: the areas of a quest on
+    // the map). Empty until the world is populated.
+    virtual std::vector<Position> spawn_positions(std::uint32_t /*entry*/) const { return {}; }
+    virtual std::vector<std::uint32_t> entries() const { return {}; }  // every template
 };
 
 }  // namespace tf

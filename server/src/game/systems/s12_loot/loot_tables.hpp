@@ -81,6 +81,8 @@ public:
 
     const LootTable* find(std::uint32_t loot_id) const;
     std::size_t size() const { return tables_.size(); }
+    // The item is in the table or in one it references (validate() has refused the circular ones).
+    bool contains(std::uint32_t loot_id, std::uint32_t item) const;
 
     // Every item that drops, in table order (one LootItem per entry that dropped).
     std::vector<LootItem> roll(std::uint32_t loot_id, std::uint64_t seed, const RollOptions& options = {}) const;

@@ -22,6 +22,8 @@ struct EntityMoved { ObjectGuid entity; Position from; Position to;      // 21
 };
 struct ZoneChanged { ObjectGuid player; std::uint32_t old_zone; std::uint32_t new_zone; };  // 17
 struct RegionDiscovered { ObjectGuid player; std::uint32_t region_id; std::uint8_t region_level; };  // 17/22
+// 17: a player walks into a named place ("town_20"); `first` the first time in its life.
+struct PlaceEntered { ObjectGuid player; std::string key; std::uint32_t poi_id; bool first; };
 
 // --- Combat, death (05, 06, 07) -------------------------------------------
 enum class DamageSchool : std::uint8_t { physical = 0, holy, fire, nature, frost, shadow, arcane };
