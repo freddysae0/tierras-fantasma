@@ -19,14 +19,15 @@ S7. Rendimiento: 60 FPS a 1080p con 100 unidades a la vista (objetivo de `client
 S8. Observabilidad: el panel F3 enseña cuántas marionetas se redibujan y lo que cuestan por fotograma.
 
 ## Tasks
-- T1 | S1, S3, S6 | Motor de marionetas (`client/cartoon/`) y personajes · principal | en curso | commit: —
-- T2 | S6 | Criaturas por datos (`client/data/creatures_cartoon.json`) · principal | pendiente | commit: —
-- T3 | S1, S5 | Terreno por shader, naturaleza y nodos · escritor | pendiente | commit: —
-- T4 | S2, S4 | Cámara con ratón, escorzo y parallax · principal | pendiente | commit: —
-- T5 | S5 | Sombras, oclusión y luces · principal | pendiente | commit: —
-- T6 | S7, S8 | Medir, tests y documentos · principal | pendiente | commit: —
-- T7 | S6 | Quitar `NPC_HAIR` y `_race_for` de `entity_view.gd` cuando el servidor mande `race_id` en los PNJ · principal | bloqueada: espera a que `jc/mazmorras` se fusione | commit: —
-- T8 | S6 | Marionetas propias para los jefes de mazmorra que hoy repiten dibujo: Contramaestre (3101), Reina Cobalto (3202), las ratas (3102, 3105, 3106) y Pulmón de Plata (3203) · principal | bloqueada: espera la lista de las ocho mazmorras (`jc/plantas`) | commit: —
+- T1 | S1, S3, S6 | Motor de marionetas (`client/cartoon/`) y personajes · principal | hecha | commit: eb4c1c08
+- T2 | S6 | Criaturas por datos (`client/data/creatures_cartoon.json`) · principal | hecha | commit: eb4c1c08
+- T3 | S1, S5 | Terreno por shader, naturaleza y nodos · escritor | hecha | commit: 347e3c52
+- T4 | S2, S4 | Cámara con ratón, escorzo y parallax · principal | hecha | commit: 728f6611
+- T5 | S5 | Sombras, oclusión y luces · principal | hecha | commit: 728f6611, 192946ca, 347df2c9
+- T6 | S7, S8 | Medir, tests y documentos · principal | en curso: faltan los 60 FPS con 100 unidades | commit: f7d8b301, 28c32550, b4288945
+- T7 | S6 | Quitar `NPC_HAIR` de `entity_view.gd`: el servidor ya manda el pelo de cada PNJ. `_race_for` se queda, porque los PNJ siguen llegando con raza 0 a propósito (la elige el cliente por facción) · principal | pendiente | commit: —
+- T8 | S6 | Marionetas propias para los jefes de mazmorra · dos escritores | hecha: los 32 jefes | commit: 6f234f4c
+- T9 | S1 | Edificios, construcciones, muebles y mazmorras en cartoon (L11) · cuatro escritores | hecha | commit: a31606c3, 1f308d35
 
 ## Log
 L1. Petición original, palabra por palabra: "Al estilo del juego, de jugabilidad, quiero darle un poco estilo cartoon, en plan estilo Among Us, donde al mover el mouse voy a poder mover la cámara un poco hacia los lados, donde esté el mouse. Las animaciones de los jugadores. Quisiera que fuesen más cartoon, menos pixel art. Que los brazos se deformen, queden espadazos. Vamos a darle un poco de parallax al juego, orientando la cámara de tal forma que quede como que en diagonal, no totalmente desde arriba, no totalmente plano. Añadimos sombras. Oclusión ambiental, luces. El mismo estilo de animaciones también lo pondríamos para los mobs, los otros jugadores, los animales, etc."

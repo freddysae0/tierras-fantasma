@@ -3,6 +3,7 @@ extends Node
 ## the interface, the sound and the weather going on. Says how long a frame
 ## takes with 0, 50 and 100 units, saves a picture of each and leaves:
 ##   res://dev/crowd_review.tscn -- --mock --mute --shots=folder
+## With TF_CROWD=hud, only 100 units and the interface piece by piece.
 
 const MockServer := preload("res://dev/mock_server.gd")
 const WORLD := "res://screens/world/world_screen.tscn"
@@ -43,14 +44,20 @@ func _ready() -> void:
 		await get_tree().process_frame
 	await get_tree().create_timer(6.0).timeout
 	_watch_stages()
-	for crowd: int in CROWDS:
+	var hud_only := OS.get_environment("TF_CROWD") == "hud"
+	for crowd: int in [100] if hud_only else CROWDS:
 		while _units.size() < crowd:
 			_add_unit(_units.size())
 		await get_tree().create_timer(2.0).timeout
 		await _measure(crowd)
+		if DisplayServer.get_name() == "headless":
+			continue
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(folder.path_join("crowd_%d.png" % crowd))
-	await _without_each_part()
+	if hud_only:
+		await _without(_parts_of_the_interface())
+	else:
+		await _without_each_part()
 	get_tree().quit()
 
 
@@ -117,6 +124,34 @@ func _without_each_part() -> void:
 		"nothing, again": func(_on: bool) -> void: pass,
 		"lamps": func(on: bool) -> void: show.call(_screen.find_children("*", "PointLight2D", true, false), on),
 	}
+	await _without(switches)
+
+
+## The interface, piece by piece (TF_CROWD=hud): each one that is on screen.
+func _parts_of_the_interface() -> Dictionary:
+	var switches := {
+		"nothing": func(_on: bool) -> void: pass,
+		"the interface": func(on: bool) -> void: _screen.hud.visible = on,
+	}
+	for piece: Node in _screen.hud.get_children():
+		if piece is CanvasItem and piece.is_visible_in_tree():
+			var inside := ", ".join(piece.get_children().slice(0, 3).map(func(n: Node) -> String: return n.name))
+			switches["%s (%s)" % [piece.name, inside]] = func(on: bool) -> void: piece.visible = on
+	var controls := _screen.hud.find_children("*", "Control", true, false)
+	var filters := controls.map(func(c: Control) -> int: return c.mouse_filter)
+	switches["the interface under the mouse"] = func(on: bool) -> void:
+		for i in controls.size():
+			if is_instance_valid(controls[i]):
+				controls[i].mouse_filter = filters[i] if on else Control.MOUSE_FILTER_IGNORE
+	switches["the scripts of the interface"] = func(on: bool) -> void:
+		_screen.hud.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+	switches["the redraw of the action bar"] = func(on: bool) -> void: _screen.hud.action_bar.set_process(on)
+	switches["nothing, again"] = func(_on: bool) -> void: pass
+	return switches
+
+
+## Measures the crowd with each of [param switches] off, one at a time.
+func _without(switches: Dictionary) -> void:
 	for part: String in switches:
 		switches[part].call(false)
 		await get_tree().create_timer(0.5).timeout
