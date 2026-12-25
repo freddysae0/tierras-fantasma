@@ -70,6 +70,7 @@ struct ReputationChanged { ObjectGuid player; std::uint32_t faction_id; std::int
 // --- Items and money (09, 10, 11, 12) -------------------------------------
 struct ItemAdded { ObjectGuid player; std::uint32_t item_id; std::uint32_t count; };     // 10
 struct ItemRemoved { ObjectGuid player; std::uint32_t item_id; std::uint32_t count; };   // 10
+struct ItemUsed { ObjectGuid player; std::uint32_t item_id; };                           // 09: a use was spent
 struct ItemEquipped { ObjectGuid player; std::uint8_t slot; std::uint32_t item_id; };    // 10
 struct ItemUnequipped { ObjectGuid player; std::uint8_t slot; std::uint32_t item_id; };  // 10
 struct MoneyChanged { ObjectGuid player; std::int64_t delta; std::uint64_t new_total; };  // 11

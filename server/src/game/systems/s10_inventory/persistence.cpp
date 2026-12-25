@@ -1,5 +1,7 @@
 #include "game/systems/s10_inventory/persistence.hpp"
 
+#include "common/log.hpp"
+#include "common/metrics.hpp"
 #include "game/systems/s10_inventory/inventory.hpp"
 
 namespace tf::s10 {
@@ -17,9 +19,19 @@ CharacterPart make_character_part() {
 
     part.load = [](db::Database& db, ObjectGuid guid) -> CharacterPart::Apply {
         Slots slots;
-        auto rows = db.prepare("SELECT bag, slot, item_guid, item_id, count FROM character_inventory WHERE owner_guid = ?1");
+        // 09 writes at once that an item was used up; the bags are saved later. If the
+        // server died in between, the ledger is right and the slot is empty.
+        auto rows = db.prepare(
+            "SELECT bag, slot, item_guid, item_id, count, EXISTS (SELECT 1 FROM item_instance i JOIN item_ledger l ON l.item_guid = i.guid"
+            " WHERE i.guid = c.item_guid AND i.location = 9 AND l.event = 'DESTROY' AND l.reason = 'USE')"
+            " FROM character_inventory c WHERE owner_guid = ?1");
         rows.bind(1, owner_of(guid));
         while (rows.step()) {
+            if (rows.column_int(5) != 0) {
+                log::warn("inventory.spent_item_dropped", {{"guid", rows.column_int(2)}, {"entry", rows.column_int(3)}, {"character_guid", guid.counter()}});
+                metrics().increment("inventory_spent_item_dropped_total");
+                continue;
+            }
             const SlotKey key{static_cast<std::uint8_t>(rows.column_int(0)), static_cast<std::uint8_t>(rows.column_int(1))};
             slots[key] = {static_cast<std::uint64_t>(rows.column_int(2)), static_cast<std::uint32_t>(rows.column_int(3)),
                           static_cast<std::uint32_t>(rows.column_int(4))};
