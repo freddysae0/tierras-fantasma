@@ -73,7 +73,7 @@ class Preparation(unittest.TestCase):
         self.path = Path(self.folder.name) / "characters.db"
         sql = ROOT / "server/sql/characters"
         self.db = sqlite3.connect(self.path)
-        for name in ["00_001_core", "02_001_characters", "03_001_stats"]:
+        for name in ["00_001_core", "02_001_characters", "03_001_stats", "11_001_economy", "20_001_progression"]:
             self.db.executescript((sql / f"{name}.sql").read_text(encoding="utf-8"))
         for guid, name in enumerate(["Ana", "Blas", "Ciro"], 1):
             self.db.execute("INSERT INTO characters (guid, account_id, name, race_id, class_id, position_x, position_y, created_at)"
@@ -108,6 +108,12 @@ class Preparation(unittest.TestCase):
         multi.prepare(self.path, self.names, "novice")
         self.assertEqual(self.row("Blas"), (9,) + before[1][1:])
         self.assertEqual((self.row("Ana"), self.row("Ciro")), (before[0], before[2]))
+
+    def test_social_gives_money_to_both_and_titles_to_a(self):
+        multi.prepare(self.path, self.names, "social")
+        self.assertEqual(self.db.execute("SELECT character_guid, money FROM character_money").fetchall(), [(1, multi.MONEY), (2, multi.MONEY)])
+        self.assertEqual(self.db.execute("SELECT character_guid, title_id FROM character_title").fetchall(), [(1, 1), (1, 2)])
+        self.assertEqual([self.row(n)[0] for n in self.names.values()], [multi.LEVEL, multi.LEVEL, 1])
 
     def test_they_start_with_full_health(self):
         multi.prepare(self.path, self.names, "contested")

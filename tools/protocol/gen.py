@@ -305,9 +305,15 @@ def client_professions(_data):
 
 
 def client_achievements(_data):
-    """client/data/achievements.json: categorías y logros con sus criterios."""
+    """client/data/achievements.json: categorías, logros con sus criterios, títulos y nombres de las temporadas."""
     raw = server_json("s20_progression/achievements.json")
-    return client_json("s20_progression", {"categories": raw["categories"], "achievements": raw["achievements"]})
+    titles = server_json("s20_progression/titles.json")["titles"]
+    seasons = server_json("s20_progression/seasons.json")["seasons"]
+    return client_json("s20_progression", {
+        "categories": raw["categories"], "achievements": raw["achievements"],
+        "titles": [{k: t[k] for k in ("id", "text_male", "text_female", "position")} for t in titles],
+        "seasons": [{k: s[k] for k in ("season_id", "name")} for s in seasons],
+    })
 
 
 # Destinos: ruta relativa a la raíz -> función que genera su contenido.

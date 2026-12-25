@@ -8,7 +8,8 @@ const COLOR_TOKENS := {
 	Opcodes.ChatMsgType.CHAT_MSG_SAY: "chat_say", Opcodes.ChatMsgType.CHAT_MSG_YELL: "chat_yell",
 	Opcodes.ChatMsgType.CHAT_MSG_EMOTE: "chat_emote", Opcodes.ChatMsgType.CHAT_MSG_WHISPER: "chat_whisper",
 	Opcodes.ChatMsgType.CHAT_MSG_WHISPER_INFORM: "chat_whisper", Opcodes.ChatMsgType.CHAT_MSG_CHANNEL: "chat_channel",
-	Opcodes.ChatMsgType.CHAT_MSG_FACTION: "chat_faction", ChatController.SYSTEM: "chat_system",
+	Opcodes.ChatMsgType.CHAT_MSG_FACTION: "chat_faction", Opcodes.ChatMsgType.CHAT_MSG_PARTY: "chat_party",
+	Opcodes.ChatMsgType.CHAT_MSG_GUILD: "chat_guild", ChatController.SYSTEM: "chat_system",
 }
 const TABS: Array[String] = ["general", "faction", "system"]
 const MAX_LINES := 200
@@ -53,6 +54,7 @@ func _ready() -> void:
 	input.max_length = ChatController.MAX_LENGTH
 	input.visible = false
 	input.placeholder_text = "CHAT_PLACEHOLDER"
+	input.tooltip_text = "CHAT_COMMANDS"
 	input.text_submitted.connect(_on_submit)
 	box.add_child(input)
 	_menu.add_item("CHAT_MENU_WHISPER", 0)

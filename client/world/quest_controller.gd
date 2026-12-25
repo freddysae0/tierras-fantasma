@@ -29,6 +29,8 @@ var giver_status := {}  # npc_guid -> QuestGiverStatus
 var log_entries: Array = []
 var max_entries := 20
 var reputation := {}  # faction_id -> standing
+var watched_faction := 0  # the one the HUD shows; 0, none
+static var _reputation_data := {}
 var texts: QuestTexts
 var _required := {}  # quest_id -> {objective index -> how many}
 var _areas := {}  # quest_id -> [{objective, map_id, x, y, radius}]
@@ -87,6 +89,7 @@ func _init(world_connection: Transport, quest_texts: QuestTexts = QuestTexts.new
 	_dispatcher.register(Opcodes.SMSG_REPUTATION_LIST, func(f: Dictionary) -> void:
 		for r in f["factions"]:
 			reputation[r["faction_id"]] = r["standing"]
+		watched_faction = f["watched_faction_id"]
 		reputation_changed.emit())
 	_dispatcher.register(Opcodes.SMSG_REPUTATION_UPDATE, func(f: Dictionary) -> void:
 		reputation[f["faction_id"]] = f["standing"]
@@ -97,6 +100,29 @@ func _init(world_connection: Transport, quest_texts: QuestTexts = QuestTexts.new
 ## Leaving the world: stops listening to the server.
 func close() -> void:
 	_dispatcher.close()
+
+
+## The server keeps it and does not answer: only the factions we know can be watched.
+func watch(faction_id: int) -> void:
+	if faction_id != 0 and not reputation.has(faction_id):
+		return
+	watched_faction = faction_id
+	world.send_fields(Opcodes.CMSG_SET_WATCHED_FACTION, {"faction_id": faction_id})
+	reputation_changed.emit()
+
+
+## Factions and tiers (client/data/reputation.json, generated).
+static func reputation_data() -> Dictionary:
+	if _reputation_data.is_empty():
+		_reputation_data = JSON.parse_string(FileAccess.get_file_as_string("res://data/reputation.json"))
+	return _reputation_data
+
+
+static func faction(faction_id: int) -> Dictionary:
+	for f in reputation_data()["factions"]:
+		if int(f["id"]) == faction_id:
+			return f
+	return {}
 
 
 func query_status(npc_guid: int) -> void:
