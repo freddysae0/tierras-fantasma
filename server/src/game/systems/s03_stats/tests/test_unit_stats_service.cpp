@@ -201,3 +201,21 @@ TF_TEST(s03_creature_init_by_level_and_rank) {
     auto& plain = add_creature(tw.world(), 1);
     TF_CHECK_EQ(stats.max_health(plain), 42u);
 }
+
+// The creatures of a dungeon are set to the size of the group (25).
+TF_TEST(s03_creature_health_scale_keeps_the_percentage) {
+    test::TestWorld tw({"s03_stats"});
+    auto& stats = stats_of(tw);
+    auto& creature = add_creature(tw.world(), 10);
+    stats.init_creature(creature, 10, 0);
+    stats.set_health_scale(creature, 0.5f);
+    TF_CHECK_EQ(stats.max_health(creature), 256u);
+    TF_CHECK_EQ(stats.health(creature), 256u);
+    stats.set_health(creature, 128);
+    stats.set_health_scale(creature, 2.0f);
+    TF_CHECK_EQ(stats.max_health(creature), 1024u);
+    TF_CHECK_EQ(stats.health(creature), 512u);
+    stats.set_health(creature, 0);
+    stats.set_health_scale(creature, 1.0f);
+    TF_CHECK_EQ(stats.health(creature), 0u);  // nobody comes back to life
+}

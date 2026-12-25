@@ -237,7 +237,7 @@ void UnitStatsService::compute(Entity& unit, StatsState& s) {
             s.base[i] = 0;
             s.total[i] = std::max(bonus.primary[i], 0);
         }
-        s.max_health = static_cast<std::uint32_t>(std::max<std::int64_t>(static_cast<std::int64_t>(base.health) + bonus.max_health, 1));
+        s.max_health = static_cast<std::uint32_t>(std::max<std::int64_t>(std::llround(static_cast<double>(base.health) * s.health_scale) + bonus.max_health, 1));
         s.base_mana = base.mana;
         s.power_type = base.mana > 0 ? PowerType::mana : PowerType::none;
         s.max_power = base.mana > 0 ? non_negative(static_cast<std::int64_t>(base.mana) + bonus.max_power) : 0;
@@ -458,6 +458,15 @@ void UnitStatsService::init_creature(Creature& creature, std::uint8_t level, std
     s.creature = base;
     s.restore.reset();
     initialize(creature, s, "creature");
+}
+
+void UnitStatsService::set_health_scale(Creature& creature, float scale) {
+    auto& s = state(creature);
+    if (s.health_scale == scale) return;
+    const double fraction = static_cast<double>(s.health) / std::max<std::uint32_t>(s.max_health, 1);
+    s.health_scale = scale;
+    recalculate(creature, "group_size");
+    if (fraction > 0) s.health = std::clamp(floor_u32(fraction * s.max_health + 0.5), 1u, s.max_health);
 }
 
 bool UnitStatsService::is_sitting(const Entity& unit) const { return mutable_state(unit).sitting; }

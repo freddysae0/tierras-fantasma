@@ -29,6 +29,11 @@ public:
     virtual std::optional<Position> exit_for(const Player& player) const = 0;
     // Where a player who dies in a copy comes back to life.
     virtual std::optional<Position> respawn_for(const Player& player) const = 0;
+    // 02: a player saved inside a copy may go on there: it is still open and
+    // still theirs or their group's.
+    virtual bool can_return(const Player& /*player*/) const { return false; }
+    // 05: the damage a creature of a copy does, for the size of the group.
+    virtual float damage_multiplier(const Entity& /*creature*/) const { return 1.0f; }
 };
 
 }  // namespace tf

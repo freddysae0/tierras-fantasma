@@ -77,6 +77,14 @@ struct StaticMap {
     std::vector<std::uint8_t> corners;        // (width * 64 + 1) x (height * 64 + 1), row by row
     std::vector<Object> objects;
     std::map<std::string, Position> marks;    // named places of the blueprint; map_id 0 in them
+    // One per chunk, row by row: a door only sends its own chunk again. Empty = `version` for all.
+    std::vector<std::uint32_t> chunk_versions;
+};
+
+// A corner of a static map with another terrain (a code of shared/data/terrain.json).
+struct CornerPaint {
+    int x = 0, y = 0;
+    std::string terrain;
 };
 
 class ITerrain {
@@ -133,6 +141,15 @@ public:
     virtual bool add_static_map(std::uint32_t /*map_id*/, std::shared_ptr<const StaticMap> /*map*/) { return false; }
     virtual void remove_static_map(std::uint32_t /*map_id*/) {}
     virtual const StaticMap* static_map(std::uint32_t /*map_id*/) const { return nullptr; }
+    // The same floor with some corners painted over (a door that closes), to share
+    // between copies. nullptr if a corner is outside or the terrain does not exist.
+    virtual std::shared_ptr<const StaticMap> repaint_static_map(const StaticMap& /*map*/,
+                                                                const std::vector<CornerPaint>& /*paint*/) const {
+        return nullptr;
+    }
+    // Another floor of the same size for a map in use: whoever is on it gets the
+    // chunks that changed. False if the map does not exist or the size is not the same.
+    virtual bool replace_static_map(std::uint32_t /*map_id*/, std::shared_ptr<const StaticMap> /*map*/) { return false; }
 };
 
 }  // namespace tf

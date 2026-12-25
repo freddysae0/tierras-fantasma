@@ -43,6 +43,10 @@ public:
     // True while the server moves the player along a post-house route (casas de
     // postas): 21 should ignore its movement input until SMSG_TELEPORT arrives.
     virtual bool is_traveling(const Player& /*player*/) const { return false; }
+
+    // --- Added for odd/tasks/juego-completo.md (25, dungeons) --------------
+    // The zone of the static maps (22) whose zone_id is this one.
+    virtual void add_static_zone(const ZoneInfo& /*zone*/) {}
 };
 
 }  // namespace tf

@@ -12,6 +12,8 @@ namespace tf {
 class Metrics {
 public:
     void increment(const std::string& name, std::uint64_t amount = 1);
+    // A value and not a count (copies open now): the last one set is the one that shows.
+    void set(const std::string& name, std::uint64_t value);
     std::uint64_t counter(const std::string& name) const;
 
     // Copies the counters and clears them (used for periodic summaries).

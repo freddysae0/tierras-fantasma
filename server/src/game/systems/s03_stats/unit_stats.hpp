@@ -53,6 +53,7 @@ struct StatsState : Component {
     std::uint32_t secondary_max = 0;
     float power_regen_mult = 1.0f;  // energy/focus speed of the class (monk 1.1)
     std::optional<CreatureBase> creature;  // set for creatures
+    float health_scale = 1.0f;             // set_health_scale
 
     // --- current values ---
     std::uint32_t health = 0;
@@ -108,6 +109,7 @@ public:
     UnitCombatChances combat_chances(const Entity& unit) const override;
     float rating_to_percent(const Entity& unit, CombatRating rating, std::int32_t points) const override;
     void init_creature(Creature& creature, std::uint8_t level, std::uint8_t rank, const CreatureStatMods& mods = {}) override;
+    void set_health_scale(Creature& creature, float scale) override;
     bool is_sitting(const Entity& unit) const override;
     void stand_up(Entity& unit) override;
 

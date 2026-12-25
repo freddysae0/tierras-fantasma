@@ -1,0 +1,47 @@
+{
+  "id": 64,
+  "name": "Bodega de prueba",
+  "description": "Una mazmorra pequeña para los tests del servidor. No se carga en el juego.",
+  "min_level": 10,
+  "max_level": 14,
+  "zone_id": 164,
+  "entrances": {"seal": "test_seal", "veil": "test_veil"},
+  "legend": {
+    "#": {"terrain": "wall_ship"},
+    ".": {"terrain": "deck"},
+    "H": {"terrain": "deck", "door": "hall"},
+    "V": {"terrain": "deck", "door": "vault"},
+    "s": {"terrain": "deck", "mark": "start"},
+    "a": {"terrain": "deck", "mark": "bandit_1"},
+    "b": {"terrain": "deck", "mark": "bandit_2"},
+    "1": {"terrain": "deck", "mark": "giant"},
+    "c": {"terrain": "deck", "mark": "after_giant"},
+    "2": {"terrain": "deck", "mark": "serpent"},
+    "t": {"terrain": "deck", "object": "torch"},
+    "x": {"terrain": "deck", "object": "chest_closed"}
+  },
+  "doors": {"hall": {"closed": "wall_ship", "starts_closed": false}, "vault": {"closed": "wall_ship"}},
+  "packs": [
+    {"creatures": [{"entry": 4, "mark": "bandit_1", "level": 10}, {"entry": 4, "mark": "bandit_2", "level": 10}]}
+  ],
+  "bosses": [
+    {"entry": 10, "mark": "giant", "level": 12, "opens": ["vault"], "seals": ["hall"], "checkpoint": "after_giant"},
+    {"entry": 12, "mark": "serpent", "level": 13, "seals": ["vault"]}
+  ],
+  "rows": [
+    "##########################################################",
+    "#.........t..........#........t........#.................#",
+    "#....................#.................#..............x..#",
+    "#...............a....#.................#.................#",
+    "#....................#.................#.................#",
+    "#....................H.................V.................#",
+    "#....................H.................V.................#",
+    "#..s.................H.c......1........V........2........#",
+    "#....................H.................V.................#",
+    "#....................#.................#.................#",
+    "#...............b....#.................#.................#",
+    "#....................#.................#.................#",
+    "#....................#.................#.................#",
+    "##########################################################"
+  ]
+}

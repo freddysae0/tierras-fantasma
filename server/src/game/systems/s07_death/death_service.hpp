@@ -58,6 +58,8 @@ public:
 
 private:
     void release_spirit(Player& player, DeathComponent& death);
+    // In a dungeon there is no graveyard: back to life at its start (25). False outside one.
+    bool return_in_dungeon(Player& player, DeathComponent& death);
     void revive(Player& player, DeathComponent& death, const Position& at, float health_fraction,
                 float mana_fraction, ResurrectSource source);
     void move_to(Player& player, const Position& destination);

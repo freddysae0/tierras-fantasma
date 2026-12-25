@@ -12,6 +12,7 @@
 #include "game/core/contracts/s21_visibility.hpp"
 #include "game/core/contracts/s22_terrain.hpp"
 #include "game/core/contracts/s24_persistence.hpp"
+#include "game/core/contracts/s25_dungeons.hpp"
 #include "game/core/game_events.hpp"
 #include "game/world.hpp"
 
@@ -218,8 +219,20 @@ void DeathService::handle_repop(Player& player) {
     release_spirit(player, *death);
 }
 
+bool DeathService::return_in_dungeon(Player& player, DeathComponent& death) {
+    const auto* dungeons = is_instance_map(death.corpse.map_id) ? world_.services().get<IDungeons>() : nullptr;
+    if (!dungeons) return false;
+    auto at = dungeons->respawn_for(player);
+    if (!at) at = dungeons->exit_for(player);
+    if (!at) return false;
+    revive(player, death, *at, config_.reclaim_health_pct / 100.0f, config_.reclaim_mana_pct / 100.0f,
+           ResurrectSource::RESURRECT_CORPSE);
+    return true;
+}
+
 void DeathService::release_spirit(Player& player, DeathComponent& death) {
     death.release_on_enter = false;
+    if (return_in_dungeon(player, death)) return;
     const auto graveyard = graveyard_for(player, death.corpse);
     if (!graveyard) {
         log::warn("death.no_graveyard", {{"character_id", player.guid().counter()}, {"map_id", death.corpse.map_id}});
@@ -500,6 +513,14 @@ void DeathService::on_entered_world(Player& player) {
     auto* death = player.get<DeathComponent>();
     if (!death) return;
     if (death->weakness_remaining_ms > 0) set_weakness(player, *death, death->weakness_remaining_ms);
+    // It died in a dungeon copy that closed meanwhile: 02 has put it at the
+    // entrance, and there is no body to go back to.
+    if (death->state != State::alive && is_instance_map(death->corpse.map_id) &&
+        death->corpse.map_id != player.position.map_id) {
+        revive(player, *death, player.position, config_.reclaim_health_pct / 100.0f, config_.reclaim_mana_pct / 100.0f,
+               ResurrectSource::RESURRECT_CORPSE);
+        return;
+    }
     if (death->state == State::corpse && death->release_on_enter) {
         release_spirit(player, *death);
     } else if (death->state == State::corpse) {

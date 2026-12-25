@@ -53,6 +53,7 @@ R16. `CMSG_CHUNK_REQUEST`: el servidor responde con `SMSG_CHUNK_DATA` solo los t
 R17. Un trozo ya enviado a un jugador no se reenvía mientras siga en su radio (evita que un cliente pida lo mismo en bucle). Al salir del radio se olvida y se puede volver a pedir.
 R18. Un paquete mal formado se descarta sin respuesta.
 R19. Caché de trozos generados: se descarga un trozo cuando no hay ningún jugador a menos de radio + 1 trozos durante `Worldgen.UnloadDelaySeconds`.
+R20. Un mapa fijo (la copia de una mazmorra, [`25-mazmorras.md`](25-mazmorras.md)) se envía con los mismos mensajes que el continente. La versión de cada trozo sale de su contenido; si cambia mientras hay alguien en él (una puerta), se vuelve a avisar con `SMSG_CHUNK_AVAILABLE`.
 
 ## Datos
 No hay tablas en la v0.1: todo sale de la semilla. En la v0.2, los cambios de los jugadores irán en `characters` (`world_chunk_change`: `map_id`, `cx`, `cy`, `x`, `y`, `kind`, `value`, `changed_at`).
