@@ -115,10 +115,16 @@ bool Combat::can_attack(const Entity& attacker, const Entity& victim) const {
         }
     }
     // Nor the spirit healer (07): a graveyard without her is of no use to the dead.
+    // Nor a neutral NPC with a service (08, decision 22): it belongs to nobody's enemies.
     if (is_creature(victim)) {
-        if (const auto* creatures = world_.services().get<ICreatures>();
-            creatures && creatures->has_npc_flag(static_cast<const Creature&>(victim), NpcFlag::spirit_healer)) {
-            return false;
+        const auto& npc = static_cast<const Creature&>(victim);
+        if (const auto* creatures = world_.services().get<ICreatures>()) {
+            if (creatures->has_npc_flag(npc, NpcFlag::spirit_healer)) return false;
+            const auto* info = creatures->info(npc.entry);
+            if (info && info->npc_flags != 0 &&
+                info->template_faction == static_cast<std::uint8_t>(CreatureFactionCode::neutral_passive)) {
+                return false;
+            }
         }
     }
 

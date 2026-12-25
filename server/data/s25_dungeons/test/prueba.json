@@ -5,7 +5,7 @@
   "min_level": 10,
   "max_level": 14,
   "zone_id": 164,
-  "entrances": {"seal": "test_seal", "veil": "test_veil"},
+  "entrances": {"seal": "dungeon_1_seal", "veil": "dungeon_1_veil"},
   "legend": {
     "#": {"terrain": "wall_ship"},
     ".": {"terrain": "deck"},

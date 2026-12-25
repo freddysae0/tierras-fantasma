@@ -453,6 +453,11 @@ std::vector<SpawnPoint> CreaturesService::generate_spawn_points() const {
         auto fits = [&](const Position& at, const Anchor& anchor) {
             if (!clear_of_graveyards(at)) return false;
             if (wild && terrain->place_at(at.map_id, at.x, at.y, settings_.place_clearance)) return false;
+            // The ones around a place do not get into the next one: a start next to its capital.
+            if (terrain && !wild) {
+                const auto other = terrain->place_at(at.map_id, at.x, at.y, settings_.place_clearance);
+                if (other && other->key != anchor.place) return false;
+            }
             return anchor.region_id == 0 || terrain->at(at.map_id, at.x, at.y).region_id == anchor.region_id;
         };
         for (const auto& anchor : resolve_anchors(rule.anchor, terrain, settings_.world_map, missing)) {

@@ -4,7 +4,8 @@ Cada archivo `.json` de esta carpeta es una mazmorra: su planta dibujada, sus en
 
 - `<clave>.json`: las mazmorras del juego.
 - `test/prueba.json`: una mazmorra pequeña para los tests. **No se carga en el juego**; úsala de ejemplo.
-- `rules/group_size.json`: cuánta salud y daño tienen los enemigos según cuántos jugadores haya.
+- `rules/group_size.json`: cuánta salud y daño tienen los enemigos según cuántos jugadores haya. `mechanics` es el ajuste del daño en porcentaje (`damage_pct`): en solitario, un golpe del 35 % quita el 21 %.
+- `rules/texts.json`: los avisos del chat.
 
 ## Ejemplo
 

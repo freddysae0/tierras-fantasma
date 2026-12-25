@@ -1,6 +1,7 @@
 {
-  "notes": "Ajuste de las criaturas de una mazmorra al número de jugadores dentro (docs/sistemas/25-mazmorras.md, R14). Cada lista va de 1 a 5 jugadores y multiplica la salud y el daño que ya dan el nivel, el rango y la plantilla. elite vale para los rangos 1 y 2; normal, para el 0 y el 4. Las cifras de 5 jugadores son las de los rangos tal cual; con las de 1, una persona con equipo de su nivel gana a cada enemigo solo con su ataque automático (test dungeon_alone_with_the_gear_of_the_level).",
+  "notes": "Ajuste de las criaturas de una mazmorra al número de jugadores dentro (docs/sistemas/25-mazmorras.md, R14). Cada lista va de 1 a 5 jugadores y multiplica la salud y el daño que ya dan el nivel, el rango y la plantilla. elite vale para los rangos 1 y 2; normal, para el 0 y el 4. mechanics multiplica, en vez de damage, el daño en porcentaje de la salud (damage_pct de los guiones). Las cifras de 5 jugadores son las de los rangos tal cual; con las de 1, una persona con equipo de su nivel gana a cada enemigo solo con su ataque automático (test dungeon_alone_with_the_gear_of_the_level).",
   "normal": { "health": [1.0, 1.4, 1.8, 2.2, 2.6], "damage": [1.0, 1.1, 1.2, 1.3, 1.4] },
   "elite": { "health": [0.4, 0.55, 0.7, 0.85, 1.0], "damage": [0.6, 0.7, 0.8, 0.9, 1.0] },
-  "boss": { "health": [0.13, 0.3, 0.5, 0.75, 1.0], "damage": [0.2, 0.4, 0.6, 0.8, 1.0] }
+  "boss": { "health": [0.13, 0.3, 0.5, 0.75, 1.0], "damage": [0.2, 0.4, 0.6, 0.8, 1.0] },
+  "mechanics": [0.6, 0.7, 0.8, 0.9, 1.0]
 }

@@ -25,13 +25,13 @@ R1. A quien está a 3 casillas o menos de la entrada de su facción se le ofrece
 R2. Se entra en la copia del grupo (o en la propia); si no existe, se crea. Hace falta el nivel mínimo, estar vivo, fuera de combate y junto a la entrada.
 R3. En una copia caben 5 personajes.
 R4. Se sale a donde se estaba al entrar. No se puede en combate ni muerto.
-R5. Quien deja de ser del grupo dueño de la copia sale a los 60 segundos, si no vuelve antes. Un GM en modo GM puede quedarse.
+R5. Quien deja de ser del grupo dueño de la copia sale a los 60 segundos, si no vuelve antes. Se le avisa por el chat de sistema. Un GM en modo GM puede quedarse.
 R6. El líder puede reiniciar su copia si no hay nadie dentro: se cierra y la siguiente empieza de cero.
 
 **Límites**
 R7. Un personaje entra como mucho en 5 copias nuevas por hora (20, R25). Volver a una en la que ya ha estado no cuenta.
 R8. Una copia sin nadie dentro se cierra a los 30 minutos (20, R26). Quien está desconectado no cuenta como dentro.
-R9. Hay un máximo de copias abiertas (20, R27). Al llegar a él, quien pide entrar espera turno en la entrada; cuando le toca, se le vuelve a enviar la oferta y tiene 60 segundos.
+R9. Hay un máximo de copias abiertas (20, R27). Al llegar a él, quien pide entrar espera turno en la entrada; cuando le toca, se le vuelve a enviar la oferta y tiene 60 segundos. El chat de sistema le dice su puesto y cuándo le toca.
 
 **Desconexión y reinicio**
 R10. Quien se desconecta dentro vuelve a su copia si sigue abierta y sigue siendo suya. Si no, aparece en la entrada por la que pasó. Nunca en un mapa que no existe, tampoco tras reiniciar el servidor. Como último recurso, en el inicio de su raza.
@@ -40,8 +40,8 @@ R10. Quien se desconecta dentro vuelve a su copia si sigue abierta y sigue siend
 R11. Los jefes abren puertas al morir y no reaparecen mientras la copia siga abierta.
 R12. A los 3 segundos de empezar el combate con un jefe se cierra su sala; se abre cuando termina. Quien está en el hueco de la puerta pasa dentro.
 R13. Quien muere vuelve al principio, o al punto del último jefe vencido, con la mitad de la salud. Durante el combate con un jefe no se puede volver a su sala.
-R14. La salud y el daño de cada criatura se ajustan al número de jugadores que hay dentro al empezar cada combate, y no cambian hasta que termina.
-R15. La experiencia, las misiones y el botín funcionan como fuera (04, 12 y 16).
+R14. La salud y el daño de cada criatura se ajustan al número de jugadores que hay dentro al empezar cada combate, y no cambian hasta que termina. El daño en porcentaje de la salud (`damage_pct` de los guiones de jefe) no lleva ese ajuste, sino uno propio y más suave (`mechanics`: 0,6, 0,7, 0,8, 0,9 y 1), para que la mecánica importe también a quien va solo. El daño fijo del mismo golpe sigue con el de su rango.
+R15. La experiencia, las misiones y el botín funcionan como fuera (04, 12 y 16): la experiencia se reparte y la muerte cuenta para los miembros del grupo que estén vivos y cerca, en la misma copia.
 R16. Dos copias de la misma mazmorra no se ven ni se afectan: ni criaturas, ni jugadores, ni chat cercano, ni puertas.
 
 **Contenido**
@@ -51,7 +51,8 @@ R17. Una mazmorra que no se puede terminar no se abre: se comprueba al arrancar 
 | Dónde | Qué |
 |---|---|
 | `server/data/s25_dungeons/<clave>.json` | Una mazmorra |
-| `server/data/s25_dungeons/rules/group_size.json` | Ajuste de salud y daño de 1 a 5 jugadores, por rango |
+| `server/data/s25_dungeons/rules/group_size.json` | Ajuste de salud y daño de 1 a 5 jugadores, por rango, y del daño en porcentaje (`mechanics`) |
+| `server/data/s25_dungeons/rules/texts.json` | Los avisos del chat de sistema |
 | `characters.character_dungeon` | (`guid`, `copy_id`, `dungeon_id`, `exit_map`, `exit_x`, `exit_y`). Existe solo mientras el personaje está en una copia. |
 | `characters.character_dungeon_entry` | (`guid`, `copy_id`, `entered_at`). Copias de la última hora, para R7. |
 
@@ -101,7 +102,9 @@ Los tests están en `server/src/game/systems/s25_dungeons/tests/` y, los del sue
 9. Nadie se queda dentro de una puerta que se cierra.
 10. Ajuste al tamaño del grupo.
 11. Datos que no encajan: se rechazan con su motivo.
+12. Un jefe con guion: sus invocados, áreas y empujes no salen de su copia, y tras morir el grupo empieza de cero.
+13. Misión de matar a un jefe y recoger su botín dentro de una copia.
+14. Un golpe del 35 % quita el 21 % a uno solo y el 24,5 % a dos. Una persona sola gana al jefe final si sale de las áreas y muere si se queda en ellas.
 
 ## Preguntas abiertas
-- No hay un mensaje para avisar a quien ha dejado el grupo de que saldrá en un minuto. Haría falta uno nuevo en el protocolo.
-- Al llegar al máximo de copias, el cliente recibe `DUNGEON_NOT_AVAILABLE`: no puede distinguirlo de una mazmorra cerrada ni enseñar el puesto en la cola.
+- Al llegar al máximo de copias, el resultado es `DUNGEON_NOT_AVAILABLE`, el mismo que el de una mazmorra cerrada: solo lo distingue el aviso del chat. Un `DungeonResult` propio dejaría enseñarlo en la ventana de la entrada.
