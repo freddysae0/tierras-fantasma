@@ -79,6 +79,8 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
 `boot` → lee los ajustes y los argumentos → abre el **login** (o entra solo con `--autologin`).
 
 ### Login
+- El fondo (`GhostSea`) es el Atlántico al atardecer, con islas que aparecen y desaparecen en el horizonte. La isla de delante (`WhaleIsland`) es San Borondón, que según la leyenda era una ballena: mira al ratón, cierra los ojos mientras se escribe una contraseña y se zambulle si hay un error.
+- Las pantallas de antes del mundo ponen sus cosas en una hoja de 960 × 540 centrada (`MenuSheet`). Para verlas sin jugar: `res://dev/menus_review.tscn -- --mock --mute --shots=<carpeta>`.
 - Campos de cuenta y contraseña; casilla "Recordar cuenta" (guarda solo el nombre en `user://settings.cfg`).
 - Petición HTTPS al authserver (`POST /v1/logon`). Mientras espera: "Conectando…".
 - Botón "Crear cuenta": los mismos campos más "Repite la contraseña" (`POST /v1/register`).
@@ -88,11 +90,12 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
 - Enlace "Crear cuenta" (el registro con edad mínima y política de privacidad lo define la spec de cuentas).
 
 ### Lista de reinos
+- Cada reino es una tarjeta (`RealmCard`) con su isla: más casas cuanta más población, y dormida si está fuera de línea. El borde de oro marca el recomendado.
 - Nombre, población (baja, media, alta, llena) y número de personajes del jugador en cada uno. Al principio solo hay uno, Brumaria; se recuerda el último elegido y se entra directo, como en WoW.
 - Si el pase al reino se pierde (`status 0`), el cliente lo pide otra vez, una sola. Nunca pasa de 3 pases por minuto, el límite del servidor: antes de pasarse, enseña "Demasiados intentos".
 
 ### Selección de personaje
-- Lista a la derecha (hasta 10), personaje elegido en el centro animado, con nombre, nivel, raza, clase y zona.
+- Lista a la derecha (hasta 10, `CharacterCard`), con la cara de cada uno; los borrados son fantasmas. El elegido gira en su isla, con nombre, nivel, raza, clase y bando en el cartel, bajo el cielo del Sello o la noche del Velo: la rasgadura cruza la pantalla al cambiar de bando.
 - Botones: **Entrar al mundo**, **Crear personaje**, **Borrar personaje** (pide escribir `BORRAR`), **Cambiar de reino**, **Volver** (al login).
 - Doble clic o Intro entra con el seleccionado. Se recuerda el último personaje usado.
 - Si la lista no llega, el cliente la vuelve a pedir hasta tenerla, con 2,1 s entre peticiones: el servidor descarta sin avisar las que llegan a menos de 2 s de la última que atendió. Sin lista no se puede entrar.

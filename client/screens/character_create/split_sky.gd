@@ -16,7 +16,10 @@ const SOIL := [[Vector2(0, 12), Vector2(165, 52), ""], [Vector2(0, 0), Vector2(1
 	[Vector2(0, -8), Vector2(138, 39), "create_grass_edge"], [Vector2(0, -8), Vector2(134, 36), "create_grass"], [Vector2(5, 2), Vector2(62, 12), ""]]
 
 var faction := GameData.FACTION_SEAL
-var _push := 0.0
+## Where the character stands, and how far the tear goes to each side.
+var island := ISLAND
+var pushes := {GameData.FACTION_SEAL: GAIN, GameData.FACTION_VEIL: -GAIN}
+var _push := NAN
 var _time := 0.0
 
 
@@ -27,11 +30,13 @@ func _init() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	_push = lerpf(_push, GAIN if faction == GameData.FACTION_SEAL else -GAIN, 1.0 - exp(-7.0 * delta))
+	_push = pushes[faction] if is_nan(_push) else lerpf(_push, pushes[faction], 1.0 - exp(-7.0 * delta))
 	queue_redraw()
 
 
 func _draw() -> void:
+	if is_nan(_push):
+		_push = pushes[faction]
 	draw_rect(Rect2(Vector2.ZERO, size), UiTheme.color("create_sky"))
 	draw_set_transform((size / 2.0 - MIDDLE).round())
 	var far := size + MIDDLE  # out of sight, whatever the size of the window
@@ -42,14 +47,17 @@ func _draw() -> void:
 	night.append_array([Vector2(far.x, far.y), Vector2(far.x, -far.y)])
 	draw_colored_polygon(night, UiTheme.color("create_night"))
 	for i in GULLS.size():
-		_gull(GULLS[i] + Vector2(sin(_time * 0.35 + i * 1.7) * 9.0, sin(_time * 0.8 + i) * 3.0), 1.0 + 0.3 * sin(_time * 2.4 + i * 2.0))
+		if GULLS[i].x + 40.0 < MIDDLE.x + _push:  # each thing, only on its side
+			_gull(GULLS[i] + Vector2(sin(_time * 0.35 + i * 1.7) * 9.0, sin(_time * 0.8 + i) * 3.0), 1.0 + 0.3 * sin(_time * 2.4 + i * 2.0))
 	for i in SHARDS.size():
+		if SHARDS[i].x - 20.0 < MIDDLE.x + _push:
+			continue
 		var at := SHARDS[i] + Vector2(0, sin(_time * 1.1 + i * 1.3) * 4.0)
 		Ink.shape(self, [at + Vector2(-4, 0), at + Vector2(0, -9), at + Vector2(4, 0), at + Vector2(0, 9)], UiTheme.color("create_shard"))
 	draw_polyline(tear, UiTheme.color("ink"), 13.0, true)
 	draw_polyline(tear, UiTheme.color("create_tear"), 5.0, true)
 	for part in SOIL:
-		_ellipse(ISLAND + part[0], part[1], Color(UiTheme.color("ink"), 0.28) if part[2] == "" else UiTheme.color(part[2]))
+		_ellipse(island + part[0], part[1], Color(UiTheme.color("ink"), 0.28) if part[2] == "" else UiTheme.color(part[2]))
 	draw_set_transform(Vector2.ZERO)
 
 

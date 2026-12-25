@@ -1,17 +1,27 @@
 extends Control
-## Character selection (provisional, no art): list on the right, the chosen
-## character in the middle, buttons below. Double click or Enter plays.
+## Character selection: list on the right, the chosen character on its island,
+## under the sky of its side, buttons below. Double click or Enter plays.
 
 const CREATE := "res://screens/character_create/character_create.tscn"
 const REALMS := "res://screens/realm_list/realm_list.tscn"
 const WORLD := "res://screens/world/world_screen.tscn"
 const MAX_CHARACTERS := 10
 const LIST_TIMEOUT_SECONDS := 8.0
+const ISLAND := Vector2(322, 372)
+## How far each side pushes the tear: the sky of the character fills its place.
+const PUSHES := {GameData.FACTION_SEAL: 150.0, GameData.FACTION_VEIL: -455.0}
+## The character is drawn at DETAIL times its size, for a finer line, and enlarged.
+const DETAIL := 1.8
+const ZOOM := 4.3 / DETAIL
 
 var controller: CharacterSelectController
 var _list: VBoxContainer
 var _preview: CharacterPuppet
+var _sky: SplitSky
+var _sign: Control
+var _name: Label
 var _info: Label
+var _nobody: Label
 var _status: Label
 var _enter: Button
 var _delete: Button
@@ -57,20 +67,19 @@ func _on_characters(characters: Array, last_guid: int) -> void:
 	_list_arrived = true
 	UiKit.show_status(_status, "", false)
 	for child in _list.get_children():
+		_list.remove_child(child)  # or the new ones would not get their names
 		child.queue_free()
 	_select({})
 	var preselect := {}
 	for c in characters:
-		var b := UiKit.dynamic_button(_row_text(c), _select.bind(c))
-		b.name = "Char%d" % c["guid"]
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.toggle_mode = true
+		var b := CharacterCard.new(c, _select.bind(c))
 		b.gui_input.connect(func(e: InputEvent) -> void:
 			if e is InputEventMouseButton and e.double_click:
 				controller.enter(c))
 		_list.add_child(b)
 		if c["guid"] == last_guid or preselect.is_empty():
 			preselect = c
+	_nobody.visible = characters.is_empty()
 	_create.disabled = characters.filter(controller.playable).size() >= MAX_CHARACTERS
 	if not preselect.is_empty():
 		_select(preselect)
@@ -103,28 +112,27 @@ func _auto_create(spec: Dictionary) -> void:
 	set_meta("auto_creator", creator)  # keep it alive until the answer arrives
 
 
-func _row_text(c: Dictionary) -> String:
-	var text := "%s   %s" % [c["name"], tr("CHAR_ROW").format({
-		"level": c["level"], "race": GameData.race(c["race_id"]).get("name", "?"), "class": GameData.klass(c["class_id"]).get("name", "?")})]
-	if c["purge_at"] > 0:
-		text += "   (%s)" % tr("CHAR_ROW_DELETED")
-	return text
-
-
 func _select(c: Dictionary) -> void:
 	_selected = c
 	for b in _list.get_children():
 		b.button_pressed = not c.is_empty() and b.name == "Char%d" % c["guid"]
 	_preview.visible = not c.is_empty()
+	_sign.visible = not c.is_empty()
 	_enter.disabled = c.is_empty() or not controller.playable(c)
 	_delete.disabled = c.is_empty() or c["purge_at"] > 0
 	if c.is_empty():
-		_info.text = ""
 		return
 	_preview.setup(c["race_id"], c)
+	_preview.start_turn()
+	_preview.modulate = Color(1, 1, 1, 0.45 if c["purge_at"] > 0 else 1.0)  # a ghost
 	var faction := GameData.faction_of(c["race_id"])
-	_info.text = "%s\n%s\n%s" % [c["name"], _row_text(c).substr(c["name"].length()).strip_edges(), GameData.faction_name(faction)]
-	_info.modulate = UiKit.FACTION_COLORS.get(faction, Color.WHITE)
+	_sky.faction = faction
+	_name.text = c["name"]
+	_info.text = "%s · %s" % [tr("CHAR_ROW").format({"level": c["level"], "race": GameData.race(c["race_id"]).get("name", "?"),
+		"class": GameData.klass(c["class_id"]).get("name", "?")}), GameData.faction_name(faction)]
+	_preview.scale = Vector2(ZOOM * 1.14, ZOOM * 0.84)  # it lands on the island
+	create_tween().set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT) \
+		.tween_property(_preview, "scale", Vector2(ZOOM, ZOOM), 0.7)
 
 
 func _on_entered_world(character: Dictionary, position: Dictionary) -> void:
@@ -139,7 +147,7 @@ func _on_entered_world(character: Dictionary, position: Dictionary) -> void:
 func _ask_delete() -> void:
 	if _selected.is_empty():
 		return
-	var dialog := UiKit.question("CHAR_DELETE_TITLE", "")
+	var dialog := UiKit.question("CHAR_DELETE_TITLE", "", "CHAR_DELETE")
 	dialog.name = "DeleteDialog"
 	var box := UiKit.vbox()
 	var text := UiKit.dynamic_label()
@@ -157,52 +165,68 @@ func _ask_delete() -> void:
 
 
 func _build() -> void:
-	var root := UiKit.full_rect(MarginContainer.new())
-	for side in ["left", "right", "top", "bottom"]:
-		root.add_theme_constant_override("margin_" + side, 16)
-	add_child(root)
-	var columns := UiKit.hbox(16)
-	root.add_child(columns)
-
-	var middle := UiKit.vbox(8)
-	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	columns.add_child(middle)
-	var stage := Control.new()
-	stage.custom_minimum_size = Vector2(0, 260)
-	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	middle.add_child(stage)
+	_sky = SplitSky.new()
+	_sky.island = ISLAND
+	_sky.pushes = PUSHES
+	add_child(UiKit.full_rect(_sky))
+	var sheet := MenuSheet.new()
+	add_child(sheet)
 	_preview = CharacterPuppet.new()
 	_preview.spin = true
-	_preview.scale = Vector2(4, 4)
-	stage.resized.connect(func() -> void: _preview.position = Vector2(stage.size.x / 2, stage.size.y * 0.85))
-	stage.add_child(_preview)
-	_info = UiKit.dynamic_label("Info")
-	_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	middle.add_child(_info)
-	_status = UiKit.label("", "Status")
-	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	middle.add_child(_status)
-	var buttons := UiKit.hbox()
-	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
-	_enter = UiKit.button("CHAR_ENTER_WORLD", func() -> void: controller.enter(_selected), "Enter")
+	_preview.size = DETAIL
+	_preview.scale = Vector2(ZOOM, ZOOM)
+	_preview.position = ISLAND
+	_preview.visible = false
+	sheet.add_child(_preview)
+	_add_sign(sheet)
+	_enter = sheet.put_button(BigButton.new("CHAR_ENTER_WORLD", "seal_wax", func() -> void: controller.enter(_selected), "Enter"),
+		Rect2(205, 466, 234, 46), "font_title")
 	_enter.disabled = true  # until there is a character to enter with
-	buttons.add_child(_enter)
-	middle.add_child(buttons)
+	sheet.put_button(BigButton.new("COMMON_BACK", "tab_off", Game.logout_to_login, "Back"), Rect2(30, 475, 92, 36))
+	_add_list(sheet)
+	_status = sheet.put_status()
 
-	var right := UiKit.vbox(6)
-	right.custom_minimum_size = Vector2(300, 0)
-	columns.add_child(right)
-	right.add_child(UiKit.label("CHAR_SELECT_TITLE", "Title"))
+
+## Who the one on the island is, on a piece of parchment.
+func _add_sign(sheet: MenuSheet) -> void:
+	var board := PanelContainer.new()
+	board.name = "Sign"
+	board.theme = UiTheme.paper()
+	var style := UiTheme.paper_style()
+	style.content_margin_top = 5
+	style.content_margin_bottom = 7
+	board.add_theme_stylebox_override("panel", style)
+	_sign = sheet.put(board, Rect2(ISLAND.x - 160.0, 20, 320, 60))
+	_sign.visible = false
+	var lines := UiKit.vbox(0)
+	board.add_child(lines)
+	_name = UiKit.dynamic_label("CharacterName")
+	UiTheme.style_title(_name)
+	_name.add_theme_font_size_override("font_size", UiTheme.size("font_race"))
+	UiKit.color_text(_name, UiTheme.color("paper_title"))
+	_info = UiKit.dynamic_label("Info")
+	for line: Label in [_name, _info]:
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lines.add_child(line)
+
+
+func _add_list(sheet: MenuSheet) -> void:
+	sheet.put_title("CHAR_SELECT_TITLE", Rect2(644, 12, CharacterCard.SIZE.x, 46))
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sheet.put(scroll, Rect2(644, 64, CharacterCard.SIZE.x + 14.0, 354))
 	_list = UiKit.vbox(4)
 	_list.name = "Characters"
-	_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right.add_child(_list)
-	_create = UiKit.button("CHAR_CREATE", func() -> void: Game.change_screen(CREATE), "Create")
-	right.add_child(_create)
-	_delete = UiKit.button("CHAR_DELETE", _ask_delete, "Delete")
-	right.add_child(_delete)
-	right.add_child(UiKit.button("CHAR_CHANGE_REALM", _change_realm, "ChangeRealm"))
-	right.add_child(UiKit.button("COMMON_BACK", Game.logout_to_login, "Back"))
+	scroll.add_child(_list)
+	_nobody = UiKit.inked(UiKit.dynamic_label("Nobody"))
+	_nobody.text = "%s\n%s" % [tr("CHAR_NOBODY"), tr("CHAR_NOBODY_HINT")]
+	_nobody.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_nobody.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_nobody.visible = false
+	sheet.put(_nobody, Rect2(644, 200, CharacterCard.SIZE.x, 50))
+	_create = sheet.put_button(BigButton.new("CHAR_CREATE", "xp", func() -> void: Game.change_screen(CREATE), "Create"), Rect2(644, 428, 280, 40))
+	sheet.put_button(BigButton.new("CHAR_CHANGE_REALM", "tab_off", _change_realm, "ChangeRealm"), Rect2(644, 475, 137, 36), "font")
+	_delete = sheet.put_button(BigButton.new("CHAR_DELETE", "tab_off", _ask_delete, "Delete"), Rect2(787, 475, 137, 36), "font")
 
 
 func _change_realm() -> void:

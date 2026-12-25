@@ -1,11 +1,13 @@
 extends Control
-## Provisional login screen (no art yet): account, password, "remember
-## account", Enter and Quit. The logic lives in LoginController; this script
-## only builds the nodes and shows what the controller reports.
+## Login screen: a card with account, password and "remember account", over
+## the sea of the ghost islands. The island in front is a whale that shuts its
+## eyes while a password is written. The logic lives in LoginController; this
+## script only builds the nodes and shows what the controller reports.
 ## Texts are keys of i18n/es.json, translated automatically by Godot.
 
 ## Shown until GET /v1/terms answers (Auth.MinimumAge, AGENTS.md decision 16).
 const DEFAULT_MINIMUM_AGE := 14
+const CARD_WIDTH := 262.0
 
 var controller: LoginController
 
@@ -19,6 +21,8 @@ var _accept_terms: CheckBox
 var _read_terms: Button
 var _mode_button: Button
 var _registering := false
+var _card_title: Label
+var _whale: WhaleIsland
 
 
 func _ready() -> void:
@@ -35,6 +39,7 @@ func _ready() -> void:
 	var notice: String = Game.session.get("notice", "")
 	if notice != "":
 		UiKit.show_status(_status, notice, true)
+		_status.show()
 		Game.session.erase("notice")
 	if not Game.args.autologin_account.is_empty():
 		_account.text = Game.args.autologin_account
@@ -77,12 +82,20 @@ func _set_registering(on: bool) -> void:
 	if on and controller.terms.is_empty():
 		controller.load_terms()  # fills in the real minimum age when it answers
 	_submit.text = "REGISTER_SUBMIT" if on else "LOGIN_SUBMIT"
+	_card_title.text = "REGISTER_TITLE" if on else "LOGIN_TITLE"
 	_mode_button.text = "REGISTER_BACK" if on else "REGISTER_OPEN"
 
 
+func _change_mode() -> void:
+	_status.hide()  # what it said was about the other form
+	_set_registering(not _registering)
+
+
 func _on_status_changed(text_key: String, is_error: bool) -> void:
-	_status.text = text_key
-	_status.modulate = Color(1.0, 0.45, 0.4) if is_error else Color.WHITE
+	UiKit.show_status(_status, text_key, is_error)
+	_status.visible = text_key != ""
+	if is_error:
+		_whale.dive()
 	_submit.disabled = controller.step == LoginController.Step.WAITING
 
 
@@ -94,96 +107,107 @@ func _on_logged_in() -> void:
 	Game.change_screen("res://screens/realm_list/realm_list.tscn")
 
 
+## It looks at the mouse, but never at a password.
+func _process(_delta: float) -> void:
+	_whale.look_at_point = get_global_mouse_position()
+	_whale.asleep = [_password, _repeat].any(func(field: LineEdit) -> bool: return field.has_focus() and field.text != "")
+
+
 func _build() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var box := VBoxContainer.new()
-	box.custom_minimum_size = Vector2(260, 0)
-	box.add_theme_constant_override("separation", 8)
-	center.add_child(box)
+	var sea := GhostSea.new()
+	add_child(UiKit.full_rect(sea))
+	_whale = WhaleIsland.new()
+	_whale.scale = Vector2(1.45, 1.45)
+	sea.add_afloat(_whale, Vector2(338, 386))
+	var sheet := MenuSheet.new()
+	add_child(sheet)
+	sheet.put_title("GAME_TITLE", Rect2(24, 44, 580, 90), "font_logo")
+	var subtitle := UiKit.inked(UiKit.label("LOGIN_MOTTO", "Motto"))
+	subtitle.add_theme_font_size_override("font_size", UiTheme.size("font_sign"))
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sheet.put(subtitle, Rect2(24, 134, 580, 22))
+	sheet.put(_build_card(), Rect2(620, 0, 320, MenuSheet.SIZE.y))
+	sheet.put_button(BigButton.new("LOGIN_QUIT", "tab_off", func() -> void: Game.quit(0, "login_quit"), "Quit"), Rect2(30, 475, 92, 36))
+	sheet.put_button(BigButton.new("CREDITS_OPEN", "tab_off", _show_credits, "Credits"), Rect2(132, 475, 112, 36))
+	if Game.args.use_mock:
+		var notice := UiKit.inked(UiKit.label("LOGIN_MOCK_NOTICE", "MockNotice"))
+		UiKit.color_text(notice, UiTheme.color("gold"))
+		sheet.put(notice, Rect2(256, 484, 160, 18))
 
-	var title := Label.new()
-	title.name = "Title"
-	title.text = "GAME_TITLE"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	UiTheme.style_title(title)
-	box.add_child(title)
 
-	_account = LineEdit.new()
-	_account.name = "Account"
-	_account.placeholder_text = "LOGIN_ACCOUNT"
-	_account.max_length = 32
+## The parchment with what has to be filled in, in the middle of its place
+## whatever its height: creating an account needs more fields.
+func _build_card() -> Control:
+	var place := CenterContainer.new()
+	place.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var card := PanelContainer.new()
+	card.name = "Card"
+	card.theme = UiTheme.paper()
+	var style := UiTheme.paper_style()
+	style.set_content_margin_all(18)
+	card.add_theme_stylebox_override("panel", style)
+	place.add_child(card)
+	var box := UiKit.vbox(9)
+	box.custom_minimum_size.x = CARD_WIDTH
+	card.add_child(box)
+
+	_card_title = UiKit.label("LOGIN_TITLE", "CardTitle")
+	UiTheme.style_title(_card_title)
+	_card_title.add_theme_font_size_override("font_size", UiTheme.size("font_race"))
+	UiKit.color_text(_card_title, UiTheme.color("paper_title"))
+	_card_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_card_title)
+
+	_account = _field("Account", "LOGIN_ACCOUNT", 32)
 	box.add_child(_account)
-
-	_password = LineEdit.new()
-	_password.name = "Password"
-	_password.placeholder_text = "LOGIN_PASSWORD"
-	_password.secret = true
-	_password.max_length = 128
-	_password.text_submitted.connect(func(_text: String) -> void: _on_submit())
+	_password = _field("Password", "LOGIN_PASSWORD", 128, true)
 	box.add_child(_password)
 	_account.text_submitted.connect(func(_text: String) -> void: _password.grab_focus())
-
-	_repeat = LineEdit.new()
-	_repeat.name = "Repeat"
-	_repeat.placeholder_text = "REGISTER_REPEAT"
-	_repeat.secret = true
-	_repeat.max_length = 128
+	_repeat = _field("Repeat", "REGISTER_REPEAT", 128, true)
 	_repeat.visible = false
-	_repeat.text_submitted.connect(func(_text: String) -> void: _on_submit())
 	box.add_child(_repeat)
+	for field: LineEdit in [_password, _repeat]:
+		field.text_submitted.connect(func(_text: String) -> void: _on_submit())
 
 	_accept_terms = CheckBox.new()
 	_accept_terms.name = "AcceptTerms"
 	_accept_terms.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # text built with the age
 	_accept_terms.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_accept_terms.custom_minimum_size = Vector2(260, 0)
+	_accept_terms.custom_minimum_size = Vector2(CARD_WIDTH, 0)
 	_accept_terms.visible = false
 	box.add_child(_accept_terms)
 	_show_minimum_age(DEFAULT_MINIMUM_AGE)
-
 	_read_terms = UiKit.button("TERMS_OPEN", _show_terms, "ReadTerms")
 	_read_terms.visible = false
 	box.add_child(_read_terms)
-
 	_remember = CheckBox.new()
 	_remember.name = "Remember"
 	_remember.text = "LOGIN_REMEMBER"
 	box.add_child(_remember)
 
-	_submit = Button.new()
-	_submit.name = "Submit"
-	_submit.text = "LOGIN_SUBMIT"
-	_submit.pressed.connect(_on_submit)
+	_submit = BigButton.new("LOGIN_SUBMIT", "seal_wax", _on_submit, "Submit")
+	_submit.custom_minimum_size.y = 46
 	box.add_child(_submit)
-
-	_mode_button = UiKit.button("REGISTER_OPEN", func() -> void: _set_registering(not _registering), "Register")
-	box.add_child(_mode_button)
-
-	box.add_child(UiKit.button("CREDITS_OPEN", _show_credits, "Credits"))
-
-	var quit := Button.new()
-	quit.name = "Quit"
-	quit.text = "LOGIN_QUIT"
-	quit.pressed.connect(func() -> void: Game.quit(0, "login_quit"))
-	box.add_child(quit)
-
-	_status = Label.new()
-	_status.name = "Status"
+	_status = UiKit.label("", "Status")
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_status.custom_minimum_size.x = CARD_WIDTH
+	_status.visible = false
 	box.add_child(_status)
+	_mode_button = UiKit.button("REGISTER_OPEN", _change_mode, "Register")
+	box.add_child(_mode_button)
+	return place
 
-	if Game.args.use_mock:
-		var notice := Label.new()
-		notice.name = "MockNotice"
-		notice.text = "LOGIN_MOCK_NOTICE"
-		notice.modulate = Color(1.0, 0.85, 0.3)
-		notice.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-		notice.position = Vector2(8, -24)
-		add_child(notice)
+
+func _field(node_name: String, hint_key: String, longest: int, secret := false) -> LineEdit:
+	var field := LineEdit.new()
+	field.name = node_name
+	field.placeholder_text = hint_key
+	field.max_length = longest
+	field.secret = secret
+	field.custom_minimum_size.y = 34
+	field.add_theme_font_size_override("font_size", UiTheme.size("font_sign"))
+	return field
 
 
 func _show_minimum_age(minimum_age: int) -> void:
@@ -192,28 +216,17 @@ func _show_minimum_age(minimum_age: int) -> void:
 
 ## The rules and the privacy policy the box refers to.
 func _show_terms() -> void:
-	var window := AcceptDialog.new()
-	window.title = "TERMS_TITLE"
-	window.ok_button_text = "COMMON_CLOSE"
-	var text := RichTextLabel.new()
-	text.custom_minimum_size = Vector2(560, 360)
-	text.text = "TERMS_TEXT"
-	window.add_child(text)
-	window.visibility_changed.connect(func() -> void: if not window.visible: window.queue_free())
+	var window := UiKit.reading("TERMS_TITLE")
+	window.get_node("Text").text = "TERMS_TEXT"
 	add_child(window)
 	window.popup_centered()
 
 
 ## Authors of every LPC piece (their licences require showing them).
 func _show_credits() -> void:
-	var window := AcceptDialog.new()
-	window.title = "CREDITS_TITLE"
-	window.ok_button_text = "COMMON_CLOSE"
-	var text := RichTextLabel.new()
+	var window := UiKit.reading("CREDITS_TITLE")
+	var text: RichTextLabel = window.get_node("Text")
 	text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	text.custom_minimum_size = Vector2(560, 360)
 	text.text = Credits.read()
-	window.add_child(text)
-	window.visibility_changed.connect(func() -> void: if not window.visible: window.queue_free())
 	add_child(window)
 	window.popup_centered()

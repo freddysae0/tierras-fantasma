@@ -63,6 +63,7 @@ func _refresh() -> void:
 
 ## The new one lands on the island.
 func _hop() -> void:
+	_preview.start_turn()
 	_preview.scale = Vector2(ZOOM * 1.14, ZOOM * 0.84)
 	create_tween().set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT) \
 		.tween_property(_preview, "scale", Vector2(ZOOM, ZOOM), 0.7)

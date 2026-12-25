@@ -13,6 +13,7 @@ S4. Las fuentes son OFL, con su licencia y sus autores en los créditos del jueg
     Comprobación: `test_living_hud.gd`.
 S5. Observabilidad: es dibujo del cliente, no añade eventos. Se vigila con los que hay (`client.shot_saved`, `ui.screen_changed`).
 S6. «Sigue con las ventanas»: Brechas, mochila y crear personaje como en sus maquetas, y el resto con el mismo marco.
+S7. «Sigue con esas tres»: entrada, lista de reinos y selección de personaje con el mismo estilo, sin cambiar lo que hacen.
     Aceptación: todas de pergamino, legibles, dentro de la pantalla y sin cambiar lo que se puede hacer. Comprobación: `test_sack_and_sheet.gd`, `test_breach_book.gd`, `test_character_create_screen.gd`, `test_big_button.gd`, `test_interface.gd` y capturas.
 
 ## Tasks
@@ -24,6 +25,7 @@ S6. «Sigue con las ventanas»: Brechas, mochila y crear personaje como en sus m
 - T6 | S6 | Libro de las Brechas · principal | hecho | commit: f04b09a
 - T7 | S6 | Saco y ficha de personaje · principal | hecho | commit: 98f0adc
 - T8 | S6 | Crear personaje y botón grande · subagente en su worktree | hecho | commit: 42ccf0f, 50d2956
+- T9 | S7 | Entrada, reinos, selección de personaje y diálogos de pergamino · principal | hecho | tests: `test_menu_screens.gd`
 
 ## Log
 L1. Petición original, palabra por palabra: "Monta el HUD".
