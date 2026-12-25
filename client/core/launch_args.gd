@@ -31,9 +31,10 @@ var play_directory := ""
 var play_account := ""
 var play_character := {}
 ## "full", "zone" to only look around the starting zone, or "group" to play
-## with the other clients (dev/group_player.gd).
+## with the other clients (dev/group_player.gd), or "social" for the guild and
+## the rest of the social life of two of them (dev/social_player.gd).
 var play_mode := "full"
-## With --play-mode=group: who we are (A, B or C) and the folder where the
+## With group or social: who we are (A, B or C) and the folder where the
 ## clients wait for each other.
 var play_role := ""
 var play_sync := ""
@@ -61,8 +62,8 @@ static func parse(args: PackedStringArray, env_password: String = "") -> LaunchA
 			or result.play_character.is_empty() or env_password.is_empty()):
 		result.errors.append("--play needs --play-out, --play-account, --play-character and %s" % PASSWORD_ENV)
 		result.play_seconds = 0.0
-	if result.play_seconds > 0.0 and result.play_mode == "group" and (result.play_role.is_empty() or result.play_sync.is_empty()):
-		result.errors.append("--play-mode=group needs --play-role and --play-sync")
+	if result.play_seconds > 0.0 and result.play_mode in ["group", "social"] and (result.play_role.is_empty() or result.play_sync.is_empty()):
+		result.errors.append("--play-mode=group and social need --play-role and --play-sync")
 		result.play_seconds = 0.0
 	return result
 
@@ -107,10 +108,10 @@ func _parse_one(arg: String) -> void:
 		"--play-character":
 			play_character = _character(name, value)
 		"--play-mode":
-			if value in ["full", "zone", "group"]:
+			if value in ["full", "zone", "group", "social"]:
 				play_mode = value
 			else:
-				errors.append("--play-mode needs full, zone or group")
+				errors.append("--play-mode needs full, zone, group or social")
 		"--play-role":
 			if value in ["A", "B", "C"]:
 				play_role = value
