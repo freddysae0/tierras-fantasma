@@ -173,13 +173,15 @@ func test_walking_is_heard() -> void:
 	var me: EntityView = screen.view.views[1]
 	sfx.listener = me.position
 	ambience.footsteps._process(0.05)
-	var steps := 0
+	var steps := {}  # by its number: a voice is used again once the step is over
 	for i in 40:
 		_time += 0.05
 		me.position.x += 6.4
 		ambience.footsteps._walk(me, 0.05)
-		steps = maxi(steps, sfx.world_voices.filter(func(v: SfxPlayer.Voice) -> bool: return v.sound.begins_with("step_")).size())
-	assert_gt(steps, 1, "one for each step")
+		for v in sfx.world_voices:
+			if v.sound.begins_with("step_") and v.started == _time:
+				steps[v.id] = true
+	assert_between(steps.size(), 4, 6, "one for each stride of the 256 pixels")
 
 
 func test_the_volumes_of_options_rule() -> void:

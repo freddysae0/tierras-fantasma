@@ -27,6 +27,7 @@ const SHORE_MARGIN := 0.16
 const EDGE_WOBBLE := 0.1
 const SHORE_ROUNDING := 0.4
 const PALETTE_ROWS := 3
+const GLOWS := 0.4  # in the palette, for a liquid with its own light
 const SOLID := 0xff << 24  # the last byte of a texel: it takes the light from what is next to it
 
 static var _cards := {}
@@ -74,19 +75,20 @@ static func look(id: int) -> Dictionary:
 		"edge": Color(String(card["edge"])) if card.has("edge") else color.lerp(PuppetPen.INK, 0.45),
 		"straight": bool(card.get("straight", false)),
 		"face": String(card.get("face", "bricks")),
+		"glows": bool(card.get("glows", false)),
 		"rank": listed.keys().find(code) + 1,
 		"details": card.get("details", {}),
 	}
 
 
 ## One column per terrain id; rows: colour and kind, spots and rank, edge and
-## whether it is straight (of a wall, what it is made of).
+## whether it is straight (of a wall, what it is made of; of the lava, that it glows).
 static func palette() -> Image:
 	if _palette == null:
 		_palette = Image.create(256, PALETTE_ROWS, false, Image.FORMAT_RGBA8)
 		for id: int in TerrainData.ids():
 			var card := look(id)
-			var last: float = FACES[card["face"]] if card["kind"] == Kind.WALL else float(card["straight"])
+			var last: float = FACES[card["face"]] if card["kind"] == Kind.WALL else GLOWS if card["glows"] else float(card["straight"])
 			_palette.set_pixel(id, 0, Color(card["color"], card["kind"] / 255.0))
 			_palette.set_pixel(id, 1, Color(card["spot"], card["rank"] / 255.0))
 			_palette.set_pixel(id, 2, Color(card["edge"], last))
@@ -187,6 +189,11 @@ func put(cx: int, cy: int, image: Image) -> void:
 	for way: Vector2i in [Vector2i.ZERO, Vector2i(MAP_SIDE, 0), Vector2i(0, MAP_SIDE), Vector2i(MAP_SIDE, MAP_SIDE)]:
 		_map.blit_rect(image, whole, at - way)  # what goes out on one side comes in on the other
 	_map_texture.update(_map)
+
+
+## The light that the world has now (CanvasModulate): the lava does not lose its own.
+func set_light(light: Color) -> void:
+	material.set_shader_parameter("night", Vector3(light.r, light.g, light.b))
 
 
 ## What the picture has for a corner of the world.

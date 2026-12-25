@@ -118,7 +118,7 @@
     { "object": "weapon_rack", "x": 76, "y": 48 },
     { "object": "training_dummy", "x": 79.5, "y": 45.5 },
     { "object": "training_dummy", "x": 79.5, "y": 48.5 },
-    { "object": "mailbox", "x": 25.5, "y": 35.5 },
+    { "object": "mailbox", "x": 28.5, "y": 35.5 },
     { "object": "notice_board", "x": 38.5, "y": 51.5 },
     { "object": "signpost", "x": 48.5, "y": 77.5 },
     { "object": "lamp_post", "x": 57.5, "y": 48.5 },
@@ -392,6 +392,7 @@
     "quest_3": [60.5, 44.5],
     "quest_4": [73.5, 35.5],
     "quest_5": [27.5, 37.5],
-    "quest_6": [50.5, 15.5]
+    "quest_6": [50.5, 15.5],
+    "mailbox": [28.5, 35.5]
   }
 }

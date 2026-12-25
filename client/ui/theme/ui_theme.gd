@@ -5,12 +5,15 @@ extends RefCounted
 
 const TOKENS_PATH := "res://ui/theme/tokens.json"
 const FONT_PATH := "res://assets/font/Baloo2.ttf"
+## The three coins, as characters that go inside any text (tools/art/gen_font_coins.py).
+const COINS_FONT_PATH := "res://assets/font/Coins.ttf"
 const TITLE_FONT_PATH := "res://assets/font/GrenzeGotisch.ttf"
 ## How bold each font is, and what is taken off over and under its lines: both
 ## come with a lot of air, for the accents of other scripts.
 const FONT_LOOK := {FONT_PATH: {"weight": 700, "top": -3, "bottom": -2}, TITLE_FONT_PATH: {"weight": 800, "top": -4, "bottom": -2}}
 
 static var _tokens := {}
+static var _paper: Theme
 static var _fonts := {}  # path -> Font
 
 
@@ -56,7 +59,7 @@ static func _font(path: String) -> Font:
 		font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): FONT_LOOK[path]["weight"]}
 		font.spacing_top = FONT_LOOK[path]["top"]
 		font.spacing_bottom = FONT_LOOK[path]["bottom"]
-		font.fallbacks = [_fallback(font, size("font" if path == FONT_PATH else "font_title"))]
+		font.fallbacks = [load(COINS_FONT_PATH), _fallback(font, size("font" if path == FONT_PATH else "font_title"))]
 		_fonts[path] = font
 	return _fonts[path]
 
@@ -88,6 +91,55 @@ static func _fallback(ours: Font, font_size: int) -> Font:
 	font.set_cache_ascent(0, font_size, ours.get_ascent(font_size))
 	font.set_cache_descent(0, font_size, ours.get_descent(font_size))
 	return font
+
+
+## The same colour, dark enough to be read on the vellum of the windows.
+static func on_paper(token: String) -> Color:
+	return color("paper_" + token) if tokens()["color"].has("paper_" + token) else color(token)
+
+
+## A sheet of vellum with the thick outline and the hard shadow of the drawings.
+static func paper_style() -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = color("vellum")
+	s.border_color = color("ink")
+	s.set_border_width_all(size("paper_border"))
+	s.set_corner_radius_all(size("paper_radius"))
+	s.set_content_margin_all(size("paper_padding"))
+	s.shadow_color = color("ink")
+	s.shadow_size = 1
+	s.shadow_offset = Vector2(0, size("paper_drop"))
+	return s
+
+
+## What changes on vellum: the letters are ink, and the fields to write are light.
+static func paper() -> Theme:
+	if _paper == null:
+		_paper = build()
+		_paper.set_color("font_color", "Label", color("ink"))
+		_paper.set_color("error_color", "Label", on_paper("error"))
+		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+			_paper.set_color(state, "CheckBox", color("ink"))
+		for state in ["up_icon_modulate", "up_hover_icon_modulate", "up_pressed_icon_modulate", "down_icon_modulate", "down_hover_icon_modulate", "down_pressed_icon_modulate"]:
+			_paper.set_color(state, "SpinBox", color("ink"))
+		for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+			_paper.set_stylebox(state, "CheckBox", StyleBoxEmpty.new())
+		for type in ["LineEdit", "TextEdit"]:
+			_paper.set_color("font_color", type, color("ink"))
+			_paper.set_color("caret_color", type, color("ink"))
+			_paper.set_color("font_uneditable_color", type, on_paper("text_dim"))
+			_paper.set_color("font_readonly_color", type, on_paper("text_dim"))
+			_paper.set_color("font_placeholder_color", type, on_paper("text_dim"))
+		for state in ["normal", "focus", "read_only"]:
+			var s := StyleBoxFlat.new()
+			s.bg_color = color("paper_field")
+			s.border_color = color("gold" if state == "focus" else "ink")
+			s.set_border_width_all(size("border"))
+			s.set_corner_radius_all(size("radius"))
+			s.set_content_margin_all(size("padding"))
+			_paper.set_stylebox(state, "LineEdit", s)
+			_paper.set_stylebox(state, "TextEdit", s)
+	return _paper
 
 
 ## Windows hide what is under them, so their text can be read.
@@ -135,8 +187,51 @@ static func build() -> Theme:
 	var focus := edit.duplicate()
 	focus.border_color = color("panel_border_light")
 	theme.set_stylebox("focus", "LineEdit", focus)
+	theme.set_color("error_color", "Label", color("error"))
 	_style_tabs(theme)
+	_style_scroll(theme)
+	_style_switches(theme)
+	var tag := paper_style()
+	tag.set_content_margin_all(size("padding") + 2)
+	tag.set_corner_radius_all(size("radius"))
+	tag.shadow_offset.y = 3
+	theme.set_stylebox("panel", "TooltipPanel", tag)
+	theme.set_color("font_color", "TooltipLabel", color("ink"))
+	theme.set_color("font_shadow_color", "TooltipLabel", Color.TRANSPARENT)
 	return theme
+
+
+## The boxes to tick and the volumes.
+static func _style_switches(theme: Theme) -> void:
+	for state in ["checked", "checked_disabled"]:
+		theme.set_icon(state, "CheckBox", Ink.art("check_on"))
+	for state in ["unchecked", "unchecked_disabled"]:
+		theme.set_icon(state, "CheckBox", Ink.art("check_off"))
+	for state in ["grabber", "grabber_highlight", "grabber_disabled"]:
+		theme.set_icon(state, "HSlider", Ink.art("slider"))
+	for state in ["slider", "grabber_area", "grabber_area_highlight"]:
+		var s := StyleBoxFlat.new()
+		s.bg_color = color("paper_slot" if state == "slider" else "xp")
+		s.border_color = color("ink")
+		s.set_border_width_all(size("border"))
+		s.set_corner_radius_all(4)
+		s.content_margin_top = 4
+		s.content_margin_bottom = 4
+		theme.set_stylebox(state, "HSlider", s)
+
+
+## A thin thumb of ink, on nothing.
+static func _style_scroll(theme: Theme) -> void:
+	for state in ["scroll", "scroll_focus", "grabber", "grabber_highlight", "grabber_pressed"]:
+		var s := StyleBoxFlat.new()
+		var thumb: bool = state.begins_with("grabber")
+		s.bg_color = color("button" if state == "grabber" else "button_hover") if thumb else Color(color("ink"), 0.18)
+		s.set_corner_radius_all(4)
+		s.set_border_width_all(1 if thumb else 0)
+		s.border_color = color("ink")
+		s.content_margin_left = 4
+		s.content_margin_right = 4
+		theme.set_stylebox(state, "VScrollBar", s)
 
 
 ## Tabs as the ones of a book: the open one is vellum.

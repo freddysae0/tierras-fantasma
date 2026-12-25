@@ -98,11 +98,14 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
 - Si la lista no llega, el cliente la vuelve a pedir hasta tenerla, con 2,1 s entre peticiones: el servidor descarta sin avisar las que llegan a menos de 2 s de la última que atendió. Sin lista no se puede entrar.
 
 ### Creación de personaje
-- Razas a la izquierda (Sello) y a la derecha (Velo); al elegir raza se ve su facción y un texto corto de su lore.
-- Clases: solo las permitidas para esa raza; las demás, grises, con un tooltip que explica por qué no (de `razas.md`).
-- Aspecto con flechas: cuerpo, tono de piel, cara, peinado, color de pelo, barba. Botón **Aleatorio**.
-- Vista previa animada, girando entre las 4 direcciones.
+- El fondo (`SplitSky`) está partido por una rasgadura: a la izquierda el cielo del Sello, a la derecha la noche del Velo, cada uno con su lema. El bando elegido le gana terreno al otro.
+- Cada raza es una ventana en arco con uno de los suyos asomado (`RaceCard`); la elegida se pone de oro. Su nombre y su historia salen en el cartel de arriba.
+- Clases: solo las permitidas para esa raza; las demás duermen, con el párpado cerrado (`ClassSlot`), con un tooltip que explica por qué no (de `razas.md`).
+- Aspecto con flechas (`LookPicker`; sin flechas si solo hay una opción): cuerpo, tono de piel, cara, peinado, color de pelo, barba. Botón **Aleatorio**.
+- El personaje gira sobre una isla, en el centro, y da un salto al cambiar de raza o de clase.
 - Nombre: el cliente solo comprueba lo evidente (2 a 12 letras) para avisar antes; **el servidor decide** (único, filtro de palabras) y el cliente enseña su error tal cual.
+- Todo va en una hoja de 960 × 540 centrada; en una ventana mayor solo crece el fondo. Para verla sin jugar: `res://dev/create_review.tscn -- --mock --mute --shots=<carpeta>`.
+- Los botones grandes de color son `BigButton` (`ui/big_button.gd`); se usan solo para lo que importa en cada pantalla.
 
 ### Pantalla de carga
 - `LoadingScreen` tapa el mundo al entrar y en cada **cambio de mapa** (viaje, mazmorra): nombre del sitio, una frase del mundo (`LOADING_LORE_*`), barra con los trozos listos alrededor y, a los 8 s, el aviso de que es el servidor el que tarda. Se va cuando está pintado el trozo que se pisa. Mientras está, el personaje no se mueve y los carteles esperan. El menú (`Esc`) queda por encima. Falta la ilustración de fondo.
@@ -114,7 +117,7 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
   - **Objetos fijos (`WorldObjectView`):** cada uno se dibuja según `world_objects.json`. `WorldObjectDirector` hace lo que cambia con el tiempo y con el jugador: anima los que se ven, vuelve semitransparente lo que lo tapa y reparte 12 luces entre las más cercanas. Las luces siguen al `CanvasModulate` del mundo: cuanto más oscurece, más alumbran; sin él, están apagadas.
 - **Entidades:** el servidor manda un bloque de **creación** cuando algo entra en el radio de visión, **actualizaciones** solo de los campos que cambian y un bloque de **destrucción** cuando sale. El cliente nunca inventa entidades. El dibujo de una criatura se pone cuando llega su plantilla; la figura provisional queda para las que no tienen arte.
 - **Personajes y criaturas en pantalla:**
-  - **Marionetas (`client/cartoon/`):** personajes y criaturas se dibujan por código. La CPU solo escribe la lista de piezas de la pose (`PuppetPen`), y `puppet.gdshader` les da forma sobre una malla que comparten todas. Lo que no se ve en pantalla no se calcula, y quien anda se recalcula hasta 30 veces por segundo (12 si está quieto). `PuppetStage` reparte ese trabajo entre los núcleos y le pone un tope de 3 ms por fotograma: tu personaje y quien golpea van primero, y el resto se turna. Cada raza, clase y oficio está en `client/data/characters_cartoon.json`, y cada criatura en `creatures_cartoon.json`.
+  - **Marionetas (`client/cartoon/`):** personajes y criaturas se dibujan por código. La CPU solo escribe la lista de piezas de la pose (`PuppetPen`), y `puppet.gdshader` les da forma sobre una malla que comparten todas. Lo que no se ve en pantalla no se calcula, y quien anda se recalcula hasta 30 veces por segundo (12 si está quieto). `PuppetStage` reparte ese trabajo entre los núcleos y le pone un tope de 3 ms por fotograma: tu personaje y quien golpea van primero, y el resto se turna. Cada raza, clase y oficio está en `client/data/characters_cartoon.json`, y cada criatura en `creatures_cartoon.json`. Los objetos del mundo también son marionetas: `WorldObjectView.drawer_of` elige entre `SceneryPuppet` (naturaleza), `BuildingPuppet`, `LandmarkPuppet` (construcciones únicas), `PropPuppet` (muebles) y `DungeonPropPuppet`, cada una con sus fichas en `client/data/*_cartoon.json`. Todas las fichas se leen antes de preparar trozos en otros hilos (`WorldObjectView.prepare`). Para revisarlas, `client/dev/town_review.tscn` monta las ciudades del servidor (`TF_CITY=human,elf`) y saca capturas.
   - **Cámara inclinada (`WorldTilt`, `MouseCamera`):** la cámara aplasta el suelo (zoom vertical 0,8) y lo que está de pie se estira lo mismo para compensarlo. Lo alto se inclina según lo lejos que está del centro (parallax, en el shader). La cámara se asoma hacia el ratón, con un tope. Solo es dibujo: posiciones, colisiones y clics son los de siempre.
   - **Sombras y luces:** todas las sombras van en un `CanvasGroup` entre el suelo y las unidades, así donde se cruzan no se oscurecen más. `UnitLights` reparte 4 luces entre los hechizos, bastones y fuegos fatuos que más brillan. `SunVeil` da luz cálida arriba a la izquierda y oscurece un poco las esquinas.
   - **Andar:** las piernas dependen de los píxeles recorridos, no del tiempo, así los pies siguen al suelo andando, corriendo, nadando o persiguiendo. Lo que avanza cada criatura por ciclo es el `stride` de su ficha.
@@ -172,7 +175,9 @@ Disposición tipo WoW, con arte propio. La idea es que **los márgenes están vi
 | Experiencia (`XpBar`) | Debajo de la barra de acciones | Un caracol con lanza camina hacia el castillo del nivel siguiente. Nivel, progreso y descanso |
 | Accesos (`ObjectButton`) | Abajo a la derecha | Cofre (más ventanas), yelmo (personaje), saco (bolsas), lágrima del Velo (Brecha), mapa y diario, cada uno con su tecla |
 | Errores | Arriba al centro, en un cartel que sujeta un conejo (`Herald`), enfadado o contento | Lo que el servidor rechaza ("Estás demasiado lejos") |
-| Panel de la Brecha | Ventana (`B`) | Cuenta atrás, elegir atacar o defender, resultado y crónica de la última batalla |
+| Panel de la Brecha (`BattleWindow`) | Ventana (`B`), un libro abierto | A la izquierda, el frente (`BreachMap`): una rasgadura con ojo si es del Velo, cosida con un sello si es del Sello; no está a escala. A la derecha, la elegida: dueño, qué se gana, cuántos de los nuestros van, contados con caras (`CrowdView`), y los botones de atacar y defender. La campana con la cuenta atrás va entre las páginas. El resultado y la crónica salen en el chat |
+| Personaje (`CharacterWindow`) | Ventana (`C`) | Tu muñeco con las 17 casillas de equipo alrededor (la vacía enseña la silueta de lo que va ahí) y las estadísticas |
+| Mochila (`BagsWindow`) | Ventana (`I`), un saco con ojos | Las 16 casillas, cuántas llevas ocupadas y el dinero. Se abre al lado de la de personaje y los objetos se arrastran de una a otra |
 
 ### Lo que cuelga de `WorldSystems`
 
@@ -181,6 +186,7 @@ Disposición tipo WoW, con arte propio. La idea es que **los márgenes están vi
 | Pieza | Dónde | Qué hace |
 |---|---|---|
 | Seguimiento de misiones (`QuestTracker`) | Bajo el minimapa | Hasta 8 misiones con su progreso en vivo. La cabecera lo pliega; un clic abre el diario. El servidor solo manda el identificador y los contadores: los textos se recuerdan en `user://cache/quests.json` (`QuestTexts`); si faltan, se ve el contador sin nombre |
+| Recompensa de la misión (`QuestRewards`) | Abajo en la ventana de misión, fija | Dinero, experiencia y objetos, los seguros y los que se eligen. El texto de la misión se desplaza encima; la recompensa y los botones no se mueven. Al entregar se marca un objeto y luego se completa |
 | Marcas de misión (`MapMarks`) | Mapa y minimapa | Zona de cada objetivo pendiente (`SMSG_QUEST_AREAS`) y, al completarlo, a quién volver. Flecha en el borde del minimapa hacia lo más cercano. Quien da o recibe misiones lleva su signo: `!` disponible, `?` en curso (gris) y `?` entregable (dorado), también sobre su cabeza |
 | Mapa grande | `M` | Zonas con su rango de nivel, coloreado según el nuestro (`PlacesState.level_token`), lugares conocidos con una forma por tipo, rueda para acercar y arrastre para moverse |
 | Carteles (`Announcer`) | Arriba al centro, bajo los mensajes | Zona, ciudad, pueblo, aldea o mazmorra al entrar, lugar descubierto, nivel nuevo con lo que se gana, logro y lo que dice el jefe. De uno en uno; el jefe pasa delante |
@@ -199,13 +205,13 @@ Disposición tipo WoW, con arte propio. La idea es que **los márgenes están vi
 
 **Datos generados:** `tools/protocol/gen.py` saca de los datos del servidor `zones.json`, `talents.json`, `professions.json` y `achievements.json` (y la escuela de cada hechizo en `spells.json`). Si cambian los del servidor, se vuelve a ejecutar.
 
-Nombres sobre los personajes con el color de su relación contigo, tooltips al pasar el ratón y ventanas que se mueven y recuerdan su posición. Las ventanas son opacas y nunca pasan del tamaño de la pantalla: si no caben, se desplazan. La ventana de muerte va siempre encima de las demás, y el menú se coloca debajo de ella sin tocarla.
+Nombres sobre los personajes con el color de su relación contigo, tooltips al pasar el ratón y ventanas que se mueven y recuerdan su posición. Las ventanas son opacas y nunca pasan del tamaño de la pantalla: si no caben, se desplazan. Son de pergamino (`UiTheme.paper`): la letra va en tinta y los colores con significado usan su versión oscura (`UiTheme.on_paper`), con contraste de 4,5 o más. Se cierran con un sello de lacre, o con una rasgadura si eres del Velo (`SealButton`). La calidad de un objeto se ve por el color y por la forma de su marca: triángulo, rombo o estrella. La ventana de muerte va siempre encima de las demás, y el menú se coloca debajo de ella sin tocarla.
 
 **Abrir una ventana no para el juego:** los iconos se leen del disco en otro hilo (`IconStore`), porque con el disco en frío cada uno tarda unos 12 ms; el mapa grande solo lee y pinta los trozos que caben en su ventana, también en otro hilo; y una ventana cerrada no se rehace con cada mensaje del servidor.
 
 **Teclas por defecto** (todas se pueden cambiar en Opciones): WASD / flechas moverse (clic en el suelo para ir andando) · `Intro` chat · `B` Brecha · `I` bolsas · `C` personaje · `K` profesiones · `M` mapa · `P` habilidades · `L` diario · `N` talentos · `O` amigos · `Y` logros · `G` grupo · `Tab` siguiente objetivo · `Esc` cerrar ventana o menú · `F3` panel de depuración.
 
-**Design system:** colores, espaciados y tipografías son **tokens** en `ui/theme/tokens.json`, que se convierten en un `Theme` de Godot. Ningún marco escribe un color a mano. Las formas con tinta (barras, sellos, párpados, carteles) las dibuja `Ink`; los personajes y objetos son SVG de `client/assets/ui/hud/`. Para ver el HUD en los momentos difíciles de alcanzar: `res://dev/hud_review.tscn -- --mock --mute --shots=<carpeta>`. El tema de la raíz no atraviesa un `CanvasLayer`: `Hud` se lo da a cada marco y ventana.
+**Design system:** colores, espaciados y tipografías son **tokens** en `ui/theme/tokens.json`, que se convierten en un `Theme` de Godot. Ningún marco escribe un color a mano. Las formas con tinta (barras, sellos, párpados, carteles) las dibuja `Ink`; los personajes y objetos son SVG de `client/assets/ui/hud/`. Para ver el HUD en los momentos difíciles de alcanzar: `res://dev/hud_review.tscn -- --mock --mute --shots=<carpeta>` (con `windows` al final, solo las ventanas). El tema de la raíz no atraviesa un `CanvasLayer`: `Hud` se lo da a cada marco; las ventanas traen el suyo.
 
 ## Opciones del jugador
 Pantalla completa o ventana, escala del píxel (×1 a ×4, automática por defecto), escala de la interfaz, sonido (encendido o apagado), volumen general, de música, de efectos y de ambiente, clima (encendido o apagado), temblor de la cámara, pistas para empezar, teclas, idioma (solo español al principio). Se guardan en `user://settings.cfg`.

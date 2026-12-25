@@ -1,17 +1,28 @@
 extends Control
-## Character creation (provisional, no art), laid out as in WoW: the races of
-## the Seal on the left, those of the Veil on the right; classes, appearance
-## and name in the middle with the character turning.
+## Character creation, laid out as in WoW: the races of the Seal on the left,
+## under its sky, those of the Veil on the right, in its night; in the middle
+## the character turning on its island, with its look at both sides; classes
+## and name below. All of it is in a sheet of the base size, in the middle.
 
 const SELECT := "res://screens/character_select/character_select.tscn"
+const SHEET := Vector2(960, 540)
+const NAME_TITLE := 58.0  # what "Name" takes at the left of its field
+## Left of the look pickers, and what goes in each column.
+const LOOKS := {266: ["head", "hair_style", "beard"], 594: ["skin_tone", "hair_color", "body_type"]}
+## The character is drawn at DETAIL times its size, for a finer line, and enlarged.
+const DETAIL := 1.8
+const ZOOM := 4.0 / DETAIL
 
 var controller: CharacterCreateController
 var _preview: CharacterPuppet
 var _race_buttons := {}
 var _class_buttons := {}
-var _slot_labels := {}
-var _faction: Label
+var _pickers := {}
+var _sky: SplitSky
+var _sheet: Control
+var _race: Label
 var _lore: Label
+var _shown := [0, 0]  # race and class of the character on the island
 var _name: LineEdit
 var _status: Label
 
@@ -33,108 +44,185 @@ func _refresh() -> void:
 	for id in _race_buttons:
 		_race_buttons[id].button_pressed = id == controller.race_id
 	for id in _class_buttons:
-		var b: Button = _class_buttons[id]
+		var b: BaseButton = _class_buttons[id]
 		var reason := GameData.class_reason(controller.race_id, id)
 		b.disabled = not GameData.is_allowed(controller.race_id, id)
 		b.button_pressed = id == controller.class_id
 		b.tooltip_text = reason if reason != "" else tr("CREATE_CLASS_NOT_ALLOWED").format({
 			"race": GameData.race(controller.race_id)["name_plural"], "class": GameData.klass(id)["name"]})
-	for slot in _slot_labels:
-		_slot_labels[slot].text = "%s %d/%d" % [tr("CREATE_SLOT_" + slot.to_upper()), int(controller.appearance[slot]) + 1,
-			GameData.appearance_options(controller.race_id, slot)]
-	var faction := GameData.faction_of(controller.race_id)
-	_faction.text = GameData.faction_name(faction)
-	_faction.modulate = UiKit.FACTION_COLORS.get(faction, Color.WHITE)
-	_lore.text = tr("CREATE_LORE_%s" % GameData.race(controller.race_id)["code"].to_upper())
+	for slot in _pickers:
+		_pickers[slot].show_option(int(controller.appearance[slot]), GameData.appearance_options(controller.race_id, slot))
+	var race := GameData.race(controller.race_id)
+	_sky.faction = int(race["faction"])
+	_race.text = race["name_plural"]
+	_lore.text = tr("CREATE_LORE_%s" % race["code"].to_upper())
+	if _shown != [controller.race_id, controller.class_id]:
+		_shown = [controller.race_id, controller.class_id]
+		_hop()
+
+
+## The new one lands on the island.
+func _hop() -> void:
+	_preview.scale = Vector2(ZOOM * 1.14, ZOOM * 0.84)
+	create_tween().set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT) \
+		.tween_property(_preview, "scale", Vector2(ZOOM, ZOOM), 0.7)
 
 
 func _build() -> void:
-	var root := UiKit.full_rect(MarginContainer.new())
-	for side in ["left", "right", "top", "bottom"]:
-		root.add_theme_constant_override("margin_" + side, 12)
-	add_child(root)
-	var columns := UiKit.hbox(12)
-	root.add_child(columns)
-	columns.add_child(_race_column(GameData.FACTION_SEAL, "SealRaces"))
+	_sky = SplitSky.new()
+	add_child(UiKit.full_rect(_sky))
+	_sheet = Control.new()
+	_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sheet.size = SHEET
+	add_child(_sheet)
+	_center()
+	resized.connect(_center)
 
-	var middle := UiKit.vbox(6)
-	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	columns.add_child(middle)
-	_faction = UiKit.dynamic_label("Faction")
-	_faction.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	middle.add_child(_faction)
-	_lore = UiKit.dynamic_label("Lore")
-	_lore.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_lore.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	middle.add_child(_lore)
-	var stage := Control.new()
-	stage.custom_minimum_size = Vector2(0, 150)
-	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	middle.add_child(stage)
 	_preview = CharacterPuppet.new()
 	_preview.spin = true
-	_preview.scale = Vector2(3, 3)
-	stage.resized.connect(func() -> void: _preview.position = Vector2(stage.size.x / 2, stage.size.y * 0.9))
-	stage.add_child(_preview)
+	_preview.size = DETAIL
+	_preview.scale = Vector2(ZOOM, ZOOM)
+	_preview.position = SplitSky.ISLAND
+	_sheet.add_child(_preview)
+	_add_races(GameData.FACTION_SEAL, "SealRaces", 42)
+	_add_races(GameData.FACTION_VEIL, "VeilRaces", 710)
+	_add_sign()
+	_add_looks()
+	_add_classes()
 
-	var classes := HFlowContainer.new()
+	_add_button(BigButton.new("COMMON_BACK", "tab_off", func() -> void: Game.change_screen(SELECT), "Back"), Rect2(30, 475, 92, 36), "font_sign")
+	_add_button(BigButton.new("CREATE_RANDOM", "xp", func() -> void: controller.randomize_appearance(), "Random"), Rect2(184, 475, 112, 36), "font_sign")
+	_add_name(Rect2(306, 473, 226, 38))
+	_add_button(BigButton.new("CREATE_SUBMIT", "seal_wax", func() -> void: controller.create(_name.text), "Submit"), Rect2(542, 468, 234, 46), "font_title")
+	_status = UiKit.inked(UiKit.label("", "Status"))
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status.position = Vector2(0, 517)
+	_status.size = Vector2(SHEET.x, 18)
+	_sheet.add_child(_status)
+
+
+## In whole pixels, or the letters would be blurred.
+func _center() -> void:
+	_sheet.position = ((size - SHEET) / 2.0).round()
+
+
+func _add_button(button: BigButton, rect: Rect2, font_size: String) -> void:
+	button.add_theme_font_size_override("font_size", UiTheme.size(font_size))
+	button.position = rect.position
+	button.size = rect.size
+	_sheet.add_child(button)
+
+
+## The name of a side, what it wants and its races, from [param left].
+func _add_races(faction: int, node_name: String, left: float) -> void:
+	var side := Control.new()
+	side.name = node_name
+	side.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	side.position = Vector2(left, 0)
+	_sheet.add_child(side)
+	var of_seal := faction == GameData.FACTION_SEAL
+	var title := UiKit.inked(UiKit.dynamic_label("Title"))
+	title.text = GameData.faction_name(faction)
+	UiTheme.style_title(title)
+	title.add_theme_font_size_override("font_size", UiTheme.size("font_side"))
+	title.position.y = 9
+	var motto := UiKit.inked(UiKit.label("CREATE_MOTTO_SEAL" if of_seal else "CREATE_MOTTO_VEIL", "Motto"))
+	motto.position.y = 54
+	for line: Label in [title, motto]:
+		line.size.x = RaceCard.SIZE.x * 2.0 + 12.0
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if of_seal else HORIZONTAL_ALIGNMENT_RIGHT
+		side.add_child(line)
+	var races := GameData.races_of_faction(faction)
+	for i in races.size():
+		var id := int(races[i]["race_id"])
+		var card := RaceCard.new(races[i], controller.set_race.bind(id))
+		card.position = Vector2(i % 2 * (RaceCard.SIZE.x + 12.0), 82 + i / 2 * (RaceCard.SIZE.y + 12.0))
+		_race_buttons[id] = card
+		side.add_child(card)
+
+
+## Who they are, on a piece of parchment.
+func _add_sign() -> void:
+	var sign_board := PanelContainer.new()
+	sign_board.name = "Sign"
+	sign_board.theme = UiTheme.paper()
+	var style := UiTheme.paper_style()
+	style.content_margin_top = 5
+	style.content_margin_bottom = 7
+	sign_board.add_theme_stylebox_override("panel", style)
+	sign_board.position = Vector2(310, 14)
+	sign_board.size = Vector2(340, 74)
+	_sheet.add_child(sign_board)
+	var lines := UiKit.vbox(0)
+	sign_board.add_child(lines)
+	_race = UiKit.dynamic_label("RaceName")
+	UiTheme.style_title(_race)
+	_race.add_theme_font_size_override("font_size", UiTheme.size("font_race"))
+	UiKit.color_text(_race, UiTheme.color("paper_title"))
+	_lore = UiKit.dynamic_label("Lore")
+	_lore.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for line: Label in [_race, _lore]:
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lines.add_child(line)
+
+
+func _add_looks() -> void:
+	var looks := Control.new()
+	looks.name = "Appearance"
+	looks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sheet.add_child(looks)
+	for left: int in LOOKS:
+		for i in LOOKS[left].size():
+			var picker := LookPicker.new(LOOKS[left][i], controller.step_appearance)
+			picker.position = Vector2(left, 148 + i * 50)
+			_pickers[picker.slot] = picker
+			looks.add_child(picker)
+
+
+func _add_classes() -> void:
+	var bar := PanelContainer.new()
+	bar.name = "ClassBar"
+	bar.add_theme_stylebox_override("panel", BigButtonStyle.new(UiTheme.color("bar_panel"), UiTheme.color("ink")))
+	bar.position = Vector2(180, 392)
+	bar.size = Vector2(600, 72)
+	_sheet.add_child(bar)
+	var classes := UiKit.hbox(0)
 	classes.name = "Classes"
-	classes.alignment = FlowContainer.ALIGNMENT_CENTER
+	classes.alignment = BoxContainer.ALIGNMENT_CENTER
+	bar.add_child(classes)
 	for entry in GameData.classes():
 		var id := int(entry["class_id"])
-		var b := UiKit.dynamic_button(entry["name"], controller.set_class.bind(id))
-		b.toggle_mode = true
-		_class_buttons[id] = b
-		classes.add_child(b)
-	middle.add_child(classes)
+		var slot := ClassSlot.new(entry, controller.set_class.bind(id))
+		_class_buttons[id] = slot
+		classes.add_child(slot)
 
-	var looks := GridContainer.new()
-	looks.name = "Appearance"
-	looks.columns = 6
-	for slot in GameData.APPEARANCE_SLOTS:
-		looks.add_child(UiKit.dynamic_button("<", controller.step_appearance.bind(slot, -1)))
-		var l := UiKit.dynamic_label()
-		l.custom_minimum_size = Vector2(120, 0)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_slot_labels[slot] = l
-		looks.add_child(l)
-		looks.add_child(UiKit.dynamic_button(">", controller.step_appearance.bind(slot, 1)))
-	var looks_center := CenterContainer.new()
-	looks_center.add_child(looks)
-	middle.add_child(looks_center)
 
-	var bottom := UiKit.hbox()
-	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
-	bottom.add_child(UiKit.button("CREATE_RANDOM", func() -> void: controller.randomize_appearance(), "Random"))
+## The field to write, with what it is for at its left, inside the same box.
+func _add_name(rect: Rect2) -> void:
 	_name = LineEdit.new()
 	_name.name = "Name"
-	_name.placeholder_text = "CREATE_NAME"
+	_name.theme = UiTheme.paper()
+	_name.placeholder_text = "CREATE_NAME_HINT"
 	_name.max_length = CharacterCreateController.NAME_MAX
-	_name.custom_minimum_size = Vector2(160, 0)
+	_name.add_theme_font_size_override("font_size", UiTheme.size("font_sign"))
+	_name.position = rect.position + Vector2(NAME_TITLE, 0)
+	_name.size = rect.size - Vector2(NAME_TITLE, 0)
 	_name.text_submitted.connect(func(text: String) -> void: controller.create(text))
-	bottom.add_child(_name)
-	bottom.add_child(UiKit.button("CREATE_SUBMIT", func() -> void: controller.create(_name.text), "Submit"))
-	bottom.add_child(UiKit.button("COMMON_BACK", func() -> void: Game.change_screen(SELECT), "Back"))
-	middle.add_child(bottom)
-	_status = UiKit.label("", "Status")
-	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	middle.add_child(_status)
-
-	columns.add_child(_race_column(GameData.FACTION_VEIL, "VeilRaces"))
-
-
-func _race_column(faction: int, node_name: String) -> VBoxContainer:
-	var column := UiKit.vbox(4)
-	column.name = node_name
-	column.custom_minimum_size = Vector2(130, 0)
-	var title := UiKit.dynamic_label()
-	title.text = GameData.faction_name(faction)
-	title.modulate = UiKit.FACTION_COLORS[faction]
-	column.add_child(title)
-	for r in GameData.races_of_faction(faction):
-		var id := int(r["race_id"])
-		var b := UiKit.dynamic_button(r["name_plural"], controller.set_race.bind(id))
-		b.toggle_mode = true
-		_race_buttons[id] = b
-		column.add_child(b)
-	return column
+	_sheet.add_child(_name)
+	var title := UiKit.label("CREATE_NAME", "NameTitle")
+	title.add_theme_color_override("font_color", UiTheme.on_paper("text_dim"))
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.position = rect.position + Vector2(12, 0)
+	title.size.y = rect.size.y
+	title.mouse_filter = Control.MOUSE_FILTER_STOP
+	title.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed:
+			_name.grab_focus())
+	_sheet.add_child(title)
+	for state in ["normal", "focus"]:
+		var style := UiTheme.paper().get_stylebox(state, "LineEdit").duplicate() as StyleBoxFlat
+		style.set_border_width_all(UiTheme.size("paper_border"))
+		style.set_corner_radius_all(UiTheme.size("paper_radius"))
+		style.content_margin_left = 4
+		style.expand_margin_left = NAME_TITLE
+		_name.add_theme_stylebox_override(state, style)

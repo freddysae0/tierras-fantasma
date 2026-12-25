@@ -10,6 +10,8 @@ signal result(text_key: String, ok: bool)
 
 ## npc_flags of a creature template that is a mailbox (08).
 const MAILBOX_FLAG := 1 << 12
+## Tiles from which a mailbox opens (Economy.MailboxRange of the server).
+const RANGE := 3.0
 
 var world: Transport
 var unread := 0
@@ -30,6 +32,9 @@ func _init(world_connection: Transport) -> void:
 	_dispatcher.register(Opcodes.SMSG_MAIL_LIST, func(f: Dictionary) -> void:
 		mails = f["mails"]
 		attachments = f["attachments"]
+		if unread != 0:  # the server takes them all as read
+			unread = 0
+			unread_changed.emit(0)
 		if _opening:
 			_opening = false
 			opened.emit()

@@ -637,6 +637,26 @@
       ],
       "sprite_key": "npc/flight_master",
       "appearance": {"body_type": 0, "skin_tone": 0, "head": 2, "hair_style": 3, "hair_color": 3, "beard": 2}
+    },
+    {
+      "entry": 131,
+      "name": "Buzón",
+      "level_min": 1,
+      "level_max": 1,
+      "faction": "NEUTRAL_PASSIVE",
+      "type": "HUMANOID",
+      "ai_type": "PASSIVE",
+      "npc_flags": [
+        "MAILBOX"
+      ],
+      "flags_extra": [
+        "CIVILIAN",
+        "NO_XP",
+        "NO_LOOT",
+        "NO_CORPSE"
+      ],
+      "sprite_key": "npc/mailbox",
+      "appearance": {"body_type": 0, "skin_tone": 0, "head": 0, "hair_style": 0, "hair_color": 0, "beard": 0}
     }
   ]
 }

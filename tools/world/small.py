@@ -316,7 +316,7 @@ def rift():
     return spots(p, (13, 18), (9, 9), (17, 13), (8, 14), (17, 8), center=(13, 14))
 
 
-TOWN = ["plaza", "inn", "flight", "vendor_1", "vendor_2", "guard_1", "guard_2", "quest_1", "quest_2", "quest_3", "quest_4"]
+TOWN = ["plaza", "inn", "mailbox", "flight", "vendor_1", "vendor_2", "guard_1", "guard_2", "quest_1", "quest_2", "quest_3", "quest_4"]
 HAMLET = ["plaza", "vendor_1", "guard_1", "guard_2", "quest_1", "quest_2", "quest_3"]
 SITE = ["center", "quest_1", "spawn_1", "spawn_2", "spawn_3", "spawn_4"]
 PLANS = {

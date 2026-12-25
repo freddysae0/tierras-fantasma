@@ -88,7 +88,7 @@ El movimiento es libre (decisión de 2026-12-08): las unidades tienen una **posi
 - **Resistencias (decisión 16):** `deal_damage` las aplica al daño mágico con `DerivedStats::resistances` de la víctima. Hoy las dan las auras `MOD_RESISTANCE`; ningún objeto las trae todavía.
 - Las auras `MOD_THREAT_PCT` (posturas) multiplican la amenaza que hace su dueño. Una celeridad negativa (una maldición) alarga el tiempo entre golpes, con tope en −75 %.
 - Pendiente: habilidades, GCD, cola, lanzamientos e interrupciones (06), el fallo de los hechizos (decisión 14), línea de visión, bandera JcJ voluntaria (`CMSG_TOGGLE_PVP`), dos armas, `SMSG_THREAT_UPDATE`, desconexión en combate (20 s) y los eventos `combat.encounter_end`.
-- Criaturas contra jugadores: sin facción (monstruos) son atacables por todos; con facción, solo por la contraria. A la plañidera (`SPIRIT_HEALER`, 07) no la puede atacar nadie: `SWING_CANT_ATTACK` al golpear y `SPELL_FAILED_BAD_TARGET` con un hechizo hostil; los de área la dejan fuera.
+- Criaturas contra jugadores: sin facción (monstruos) son atacables por todos; con facción, solo por la contraria. A la plañidera (`SPIRIT_HEALER`, 07) y a los buzones (`MAILBOX`, 11) no los puede atacar nadie: `SWING_CANT_ATTACK` al golpear y `SPELL_FAILED_BAD_TARGET` con un hechizo hostil; los de área los dejan fuera.
 - **Criatura que evade (08, R11):** es inmune. Ni daño, ni amenaza, ni derecho de botín, y nadie entra en combate por intentarlo. Pedir el ataque da `SWING_CANT_ATTACK`; un ataque automático en marcha se para con ese mismo aviso y hay que volver a pedirlo.
 
 ## Requisitos
@@ -110,7 +110,7 @@ R14. Cada golpe recibido durante un lanzamiento lo retrasa 0,5 s (canalización:
 R15. Una interrupción cancela el lanzamiento y bloquea la escuela del hechizo interrumpido durante 4 s (3 s si lanzador y objetivo son jugadores).
 R16. Cada criatura mantiene una tabla de amenaza con las reglas de la decisión 25; cambia de objetivo solo si alguien supera al actual en un 10 % (a `MELEE`) o un 30 % (más lejos), o por provocación.
 R17. Una criatura agresiva ataca al jugador que entra en su radio de agresión (decisión 26) con línea de visión, salvo que la criatura sea gris para ese jugador.
-R18. El derecho de botín se asigna al primer jugador o grupo que hace daño o una acción hostil a la criatura, y se borra si la criatura evade.
+R18. El derecho de botín se asigna al primer jugador o grupo que hace daño o una acción hostil a la criatura, y se borra si la criatura evade. El grupo se guarda en ese momento: quien lo deja después pierde el derecho.
 R19. Un jugador sale de combate cuando no está en ninguna tabla de amenaza y lleva 5 s sin acciones hostiles; el servidor avisa con `SMSG_COMBAT_STATE`.
 R20. Un jugador solo puede dañar a otro si ambos son de facciones distintas, el defensor está marcado para JcJ (zona o bandera) y ninguno está en una zona segura; o si están en un duelo aceptado (v0.2). Esto se mira al atacar: el daño periódico ya aplicado sigue hasta acabarse aunque la víctima cruce a una zona donde no se puede luchar, y puede matarla, como en WoW (decidido el 2026-12-16).
 R21. La zona marca automáticamente a los personajes de nivel 10 o más en territorio en disputa y a cualquiera en territorio enemigo; la marca dura 5 minutos tras salir o tras la última acción JcJ.

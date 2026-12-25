@@ -381,8 +381,8 @@ func test_death_release_and_reclaim() -> void:
 
 
 func test_money_format() -> void:
-	assert_eq(LootController.format_money(12345), "1 o 23 p 45 c")
-	assert_eq(LootController.format_money(7), "7 c")
+	assert_eq(LootController.format_money(12345), "1\ue000 23\ue001 45\ue002")
+	assert_eq(LootController.format_money(7), "7\ue002")
 
 
 # --- Spells (06) ----------------------------------------------------------------

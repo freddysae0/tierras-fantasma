@@ -67,6 +67,21 @@ func test_every_terrain_has_its_colour_and_its_kind() -> void:
 		assert_ne(look["edge"], look["color"], "%s has a rim" % code)
 
 
+func test_the_lava_keeps_its_light_at_night() -> void:
+	assert_true(CartoonGround.look(_id("lava"))["glows"])
+	assert_false(CartoonGround.look(_id("ink"))["glows"])
+	assert_almost_eq(CartoonGround.palette().get_pixel(_id("lava"), 2).a, CartoonGround.GLOWS, 0.01)
+	assert_eq(CartoonGround.palette().get_pixel(_id("ink"), 2).a, 0.0)
+	var world := WorldView.new()
+	add_child_autofree(world)
+	var night := CanvasModulate.new()
+	night.color = Color(0.5, 0.25, 0.75)
+	world.add_child(night)
+	world.director.find_night()
+	world._process(0.016)
+	assert_eq(world.terrain_art.ground.material.get_shader_parameter("night"), Vector3(0.5, 0.25, 0.75))
+
+
 func test_only_what_you_swim_in_is_drawn_as_water() -> void:
 	for id: int in TerrainData.ids():
 		assert_eq(CartoonGround.look(id)["kind"] == CartoonGround.Kind.WATER, TerrainData.is_swim(id), TerrainData.code(id))
@@ -201,13 +216,33 @@ func test_all_nature_is_drawn_by_code() -> void:
 		assert_eq(object.scale, WorldTilt.UPRIGHT)
 
 
-func test_other_kinds_keep_their_picture_or_the_provisional_shape() -> void:
-	for kind in [100, 60000]:  # a house and one that does not exist
-		var object := _object(kind)
-		assert_null(object.puppet)
-		assert_eq(object._sprite != null, kind == 100)
-		object.cast_shadow_in(shadows)
+func test_a_kind_that_does_not_exist_gets_the_provisional_shape() -> void:
+	var object := _object(60000)
+	assert_null(object.puppet)
+	assert_null(object._sprite)
+	object.cast_shadow_in(shadows)
 	assert_eq(shadows.get_child_count(), 0)
+
+
+## Whatever the server puts in the world can be shown, lit and seen through.
+func test_every_object_of_the_world_works_as_an_object() -> void:
+	WorldObjectView.object_data(1)
+	for kind: int in WorldObjectView._objects:
+		var data := WorldObjectView.object_data(kind)
+		var object := _object(kind)
+		assert_not_null(object.puppet, "%s is drawn by code" % data["code"])
+		if object.puppet == null:
+			continue
+		assert_eq(WorldObjectView.texture_paths(kind), [], data["code"])
+		object.cast_shadow_in(shadows)
+		assert_true(object.covered().has_area(), data["code"])
+		if not object.light().is_empty():
+			assert_true(object.covered().grow(8).has_point(object.light_point()), "%s shines from itself" % data["code"])
+		var moves := object.puppet.is_processing()
+		object.set_opacity(0.4)
+		object.set_opacity(1.0)
+		assert_eq(object.puppet.get_parent(), object, data["code"])
+		assert_eq(object.puppet.is_processing(), moves, "%s goes on as before" % data["code"])
 
 
 func test_all_the_nodes_are_drawn_by_code() -> void:

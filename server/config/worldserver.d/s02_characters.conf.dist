@@ -31,5 +31,9 @@ Characters.LogoutSeconds = 20
 # Guardado periódico de cada personaje en el mundo, en segundos (R47).
 Characters.SaveIntervalSeconds = 300
 
+# Segundos que se queda en el mundo un personaje en combate si se le corta la
+# conexión (R42): 0 = sale al momento. Máximo, 60.
+Characters.CutStaySeconds = 20
+
 # Si la carga del personaje tarda más, SMSG_CHARACTER_LOGIN_FAILED (R30).
 Characters.LoginTimeoutSeconds = 10

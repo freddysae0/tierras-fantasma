@@ -115,11 +115,13 @@ const Dungeons::Copy* Dungeons::copy_at(std::uint32_t map_id) const { return con
 Dungeons::Copy* Dungeons::copy_for(const Player& player, std::uint32_t dungeon_id) {
     const auto* social = world_.services().get<ISocial>();
     const auto group = social ? social->group_id(player) : 0;
+    // A group that broke up may have left them with a second one: the last opened.
+    Copy* last = nullptr;
     for (auto& [map_id, copy] : copies_) {
         if (copy.dungeon_id != dungeon_id || copy.group_id != group) continue;
-        if (group != 0 || copy.owner == player.guid()) return &copy;
+        if ((group != 0 || copy.owner == player.guid()) && (!last || copy.id > last->id)) last = &copy;
     }
-    return nullptr;
+    return last;
 }
 
 bool Dungeons::may_stay(const Player& player, const Copy& copy) const {
@@ -336,13 +338,16 @@ void Dungeons::on_group_changed(std::uint32_t group_id) {
         copy.owner = leader;
         taken.push_back(copy.dungeon_id);
     }
+    std::vector<Copy*> newest;
+    for (auto& [map_id, copy] : copies_) newest.push_back(&copy);
+    std::sort(newest.begin(), newest.end(), [](const Copy* a, const Copy* b) { return a->id > b->id; });
     for (const auto member : members) {
-        for (auto& [map_id, copy] : copies_) {
-            if (copy.group_id != 0 || copy.owner != member) continue;
-            if (std::find(taken.begin(), taken.end(), copy.dungeon_id) != taken.end()) continue;
-            copy.group_id = group_id;
-            copy.owner = leader;
-            taken.push_back(copy.dungeon_id);
+        for (Copy* copy : newest) {
+            if (copy->group_id != 0 || copy->owner != member) continue;
+            if (std::find(taken.begin(), taken.end(), copy->dungeon_id) != taken.end()) continue;
+            copy->group_id = group_id;
+            copy->owner = leader;
+            taken.push_back(copy->dungeon_id);
         }
     }
 }
@@ -500,7 +505,8 @@ void Dungeons::scale_to_group(Creature& creature, int players) {
     if (auto* stats = world_.services().get<IUnitStats>()) stats->set_health_scale(creature, rules.health[index]);
 }
 
-// When a fight starts, for however many are inside; it does not change while it lasts.
+// When a fight starts, for however many are inside. While it lasts update() only
+// takes it up, with whoever comes in: never down.
 void Dungeons::on_entered_combat(ObjectGuid unit) {
     Creature* creature = world_.find_creature(unit);
     const Copy* copy = creature ? copy_at(creature->position.map_id) : nullptr;
@@ -648,7 +654,10 @@ void Dungeons::update() {
             const int size = group_size(copy);
             for (const auto guid : copy.creatures) {
                 Creature* creature = world_.find_creature(guid);
-                if (!creature || (creatures && creatures->in_combat(*creature)) || (combat && combat->in_combat(*creature))) continue;
+                if (!creature) continue;
+                const bool fighting = (creatures && creatures->in_combat(*creature)) || (combat && combat->in_combat(*creature));
+                const auto* scale = creature->get<GroupScale>();
+                if (fighting && scale && size <= scale->players) continue;
                 if (const auto* stats = world_.services().get<IUnitStats>(); stats && !stats->is_alive(*creature)) continue;
                 scale_to_group(*creature, size);
             }

@@ -94,7 +94,7 @@ python tools/art/paint_blueprint.py <planta.json> --night           # a oscuras,
 
 Sale en `art/build/blueprints/`. Avisa de los objetos sin dibujo y de las marcas donde no se puede estar de pie. Usa las mismas reglas que el cliente (`TerrainWalls`, `TerrainArt` y `WorldObjectView`): si cambias unas, cambia las otras. Hay una ciudad y una mazmorra de ejemplo en `tools/art/tests/data/`.
 
-**Objetos fijos en el cliente.** Lo que se ve de cada objeto está en `shared/data/world_objects.json`: `art` (el dibujo), `footprint` (las casillas que ocupa), `frames` (su animación) y `light` (su luz, con radio en casillas y color). Con `footprint`, la posición del objeto es el borde de abajo de su base. Los edificios y árboles que tapan al jugador se vuelven semitransparentes. Las luces solo se encienden si hay un `CanvasModulate` que oscurezca el mundo, y como mucho 12 a la vez.
+**Objetos fijos en el cliente.** Se dibujan por código, con las fichas de `client/data/*_cartoon.json`. Los datos de cada objeto están en `shared/data/world_objects.json`: `art` (qué ficha usa), `footprint` (las casillas que ocupa), `frames` (su animación) y `light` (su luz, con radio en casillas y color). Con `footprint`, la posición del objeto es el borde de abajo de su base. Los edificios y árboles que tapan al jugador se vuelven semitransparentes. Las luces solo se encienden si hay un `CanvasModulate` que oscurezca el mundo, y como mucho 12 a la vez.
 
 **Para que el volumen sea viable:**
 - **Variantes por paleta:** una armadura, una roca o un árbol se dibujan una vez y salen en varios colores intercambiando la paleta (hierro, acero, bronce; árbol de verano, otoño, nevado).

@@ -7,8 +7,8 @@
 #include "game/core/contracts/s10_inventory.hpp"
 #include "game/core/contracts/s11_mail.hpp"
 #include "game/core/contracts/s11_money.hpp"
-#include "game/core/contracts/s15_social.hpp"
 #include "game/core/contracts/s16_quests.hpp"
+#include "game/core/kill_credit.hpp"
 #include "game/world.hpp"
 
 #include <algorithm>
@@ -118,16 +118,15 @@ void LootService::on_creature_killed(const CreatureKilled& event) {
     loot.position = creature->position;
     loot.table_id = table_id;
     loot.seed = mix(seed_base_, event.creature.raw ^ (++generated_ << 40) ^ world_.now_ms());
-    loot.owner = event.tapped_by;
+    // The group that claimed it: the first to hit may have left it, or the game.
+    loot.group = kill_owners(world_, event);
+    const bool still_theirs = std::find(loot.group.begin(), loot.group.end(), event.tapped_by) != loot.group.end();
+    loot.owner = still_theirs || loot.group.empty() ? event.tapped_by : loot.group.front();
     loot.created_ms = world_.now_ms();
 
-    const Player* owner = world_.find_player(event.tapped_by);
-    if (owner) {
-        loot.owner_faction = owner->faction;
-        if (auto* social = world_.services().get<ISocial>()) {  // group loot rules are v0.2: here only the right
-            if (const auto group = social->group_id(*owner); group != 0) loot.group = social->group_members(group);
-        }
-    }
+    const Player* owner = world_.find_player(loot.owner);
+    for (std::size_t i = 0; !owner && i < loot.group.size(); ++i) owner = world_.find_player(loot.group[i]);
+    if (owner) loot.owner_faction = owner->faction;
 
     RollOptions options;
     options.realm_version = config_.realm_version;

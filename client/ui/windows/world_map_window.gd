@@ -234,7 +234,7 @@ func _place_name_at(at: Vector2) -> String:
 
 
 func _draw_map() -> void:
-	_canvas.draw_rect(Rect2(Vector2.ZERO, MAP_SIZE), Color(0, 0, 0, 0.6))
+	_canvas.draw_rect(Rect2(Vector2.ZERO, MAP_SIZE), UiTheme.color("vellum_dark"))
 	var offset := to_map(Vector2.ZERO)
 	var side := Vector2.ONE * TerrainData.CHUNK_SIZE / step
 	for at: Vector2i in _tiles:
@@ -258,7 +258,7 @@ func _draw_map() -> void:
 			MapMarks.draw_sign(_canvas, to_map(giver["tiles"]), giver["sign"], giver["color"])
 	_canvas.draw_circle(to_map(player_position), 4.5, UiTheme.color("window"))
 	_canvas.draw_circle(to_map(player_position), 3, Color.WHITE)
-	_canvas.draw_string(get_theme_default_font(), Vector2(MAP_SIZE.x / 2 - 3, 12), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.size("font"), UiTheme.color("gold"))
+	_canvas.draw_string(get_theme_default_font(), Vector2(MAP_SIZE.x / 2 - 3, 12), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.size("font"), UiTheme.on_paper("title"))
 	_show_where()
 
 
@@ -293,7 +293,7 @@ func _show_where() -> void:
 	var zone: Dictionary = places.zone if places != null else {}
 	_where.text = "" if zone.is_empty() else "%s (%s)" % [zone["name"], PlacesState.level_range(zone["min_level"], zone["max_level"])]
 	if not zone.is_empty():
-		_where.modulate = UiTheme.color(PlacesState.level_token(level.call(), zone["min_level"], zone["max_level"]))
+		UiKit.color_text(_where, UiTheme.on_paper(PlacesState.level_token(level.call(), zone["min_level"], zone["max_level"])))
 
 
 ## The map itself: its tooltip depends on the point.
