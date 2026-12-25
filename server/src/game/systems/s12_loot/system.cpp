@@ -34,7 +34,7 @@ public:
                 return false;
             }
         }
-        if (auto error = tables.validate(); !error.empty()) {
+        if (auto error = tables.finish(); !error.empty()) {
             content.add_error("s12_loot: " + error);
             return false;
         }

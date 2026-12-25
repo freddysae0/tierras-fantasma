@@ -25,6 +25,7 @@
 #include <functional>
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace tf::loot {
@@ -78,6 +79,8 @@ public:
     std::string add_file(const nlohmann::json& file, const std::string& file_name);
     // Checks the whole set: groups above 100 %, unknown or circular references (R3).
     std::string validate() const;
+    // After the last file: puts each addition in its table and validates. Empty: all fine.
+    std::string finish();
 
     const LootTable* find(std::uint32_t loot_id) const;
     std::size_t size() const { return tables_.size(); }
@@ -91,6 +94,7 @@ public:
 private:
     void roll_entry(const LootEntry& entry, Rng& rng, const RollOptions& options, std::vector<LootItem>& out) const;
     std::map<std::uint32_t, LootTable> tables_;
+    std::vector<std::pair<std::uint32_t, LootEntry>> additions_;  // until finish()
 };
 
 }  // namespace tf::loot

@@ -96,7 +96,28 @@ class Content:
 
     @cached_property
     def loot_rows(self):
-        return self.load_folder("s12_loot").get("tables", [])
+        """With what the quests add to the tables of other files ("additions")."""
+        data = self.load_folder("s12_loot")
+        extra = defaultdict(list)
+        for a in data.get("additions", []):
+            extra[a["loot_id"]] += a["entries"]
+        return [{**t, "entries": t["entries"] + extra.get(t["loot_id"], [])} for t in data.get("tables", [])]
+
+    @cached_property
+    def additions(self):
+        return self.load_folder("s12_loot").get("additions", [])
+
+    @cached_property
+    def marks(self):
+        """{key of the place: names of its marks}."""
+        plans = {f.stem: set(json.loads(f.read_text(encoding="utf-8"))["marks"]) for f in (self.data / "s22_worldgen/structures").glob("*.json")}
+        places = self.load("s22_worldgen/places.json").get("places", [])
+        return {p["key"]: plans.get(p.get("plan"), set()) for p in places}
+
+    @cached_property
+    def spawned(self):
+        """Creatures that are somewhere in the world."""
+        return {r["entry"] for r in self.spawns.get("fixed", [])} | {e["entry"] for r in self.spawns.get("rules", []) for e in r["entries"]}
 
     @cached_property
     def loot(self):
@@ -281,12 +302,27 @@ def check_creatures(c):
     return out
 
 
+def check_anchor(c, where, anchor):
+    place, mark = anchor.get("place"), anchor.get("mark")
+    if not place or not c.marks:
+        return []
+    if place not in c.marks:
+        return [f"{where}: el lugar {place} no existe"]
+    return [f"{where}: {place} no tiene la marca {mark}"] if mark and mark not in c.marks[place] else []
+
+
 def check_spawns(c):
     out = []
     for r in c.spawns.get("fixed", []):
         if r["entry"] not in c.creatures:
             out.append(f"aparición fija: criatura {r['entry']} no existe")
+        out += check_anchor(c, f"aparición fija de {r['entry']}", r["anchor"])
+    seen = set()
     for r in c.spawns.get("rules", []):
+        if r["rule_id"] in seen:
+            out.append(f"regla de aparición {r['rule_id']}: repetida")
+        seen.add(r["rule_id"])
+        out += check_anchor(c, f"regla de aparición {r['rule_id']}", r["anchor"])
         out += [f"regla de aparición {r.get('rule_id')}: criatura {e['entry']} no existe" for e in r["entries"] if e["entry"] not in c.creatures]
     for s in c.zone_spawns.get("spawns", []):
         where = f"aparición de {s['entry']} en la zona {s['zone']}"
@@ -306,7 +342,7 @@ def check_spawns(c):
 
 
 def check_loot(c):
-    out = []
+    out = [f"botín añadido a {a['loot_id']}: esa tabla no existe" for a in c.additions if a["loot_id"] not in c.loot]
     for t in c.loot_rows:
         where = f"botín {t['loot_id']}"
         if t["source"] == "CREATURE" and t["loot_id"] not in c.creatures:
@@ -432,6 +468,8 @@ def check_quests(c):
         for key in ("starter_npc", "ender_npc"):
             if "QUEST_GIVER" not in c.creatures.get(q[key], {}).get("npc_flags", []):
                 out.append(f"{where}: {key} {q[key]} no existe o no da misiones")
+            elif c.spawned and q[key] not in c.spawned:
+                out.append(f"{where}: {key} {q[key]} no está en el mundo")
         for key in ("prev_quest_id", "next_quest_id"):
             if q.get(key) and q[key] not in ids:
                 out.append(f"{where}: {key} {q[key]} no existe")
@@ -441,6 +479,10 @@ def check_quests(c):
         for o in q.get("objectives", []):
             if o["type"] in ("kill", "talk") and o["target"] not in c.creatures:
                 out.append(f"{where}: criatura {o['target']} no existe")
+            elif o["type"] in ("kill", "talk") and c.spawned and o["target"] not in c.spawned and not 3100 <= o["target"] < 3900:
+                out.append(f"{where}: la criatura {o['target']} no está en el mundo")
+            if o["type"] == "explore" and c.marks and o.get("place") and o["place"] not in c.marks:
+                out.append(f"{where}: el lugar {o['place']} no existe")
             if o["type"] == "collect" and o["target"] not in c.items:
                 out.append(f"{where}: objeto {o['target']} no existe")
             elif o["type"] == "collect" and o["target"] not in zone_items | set(start_items(q)):
@@ -448,6 +490,8 @@ def check_quests(c):
         text = c.quest_texts.get(str(q["id"]), {})
         if not all(text.get(k) for k in ("title", "details", "objectives")):
             out.append(f"{where}: faltan textos")
+        elif len(text.get("objective_texts", [])) != len(q.get("objectives", [])):
+            out.append(f"{where}: tiene que haber un objective_texts por objetivo")
     return out
 
 
