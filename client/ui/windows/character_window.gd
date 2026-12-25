@@ -1,7 +1,7 @@
 class_name CharacterWindow
 extends GameWindow
-## Character sheet (C): who we are, what we wear around our own figure, and the
-## stats the server sends (03-atributos-y-recursos.md). The slots are the ones
+## Character sheet (C): who we are, what we wear around our portrait (with
+## how we are seen in the world), and the stats the server sends (03-atributos-y-recursos.md). The slots are the ones
 ## of the backpack: they are dragged from one window to the other.
 
 const LEFT: Array[int] = [0, 1, 2, 3, 4, 5]
@@ -9,7 +9,7 @@ const RIGHT: Array[int] = [6, 7, 8, 9, 10, 11]
 const BELOW: Array[int] = [14, 15, 16, 12, 13]
 const GAP := 4
 const STATS_WIDTH := 124.0
-const HERO_SCALE := 0.88  # of the height of the picture
+const HERO_SCALE := 0.36  # of the height of the picture
 
 var state: UnitState
 var bags: BagsWindow
@@ -19,7 +19,8 @@ var _header := UiKit.dynamic_label("Header")
 var _stats := GridContainer.new()
 var _slot_views := {}  # Vector2i -> InventorySlotView
 var _picture := Control.new()
-var _hero: Node2D
+var _portrait := PortraitView.new()
+var _hero: Node2D  # as it is seen in the world
 
 
 func _init() -> void:
@@ -82,27 +83,10 @@ func _column(slots: Array[int], box: BoxContainer) -> BoxContainer:
 	return box
 
 
-## Our figure on a hill. The box cuts what goes out of it.
 func _build_picture() -> void:
-	var cut := Panel.new()
-	cut.add_theme_stylebox_override("panel", Ink.style(UiTheme.color("portrait_sky"), UiTheme.size("radius")))
-	cut.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	cut.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_picture.add_child(UiKit.full_rect(cut))
-	var hill := Control.new()
-	hill.name = "Hill"
-	hill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hill.draw.connect(func() -> void:
-		var radius := hill.size.x * 0.9
-		var top := Vector2(hill.size.x / 2.0, hill.size.y * 0.72 + radius)
-		hill.draw_circle(top, radius, UiTheme.color("portrait_ground"), true, -1.0, true)
-		Ink.ring(hill, top, radius, -PI, 0.0, UiTheme.color("ink"), 2.0))
-	hill.resized.connect(_place_hero)
-	cut.add_child(UiKit.full_rect(hill))
-	var frame := Panel.new()
-	frame.add_theme_stylebox_override("panel", Ink.style(Color.TRANSPARENT, UiTheme.size("radius"), UiTheme.size("ink")))
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_picture.add_child(UiKit.full_rect(frame))
+	_portrait.corner = UiTheme.size("radius")
+	_portrait.resized.connect(_place_hero)
+	_picture.add_child(UiKit.full_rect(_portrait))
 
 
 ## To the left of the backpack, so both can be open.
@@ -123,8 +107,12 @@ func _show_hero() -> void:
 		_hero.queue_free()
 	var player: EntityView = find_player.call() if find_player.is_valid() else null
 	_hero = player.portrait() if player != null else null
+	_portrait.visible = player != null
+	_portrait.alive = player != null
+	if player != null:
+		_portrait.show_character(player.fields["race_id"], player.fields)
 	if _hero != null:
-		_picture.find_child("Hill", true, false).add_child(_hero)
+		_picture.add_child(_hero)
 		_place_hero()
 
 
@@ -135,7 +123,7 @@ func _place_hero() -> void:
 	puppet.show_pose()
 	var zoom := _picture.size.y * HERO_SCALE / puppet.body_size.y
 	puppet.scale = Vector2(zoom, zoom)
-	puppet.position = Vector2(_picture.size.x / 2.0, _picture.size.y * 0.93)
+	puppet.position = Vector2(_picture.size.x - puppet.body_size.x * zoom * 0.62, _picture.size.y - 4.0)
 
 
 func _refresh_slots() -> void:

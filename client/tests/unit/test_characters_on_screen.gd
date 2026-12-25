@@ -277,6 +277,25 @@ func test_the_target_frame_shows_the_npc_with_its_clothes() -> void:
 	assert_eq(shown._wear, (_puppet(802) as CharacterPuppet)._wear)
 
 
+## A player has the portrait of the creation of characters; its puppet is only
+## for the world.
+func test_the_frame_of_a_player_shows_its_portrait() -> void:
+	await _enter_world()
+	session.receive(Opcodes.SMSG_OBJECT_CREATE, _fields(804, PLAYER, 5).merged({"hair_style": 3, "hair_color": 2}, true))
+	await _portrait_of(804)
+	await _frames(10)
+	var portrait: UnitPortrait = screen.hud.target_frame.portrait
+	assert_true(portrait.drawing is Sprite2D)
+	var tall := roundi(UnitPortrait.DIAMETER * UnitPortrait.PLAYER_TALL * PortraitArt.FIGURE_DETAIL)
+	var look := {"hair_style": 3, "hair_color": 2}
+	assert_eq((portrait.drawing as Sprite2D).texture, PortraitArt.picture(5, look, tall))
+	assert_true(_puppet(804) is CharacterPuppet)
+	_health(804, 0)
+	await _frames(10)
+	assert_eq((portrait.drawing as Sprite2D).texture, PortraitArt.picture(5, look, tall, true), "the dead have their eyes shut")
+	assert_true(screen.hud.player_frame.portrait.drawing is Sprite2D, "and ours too")
+
+
 func test_the_provisional_portrait_is_only_for_those_without_art() -> void:
 	await _enter_world()
 	session.receive(Opcodes.SMSG_OBJECT_CREATE, WorldSession.creature(803, 77, 33.0, 33.0))
