@@ -152,7 +152,8 @@ TF_TEST(creatures_spawn_points_are_deterministic_walkable_and_clear_of_graveyard
         walkable = walkable && f.terrain->is_walkable(0, p.position.x, p.position.y);
         const bool spirit_healer = p.entry == 120;
         if (!spirit_healer && f.service().data().find(p.entry)->info.npc_flags == 0) {
-            clear = clear && std::hypot(p.position.x - 130, p.position.y - 100) >= 10.0f;
+            // R3 asks for 10; 18, so that nobody comes back to life in sight of a stronger creature that wanders.
+            clear = clear && std::hypot(p.position.x - 130, p.position.y - 100) >= 24.0f;
         }
         if (p.entry == 1) wolf_levels = wolf_levels && p.level_min == 3 && p.level_max == 6;  // [2,8] x [3,6]
         if (p.entry == 130 && p.position.x > 300) capital_npcs = true;

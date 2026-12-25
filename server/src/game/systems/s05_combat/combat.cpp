@@ -479,6 +479,7 @@ void Combat::unit_died(Entity& unit) {
 
 void Combat::add_threat(Entity& creature, const Entity& source, float amount) {
     if (!is_creature(creature) || creature.guid() == source.guid() || is_evading(creature)) return;
+    if (!is_alive(creature)) return;  // the blow that kills may add threat afterwards
     if (const auto* spells = world_.services().get<ISpells>(); spells && amount > 0) {
         amount *= static_cast<float>(std::max(0, 100 + spells->aura_modifier(source, ISpells::AuraModifier::threat_pct))) / 100.0f;
     }

@@ -14,6 +14,7 @@
 #include "game/core/contracts/s22_terrain.hpp"
 #include "game/core/contracts/s25_dungeons.hpp"
 #include "game/core/game_events.hpp"
+#include "game/systems/s05_combat/combat.hpp"
 #include "game/systems/s06_spells/spells.hpp"
 #include "game/systems/s10_inventory/inventory.hpp"
 #include "game/systems/s16_quests/quests.hpp"
@@ -60,7 +61,8 @@ class Hero {
 public:
     explicit Hero(const Options& options)
         : options_(options),
-          tw_({"*"}, "Combat.RandomSeed = " + std::to_string(options.seed) + "\nSpells.RandomSeed = " + std::to_string(options.seed) +
+          // The copies per hour are counted with the clock of the wall, and here a day goes by in minutes.
+          tw_({"*"}, "Dungeons.MaxNewCopiesPerHour = 1000000\nCombat.RandomSeed = " + std::to_string(options.seed) + "\nSpells.RandomSeed = " + std::to_string(options.seed) +
                          "\nLoot.RandomSeed = " + std::to_string(options.seed) + "\nCreatures.Seed = " + std::to_string(1346 + options.seed) + "\nCharacters.EnumIntervalMs = 0\n"),
           client_(tw_.connect()) {
         if (!tw_.installed_ok()) throw std::runtime_error("the server does not start: check its data");
@@ -71,6 +73,7 @@ public:
         spec.name = "Peregrino";
         spec.race_id = options.race;
         spec.class_id = options.class_id;
+        spec.level = options.from_level;
         spec.faction = options.race <= 4 ? Faction::seal : Faction::veil;
         spec.position = {start->map_id, start->x, start->y, Facing::south};
         guid_ = tw_.spawn_player(client_, spec).guid();
@@ -99,11 +102,14 @@ public:
             if (e.player != guid_) return;
             ++row().deaths;
             ++report_.deaths;
+            if (!recent_deaths_.empty() && world().now_ms() < recent_deaths_.back() + 6 * 60'000) ++report_.chained_deaths;
+            recent_deaths_.push_back(world().now_ms());
             const Entity* killer = world().find_entity(e.killer);
             const auto* beast = dynamic_cast<const Creature*>(killer);
             if (beast) ++killers_[beast->entry];
             trace("DIES to " + (beast ? name_of(beast->entry) + " " + std::to_string(beast->level) : std::string("?")) + ", " + std::to_string(enemies_now_) +
-                  " on it at " + std::to_string(static_cast<int>(me().position.x)) + "," + std::to_string(static_cast<int>(me().position.y)));
+                  " on it at " + std::to_string(static_cast<int>(me().position.x)) + "," + std::to_string(static_cast<int>(me().position.y)) + ", fight of " + std::to_string((world().now_ms() - fight_began_) / 1000) + " s from hp" +
+                  std::to_string(static_cast<int>(fight_from_ * 100)) + " with up to " + std::to_string(fight_peak_));
         });
         world().events().subscribe<QuestCompleted>([this](const QuestCompleted& e) {
             if (e.player != guid_) return;
@@ -111,10 +117,12 @@ public:
             ++report_.quests;
         });
         report_.levels.push_back({});
+        report_.levels.back().level = options.from_level;
         world().events().publish(PlayerEnteredWorld{guid_, true});
         step(500);
         find_npcs();
         find_story();
+        if (options_.from_level > 1) prepare();
         if (options_.trace) census();
     }
 
@@ -124,6 +132,7 @@ public:
                 come_back();
                 continue;
             }
+            if (level_changed_) status();
             level_changed_ = false;
             if (needs_town()) visit_town();
             const auto goal = choose_goal();
@@ -206,6 +215,10 @@ private:
             case Opcode::SMSG_QUEST_RESULT:
                 b.read_u32();
                 quest_result_ = static_cast<QuestResult>(b.read_u8().value_or(0));
+                break;
+            case Opcode::SMSG_DUNGEON_RESULT:
+                b.read_u32();
+                dungeon_result_ = b.read_u8().value_or(0);
                 break;
             case Opcode::SMSG_LIST_INVENTORY: {
                 offers_.clear();
@@ -339,17 +352,19 @@ private:
         std::reverse(way.begin(), way.end());
         std::size_t next = 0;
         int lost = 0;
-        while (next < way.size()) {
+        float pace = 0.4f;  // tiles per input: forms and buffs make it longer
+        for (std::size_t inputs = 0; next < way.size() && inputs < 100 + way.size() * 12; ++inputs) {
             if (dead()) return false;
             if (stop_if_attacked && !attackers().empty()) return false;
             if (gap(me().position, target) <= range) return true;
             const Position before = me().position;
-            if (gap(before, way[next]) < 0.36f) {
+            if (gap(before, way[next]) < std::max(0.36f, pace * 0.75f)) {
                 ++next;
                 continue;
             }
             move_input(direction_to(before, way[next]));
-            if (gap(before, me().position) < 0.02f && ++lost > 40) return false;
+            pace = gap(before, me().position);
+            if (pace < 0.02f && ++lost > 40) return false;
         }
         return gap(me().position, target) <= range + 1.0f;
     }
@@ -437,11 +452,18 @@ private:
         return found;
     }
 
+    // Whoever casts from afar does not swing, and until it is hit its threat is zero.
+    bool after_me(const Creature& c) {
+        const auto* state = c.get<s05::CombatState>();
+        return combat().victim_of(c) == guid_ ||
+               (state && std::any_of(state->threat.begin(), state->threat.end(), [&](const auto& e) { return e.source == guid_; }));
+    }
+
     std::vector<Creature*> attackers() {
         std::vector<Creature*> out;
         around(me().position, 25.0f, [&](Creature& c) {
             if (!alive(c) || creatures().is_evading(c)) return;
-            if (combat().victim_of(c) == guid_ || combat().threat(c, guid_) > 0.0f) out.push_back(&c);
+            if (after_me(c)) out.push_back(&c);
         });
         std::sort(out.begin(), out.end(), [&](const Creature* a, const Creature* b) {
             return std::tuple(stats().health(*a), a->guid().raw) < std::tuple(stats().health(*b), b->guid().raw);
@@ -449,8 +471,12 @@ private:
         return out;
     }
 
-    // The strongest it dares to look for: at the start two levels are a lot.
-    int daring() { return level() + (level() < 10 ? 1 : 2); }
+    // The strongest it dares to look for: less after dying, until it goes well again.
+    int daring() {
+        const auto now = world().now_ms();
+        while (!recent_deaths_.empty() && now > recent_deaths_.front() + 40 * 60'000) recent_deaths_.pop_front();
+        return level() + 1 - std::min(4, static_cast<int>(recent_deaths_.size() + 1) / 2);
+    }
 
     // Somebody of these entries to attack: near, alone and not too strong.
     Creature* pick_prey(const std::set<std::uint32_t>& wanted, float radius) {
@@ -461,7 +487,7 @@ private:
             if (const auto it = avoid_.find(c.guid().raw); it != avoid_.end() && it->second > world().now_ms()) return;
             float score = gap(me().position, c.position);
             around(c.position, 8.5f, [&](Creature& other) {
-                if (&other != &c && alive(other) && hostile(other) && aggressive(other)) score += other.level > level() + 2 ? 60.0f : 14.0f;
+                if (&other != &c && alive(other) && hostile(other) && aggressive(other)) score += other.level > level() + 2 ? 80.0f : 45.0f;
             });
             score += 4.0f * static_cast<float>(std::max(0, c.level - level()));
             if (score < best_score) {
@@ -696,6 +722,9 @@ private:
             const auto now = world().now_ms();
             const auto enemies = attackers();
             enemies_now_ = enemies.size();
+            fight_peak_ = began == fight_began_ ? std::max(fight_peak_, enemies_now_) : enemies_now_;
+            if (began != fight_began_) fight_from_ = health();
+            fight_began_ = began;
             Creature* target = world().find_creature(current);
             if (!target || !alive(*target) || creatures().is_evading(*target)) {
                 if (enemies.empty()) return target == nullptr || !alive(*target);
@@ -718,6 +747,10 @@ private:
             const float distance = service<IVisibility>().distance(me(), *target);
             const bool ranged = options_.class_id == 3 && inventory().equipped_item(me(), 16) != 0;
             select_and_attack(*target, ranged);
+            if (health() < 0.35f && now >= next_potion_ms_) {
+                next_potion_ms_ = now + (use_supply(Supply::potion) ? 60'000 : 10'000);
+                continue;
+            }
             if (!on_gcd()) {
                 if (const auto* k = choose_spell(*target, distance, enemies.size())) {
                     const bool offensive = k->spell->target_type == spells::TargetType::enemy || k->spell->target_type == spells::TargetType::point;
@@ -732,7 +765,7 @@ private:
                 const Position there = target->position;
                 const Position before = me().position;
                 if (straight(before, there)) move_input(direction_to(before, there));
-                else if (!walk_to(there, reach + 0.8f, false)) step(100);
+                else if (!walk_to(there, reach + 0.3f, false) || world().now_ms() == now) step(100);  // time always goes by
                 continue;
             }
             step(100);
@@ -763,13 +796,105 @@ private:
         return !dead();
     }
 
+    // What it carries to eat, drink and heal itself with.
+    enum class Supply { none, food, water, potion };
+
+    Supply supply_kind(std::uint32_t item_id) {
+        const auto* info = items().info(item_id);
+        const auto* spell = info && info->use_effect_id > 1 ? spells().book().find(info->use_effect_id) : nullptr;
+        if (!spell || spell->effects.empty()) return Supply::none;
+        const auto& e = spell->effects.front();
+        if (e.type == spells::EffectType::heal) return Supply::potion;
+        if (e.type != spells::EffectType::apply_aura || spell->duration_ms < 20'000) return Supply::none;
+        if (e.aura == spells::AuraType::periodic_heal) return Supply::food;
+        return e.aura == spells::AuraType::periodic_energize ? Supply::water : Supply::none;
+    }
+
+    std::uint32_t supply_count(Supply kind) {
+        std::uint32_t count = 0;
+        for (const auto& [key, stack] : me().get<s10::InventoryState>()->slots) {
+            if (supply_kind(stack.item_id) == kind && items().can_use(me(), stack.item_id)) count += stack.count;
+        }
+        return count;
+    }
+
+    // The best one it has of a kind.
+    bool use_supply(Supply kind) {
+        s10::SlotKey at;
+        std::uint64_t guid = 0;
+        int best = -1;
+        for (const auto& [key, stack] : me().get<s10::InventoryState>()->slots) {
+            const auto* info = items().info(stack.item_id);
+            if (supply_kind(stack.item_id) != kind || !items().can_use(me(), stack.item_id) || static_cast<int>(info->required_level) <= best) continue;
+            best = static_cast<int>(info->required_level);
+            at = key;
+            guid = stack.guid;
+        }
+        if (guid == 0) return false;
+        const auto before = supply_count(kind);
+        client_.send(Opcode::CMSG_USE_ITEM, [&](ByteBuffer& b) {
+            b.write_u32(++request_);
+            b.write_u8(at.container);
+            b.write_u8(at.slot);
+            b.write_u64(guid);
+            b.write_u64(guid_.raw);
+            b.write_u8(1);
+        });
+        step(50);
+        return supply_count(kind) < before;
+    }
+
+    void buy_supplies(std::uint64_t vendor) {
+        for (const auto& [kind, wanted] : {std::pair{Supply::food, 10u}, std::pair{Supply::water, uses_mana() ? 15u : 0u}, std::pair{Supply::potion, 5u}}) {
+            const Offer* best = nullptr;
+            for (const auto& offer : offers_) {
+                if (supply_kind(offer.item) != kind || !items().can_use(me(), offer.item) || offer.stock == 0 || offer.price == 0) continue;
+                if (!best || items().info(offer.item)->required_level > items().info(best->item)->required_level) best = &offer;
+            }
+            const auto have = supply_count(kind);
+            if (!best || have >= wanted) continue;
+            const Offer offer = *best;
+            const auto batch = std::max(1u, offer.batch);
+            const auto packs = std::min<std::uint64_t>((wanted - have + batch - 1) / batch, std::max(spare_money(), service<IMoney>().money(me()) / 5) / offer.price);
+            if (packs == 0) continue;
+            client_.send(Opcode::CMSG_BUY_ITEM, [&](ByteBuffer& b) {
+                b.write_u32(++request_);
+                b.write_u64(vendor);
+                b.write_u32(offer.item);
+                b.write_u32(static_cast<std::uint32_t>(packs) * batch);
+                b.write_u64(offer.price * packs);
+            });
+            const auto money = service<IMoney>().money(me());
+            step(50);
+            if (service<IMoney>().money(me()) == money) note("no puede comprar " + items().info(offer.item)->name);
+        }
+    }
+
     void rest() {
-        bool sitting = false;
+        bool sitting = false, ate = false, drank = false;
+        auto began = world().now_ms();
+        int fights = 0;
+        const Position place = me().position;
+        const auto wounded = stats().health(me());
+        move_input(0);
         while (!dead() && (health() < 0.85f || (uses_mana() && power() < 0.75f))) {
-            if (!attackers().empty()) {
+            if (!attackers().empty() && ++fights < 20) {
+                const auto before = world().now_ms();
                 defend();
-                sitting = false;
+                began += world().now_ms() - before;
                 continue;
+            }
+            sitting = stats().is_sitting(me());  // any blow stands it up
+            if (world().now_ms() - began > 5 * 60'000) {
+                std::string who;
+                world().for_each_creature([&](Creature& c) {
+                    if (after_me(c)) {
+                        who += " " + name_of(c.entry) + " at " + std::to_string(static_cast<int>(gap(c.position, me().position))) + " map " + std::to_string(c.position.map_id) + (creatures().is_evading(c) ? " evading" : "") + (alive(c) ? "" : " dead");
+                    }
+                });
+                trace("cannot rest: in combat " + std::to_string(combat().in_combat(me())) + ", power " + std::to_string(static_cast<int>(power() * 100)) + ", sitting " + std::to_string(stats().is_sitting(me())) + ", fights " + std::to_string(fights) + ", last blow " + std::to_string((world().now_ms() - me().get<s05::CombatState>()->last_hostile_ms) / 1000) + " s ago, health " + std::to_string(wounded) + " to " + std::to_string(stats().health(me())) + ", moved " + std::to_string(gap(place, me().position)) + "," + who);
+                note("no descansa en 5 min:" + who);
+                return;
             }
             if (!combat().in_combat(me()) && !sitting) {
                 // First what heals for mana that will come back anyway.
@@ -785,6 +910,9 @@ private:
                 }
                 client_.send(Opcode::CMSG_STAND_STATE_CHANGE, [](ByteBuffer& b) { b.write_u8(1); });
                 sitting = true;
+                step(50);
+                if (!ate && health() < 0.65f) ate = use_supply(Supply::food);
+                if (!drank && uses_mana() && power() < 0.6f) drank = use_supply(Supply::water);
             }
             step(500);
         }
@@ -933,6 +1061,54 @@ private:
 
     // ----------------------------------------------------------- town ---
 
+    // As if it had played until here: money, spells, common clothes and the quests below its level.
+    void prepare() {
+        service<IMoney>().modify_money(me(), std::int64_t{40} * level() * level(), MoneyReason{});
+        for (const auto& lesson : pending_lessons()) spells().learn_spell(me(), lesson.spell);
+        for (int i = 0; i < 4; ++i) inventory().add_item(me(), level() < 20 ? 11 : 13, 1);
+        wear_the_best();
+        for (int piece = 0; piece < 20; ++piece) {
+            double best = 1.0;
+            std::uint32_t chosen = 0;
+            for (std::uint32_t id = 1; id < 20'000; ++id) {
+                const auto* info = items().info(id);
+                if (!info || info->inventory_type == 20 || info->required_level + 12 < level() || info->required_level > level() || static_cast<int>(info->quality) > 2) continue;
+                if (const double value = gain(id); value > best) {
+                    best = value;
+                    chosen = id;
+                }
+            }
+            if (chosen == 0) break;
+            inventory().add_item(me(), chosen, 1);
+            wear_the_best();
+            pass(1);
+        }
+        auto* progress = me().get<s16::QuestProgress>();
+        for (const auto* quest : quests().catalog().all()) {
+            if (progress && for_me(*quest) && quest->repeat == s16::RepeatKind::none && !other_branch(*quest) && quest->quest_level + 2 < level()) progress->rewarded[quest->id] = 1;
+        }
+        last_lesson_level_ = level();
+        stats().set_health(me(), stats().max_health(me()));
+        study_spells();
+        status();
+    }
+
+    void status() {
+        const auto pending = pending_lessons();
+        int broken = 0;
+        double kit = 0;
+        for (std::uint8_t slot = 0; slot < s10::kEquipmentSlotCount; ++slot) {
+            const auto* instance = items().instance(me(), inventory().equipped_item_guid(me(), slot));
+            if (instance && instance->max_durability > 0 && instance->durability == 0) ++broken;
+            kit += worth(worn(slot));
+        }
+        trace("STATUS money " + std::to_string(service<IMoney>().money(me())) + ", spells known " + std::to_string(known_.size()) + ", not learnt " +
+              std::to_string(pending.size()) + ", gear " + std::to_string(static_cast<int>(kit)) + ", weapon " +
+              std::to_string(static_cast<int>(worth(worn(options_.class_id == 3 ? std::uint8_t{16} : s10::kSlotMainHand)))) + ", broken " + std::to_string(broken) +
+              ", health " + std::to_string(stats().max_health(me())) + ", food " + std::to_string(supply_count(Supply::food)) + ", water " +
+              std::to_string(supply_count(Supply::water)) + ", potions " + std::to_string(supply_count(Supply::potion)));
+    }
+
     // Who lives around the start: nobody much stronger should be close.
     void census() {
         std::map<int, std::map<std::string, int>> rings;
@@ -962,6 +1138,7 @@ private:
             if (has_flag(*info, NpcFlag::flight_master)) posts_.insert(posts_.end(), at.begin(), at.end());
             if (has_flag(*info, NpcFlag::vendor)) vendors_.push_back(entry);
             if (has_flag(*info, NpcFlag::repair)) smiths_.push_back(entry);
+            else if (has_flag(*info, NpcFlag::vendor)) grocers_.push_back(entry);
             if (has_flag(*info, NpcFlag::trainer) && info->trainer_id != 0 && spells().book().trainer(info->trainer_id, me().class_id)) {
                 trainers_.push_back(entry);
             }
@@ -980,20 +1157,47 @@ private:
         wear_the_best();
     }
 
-    std::vector<std::uint32_t> lessons() {
-        std::vector<std::uint32_t> out;
-        std::uint64_t money = service<IMoney>().money(me());
+    // What its trainers can still teach it at this level, and what it can pay of it.
+    struct Lesson { std::uint32_t spell = 0, cost = 0; };
+
+    std::vector<Lesson> pending_lessons() {
+        std::vector<Lesson> out;
         std::set<std::uint32_t> seen;
         for (const auto entry : trainers_) {
             const auto* trainer = spells().book().trainer(creatures().info(entry)->trainer_id, me().class_id);
             for (const auto& s : trainer->spells) {
-                if (s.required_level > level() || !seen.insert(s.spell_id).second || spells().knows_spell(me(), s.spell_id)) continue;
-                if (s.cost_copper > money) continue;
-                money -= s.cost_copper;
-                out.push_back(s.spell_id);
+                if (s.required_level <= level() && seen.insert(s.spell_id).second && !spells().knows_spell(me(), s.spell_id)) out.push_back({s.spell_id, s.cost_copper});
             }
         }
+        std::sort(out.begin(), out.end(), [](const Lesson& a, const Lesson& b) { return std::tuple(a.cost, a.spell) < std::tuple(b.cost, b.spell); });
         return out;
+    }
+
+    // What it may spend on anything else.
+    std::uint64_t spare_money() {
+        std::uint64_t lessons_cost = 0;
+        for (const auto& lesson : pending_lessons()) lessons_cost += lesson.cost;
+        const auto money = service<IMoney>().money(me());
+        return money > lessons_cost ? money - lessons_cost : 0;
+    }
+
+    std::vector<std::uint32_t> lessons() {
+        std::vector<std::uint32_t> out;
+        std::uint64_t money = service<IMoney>().money(me());
+        for (const auto& lesson : pending_lessons()) {
+            if (lesson.cost > money) break;
+            money -= lesson.cost;
+            out.push_back(lesson.spell);
+        }
+        return out;
+    }
+
+    bool anything_broken() {
+        for (std::uint8_t slot = 0; slot < s10::kEquipmentSlotCount; ++slot) {
+            const auto* instance = items().instance(me(), inventory().equipped_item_guid(me(), slot));
+            if (instance && instance->max_durability > 0 && instance->durability == 0) return true;
+        }
+        return false;
     }
 
     bool worn_out() {
@@ -1006,6 +1210,7 @@ private:
 
     bool needs_town() {
         const auto now = world().now_ms();
+        if (now + 15 * 60'000 >= next_town_ms_ && anything_broken()) return true;  // 5 min after the last visit
         if (now < next_town_ms_) return false;
         if (inventory().free_slots(me()) < 4 || worn_out()) return true;
         return level() >= last_lesson_level_ + 2 && !lessons().empty();
@@ -1015,6 +1220,7 @@ private:
         std::optional<std::pair<std::uint32_t, Position>> best;
         double best_time = std::numeric_limits<double>::max();
         for (const auto entry : entries) {
+            if (unreachable_.contains(entry)) continue;
             for (const auto& at : positions(entry)) {
                 const double time = way_seconds(me().position, at);
                 if (time < best_time) {
@@ -1052,7 +1258,11 @@ private:
             if (!find_near(entry, 50.0f)) step(5'000);  // killed by somebody: it comes back
         }
         Creature* npc = find_near(entry, 6.0f);
-        return npc && gap(npc->position, me().position) <= 3.2f ? npc : nullptr;
+        if (npc && gap(npc->position, me().position) <= 3.2f) return npc;
+        npc = find_near(entry, 50.0f);
+        trace("cannot get to " + name_of(entry) + " of " + std::to_string(at.x) + "," + std::to_string(at.y) + " from " + std::to_string(me().position.x) + "," +
+              std::to_string(me().position.y) + (npc ? ", who is at " + std::to_string(npc->position.x) + "," + std::to_string(npc->position.y) : ", and it is not there"));
+        return nullptr;
     }
 
     Creature* find_near(std::uint32_t entry, float radius) {
@@ -1066,13 +1276,35 @@ private:
     void visit_town() {
         next_town_ms_ = world().now_ms() + 20 * 60'000;
         trace("town: free " + std::to_string(inventory().free_slots(me())) + ", money " + std::to_string(service<IMoney>().money(me())));
-        const bool to_learn = level() >= last_lesson_level_ + 2 && !lessons().empty();
         const auto smith = nearest_of(smiths_.empty() ? vendors_ : smiths_);
         if (smith) {
-            if (Creature* npc = go_to_npc(smith->first)) trade(*npc);
+            if (Creature* npc = go_to_npc(smith->first)) {
+                trade(*npc);
+            } else if (!dead()) {
+                note("no llega al herrero " + name_of(smith->first) + " de " + std::to_string(static_cast<int>(smith->second.x)) + "," + std::to_string(static_cast<int>(smith->second.y)));
+                trace("cannot get to the smith " + name_of(smith->first) + " from " + std::to_string(static_cast<int>(me().position.x)) + "," + std::to_string(static_cast<int>(me().position.y)));
+                unreachable_.insert(smith->first);
+                next_town_ms_ = 0;
+            }
             if (dead()) return;
         }
-        if (to_learn) {
+        // Food, water and potions: not every shop has them, and it remembers which.
+        for (int shop = 0; shop < 3 && (supply_count(Supply::food) < 5 || supply_count(Supply::potion) < 2 || (uses_mana() && supply_count(Supply::water) < 5)); ++shop) {
+            const auto grocer = nearest_of(grocers_);
+            if (!grocer || way_seconds(me().position, grocer->second) > 240) break;
+            Creature* npc = go_to_npc(grocer->first);
+            if (dead()) return;
+            if (!npc) break;
+            offers_.clear();
+            client_.send(Opcode::CMSG_LIST_INVENTORY, [&](ByteBuffer& b) { b.write_u64(npc->guid().raw); });
+            step(50);
+            if (std::any_of(offers_.begin(), offers_.end(), [&](const Offer& offer) { return supply_kind(offer.item) == Supply::food; })) {
+                buy_supplies(npc->guid().raw);
+                break;
+            }
+            std::erase(grocers_, grocer->first);
+        }
+        if (!lessons().empty()) {  // after selling, that is when it has money
             if (const auto trainer = nearest_of(trainers_)) {
                 if (Creature* npc = go_to_npc(trainer->first)) learn(*npc);
             }
@@ -1120,14 +1352,25 @@ private:
         return false;
     }
 
+    // Everything, or what it can pay of it: the weapons first.
+    void repair(std::uint64_t vendor) {
+        auto ask = [&](std::uint64_t item) {
+            client_.send(Opcode::CMSG_REPAIR_ITEM, [&](ByteBuffer& b) {
+                b.write_u32(++request_);
+                b.write_u64(vendor);
+                b.write_u64(item);
+            });
+            step(100);
+        };
+        ask(0);
+        if (!worn_out()) return;
+        for (const int slot : {14, 16, 4, 8, 0, 2, 6, 9, 7, 5, 15}) {
+            if (const auto item = inventory().equipped_item_guid(me(), static_cast<std::uint8_t>(slot))) ask(item);
+        }
+    }
+
     void trade(Creature& npc) {
         const auto vendor = npc.guid().raw;
-        client_.send(Opcode::CMSG_REPAIR_ITEM, [&](ByteBuffer& b) {
-            b.write_u32(++request_);
-            b.write_u64(vendor);
-            b.write_u64(0);
-        });
-        step(50);
         std::map<std::uint32_t, std::uint32_t> loose;
         for (const auto& [key, stack] : me().get<s10::InventoryState>()->slots) {
             if (key.container != 0 || key.slot >= s10::kBackpackStart) loose[stack.item_id] += stack.count;
@@ -1135,6 +1378,7 @@ private:
         for (const auto& [id, count] : loose) {
             const auto* info = items().info(id);
             if (!info || info->sell_price == 0 || needed_by_a_quest(id)) continue;
+            if (supply_kind(id) != Supply::none && info->required_level + 12 > level()) continue;
             if (info->required_level > level() && info->required_level <= level() + 4 && info->inventory_type != 0) continue;  // soon
             client_.send(Opcode::CMSG_SELL_ITEM, [&](ByteBuffer& b) {
                 b.write_u32(++request_);
@@ -1144,11 +1388,14 @@ private:
             });
             step(50);
         }
+        repair(vendor);
+        if (inventory().free_slots(me()) < 4) drop_junk();
         offers_.clear();
         client_.send(Opcode::CMSG_LIST_INVENTORY, [&](ByteBuffer& b) { b.write_u64(vendor); });
         step(50);
+        buy_supplies(vendor);
         for (const auto& offer : std::vector<Offer>(offers_)) {
-            const auto money = service<IMoney>().money(me());
+            const auto money = spare_money();
             if (offer.price == 0 || offer.batch != 1 || offer.stock == 0 || offer.price * 2ull > money) continue;
             if (gain(offer.item) < 1.0) continue;
             client_.send(Opcode::CMSG_BUY_ITEM, [&](ByteBuffer& b) {
@@ -1201,7 +1448,7 @@ private:
     bool finished() {
         if (level() < options_.until_level) return false;
         if (options_.until_level < 60 || !options_.story) return true;
-        return std::all_of(story_.begin(), story_.end(), [&](std::uint32_t id) { return rewarded(id) || given_up_[id] >= 3; });
+        return std::all_of(story_.begin(), story_.end(), [&](std::uint32_t id) { return rewarded(id) || lost_cause(id); });
     }
 
     // Of a dilemma, only the branch asked for.
@@ -1275,8 +1522,11 @@ private:
         trace("GIVES UP " + std::to_string(quest.id) + " (" + std::to_string(times) + "): " + reason);
     }
 
+    // The main story has many more chances than anything else.
+    bool lost_cause(std::uint32_t quest) { return given_up_[quest] >= (story_.contains(quest) ? 12 : 3); }
+
     bool postponed(std::uint32_t quest) {
-        if (given_up_[quest] >= 3) return true;
+        if (lost_cause(quest)) return true;
         const auto it = later_.find(quest);
         return it != later_.end() && level() < it->second.first && world().now_ms() < it->second.second;
     }
@@ -1301,7 +1551,7 @@ private:
             const auto& places = positions(quest->starter_npc);
             if (places.empty()) {
                 give_up(*quest, "no se puede aceptar: " + name_of(quest->starter_npc) + " no aparece en el mundo");
-                given_up_[quest->id] = 3;
+                given_up_[quest->id] = 99;
                 continue;
             }
             consider({What::accept, quest, 0, 0, nearest(places)});
@@ -1313,7 +1563,7 @@ private:
                 const auto& places = positions(quest->ender_npc);
                 if (places.empty()) {
                     give_up(*quest, "no se puede entregar: " + name_of(quest->ender_npc) + " no aparece en el mundo");
-                    given_up_[quest->id] = 3;
+                    given_up_[quest->id] = 99;
                     continue;
                 }
                 consider({What::turn_in, quest, 0, 0, nearest(places)});
@@ -1351,12 +1601,12 @@ private:
                         else cost = 1e9;
                         if (door) continue;
                     }
-                    if (cost < 1e8 && lowest > (elite ? level() - 1 : daring())) continue;  // when it is stronger
+                    if (cost < 1e8 && lowest > (elite ? daring() - 5 : daring())) continue;  // when it is stronger
                     if (cost < 1e8) cost += 25.0 * std::max(0, lowest - level());
                 }
                 if (cost > 1e8) {
                     give_up(*quest, "objetivo " + std::to_string(i + 1) + " imposible: nada en el mundo lo cumple");
-                    given_up_[quest->id] = 3;
+                    given_up_[quest->id] = 99;
                     break;
                 }
                 consider({What::objective, quest, i, 0, cost});
@@ -1409,7 +1659,11 @@ private:
         });
         step(50);
         if (quests().has_quest(me(), quest.id)) return true;
-        if (quest_result_ == QuestResult::QUEST_RESULT_INVENTORY_FULL) next_town_ms_ = 0;
+        if (quest_result_ == QuestResult::QUEST_RESULT_INVENTORY_FULL && full_bags_++ < 20) {
+            next_town_ms_ = 0;
+            drop_junk();
+            return false;
+        }
         give_up(quest, "no se puede aceptar: resultado " + std::to_string(static_cast<int>(quest_result_.value_or(QuestResult::QUEST_RESULT_TOO_FAR))));
         return false;
     }
@@ -1582,11 +1836,13 @@ private:
             return;
         }
         step(1000);
+        client_.send(Opcode::CMSG_DUNGEON_RESET, [&](ByteBuffer& b) { b.write_u32(dungeon); });  // whoever fell the last time, again
+        step(50);
         client_.send(Opcode::CMSG_DUNGEON_ENTER, [&](ByteBuffer& b) { b.write_u32(dungeon); });
         step(50);
         step(500);
         const auto map = me().position.map_id;
-        if (!is_instance_map(map)) return give_up(quest, "no entra en la mazmorra " + std::to_string(dungeon));
+        if (!is_instance_map(map)) return give_up(quest, "no entra en la mazmorra " + std::to_string(dungeon) + ": resultado " + std::to_string(dungeon_result_));
         std::set<std::uint64_t> stubborn;
         for (int count = 0; count < 400; ++count) {
             Creature* next = nullptr;
@@ -1602,7 +1858,10 @@ private:
             });
             if (!next) break;
             const auto guid = next->guid();
-            pass(boss ? kDungeonBossSeconds : kDungeonPackSeconds);
+            for (double t = boss ? kDungeonBossSeconds : kDungeonPackSeconds; t > 0; t -= 1.0) {  // nobody dies here: that is for the tests of 25
+                pass(1);
+                if (!dead()) stats().set_health(me(), stats().max_health(me()));
+            }
             for (int blow = 0; blow < 200; ++blow) {
                 next = world().find_creature(guid);
                 if (!next || !alive(*next)) break;
@@ -1613,6 +1872,7 @@ private:
                 // Its helpers, that may be what keeps it alive.
                 for (Creature* helper : attackers()) combat().deal_damage(me(), *helper, 100'000'000, DamageSchool::holy, 0, false, true);
             }
+            if (dead()) come_back();
             next = world().find_creature(guid);
             if (next && alive(*next)) stubborn.insert(guid.raw);
             stats().set_health(me(), stats().max_health(me()));
@@ -1622,9 +1882,12 @@ private:
         for (const auto raw : stubborn) {
             if (Creature* c = world().find_creature(ObjectGuid{raw})) note("mazmorra " + std::to_string(dungeon) + ": no cae " + name_of(c->entry));
         }
-        client_.send(Opcode::CMSG_DUNGEON_LEAVE);
-        step(50);
-        step(500);
+        for (int wait = 0; wait < 60 && is_instance_map(me().position.map_id); ++wait) {  // not until it is out of combat
+            if (dead()) come_back();
+            for (Creature* helper : attackers()) combat().deal_damage(me(), *helper, 100'000'000, DamageSchool::holy, 0, false, true);
+            client_.send(Opcode::CMSG_DUNGEON_LEAVE);
+            step(1000);
+        }
         if (is_instance_map(me().position.map_id)) note("no sale de la mazmorra " + std::to_string(dungeon));
         const auto* entry = quests().progress(me()).find(quest.id);
         if (entry && entry->status != QuestState::QUEST_COMPLETE) {
@@ -1636,8 +1899,21 @@ private:
         }
     }
 
-    // No shop inside: the cheapest goes.
+    bool for_a_later_quest(std::uint32_t item) {
+        const auto& all = quests().catalog().all();
+        return std::any_of(all.begin(), all.end(), [&](const QuestTemplate* quest) {
+            return for_me(*quest) && !rewarded(quest->id) &&
+                   std::any_of(quest->objectives.begin(), quest->objectives.end(), [&](const s16::QuestObjective& o) { return o.type == ObjectiveType::collect && o.target == item; });
+        });
+    }
+
+    // No shop inside, or things that no shop wants: the cheapest goes.
     void drop_junk() {
+        std::string bags;
+        for (const auto& [key, stack] : me().get<s10::InventoryState>()->slots) {
+            if (key.container != 0 || key.slot >= s10::kBackpackStart) bags += " " + std::to_string(stack.item_id) + "x" + std::to_string(stack.count);
+        }
+        trace("full bags:" + bags);
         for (int i = 0; i < 6; ++i) {
             const auto* state = me().get<s10::InventoryState>();
             s10::SlotKey at;
@@ -1646,7 +1922,7 @@ private:
             for (const auto& [key, stack] : state->slots) {
                 if (key.container == 0 && key.slot < s10::kBackpackStart) continue;
                 const auto* info = items().info(stack.item_id);
-                if (!info || info->sell_price == 0 || needed_by_a_quest(stack.item_id)) continue;
+                if (!info || info->inventory_type == 20 || needed_by_a_quest(stack.item_id) || for_a_later_quest(stack.item_id)) continue;
                 if (const auto value = std::uint64_t{info->sell_price} * stack.count; value < price) {
                     price = value;
                     at = key;
@@ -1674,6 +1950,32 @@ private:
         for (int i = 0; i < 5 && death.death_state(me()) == IDeath::State::corpse; ++i) {
             step(1500);
             client_.send(Opcode::CMSG_REPOP_REQUEST);
+            step(50);
+        }
+        // Nobody stays to die for ever: far away, and it goes to the report.
+        deaths_in_a_row_ = last_death_ms_ != 0 && world().now_ms() < last_death_ms_ + 6 * 60'000 ? deaths_in_a_row_ + 1 : 0;
+        if (deaths_in_a_row_ >= 6) {
+            deaths_in_a_row_ = 0;
+            const auto yard = terrain().nearest_poi(0, PoiKind::graveyard, me().position.x, me().position.y, me().faction);
+            note((yard ? "a " + std::to_string(static_cast<int>(std::hypot(yard->x - me().position.x, yard->y - me().position.y))) + " casillas de un cementerio: " : std::string()) +
+                 "muere 6 veces seguidas alrededor de " + std::to_string(static_cast<int>(me().position.x)) + "," + std::to_string(static_cast<int>(me().position.y)));
+            service<IDeath>().resurrect(me(), 1.0f);
+            const Position home = known_posts_.empty() ? corpse.value_or(me().position) : known_posts_.front();
+            service<IVisibility>().relocate(me(), away_);
+            pass(600);
+            service<IVisibility>().relocate(me(), home);
+            step(300);
+            return;
+        }
+        // The second time in a row, the healer of the graveyard: it costs, but it is safe.
+        const auto now = world().now_ms();
+        const bool again = last_death_ms_ != 0 && now < last_death_ms_ + 6 * 60'000;
+        last_death_ms_ = now;
+        if (dead() && again) {
+            around(me().position, 8.0f, [&](Creature& c) {
+                client_.send(Opcode::CMSG_SPIRIT_HEALER_ACTIVATE, [&](ByteBuffer& b) { b.write_u64(c.guid().raw); });
+            });
+            step(50);
             step(50);
         }
         if (dead() && corpse) {
@@ -1708,12 +2010,11 @@ private:
             service<IDeath>().resurrect(me(), 0.5f);
             step(50);
         }
-        if (!attackers().empty() && !defend()) return;
-        // Weak and in the middle of them: away first.
+        // Weak and in the middle of them: away first, whoever follows.
         if (enemy_within(me().position, 11.0f)) {
             Reach reach;
             const auto away = flood(reach, me().position, 40, [&](const Position& p) { return !enemy_within(p, 12.0f); }, dangers(me().position));
-            if (away) walk_to(Reach::centre(reach, *away, me().position.map_id), 0.8f);
+            if (away) walk_to(Reach::centre(reach, *away, me().position.map_id), 0.8f, false);
         }
         if (defend()) rest();
     }
@@ -1725,17 +2026,21 @@ private:
         const int start_level = level();
         std::set<std::uint32_t> wanted;
         std::optional<Position> camp;
+        const int strongest = std::min(daring(), level() + (level() < 10 ? 0 : 1));
         double best = std::numeric_limits<double>::max();
-        std::map<std::uint32_t, bool> good;
+        std::uint64_t nearest = 0;
         world().for_each_creature([&](Creature& c) {
-            if (c.position.map_id != 0 || c.level < level() - 3 || c.level > level() + (level() < 10 ? 0 : 1)) return;
+            if (c.position.map_id != 0 || c.level < strongest - 4 || c.level > strongest) return;
             const auto* info = creatures().info(c.entry);
             if (!info || info->rank != 0 || info->no_xp || !hostile(c)) return;
             wanted.insert(c.entry);
-            const double time = way_seconds(me().position, c.position) + 20.0 * std::abs(c.level - level() + 1);
+            if (!alive(c) || creatures().is_evading(c)) return;
+            if (const auto it = avoid_.find(c.guid().raw); it != avoid_.end() && it->second > began) return;
+            const double time = way_seconds(me().position, c.position) + 20.0 * std::abs(c.level - strongest + 1);
             if (time < best) {
                 best = time;
                 camp = c.position;
+                nearest = c.guid().raw;
             }
         });
         if (!camp) {
@@ -1752,12 +2057,14 @@ private:
                 continue;
             }
             Creature* target = pick_prey(wanted, 45.0f);
-            if (target && target->level <= level() + 1 && target->level >= level() - 4) {
+            if (target && target->level <= strongest && target->level >= strongest - 5) {
                 engage(*target);
             } else if (gap(me().position, *camp) > 45.0f) {
                 rest();
                 travel(*camp, 12.0f);
             } else {
+                avoid_[nearest] = world().now_ms() + 600'000;  // here, but not to be hunted
+                step(1000);
                 break;
             }
         }
@@ -1820,14 +2127,19 @@ private:
 
     Position away_;
     std::vector<Position> posts_, known_posts_;
-    std::vector<std::uint32_t> vendors_, smiths_, trainers_;
+    std::vector<std::uint32_t> vendors_, smiths_, grocers_, trainers_;
     std::unordered_map<std::uint32_t, std::vector<Position>> positions_;
     std::unordered_map<std::uint32_t, std::vector<std::uint32_t>> droppers_;
 
     std::vector<Known> known_;
     std::unordered_map<std::uint32_t, std::uint64_t> not_before_;  // spells that have just failed
     float pull_range_ = 0.0f;
-    std::size_t enemies_now_ = 0;
+    std::size_t enemies_now_ = 0, fight_peak_ = 0;  // of the current fight
+    std::uint64_t fight_began_ = 0;
+    float fight_from_ = 1.0f;
+    std::deque<std::uint64_t> recent_deaths_;
+    std::set<std::uint32_t> unreachable_;
+    int full_bags_ = 0, deaths_in_a_row_ = 0, dungeon_result_ = 0;
     std::unordered_map<std::uint64_t, std::uint64_t> avoid_;
     std::set<std::uint64_t> looted_;
     std::set<std::pair<std::uint32_t, int>> refused_;
@@ -1838,7 +2150,7 @@ private:
     std::map<std::uint32_t, std::string> reasons_;
     std::unordered_map<std::uint32_t, int> kills_of_;
     std::map<std::uint32_t, int> killers_;
-    std::uint64_t next_town_ms_ = 0, idle_since_ms_ = 0;
+    std::uint64_t next_town_ms_ = 0, idle_since_ms_ = 0, last_death_ms_ = 0, next_potion_ms_ = 0;
     int last_lesson_level_ = 1, empty_grinds_ = 0;
     bool level_changed_ = false;
 };
@@ -1874,7 +2186,7 @@ void print(std::ostream& out, const Options& options, const Report& report) {
     out << "RESUMEN raza " << static_cast<int>(options.race) << " clase " << static_cast<int>(options.class_id) << " rama " << options.branch
         << ": nivel " << static_cast<int>(report.level) << " en " << report.hours << " h, " << report.quests << " misiones ("
         << report.quest_xp_pct() << " % de la experiencia), " << report.deaths << " muertes (una cada "
-        << (report.deaths ? report.hours * 60.0 / report.deaths : 0.0) << " min), atasco mayor " << report.longest_stall_minutes << " min (nivel "
+        << (report.deaths ? report.hours * 60.0 / report.deaths : 0.0) << " min; " << report.chained_deaths << " encadenadas), atasco mayor " << report.longest_stall_minutes << " min (nivel "
         << static_cast<int>(report.stall_level) << "), historia " << report.story_done << "/" << report.story_total << "\n";
     for (const auto& problem : report.problems) {
         out << "  " << (problem.story ? "HISTORIA " : "misión ") << problem.quest_id << ": " << problem.reason << "\n";

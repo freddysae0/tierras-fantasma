@@ -25,6 +25,20 @@ powershell -ExecutionPolicy Bypass -File tools/server.ps1 run authserver --run-s
 - `--run-seconds N` para que se apague solo; `--config <archivo>` para usar otro archivo.
 - Para compilar en Release: `$env:TF_BUILD_TYPE='Release'` antes del comando.
 
+## Jugar el juego entero sin cliente
+
+`tf_playthrough` monta el mundo con todos los sistemas y los datos reales y juega con un personaje, con los mismos mensajes que el cliente: habla, acepta, mata, recoge, se equipa, aprende y entrega, del nivel 1 al 60 y hasta el final de la historia.
+
+```powershell
+server/build/bin/tf_playthrough.exe --race 6 --class 3 --branch 1 --seed 1 --until 60 --hours 200 --trace 1
+```
+
+- `--from N` empieza en ese nivel, vestido con equipo corriente, con sus hechizos y las misiones anteriores hechas: para mirar un tramo sin repetir los demás.
+- `--branch` elige la salida de los dilemas (0 la primera, 1 la segunda); `--trace 1` escribe cada decisión en la salida de errores.
+- Salida: una fila por nivel (horas de juego, % de experiencia por misiones, muertes, misiones), un resumen y las misiones que no se pudieron aceptar, completar o entregar, con el motivo. Código 1 si no llega al nivel pedido o al final de la historia.
+- **Lo que acelera:** los viajes largos (cuenta el tiempo que habría tardado y aparece cerca) y las mazmorras (todo cae de un golpe; solo cuenta el tiempo: sus peleas tienen sus propias pruebas). Tras seis muertes seguidas en el mismo sitio lo saca de allí y lo apunta. El combate, el botín, la experiencia, el dinero y las misiones son siempre los del servidor.
+- Para las simulaciones largas, compila con `$env:TF_BUILD_TYPE='RelWithDebInfo'`. `tests/test_playthrough.cpp` pasa en la suite los diez primeros niveles, con una raza de cada bando.
+
 ## Estructura
 
 ```

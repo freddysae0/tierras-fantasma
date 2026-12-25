@@ -1,7 +1,7 @@
 // Plays the game from level 1 to 60 on the real server (playthrough.hpp).
 //
 //   tf_playthrough [--race 1-8] [--class 1-10] [--branch 0|1] [--seed n]
-//                  [--until 60] [--hours 400] [--trace 1]
+//                  [--from 1] [--until 60] [--hours 400] [--trace 1]
 //
 // Prints one row per level and the quests that could not be done, with the
 // reason. Exit code 1 if it does not reach the level, or the end of the story.
@@ -21,6 +21,7 @@ int main(int argc, char** argv) {
         else if (name == "--class") options.class_id = static_cast<std::uint8_t>(value);
         else if (name == "--branch") options.branch = value;
         else if (name == "--seed") options.seed = static_cast<std::uint32_t>(value);
+        else if (name == "--from") options.from_level = static_cast<std::uint8_t>(value);
         else if (name == "--until") options.until_level = static_cast<std::uint8_t>(value);
         else if (name == "--hours") options.max_hours = value;
         else if (name == "--trace") options.trace = value != 0 ? &std::cerr : nullptr;

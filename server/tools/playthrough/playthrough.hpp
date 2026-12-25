@@ -24,6 +24,7 @@ struct Options {
     std::uint8_t race = 1;
     std::uint8_t class_id = 1;
     std::uint32_t seed = 1;
+    std::uint8_t from_level = 1;  // to look at one stretch: dressed, trained and with the earlier quests done
     std::uint8_t until_level = 60;
     int branch = 0;             // which quest of every dilemma: 0 = the first, 1 = the second
     bool story = true;          // with until_level 60: go on until the main story is over
@@ -55,6 +56,7 @@ struct Report {
     std::uint8_t level = 1;
     double hours = 0;
     int deaths = 0;
+    int chained_deaths = 0;  // less than 6 minutes after another one
     int quests = 0;
     int story_done = 0, story_total = 0;
     std::vector<std::uint32_t> story_missing;
