@@ -21,6 +21,7 @@ var entities := Node2D.new()
 ## All the shadows as one drawing: where two cross it does not get darker.
 var shadows := CanvasGroup.new()
 var lights := UnitLights.new()
+var director := WorldObjectDirector.new()
 var camera := MouseCamera.new()
 var _entered := false
 var chunks := {}  # "cx:cy" -> ChunkView
@@ -57,7 +58,6 @@ func _ready() -> void:
 	entities.name = "Entities"
 	entities.y_sort_enabled = true
 	add_child(entities)
-	var director := WorldObjectDirector.new()
 	director.name = "ObjectDirector"
 	director.player = func() -> Node2D: return camera.get_parent() as Node2D
 	director.screen = _seen
@@ -259,7 +259,7 @@ func _put_art_on(budget: int) -> void:
 ## Lights of the units, names over the heads and numbers of the fight, each in a free place.
 func _place_names() -> void:
 	var screen := _seen()
-	lights.shine(views, screen)
+	lights.shine(views, screen, director.darkness())
 	NamePlacer.place(views, hovered_guid, target_guid, screen, get_tree().get_nodes_in_group(FloatingText.GROUP),
 		_in_world(notices, screen), _in_world(usual_notices, screen))
 

@@ -135,3 +135,19 @@ func test_there_are_never_more_lamps_than_the_limit() -> void:
 		view.put_art_on()
 	screen.view._process(0.0)
 	assert_eq(screen.view.lights.lit(), UnitLights.LAMPS)
+
+
+func test_the_lights_are_soft_by_day_and_strong_at_night() -> void:
+	var at: Vector2 = screen.player.position + Vector2(2, 0)
+	session.receive(Opcodes.SMSG_OBJECT_CREATE, WorldSession.creature(900, 0, at.x, at.y))
+	var unit: EntityView = screen.view.views[900]
+	unit.apply_creature_template({"name": "Fuego", "sprite_key": "mob.will_o_wisp"})
+	unit.put_art_on()
+	var only := {900: unit}
+	var around := Rect2(unit.position - Vector2(200, 200), Vector2(400, 400))
+	var lights: UnitLights = screen.view.lights
+	lights.shine(only, around, 0.0)
+	var by_day: float = lights._lamps[0].energy
+	lights.shine(only, around, UnitLights.NIGHT)
+	var ratio := UnitLights.ENERGY_BY_NIGHT / UnitLights.ENERGY_BY_DAY
+	assert_between(lights._lamps[0].energy / by_day, ratio * 0.8, ratio * 1.2, "the flame flickers a little")

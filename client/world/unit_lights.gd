@@ -3,13 +3,15 @@ extends Node2D
 ## The light that comes out of the units: a spell in the hands, the gem of a
 ## staff, a will-o'-the-wisp. A few lamps are shared among those that shine the
 ## most on the screen, because each one is paid for by everything it touches.
-## By day they are only a hint; when a CanvasModulate darkens the world, what
-## they add stands out more.
+## By day they are only a hint; the darker the world, the more they shine.
 
 ## With the 12 of WorldObjectDirector, the 16 that the renderer admits.
 const LAMPS := 4
 const PIXELS := 128  # side of the picture of a light
-const ENERGY := 0.75
+const ENERGY_BY_DAY := 0.25
+const ENERGY_BY_NIGHT := 1.3
+## How dark the world is (WorldObjectDirector.darkness()) in the middle of the night.
+const NIGHT := 0.6
 
 static var _texture: GradientTexture2D
 
@@ -42,7 +44,9 @@ static func picture() -> Texture2D:
 
 
 ## [param views]: guid -> EntityView. [param screen]: what the camera sees.
-func shine(views: Dictionary, screen: Rect2) -> void:
+## [param darkness]: 0 by day, 1 in complete darkness.
+func shine(views: Dictionary, screen: Rect2, darkness := 0.0) -> void:
+	var energy := lerpf(ENERGY_BY_DAY, ENERGY_BY_NIGHT, minf(darkness / NIGHT, 1.0))
 	var bright := []  # [strength, puppet, view]
 	for guid in views:
 		var view: EntityView = views[guid]
@@ -61,7 +65,7 @@ func shine(views: Dictionary, screen: Rect2) -> void:
 			var puppet: Puppet = bright[i][1]
 			lamp.position = bright[i][2].position + WorldTilt.up(puppet.light_height())
 			lamp.color = Color(puppet.light(), 1.0)
-			lamp.energy = ENERGY * bright[i][0]
+			lamp.energy = energy * bright[i][0]
 			lamp.texture_scale = puppet.light_radius() * 2.0 / PIXELS
 
 
