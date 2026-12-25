@@ -1,0 +1,249 @@
+{
+  "name": "La Tarasca de Feria",
+  "notes": "Mezcla el compás de dos con las embestidas. Al 50 % se rompe el disfraz y salen los seis porteadores; el del 45 % es el que llevaba la cabeza.",
+  "arena_radius": 24,
+  "on_start": [
+    {"action": "say", "text": "¡Paso a la Tarasca! ¡Paso, que no ve!"}
+  ],
+  "on_death": "Ha sido… una feria… muy larga.",
+  "on_reset": [
+    "¡Recoged las patas! ¡Todas!"
+  ],
+  "timers": [
+    {"at_ms": 360000, "actions": [{"action": "say", "text": "¡Traca final!"}, {"action": "enrage", "damage_pct": 150, "haste_pct": 50}]}
+  ],
+  "phases": [
+    {
+      "id": "feria",
+      "timers": [
+        {
+          "at_ms": 4000,
+          "every_ms": 26000,
+          "actions": [
+            {"action": "zone", "shape": "line", "warn_ms": 2000, "width": 3, "damage_pct": 40, "knockback": 2, "angle": "victim", "length": 18},
+            {
+              "action": "zone",
+              "shape": "line",
+              "warn_ms": 3000,
+              "width": 2.4,
+              "active_ms": 5000,
+              "tick_ms": 1000,
+              "damage_pct": 8,
+              "school": "FIRE",
+              "style": "fire",
+              "angle": "victim",
+              "length": 18
+            },
+            {"action": "cast", "spell_id": 61501, "target": "victim", "delay_ms": 2000, "wait_ms": 400}
+          ]
+        },
+        {"at_ms": 10000, "actions": [{"action": "say", "text": "¡Las patas de atrás van por libre!"}]},
+        {
+          "at_ms": 10000,
+          "every_ms": 26000,
+          "actions": [{"action": "zone", "shape": "ring", "warn_ms": 1900, "radius": 6.5, "inner_radius": 2.6, "damage_pct": 30}]
+        },
+        {"at_ms": 14500, "actions": [{"action": "say", "text": "¡Losa clara, losa oscura! ¡Y sin pisar al dragón!"}]},
+        {
+          "at_ms": 14500,
+          "every_ms": 26000,
+          "actions": [
+            {
+              "action": "hazard_map",
+              "at": {"mark": "losas_2"},
+              "anchor": "top_left",
+              "safe": true,
+              "mode": "loop",
+              "times": 2,
+              "warn_ms": 3200,
+              "step_ms": 3200,
+              "damage_pct": 25,
+              "school": "SHADOW",
+              "frames": [
+                [
+                  "####....####....####....",
+                  "####....####....####....",
+                  "####....####....####....",
+                  "####....####....####....",
+                  "....####....####....####",
+                  "....####....####....####",
+                  "....####....####....####",
+                  "....####....####....####",
+                  "####....####....####....",
+                  "####....####....####....",
+                  "####....####....####....",
+                  "####....####....####....",
+                  "....####....####....####",
+                  "....####....####....####",
+                  "....####....####....####",
+                  "....####....####....####"
+                ],
+                [
+                  "....####....####....####",
+                  "....####....####....####",
+                  "....####....####....####",
+                  "....####....####....####",
+                  "####....####....####....",
+                  "####....####....####....",
+                  "####....####....####....",
+                  "####....####....####....",
+                  "....####....####....####",
+                  "....####....####....####",
+                  "....####....####....####",
+                  "....####....####....####",
+                  "####....####....####....",
+                  "####....####....####....",
+                  "####....####....####....",
+                  "####....####....####...."
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "at_ms": 20500,
+          "every_ms": 26000,
+          "actions": [
+            {"action": "zone", "shape": "line", "warn_ms": 2000, "width": 3, "damage_pct": 40, "knockback": 2, "angle": "victim", "length": 18},
+            {
+              "action": "zone",
+              "shape": "line",
+              "warn_ms": 3000,
+              "width": 2.4,
+              "active_ms": 5000,
+              "tick_ms": 1000,
+              "damage_pct": 8,
+              "school": "FIRE",
+              "style": "fire",
+              "angle": "victim",
+              "length": 18
+            },
+            {"action": "cast", "spell_id": 61501, "target": "victim", "delay_ms": 2000, "wait_ms": 400}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "porteadores",
+      "health_below_pct": 50,
+      "movement": "home",
+      "on_enter": [
+        {"action": "say", "text": "¡Se ha roto el cartón! ¡Sálvese quien pueda!"},
+        {"action": "summon", "entry": 3513, "group": "porteadores", "at": {"from": "home", "distance": 3, "count": 6}},
+        {"action": "shield_until_dead", "group": "porteadores", "damage_taken_pct": 0, "aura": 60015}
+      ],
+      "timers": [
+        {
+          "at_ms": 5000,
+          "every_ms": 9000,
+          "actions": [{"action": "zone", "shape": "circle", "warn_ms": 1800, "radius": 2, "at": "each_player", "damage_pct": 20, "school": "FIRE", "style": "fire"}]
+        }
+      ]
+    },
+    {
+      "id": "cabeza",
+      "health_below_pct": 45,
+      "on_enter": [{"action": "say", "text": "¡Queda uno debajo! ¡Y es el que lleva la cabeza!"}, {"action": "enrage", "haste_pct": 25, "damage_pct": 10}],
+      "timers": [
+        {
+          "at_ms": 3000,
+          "every_ms": 21000,
+          "actions": [
+            {"action": "zone", "shape": "line", "warn_ms": 2000, "width": 3, "damage_pct": 40, "knockback": 2, "angle": "victim", "length": 18},
+            {
+              "action": "zone",
+              "shape": "line",
+              "warn_ms": 3000,
+              "width": 2.4,
+              "active_ms": 5000,
+              "tick_ms": 1000,
+              "damage_pct": 8,
+              "school": "FIRE",
+              "style": "fire",
+              "angle": "victim",
+              "length": 18
+            },
+            {"action": "cast", "spell_id": 61501, "target": "victim", "delay_ms": 2000, "wait_ms": 400},
+            {"action": "zone", "shape": "line", "warn_ms": 2000, "delay_ms": 3200, "width": 3, "damage_pct": 40, "knockback": 2, "angle": "victim", "length": 18},
+            {
+              "action": "zone",
+              "shape": "line",
+              "warn_ms": 3000,
+              "delay_ms": 3200,
+              "width": 2.4,
+              "active_ms": 5000,
+              "tick_ms": 1000,
+              "damage_pct": 8,
+              "school": "FIRE",
+              "style": "fire",
+              "angle": "victim",
+              "length": 18
+            },
+            {"action": "cast", "spell_id": 61501, "target": "victim", "delay_ms": 5200, "wait_ms": 400}
+          ]
+        },
+        {
+          "at_ms": 11000,
+          "every_ms": 21000,
+          "actions": [{"action": "zone", "shape": "ring", "warn_ms": 1900, "radius": 6.5, "inner_radius": 2.6, "damage_pct": 30}]
+        },
+        {
+          "at_ms": 14000,
+          "every_ms": 21000,
+          "actions": [
+            {
+              "action": "hazard_map",
+              "at": {"mark": "losas_2"},
+              "anchor": "top_left",
+              "safe": true,
+              "mode": "loop",
+              "times": 1,
+              "warn_ms": 3200,
+              "step_ms": 3200,
+              "damage_pct": 25,
+              "school": "SHADOW",
+              "frames": [
+                [
+                  "####....####....####....",
+                  "####....####....####....",
+                  "####....####....####....",
+                  "####....####....####....",
+                  "....####....####....####",
+                  "....####....####....####",
+                  "....####....####....####",
+                  "....####....####....####",
+                  "####....####....####....",
+                  "####....####....####....",
+                  "####....####....####....",
+                  "####....####....####....",
+                  "....####....####....####",
+                  "....####....####....####",
+                  "....####....####....####",
+                  "....####....####....####"
+                ],
+                [
+                  "....####....####....####",
+                  "....####....####....####",
+                  "....####....####....####",
+                  "....####....####....####",
+                  "####....####....####....",
+                  "####....####....####....",
+                  "####....####....####....",
+                  "####....####....####....",
+                  "....####....####....####",
+                  "....####....####....####",
+                  "....####....####....####",
+                  "....####....####....####",
+                  "####....####....####....",
+                  "####....####....####....",
+                  "####....####....####....",
+                  "####....####....####...."
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

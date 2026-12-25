@@ -1,0 +1,41 @@
+{
+  "name": "Guillem del Rabel",
+  "notes": "El rincón. Un compás de dos, pequeño y con poco daño: quien pase por aquí llega enseñado al Emperador.",
+  "arena_radius": 12,
+  "on_start": [
+    {"action": "say", "text": "No puedo parar. Los dedos no me hacen caso.", "yell": false}
+  ],
+  "on_death": "Ah… Silencio. Esa sí que es buena.",
+  "on_reset": [
+    "Otra vez desde el principio, entonces."
+  ],
+  "phases": [
+    {
+      "id": "pieza",
+      "timers": [
+        {
+          "at_ms": 2500,
+          "every_ms": 14000,
+          "actions": [
+            {
+              "action": "hazard_map",
+              "at": {"mark": "losas_4"},
+              "anchor": "top_left",
+              "safe": true,
+              "mode": "loop",
+              "times": 1,
+              "warn_ms": 3400,
+              "step_ms": 3400,
+              "damage_pct": 12,
+              "school": "SHADOW",
+              "frames": [
+                ["####....", "####....", "####....", "####....", "....####", "....####", "....####", "....####"],
+                ["....####", "....####", "....####", "....####", "####....", "####....", "####....", "####...."]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

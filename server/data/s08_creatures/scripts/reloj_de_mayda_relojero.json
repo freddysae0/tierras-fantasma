@@ -1,0 +1,177 @@
+{
+  "name": "El Relojero de Sí Mismo",
+  "notes": "Viejo: dos agujas. Joven: tres, y la minutera va y vuelve cada 12 s. Niño: una aguja da la vuelta en 21,6 s y, cada vez que llega a las VI, se para el tiempo: solo vale el rastro que acaba de dejar, siempre en el mismo sitio.",
+  "arena_radius": 24,
+  "on_start": [
+    {"action": "say", "text": "Un momentito. Que me doy cuerda."}
+  ],
+  "on_death": "Hay una palanca… Dos mangos, uno a cada lado. Para hoy no tiene arreglo. Para mañana, sí.",
+  "on_reset": [
+    "Un momentito más. Gracias. Me venía bien."
+  ],
+  "timers": [
+    {
+      "at_ms": 360000,
+      "actions": [{"action": "say", "text": "¡Se acabó el tiempo! ¡El vuestro!"}, {"action": "enrage", "damage_pct": 150, "haste_pct": 50}]
+    }
+  ],
+  "phases": [
+    {
+      "id": "viejo",
+      "on_enter": [
+        {
+          "action": "zone",
+          "shape": "line",
+          "warn_ms": 1500,
+          "delay_ms": 1500,
+          "at": "home",
+          "angle": 270,
+          "length": 18,
+          "width": 1.6,
+          "arms": 2,
+          "damage_pct": 30,
+          "sweep": {"steps": 1000, "step_ms": 700, "angle": 10}
+        }
+      ],
+      "timers": [
+        {"at_ms": 6000, "actions": [{"action": "say", "text": "Tú no corras. A mi edad, todo llega."}]},
+        {
+          "at_ms": 9000,
+          "every_ms": 14000,
+          "actions": [{"action": "zone", "shape": "circle", "warn_ms": 1800, "radius": 2.2, "at": "each_player", "damage_pct": 26, "school": "VEIL", "style": "shadow"}]
+        }
+      ]
+    },
+    {
+      "id": "joven",
+      "health_below_pct": 66,
+      "on_enter": [
+        {"action": "say", "text": "¡Fuera estas rodillas! ¡Las de antes!"},
+        {"action": "enrage", "damage_pct": 10, "haste_pct": 20},
+        {
+          "action": "zone",
+          "shape": "line",
+          "warn_ms": 1500,
+          "delay_ms": 1500,
+          "at": "home",
+          "angle": 270,
+          "length": 18,
+          "width": 1.6,
+          "arms": 2,
+          "damage_pct": 30,
+          "sweep": {"steps": 1000, "step_ms": 700, "angle": 8}
+        }
+      ],
+      "timers": [
+        {
+          "at_ms": 1500,
+          "every_ms": 24000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "line",
+              "warn_ms": 1500,
+              "at": "home",
+              "angle": 0,
+              "length": 18,
+              "width": 1.6,
+              "arms": 1,
+              "damage_pct": 30,
+              "sweep": {"steps": 20, "step_ms": 600, "angle": 14},
+              "school": "FIRE",
+              "style": "fire"
+            }
+          ]
+        },
+        {
+          "at_ms": 13500,
+          "every_ms": 24000,
+          "actions": [
+            {"action": "say", "text": "¡Y ahora, al revés!"},
+            {
+              "action": "zone",
+              "shape": "line",
+              "warn_ms": 1500,
+              "at": "home",
+              "angle": 280,
+              "length": 18,
+              "width": 1.6,
+              "arms": 1,
+              "damage_pct": 30,
+              "sweep": {"steps": 20, "step_ms": 600, "angle": -14},
+              "school": "FIRE",
+              "style": "fire"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nino",
+      "health_below_pct": 33,
+      "on_enter": [
+        {"action": "say", "text": "¿Ya es la hora? No quiero."},
+        {"action": "enrage", "damage_pct": 0, "haste_pct": 0},
+        {
+          "action": "zone",
+          "shape": "line",
+          "warn_ms": 1500,
+          "delay_ms": 1000,
+          "at": "home",
+          "angle": 270,
+          "length": 18,
+          "width": 1.6,
+          "arms": 1,
+          "damage_pct": 30,
+          "sweep": {"steps": 1000, "step_ms": 600, "angle": 10}
+        }
+      ],
+      "timers": [
+        {
+          "at_ms": 7800,
+          "every_ms": 21600,
+          "actions": [
+            {"action": "say", "text": "¡QUIETO TODO! Solo vale por donde ha pasado la aguja."},
+            {
+              "action": "zone",
+              "shape": "cone",
+              "warn_ms": 5000,
+              "at": "home",
+              "angle": 45,
+              "opening": 90,
+              "length": 18,
+              "safe": true,
+              "damage_pct": 45,
+              "school": "VEIL"
+            }
+          ]
+        },
+        {
+          "at_ms": 16500,
+          "every_ms": 21600,
+          "actions": [{"action": "zone", "shape": "circle", "warn_ms": 1800, "radius": 2, "at": "each_player", "damage_pct": 24, "school": "VEIL", "style": "shadow"}]
+        }
+      ]
+    },
+    {
+      "id": "cuenta",
+      "health_below_pct": 10,
+      "on_enter": [
+        {"action": "say", "text": "No me dejes volver a empezar. Por favor. Esta vez, no."},
+        {
+          "action": "zone",
+          "shape": "line",
+          "warn_ms": 1500,
+          "delay_ms": 1500,
+          "at": "home",
+          "angle": 270,
+          "length": 18,
+          "width": 1.6,
+          "arms": 1,
+          "damage_pct": 30,
+          "sweep": {"steps": 1000, "step_ms": 800, "angle": 10}
+        }
+      ]
+    }
+  ]
+}

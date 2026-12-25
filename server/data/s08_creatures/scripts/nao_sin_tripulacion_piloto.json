@@ -1,0 +1,195 @@
+{
+  "name": "El Piloto que No Soltó el Timón",
+  "notes": "No se mueve. Las olas barren dos de las cuatro franjas de la cubierta (marcas franja_1 a franja_4) y las otras dos quedan libres. En la fase de tierra, el empuje va a lo largo de las franjas, nunca hacia una ola.",
+  "arena_radius": 29,
+  "on_start": [{"action": "say", "text": "Pasaje no autorizado en el castillo. Agarraos donde podáis."}],
+  "on_death": "¿Tierra...? Entonces... ya puedo soltarlo.",
+  "on_reset": "Rumbo... el que diga la señora.",
+  "timers": [
+    {
+      "at_ms": 360000,
+      "actions": [{"action": "say", "text": "¡No se abandona la guardia! ¡Nadie abandona la guardia!"}, {"action": "enrage", "damage_pct": 150, "haste_pct": 40}]
+    }
+  ],
+  "phases": [
+    {
+      "id": "rumbo",
+      "movement": "home",
+      "timers": [
+        {
+          "at_ms": 3000,
+          "every_ms": 48000,
+          "actions": [
+            {"action": "say", "text": "¡Timón a babor! ¡La nao cae al norte!"},
+            {"action": "push", "direction": 270, "speed": 2.2, "warn_ms": 2500, "duration_ms": 4000},
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": {"mark": "popa_norte"},
+              "angle": 0,
+              "length": 33,
+              "width": 4,
+              "warn_ms": 2500,
+              "active_ms": 4000,
+              "tick_ms": 1000,
+              "damage_pct": 12,
+              "style": "water"
+            }
+          ]
+        },
+        {"at_ms": 11000, "actions": [{"action": "say", "text": "¡Ola! ¡Buscad la franja seca!"}]},
+        {
+          "at_ms": 11000,
+          "every_ms": 24000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": [{"mark": "franja_1"}, {"mark": "franja_3"}],
+              "angle": 0,
+              "length": 33,
+              "width": 5.4,
+              "warn_ms": 2800,
+              "damage_pct": 32,
+              "school": "FROST",
+              "style": "water"
+            }
+          ]
+        },
+        {
+          "at_ms": 17000,
+          "every_ms": 48000,
+          "actions": [
+            {"action": "say", "text": "¡Avante! ¡Todo el mundo a proa!"},
+            {"action": "push", "direction": 180, "speed": 2.2, "warn_ms": 2000, "duration_ms": 4000}
+          ]
+        },
+        {
+          "at_ms": 23000,
+          "every_ms": 24000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": [{"mark": "franja_2"}, {"mark": "franja_4"}],
+              "angle": 0,
+              "length": 33,
+              "width": 5.4,
+              "warn_ms": 2800,
+              "damage_pct": 32,
+              "school": "FROST",
+              "style": "water"
+            }
+          ]
+        },
+        {
+          "at_ms": 27000,
+          "every_ms": 48000,
+          "actions": [
+            {"action": "say", "text": "¡Timón a estribor! ¡La nao cae al sur!"},
+            {"action": "push", "direction": 90, "speed": 2.2, "warn_ms": 2500, "duration_ms": 4000},
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": {"mark": "popa_sur"},
+              "angle": 0,
+              "length": 33,
+              "width": 4,
+              "warn_ms": 2500,
+              "active_ms": 4000,
+              "tick_ms": 1000,
+              "damage_pct": 12,
+              "style": "water"
+            }
+          ]
+        },
+        {
+          "at_ms": 41000,
+          "every_ms": 48000,
+          "actions": [
+            {"action": "say", "text": "¡Atrás! ¡A popa conmigo!"},
+            {"action": "push", "direction": 0, "speed": 2.2, "warn_ms": 2000, "duration_ms": 4000}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manos",
+      "health_below_pct": 60,
+      "movement": "home",
+      "on_enter": [
+        {"action": "say", "text": "No... me dejan... soltarlo."},
+        {"action": "summon", "entry": 3107, "group": "manos", "at": [{"mark": "relevo_1"}, {"mark": "relevo_2"}, {"mark": "relevo_3"}]},
+        {"action": "shield_until_dead", "group": "manos", "delay_ms": 200},
+        {"action": "say", "text": "¡Quitádmelos de encima!", "delay_ms": 4000}
+      ],
+      "timers": [
+        {
+          "at_ms": 6000,
+          "every_ms": 12000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "radius": 2.3,
+              "at": "each_player",
+              "warn_ms": 1800,
+              "damage_pct": 20,
+              "school": "FROST",
+              "style": "water"
+            }
+          ]
+        },
+        {"at_ms": 12000, "every_ms": 24000, "actions": [{"action": "push", "direction": 180, "speed": 1.8, "warn_ms": 2000, "duration_ms": 3000}]},
+        {"at_ms": 24000, "every_ms": 24000, "actions": [{"action": "push", "direction": 0, "speed": 1.8, "warn_ms": 2000, "duration_ms": 3000}]}
+      ]
+    },
+    {
+      "id": "tierra",
+      "health_below_pct": 30,
+      "movement": "home",
+      "on_enter": [{"action": "say", "text": "¡Tierra! ¡Tierra a la vista!"}],
+      "timers": [
+        {"at_ms": 3000, "actions": [{"action": "say", "text": "¡No reduzco! ¡No sé reducir!"}]},
+        {
+          "at_ms": 3000,
+          "every_ms": 20000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": [{"mark": "franja_1"}, {"mark": "franja_3"}],
+              "angle": 0,
+              "length": 33,
+              "width": 5.4,
+              "warn_ms": 2800,
+              "damage_pct": 32,
+              "school": "FROST",
+              "style": "water"
+            },
+            {"action": "push", "direction": 180, "speed": 1.8, "warn_ms": 1500, "duration_ms": 4000}
+          ]
+        },
+        {
+          "at_ms": 13000,
+          "every_ms": 20000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": [{"mark": "franja_2"}, {"mark": "franja_4"}],
+              "angle": 0,
+              "length": 33,
+              "width": 5.4,
+              "warn_ms": 2800,
+              "damage_pct": 32,
+              "school": "FROST",
+              "style": "water"
+            },
+            {"action": "push", "direction": 0, "speed": 1.8, "warn_ms": 1500, "duration_ms": 4000}
+          ]
+        }
+      ]
+    }
+  ]
+}

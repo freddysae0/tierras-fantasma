@@ -1,0 +1,247 @@
+{
+ "name": "El Percebe Rey",
+ "notes": "No se mueve. Se cierra dos veces, hasta que caen sus siete percebes. El trago enseña a andar contra el empuje.",
+ "arena_radius": 20,
+ "on_start": [
+  {
+   "action": "say",
+   "text": "¡De rodillas! ¡O lo que tengáis los que os despegáis!"
+  }
+ ],
+ "on_death": "Un rey... nunca... se despega.",
+ "on_reset": "¡Y no volváis sin limón!",
+ "timers": [
+  {
+   "at_ms": 360000,
+   "actions": [
+    {
+     "action": "say",
+     "text": "¡Fuera de mi garganta!"
+    },
+    {
+     "action": "enrage",
+     "damage_pct": 150,
+     "haste_pct": 40
+    }
+   ]
+  },
+  {
+   "at_ms": 4000,
+   "actions": [
+    {
+     "action": "say",
+     "text": "¡A la mar con él!"
+    }
+   ]
+  },
+  {
+   "at_ms": 15500,
+   "actions": [
+    {
+     "action": "say",
+     "text": "¡Trago largo! ¡Agarraos a algo que no sea yo!"
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "id": "abierto",
+   "movement": "stay",
+   "timers": [
+    {
+     "at_ms": 4500,
+     "every_ms": 6500,
+     "actions": [
+      {
+       "action": "zone",
+       "shape": "line",
+       "at": "home",
+       "length": 26,
+       "width": 2.2,
+       "arms": 1,
+       "angle": "random_player",
+       "warn_ms": 1800,
+       "damage_pct": 25,
+       "knockback": 3,
+       "school": "FROST",
+       "style": "water"
+      }
+     ]
+    },
+    {
+     "at_ms": 16000,
+     "every_ms": 26000,
+     "actions": [
+      {
+       "action": "push",
+       "direction": "toward",
+       "at": "home",
+       "speed": 2.0,
+       "warn_ms": 1500,
+       "duration_ms": 3000
+      },
+      {
+       "action": "zone",
+       "shape": "circle",
+       "at": "home",
+       "radius": 5,
+       "delay_ms": 3000,
+       "warn_ms": 3000,
+       "damage_pct": 38,
+       "school": "PHYSICAL"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cerrado_1",
+   "health_below_pct": 65,
+   "movement": "stay",
+   "on_enter": [
+    {
+     "action": "say",
+     "text": "¡Cierro! ¡Percebes, a la puerta!"
+    },
+    {
+     "action": "summon",
+     "entry": 3422,
+     "group": "percebes",
+     "at": {
+      "from": "home",
+      "distance": 6,
+      "count": 7
+     }
+    },
+    {
+     "action": "shield_until_dead",
+     "group": "percebes",
+     "damage_taken_pct": 0,
+     "aura": 61402,
+     "delay_ms": 200
+    }
+   ],
+   "timers": [
+    {
+     "at_ms": 5000,
+     "every_ms": 8000,
+     "actions": [
+      {
+       "action": "zone",
+       "shape": "line",
+       "at": "home",
+       "length": 26,
+       "width": 1.8,
+       "arms": 3,
+       "angle": "random",
+       "warn_ms": 1800,
+       "damage_pct": 25,
+       "knockback": 3,
+       "school": "FROST",
+       "style": "water"
+      }
+     ]
+    },
+    {
+     "at_ms": 15000,
+     "every_ms": 24000,
+     "actions": [
+      {
+       "action": "push",
+       "direction": "toward",
+       "at": "home",
+       "speed": 2.0,
+       "warn_ms": 1500,
+       "duration_ms": 3000
+      },
+      {
+       "action": "zone",
+       "shape": "circle",
+       "at": "home",
+       "radius": 5,
+       "delay_ms": 3000,
+       "warn_ms": 3000,
+       "damage_pct": 38,
+       "school": "PHYSICAL"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cerrado_2",
+   "health_below_pct": 30,
+   "movement": "stay",
+   "on_enter": [
+    {
+     "action": "say",
+     "text": "¡Cerrado otra vez! ¡Y ahora de verdad!"
+    },
+    {
+     "action": "summon",
+     "entry": 3422,
+     "group": "percebes",
+     "at": {
+      "from": "home",
+      "distance": 6,
+      "count": 7
+     }
+    },
+    {
+     "action": "shield_until_dead",
+     "group": "percebes",
+     "damage_taken_pct": 0,
+     "aura": 61402,
+     "delay_ms": 200
+    }
+   ],
+   "timers": [
+    {
+     "at_ms": 5000,
+     "every_ms": 8000,
+     "actions": [
+      {
+       "action": "zone",
+       "shape": "line",
+       "at": "home",
+       "length": 26,
+       "width": 1.8,
+       "arms": 4,
+       "angle": "random",
+       "warn_ms": 1800,
+       "damage_pct": 25,
+       "knockback": 3,
+       "school": "FROST",
+       "style": "water"
+      }
+     ]
+    },
+    {
+     "at_ms": 15000,
+     "every_ms": 24000,
+     "actions": [
+      {
+       "action": "push",
+       "direction": "toward",
+       "at": "home",
+       "speed": 2.0,
+       "warn_ms": 1500,
+       "duration_ms": 3000
+      },
+      {
+       "action": "zone",
+       "shape": "circle",
+       "at": "home",
+       "radius": 5,
+       "delay_ms": 3000,
+       "warn_ms": 3000,
+       "damage_pct": 38,
+       "school": "PHYSICAL"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "notes": "Hechizos de criatura de la mazmorra 1 (61100-61199). Crecen con el nivel de quien los usa.",
+ "spells": [
+  {"spell_id": 61100, "icon_key": "icon.buff@poison", "school": "NATURE", "spell_level": 1, "target_type": "ENEMY", "range": 12, "cast_time_ms": 1500, "gcd_ms": 0, "interrupt_flags": ["ON_INTERRUPT"], "attributes": ["NEGATIVE"], "effects": [{"type": "SCHOOL_DAMAGE", "base_points": 3, "die_sides": 4, "points_per_level": 2.2}]},
+  {"spell_id": 61101, "icon_key": "icon.skill.mage@frost_nova", "school": "FROST", "spell_level": 1, "target_type": "ENEMY", "range": 30, "cast_time_ms": 2000, "gcd_ms": 0, "interrupt_flags": ["ON_INTERRUPT"], "attributes": ["NEGATIVE"], "effects": [{"type": "SCHOOL_DAMAGE", "base_points": 4, "die_sides": 4, "points_per_level": 3.4}]},
+  {"spell_id": 61102, "icon_key": "icon.skill.warrior@charge", "school": "PHYSICAL", "spell_level": 1, "target_type": "ENEMY", "range": 14, "cast_time_ms": 0, "gcd_ms": 0, "min_range": 2, "attributes": ["NEGATIVE", "PHYSICAL"], "effects": [{"type": "CHARGE"}]}
+ ]
+}
