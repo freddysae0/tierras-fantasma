@@ -3,7 +3,9 @@ extends GameWindow
 ## Our group (G; 15): who is in it, inviting by name or our target, leaving
 ## and, for the leader, removing somebody, passing the lead and the loot.
 
-const LOOT_METHODS := [Opcodes.LootMethod.LOOT_FREE, Opcodes.LootMethod.LOOT_ROUND_ROBIN, Opcodes.LootMethod.LOOT_NEED_GREED]
+const LOOT_METHODS := [Opcodes.LootMethod.LOOT_FREE, Opcodes.LootMethod.LOOT_ROUND_ROBIN, Opcodes.LootMethod.LOOT_MASTER, Opcodes.LootMethod.LOOT_NEED_GREED]
+## Qualities from which the loot is rolled for or given by the master.
+const THRESHOLDS := [2, 3, 4]
 
 var social: SocialController
 ## func() -> String: the name of the friendly player we have selected, or "".
@@ -54,6 +56,7 @@ func _invite() -> void:
 
 func _rebuild() -> void:
 	for child in _members.get_children() + _loot.get_children():
+		child.get_parent().remove_child(child)
 		child.queue_free()
 	_invite_row.visible = social.can_invite()
 	_leave.visible = social.in_group()
@@ -74,12 +77,39 @@ func _rebuild() -> void:
 				row.add_child(UiKit.button("GROUP_MAKE_LEADER", social.set_leader.bind(m["guid"])))
 			row.add_child(UiKit.button("GROUP_UNINVITE", social.uninvite.bind(m["guid"])))
 		_members.add_child(row)
+	_rebuild_loot()
+
+
+func _rebuild_loot() -> void:
+	var now: int = social.group["loot_method"]
+	var threshold: int = social.group["loot_threshold"]
+	var master: int = social.group["master_guid"]
 	_loot.add_child(UiKit.label("GROUP_LOOT"))
 	var methods := UiKit.hbox(2)
 	for method: int in LOOT_METHODS:
-		var b := UiKit.button(Opcodes.LootMethod.find_key(method), social.set_loot.bind(method, social.group["loot_threshold"]))
-		b.toggle_mode = true
-		b.button_pressed = social.group["loot_method"] == method
-		b.disabled = not social.is_leader()
-		methods.add_child(b)
+		var who := social.my_guid if method == Opcodes.LootMethod.LOOT_MASTER else 0  # until another one is chosen
+		methods.add_child(_option(UiKit.button(Opcodes.LootMethod.find_key(method), social.set_loot.bind(method, threshold, who)), now == method))
 	_loot.add_child(methods)
+	if now == Opcodes.LootMethod.LOOT_MASTER:
+		_loot.add_child(UiKit.label("GROUP_MASTER"))
+		var masters := HFlowContainer.new()
+		for m in social.group["members"]:
+			var b := _option(UiKit.dynamic_button(m["name"], social.set_loot.bind(now, threshold, m["guid"])), m["guid"] == master)
+			b.name = "Master_%d" % m["guid"]
+			b.disabled = b.disabled or m["online"] == 0
+			masters.add_child(b)
+		_loot.add_child(masters)
+	_loot.add_child(UiKit.label("GROUP_THRESHOLD"))
+	var thresholds := UiKit.hbox(2)
+	for quality: int in THRESHOLDS:
+		thresholds.add_child(_option(UiKit.button("ITEM_QUALITY_%d" % quality, social.set_loot.bind(now, quality, master)), quality == threshold))
+	_loot.add_child(thresholds)
+
+
+## One of several, as it is now; only the leader changes it.
+func _option(b: Button, chosen: bool) -> Button:
+	b.toggle_mode = true
+	b.set_pressed_no_signal(chosen)
+	b.toggled.connect(func(_on: bool) -> void: b.set_pressed_no_signal(chosen))  # until the server says so
+	b.disabled = not social.is_leader()
+	return b

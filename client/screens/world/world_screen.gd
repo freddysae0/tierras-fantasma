@@ -107,7 +107,9 @@ func _ready() -> void:
 	_connect_systems()
 	gossip.option_chosen.connect(_on_gossip_option)
 	hud.map_window.cache = controller.cache
-	add_child(WorldAmbience.new(Game.world, view, controller, creatures, inventory, battle, death, my_guid))
+	var ambience := WorldAmbience.new(Game.world, view, controller, creatures, inventory, battle, death, my_guid)
+	add_child(ambience)
+	loot.opened.connect(ambience.sounds.loot_opened)
 	hud.logout_requested.connect(func() -> void: Game.world.send_fields(Opcodes.CMSG_LOGOUT_REQUEST, {}))
 	hud.quit_requested.connect(func() -> void: Game.quit(0, "menu_quit"))
 	controller.chunks_announced.connect(view.keep_only)

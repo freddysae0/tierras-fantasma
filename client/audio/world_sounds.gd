@@ -49,6 +49,11 @@ func set_ready() -> void:
 	_ready = true
 
 
+## The loot of a corpse opens (LootController): not each time it is refreshed.
+func loot_opened(loot: Dictionary) -> void:
+	_ours("loot_rare" if loot["items"].any(func(i: Dictionary) -> bool: return _is_rare(i["entry"])) else "loot_open")
+
+
 ## Every frame: the areas that strike now.
 func poll() -> void:
 	var now := Time.get_ticks_msec()
@@ -96,9 +101,6 @@ func _listen_fight() -> void:
 
 
 func _listen_rewards() -> void:
-	_dispatcher.register(Opcodes.SMSG_LOOT_RESPONSE, func(f: Dictionary) -> void:
-		if f["result"] == Opcodes.LootResult.LOOT_OK:
-			_ours("loot_rare" if f["items"].any(func(i: Dictionary) -> bool: return _is_rare(i["entry"])) else "loot_open"))
 	_dispatcher.register(Opcodes.SMSG_LOOT_REMOVED, func(_f: Dictionary) -> void: _ours("loot_item"))
 	_dispatcher.register(Opcodes.SMSG_MONEY_UPDATE, func(f: Dictionary) -> void:
 		if f["delta"] > 0 and f["delta_negative"] == 0:  # paying is no prize

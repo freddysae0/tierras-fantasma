@@ -6,6 +6,7 @@ extends RefCounted
 
 signal lootable_changed(guid: int, lootable: bool)
 signal opened(loot: Dictionary)
+## Something of the open loot is different: taken, or sent again by the server.
 signal changed(loot: Dictionary)
 signal closed
 signal failed(text_key: String)
@@ -18,7 +19,9 @@ const CLOSE_RANGE := 3.0
 
 var world: Transport
 var lootable := {}  # guid -> true
-var loot := {}  # the open loot: {target_guid, loot_id, money, items: [...]}
+var loot := {}  # the open loot: {target_guid, loot_id, money, items: [...], master}
+var _master := {}  # SMSG_LOOT_MASTER_LIST, just before the loot it is about
+var _left := 0  # the loot we closed: the server may still be refreshing it
 var _next_request := 1
 var _dispatcher := PacketDispatcher.new()
 
@@ -33,6 +36,7 @@ func _init(world_connection: Transport) -> void:
 			lootable.erase(f["target_guid"])
 		lootable_changed.emit(f["target_guid"], f["lootable"] == 1))
 	_dispatcher.register(Opcodes.SMSG_LOOT_RESPONSE, _on_response)
+	_dispatcher.register(Opcodes.SMSG_LOOT_MASTER_LIST, func(f: Dictionary) -> void: _master = f)
 	_dispatcher.register(Opcodes.SMSG_LOOT_REMOVED, func(f: Dictionary) -> void:
 		if f["loot_id"] == loot.get("loot_id", -1):
 			loot["items"] = loot["items"].filter(func(i: Dictionary) -> bool: return i["loot_slot"] != f["loot_slot"])
@@ -58,12 +62,25 @@ func close() -> void:
 
 
 func open(target_guid: int) -> void:
+	_left = 0
 	world.send_fields(Opcodes.CMSG_LOOT, {"target_guid": target_guid})
 
 
 func take(loot_slot: int) -> void:
 	if not loot.is_empty():
 		world.send_fields(Opcodes.CMSG_AUTOSTORE_LOOT_ITEM, {"request_id": _request_id(), "loot_id": loot["loot_id"], "loot_slot": loot_slot})
+
+
+## The master looter gives something to one of the candidates.
+func give(loot_slot: int, target_guid: int) -> void:
+	if not loot.is_empty():
+		world.send_fields(Opcodes.CMSG_LOOT_MASTER_GIVE, {"request_id": _request_id(), "loot_id": loot["loot_id"], "loot_slot": loot_slot, "target_guid": target_guid})
+
+
+## Whether we share out what has this quality, as the master of the open loot.
+func is_ours_to_give(quality: int) -> bool:
+	var master: Dictionary = loot.get("master", {})
+	return not master.is_empty() and quality >= master["threshold"]
 
 
 func take_money() -> void:
@@ -78,6 +95,7 @@ func take_all() -> void:
 
 func release() -> void:
 	if not loot.is_empty():
+		_left = loot["loot_id"]
 		world.send_fields(Opcodes.CMSG_LOOT_RELEASE, {"loot_id": loot["loot_id"]})
 		loot = {}
 		closed.emit()
@@ -109,6 +127,14 @@ func _on_response(f: Dictionary) -> void:
 	if f["result"] != Opcodes.LootResult.LOOT_OK:
 		failed.emit(Opcodes.LootResult.find_key(f["result"]))
 		return
-	loot = {"target_guid": f["target_guid"], "loot_id": f["loot_id"], "money": f["money"],
+	var master := _master if _master.get("loot_id", -1) == f["loot_id"] else {}
+	_master = {}
+	if f["loot_id"] == _left:
+		return
+	var refreshed: bool = loot.get("loot_id", -1) == f["loot_id"]
+	loot = {"target_guid": f["target_guid"], "loot_id": f["loot_id"], "money": f["money"], "master": master,
 		"items": f["items"].filter(func(i: Dictionary) -> bool: return i["state"] != Opcodes.LootSlotState.LOOT_SLOT_TAKEN)}
-	opened.emit(loot)
+	if refreshed:
+		changed.emit(loot)
+	else:
+		opened.emit(loot)
