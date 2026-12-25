@@ -58,3 +58,7 @@ druid_roots=A druid_thorn=A druid_moon=A druid_wasps=A druid_bear=A druid_cyclon
 # bestias: real animals; the strange versions are for the Otherworld
 wolf_*=A dog_*=B fox_*=A bear_*=B boar_*=B deer_*=A goat_*=A hare_*=A rat_*=A bat_*=A crow_*=A snake_*=A spider_*=B crab_*=A
 moth_*=A horse_*=A
+
+# monstruos
+highwayman_*=C cultist_*=A draugr_*=A skeleton_*=B wraith_*=B wisp_*=A kobold_*=A imp_*=A selkie_*=A pooka_*=A nuckelavee_*=C
+horror_*=A basilisk_*=A lindworm_*=A wyvern_*=A giant_*=A kraken_*=A automaton_*=A ink_*=A
