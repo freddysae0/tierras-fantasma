@@ -49,6 +49,7 @@ public:
         world.events().subscribe<PlayerEnteredWorld>([&world, svc](const PlayerEnteredWorld& e) {
             if (Player* player = world.find_player(e.player)) svc->on_entered_world(*player);
         });
+        world.events().subscribe<GroupChanged>([svc](const GroupChanged& e) { svc->on_group_changed(e.group_id); });
         register_opcodes(world);
         log::info("loot.installed", {{"tables", table_count}});
         return true;
@@ -86,6 +87,18 @@ private:
         });
         on(world, Opcode::CMSG_LOOT_RELEASE, [svc](Player& player, ByteBuffer& in) {
             if (auto loot_id = in.read_u32()) svc->handle_release(player, *loot_id);
+        });
+        on(world, Opcode::CMSG_LOOT_ROLL, [svc](Player& player, ByteBuffer& in) {
+            const auto roll_id = in.read_u32();
+            const auto choice = in.read_u8();
+            if (roll_id && choice) svc->handle_roll(player, *roll_id, *choice);
+        });
+        on(world, Opcode::CMSG_LOOT_MASTER_GIVE, [svc](Player& player, ByteBuffer& in) {
+            const auto request = in.read_u32();
+            const auto loot_id = in.read_u32();
+            const auto slot = in.read_u8();
+            const auto target = in.read_u64();
+            if (request && loot_id && slot && target) svc->handle_master_give(player, *request, *loot_id, *slot, ObjectGuid{*target});
         });
     }
 

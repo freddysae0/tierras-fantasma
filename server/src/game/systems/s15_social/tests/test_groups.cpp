@@ -209,6 +209,18 @@ TF_TEST(social_group_leader_kicks_sets_leader_and_loot) {  // R16, R20
     send_guid(sw, b, Opcode::CMSG_GROUP_UNINVITE, c->guid());
     TF_CHECK(result(b) == SocialResult::SOCIAL_NOT_LEADER);
 
+    // Like in WoW, a new group rolls for what is uncommon or better.
+    TF_CHECK_EQ(sw.social().group_loot_method(id), static_cast<std::uint8_t>(LootMethod::LOOT_NEED_GREED));
+    TF_CHECK_EQ(sw.social().group_loot_threshold(id), 2);
+    for (const int threshold : {1, 5}) {  // from uncommon to epic
+        send(sw, a, Opcode::CMSG_GROUP_SET_LOOT, [&](ByteBuffer& w) {
+            w.write_u8(static_cast<std::uint8_t>(LootMethod::LOOT_ROUND_ROBIN));
+            w.write_u8(static_cast<std::uint8_t>(threshold));
+            w.write_u64(0);
+        });
+        TF_CHECK(result(a) == SocialResult::SOCIAL_INVALID);
+    }
+
     send(sw, a, Opcode::CMSG_GROUP_SET_LOOT, [&](ByteBuffer& w) {
         w.write_u8(static_cast<std::uint8_t>(LootMethod::LOOT_MASTER));
         w.write_u8(3);

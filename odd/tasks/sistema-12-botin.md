@@ -52,9 +52,9 @@ S18. "una prueba con varios clientes reales": varios clientes contra authserver 
 - T4 | S6, S8 | `grant` con correo de 11 o buzón pendiente persistente · principal | hecho | commit: ver log L3
 - T5 | — | Spec a "implementado (v0.1)" con las decisiones · principal | hecho | commit: ver log L3
 - T6 | S15 | Opcodes de tirada y de maestro · principal | hecho | commit: ver `git log`
-- T7 | S9-S13, S17 | Servidor: modos, turnos, tiradas, maestro y moneda · principal | pendiente | commit: —
-- T8 | S16 | Cliente: ventana de tirada, maestro y modos · escritor (en paralelo: solo toca `client/`) | pendiente | commit: —
-- T9 | S14 | Jefes de mazmorra · principal | pendiente | commit: —
+- T7 | S9-S13, S17 | Servidor: modos, turnos, tiradas, maestro y moneda · principal | escrito, sin compilar ni probar | commit: wip
+- T8 | S16 | Cliente: ventana de tirada, maestro y modos · escritor (en paralelo: solo toca `client/`) | a medias, sin ejecutar | commit: —
+- T9 | S14 | Jefes de mazmorra · principal | test escrito, sin ejecutar | commit: —
 - T10 | S18 | Prueba con varios clientes reales · principal | pendiente | commit: —
 - T11 | S9-S15 | Verificación independiente · verificador (protocolo y objetos: alto riesgo) | pendiente | commit: —
 
@@ -97,3 +97,8 @@ L8. Decisiones del reparto en grupo (decisión 1 de `AGENTS.md`: ante la duda, W
     - El modo por defecto era una pregunta abierta: necesidad o codicia con umbral poco común, como en WoW.
     - Los objetos de misión no se sortean ni van por turnos: los coge quien tiene la misión.
     - Con un solo miembro elegible no hay tirada: todo es suyo.
+L9. Parada por límite de uso (2026-12-25). Nada de T7-T9 se ha compilado ni ejecutado: la cola de `tools/turno.ps1` estaba ocupada. Para seguir:
+    1. Compilar y pasar `tf_tests.exe loot`, `social` y `dungeon`. Puede fallar `dungeon_kill_stays_with_the_group_if_the_first_to_hit_goes_away`: espera que dos miembros puedan abrir a la vez, y ahora el modo por defecto va por turnos.
+    2. Cliente: revisar lo escrito (`world/loot_rolls.gd`, `ui/hud/roll_panel.gd`, `test_loot_rolls.gd` y los cambios en ventanas) contra S16; falta comprobar textos (`mail.loot_won` → `MAIL_LOOT_WON`), tirada simulada y auditoría a 960 × 540.
+    3. T10: guion con tres clientes del Sello en grupo sin ventana (base: `client/dev/group_player.gd` y `tools/multijugador.py`), con una copia de los datos en la que una criatura suelte siempre algo poco común.
+    4. Suites completas, verificador, y `docs/sistemas/12-botin.md` y `15-social-grupos-y-hermandades.md` (R20) con las decisiones de L8.

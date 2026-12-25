@@ -1,5 +1,7 @@
 // What happens inside a copy: bosses, their doors, death, loot and group size.
+#include "game/core/contracts/s10_inventory.hpp"
 #include "game/core/contracts/s12_loot.hpp"
+#include "game/systems/s12_loot/loot_service.hpp"
 #include "game/systems/s25_dungeons/dungeon_data.hpp"
 #include "game/systems/s25_dungeons/tests/dungeon_fixture.hpp"
 #include "game/systems/s21_movement/tests/movement_test_helpers.hpp"
@@ -324,4 +326,57 @@ TF_TEST(dungeon_disconnecting_in_a_fight_leaves_the_body_in_it) {
     TF_CHECK(w.reconnect(hero, account));
     TF_CHECK(w.service<IDeath>().is_dead(w.player(hero)));
     TF_CHECK_EQ(hero.client.count(Opcode::SMSG_PLAYER_DIED), std::size_t(1));
+}
+
+// 12, R20-R25: the prize of a boss is rolled by those in the copy. One wins in
+// the room and another once it is out of the dungeon: each has its own, once.
+TF_TEST(dungeon_boss_prizes_are_rolled_by_those_in_the_copy) {
+    constexpr std::uint32_t kPrize = 140, kOtherPrize = 141;
+    DungeonWorld w;
+    auto& drops = dynamic_cast<loot::LootService&>(w.service<ILoot>());
+    TF_CHECK_EQ(drops.tables().add_file(nlohmann::json::parse(R"({ "additions": [ { "loot_id": 12, "entries": [
+        { "item": 140, "chance": 100000 }, { "item": 141, "chance": 100000 } ] } ] })"), "test"), std::string());
+    TF_CHECK_EQ(drops.tables().finish(), std::string());
+    auto hero = w.hero();
+    auto other = w.hero();
+    auto outside = w.hero();
+    w.group(hero, other);
+    w.group(hero, outside);
+    w.enter(hero);
+    w.enter(other);
+    Creature* serpent = w.creature(kSerpent, kFirstMap);
+    const auto corpse = serpent->guid();
+    w.put(hero, serpent->position.x - 1.0f, serpent->position.y);
+    w.put(other, serpent->position.x - 1.5f, serpent->position.y);
+    w.kill(hero, kSerpent);
+    for (auto* who : {&hero, &other, &outside}) who->client.take_received();
+    hero.client.send(Opcode::CMSG_LOOT, [&](ByteBuffer& b) { b.write_u64(corpse.raw); });
+    w.tw.tick();
+    TF_CHECK_EQ(outside.client.count(Opcode::SMSG_LOOT_START_ROLL), std::size_t(0));
+    std::map<std::uint32_t, std::uint32_t> rolls;  // item -> roll
+    while (auto packet = other.client.expect(Opcode::SMSG_LOOT_START_ROLL)) {
+        const auto roll = packet->payload.read_u32().value_or(0);
+        packet->payload.read_u32();
+        packet->payload.read_u8();
+        rolls[packet->payload.read_u32().value_or(0)] = roll;
+    }
+    TF_CHECK(rolls.contains(kPrize) && rolls.contains(kOtherPrize));
+    const auto choose = [&](Hero& who, std::uint32_t item, LootRollChoice choice) {
+        who.client.send(Opcode::CMSG_LOOT_ROLL, [&](ByteBuffer& b) {
+            b.write_u32(rolls[item]);
+            b.write_u8(static_cast<std::uint8_t>(choice));
+        });
+        w.tw.tick();
+    };
+    choose(hero, kPrize, LootRollChoice::LOOT_ROLL_GREED);
+    choose(other, kPrize, LootRollChoice::LOOT_ROLL_PASS);
+    choose(other, kOtherPrize, LootRollChoice::LOOT_ROLL_GREED);
+    w.tw.advance(seconds(10));  // out of combat
+    TF_CHECK(w.leave(other) == DungeonResult::DUNGEON_OK);
+    w.tw.advance(seconds(55));  // hero says nothing about the second one: it passes
+    const auto& bags = w.service<IInventory>();
+    TF_CHECK_EQ(bags.count_item(w.player(hero), kPrize), 1u);
+    TF_CHECK_EQ(bags.count_item(w.player(other), kPrize), 0u);
+    TF_CHECK_EQ(bags.count_item(w.player(hero), kOtherPrize), 0u);
+    TF_CHECK_EQ(bags.count_item(w.player(other), kOtherPrize), 1u);
 }

@@ -35,6 +35,7 @@ LootConfig config_from(const Config& config) {
     c.corpse_ms = static_cast<std::uint64_t>(config.get_int("Loot.CorpseSeconds", 300)) * 1000;
     c.free_for_all_ms = static_cast<std::uint64_t>(config.get_int("Loot.FreeForAllSeconds", 0)) * 1000;
     c.pending_retry_ms = static_cast<std::uint64_t>(config.get_int("Loot.PendingRetrySeconds", 5)) * 1000;
+    c.roll_ms = static_cast<std::uint64_t>(config.get_int("Loot.RollSeconds", 60)) * 1000;
     c.realm_version = config.get_string("Loot.RealmGameVersion", "0.1");
     c.random_seed = static_cast<std::uint64_t>(config.get_int("Loot.RandomSeed", 0));
     return c;
@@ -61,7 +62,7 @@ std::vector<LootItem> LootService::roll(std::uint32_t loot_table_id, std::uint64
 
 bool LootService::is_lootable_by(ObjectGuid corpse, const Player& player) const {
     const CorpseLoot* loot = loot_of(corpse);
-    return loot && !loot->empty() && has_rights(*loot, player);
+    return loot && !loot->empty() && can_open(*loot, player);
 }
 
 std::size_t LootService::pending_count(const Player& player) const {
@@ -139,7 +140,8 @@ void LootService::on_creature_killed(const CreatureKilled& event) {
 
     const std::size_t room = kMaxLootEntries - (loot.money > 0 ? 1 : 0);  // R6
     if (items.size() > room) items.resize(room);
-    for (const auto& item : items) loot.slots.push_back({item.item_id, item.count, LootSlotState::LOOT_SLOT_AVAILABLE});
+    for (const auto& item : items) loot.slots.push_back({item.item_id, item.count, LootSlotState::LOOT_SLOT_AVAILABLE, item.quest, false, {}});
+    if (!loot.empty()) set_up_sharing(loot, event);
 
     log::info("loot.generated", {{"source", "CREATURE"},
                                  {"loot_id", loot.loot_id},
@@ -148,6 +150,7 @@ void LootService::on_creature_killed(const CreatureKilled& event) {
                                  {"seed", loot.seed},
                                  {"entries", loot.slots.size()},
                                  {"money", loot.money},
+                                 {"mode", static_cast<int>(loot.method)},
                                  {"owner_guid", loot.owner.raw}});
     if (loot.slots.empty() && loot.money == 0) {
         world_.events().publish(LootCleared{event.creature, false});
@@ -159,7 +162,7 @@ void LootService::on_creature_killed(const CreatureKilled& event) {
     const auto id = loot.loot_id;
     loot_by_corpse_[loot.corpse] = id;
     auto& stored = loots_.emplace(id, std::move(loot)).first->second;
-    announce(stored, true);
+    sync_sparkles(stored);
 }
 
 // ------------------------------------------------------------- rights ---
@@ -189,19 +192,27 @@ void LootService::send_to_viewers(const CorpseLoot& loot, const Packet& packet) 
     }
 }
 
-void LootService::announce(const CorpseLoot& loot, bool lootable) {
-    ByteBuffer b;
-    b.write_u64(loot.corpse.raw);
-    b.write_u8(lootable ? 1 : 0);
-    const Packet packet{Opcode::SMSG_LOOT_AVAILABLE, b};
+void LootService::sync_sparkles(CorpseLoot& loot) {
     std::vector<ObjectGuid> holders = loot.group;
     if (std::find(holders.begin(), holders.end(), loot.owner) == holders.end()) holders.push_back(loot.owner);
     for (ObjectGuid guid : holders) {
-        if (Player* p = world_.find_player(guid)) world_.send_to(*p, packet);
+        Player* player = world_.find_player(guid);
+        if (!player) continue;
+        const bool lootable = !loot.empty() && can_open(loot, *player);
+        if (lootable == loot.sparkling.contains(guid)) continue;
+        if (lootable) loot.sparkling.insert(guid);
+        else loot.sparkling.erase(guid);
+        ByteBuffer b;
+        b.write_u64(loot.corpse.raw);
+        b.write_u8(lootable ? 1 : 0);
+        world_.send_to(*player, {Opcode::SMSG_LOOT_AVAILABLE, std::move(b)});
     }
 }
 
 void LootService::send_response(Player& player, ObjectGuid target, LootResult result, const CorpseLoot* loot) {
+    if (loot && std::any_of(loot->slots.begin(), loot->slots.end(), [&](const LootSlot& s) { return gives(*loot, s, player); })) {
+        send_master_list(player, *loot);
+    }
     ByteBuffer b;
     b.write_u64(target.raw);
     b.write_u32(loot ? loot->loot_id : 0);
@@ -210,7 +221,7 @@ void LootService::send_response(Player& player, ObjectGuid target, LootResult re
     std::vector<std::uint8_t> visible;
     if (loot) {
         for (std::size_t i = 0; i < loot->slots.size(); ++i) {
-            if (loot->slots[i].state != LootSlotState::LOOT_SLOT_TAKEN) visible.push_back(static_cast<std::uint8_t>(i));
+            if (can_see(*loot, loot->slots[i], player)) visible.push_back(static_cast<std::uint8_t>(i));
         }
     }
     b.write_u8(static_cast<std::uint8_t>(visible.size()));
@@ -241,7 +252,7 @@ void LootService::handle_loot(Player& player, ObjectGuid target) {
     LootResult result = LootResult::LOOT_OK;
     if (!loot) result = LootResult::LOOT_NOT_FOUND;
     else if (is_dead(player)) result = LootResult::LOOT_DEAD;
-    else if (!has_rights(*loot, player)) result = LootResult::LOOT_NO_RIGHTS;
+    else if (!can_open(*loot, player)) result = LootResult::LOOT_NO_RIGHTS;
     else if (distance(*loot, player) > config_.open_range) result = LootResult::LOOT_TOO_FAR;
     if (result != LootResult::LOOT_OK) {
         metrics().increment("loot.open_rejected");
@@ -251,9 +262,13 @@ void LootService::handle_loot(Player& player, ObjectGuid target) {
 
     auto& window = player.get_or_add<LootWindow>();
     if (window.loot_id != 0 && window.loot_id != loot->loot_id) {  // one window at a time
-        if (CorpseLoot* previous = find_loot(window.loot_id)) close_window(player, *previous, true);
+        if (CorpseLoot* previous = find_loot(window.loot_id)) {
+            close_window(player, *previous, true);
+            after_change(*previous);
+        }
     }
     window.loot_id = loot->loot_id;
+    start_rolls(*loot);  // the others looking at it see the change; this one, right below
     loot->viewers.insert(player.guid());
     send_response(player, target, LootResult::LOOT_OK, loot);
 }
@@ -270,6 +285,7 @@ LootResult LootService::check_window(Player& player, std::uint32_t loot_id, Corp
 void LootService::close_window(Player& player, CorpseLoot& loot, bool notify) {
     loot.viewers.erase(player.guid());
     if (auto* window = player.get<LootWindow>(); window && window->loot_id == loot.loot_id) window->loot_id = 0;
+    if (loot.turn == player.guid()) loot.turn = {};  // what it leaves is for anybody, like in WoW
     if (notify) {
         ByteBuffer b;
         b.write_u32(loot.loot_id);
@@ -289,31 +305,24 @@ void LootService::handle_release(Player& player, std::uint32_t loot_id) {
 LootResult LootService::take_item(Player& player, CorpseLoot& loot, std::uint8_t slot_index) {
     if (slot_index >= loot.slots.size()) return LootResult::LOOT_FAILED;
     LootSlot& slot = loot.slots[slot_index];
-    if (slot.state != LootSlotState::LOOT_SLOT_AVAILABLE) {
+    if (slot.state == LootSlotState::LOOT_SLOT_ROLLING) return LootResult::LOOT_ROLLING;
+    if (slot.state == LootSlotState::LOOT_SLOT_TAKEN || slot.state == LootSlotState::LOOT_SLOT_TAKING) {
         metrics().increment("loot_take_conflict_total");
         return LootResult::LOOT_ALREADY_TAKEN;
     }
+    if (!can_take(loot, slot, player)) return LootResult::LOOT_NO_RIGHTS;
     auto* inventory = world_.services().get<IInventory>();
     if (!inventory) return LootResult::LOOT_FAILED;
 
+    const auto before = slot.state;
     slot.state = LootSlotState::LOOT_SLOT_TAKING;  // R12: nobody else can ask for it meanwhile
     const AddItemResult stored = inventory->add_item(player, slot.item_id, slot.count, false);
     if (!stored.ok) {
-        slot.state = LootSlotState::LOOT_SLOT_AVAILABLE;  // R13
+        slot.state = before;  // R13
         return LootResult::LOOT_INV_FULL;
     }
-    slot.state = LootSlotState::LOOT_SLOT_TAKEN;
     world_.events().publish(ItemLooted{player.guid(), slot.item_id, slot.count, loot.corpse});
-    ByteBuffer b;
-    b.write_u32(loot.loot_id);
-    b.write_u8(slot_index);
-    send_to_viewers(loot, {Opcode::SMSG_LOOT_REMOVED, std::move(b)});
-    log::info("loot.taken", {{"loot_id", loot.loot_id},
-                             {"loot_slot", static_cast<int>(slot_index)},
-                             {"entry", slot.item_id},
-                             {"count", slot.count},
-                             {"character_guid", player.guid().raw},
-                             {"mode", "SOLO"}});
+    item_gone(loot, slot_index, player.guid(), loot.shared() ? "GROUP" : "SOLO");
     return LootResult::LOOT_OK;
 }
 
@@ -322,15 +331,8 @@ LootResult LootService::take_money(Player& player, CorpseLoot& loot) {
         metrics().increment("loot_take_conflict_total");
         return LootResult::LOOT_ALREADY_TAKEN;
     }
-    auto* money = world_.services().get<IMoney>();
-    if (!money || !money->modify_money(player, static_cast<std::int64_t>(loot.money), MoneyReason::loot)) {
-        return LootResult::LOOT_FAILED;
-    }
-    loot.money_taken = true;  // R15: solo, all of it to whoever takes it
-    ByteBuffer notify;
-    notify.write_u32(static_cast<std::uint32_t>(loot.money));
-    notify.write_u8(0);
-    world_.send_to(player, {Opcode::SMSG_LOOT_MONEY_NOTIFY, std::move(notify)});
+    if (const auto result = split_money(player, loot); result != LootResult::LOOT_OK) return result;
+    loot.money_taken = true;
     ByteBuffer cleared;
     cleared.write_u32(loot.loot_id);
     send_to_viewers(loot, {Opcode::SMSG_LOOT_MONEY_CLEARED, std::move(cleared)});
@@ -371,7 +373,7 @@ void LootService::handle_take_all(Player& player, std::uint32_t loot_id) {
         if (auto failed = take_money(player, *loot); failed != LootResult::LOOT_OK) send_failed(player, 0, loot_id, kMoneySlot, failed);
     }
     for (std::size_t i = 0; i < loot->slots.size(); ++i) {
-        if (loot->slots[i].state != LootSlotState::LOOT_SLOT_AVAILABLE) continue;
+        if (!can_take(*loot, loot->slots[i], player)) continue;
         const auto slot = static_cast<std::uint8_t>(i);
         if (auto failed = take_item(player, *loot, slot); failed != LootResult::LOOT_OK) send_failed(player, 0, loot_id, slot, failed);
     }
@@ -380,12 +382,8 @@ void LootService::handle_take_all(Player& player, std::uint32_t loot_id) {
 
 // An empty corpse stops sparkling; once nobody looks at it, 08 may remove it.
 void LootService::after_change(CorpseLoot& loot) {
-    if (!loot.empty()) return;
-    if (!loot.announced_empty) {
-        loot.announced_empty = true;
-        announce(loot, false);
-    }
-    if (loot.viewers.empty()) finish(loot.loot_id, false);
+    sync_sparkles(loot);
+    if (loot.empty() && loot.viewers.empty()) finish(loot.loot_id, false);
 }
 
 void LootService::finish(std::uint32_t loot_id, bool expired) {
@@ -397,7 +395,21 @@ void LootService::finish(std::uint32_t loot_id, bool expired) {
     for (ObjectGuid viewer : std::set<ObjectGuid>(loot.viewers)) {
         if (Player* p = world_.find_player(viewer)) close_window(*p, loot, true);
     }
-    if (!loot.announced_empty) announce(loot, false);
+    for (ObjectGuid guid : loot.sparkling) {
+        Player* player = world_.find_player(guid);
+        if (!player) continue;
+        ByteBuffer b;
+        b.write_u64(loot.corpse.raw);
+        b.write_u8(0);
+        world_.send_to(*player, {Opcode::SMSG_LOOT_AVAILABLE, std::move(b)});
+    }
+    for (std::size_t i = 0; i < loot.slots.size(); ++i) {  // won, but neither its winner nor the mail were there
+        if (loot.slots[i].state != LootSlotState::LOOT_SLOT_ASSIGNED) continue;
+        deliver_prize(loot, static_cast<std::uint8_t>(i));
+        if (loot.slots[i].state != LootSlotState::LOOT_SLOT_TAKEN) {
+            log::error("loot.prize_lost", {{"loot_id", loot.loot_id}, {"entry", loot.slots[i].item_id}, {"character_guid", loot.slots[i].winner.raw}});
+        }
+    }
     if (expired) {
         metrics().increment("loot.expired");
         log::info("loot.expired", {{"loot_id", loot.loot_id}, {"target", loot.corpse.raw}});
@@ -411,11 +423,14 @@ void LootService::finish(std::uint32_t loot_id, bool expired) {
 // ----------------------------------------------------------------- ticks ---
 
 void LootService::update() {
+    update_sharing();
     const auto now = world_.now_ms();
     std::vector<std::uint32_t> expired;
     std::vector<std::uint32_t> changed;
     for (auto& [id, loot] : loots_) {
-        if (now >= loot.created_ms + config_.corpse_ms) {
+        const bool rolling = std::any_of(loot.slots.begin(), loot.slots.end(),
+                                         [](const LootSlot& s) { return s.state == LootSlotState::LOOT_SLOT_ROLLING; });
+        if (now >= loot.created_ms + config_.corpse_ms && !rolling) {  // R10
             expired.push_back(id);
             continue;
         }
@@ -443,6 +458,15 @@ void LootService::update() {
 
 void LootService::on_entered_world(Player& player) {
     if (auto* pending = player.get<PendingRewards>(); pending && !pending->empty()) deliver_pending(player);
+    // Its client knows nothing: the corpses it may open and the rolls it has not answered.
+    for (auto& [id, loot] : loots_) {
+        if (loot.sparkling.erase(player.guid()) > 0 || has_rights(loot, player)) sync_sparkles(loot);
+    }
+    for (auto& [id, roll] : rolls_) {
+        for (auto& who : roll.participants) {
+            if (who.guid == player.guid() && !who.choice) send_start_roll(player, id, roll, who);
+        }
+    }
 }
 
 // ----------------------------------------------------------------- grant ---
@@ -480,11 +504,15 @@ void LootService::mail_leftovers(Player& player, std::vector<LootItem>& items, s
 }
 
 void LootService::grant(Player& player, const std::vector<LootItem>& items, std::uint64_t money) {
+    hand_over(player, items, money, {});
+}
+
+void LootService::hand_over(Player& player, const std::vector<LootItem>& items, std::uint64_t money, ObjectGuid source) {
     std::vector<LootItem> left_items;
     std::uint64_t left_money = 0;
     for (const auto& item : items) {
         if (item.item_id == 0 || item.count == 0) continue;
-        if (const auto left = store_item(player, item.item_id, item.count, {}); left > 0) left_items.push_back({item.item_id, left});
+        if (const auto left = store_item(player, item.item_id, item.count, source); left > 0) left_items.push_back({item.item_id, left});
     }
     if (money > 0) {
         auto* wallet = world_.services().get<IMoney>();

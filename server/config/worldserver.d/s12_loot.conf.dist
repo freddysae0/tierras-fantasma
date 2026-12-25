@@ -9,6 +9,8 @@ Loot.CorpseSeconds = 300
 # Segundos tras los que el botín deja de ser exclusivo del dueño y lo puede
 # abrir cualquiera de su facción. 0 = exclusivo hasta expirar (WoW clásico).
 Loot.FreeForAllSeconds = 0
+# Segundos para elegir necesidad, codicia o pasar en una tirada. Quien no elige, pasa.
+Loot.RollSeconds = 60
 # Cada cuántos segundos se reintenta entregar lo pendiente de ILoot::grant
 # (bolsa llena y sin correo del sistema 11).
 Loot.PendingRetrySeconds = 5

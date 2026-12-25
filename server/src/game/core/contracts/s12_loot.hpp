@@ -14,7 +14,11 @@
 
 namespace tf {
 
-struct LootItem { std::uint32_t item_id = 0; std::uint32_t count = 0; };
+struct LootItem {
+    std::uint32_t item_id = 0;
+    std::uint32_t count = 0;
+    std::uint32_t quest = 0;  // it only falls with this quest, and is for whoever has it
+};
 
 class ILoot {
 public:

@@ -195,7 +195,7 @@ void LootTables::roll_entry(const LootEntry& entry, Rng& rng, const RollOptions&
         for (std::uint32_t i = 0; i < entry.max_count; ++i) roll_into(entry.reference, rng, options, out);  // R4
         return;
     }
-    out.push_back({entry.item, rng.between(entry.min_count, entry.max_count)});
+    out.push_back({entry.item, rng.between(entry.min_count, entry.max_count), entry.quest});
 }
 
 void LootTables::roll_into(std::uint32_t loot_id, Rng& rng, const RollOptions& options, std::vector<LootItem>& out) const {
