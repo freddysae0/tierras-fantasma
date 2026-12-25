@@ -39,14 +39,15 @@ func close() -> void:
 
 
 func dispatch(opcode: int, payload: PackedByteArray) -> Result:
-	if not Opcodes.is_known(opcode):
-		log_event.call("net.packet_dropped", {"opcode": "0x%04X" % opcode, "reason": "unknown"})
-		return Result.DROPPED_UNKNOWN
-	var name := Opcodes.name_of(opcode)
 	if not _handlers.has(opcode):
+		if not Opcodes.is_known(opcode):
+			log_event.call("net.packet_dropped", {"opcode": "0x%04X" % opcode, "reason": "unknown"})
+			return Result.DROPPED_UNKNOWN
 		# Not an error: several dispatchers (one per screen or system) listen to
-		# the same connection and each handles its own opcodes.
+		# the same connection and each handles its own opcodes. It is what
+		# happens the most: with a crowd walking, thousands of times a second.
 		return Result.NO_HANDLER
+	var name := Opcodes.name_of(opcode)
 	if state < Opcodes.MIN_STATE[opcode]:
 		log_event.call("net.packet_dropped", {"opcode": name, "reason": "state", "state": state})
 		return Result.DROPPED_STATE
