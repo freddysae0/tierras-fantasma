@@ -25,6 +25,8 @@ S8. Observabilidad: el panel F3 enseña cuántas marionetas se redibujan y lo qu
 - T4 | S2, S4 | Cámara con ratón, escorzo y parallax · principal | pendiente | commit: —
 - T5 | S5 | Sombras, oclusión y luces · principal | pendiente | commit: —
 - T6 | S7, S8 | Medir, tests y documentos · principal | pendiente | commit: —
+- T7 | S6 | Quitar `NPC_HAIR` y `_race_for` de `entity_view.gd` cuando el servidor mande `race_id` en los PNJ · principal | bloqueada: espera a que `jc/mazmorras` se fusione | commit: —
+- T8 | S6 | Marionetas propias para los jefes de mazmorra que hoy repiten dibujo: Contramaestre (3101), Reina Cobalto (3202), las ratas (3102, 3105, 3106) y Pulmón de Plata (3203) · principal | bloqueada: espera la lista de las ocho mazmorras (`jc/plantas`) | commit: —
 
 ## Log
 L1. Petición original, palabra por palabra: "Al estilo del juego, de jugabilidad, quiero darle un poco estilo cartoon, en plan estilo Among Us, donde al mover el mouse voy a poder mover la cámara un poco hacia los lados, donde esté el mouse. Las animaciones de los jugadores. Quisiera que fuesen más cartoon, menos pixel art. Que los brazos se deformen, queden espadazos. Vamos a darle un poco de parallax al juego, orientando la cámara de tal forma que quede como que en diagonal, no totalmente desde arriba, no totalmente plano. Añadimos sombras. Oclusión ambiental, luces. El mismo estilo de animaciones también lo pondríamos para los mobs, los otros jugadores, los animales, etc."
