@@ -349,8 +349,6 @@ TF_TEST(use_item_saves_the_character_after_spending) {
     TF_CHECK_EQ(w.saved_count(bread.guid), 0);
 }
 
-// The server dies after spending the last unit and before saving: the bags in the
-// database still have it. It does not come back, not even as something useless.
 // The server dies after spending one of a stack and before saving: everything
 // goes back to how it was, with the same count in the bags and in the instance.
 TF_TEST(use_item_part_of_a_stack_spent_before_a_crash_goes_back_whole) {
@@ -372,6 +370,29 @@ TF_TEST(use_item_part_of_a_stack_spent_before_a_crash_goes_back_whole) {
     }
 }
 
+// The same when stacks are merged, split or taken away: the bags of the last save
+// come back whole, and everything in them can be used.
+TF_TEST(use_item_moved_before_a_crash_can_still_be_used) {
+    for (const std::uint32_t taken : {1u, 3u}) {
+        UseWorld w;
+        const Slot potion = w.give(kHealing, 3);
+        w.tw.world().characters().save(*w.player);
+        TF_CHECK(w.bags().remove_item(*w.player, kHealing, taken));
+
+        Player copy(w.player->guid());
+        w.tw.world().characters().load(copy.guid(), [&](bool ok, std::vector<CharacterPart::Apply> applies) {
+            TF_CHECK(ok);
+            for (auto& apply : applies) apply(copy);
+        });
+        TF_CHECK_EQ(w.bags().count_item(copy, kHealing), 3u);
+        const ItemInstance* instance = w.items().instance(copy, potion.guid);
+        TF_CHECK(instance != nullptr);
+        if (instance) TF_CHECK_EQ(instance->count, 3u);
+    }
+}
+
+// The server dies after spending the last unit and before saving: the bags in the
+// database still have it. It does not come back, not even as something useless.
 TF_TEST(use_item_spent_before_a_crash_is_not_in_the_bags) {
     UseWorld w;
     const Slot potion = w.give(kHealing, 1), bread = w.give(kBread, 2);

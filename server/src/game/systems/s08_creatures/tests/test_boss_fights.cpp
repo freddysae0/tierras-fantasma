@@ -197,6 +197,19 @@ TF_TEST(boss_fight_ends_when_the_arena_is_empty) {
     TF_CHECK(!f.service().in_combat(*f.boss));
 }
 
+// Whoever loses the connection comes back in the middle of the fight.
+TF_TEST(boss_fight_is_told_again_to_whoever_comes_back) {
+    BossFixture f("boss_back", one_phase(json::array()));
+    Player& player = f.add(53, 50);
+    f.pull();
+    f.tw.advance(1000ms);
+    TF_CHECK_EQ(encounters(f.clients[0]).size(), 1u);
+    f.tw.world().events().publish(PlayerEnteredWorld{player.guid(), false, true});
+    f.tw.advance(1000ms);
+    const auto seen = encounters(f.clients[0]);
+    TF_CHECK(seen.size() == 1 && seen[0].state == EncounterState::ENCOUNTER_START && seen[0].elapsed_ms >= 1000);
+}
+
 TF_TEST(boss_movement_of_a_phase_keeps_it_still) {
     BossFixture f("boss_still", json::parse(R"({"phases": [{"id": "a", "movement": "stay"}, {"id": "b", "health_below_pct": 50}]})"));
     f.add(60, 50.5f);

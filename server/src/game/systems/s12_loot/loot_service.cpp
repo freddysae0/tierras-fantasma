@@ -190,15 +190,18 @@ void LootService::send_to_viewers(const CorpseLoot& loot, const Packet& packet) 
 }
 
 void LootService::announce(const CorpseLoot& loot, bool lootable) {
-    ByteBuffer b;
-    b.write_u64(loot.corpse.raw);
-    b.write_u8(lootable ? 1 : 0);
-    const Packet packet{Opcode::SMSG_LOOT_AVAILABLE, b};
     std::vector<ObjectGuid> holders = loot.group;
     if (std::find(holders.begin(), holders.end(), loot.owner) == holders.end()) holders.push_back(loot.owner);
     for (ObjectGuid guid : holders) {
-        if (Player* p = world_.find_player(guid)) world_.send_to(*p, packet);
+        if (const Player* p = world_.find_player(guid)) send_available(*p, loot, lootable);
     }
+}
+
+void LootService::send_available(const Player& player, const CorpseLoot& loot, bool lootable) {
+    ByteBuffer b;
+    b.write_u64(loot.corpse.raw);
+    b.write_u8(lootable ? 1 : 0);
+    world_.send_to(player, {Opcode::SMSG_LOOT_AVAILABLE, std::move(b)});
 }
 
 void LootService::send_response(Player& player, ObjectGuid target, LootResult result, const CorpseLoot* loot) {
@@ -443,6 +446,10 @@ void LootService::update() {
 
 void LootService::on_entered_world(Player& player) {
     if (auto* pending = player.get<PendingRewards>(); pending && !pending->empty()) deliver_pending(player);
+    // What died while it was away: its client does not know there is something to open.
+    for (const auto& [id, loot] : loots_) {
+        if (!loot.empty() && loot.position.map_id == player.position.map_id && has_rights(loot, player)) send_available(player, loot, true);
+    }
 }
 
 // ----------------------------------------------------------------- grant ---
