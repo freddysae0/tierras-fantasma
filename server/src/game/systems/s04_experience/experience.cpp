@@ -296,6 +296,10 @@ void Experience::settle_rest(Player& player, XpState& state) {
 void Experience::on_enter_world(Player& player) {
     auto& state = player.get_or_add<XpState>();
     const auto now = now_s();
+    if (state.in_world) {  // its body never left (02, R43): that time was not offline
+        settle_rest(player, state);
+        return send_state(player);
+    }
     if (state.rest_updated_at != 0 && now > state.rest_updated_at && player.level < rules_.max_level) {
         const double gained = rules_.rest_gain(player.level, now - state.rest_updated_at, state.resting);
         state.rest_xp = std::max(state.rest_xp, std::min(state.rest_xp + gained, rules_.rest_cap(player.level)));

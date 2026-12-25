@@ -351,6 +351,27 @@ TF_TEST(use_item_saves_the_character_after_spending) {
 
 // The server dies after spending the last unit and before saving: the bags in the
 // database still have it. It does not come back, not even as something useless.
+// The server dies after spending one of a stack and before saving: everything
+// goes back to how it was, with the same count in the bags and in the instance.
+TF_TEST(use_item_part_of_a_stack_spent_before_a_crash_goes_back_whole) {
+    for (const std::uint32_t size : {2u, 3u}) {
+        UseWorld w;
+        const Slot bread = w.give(kBread, size);
+        w.tw.world().characters().save(*w.player);
+        TF_CHECK(w.items().use_charge(*w.player, bread.guid));
+
+        Player copy(w.player->guid());
+        w.tw.world().characters().load(copy.guid(), [&](bool ok, std::vector<CharacterPart::Apply> applies) {
+            TF_CHECK(ok);
+            for (auto& apply : applies) apply(copy);
+        });
+        TF_CHECK_EQ(w.bags().count_item(copy, kBread), size);
+        const ItemInstance* instance = w.items().instance(copy, bread.guid);
+        TF_CHECK(instance != nullptr);
+        if (instance) TF_CHECK_EQ(instance->count, size);
+    }
+}
+
 TF_TEST(use_item_spent_before_a_crash_is_not_in_the_bags) {
     UseWorld w;
     const Slot potion = w.give(kHealing, 1), bread = w.give(kBread, 2);

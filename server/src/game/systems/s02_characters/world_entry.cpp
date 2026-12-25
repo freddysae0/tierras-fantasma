@@ -108,7 +108,7 @@ void Characters::handle_player_login(Session& session, Packet& packet) {
                     it->second.login_pending = false;
                     it->second.login_token = 0;
                     online_[guid].cut_ends_ms = 0;
-                    enter(*target, *old, false);
+                    enter(*target, *old, false, /*same_body=*/true);
                     metrics().increment("character_login_total.same_body");
                     log::info("character.login", {{"result", "same_body"}, {"account_id", old->account_id}, {"guid", guid.raw}});
                     return;
@@ -146,7 +146,7 @@ void Characters::finish_login(std::uint64_t session_id, ObjectGuid guid, std::ui
     online_[guid] = OnlineState{0, world_.now_ms() + first_save_offset(guid, settings_.save_interval_ms), 0};
 
     const bool first_login = (info.at_login & kAtLoginFirstLogin) != 0;
-    enter(*session, ref, first_login);
+    enter(*session, ref, first_login, /*same_body=*/false);
     if (first_login) {  // R34: the lore intro of the race, once
         info.at_login &= ~kAtLoginFirstLogin;
         ByteBuffer intro;
@@ -179,7 +179,7 @@ void Characters::finish_login(std::uint64_t session_id, ObjectGuid guid, std::ui
                                   {"position_fixed", position_fixed}});
 }
 
-void Characters::enter(Session& session, Player& player, bool first_login) {
+void Characters::enter(Session& session, Player& player, bool first_login, bool same_body) {
     player.session_id = session.id();
     session.set_player_guid(player.guid().raw);
     session.set_state(tf::SessionState::in_world);
@@ -189,7 +189,7 @@ void Characters::enter(Session& session, Player& player, bool first_login) {
     verify.write_f32(player.position.y);
     verify.write_u8(static_cast<std::uint8_t>(player.position.facing));  // 0 down, 1 left, 2 right, 3 up
     session.send({Opcode::SMSG_LOGIN_VERIFY_WORLD, std::move(verify)});
-    world_.events().publish(PlayerEnteredWorld{player.guid(), first_login});
+    world_.events().publish(PlayerEnteredWorld{player.guid(), first_login, same_body});
 }
 
 // R42: without its player, but still in the world.

@@ -14,7 +14,9 @@ namespace tf {
 // --- Sessions and characters (core, 02) -----------------------------------
 struct SessionOpened { std::uint64_t session_id; };                    // core
 struct SessionClosed { std::uint64_t session_id; ObjectGuid player; }; // core (player may be empty)
-struct PlayerEnteredWorld { ObjectGuid player; bool first_login; };     // 02
+// same_body: it never left (its connection was cut in combat, 02 R43). The
+// client is new and knows nothing: send it everything, but nothing is loaded again.
+struct PlayerEnteredWorld { ObjectGuid player; bool first_login; bool same_body = false; };  // 02
 struct PlayerLeavingWorld { ObjectGuid player; };                       // 02, before it is removed
 
 // --- Movement and world (21, 17, 22) --------------------------------------

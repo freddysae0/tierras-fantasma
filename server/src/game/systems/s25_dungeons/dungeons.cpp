@@ -289,6 +289,7 @@ void Dungeons::depart(const Player& player, Copy& copy) {
 }
 
 void Dungeons::on_entered_world(Player& player) {
+    if (auto* presence = player.get<DungeonPresence>()) presence->last_offer.clear();  // the new client has not seen it
     if (Copy* copy = copy_at(player.position.map_id)) return arrive(player, *copy);
     if (auto* presence = player.get<DungeonPresence>()) {  // its copy closed: 02 has put it outside
         presence->copy_id = 0;
