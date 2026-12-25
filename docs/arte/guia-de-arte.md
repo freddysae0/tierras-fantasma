@@ -33,7 +33,7 @@ El estilo es kawaii **para adultos**: caras con carácter y proporciones creíbl
 - **Por capas** (`tools/art/gen_portraits.py` → `client/data/portraits.json`): piel, cara, peinado, color de pelo, barba y cuerpo cambian de verdad. Para verlos todos: `python tools/art/gen_portraits.py <carpeta>`.
 - El puerto de la entrada sale de `tools/art/gen_harbour.py`.
 
-Los muñecos del mundo, las criaturas y los edificios siguen con el estilo de `client/cartoon/`.
+**Dónde va cada uno** (decisión de la persona, 2026-12-25): el retrato, en cualquier sitio donde se vea en grande la cara de un jugador: crear y elegir personaje, el marco de vida y maná (el nuestro y el de un jugador objetivo), la ficha y las caras del libro de Brechas. En el mundo se mueve el muñeco simplificado de `client/cartoon/`, que se queda como está, igual que las criaturas y los edificios. Los PNJ conservan su muñeco en el marco: su ropa dice su oficio.
 
 # Histórico: pixel art LPC (hasta el 2026-12-25)
 

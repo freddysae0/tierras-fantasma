@@ -5,9 +5,9 @@ extends Panel
 
 const FACES := {Opcodes.BattleEstimate.BATTLE_ESTIMATE_NONE: 0, Opcodes.BattleEstimate.BATTLE_ESTIMATE_FEW: 2,
 	Opcodes.BattleEstimate.BATTLE_ESTIMATE_PLENTY: 4, Opcodes.BattleEstimate.BATTLE_ESTIMATE_MANY: 7}
-const FACE_SHARE := 0.74  # of the height
+const TALL := 128.0  # of each portrait, of which only the head and the shoulders are seen
 
-var _faces: Array[CharacterPuppet] = []
+var _faces: Array[Sprite2D] = []
 var _frame := Panel.new()
 
 
@@ -29,11 +29,12 @@ func show_crowd(estimate: int, faction: int) -> void:
 	_faces.clear()
 	var races := GameData.races_of_faction(faction)
 	for i in int(FACES.get(estimate, 0)):
-		var face := CharacterPuppet.new()
-		face.process_mode = Node.PROCESS_MODE_DISABLED
+		var race := int(races[i % races.size()]["race_id"])
+		var look := PortraitArt.signature(race).duplicate()
+		if i >= races.size():  # the second of its people is somebody else
+			look = {"hair_style": i, "hair_color": i * 2 + 1, "skin_tone": i % 3, "body_type": 1}
+		var face := PortraitArt.figure(race, look, TALL)
 		add_child(face)
-		face.setup(int(races[i % races.size()]["race_id"]), {"hair_style": i, "hair_color": i * 2 + 1, "skin_tone": i % 3, "beard": i % 2, "class_id": 0})
-		face.show_pose()
 		_faces.append(face)
 	_frame.move_to_front()
 	_place()
@@ -43,7 +44,4 @@ func _place() -> void:
 	var step := size.x / 7.0
 	var start := (size.x - step * (_faces.size() - 1)) / 2.0
 	for i in _faces.size():
-		var area := _faces[i].face_area()
-		var zoom := size.y * FACE_SHARE / area.size.y
-		_faces[i].scale = Vector2(zoom, zoom)
-		_faces[i].position = Vector2(start + step * i, size.y * (0.56 if i % 2 == 0 else 0.64)) - area.get_center() * zoom
+		_faces[i].position = Vector2(start + step * i, size.y * (0.56 if i % 2 == 0 else 0.64))

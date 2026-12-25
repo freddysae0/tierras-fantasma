@@ -2,6 +2,7 @@ class_name PortraitView
 extends Control
 ## A portrait in its frame. With [member alive], it breathes and blinks.
 
+const SKY := 0.05  # of the drawing: what is empty over the tallest head
 const BLINK_EVERY := 4.6
 const BLINK := 0.13
 const CORNER := 14.0
@@ -93,5 +94,5 @@ func _draw_picture() -> void:
 	var extent := Vector2(whole[0], whole[1]) * zoom * Vector2(1.0, 1.0 + breath)
 	var at := Vector2((room.x - part.size.x * zoom) / 2.0, 0.0) - part.position * zoom
 	if not only_face:
-		at.y = room.y - extent.y
+		at.y = -minf(extent.y - room.y, extent.y * SKY)  # in a wide frame, the head and not the belt
 	_picture.draw_texture_rect(picture, Rect2(at, extent), false, Color(0.55, 0.55, 0.62) if gone else Color.WHITE)

@@ -5,6 +5,8 @@ extends RefCounted
 ## look that was chosen and the colours of its skin and its hair.
 
 const PATH := "res://data/portraits.json"
+const FACE_AT := 0.45  # of the height of the drawing: the middle of the face
+const FIGURE_DETAIL := 2.0  # the interface is drawn for half of a 1080p screen
 const KEEP := 40  # pictures kept: a list of characters and some looks
 
 static var _data := {}
@@ -42,6 +44,17 @@ static func picture(race: int, look: Dictionary, height: int, asleep := false) -
 			_pictures.erase(_pictures.keys()[0])
 		_pictures[key] = ImageTexture.create_from_image(image)
 	return _pictures[key]
+
+
+## The person without a frame, for a round picture or a crowd: the middle of its
+## face is the origin and it is [param tall] pixels from top to bottom.
+static func figure(race: int, look: Dictionary, tall: float, asleep := false) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.texture = picture(race, look, roundi(tall * FIGURE_DETAIL), asleep)
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	sprite.scale = Vector2.ONE / FIGURE_DETAIL
+	sprite.offset = Vector2(0, 0.5 - FACE_AT) * roundi(tall * FIGURE_DETAIL)
+	return sprite
 
 
 ## The drawing as SVG, without its background.
