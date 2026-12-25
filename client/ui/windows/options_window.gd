@@ -1,6 +1,6 @@
 class_name OptionsWindow
 extends GameWindow
-## Options (from the Esc menu): fullscreen, volumes and key bindings.
+## Options (from the Esc menu): fullscreen, weather, sound and key bindings.
 ## Saved in user://settings.cfg and applied at once.
 
 const ACTIONS: Array[String] = ["move_up", "move_down", "move_left", "move_right", "open_battle",
@@ -17,17 +17,16 @@ func _init() -> void:
 
 func _ready() -> void:
 	super()
-	var fullscreen := CheckBox.new()
-	fullscreen.text = "OPTIONS_FULLSCREEN"
-	fullscreen.button_pressed = Settings.get_value("video", "fullscreen")
-	fullscreen.toggled.connect(func(on: bool) -> void: _save_option("video", "fullscreen", on))
-	body.add_child(fullscreen)
-	for pair in [["OPTIONS_VOLUME_MASTER", "master"], ["OPTIONS_VOLUME_MUSIC", "music"], ["OPTIONS_VOLUME_SFX", "sfx"]]:
+	_add_switch("OPTIONS_FULLSCREEN", "video", "fullscreen")
+	_add_switch("OPTIONS_WEATHER", "video", "weather")
+	_add_switch("OPTIONS_SOUND", "audio", "enabled")
+	for pair in [["OPTIONS_VOLUME_MASTER", "master"], ["OPTIONS_VOLUME_MUSIC", "music"], ["OPTIONS_VOLUME_SFX", "sfx"], ["OPTIONS_VOLUME_AMBIENCE", "ambience"]]:
 		var row := UiKit.hbox()
 		var l := UiKit.label(pair[0])
 		l.custom_minimum_size = Vector2(120, 0)
 		row.add_child(l)
 		var slider := HSlider.new()
+		slider.name = "Volume_" + pair[1]
 		slider.min_value = 0.0
 		slider.max_value = 1.0
 		slider.step = 0.05
@@ -44,6 +43,15 @@ func _ready() -> void:
 		_key_buttons[action] = b
 		keys.add_child(b)
 	body.add_child(keys)
+
+
+func _add_switch(text_key: String, section: String, key: String) -> void:
+	var box := CheckBox.new()
+	box.name = "Switch_" + key
+	box.text = text_key
+	box.button_pressed = Settings.get_value(section, key)
+	box.toggled.connect(func(on: bool) -> void: _save_option(section, key, on))
+	body.add_child(box)
 
 
 func _start_rebind(action: String) -> void:

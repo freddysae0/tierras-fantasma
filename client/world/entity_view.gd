@@ -19,6 +19,10 @@ const TELEPORT_DISTANCE := 5.0
 ## If the positions come late, catch up at most this many times its own speed.
 const CATCH_UP := 2.0
 
+## The light of the world now (WorldAmbience). What this node draws itself, the
+## quest marker and the ripples, has none (DayNight.unlit()): the ripples take it from here.
+static var light := Color.WHITE
+
 var guid := 0
 var fields := {}
 var is_local := false
@@ -104,6 +108,7 @@ func setup(create_fields: Dictionary, local: bool, deferred: bool = false) -> vo
 	guid = create_fields["guid"]
 	is_local = local
 	name = "Entity_%d" % guid
+	material = DayNight.unlit()
 	var tiles := Vector2(create_fields["x"], create_fields["y"])
 	position = tiles * TerrainData.TILE_PIXELS
 	_drawn = tiles
@@ -148,6 +153,7 @@ func setup(create_fields: Dictionary, local: bool, deferred: bool = false) -> vo
 	# Names go above every body, not behind the next character (y-sort).
 	_name_label.z_index = 50
 	_name_label.modulate = UnitRelation.color(relation)
+	_name_label.material = DayNight.unlit()  # as readable by night as by day
 	add_child(_name_label)
 	_base_name = create_fields["name"]
 	_refresh_label()
@@ -532,7 +538,7 @@ func _draw_ripples(period: float, front_alpha: float, back_alpha: float) -> void
 		for front: bool in [true, false]:
 			var lines := ripple_lines(grow, front)
 			if not lines.is_empty():
-				draw_multiline(lines, Color(0.85, 0.95, 1.0, (front_alpha if front else back_alpha) * (1.0 - grow)), 1.0)
+				draw_multiline(lines, Color(0.85 * light.r, 0.95 * light.g, light.b, (front_alpha if front else back_alpha) * (1.0 - grow)), 1.0)
 
 
 ## Half a ring on the water (its front, under the body, or its back), opened
