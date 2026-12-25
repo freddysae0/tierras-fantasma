@@ -4,8 +4,11 @@ extends RefCounted
 ## for every screen. Frames ask UiTheme for colours and sizes by name.
 
 const TOKENS_PATH := "res://ui/theme/tokens.json"
-const FONT_PATH := "res://assets/font/font_small.fnt"
-const TITLE_FONT_PATH := "res://assets/font/font_large.fnt"
+const FONT_PATH := "res://assets/font/Baloo2.ttf"
+const TITLE_FONT_PATH := "res://assets/font/GrenzeGotisch.ttf"
+## How bold each font is, and what is taken off over and under its lines: both
+## come with a lot of air, for the accents of other scripts.
+const FONT_LOOK := {FONT_PATH: {"weight": 700, "top": -3, "bottom": -2}, TITLE_FONT_PATH: {"weight": 800, "top": -4, "bottom": -2}}
 
 static var _tokens := {}
 static var _fonts := {}  # path -> Font
@@ -37,20 +40,23 @@ static func power_color(power_type: int) -> Color:
 	return color(["power_bg", "power_mana", "power_rage", "power_energy", "power_focus"][clampi(power_type, 0, 4)])
 
 
-## The 16 px bitmap font for titles, or null without art.
+## The font for titles, or null without art.
 static func title_font() -> Font:
 	return _font(TITLE_FONT_PATH)
 
 
-## One of our bitmap fonts, or null without art. They only have the letters of
-## Spanish: the rest ("·", "ö", "↑"…) is drawn with the engine's font.
+## One of our fonts, or null without art. What they do not have ("↑"…) is
+## drawn with the engine's font.
 static func _font(path: String) -> Font:
 	if not _fonts.has(path):
 		if not ResourceLoader.exists(path):
 			return null
 		var font := FontVariation.new()
 		font.base_font = load(path)
-		font.fallbacks = [_fallback(font.base_font, size("font" if path == FONT_PATH else "font_title"))]
+		font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): FONT_LOOK[path]["weight"]}
+		font.spacing_top = FONT_LOOK[path]["top"]
+		font.spacing_bottom = FONT_LOOK[path]["bottom"]
+		font.fallbacks = [_fallback(font, size("font" if path == FONT_PATH else "font_title"))]
 		_fonts[path] = font
 	return _fonts[path]
 
@@ -93,7 +99,6 @@ static func window_style() -> StyleBoxFlat:
 
 static func build() -> Theme:
 	var theme := Theme.new()
-	# The bitmap font drawn for the game (ui.font_small, 12 px line height).
 	theme.default_font = _font(FONT_PATH)
 	theme.default_font_size = size("font")
 	theme.set_color("font_color", "Label", color("text"))
@@ -130,4 +135,26 @@ static func build() -> Theme:
 	var focus := edit.duplicate()
 	focus.border_color = color("panel_border_light")
 	theme.set_stylebox("focus", "LineEdit", focus)
+	_style_tabs(theme)
 	return theme
+
+
+## Tabs as the ones of a book: the open one is vellum.
+static func _style_tabs(theme: Theme) -> void:
+	for state in ["tab_selected", "tab_unselected", "tab_hovered", "tab_disabled", "tab_focus"]:
+		var s := StyleBoxFlat.new()
+		s.bg_color = color("vellum" if state == "tab_selected" else "tab_off")
+		s.draw_center = state != "tab_focus"
+		s.border_color = color("ink")
+		s.set_border_width_all(0 if state == "tab_focus" else size("border"))
+		s.border_width_bottom = 0
+		s.corner_radius_top_left = size("radius")
+		s.corner_radius_top_right = size("radius")
+		s.content_margin_left = 8
+		s.content_margin_right = 8
+		s.content_margin_top = 2
+		s.content_margin_bottom = 2
+		theme.set_stylebox(state, "TabBar", s)
+	theme.set_color("font_selected_color", "TabBar", color("ink"))
+	theme.set_color("font_unselected_color", "TabBar", color("text"))
+	theme.set_color("font_hovered_color", "TabBar", color("text"))

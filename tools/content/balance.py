@@ -38,6 +38,9 @@ QUEST_KILL_SHARE = 0.45  # of that, how much comes from the kills they ask for
 QUEST_XP_PER_HOUR_FACTOR = 1.0  # quest walking and talking: extra time per hour of combat
 
 
+SPELL_CRIT = 2.0            # s03_stats/power_types.json, base_spell_crit_pct
+
+
 def load(path):
     data = json.loads((DATA / path).read_text(encoding="utf-8"))
     folder = DATA / path.removesuffix(".json")
@@ -163,10 +166,12 @@ def fighter(class_id, level, extra=None):
         ap = 2 * agility + 2 * level - 10
     per_crit = ratings["CRIT_MELEE"][level - 1]
     crit = 5 + agility / conv["agi_per_crit"] + total.get("crit", 0) / per_crit
+    spell_crit = (SPELL_CRIT + intellect / conv["int_per_spell_crit"] + total.get("crit", 0) / ratings["CRIT_SPELL"][level - 1]) if row["base_mana"] else 0
     dodge = 5 + agility / conv["agi_per_dodge"]
     return {
         "strength": strength, "intellect": intellect, "spirit": spirit, "ap": max(0, ap) + 2 * attack + extra.get("ap", 0), "sp": attack + extra.get("sp", 0),
-        "crit": crit + extra.get("crit", 0), "avoid": 5 + dodge + (5 if class_id in (1, 2, 4, 10, 6) else 0),
+        "crit": crit + extra.get("crit", 0), "spell_crit": spell_crit + extra.get("crit", 0) if row["base_mana"] else 0,
+        "avoid": 5 + dodge + (5 if class_id in (1, 2, 4, 10, 6) else 0),
         "health": row["base_health"] + min(stamina, 20) + 10 * max(0, stamina - 20) + extra.get("max_health", 0),
         "mana": row["base_mana"] + min(intellect, 20) + 15 * max(0, intellect - 20) if row["base_mana"] else 0,
         "base_mana": row["base_mana"], "armor": armor + 2 * agility + 10 * total.get("defense", 0), "weapon": weapon, "ranged": ranged,
@@ -254,6 +259,10 @@ def fight(class_id, level, creature_level=None, log=None):
             m *= 1 - reduction(armor, level)
         return m
 
+    def average_crit(physical):
+        """Direct damage and heals of the player (05, R7): blows x2, spells and heals x1.5."""
+        return 1 + me["crit"] / 100 if physical else 1 + 0.5 * me["spell_crit"] / 100
+
     def cost(s):
         c = s.get("power_cost", 0) + int(cap * s.get("power_cost_pct", 0) / 100)
         return c
@@ -277,7 +286,8 @@ def fight(class_id, level, creature_level=None, log=None):
             if not radius_ok:
                 continue
             if e["type"] in ("WEAPON_DAMAGE", "SCHOOL_DAMAGE"):
-                total += value(e, s, me, level) * points * hit_multiplier(e["type"] == "WEAPON_DAMAGE")
+                physical = e["type"] == "WEAPON_DAMAGE" or s.get("school", "PHYSICAL") == "PHYSICAL"
+                total += value(e, s, me, level) * points * hit_multiplier(physical) * average_crit(physical)
             elif e.get("aura") in ("PERIODIC_DAMAGE", "PERIODIC_LEECH") and not any(d[0] == s["spell_id"] and d[4] > now for d in dots):
                 ticks = s["duration_ms"] // e["period_ms"]
                 total += value(e, s, me, level) * ticks * hit_multiplier(s.get("school", "PHYSICAL") == "PHYSICAL")
@@ -300,13 +310,14 @@ def fight(class_id, level, creature_level=None, log=None):
             aura = e.get("aura")
             negative = "NEGATIVE" in s.get("attributes", [])
             if e["type"] in ("WEAPON_DAMAGE", "SCHOOL_DAMAGE"):
-                enemy -= v * points * hit_multiplier(e["type"] == "WEAPON_DAMAGE")
+                physical = e["type"] == "WEAPON_DAMAGE" or s.get("school", "PHYSICAL") == "PHYSICAL"
+                enemy -= v * points * hit_multiplier(physical) * average_crit(physical)
             elif e["type"] == "ENERGIZE":
                 resource = min(cap, resource + v)
             elif e["type"] == "ADD_SECONDARY":
                 secondary = min(5, secondary + int(v))
             elif e["type"] == "HEAL":
-                health = min(me["health"], health + (me["health"] * v / 100 if e.get("pct_of_max_health") else v))
+                health = min(me["health"], health + (me["health"] * v / 100 if e.get("pct_of_max_health") else v) * average_crit(False))
             elif aura in ("PERIODIC_DAMAGE", "PERIODIC_LEECH", "PERIODIC_HEAL", "PERIODIC_ENERGIZE"):
                 if e.get("pct_of_max_health"):
                     v = me["health"] * v / 100

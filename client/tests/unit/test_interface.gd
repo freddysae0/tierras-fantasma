@@ -157,7 +157,7 @@ func test_the_bottom_bars_do_not_touch() -> void:
 	screen.units._on_xp_state({"level": 1, "xp": 0, "xp_to_next": 400, "rest_xp": 0})
 	await _frames()
 	var experience := _text_rect(hud.xp_bar._label)
-	assert_false(experience.intersects(hud.xp_bar.get_global_rect()), "the text goes over the bar, not on it")
+	assert_true(hud.xp_bar.get_global_rect().encloses(experience), "the text fits on the road")
 	for button in hud.action_bar.get_children():
 		assert_false(experience.intersects(button.get_global_rect()))
 		var number: Label = button.get_node("Number")

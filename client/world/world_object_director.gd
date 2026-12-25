@@ -11,8 +11,9 @@ extends Node2D
 const FPS := 6.0
 ## Looking for the objects around is done a few times per second, not every frame.
 const LOOK_EVERY := 0.12
-## The Compatibility renderer puts at most 16 lights on each thing it draws.
-const MAX_LIGHTS := 16
+## The Compatibility renderer puts at most 16 lights on each thing it draws: the
+## other 4 are for the units (UnitLights).
+const MAX_LIGHTS := 12
 const LIGHT_PIXELS := 128.0  # side of the picture of a light
 const LIGHT_ENERGY := 1.1
 const LIGHT_SPEED := 4.0  # how fast one goes on or off, per second

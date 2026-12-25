@@ -32,6 +32,7 @@ public:
         PowerType power_type = PowerType::mana;
         std::uint32_t recalculations = 0;
         DerivedStats derived;
+        bool sitting = false;
     };
     std::unordered_map<std::uint64_t, Unit> units;
     Unit& of(const Entity& e) { return units[e.guid().raw]; }
@@ -60,6 +61,9 @@ public:
     std::uint32_t armor(const Entity&) const override { return 0; }
     void recalculate(Entity& u) override { ++of(u).recalculations; }
     DerivedStats derived(const Entity& u) const override { return of(u).derived; }
+    bool is_sitting(const Entity& u) const override { return of(u).sitting; }
+    void stand_up(Entity& u) override { of(u).sitting = false; }
+    void sit_down(Entity& u) override { of(u).sitting = true; }
 };
 
 // ICombat as 05 behaves: damage auras and shields from 06, then health, then DamageDealt.

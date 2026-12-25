@@ -7,7 +7,6 @@ const MIDDLE := 10  # the corner where the shore passes
 const SOLE := 4  # half the width of the feet, in pixels
 
 var world: WorldView
-var _images := {}  # sheet key -> Image
 
 
 func before_each() -> void:
@@ -50,28 +49,29 @@ func _dip(e: EntityView, tiles: Vector2) -> void:
 	world._put_in_water()
 
 
-## Whether the pixel drawn there is water: blue, or the same as in the water sheet.
+## The mix of the corners is what the shader starts from; its edge can go up to
+## SHORE_MARGIN further on either side (test_cartoon_ground.gd). In between, the
+## pixel may be anything.
 func _is_water_pixel(pixel: Vector2i) -> bool:
-	var tile := pixel / 32
-	var corners: PackedByteArray = world.chunks["0:0"].corners
-	var resolved := TerrainData.resolve(TerrainData.corner(corners, tile.x, tile.y), TerrainData.corner(corners, tile.x + 1, tile.y),
-		TerrainData.corner(corners, tile.x, tile.y + 1), TerrainData.corner(corners, tile.x + 1, tile.y + 1))
-	var key := TerrainArt.key_of(resolved)
-	if not _images.has(key):
-		var sheet: Variant = world.terrain_art.sheet_for(resolved)[0]
-		_images[key] = sheet if sheet is Image else sheet.get_image()
-	var c: Color = _images[key].get_pixel(pixel.x % 128, pixel.y % 128)
-	return c.b > c.r + 0.1 and c.b >= c.g - 0.04
+	return world.water_at((Vector2(pixel) + Vector2(0.5, 0.5)) / 32.0) > 0.5 + CartoonGround.SHORE_MARGIN
+
+
+func _is_land_pixel(pixel: Vector2i) -> bool:
+	return world.water_at((Vector2(pixel) + Vector2(0.5, 0.5)) / 32.0) < 0.5 - CartoonGround.SHORE_MARGIN
 
 
 ## 1: all water under the feet; 0: all land; -1: some of each.
 func _ground(tiles: Vector2) -> int:
 	var at := Vector2i(tiles * 32.0)
 	var wet := 0
+	var dry := 0
+	var all := 0
 	for x in range(-SOLE, SOLE + 1):
 		for y in [-2, 0, 2]:
+			all += 1
 			wet += int(_is_water_pixel(at + Vector2i(x, y)))
-	return 1 if wet == (SOLE * 2 + 1) * 3 else (0 if wet == 0 else -1)
+			dry += int(_is_land_pixel(at + Vector2i(x, y)))
+	return 1 if wet == all else (0 if dry == all else -1)
 
 
 func _looks_in_water(e: EntityView) -> bool:
@@ -82,7 +82,7 @@ func test_the_feet_agree_with_the_drawing() -> void:
 	var person := _entity(Opcodes.ObjectType.OBJECT_PLAYER)
 	var wrong := []
 	var checked := [0, 0]
-	for land in ["grass", "sand", "dirt"]:  # two drawn transitions and one composed
+	for land in ["grass", "sand", "dirt"]:
 		for side: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT, Vector2(1, 1), Vector2(-1, 1)]:
 			_coast(_id(land), side)
 			for x in range(8 * 32, 12 * 32, 5):
@@ -120,7 +120,7 @@ func test_people_spirits_and_creatures() -> void:
 		assert_true(_looks_in_water(e), "spirit %s" % art)
 		_dip(e, Vector2(10.5, 10.9))
 		assert_false(_looks_in_water(e), "on land %s" % art)
-		assert_eq(e._clip.size.y, 128.0)
+		assert_eq(e._clip.size.y, EntityView.CLIP.y)
 
 
 func test_the_cut_is_never_on_the_land() -> void:
@@ -129,7 +129,7 @@ func test_the_cut_is_never_on_the_land() -> void:
 	for pixel in 40:
 		_dip(e, Vector2(10.5, 9.5 + pixel / 32.0))
 		if _looks_in_water(e):
-			assert_gte(e.position.y - (128.0 - e._clip.size.y), 9.5 * 32.0 - 1.0, "%d px from the shore" % pixel)
+			assert_gte(e.position.y - (EntityView.CLIP.y - e._clip.size.y), 9.5 * 32.0 - 1.0, "%d px from the shore" % pixel)
 
 
 func test_it_does_not_flicker_walking_along_the_shore() -> void:
@@ -154,7 +154,7 @@ func test_going_in_is_gradual_until_swimming() -> void:
 	var depths := []
 	for pixel in range(0, 48):  # from the land to the tiles where you swim
 		_dip(e, Vector2(10.5, 11.2 - pixel / 32.0))
-		depths.append(128.0 - e._clip.size.y)
+		depths.append(EntityView.CLIP.y - e._clip.size.y)
 	assert_eq(depths[0], 0.0)
 	assert_eq(depths.back(), float(EntityView.SUBMERGE_PX))
 	var sorted := depths.duplicate()
@@ -171,16 +171,16 @@ func test_creatures_with_the_body_of_a_person_sink_as_we_do() -> void:
 	var deep := Vector2(10.5, 5.5)
 	var us := _entity(Opcodes.ObjectType.OBJECT_PLAYER)
 	_dip(us, deep)
-	for art in ["mob.highwayman", "mob.draugr", "mob.cultist", "mob.kobold", "mob.wraith", "mob.giant"]:
+	for art in ["mob.highwayman", "mob.draugr", "mob.cultist", "mob.kobold", "mob.giant"]:
 		var e := _entity(Opcodes.ObjectType.OBJECT_CREATURE, art)
 		_dip(e, deep)
 		assert_eq(e._clip.size.y, us._clip.size.y, art)
 		e.set_dead(true, true)
 		assert_false(e._clip.clip_contents, "%s: dead, it floats whole" % art)
-	for art in {"mob.plague_rat": 1, "mob.wolf": 5}:  # the others, as before
+	for art in ["mob.plague_rat", "mob.wolf", "mob.wraith"]:  # the others, up to their knees
 		var e := _entity(Opcodes.ObjectType.OBJECT_CREATURE, art)
 		_dip(e, deep)
-		assert_eq(128.0 - e._clip.size.y, float({"mob.plague_rat": 1, "mob.wolf": 5}[art]), art)
+		assert_between(EntityView.CLIP.y - e._clip.size.y, 1.0, e._preview.body_size.y * 0.3, art)
 
 
 ## S64: the rings on the water, alive and dead, never go over the land.
@@ -202,7 +202,7 @@ func test_no_ripple_is_drawn_on_the_land() -> void:
 						for grow in [0.0, 0.5, 0.99]:
 							for point: Vector2 in e.ripple_lines(grow, true) + e.ripple_lines(grow, false):
 								drawn += 1
-								if not _is_water_pixel(Vector2i((e.position + point).floor())):
+								if not _is_water_pixel(Vector2i((e.position + point * e.scale).floor())):
 									on_land.append([land, side, e.position, point])
 	assert_gt(drawn, 5000)
 	assert_eq(on_land.size(), 0, str(on_land.slice(0, 4)))

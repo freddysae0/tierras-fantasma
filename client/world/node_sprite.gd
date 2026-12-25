@@ -1,7 +1,7 @@
 class_name NodeSprite
 extends Node2D
-## A gathering node (ore vein, herb…; OBJECT_GAMEOBJECT) drawn with its art
-## (client/assets/nature/node.<kind>@full.png), its base on the position.
+## A gathering node (ore vein, herb…; OBJECT_GAMEOBJECT), drawn by code with
+## the card of its art id (client/data/scenery_cartoon.json).
 
 ## node_type (server/data/s13_professions/nodes.json) -> art. Provisional:
 ## the server will send the art id with the node (asked).
@@ -11,10 +11,11 @@ const ART_BY_WORD := {"cobre": "node.ore_copper", "estaño": "node.ore_tin", "hi
 	"carbón": "node.ore_coal", "piedra": "node.stone", "ruda": "node.herb_rue", "salvia": "node.herb_sage", "milenrama": "node.herb_yarrow", "caléndula": "node.herb_marigold",
 	"belladona": "node.herb_belladonna", "beleño": "node.herb_henbane", "mandrágora": "node.herb_mandrake", "verbena": "node.herb_vervain",
 	"ajenjo": "node.herb_wormwood", "algodón": "node.cotton", "seta": "node.mushroom_ring", "gema": "node.gem_cluster"}
-const DIR := "res://assets/nature"
 
 var moving := false  # same interface as the characters
 var facing := 0
+## Its drawing, or null if nobody knows what it is.
+var puppet: Puppet
 var _provisional := false
 
 
@@ -28,26 +29,17 @@ static func art_for(node_type: int, name: String) -> String:
 	return ""
 
 
-## [art id, texture path], or ["", ""] if the node has no art.
-static func picture_for(node_type: int, name: String) -> Array[String]:
-	var art := art_for(node_type, name)
-	for suffix in ["@full", ""]:
-		var path := DIR.path_join(art + suffix + ".png")
-		if art != "" and ResourceLoader.exists(path):
-			return [art + suffix, path]
-	return ["", ""]
-
-
 func setup(node_type: int, name: String) -> void:
-	var picture := picture_for(node_type, name)
-	if picture[1] != "":
-		var sprite := Sprite2D.new()
-		sprite.texture = load(picture[1])
-		sprite.centered = false
-		var size := sprite.texture.get_size()
-		sprite.position = -WorldObjectView.anchor_for(picture[0], size).round()
-		add_child(sprite)
-	_provisional = picture[1] == ""
+	if puppet != null:
+		puppet.queue_free()
+		puppet = null
+	var art := art_for(node_type, name)
+	_provisional = not SceneryPuppet.has_card(art)
+	if not _provisional:
+		var drawing := SceneryPuppet.new()
+		drawing.setup(art, global_position if is_inside_tree() else Vector2.ZERO)
+		add_child(drawing)
+		puppet = drawing
 	queue_redraw()
 
 

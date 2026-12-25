@@ -8,6 +8,8 @@ signal unit_changed(guid: int)
 signal xp_changed
 signal stats_changed
 signal leveled_up(new_level: int)
+## The same, with everything the new level brings (SMSG_LEVELUP_INFO).
+signal level_gained(fields: Dictionary)
 signal xp_gained(amount: int, source: int)
 
 ## power_type values of the server (03): 0 none, 1 mana, 2 rage, 3 energy, 4 focus.
@@ -32,7 +34,9 @@ func _init(world: Transport) -> void:
 		rest_xp = f["rest_xp"]
 		xp_changed.emit()
 		xp_gained.emit(f["amount"], f["source"]))
-	_dispatcher.register(Opcodes.SMSG_LEVELUP_INFO, func(f: Dictionary) -> void: leveled_up.emit(f["new_level"]))
+	_dispatcher.register(Opcodes.SMSG_LEVELUP_INFO, func(f: Dictionary) -> void:
+		leveled_up.emit(f["new_level"])
+		level_gained.emit(f))
 	_dispatcher.register(Opcodes.SMSG_LEVELUP_VISUAL, func(f: Dictionary) -> void: _set_level(f["guid"], f["new_level"]))
 	_dispatcher.register(Opcodes.SMSG_UNIT_STATS, _on_stats)
 	_dispatcher.listen(world)

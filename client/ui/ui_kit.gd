@@ -25,6 +25,13 @@ static func backed(l: Label) -> Label:
 	return l
 
 
+## A label that is read over anything: with the ink outline of the drawings.
+static func inked(l: Label) -> Label:
+	l.add_theme_constant_override("outline_size", UiTheme.size("text_outline"))
+	l.add_theme_color_override("font_outline_color", UiTheme.color("ink"))
+	return l
+
+
 ## A label whose text is built in code with tr(): automatic translation off.
 static func dynamic_label(node_name: String = "") -> Label:
 	var l := Label.new()
@@ -32,6 +39,15 @@ static func dynamic_label(node_name: String = "") -> Label:
 	if node_name != "":
 		l.name = node_name
 	return l
+
+
+## A text that fits in [param width] pixels on one line, ending in "…" if it was longer.
+static func shortened(text: String, font: Font, width: float, font_size: int = UiTheme.size("font")) -> String:
+	if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= width:
+		return text
+	while text != "" and font.get_string_size(text + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+		text = text.left(-1)
+	return text.strip_edges() + "…"
 
 
 ## A number with decimals for the player: in Spanish they go after a comma.

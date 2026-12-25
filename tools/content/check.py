@@ -17,7 +17,7 @@ from functools import cached_property
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from zones import START_ZONES, ZONES, base_entry  # noqa: E402
+from zones import CAPITALS, START_ZONES, ZONES, base_entry  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 MAX_LEVEL = 60
@@ -29,7 +29,8 @@ KILLS_PER_COLLECTED = 2      # a quest item usually takes this many kills
 GEAR_STEP = 5                # levels a slot can wait for a better piece
 LEARN_STEP = 5               # levels without anything new to learn
 TRAINING_SHARE = 0.40        # training costs at most this share of what a bracket gives
-INERT = {"SUMMON", "SCRIPT", "MOD_STAT_PCT", "INVISIBILITY", "STEALTH", "DETECT_STEALTH", "MECHANIC_IMMUNITY", "MOD_RESISTANCE"}  # parsed by the server, but they do nothing yet
+INERT = {"SUMMON", "SCRIPT", "STANCE", "DETECT_STEALTH"}  # the server does not do them (SpellBook::validate refuses to start)
+HEARTHSTONE_EFFECT = 1       # the pilgrim's badge: 17 does it, it is not a spell
 
 
 class Content:
@@ -191,7 +192,7 @@ def creature_side(faction):
 
 
 def zone_of(zone_id):
-    return ZONES.get(zone_id) or START_ZONES.get(zone_id)
+    return ZONES.get(zone_id) or START_ZONES.get(zone_id) or CAPITALS.get(zone_id)
 
 
 def zones_of_side(side):
@@ -295,6 +296,8 @@ def check_creatures(c):
                 out.append(f"{where}: objetivo de hechizo desconocido '{s['target']}'")
             elif spell.get("target_type") == "ENEMY" and s.get("target", "victim") in ("self", "lowest_ally"):
                 out.append(f"{where}: el hechizo {s['spell_id']} es para enemigos y apunta a los suyos")
+            elif (spell.get("target_type") == "SELF") != (s.get("target", "victim") == "self"):
+                out.append(f"{where}: el hechizo {s['spell_id']} es {spell.get('target_type')} y apunta a '{s.get('target', 'victim')}'")
             elif s["cooldown_ms"] <= 0:
                 out.append(f"{where}: hechizo {s['spell_id']} sin recarga")
         if c.sheets and t["sprite_key"].startswith("mob.") and f'"{t["sprite_key"]}"' not in c.sheets:
@@ -335,6 +338,8 @@ def check_spawns(c):
             out.append(f"{where}: count, radius y respawn_s tienen que ser mayores que 0")
         if zone and t and (t["level_min"] < zone["min"] or t["level_max"] > zone["max"]):
             out.append(f"{where}: nivel {t['level_min']}-{t['level_max']} fuera de {zone['min']}-{zone['max']}")
+        if s["zone"] in CAPITALS and t and not {"CRITTER", "NO_XP"} <= set(t.get("flags_extra", [])):
+            out.append(f"{where}: en una capital solo hay animales pacíficos y sin experiencia")
     for n in c.zone_spawns.get("npcs", []):
         if n["entry"] not in c.creatures:
             out.append(f"aparición de PNJ: criatura {n['entry']} no existe")
@@ -400,7 +405,7 @@ def check_spells(c):
                 out.append(f"{where}: lanza el hechizo {e['trigger_spell_id']}, que no existe")
             if e.get("proc_spell_id") and e["proc_spell_id"] not in c.spells:
                 out.append(f"{where}: espera al hechizo {e['proc_spell_id']}, que no existe")
-            if {e["type"], e.get("aura")} & INERT and i >= 60000 or {e["type"], e.get("aura")} & INERT and i % 1000 >= 100:
+            if {e["type"], e.get("aura")} & INERT:
                 out.append(f"{where}: usa un efecto que el servidor todavía no hace")
     names = Counter((s.get("class_id"), c.spell_texts.get(str(i), {}).get("name")) for i, s in c.spells.items()
                     if s.get("class_id") and i % 1000 < 900)  # 900+: hidden effects, named after their talent
@@ -412,6 +417,28 @@ def check_spells(c):
                 out.append(f"instructor {t['trainer_id']}: hechizo {s['spell_id']} no existe")
             elif s["required_level"] < spell.get("spell_level", 1):
                 out.append(f"instructor {t['trainer_id']}: enseña {s['spell_id']} antes de su nivel")
+    return out
+
+
+def check_item_effects(c):
+    """What an item does when used is a spell with the id of its use_effect_id (09)."""
+    out, used = [], set()
+    for i in c.item_rows:
+        effect = i.get("use_effect_id", 0)
+        if effect in (0, HEARTHSTONE_EFFECT):
+            continue
+        used.add(effect)
+        where, spell = f"objeto {i['entry']}", c.spells.get(effect)
+        if not spell:
+            out.append(f"{where}: su efecto de uso {effect} no es un hechizo")
+            continue
+        if spell.get("cast_time_ms"):
+            out.append(f"{where}: el hechizo {effect} no es instantáneo, y el objeto se gasta al empezar")
+        if "ITEM" not in spell.get("attributes", []):
+            out.append(f"{where}: al hechizo {effect} le falta el atributo ITEM")
+        if spell.get("target_type", "SELF") not in ("SELF", "ALLY"):
+            out.append(f"{where}: el hechizo {effect} necesita un objetivo, y el cliente no lo manda")
+    out += [f"hechizo {i}: es de objeto y ningún objeto lo usa" for i, s in c.spells.items() if "ITEM" in s.get("attributes", []) and i not in used]
     return out
 
 
@@ -656,7 +683,7 @@ def quest_gaps(c):
     return out
 
 
-CHECKS = (check_duplicates, check_id_ranges, check_creatures, check_spawns, check_loot, check_vendors, check_professions, check_spells, check_talents,
+CHECKS = (check_duplicates, check_id_ranges, check_creatures, check_spawns, check_loot, check_vendors, check_professions, check_spells, check_item_effects, check_talents,
           check_learning, check_item_texts, check_icons, check_quests, check_economy, check_creature_levels, check_equipment, check_affordable)
 
 

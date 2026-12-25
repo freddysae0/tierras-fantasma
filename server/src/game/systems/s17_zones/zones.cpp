@@ -136,9 +136,10 @@ bool Zones::is_rest_area(const Position& position) const {
     if (const auto* terrain = world_.services().get<ITerrain>()) {
         const auto place = terrain->place_at(position.map_id, position.x, position.y);
         if (place && place->kind == PoiKind::capital) return true;
-        if (place && place->kind == PoiKind::town) {
+        if (place && (place->kind == PoiKind::town || place->kind == PoiKind::start_location)) {
             const auto inn = terrain->mark(place->key, "inn");
-            return inn && tile_distance(position, *inn) <= data_.rules.town_rest_radius;
+            if (inn && tile_distance(position, *inn) <= data_.rules.town_rest_radius) return true;
+            if (place->kind == PoiKind::town) return false;  // a village also rests where players start
         }
     }
     for (const auto& poi : pois(position.map_id)) {
@@ -465,20 +466,22 @@ void Zones::handle_binder_activate(Session& session, Packet& packet) {
 }
 
 void Zones::handle_use_hearthstone(Session& session, Packet&) {
-    Player* player = world_.player_of(session);
-    if (!player) return;
-    auto& state = player->get_or_add<ZoneState>();
-    if (state.hearth_cast_end_ms != 0 || state.trip || !can_act(*player)) {  // R20
-        send_hearth_result(*player, HearthstoneResult::HEARTH_NOT_ALLOWED, 0);
+    if (Player* player = world_.player_of(session)) use_hearthstone(*player);
+}
+
+void Zones::use_hearthstone(Player& player) {
+    auto& state = player.get_or_add<ZoneState>();
+    if (state.hearth_cast_end_ms != 0 || state.trip || !can_act(player)) {  // R20
+        send_hearth_result(player, HearthstoneResult::HEARTH_NOT_ALLOWED, 0);
         return;
     }
     if (const auto now = now_s(); now < state.hearth_ready_at) {  // R19
-        send_hearth_result(*player, HearthstoneResult::HEARTH_COOLDOWN, static_cast<std::uint32_t>(state.hearth_ready_at - now));
+        send_hearth_result(player, HearthstoneResult::HEARTH_COOLDOWN, static_cast<std::uint32_t>(state.hearth_ready_at - now));
         return;
     }
     state.hearth_cast_end_ms = world_.now_ms() + data_.rules.hearth_cast_s * 1000ull;
-    busy_.insert(player->guid());
-    send_hearth_result(*player, HearthstoneResult::HEARTH_CASTING, data_.rules.hearth_cast_s);
+    busy_.insert(player.guid());
+    send_hearth_result(player, HearthstoneResult::HEARTH_CASTING, data_.rules.hearth_cast_s);
 }
 
 void Zones::interrupt_hearth(Player& player) {

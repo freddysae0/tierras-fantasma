@@ -43,6 +43,18 @@ START_ZONES = {
     8: _zone(25, "Cementerios de Último Puerto", VEIL, 1, 10),
 }
 
+# Capitals: only peaceful animals. They share one range of creatures (2520-2539).
+CAPITALS = {
+    11: _zone(26, "Puerto Borondón", SEAL, 1, 60),
+    12: _zone(26, "Hondaveta", SEAL, 1, 60),
+    13: _zone(26, "Tír na Ceo", SEAL, 1, 60),
+    14: _zone(26, "Alambique", SEAL, 1, 60),
+    15: _zone(26, "Gorthul", VEIL, 1, 60),
+    16: _zone(26, "Sol Caído", VEIL, 1, 60),
+    17: _zone(26, "Las Siete", VEIL, 1, 60),
+    18: _zone(26, "Último Puerto", VEIL, 1, 60),
+}
+
 
 def base_entry(zone):
     return 2000 + 20 * zone["order"]
