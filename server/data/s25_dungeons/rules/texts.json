@@ -1,0 +1,6 @@
+{
+  "notes": "Avisos de las mazmorras, por el chat de sistema (docs/sistemas/25-mazmorras.md). {seconds} y {position} se cambian por su número.",
+  "leave_group": "Ya no estás en el grupo de esta mazmorra. Saldrás a la entrada en {seconds} segundos.",
+  "waiting": "Todas las mazmorras están ocupadas. Tu puesto en la cola: {position}. No te alejes de la entrada.",
+  "your_turn": "Ya hay sitio en la mazmorra. Entra antes de {seconds} segundos."
+}

@@ -5,6 +5,7 @@
 #include "game/core/contracts/s24_persistence.hpp"
 #include "game/systems/s25_dungeons/tests/dungeon_fixture.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 using namespace tf;
@@ -192,6 +193,9 @@ TF_TEST(dungeon_whoever_leaves_the_group_is_taken_out_after_a_minute) {
     other.client.send(Opcode::CMSG_GROUP_LEAVE);
     w.tw.advance(seconds(50));
     TF_CHECK_EQ(w.map_of(other), kFirstMap);
+    const auto notices = w.notices(other);
+    const auto warnings = std::count_if(notices.begin(), notices.end(), [](const std::string& n) { return n.find("60 segundos") != std::string::npos; });
+    TF_CHECK_EQ(warnings, 1);  // once, and in time
     w.tw.advance(seconds(11));
     TF_CHECK_EQ(w.map_of(other), 0u);
     TF_CHECK_EQ(w.map_of(leader), kFirstMap);
@@ -267,7 +271,9 @@ TF_TEST(dungeon_with_every_copy_taken_the_first_one_waiting_goes_first) {
     auto second = w.hero();
     w.enter(inside);
     TF_CHECK(w.enter(first) == DungeonResult::DUNGEON_NOT_AVAILABLE);
+    TF_CHECK(w.notices(first).back().find("cola: 1.") != std::string::npos);
     TF_CHECK(w.enter(second) == DungeonResult::DUNGEON_NOT_AVAILABLE);
+    TF_CHECK(w.notices(second).back().find("cola: 2.") != std::string::npos);
     w.leave(inside);
     w.reset(inside);
     first.client.take_received();
@@ -275,6 +281,8 @@ TF_TEST(dungeon_with_every_copy_taken_the_first_one_waiting_goes_first) {
     w.tw.advance(milliseconds(1500));
     TF_CHECK_EQ(first.client.count(Opcode::SMSG_DUNGEON_OFFER), std::size_t(1));  // its turn
     TF_CHECK_EQ(second.client.count(Opcode::SMSG_DUNGEON_OFFER), std::size_t(0));
+    TF_CHECK_EQ(w.notices(first).size(), std::size_t(1));
+    TF_CHECK(w.notices(second).empty());
     TF_CHECK(w.enter(second) == DungeonResult::DUNGEON_NOT_AVAILABLE);
     TF_CHECK(w.enter(first) == DungeonResult::DUNGEON_OK);
 }
@@ -339,4 +347,22 @@ TF_TEST(dungeon_character_saved_inside_a_copy_starts_outside_after_a_restart) {
     if (!w.world().find_player(hero.guid)) return;
     TF_CHECK_EQ(w.map_of(hero), 0u);
     TF_CHECK(w.service<ITerrain>().is_walkable(0, w.player(hero).position.x, w.player(hero).position.y));
+}
+
+// Nobody makes a copy their home: it closes.
+TF_TEST(dungeon_innkeeper_inside_a_copy_does_not_bind_the_hearthstone) {
+    constexpr std::uint32_t kInnkeeper = 103;
+    DungeonWorld w;
+    auto hero = w.hero();
+    const auto bind = [&] {
+        Creature* npc = w.service<ICreatures>().spawn(kInnkeeper, w.player(hero).position);
+        TF_CHECK(npc && w.service<ICreatures>().has_npc_flag(*npc, NpcFlag::innkeeper));
+        hero.client.take_received();
+        if (npc) hero.client.send(Opcode::CMSG_BINDER_ACTIVATE, [&](ByteBuffer& b) { b.write_u64(npc->guid().raw); });
+        w.tw.tick();
+        return hero.client.count(Opcode::SMSG_BIND_POINT);
+    };
+    TF_CHECK_EQ(bind(), std::size_t(1));  // outside it does
+    TF_CHECK(w.enter(hero) == DungeonResult::DUNGEON_OK);
+    TF_CHECK_EQ(bind(), std::size_t(0));
 }

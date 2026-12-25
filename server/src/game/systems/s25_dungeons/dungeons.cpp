@@ -8,6 +8,7 @@
 #include "game/core/contracts/s05_combat.hpp"
 #include "game/core/contracts/s07_death.hpp"
 #include "game/core/contracts/s08_creatures.hpp"
+#include "game/core/contracts/s14_chat.hpp"
 #include "game/core/contracts/s15_social.hpp"
 #include "game/core/contracts/s17_zones.hpp"
 #include "game/core/contracts/s19_moderation.hpp"
@@ -32,7 +33,7 @@ constexpr float kReviveHealth = 0.5f;
 // What group size a creature is set to.
 struct GroupScale : Component {
     int players = 0;
-    float damage = 1.0f;
+    float damage = 1.0f, mechanics = 1.0f;
 };
 
 bool contains(const std::vector<ObjectGuid>& list, ObjectGuid guid) {
@@ -45,8 +46,9 @@ bool has_exit(const DungeonPresence& presence) {
 
 }  // namespace
 
-Dungeons::Dungeons(World& world, DungeonSettings settings, GroupSizeRules sizes, std::vector<Dungeon> dungeons)
-    : world_(world), settings_(std::move(settings)), sizes_(sizes) {
+Dungeons::Dungeons(World& world, DungeonSettings settings, GroupSizeRules sizes, DungeonTexts texts,
+                   std::vector<Dungeon> dungeons)
+    : world_(world), settings_(std::move(settings)), sizes_(sizes), texts_(std::move(texts)) {
     for (auto& dungeon : dungeons) {
         const auto id = dungeon.id;
         dungeons_.emplace(id, Loaded{std::move(dungeon), std::nullopt});
@@ -159,6 +161,11 @@ bool Dungeons::can_return(const Player& player) const {
 float Dungeons::damage_multiplier(const Entity& creature) const {
     const auto* scale = creature.get<GroupScale>();
     return scale ? scale->damage : 1.0f;
+}
+
+float Dungeons::mechanic_multiplier(const Entity& creature) const {
+    const auto* scale = creature.get<GroupScale>();
+    return scale ? scale->mechanics : 1.0f;
 }
 
 // ------------------------------------------------------ enter and leave ---
@@ -434,7 +441,7 @@ void Dungeons::close(std::uint32_t map_id, const char* reason) {
 
 // R27: with every copy taken, first come first served. Whoever asks and has to
 // wait keeps its place while it stays at the entrance.
-bool Dungeons::take_turn(const Player& player, std::uint32_t dungeon_id) {
+bool Dungeons::take_turn(Player& player, std::uint32_t dungeon_id) {
     const auto mine = std::find_if(waiting_.begin(), waiting_.end(), [&](const Waiting& w) { return w.player == player.guid(); });
     const auto ahead = static_cast<std::size_t>(mine - waiting_.begin());
     if (copies_.size() + ahead < settings_.max_copies) {
@@ -447,6 +454,7 @@ bool Dungeons::take_turn(const Player& player, std::uint32_t dungeon_id) {
     } else {
         mine->dungeon_id = dungeon_id;
     }
+    tell(player, texts_.waiting, "{position}", ahead + 1);
     return false;
 }
 
@@ -461,7 +469,9 @@ void Dungeons::update_queue() {
     for (std::size_t i = 0; i < waiting_.size() && copies_.size() + i < settings_.max_copies; ++i) {
         if (waiting_[i].turn_ends_ms != 0) continue;
         waiting_[i].turn_ends_ms = now + kTurnMs;
-        world_.find_player(waiting_[i].player)->get<DungeonPresence>()->last_offer.clear();
+        Player& player = *world_.find_player(waiting_[i].player);
+        player.get<DungeonPresence>()->last_offer.clear();
+        tell(player, texts_.your_turn, "{seconds}", kTurnMs / 1000);
     }
 }
 
@@ -486,6 +496,7 @@ void Dungeons::scale_to_group(Creature& creature, int players) {
     const auto& rules = sizes_.of_rank(info ? info->rank : 0);
     const auto index = static_cast<std::size_t>(players - 1);
     scale.damage = rules.damage[index];
+    scale.mechanics = sizes_.mechanics[index];
     if (auto* stats = world_.services().get<IUnitStats>()) stats->set_health_scale(creature, rules.health[index]);
 }
 
@@ -602,6 +613,7 @@ void Dungeons::update_kicks(Copy& copy) {
             presence.kick_at_ms.reset();
         } else if (!presence.kick_at_ms) {
             presence.kick_at_ms = now + settings_.kick_ms;
+            tell(*player, texts_.leave_group, "{seconds}", settings_.kick_ms / 1000);
         } else if (now >= *presence.kick_at_ms) {
             take_out(*player, "not_in_group");
         }
@@ -706,6 +718,11 @@ void Dungeons::send_result(const Player& player, std::uint32_t dungeon_id, Dunge
     payload.write_u32(dungeon_id);
     payload.write_u8(static_cast<std::uint8_t>(result));
     world_.send_to(player, {Opcode::SMSG_DUNGEON_RESULT, std::move(payload)});
+}
+
+void Dungeons::tell(Player& player, std::string text, std::string_view what, std::uint64_t number) {
+    if (const auto at = text.find(what); at != std::string::npos) text.replace(at, what.size(), std::to_string(number));
+    if (auto* chat = world_.services().get<IChat>()) chat->send_system(player, text);
 }
 
 void Dungeons::ask_for_state(const Copy& copy) {

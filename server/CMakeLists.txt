@@ -153,6 +153,13 @@ add_executable(tf_worldmap tools/worldmap/main.cpp)
 target_link_libraries(tf_worldmap PRIVATE tf_game)
 tf_strict_warnings(tf_worldmap)
 
+# Plays the dungeons with 1 to 5 simulated players on the real server, to
+# balance the bosses (docs/diseno/mazmorras.md).
+add_executable(tf_dungeon_run tools/dungeon_run/main.cpp tests/support/dungeon_run.cpp tests/support/test_world.cpp)
+target_include_directories(tf_dungeon_run PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(tf_dungeon_run PRIVATE tf_auth tf_game)
+tf_strict_warnings(tf_dungeon_run)
+
 # ---------------------------------------------------------------------------
 # Tests: tests/*.cpp, tests/support/*.cpp and src/game/systems/*/tests/*.cpp
 # ---------------------------------------------------------------------------

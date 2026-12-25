@@ -72,6 +72,7 @@ struct GroupSizeRules {
         std::array<float, kMaxGroup> health{}, damage{};
     };
     Scale normal, elite, boss;
+    std::array<float, kMaxGroup> mechanics{};  // damage given as a % of the health, instead of Scale::damage
 
     // By CreatureInfo::rank; players outside 1-5 are brought into it.
     const Scale& of_rank(std::uint8_t rank) const;

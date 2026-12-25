@@ -1,5 +1,6 @@
 // The format of a dungeon (server/data/s25_dungeons/README.md) and what is
 // checked before anybody goes in.
+#include "game/core/content.hpp"
 #include "game/systems/s25_dungeons/tests/dungeon_fixture.hpp"
 #include "game/systems/s25_dungeons/dungeon_data.hpp"
 
@@ -91,9 +92,8 @@ TF_TEST(dungeon_data_that_cannot_be_finished_is_refused) {
 TF_TEST(dungeon_data_of_the_game_can_be_played) {
     Checker check;
     const auto root = std::filesystem::path(TF_DATA_DIR) / "s25_dungeons";
-    std::ifstream templates(std::filesystem::path(TF_DATA_DIR) / "s08_creatures/creature_templates.json");
     std::set<std::uint32_t> entries;
-    const auto creatures = json::parse(templates);
+    const auto creatures = ContentStore(TF_DATA_DIR).load_merged("s08_creatures/creature_templates.json").value();  // as the server
     for (const auto& row : creatures.at("templates")) entries.insert(row.at("entry").get<std::uint32_t>());
     std::set<std::uint32_t> ids;
     for (const auto& file : std::filesystem::directory_iterator(root)) {

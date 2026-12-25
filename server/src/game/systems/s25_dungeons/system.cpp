@@ -43,6 +43,15 @@ public:
         const auto sizes_json = content.load("s25_dungeons/rules/group_size.json");
         const auto sizes = sizes_json ? s25::parse_group_size(*sizes_json, error) : std::nullopt;
         if (!sizes) return fail(content, error);
+        const auto texts_json = content.load("s25_dungeons/rules/texts.json");
+        if (!texts_json) return false;  // the store has already noted why
+        s25::DungeonTexts texts;
+        texts.leave_group = texts_json->value("leave_group", std::string());
+        texts.waiting = texts_json->value("waiting", std::string());
+        texts.your_turn = texts_json->value("your_turn", std::string());
+        if (texts.leave_group.empty() || texts.waiting.empty() || texts.your_turn.empty()) {
+            return fail(content, "rules/texts.json: a text is missing");
+        }
         std::vector<s25::Dungeon> dungeons;
         std::set<std::uint32_t> ids;
         for (const auto& path : content.list(settings.folder)) {
@@ -55,7 +64,7 @@ public:
             dungeons.push_back(std::move(*dungeon));
         }
 
-        service_ = std::make_shared<Dungeons>(world, std::move(settings), *sizes, std::move(dungeons));
+        service_ = std::make_shared<Dungeons>(world, std::move(settings), *sizes, std::move(texts), std::move(dungeons));
         world.services().provide<IDungeons>(service_);
         world.characters().add_part(s25::make_character_part());
         subscribe(world);
