@@ -199,7 +199,11 @@ Disposición tipo WoW, con arte propio. La idea es que **los márgenes están vi
 | Grupo (`PartyFrames`) | Bajo tu marco | Compañeros; la salud, solo de los que están a la vista (el servidor no manda la de los demás) |
 | Lanzamiento del objetivo (`UnitCastBar`) | Bajo su marco | Hechizo y progreso |
 | Pistas (`Hints`) | Sobre la barra de acciones | Moverse, hablar, atacar y coger botín. Cada una sale cuando hace falta y no vuelve cuando ya se ha hecho. Se apagan en su botón o en Opciones |
-| Ventanas | Teclas o botón "Más…" | Talentos, grupo, amigos, profesiones, logros, comercio, correo y mazmorra. Clic derecho en el marco de un jugador aliado: susurrar, invitar, comerciar, añadir o ignorar |
+| Ventanas | Teclas o botón "Más…" | Talentos, grupo, amigos, hermandad, profesiones, logros, fama, privacidad, comercio, correo y mazmorra. Clic derecho en el marco de un jugador aliado: susurrar, invitar al grupo o a la hermandad, comerciar, añadir o ignorar |
+| Hermandad (`GuildWindow`) | `J` | Fundar, invitar, mensaje del día, miembros y rangos. Solo se ofrece lo que permite el rango. La invitación que llega se contesta en una pregunta |
+| Fama (`FameWindow`) | `H` | Cuatro pestañas: títulos, reputación (y la facción vigilada), clasificaciones y estadísticas |
+| Privacidad y canales (`PrivacyWindow`) | Botón "Más…" | Aparecer desconectado, clasificaciones, crónica y canales de chat. Las casillas enseñan lo que ha guardado el servidor |
+| Facción vigilada (`WatchedFaction`) | Bajo el minimapa | Cuánto falta para el siguiente nivel de reputación |
 
 **Combate (`CombatFx`):** los efectos salen de `client/data/fx.json` (escuela, hechizo o arma → arte de `client/assets/fx`). El número y el impacto de un hechizo que vuela esperan a que llegue. Color del número: rojo lo que recibes, dorado el crítico y, si no, el de su escuela. La cámara solo tiembla con un golpe del 15 % de tu salud o más, y se puede apagar. Al recibir un golpe, el muñeco se aclara un instante (`UnitAction.tint`, también las criaturas): un destello rojo confundía la ropa con la piel.
 
@@ -213,7 +217,7 @@ Nombres sobre los personajes con el color de su relación contigo, tooltips al p
 
 **Abrir una ventana no para el juego:** los iconos se leen del disco en otro hilo (`IconStore`), porque con el disco en frío cada uno tarda unos 12 ms; el mapa grande solo lee y pinta los trozos que caben en su ventana, también en otro hilo; y una ventana cerrada no se rehace con cada mensaje del servidor.
 
-**Teclas por defecto** (todas se pueden cambiar en Opciones): WASD / flechas moverse (clic en el suelo para ir andando) · `Intro` chat · `B` Brecha · `I` bolsas · `C` personaje · `K` profesiones · `M` mapa · `P` habilidades · `L` diario · `N` talentos · `O` amigos · `Y` logros · `G` grupo · `Tab` siguiente objetivo · `Esc` cerrar ventana o menú · `F3` panel de depuración.
+**Teclas por defecto** (todas se pueden cambiar en Opciones): WASD / flechas moverse (clic en el suelo para ir andando) · `Intro` chat · `B` Brecha · `I` bolsas · `C` personaje · `K` profesiones · `M` mapa · `P` habilidades · `L` diario · `N` talentos · `O` amigos · `Y` logros · `G` grupo · `J` hermandad · `H` fama · `Tab` siguiente objetivo · `Esc` cerrar ventana o menú · `F3` panel de depuración.
 
 **Design system:** colores, espaciados y tipografías son **tokens** en `ui/theme/tokens.json`, que se convierten en un `Theme` de Godot. Ningún marco escribe un color a mano. Las formas con tinta (barras, sellos, párpados, carteles) las dibuja `Ink`; los personajes y objetos son SVG de `client/assets/ui/hud/`. Para ver el HUD en los momentos difíciles de alcanzar: `res://dev/hud_review.tscn -- --mock --mute --shots=<carpeta>` (con `windows` al final, solo las ventanas). El tema de la raíz no atraviesa un `CanvasLayer`: `Hud` se lo da a cada marco; las ventanas traen el suyo.
 

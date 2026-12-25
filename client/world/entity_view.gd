@@ -287,6 +287,12 @@ func set_label_visible(on: bool) -> void:
 	_name_label.visible = on
 
 
+## The title a player has chosen (20) goes with the name; 0, without one.
+func wear_title(title_id: int) -> void:
+	_base_name = FameController.titled(fields["name"], title_id, int(fields.get("body_type", 0)))
+	_refresh_label()
+
+
 func _refresh_label() -> void:
 	if _name_label == null:
 		return
