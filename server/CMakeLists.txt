@@ -135,6 +135,13 @@ target_include_directories(tf_mockclient PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(tf_mockclient PRIVATE tf_common)
 tf_strict_warnings(tf_mockclient)
 
+# Load bots: many players without graphics (tools/carga.ps1,
+# docs/arquitectura/prueba-de-carga.md).
+add_executable(tf_loadbots tools/loadbots/main.cpp tools/loadbots/bot.cpp tests/support/mock_client.cpp)
+target_include_directories(tf_loadbots PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(tf_loadbots PRIVATE tf_common)
+tf_strict_warnings(tf_loadbots)
+
 # Self-signed certificate for the local HTTPS authserver (tools/dev-cert.ps1,
 # docs/sistemas/23-protocolo-de-red.md R5).
 add_executable(tf_devcert tools/devcert/main.cpp)
@@ -183,7 +190,7 @@ endforeach()
 # cpp-httplib's templates trigger C4702 (unreachable code) at code generation,
 # which /external:W0 cannot silence. Only for the targets that include it.
 if(MSVC)
-  foreach(t tf_auth tf_tests tf_mockclient)
+  foreach(t tf_auth tf_tests tf_mockclient tf_loadbots)
     target_compile_options(${t} PRIVATE /wd4702)
   endforeach()
 endif()
