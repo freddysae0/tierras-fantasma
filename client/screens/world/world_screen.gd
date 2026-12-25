@@ -137,7 +137,7 @@ func _ready() -> void:
 			var key: String = {Opcodes.AiReaction.AI_REACTION_AGGRO: "COMBAT_AGGRO", Opcodes.AiReaction.AI_REACTION_FLEE: "COMBAT_FLEE",
 				Opcodes.AiReaction.AI_REACTION_EVADE: "COMBAT_EVADE"}.get(f["reaction"], "")
 			if key != "":
-				FloatingText.spawn(view.entities, e.position + Vector2(0, -60), tr(key), UiTheme.color("error"), true))
+				FloatingText.spawn(view.entities, e.position + WorldTilt.up(60), tr(key), UiTheme.color("error"), true))
 	_dispatcher.register(Opcodes.SMSG_ZONE_CHANGED, func(f: Dictionary) -> void:
 		hud.errors.show_message(f["name"], "gold"))
 	_dispatcher.listen(Game.world)
@@ -411,7 +411,7 @@ func _on_damage(f: Dictionary) -> void:
 	var crit: bool = f["critical"] == 1 or f["hit_result"] == Opcodes.AttackHitResult.HIT_CRIT
 	if crit and not mine:
 		color = UiTheme.color("gold")
-	FloatingText.spawn(view.entities, victim.position + Vector2(0, -56), CombatController.damage_text(f), color, crit)
+	FloatingText.spawn(view.entities, victim.position + WorldTilt.up(56), CombatController.damage_text(f), color, crit)
 
 
 func _entity_at(tiles: Vector2) -> int:
@@ -422,6 +422,8 @@ func _entity_at(tiles: Vector2) -> int:
 			continue
 		var feet: Vector2 = view.views[guid].tile_position()
 		var d := tiles.distance_to(feet + Vector2(0, -0.5))
+		if view.views[guid].body_rect().has_point(tiles * TerrainData.TILE_PIXELS):
+			d = minf(d, CLICK_RADIUS / 2.0)  # on its body, however tall it is
 		if d < best_distance:
 			best = guid
 			best_distance = d

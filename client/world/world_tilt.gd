@@ -17,6 +17,11 @@ const EYE_GLOBAL := &"world_eye"
 const LEAN_GLOBAL := &"world_lean"
 
 
+## What is [param pixels] over the ground, as a distance in the world.
+static func up(pixels: float) -> Vector2:
+	return Vector2(0.0, -pixels) * UPRIGHT
+
+
 ## Where the camera looks at now, in pixels of the world.
 static func look_from(eye: Vector2) -> void:
 	RenderingServer.global_shader_parameter_set(EYE_GLOBAL, eye)

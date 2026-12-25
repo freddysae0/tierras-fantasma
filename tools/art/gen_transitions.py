@@ -46,6 +46,7 @@ class Pair:
     b_edge: str | None = None  # B next to A on the other sides
     fringe: str | None = None  # blades of A that stick out over B (grass)
     name: str | None = None    # catalog id when it is not "<upper>_<lower>"
+    straight: bool = False     # a floor somebody laid: no ragged edge
 
     @property
     def id(self) -> str:
@@ -85,6 +86,21 @@ PAIRS = [
     Pair("sand", "planks_ship", ["sand.1"], "sand.4", "ship_wood.0"),
     # later
     Pair("breach_ground", "otherworld", ["dirt.0"], "veil.3", "otherworld.0", "otherworld.4", name="breach_otherworld"),
+    # towns and dungeons
+    Pair("carpet", "marble", ["prop_gold.2", "prop_gold.4"], "prop_gold.3", "terrain_marble.1", straight=True),
+    Pair("carpet", "floor_stone", ["prop_gold.2", "prop_gold.4"], "prop_gold.3", "floor_stone.0", straight=True),
+    Pair("carpet", "floor_wood", ["prop_gold.2", "prop_gold.4"], "prop_gold.3", "floor_wood.0", straight=True),
+    Pair("carpet", "flagstone", ["prop_gold.2", "prop_gold.4"], "prop_gold.3", "flagstone.0", straight=True),
+    Pair("parchment", "ink", ["terrain_parchment.0", "terrain_parchment.1"], "terrain_parchment.5", "terrain_ink.0", "terrain_ink.3"),
+    Pair("parchment", "floor_wood", ["terrain_parchment.1"], "terrain_parchment.5", "floor_wood.0"),
+    Pair("flesh", "acid", ["terrain_flesh.0", "terrain_flesh.1"], "terrain_flesh.4", "terrain_acid.1", "terrain_acid.5"),
+    Pair("bone", "cave", ["terrain_bone.1"], "terrain_bone.5", "cave.0"),
+    Pair("bone", "flesh", ["terrain_bone.1"], "terrain_bone.5", "terrain_flesh.0"),
+    Pair("brass", "basalt", ["terrain_brass.0", "terrain_brass.1"], "terrain_brass.5", "basalt.0", straight=True),
+    Pair("marble", "flagstone", ["terrain_marble.1"], "terrain_marble.5", "flagstone.0", straight=True),
+    Pair("marble", "water_shallow", ["terrain_marble.1", "terrain_marble.0"], "terrain_marble.5", "water.1", "water.4", straight=True),
+    Pair("deck", "water_deep", ["terrain_deck.1", "terrain_deck.0"], "terrain_deck.5", "water.0", straight=True),
+    Pair("grass", "marble", ["grass.1"], "grass.3", "terrain_marble.1", fringe="grass.1"),
 ]
 
 
@@ -257,8 +273,8 @@ def main() -> None:
         seed = zlib.crc32(pair.id.encode())
         coarse, fine = PeriodicNoise(seed, 8), PeriodicNoise(seed + 1, 4)
 
-        def noise(x, y):
-            return coarse(x, y) * 0.75 + fine(x, y) * 0.25
+        def noise(x, y, straight=pair.straight):
+            return 0.0 if straight else coarse(x, y) * 0.75 + fine(x, y) * 0.25
 
         a_frames, b_frames = base_frames(pair.upper), base_frames(pair.lower)
         for index in range(16):

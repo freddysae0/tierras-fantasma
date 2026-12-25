@@ -29,11 +29,6 @@ static func art_for(node_type: int, name: String) -> String:
 	return ""
 
 
-## [art id, texture path] of the picture it needs: none, it is drawn by code.
-static func picture_for(_node_type: int, _name: String) -> Array[String]:
-	return ["", ""]
-
-
 func setup(node_type: int, name: String) -> void:
 	if puppet != null:
 		puppet.queue_free()

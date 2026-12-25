@@ -308,9 +308,8 @@ TF_TEST(creatures_ai_pack_enters_combat_together) {
     f.tw.tick();
     Creature& a = f.spawn(1, 0, 0, 5);
     Creature& b = f.spawn(1, 30, 0, 5);  // far, but same pack
-    f.state(a).pack_id = 7;
-    f.state(b).pack_id = 7;
-    f.state(b).asleep = false;
+    f.service().join_pack(a, {false, 0, 7});
+    f.service().join_pack(b, {false, 0, 7});
     auto client = f.tw.connect();
     Player& player = add_player(f, client, 0, 20, 5);
     f.tw.world().events().publish(DamageDealt{player.guid(), a.guid(), 5, DamageSchool::physical, 0, false});

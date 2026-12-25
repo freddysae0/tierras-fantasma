@@ -23,7 +23,7 @@ namespace tf::s08::test {
 
 class FakeStats final : public IUnitStats {
 public:
-    struct Unit { std::uint32_t health = 100, max = 100; std::uint8_t rank = 0, level = 0; };
+    struct Unit { std::uint32_t health = 100, max = 100; std::uint8_t rank = 0, level = 0; float health_mod = 1.0f; };
     std::unordered_map<std::uint64_t, Unit> units;
     int init_calls = 0;
 
@@ -51,11 +51,12 @@ public:
     std::uint32_t stat(const Entity&, Stat) const override { return 0; }
     std::uint32_t armor(const Entity&) const override { return 0; }
     void recalculate(Entity&) override {}
-    void init_creature(Creature& creature, std::uint8_t level, std::uint8_t rank, const CreatureStatMods&) override {
+    void init_creature(Creature& creature, std::uint8_t level, std::uint8_t rank, const CreatureStatMods& mods) override {
         ++init_calls;
         auto& x = unit(creature);
         x.rank = rank;
         x.level = level;
+        x.health_mod = mods.health_mod;
         x.max = 100u * (rank == 1 ? 3u : 1u);
         x.health = x.max;
     }
@@ -69,7 +70,12 @@ public:
     bool allow_attack = true;     // can_attack
     bool allow_ranged = false;    // start_attack(ranged = true)
 
-    std::uint32_t deal_damage(Entity&, Entity&, std::uint32_t amount, DamageSchool, std::uint32_t, bool, bool) override {
+    struct Hit { ObjectGuid attacker, victim; std::uint32_t amount; DamageSchool school; std::uint32_t spell_id; };
+    std::vector<Hit> hits;  // what deal_damage was asked to do; nobody loses health
+
+    std::uint32_t deal_damage(Entity& attacker, Entity& victim, std::uint32_t amount, DamageSchool school,
+                              std::uint32_t spell_id, bool, bool) override {
+        hits.push_back({attacker.guid(), victim.guid(), amount, school, spell_id});
         return amount;
     }
     std::uint32_t heal(Entity&, Entity&, std::uint32_t amount, std::uint32_t) override { return amount; }
@@ -77,6 +83,13 @@ public:
     bool can_attack(const Entity&, const Entity&) const override { return allow_attack; }
     void add_threat(Entity& creature, const Entity& source, float amount) override {
         threat[creature.guid().raw][source.guid().raw] += amount;
+    }
+    std::vector<ObjectGuid> threat_list(const Entity& creature) const override {
+        std::vector<ObjectGuid> out;
+        if (auto it = threat.find(creature.guid().raw); it != threat.end()) {
+            for (const auto& [source, amount] : it->second) out.push_back(ObjectGuid{source});
+        }
+        return out;
     }
     ObjectGuid top_threat(const Entity& creature) const override {
         auto it = threat.find(creature.guid().raw);
@@ -122,6 +135,7 @@ public:
     std::vector<PointOfInterest> pois;
     std::uint8_t region_level = 0;  // 0 = no region info
     std::uint64_t world_seed = 42;
+    std::map<std::string, Position> marks;  // "place/mark"
 
     TerrainInfo at(std::uint32_t, float x, float y) const override {
         TerrainInfo info;
@@ -131,6 +145,10 @@ public:
     }
     bool is_walkable(std::uint32_t, float x, float y) const override { return !blocked(x, y); }
     bool is_dry_land(std::uint32_t, float x, float y) const override { return !blocked(x, y) && !water(x, y); }
+    std::optional<Position> mark(std::string_view place, std::string_view mark, std::uint32_t) const override {
+        auto it = marks.find(std::string(place) + "/" + std::string(mark));
+        return it == marks.end() ? std::nullopt : std::optional(it->second);
+    }
     std::uint64_t seed(std::uint32_t) const override { return world_seed; }
     std::vector<PointOfInterest> points_of_interest(std::uint32_t, PoiKind kind) const override {
         std::vector<PointOfInterest> out;

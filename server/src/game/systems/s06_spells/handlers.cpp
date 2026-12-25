@@ -300,7 +300,7 @@ void Spells::subscribe_events() {
         if (std::hypot(e.to.x - e.from.x, e.to.y - e.from.y) < kMovedEpsilon && e.to.map_id == e.from.map_id) return;
         Entity* unit = world_.find_entity(e.entity);
         if (!unit) return;
-        if (auto* cast = unit->get<CastState>(); cast && cast->casting) {
+        if (auto* cast = unit->get<CastState>(); cast && cast->casting && !e.carried) {
             const SpellTemplate& spell = *cast->casting->spell;
             if ((spell.interrupt_flags & interrupt_on_move) && !spell.has(attr_cast_while_moving) && !(control_flags(*unit) & control_feared))
                 fail_cast(*unit, SpellFailReason::SPELL_FAILED_MOVED, true);

@@ -25,6 +25,9 @@ struct MoveInputs : Component {
     std::uint64_t window_start_ms = 0;
     std::uint32_t accepted_in_window = 0;
     std::uint32_t idle_ticks = 0;        // ticks in a row without an input
+    std::uint32_t last_applied = 0;
+    // Carried (IMovement::carry) without an input to answer: the client has to be told.
+    enum class Carried : std::uint8_t { no, now, before } carried = Carried::no;
 };
 
 // Server-side speed in tiles per second, set through IMovement::set_speed.

@@ -11,19 +11,42 @@
 #include "game/core/contracts/s08_creatures.hpp"
 #include "game/core/contracts/s22_terrain.hpp"
 #include "game/core/game_events.hpp"
+#include "game/systems/s08_creatures/boss_script.hpp"
 
 #include <nlohmann/json.hpp>
 
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
 
+namespace tf {
+class ContentStore;
+}
+
 namespace tf::s08 {
 
 enum class AiType : std::uint8_t { passive, defensive, aggressive };
-enum class MovementType : std::uint8_t { idle, wander };
+enum class MovementType : std::uint8_t { idle, wander, patrol };  // patrol: only from its spawn
+
+// A spell that a creature casts while it fights (creature_template.spells).
+struct CreatureSpell {
+    std::uint32_t spell_id = 0;
+    std::uint32_t cooldown_ms = 0;        // 0 = once per fight
+    std::uint32_t initial_ms = 0;         // nothing of it before
+    SpellTarget target = SpellTarget::victim;
+    std::uint8_t below_health_pct = 100;  // only with less health than this (100 = always)
+    std::string phase;                    // only in this phase of its script ("" = always)
+};
+
+// What the AI knows about a spell of 06.
+struct SpellFacts {
+    float range = 0.0f;   // 0 = no limit known
+    float radius = 0.0f;  // of a blast that hurts around its caster
+    bool on_enemy = false, on_self = false;
+};
 
 // One row of creature_template: the public part (CreatureInfo, what other
 // systems read) plus what only the AI and the spawner use.
@@ -45,6 +68,12 @@ struct CreatureTemplate {
     bool regen_health = true;
     std::uint32_t respawn_secs_override = 0;
     std::uint32_t vendor_entry = 0, trainer_id = 0;
+    std::vector<CreatureSpell> spells;            // the first one that is ready goes first
+    bool casts_from_afar = false;                 // preferred_range and spells for it: it fights from there
+    bool keep_distance = false;                   // steps back from whoever comes too close
+    bool stationary = false;                      // never leaves its place
+    std::string script_key;                       // s08_creatures/scripts/<key>.json
+    std::shared_ptr<const BossScript> script;
 
     bool is_guard() const { return has_extra_flag(info, CreatureFlagExtra::guard); }
     CreatureFactionCode faction_code() const { return static_cast<CreatureFactionCode>(info.template_faction); }
@@ -79,14 +108,32 @@ struct ServiceOption {
     GossipOption option;
 };
 
-// Where a spawn is anchored: every point of interest of a kind (optionally of
-// one faction, at most max_anchors of them), or one fixed point of a map.
+// Where a spawn is anchored, one of:
+//   place  one named place ("city_human"), at one of its marks if `mark` is set;
+//   poi    every point of interest of a kind (optionally of one faction, at most
+//          max_anchors of them), at that mark of each one if `mark` is set;
+//   zone   every region of a zone (17), or only `regions` (rules);
+//   point  one fixed point of a map.
 struct SpawnAnchor {
+    std::string place, mark;
+    std::uint32_t zone = 0;
+    std::vector<std::uint32_t> regions;  // empty = all the regions of the zone
     std::optional<PoiKind> poi;
     std::optional<Faction> faction;
     std::uint32_t max_anchors = 0;  // 0 = all
     std::uint32_t map_id = 0;
     float x = 0.0f, y = 0.0f;
+};
+
+// `patrol` of a fixed spawn, as written: the marks are looked up on the map later.
+struct PatrolPlan {
+    struct Point {
+        std::string mark, place;     // a mark of a place (22); no place = the one of the anchor
+        float dx = 0.0f, dy = 0.0f;  // or this far from the anchor
+        std::uint32_t wait_ms = 0;
+    };
+    std::vector<Point> points;
+    bool loop = true;                // false = back the way it came
 };
 
 struct FixedSpawn {  // creature_spawn_fixed
@@ -95,6 +142,7 @@ struct FixedSpawn {  // creature_spawn_fixed
     SpawnAnchor anchor;
     float dx = 0.0f, dy = 0.0f;
     std::uint32_t respawn_secs = 0;
+    PatrolPlan patrol;
 };
 
 struct WeightedEntry { std::uint32_t entry = 0; std::uint32_t weight = 1; };
@@ -105,6 +153,7 @@ struct SpawnRule {  // creature_spawn_rule
     SpawnAnchor anchor;
     float min_distance = 0.0f, radius = 10.0f;
     std::uint32_t count_min = 1, count_max = 1;
+    float density = 0.0f;  // zone anchors: groups per 10 000 tiles, instead of count
     std::uint32_t pack_min = 1, pack_max = 1;
     float pack_spread = 2.0f;
     std::int32_t level_offset = 0;
@@ -120,7 +169,12 @@ struct ContentFiles {
     nlohmann::json gossip;     // gossip_menus.json
     nlohmann::json spawns;     // creature_spawns.json
     nlohmann::json trainers;   // s06_spells/trainers.json: only to check trainer_id (R1)
+    std::vector<nlohmann::json> spells = {};             // s06_spells/spells/*.json
+    std::map<std::string, nlohmann::json> scripts = {};  // scripts/<key>.json
 };
+
+// Reads them all; false if one is missing or is not JSON (see content.errors()).
+bool read_content_files(ContentStore& content, ContentFiles& files);
 
 class CreatureData {
 public:
@@ -136,6 +190,9 @@ public:
     const std::string& default_text_key() const { return default_text_key_; }
     const std::vector<ServiceOption>& service_options() const { return service_options_; }
 
+    const SpellFacts* spell_facts(std::uint32_t spell_id) const;
+    std::size_t script_count() const { return scripts_.size(); }
+
     const std::vector<FixedSpawn>& fixed_spawns() const { return fixed_; }
     const std::vector<SpawnRule>& rules() const { return rules_; }
 
@@ -144,6 +201,11 @@ public:
 
 private:
     void check_trainers(const nlohmann::json& data, std::vector<std::string>& errors) const;
+    // creature_abilities.cpp
+    void load_spell_facts(const std::vector<nlohmann::json>& files);
+    void load_scripts(const std::map<std::string, nlohmann::json>& files, std::vector<std::string>& errors);
+    static void read_abilities(const nlohmann::json& row, CreatureTemplate& t, const std::string& at, std::vector<std::string>& errors);
+    static void read_patrol(const nlohmann::json& row, PatrolPlan& plan, std::string& problem);
     bool load_templates(const nlohmann::json& data, std::vector<std::string>& errors);
     bool load_ranks(const nlohmann::json& data, std::vector<std::string>& errors);
     bool load_damage(const nlohmann::json& data, std::vector<std::string>& errors);
@@ -158,6 +220,8 @@ private:
     std::vector<ServiceOption> service_options_;
     std::vector<FixedSpawn> fixed_;
     std::vector<SpawnRule> rules_;
+    std::map<std::uint32_t, SpellFacts> spell_facts_;
+    std::map<std::string, std::shared_ptr<const BossScript>> scripts_;
 };
 
 // Text codes of the data files -> values (nullopt if unknown).

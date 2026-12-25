@@ -13,6 +13,8 @@ var still := false:
 	set(on):
 		still = on
 		set_process(not on)
+## Whether there is ground and body enough for a shadow.
+var cast := true
 var _mesh: ArrayMesh
 
 
@@ -40,7 +42,7 @@ func _process(_delta: float) -> void:
 	if not is_instance_valid(owner_node):
 		queue_free()
 		return
-	visible = owner_node.is_visible_in_tree()
+	visible = cast and owner_node.is_visible_in_tree()
 	position = owner_node.position
 
 

@@ -20,5 +20,10 @@ Creatures.GossipCloseRange = 6
 # Los puntos de aparición no dependen de ella: salen de la semilla del mundo.
 Creatures.Seed = 1347
 
+# Camino alrededor de los obstáculos (R10): casillas que mira cada búsqueda
+# y las que se miran como mucho en un tick entre todas (R24).
+Creatures.PathMaxNodes = 1024
+Creatures.PathNodesPerTick = 6000
+
 # Mapa cuyos puntos de interés (22) anclan las apariciones.
 Creatures.WorldMap = 0

@@ -146,11 +146,22 @@ private:
             if (++inputs->idle_ticks >= limits_.idle_ticks && visibility_->is_moving(player)) {
                 visibility_->move_by_input(player, player.position, false);
             }
+            // Pushed while it stands still: nothing else would tell its client.
+            // The last one is reliable, or a lost packet would leave it elsewhere.
+            using Carried = movement::MoveInputs::Carried;
+            if (inputs->carried != Carried::no) {
+                const bool last = inputs->carried == Carried::before;
+                world.send_to(player, movement::make_move_ack(inputs->last_applied, player.position, visibility_->speed(player),
+                                                              last ? kReliableChannel : kUnreliableChannel));
+                inputs->carried = last ? Carried::no : Carried::before;
+            }
             return;
         }
         inputs->idle_ticks = 0;
         const movement::MoveInput input = inputs->queue.front();
         inputs->queue.pop_front();
+        inputs->last_applied = input.sequence;
+        inputs->carried = movement::MoveInputs::Carried::no;  // its answer says where it is
 
         const ITerrain* terrain = world.services().get<ITerrain>();
         const auto map_id = player.position.map_id;

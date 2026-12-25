@@ -35,8 +35,7 @@ func run() -> void:
 	_plan_details()
 	var paths := {}
 	for o in objects:
-		var path := WorldObjectView.texture_path(o["kind"])
-		if path != "":
+		for path in WorldObjectView.texture_paths(o["kind"]):
 			paths[path] = true
 	if not cancelled:
 		_art.ask(paths.keys())

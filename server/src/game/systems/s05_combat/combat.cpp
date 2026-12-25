@@ -155,6 +155,14 @@ ObjectGuid Combat::tapped_by(const Entity& creature) const {
     return state ? state->tapped_by : ObjectGuid{};
 }
 
+std::vector<ObjectGuid> Combat::threat_list(const Entity& creature) const {
+    std::vector<ObjectGuid> out;
+    if (const auto* state = creature.get<CombatState>()) {
+        for (const auto& entry : state->threat) out.push_back(entry.source);
+    }
+    return out;
+}
+
 float Combat::threat(const Entity& creature, ObjectGuid source) const {
     const auto* state = creature.get<CombatState>();
     if (!state) return 0.0f;
@@ -343,6 +351,11 @@ std::uint32_t Combat::apply_damage(Entity& attacker, Entity& victim, std::uint32
         }
         if (auto* death = world_.services().get<IDeath>(); death && is_player(attacker)) {
             scaled *= death->damage_done_multiplier(static_cast<const Player&>(attacker));
+        }
+        // 08: group size, enrage and the shield of a boss (melee swings carry theirs in attack_info).
+        if (const auto* creatures = world_.services().get<ICreatures>()) {
+            if (is_creature(attacker) && spell_id != 0) scaled *= creatures->spell_damage_multiplier(static_cast<const Creature&>(attacker));
+            if (is_creature(victim)) scaled *= creatures->damage_taken_multiplier(static_cast<const Creature&>(victim));
         }
         amount = static_cast<std::uint32_t>(std::max(0.0, std::floor(scaled)));
         if (auto* spells = world_.services().get<ISpells>()) amount = spells->absorb_damage(victim, amount, school);

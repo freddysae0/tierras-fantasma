@@ -96,6 +96,7 @@ public:
     void grant(Player& player, const std::vector<LootItem>& items, std::uint64_t money) override;
     bool is_lootable_by(ObjectGuid corpse, const Player& player) const override;
     std::size_t pending_count(const Player& player) const override;
+    bool can_drop(std::uint32_t loot_table_id, std::uint32_t item_id) const override { return tables_.contains(loot_table_id, item_id); }
 
     // --- events and ticks ---
     void on_creature_killed(const CreatureKilled& event);

@@ -146,14 +146,14 @@ TF_TEST(zones_zone_change_publishes_event_sends_packet_and_discovers_once) {
         auto b = body(*changed);
         TF_CHECK_EQ(b.read_u32().value_or(0), 20u);
         TF_CHECK_EQ(b.read_string().value_or(""), std::string("Marcas del Concilio"));
-        TF_CHECK_EQ(b.read_u8().value_or(0), 10);
-        TF_CHECK_EQ(b.read_u8().value_or(0), 30);
+        TF_CHECK_EQ(b.read_u8().value_or(0), 9);
+        TF_CHECK_EQ(b.read_u8().value_or(0), 18);
         TF_CHECK_EQ(b.read_u8().value_or(9), 1);  // owner: Sello
     }
     TF_CHECK_EQ(discoveries.size(), 2u);
     TF_CHECK_EQ(discoveries[1].region_id, 20u);
     TF_CHECK(client.expect(Opcode::SMSG_EXPLORATION).has_value());
-    TF_CHECK_EQ(discoveries[1].region_level, 20);  // middle of 10-30
+    TF_CHECK_EQ(discoveries[1].region_level, 13);  // middle of 9-18
     TF_CHECK(zw.zones().region_discovered(p, 20));
     TF_CHECK(!zw.zones().region_discovered(p, 30));
 

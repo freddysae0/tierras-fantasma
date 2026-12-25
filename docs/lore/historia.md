@@ -47,6 +47,13 @@ Violante se queda en la costura. Blanca es quien firma por los no muertos.
 | **El Prior del Raspador** | Último maestro del Scriptorium. Cree que borrar es un acto de piedad | Scriptorium Sumergido, y después a través de los suyos |
 | **La Muerte** | No es una enemiga. Está agobiada: le faltan nombres en la lista | La Danza Macabra |
 
+### Detalles que ya están en las misiones
+- **Áed**, hermano de Eithne, raspó Hy-Brasil para el Scriptorium. Es el nombre que ella calla, y a quien busca en el baile de Mag Mell.
+- **Teresa** se apuntó a sí misma en la lista de muertos de Burgos. De eso hace cinco años.
+- La marca del **Scriptorium** es una cuchilla en media luna. Sus hermanos raspadores ("El Hermano Martillo", "El Hermano Cuchilla") llegan a todas partes.
+- Los **trolls** de los Bosques de Piedra se hicieron piedra para guardar los nombres de Buss.
+- El tributo de **Antilia** se cobra en nombres.
+
 ## Qué se sabe y cuándo
 
 | Nivel | Sello | Velo | Mazmorra | Lo que se descubre |

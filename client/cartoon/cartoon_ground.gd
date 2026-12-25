@@ -27,10 +27,13 @@ const SHORE_MARGIN := 0.16
 const EDGE_WOBBLE := 0.1
 const SHORE_ROUNDING := 0.4
 const PALETTE_ROWS := 3
+const SOLID := 0xff << 24  # the last byte of a texel: it takes the light from what is next to it
 
 static var _cards := {}
 static var _palette: Image
 static var _corner_texels := PackedByteArray()  # 4 bytes per terrain id
+static var _foundation := -1
+static var _void := -1
 
 var material := ShaderMaterial.new()
 var detail_material := ShaderMaterial.new()
@@ -98,10 +101,14 @@ static func _texels() -> PackedByteArray:
 		texels.resize(256 * 4)
 		for id: int in TerrainData.ids():
 			var kind: int = look(id)["kind"]
+			if TerrainData.code(id) == "foundation":
+				_foundation = id
+			elif kind == Kind.VOID:
+				_void = id
 			texels[id * 4] = id
 			texels[id * 4 + 1] = 255 if kind == Kind.WALL else 0
 			texels[id * 4 + 2] = 255 if kind == Kind.WATER else 0
-			texels[id * 4 + 3] = 255 if kind == Kind.WALL or TerrainData.code(id) == "foundation" else 0
+			texels[id * 4 + 3] = 255 if kind == Kind.WALL or id == _foundation else 0
 		_corner_texels = texels
 	return _corner_texels
 
@@ -115,11 +122,60 @@ static func prepare() -> void:
 ## The picture of the corners of a chunk (65 × 65), from any thread.
 static func corners_image(corners: PackedByteArray) -> Image:
 	var texels := _texels().to_int32_array()
+	var ground := ground_of(corners)
 	var pixels := PackedInt32Array()
 	pixels.resize(corners.size())
 	for i in corners.size():
-		pixels[i] = texels[corners[i]]
+		pixels[i] = texels[ground[i]] | (texels[corners[i]] & SOLID)
 	return Image.create_from_data(TerrainData.CORNERS, TerrainData.CORNERS, false, Image.FORMAT_RGBA8, pixels.to_byte_array())
+
+
+## The corners of a chunk with the ground that there is under its buildings:
+## the nearest one (the void, only if there is no other). "foundation" is only
+## what the server puts there so that nobody walks: no border around a house.
+## The same array if there are none, which is nearly always.
+static func ground_of(corners: PackedByteArray) -> PackedByteArray:
+	var texels := _texels()
+	var pending := {}
+	var at := corners.find(_foundation)
+	while at != -1:
+		pending[at] = true
+		at = corners.find(_foundation, at + 1)
+	if pending.is_empty():
+		return corners
+	var ground := corners.duplicate()
+	var queue: Array[int] = []  # it spreads from its edge
+	var from_void: Array[int] = []
+	for i: int in pending:
+		for n in _neighbours(i):
+			if not pending.has(n) and texels[ground[n] * 4 + 1] == 0:  # a wall is no ground
+				(from_void if ground[n] == _void else queue).append(n)
+	var next := 0
+	while next < queue.size() or not from_void.is_empty():
+		if next == queue.size():
+			queue.append_array(from_void)
+			from_void.clear()
+		var i := queue[next]
+		next += 1
+		for n in _neighbours(i):
+			if pending.erase(n):
+				ground[n] = ground[i]
+				queue.append(n)
+	return ground
+
+
+static func _neighbours(i: int) -> Array[int]:
+	var side := TerrainData.CORNERS
+	var found: Array[int] = []
+	if i + side < side * side:
+		found.append(i + side)
+	if i % side > 0:
+		found.append(i - 1)
+	if i % side < side - 1:
+		found.append(i + 1)
+	if i >= side:
+		found.append(i - side)
+	return found
 
 
 ## Puts a chunk in the picture of the world. Its last row and column are the

@@ -231,60 +231,43 @@ func _costs(attempt: Callable) -> Array[float]:
 	return fastest
 
 
-## A frame creates one texture, or puts art on until the budget is spent, which
-## can end with one more person (the next test): that is the longest one.
+## A frame puts art on until the budget is spent, which can end with one more
+## person: that is the longest one.
 func test_no_step_of_showing_entities_takes_more_than_8_ms() -> void:
-	var textures := {}  # number of step -> true
 	var costs: Array[float] = await _costs(func(time: Callable) -> void:
 		var view := _group()
-		var step := 0
 		for e: EntityView in view.views.values():
-			while not view._textures.prepare(e.art_paths()):
-				while view._textures._task != -1 and not WorkerThreadPool.is_task_completed(view._textures._task):
-					await get_tree().process_frame  # another thread is reading the files
-				time.call(view._textures.collect)
-				textures[step] = true
-				step += 1
 			time.call(e.put_art_on)
-			step += 1
+			time.call((e._preview as Puppet).show_pose)
 		time.call(view.create_entity.bind(WorldSession.creature(500, 0, 5.0, 5.0), false))
 		assert_eq(view.pending_entities(), 1, "everybody gets drawn but the last one")
 		view.free())
-	assert_gt(textures.size(), 12)
-	var texture := 0.0
-	var other := 0.0
-	for i in costs.size():
-		if textures.has(i):
-			texture = maxf(texture, costs[i])
-		else:
-			other = maxf(other, costs[i])
-	gut.p("a texture %.1f ms, a person %.1f ms" % [texture, other])
-	assert_lt(maxf(texture, WorldView.BUILD_BUDGET_MS) + other, STEP_LIMIT_MS)
+	var worst: float = costs.max()
+	gut.p("a person %.1f ms" % worst)
+	assert_lt(WorldView.BUILD_BUDGET_MS + worst, STEP_LIMIT_MS)
 
 
-func test_a_frame_creates_one_texture_and_nothing_once_the_budget_is_spent() -> void:
+func test_nothing_is_put_on_once_the_budget_is_spent() -> void:
 	var view := _group()
+	var waiting := view.pending_entities()
+	assert_gt(waiting, 0)
+	view._put_art_on(Time.get_ticks_usec() - 1)
+	assert_eq(view.pending_entities(), waiting, "nothing without time left")
 	var until := Time.get_ticks_msec() + 20000
 	while view.pending_entities() > 0 and Time.get_ticks_msec() < until:
 		await get_tree().process_frame
-		var waiting := view.pending_entities()
-		var created: int = view._textures._loaded.size()
-		view._put_art_on(Time.get_ticks_usec() - 1)
-		assert_eq(view.pending_entities(), waiting, "nothing without time left")
 		view._process(0.0)
-		assert_lte(view._textures._loaded.size(), created + 1, "one texture")
 	for e: EntityView in view.views.values():
-		assert_gt(e._preview._layers.size(), 0, "everybody gets drawn")
+		assert_true(e.has_art(), "everybody gets drawn")
 	view.free()
 
 
-## If a frame created three textures, the test above would fail.
+## If a frame did much more work, the test above would fail.
 func test_the_measure_notices_when_the_work_grows() -> void:
-	var paths := LpcCharacter.texture_paths(1, {}).slice(0, 3)
 	var costs: Array[float] = await _costs(func(time: Callable) -> void:
 		time.call(func() -> void:
-			for path in paths:
-				ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE)))
+			for i in 8:
+				_yardstick()))
 	assert_gt(costs[0], STEP_LIMIT_MS)
 
 

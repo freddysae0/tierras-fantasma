@@ -33,6 +33,8 @@
     { "id": 9050, "starter_npc": 9101, "ender_npc": 9101, "objectives": [{ "type": "kill", "target": 9999 }] },
     { "id": 9051, "starter_npc": 9101, "ender_npc": 9101, "prev_quest_id": 9052, "objectives": [{ "type": "kill", "target": 9201 }] },
     { "id": 9052, "starter_npc": 9101, "ender_npc": 9101, "prev_quest_id": 9051, "objectives": [{ "type": "kill", "target": 9201 }] },
-    { "id": 9053, "starter_npc": 9101, "ender_npc": 9101, "objectives": [{ "type": "kill", "target": 9201, "count": 0 }] }
+    { "id": 9053, "starter_npc": 9101, "ender_npc": 9101, "objectives": [{ "type": "kill", "target": 9201, "count": 0 }] },
+    { "id": 9060, "starter_npc": 9101, "ender_npc": 9101, "objectives": [{ "type": "explore", "place": "town_test" }] },
+    { "id": 9061, "starter_npc": 9101, "ender_npc": 9101, "objectives": [{ "type": "explore", "place": "town_nowhere" }] }
   ]
 }

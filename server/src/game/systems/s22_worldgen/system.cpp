@@ -96,22 +96,12 @@ private:
         const Config& config = world.config();
         std::filesystem::path shared = config.get_string("Worldgen.SharedDataDir", "");
         if (shared.empty()) shared = TF_SHARED_DATA_DIR;
-        auto terrain = read_json_file(shared / "terrain.json", error);
-        if (!terrain) return nullptr;
-        auto objects = read_json_file(shared / "world_objects.json", error);
-        if (!objects) return nullptr;
-        auto characters = read_json_file(shared / "characters.json", error);
-        if (!characters) return nullptr;
-        auto settings = world.content().load("s22_worldgen/worldgen.json");
-        if (!settings) {
-            error = "cannot load s22_worldgen/worldgen.json";
-            return nullptr;
-        }
-        auto data = load_worldgen_data(*terrain, *objects, *characters, *settings, error);
-        if (!data) return nullptr;
-        data->settings.seed = static_cast<std::uint64_t>(config.get_int("Worldgen.Seed", 1347));
-        data->settings.map_chunks = static_cast<int>(std::clamp<std::int64_t>(config.get_int("Worldgen.MapChunks", 64), 4, 1024));
-        return std::make_unique<WorldGenerator>(std::move(*data));
+        auto sources = load_world_sources(shared, world.content().root(), error);
+        if (!sources) return nullptr;
+        auto& data = sources->data;
+        data.settings.seed = static_cast<std::uint64_t>(config.get_int("Worldgen.Seed", 1347));
+        data.settings.map_chunks = static_cast<int>(std::clamp<std::int64_t>(config.get_int("Worldgen.MapChunks", 64), 4, 1024));
+        return std::make_unique<WorldGenerator>(std::move(data), std::move(sources->places));
     }
 
     bool in_radius(const Player& player, std::int32_t cx, std::int32_t cy) const {
