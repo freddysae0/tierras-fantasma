@@ -6,6 +6,7 @@
 #include "game/core/contracts/s03_stats.hpp"
 #include "game/core/contracts/s06_spells.hpp"
 #include "game/core/contracts/s07_death.hpp"
+#include "game/core/contracts/s15_social.hpp"
 #include "game/core/contracts/s08_creatures.hpp"
 #include "game/core/contracts/s09_items.hpp"
 #include "game/core/contracts/s10_inventory.hpp"
@@ -438,6 +439,16 @@ std::uint32_t Combat::heal(Entity& healer, Entity& target, std::uint32_t amount,
     return applied;
 }
 
+namespace {
+
+void forget_tap(CombatState& state) {
+    state.tapped_by = {};
+    state.tapped_group = 0;
+    state.tapped_members.clear();
+}
+
+}  // namespace
+
 void Combat::handle_kill(Entity& killer, Entity& victim) {
     const ObjectGuid victim_guid = victim.guid();
     if (is_player(victim)) {
@@ -455,17 +466,21 @@ void Combat::handle_kill(Entity& killer, Entity& victim) {
 
     auto& creature = static_cast<Creature&>(victim);
     metrics().increment("combat.kills.creature");
-    ObjectGuid tapped;
-    if (const auto* state = creature.get<CombatState>()) tapped = state->tapped_by;
+    CreatureKilled event{victim_guid, creature.entry, creature.level, killer.guid(), {}};
+    if (const auto* state = creature.get<CombatState>()) {
+        event.tapped_by = state->tapped_by;
+        event.tapped_group = state->tapped_group;
+        event.tapped_members = state->tapped_members;
+    }
     unit_died(victim);
     if (auto* state = creature.get<CombatState>()) {
         state->threat.clear();
         state->threat_target = {};
-        state->tapped_by = {};
+        forget_tap(*state);
     }
     active_.erase(victim_guid);
     // Last: 08 reacts (corpse or despawn) and the creature may be gone afterwards.
-    world_.events().publish(CreatureKilled{victim_guid, creature.entry, creature.level, killer.guid(), tapped});
+    world_.events().publish(event);
 }
 
 void Combat::unit_died(Entity& unit) {
@@ -534,7 +549,12 @@ void Combat::choose_threat_target(Entity& creature, CombatState& state) {
 void Combat::claim_tap(Entity& creature, const Entity& source) {
     if (!is_creature(creature) || !is_player(source) || is_evading(creature)) return;
     auto& state = creature.get_or_add<CombatState>();
-    if (state.tapped_by.empty()) state.tapped_by = source.guid();
+    if (!state.tapped_by.empty()) return;
+    state.tapped_by = source.guid();
+    if (const auto* social = world_.services().get<ISocial>()) {
+        state.tapped_group = social->group_id(static_cast<const Player&>(source));
+        if (state.tapped_group != 0) state.tapped_members = social->group_members(state.tapped_group);
+    }
 }
 
 void Combat::clear_threat(Entity& creature) {
@@ -542,7 +562,7 @@ void Combat::clear_threat(Entity& creature) {
     if (!state) return;
     state->threat.clear();
     state->threat_target = {};
-    state->tapped_by = {};  // R18: evading wipes the loot rights
+    forget_tap(*state);  // R18: evading wipes the loot rights
 }
 
 void Combat::remove_threat(Entity& creature, ObjectGuid source) {
@@ -604,21 +624,13 @@ void Combat::mark_hostile(Entity& unit) {
 void Combat::enter_combat(Entity& unit, CombatState& state) {
     state.in_combat = true;
     world_.events().publish(EnteredCombat{unit.guid()});
-    if (is_player(unit)) {
-        Packet packet{Opcode::SMSG_COMBAT_STATE, {}};
-        packet.payload.write_u8(1);
-        world_.send_to(static_cast<Player&>(unit), std::move(packet));
-    }
+    if (is_player(unit)) send_combat_state(static_cast<Player&>(unit), true);
 }
 
 void Combat::leave_combat(Entity& unit, CombatState& state) {
     state.in_combat = false;
     world_.events().publish(LeftCombat{unit.guid()});
-    if (is_player(unit)) {
-        Packet packet{Opcode::SMSG_COMBAT_STATE, {}};
-        packet.payload.write_u8(0);
-        world_.send_to(static_cast<Player&>(unit), std::move(packet));
-    }
+    if (is_player(unit)) send_combat_state(static_cast<Player&>(unit), false);
 }
 
 void Combat::update() {
@@ -654,6 +666,17 @@ void Combat::update() {
         }
         if (!state->in_combat && state->victim.empty() && state->threat.empty()) active_.erase(guid);
     }
+}
+
+void Combat::entered_world(ObjectGuid guid) {
+    const Player* player = world_.find_player(guid);
+    if (player && in_combat(*player)) send_combat_state(*player, true);
+}
+
+void Combat::send_combat_state(const Player& player, bool in_combat) {
+    Packet packet{Opcode::SMSG_COMBAT_STATE, {}};
+    packet.payload.write_u8(in_combat ? 1 : 0);
+    world_.send_to(player, std::move(packet));
 }
 
 void Combat::forget(ObjectGuid unit) {

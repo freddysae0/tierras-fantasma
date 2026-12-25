@@ -117,7 +117,7 @@ R41. "Salir del juego" es lo mismo que R40 seguido del cierre de la conexión po
 
 **Desconexión y reconexión**
 R42. Si la conexión se corta con el personaje en el mundo, este se queda 20 segundos (configurable) quieto y en el mundo, o 0 segundos si estaba en zona de descanso y fuera de combate. Mientras siga en combate, el plazo no termina, con un máximo de 60 segundos.
-R43. Si en ese plazo llega `CMSG_AUTH_RECONNECT` válido de la misma cuenta (ver [`01-cuentas-y-acceso.md`](01-cuentas-y-acceso.md), R28), la sesión nueva recupera el mismo personaje sin recargarlo de la base de datos y recibe de nuevo `SMSG_LOGIN_VERIFY_WORLD` y el estado de alrededor.
+R43. Si en ese plazo llega `CMSG_AUTH_RECONNECT` válido de la misma cuenta (ver [`01-cuentas-y-acceso.md`](01-cuentas-y-acceso.md), R28), la sesión nueva recupera el mismo personaje sin recargarlo de la base de datos y recibe de nuevo `SMSG_LOGIN_VERIFY_WORLD` y el estado de alrededor. El programa que vuelve no sabe nada: `PlayerEnteredWorld` lleva `same_body` y cada sistema olvida lo que ya había enviado (trozos del mapa, respuestas de inventario, oferta de mazmorra), sin contar ese tiempo como descanso ni avisar otra vez a amigos y hermandad.
 R44. Pasado el plazo, el personaje se guarda y sale del mundo como en R40. Si la reconexión llega después, entra a la selección de personaje con el último personaje preseleccionado.
 R45. Si en el mundo no llega nada del cliente (ni un `CMSG_PING`) en 60 segundos, el servidor da la conexión por cortada y aplica R42.
 R46. Un personaje inactivo 30 minutos en el mundo (sin intenciones de movimiento ni acciones) sale solo con el mismo flujo que R38-R40 (configurable).
@@ -313,8 +313,9 @@ Código en `server/src/game/systems/s02_characters/` y documento ODD en [`odd/ta
 - **Nombres:** tres letras iguales seguidas se miran en minúsculas con tildes, como el simulador del cliente.
 - **Paquete de creación** truncado o con campos de más: la sesión se cierra con `PROTOCOL_ERROR`. Un índice de aspecto fuera de rango responde `CHAR_CREATE_INVALID_APPEARANCE`.
 - **Un personaje por cuenta:** si la cuenta ya está en el mundo desde otra conexión, esa se cierra con `DUPLICATE_LOGIN`, su personaje se guarda y la carga nueva empieza al terminar el guardado.
+- **Corte de la conexión (R42):** en combate, el personaje se queda 20 s en el mundo (`Characters.CutStaySeconds`) y se le puede matar; fuera de combate sale al momento. Si en ese plazo la cuenta entra con él (`CMSG_PLAYER_LOGIN`), recupera el mismo cuerpo sin recargarlo; con otro personaje recibe `LOGIN_ERROR` hasta que salga. Quedan fuera los 20 s sin combate y la prórroga hasta 60 s.
 - **Los guids** del protocolo son `ObjectGuid` completos (tipo en los 8 bits altos).
-- **Fuera de la v0.1:** recuperar y renombrar (sin opcode todavía), reconexión y permanencia de 20 s tras un corte (R42-R45: al desconectar sale al momento), salida e inactividad (R4, R46), baneo de personaje, reintentos del guardado (R50), `auth.realm_characters` (R16, R24), salida instantánea por permiso (R37), `LOGOUT_BUSY` y los rechazos de borrado por orden o batalla (faltan contratos de 11, 15 y 18).
+- **Fuera de la v0.1:** recuperar y renombrar (sin opcode todavía), la reconexión con `CMSG_AUTH_RECONNECT` (R43), salida e inactividad (R4, R46), baneo de personaje, reintentos del guardado (R50), `auth.realm_characters` (R16, R24), salida instantánea por permiso (R37), `LOGOUT_BUSY` y los rechazos de borrado por orden o batalla (faltan contratos de 11, 15 y 18).
 
 ## Preguntas abiertas
 1. **Las dos facciones en la misma cuenta:** propongo permitirlo (no hay PvP en tiempo real). Pero un jugador con personajes en los dos bandos puede pasar información de un lado a otro antes de la campana. ¿Lo permitimos, o una cuenta = una facción por reino, como en los reinos PvP de WoW?

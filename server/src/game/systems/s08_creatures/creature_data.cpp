@@ -98,7 +98,8 @@ std::optional<NpcFlag> parse_npc_flag(const std::string& code) {
         {"SPIRIT_HEALER", NpcFlag::spirit_healer},
         {"REPAIR", NpcFlag::repair},
         {"PROFESSION_TRAINER", NpcFlag::profession_trainer},
-        {"BATTLEMASTER", NpcFlag::battlemaster}};
+        {"BATTLEMASTER", NpcFlag::battlemaster},
+        {"MAILBOX", NpcFlag::mailbox}};
     return lookup(table, code);
 }
 

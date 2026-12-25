@@ -9,19 +9,30 @@
 
 namespace tf {
 
-std::vector<Player*> kill_sharers(World& world, const CreatureKilled& event, float max_tiles) {
-    Player* tapper = world.find_player(event.tapped_by.empty() ? event.killer : event.tapped_by);
-    if (!tapper) return {};
+std::vector<ObjectGuid> kill_owners(World& world, const CreatureKilled& event) {
+    const auto first = event.tapped_by.empty() ? event.killer : event.tapped_by;
+    if (first.empty()) return {};
     const auto* social = world.services().get<ISocial>();
-    const auto group = social ? social->group_id(*tapper) : 0;
-    if (group == 0) return {tapper};
+    auto group = event.tapped_group;
+    if (const Player* player = world.find_player(first); player && social && group == 0) group = social->group_id(*player);
+    if (group == 0) return {first};
+    auto members = social ? social->group_members(group) : std::vector<ObjectGuid>{};
+    return members.empty() ? event.tapped_members : members;
+}
 
+std::vector<Player*> kill_sharers(World& world, const CreatureKilled& event, float max_tiles) {
+    const auto owners = kill_owners(world, event);
     const auto* stats = world.services().get<IUnitStats>();
     const auto* death = world.services().get<IDeath>();
     const Creature* corpse = world.find_creature(event.creature);
-    const Position where = corpse ? corpse->position : tapper->position;
+    // Without a corpse, where whoever claimed it is (or who killed it).
+    const Entity* place = corpse;
+    if (!place) place = world.find_entity(event.tapped_by);
+    if (!place) place = world.find_entity(event.killer);
+    if (!place) return {};
+    const Position where = place->position;
     std::vector<Player*> out;
-    for (const auto guid : social->group_members(group)) {
+    for (const auto guid : owners) {
         Player* member = world.find_player(guid);
         if (!member || member->position.map_id != where.map_id) continue;
         if ((stats && !stats->is_alive(*member)) || (death && death->is_dead(*member))) continue;

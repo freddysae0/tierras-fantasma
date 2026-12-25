@@ -395,6 +395,8 @@ R23. Los textos (nombres, descripciones) de hechizos, talentos y auras viven en 
 
 **`character_aura`**: PK (`character_guid`, `caster_guid`, `spell_id`); `stacks`, `remaining_ms`, `amount_per_effect` (los valores calculados al aplicar), `applied_at`.
 
+**`character_cooldown`**: PK (`character_guid`, `kind`, `id`); `kind` es `SPELL` o `CATEGORY` (la espera compartida, como la de las pociones) y `ready_at`, la hora real a la que acaba. Solo los que duran más de 30 s (05, decisión 20). Al entrar, el cliente los recibe en `SMSG_SPELLBOOK`; los compartidos, uno por cada hechizo de la categoría.
+
 **`character_action`**: PK (`character_guid`, `button` 0-47); `action_type` (`SPELL`, `ITEM`), `action_id`.
 
 En **`characters`**: `talent_changed_at` (para los 30 s).
@@ -482,7 +484,7 @@ Código en `server/src/game/systems/s06_spells/`; documento ODD en [`odd/tasks/s
 - **Rendimientos decrecientes:** solo si lanzador y objetivo son jugadores; el tope de 8 s se aplica a cualquier control sobre un jugador.
 - **Talentos:** la espera de 30 s cuenta desde el último cambio o elección y no se guarda al desconectar (`talent_changed_at` vive en memoria). Las opciones pasivas se aplican como auras permanentes; las activas aparecen en el libro.
 - **Opcodes:** `SMSG_SPELLBOOK` hace de `SMSG_INITIAL_SPELLS` y de `SMSG_LEARNED_SPELL` (se reenvía entero); `SMSG_TALENTS` hace de `SMSG_TALENTS_INFO` con un `result`; `SMSG_SPELL_FAILED` sustituye a `SMSG_CAST_RESULT` e `SMSG_SPELL_INTERRUPTED` de 05; `SMSG_COOLDOWN` a `SMSG_COOLDOWN_START`.
-- **Fuera de la v0.1:** canalizaciones (Drenar vida es un aura de 5 s), retroceso del lanzamiento, cola de 400 ms, trampas, tótems como unidades (son auras de grupo), posturas y formas, sigilo filtrado en la red (lo hace 21 con `control_flags`), enfriamientos guardados al desconectar, barra de acciones (`character_action`, `CMSG_SET_ACTION_BUTTON`), `SMSG_PERIODIC_AURA_LOG`, `SMSG_DISPEL_LOG` y las habilidades de nivel 21 o más.
+- **Fuera de la v0.1:** canalizaciones (Drenar vida es un aura de 5 s), retroceso del lanzamiento, cola de 400 ms, trampas, tótems como unidades (son auras de grupo), posturas y formas, sigilo filtrado en la red (lo hace 21 con `control_flags`), barra de acciones (`character_action`, `CMSG_SET_ACTION_BUTTON`), `SMSG_PERIODIC_AURA_LOG`, `SMSG_DISPEL_LOG` y las habilidades de nivel 21 o más.
 
 ## Preguntas abiertas
 1. **Talentos al estilo Mists of Pandaria (6 filas × 3 opciones)** en lugar del árbol de puntos de la WoW clásica que imitan los emuladores. ¿Se acepta? Es la decisión que más se aparta de "imitar Wrath".

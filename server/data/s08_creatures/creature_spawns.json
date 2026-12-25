@@ -229,6 +229,27 @@
         "poi": "TOWN",
         "mark": "flight"
       }
+    },
+    {
+      "entry": 131,
+      "anchor": {
+        "poi": "START_LOCATION",
+        "mark": "mailbox"
+      }
+    },
+    {
+      "entry": 131,
+      "anchor": {
+        "poi": "CAPITAL",
+        "mark": "mailbox"
+      }
+    },
+    {
+      "entry": 131,
+      "anchor": {
+        "poi": "TOWN",
+        "mark": "mailbox"
+      }
     }
   ],
   "rules": [

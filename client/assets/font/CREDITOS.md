@@ -1,6 +1,8 @@
 # Créditos de las fuentes
 
-Fuentes de la interfaz, sin modificar, bajo la SIL Open Font License 1.1. El texto de cada licencia está en esta misma carpeta (`OFL-*.txt`).
+`Coins.ttf` (las tres monedas) es propia: la dibuja `tools/art/gen_font_coins.py`.
+
+Fuentes de terceros de la interfaz, sin modificar, bajo la SIL Open Font License 1.1. El texto de cada licencia está en esta misma carpeta (`OFL-*.txt`).
 
 ## Baloo 2
 - **Licencia usada:** OFL 1.1

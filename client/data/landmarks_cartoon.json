@@ -1,0 +1,24 @@
+{
+ "notes": "Cómo se dibujan las construcciones sueltas y las entradas de mazmorra (client/cartoon/landmark_puppet.gd). La clave es el art de world_objects.json. shape: la función que lo dibuja. size: ancho y alto en píxeles del mundo (32 = una casilla). moves: tiene algo que se mueve. light_height: a qué altura alumbra. glow: el color de la luz de dentro, el mismo que su light. Lo demás son colores.",
+ "landmarks": {
+  "build.watchtower": {"shape": "watchtower", "size": [76, 152], "wood": "a86f42", "ladder": "d9a566", "roof": "e3b54e", "roof_light": "f6d885", "trim": "c08a35"},
+  "build.keep@seal": {"shape": "keep", "size": [172, 194], "moves": true, "faction": "seal", "stone": "b9b4c6", "light": "d8d4e2", "roof": "3f74d8", "roof_light": "8cc0ff", "cloth": "2f5fc4", "emblem": "f2f6ff", "trim": "f4cf5c", "wood": "a06a42", "window": "ffd97a"},
+  "build.keep@veil": {"shape": "keep", "size": [172, 194], "moves": true, "faction": "veil", "stone": "8f829f", "light": "b3a5c2", "roof": "a83cc0", "roof_light": "e08cee", "cloth": "8a2a9e", "emblem": "b8f5dc", "trim": "ff8c72", "wood": "7d4a4a", "window": "b8f5dc"},
+  "build.gate_stone@open": {"shape": "gate", "size": [106, 120], "stone": "aba5b8", "light": "cac5d5", "iron": "5b566e"},
+  "building.tower_round": {"shape": "tower_round", "size": [98, 186], "stone": "aba5b8", "light": "cac5d5", "wood": "a06a42", "trim": "f4cf5c"},
+  "building.tower_square": {"shape": "tower_square", "size": [98, 196], "stone": "b5aaa6", "light": "d6ccc4", "wood": "a06a42", "trim": "f4cf5c"},
+  "building.tent@seal": {"shape": "tent", "size": [152, 140], "moves": true, "faction": "seal", "cloth": "3f74d8", "stripe": "f2f4fb", "emblem": "f2f6ff", "trim": "f4cf5c", "rope": "e2cfa0", "wood": "a06a42"},
+  "building.tent@veil": {"shape": "tent", "size": [152, 140], "moves": true, "faction": "veil", "cloth": "9a35b0", "stripe": "efb4ee", "emblem": "b8f5dc", "trim": "ff8c72", "rope": "d8b8a8", "wood": "7d4a4a"},
+  "building.ruin@house": {"shape": "ruin_house", "size": [168, 110], "stone": "aca4ae", "light": "cdc6d0", "wood": "94613f", "roof": "c9694a", "leaf": "6fb350"},
+  "building.ruin@tower": {"shape": "ruin_tower", "size": [100, 136], "stone": "a59eb2", "light": "c6c0d1", "wood": "94613f", "leaf": "6fb350"},
+  "building.ruin@arch": {"shape": "ruin_arch", "size": [132, 108], "stone": "aca4ae", "light": "cdc6d0", "leaf": "6fb350"},
+  "building.entrance@ship": {"shape": "ship", "size": [184, 204], "moves": true, "light_height": 28, "glow": "7dffb0", "wood": "9a5f3c", "wood_light": "c98a55", "sail": "e9e2cf", "mark": "d8413f", "sand": "f0d184"},
+  "building.entrance@mine": {"shape": "mine", "size": [172, 128], "moves": true, "light_height": 43, "glow": "ffb35c", "rock": "938da3", "light": "bdb8ca", "wood": "a86f42", "iron": "4f4a60", "vein": "eef4ff", "crystal": "4a8cf0"},
+  "building.entrance@scriptorium": {"shape": "scriptorium", "size": [176, 170], "moves": true, "light_height": 30, "glow": "94d4e6", "stone": "e6e3ea", "light": "fbf8f2", "roof": "2f6f9c", "page": "fff4d6", "ink": "26224f", "gleam": "6a68b8", "trim": "f0c455", "ribbon": "e0484e", "coral": "ff7f73"},
+  "building.entrance@whale": {"shape": "whale", "size": [176, 152], "moves": true, "light_height": 30, "glow": "ff9a78", "skin": "5f7fa8", "light": "86a5c8", "belly": "d5dfe8", "lip": "3f5680", "mouth": "7d2442", "tongue": "f0708a", "tooth": "fff3dc", "grass": "4f9f52", "leaf": "2f7a5c", "bark": "8a5a3c", "rock": "a19dae"},
+  "building.entrance@ossuary": {"shape": "ossuary", "size": [172, 130], "moves": true, "light_height": 60, "glow": "6cf0a8", "stone": "7c7390", "light": "a59cb8", "bone": "f4ead2"},
+  "building.entrance@clock": {"shape": "clock", "size": [178, 174], "moves": true, "light_height": 30, "glow": "f0d870", "wall": "5d4a78", "brass": "edb947", "copper": "d9784a", "face": "fff6dd", "hand": "a02f45"},
+  "building.entrance@cathedral": {"shape": "cathedral", "size": [170, 204], "moves": true, "light_height": 30, "glow": "ffc46a", "stone": "efe0c2", "light": "fff6e2", "roof": "3f9a9a", "roof_light": "8fdcd2", "trim": "f0b93f", "flame": "ff9a3c", "panes": ["ff5f5f", "ff9f45", "ffd94a", "6fd06a", "57c8e8", "5f7ff0", "b86ae0"]},
+  "building.entrance@rift": {"shape": "rift", "size": [176, 178], "moves": true, "light_height": 70, "glow": "b45ad2", "tear": "c04ae0", "edge": "f7b0ff", "deep": "2a1250", "star": "c9fff0", "thread": "ffd45c", "stone": "a59eae", "light": "c9c3d1", "other": "2f9aa8", "other_light": "6fdcdc", "leaf": "6fb350"}
+ }
+}

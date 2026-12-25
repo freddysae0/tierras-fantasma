@@ -2,8 +2,7 @@ extends GutTest
 ## S6b: the real transport. A local ENet host plays the server (no DTLS:
 ## encryption goes inside the protocol, system 23).
 
-const PORT := 47400
-
+var port := 0  # a free one each time: several suites may run at once
 var server: ENetConnection
 var server_peer: ENetPacketPeer
 var server_received: Array = []
@@ -16,7 +15,8 @@ func before_each() -> void:
 	client_disconnects = []
 	server_peer = null
 	server = ENetConnection.new()
-	assert_eq(server.create_host_bound("127.0.0.1", PORT, 4, Transport.CHANNEL_COUNT), OK)
+	assert_eq(server.create_host_bound("127.0.0.1", 0, 4, Transport.CHANNEL_COUNT), OK)
+	port = server.get_local_port()
 	client = TransportEnet.new()
 	client.packet_received.connect(func(op: int, payload: PackedByteArray) -> void: client_received.append([op, payload]))
 	client.disconnected.connect(func(reason: String) -> void: client_disconnects.append(reason))
@@ -29,7 +29,7 @@ func after_each() -> void:
 
 func test_connects_and_exchanges_packets_on_both_channels() -> void:
 	watch_signals(client)
-	assert_eq(client.connect_to("127.0.0.1", PORT), OK)
+	assert_eq(client.connect_to("127.0.0.1", port), OK)
 	_pump_until(func() -> bool: return client.is_open() and server_peer != null)
 	assert_signal_emitted(client, "connected")
 
@@ -48,7 +48,7 @@ func test_connects_and_exchanges_packets_on_both_channels() -> void:
 
 
 func test_broken_packet_from_the_server_closes_with_protocol_error() -> void:
-	client.connect_to("127.0.0.1", PORT)
+	client.connect_to("127.0.0.1", port)
 	_pump_until(func() -> bool: return client.is_open() and server_peer != null)
 	server_peer.send(Transport.CHANNEL_RELIABLE, PackedByteArray([1, 0, 9, 0]), ENetPacketPeer.FLAG_RELIABLE)
 	_pump_until(func() -> bool: return not client_disconnects.is_empty())
@@ -57,7 +57,7 @@ func test_broken_packet_from_the_server_closes_with_protocol_error() -> void:
 
 
 func test_server_disconnect_is_reported() -> void:
-	client.connect_to("127.0.0.1", PORT)
+	client.connect_to("127.0.0.1", port)
 	_pump_until(func() -> bool: return client.is_open() and server_peer != null)
 	server_peer.peer_disconnect()
 	_pump_until(func() -> bool: return not client_disconnects.is_empty())
@@ -159,7 +159,7 @@ func test_closing_tells_the_server_at_once() -> void:
 
 
 func _connect_both() -> void:
-	client.connect_to("127.0.0.1", PORT)
+	client.connect_to("127.0.0.1", port)
 	_pump_until(func() -> bool: return client.is_open() and server_peer != null)
 
 

@@ -85,6 +85,10 @@ var water_at: Callable
 var _water_depth := SUBMERGE_PX
 var _clip := Control.new()
 var _shadow_layer: Node
+## Its drawing is an object of the map (a mailbox): here, only its name.
+var is_object := false
+## Middle of the body over the feet, in tiles: where a click looks for it.
+var click_height := 0.5
 ## Under the mouse or targeted: the name shows its title (<Banquera>) and a
 ## gathering node shows its name at all (set by the world every frame).
 var highlighted := false:
@@ -173,6 +177,16 @@ func _request_art() -> void:
 		put_art_on()
 
 
+## The phase of the fight against it (0: none): some bosses change with it.
+func set_phase(phase: int) -> void:
+	var creature := _preview as CreaturePuppet
+	if creature == null or creature.phase == phase:
+		return
+	creature.phase = phase
+	if CreaturePuppet.changes_in(fields["template_id"]):
+		_request_art()
+
+
 ## Whether the art has to be put on (or changed).
 func needs_art() -> bool:
 	return _needs_art
@@ -250,7 +264,7 @@ func move_label(shift: float) -> void:
 
 ## Whether there is a face that the names of others should not cover.
 func has_face() -> bool:
-	return visible and not dead and not _preview is NodeSprite
+	return visible and not dead and not is_object and not _preview is NodeSprite
 
 
 func is_character() -> bool:
@@ -376,7 +390,11 @@ func apply_creature_template(t: Dictionary) -> void:
 		_request_art()
 		return
 	var sprite_key: String = t.get("sprite_key", "")
-	if is_character() and sprite_key.begins_with("npc/"):
+	is_object = MailController.is_mailbox(t)
+	_clip.visible = not is_object
+	if is_object:
+		click_height = 0.85  # the box is on top of its post
+	elif is_character() and sprite_key.begins_with("npc/"):
 		var trade := sprite_key.get_file()
 		for suffix in ["_seal", "_veil", "_neutral"]:
 			trade = trade.trim_suffix(suffix)
@@ -600,6 +618,7 @@ func portrait() -> Node2D:
 	var copy: Node2D
 	if _preview is CreaturePuppet:
 		copy = CreaturePuppet.new()
+		(copy as CreaturePuppet).phase = (_preview as CreaturePuppet).phase
 		(copy as CreaturePuppet).setup_creature(fields["template_id"], _sprite_key)
 	elif _preview is CharacterPuppet:
 		copy = CharacterPuppet.new()
@@ -608,6 +627,16 @@ func portrait() -> Node2D:
 		copy = NodeSprite.new()
 		(copy as NodeSprite).setup(fields["template_id"], fields["name"])
 	return copy
+
+
+## Somebody who plays: in the interface it has its portrait (PortraitArt).
+func is_player() -> bool:
+	return int(fields.get("type", -1)) == Opcodes.ObjectType.OBJECT_PLAYER
+
+
+## The portrait of a player, [param tall] pixels high. A dead one has its eyes shut.
+func player_portrait(tall: float) -> Sprite2D:
+	return PortraitArt.figure(_race_for(fields), _look, tall, dead or ghost)
 
 
 ## Whether it is drawn with its own art, not with the provisional figure.

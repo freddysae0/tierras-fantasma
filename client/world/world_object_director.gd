@@ -182,10 +182,15 @@ func shine(delta: float) -> void:
 
 ## 0 by day, near 1 in a cave.
 func darkness() -> float:
-	if night == null or not is_instance_valid(night) or not night.is_visible_in_tree():
-		return 0.0
-	var dark := 1.0 - night.color.get_luminance()
+	var dark := 1.0 - world_light().get_luminance()
 	return dark if dark > MIN_DARKNESS else 0.0
+
+
+## What the light of the hour leaves of each colour.
+func world_light() -> Color:
+	if night == null or not is_instance_valid(night) or not night.is_visible_in_tree():
+		return Color.WHITE
+	return night.color
 
 
 ## The CanvasModulate of the world, beside this node or beside an ancestor.

@@ -10,6 +10,7 @@
 #include "game/core/contracts/s21_visibility.hpp"
 #include "game/core/contracts/s24_persistence.hpp"
 #include "game/core/game_events.hpp"
+#include "game/core/kill_credit.hpp"
 #include "game/world.hpp"
 
 #include <algorithm>
@@ -122,12 +123,11 @@ void Progression::subscribe(EventBus& events) {
     auto online = [this](ObjectGuid guid) -> Player* {
         return guid.type() == GuidType::player ? world_.find_player(guid) : nullptr;
     };
-    events.subscribe<CreatureKilled>([this, online](const CreatureKilled& e) {
-        Player* player = online(e.tapped_by);
-        if (!player) player = online(e.killer);
-        if (!player) return;
-        add_stat(*player, StatisticId::STAT_CREATURES_KILLED, 1);
-        count(*player, CriteriaType::kill_creature, e.entry, 1);
+    events.subscribe<CreatureKilled>([this](const CreatureKilled& e) {
+        for (Player* player : kill_sharers(world_, e)) {  // the same as its experience: the whole group
+            add_stat(*player, StatisticId::STAT_CREATURES_KILLED, 1);
+            count(*player, CriteriaType::kill_creature, e.entry, 1);
+        }
     });
     events.subscribe<PlayerDied>([this, online](const PlayerDied& e) {
         if (Player* player = online(e.player)) {

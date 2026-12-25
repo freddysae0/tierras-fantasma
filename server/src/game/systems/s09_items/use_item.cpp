@@ -7,6 +7,7 @@
 #include "game/core/contracts/s10_inventory.hpp"
 #include "game/core/contracts/s11_trade.hpp"
 #include "game/core/contracts/s17_zones.hpp"
+#include "game/core/game_events.hpp"
 #include "game/world.hpp"
 
 #include <algorithm>
@@ -115,6 +116,7 @@ UseItem::Answer UseItem::use(Player& player, const Request& request) {
         items_.use_charge(player, request.item_guid);
         const ItemInstance* left = items_.instance(player, request.item_guid);
         if (!left || left->count < count) inventory->take_one(player, request.item_guid);
+        world_.events().publish(ItemUsed{player.guid(), entry});  // 24 saves the character now
     }
     metrics().increment("item_used_total");
     log::info("item.used", {{"entry", entry}, {"character_guid", player.guid().counter()}});

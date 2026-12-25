@@ -3,8 +3,8 @@ extends Node2D
 ## A fixed object from a chunk: a tree, a house, a torch… The kind is an id of
 ## shared/data/world_objects.json, which says its picture (art, an id of
 ## client/assets/manifest.json), what it occupies (footprint), its frames and
-## its light. Nature has no picture: it is drawn by code (SceneryPuppet). The
-## node is on the object's position and the drawing rises from there, so
+## its light. Those with a card are drawn by code instead (drawer_of). The node
+## is on the object's position and the drawing rises from there, so
 ## characters sort correctly in front of and behind it.
 ##
 ## What changes with the time or with the player (the frames, the light, being
@@ -22,7 +22,7 @@ static var _by_place := {}  # Vector2i cell -> {WorldObjectView: true}
 var kind := 0
 var frames: Array[Texture2D] = []
 ## Its drawing, or null if it uses a picture.
-var puppet: SceneryPuppet
+var puppet: Puppet
 var _sprite: Sprite2D
 var _veil: CanvasGroup  # around the puppet while it is seen through
 var _cell := Vector2i.ZERO
@@ -67,11 +67,37 @@ static func anchor_for(art_id: String, sprite_size: Vector2) -> Vector2:
 	return base.get_center() if base.has_area() else Vector2(sprite_size.x / 2, sprite_size.y - 2)
 
 
+## Reads every file now. The threads that prepare the chunks also ask about the
+## objects: two of them reading a file for the first time would break the memory.
+static func prepare() -> void:
+	object_data(0)
+	assets_manifest()
+	for drawer in _drawers():
+		drawer.has_card("")
+
+
+static func _drawers() -> Array[GDScript]:
+	return [SceneryPuppet, BuildingPuppet, LandmarkPuppet, PropPuppet, DungeonPropPuppet]
+
+
+## The class of puppet that draws a kind of object, or null if none has its card.
+static func drawer_of(object_kind: int) -> GDScript:
+	for drawer in _drawers():
+		if drawer.has_card(card_key(object_kind, drawer)):
+			return drawer
+	return null
+
+
+## Nature is known by its code, because all the oaks share one; the rest, by its art.
+static func card_key(object_kind: int, drawer: GDScript) -> String:
+	return object_data(object_kind).get("code" if drawer == SceneryPuppet else "art", "")
+
+
 ## The pictures of a kind of object, one per frame; none if it is drawn by code
 ## or not exported yet.
 static func texture_paths(object_kind: int) -> Array:
 	var data := object_data(object_kind)
-	if SceneryPuppet.has_card(data.get("code", "")):
+	if drawer_of(object_kind) != null:
 		return []
 	var art: String = data.get("art", "")
 	var entry: Dictionary = assets_manifest().get(art, {})
@@ -102,10 +128,10 @@ func setup(object_fields: Dictionary) -> void:
 	kind = object_fields["kind"]
 	position = (Vector2(object_fields["x"], object_fields["y"]) * TerrainData.TILE_PIXELS).round()
 	scale = WorldTilt.UPRIGHT
-	var code: String = object_data(kind).get("code", "")
-	if SceneryPuppet.has_card(code):
-		puppet = SceneryPuppet.new()
-		puppet.setup(code, position)
+	var drawer := drawer_of(kind)
+	if drawer != null:
+		puppet = drawer.new()
+		puppet.setup(card_key(kind, drawer), position)
 		add_child(puppet)
 		return
 	for path in texture_paths(kind):
@@ -130,7 +156,8 @@ func setup(object_fields: Dictionary) -> void:
 func cast_shadow_in(layer: Node) -> void:
 	if puppet != null:
 		puppet.cast_shadow_in(layer, self)
-		puppet.shadow.still = true
+		if puppet.shadow != null:  # what hangs on a wall casts none
+			puppet.shadow.still = true
 
 
 func _notification(what: int) -> void:
@@ -203,6 +230,8 @@ func light() -> Dictionary:
 
 ## Where the light comes from: the door of a building, the flame of a torch.
 func light_point() -> Vector2:
+	if puppet != null:
+		return position - Vector2(0, puppet.light_height() * puppet.scale.y) * scale
 	if _sprite == null:
 		return position
 	var footprint: Array = object_data(kind).get("footprint", [0, 0])

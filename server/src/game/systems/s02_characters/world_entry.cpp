@@ -5,7 +5,8 @@
 //     -> PlayerEnteredWorld (21 then sends SMSG_OBJECT_CREATE of what is near)
 //   CMSG_LOGOUT_REQUEST -> instant in a rest area, 20 s countdown elsewhere
 //     -> PlayerLeavingWorld -> save -> Player removed -> SMSG_LOGOUT_COMPLETE
-//   SessionClosed with a character in the world -> same, without packets.
+//   SessionClosed with a character in the world -> same, without packets; in
+//     combat, 20 s later (R42). A login meanwhile gets that same body (R43).
 #include "common/log.hpp"
 #include "common/metrics.hpp"
 #include "game/core/contracts/s05_combat.hpp"
@@ -95,8 +96,22 @@ void Characters::handle_player_login(Session& session, Packet& packet) {
                 if (p.account_id == target->account_id()) old = &p;
             });
             if (old) {
-                if (Session* old_session = world_.find_session(old->session_id); old_session && old_session != target) {
-                    close_session(*old_session, SessionCloseReason::DUPLICATE_LOGIN);
+                Session* old_session = world_.find_session(old->session_id);
+                if (old_session && old_session != target) close_session(*old_session, SessionCloseReason::DUPLICATE_LOGIN);
+                if (stays_in_fight(*old)) {
+                    // Another character is no way out of a fight: first this one has to leave.
+                    if (old->guid() != guid) return fail_login(*target, CharLoginFailure::LOGIN_ERROR);
+                    if (old_session) {
+                        old_session->set_player_guid(0);
+                        old_session->set_state(tf::SessionState::authenticated);
+                    }
+                    it->second.login_pending = false;
+                    it->second.login_token = 0;
+                    online_[guid].cut_ends_ms = 0;
+                    enter(*target, *old, false, /*same_body=*/true);
+                    metrics().increment("character_login_total.same_body");
+                    log::info("character.login", {{"result", "same_body"}, {"account_id", old->account_id}, {"guid", guid.raw}});
+                    return;
                 }
                 leave_world(*old, "kicked", [this, session_id, guid, token] { start_load(session_id, guid, token); });
                 return;
@@ -122,27 +137,16 @@ void Characters::finish_login(std::uint64_t session_id, ObjectGuid guid, std::ui
     it->second.login_token = 0;
 
     auto player = std::make_unique<Player>(guid);
-    player->session_id = session_id;
     for (auto& apply : applies) apply(*player);
     const bool position_fixed = fix_position(*player);
     Player& ref = world_.add_player(std::move(player));
-    session->set_player_guid(guid.raw);
-    session->set_state(tf::SessionState::in_world);
-
     auto& info = ref.get_or_add<CharacterInfo>();
     info.online = true;
     info.entered_ms = world_.now_ms();
-    online_[guid] = OnlineState{0, world_.now_ms() + first_save_offset(guid, settings_.save_interval_ms)};
-
-    ByteBuffer verify;
-    verify.write_u16(static_cast<std::uint16_t>(ref.position.map_id));
-    verify.write_f32(ref.position.x);
-    verify.write_f32(ref.position.y);
-    verify.write_u8(static_cast<std::uint8_t>(ref.position.facing));  // 0 down, 1 left, 2 right, 3 up
-    session->send({Opcode::SMSG_LOGIN_VERIFY_WORLD, std::move(verify)});
+    online_[guid] = OnlineState{0, world_.now_ms() + first_save_offset(guid, settings_.save_interval_ms), 0};
 
     const bool first_login = (info.at_login & kAtLoginFirstLogin) != 0;
-    world_.events().publish(PlayerEnteredWorld{guid, first_login});
+    enter(*session, ref, first_login, /*same_body=*/false);
     if (first_login) {  // R34: the lore intro of the race, once
         info.at_login &= ~kAtLoginFirstLogin;
         ByteBuffer intro;
@@ -173,6 +177,28 @@ void Characters::finish_login(std::uint64_t session_id, ObjectGuid guid, std::ui
                                   {"load_ms", load_ms},
                                   {"first_login", first_login},
                                   {"position_fixed", position_fixed}});
+}
+
+void Characters::enter(Session& session, Player& player, bool first_login, bool same_body) {
+    player.session_id = session.id();
+    session.set_player_guid(player.guid().raw);
+    session.set_state(tf::SessionState::in_world);
+    ByteBuffer verify;
+    verify.write_u16(static_cast<std::uint16_t>(player.position.map_id));
+    verify.write_f32(player.position.x);
+    verify.write_f32(player.position.y);
+    verify.write_u8(static_cast<std::uint8_t>(player.position.facing));  // 0 down, 1 left, 2 right, 3 up
+    session.send({Opcode::SMSG_LOGIN_VERIFY_WORLD, std::move(verify)});
+    world_.events().publish(PlayerEnteredWorld{player.guid(), first_login, same_body});
+}
+
+// R42: without its player, but still in the world.
+bool Characters::stays_in_fight(const Player& player) const {
+    if (settings_.cut_stay_ms == 0) return false;
+    const auto it = online_.find(player.guid());
+    if (it != online_.end() && it->second.cut_ends_ms != 0) return true;
+    const auto* combat = world_.services().get<ICombat>();
+    return combat && combat->in_combat(player);
 }
 
 void Characters::fail_login(Session& session, CharLoginFailure reason) {
@@ -307,10 +333,13 @@ void Characters::leave_world(Player& player, const char* kind, std::function<voi
 void Characters::on_session_closed(const SessionClosed& event) {
     sessions_.erase(event.session_id);
     if (event.player.empty()) return;
-    // v0.1: the character leaves at once (the 20 s stay of R42 comes with reconnection).
-    if (Player* player = world_.find_player(event.player); player && player->session_id == event.session_id) {
-        leave_world(*player, "disconnect");
-    }
+    Player* player = world_.find_player(event.player);
+    if (!player || player->session_id != event.session_id) return;
+    if (!stays_in_fight(*player)) return leave_world(*player, "disconnect");
+    // R42: cutting the connection is no way out of a fight.
+    online_[event.player].cut_ends_ms = world_.now_ms() + settings_.cut_stay_ms;
+    metrics().increment("character_cut_in_combat_total");
+    log::info("character.cut_in_combat", {{"guid", event.player.raw}, {"stay_ms", settings_.cut_stay_ms}});
 }
 
 // ---------------------------------------------------------- per tick ---
@@ -328,16 +357,23 @@ void Characters::update_world_entry() {
         if (Session* session = world_.find_session(session_id)) fail_login(*session, CharLoginFailure::LOGIN_TIMEOUT);
     }
 
-    std::vector<ObjectGuid> finished;
+    std::vector<ObjectGuid> finished, cut;
     for (auto& [guid, state] : online_) {
         if (state.logout_at_ms != 0 && now >= state.logout_at_ms) {
             finished.push_back(guid);
+            continue;
+        }
+        if (state.cut_ends_ms != 0 && now >= state.cut_ends_ms) {
+            cut.push_back(guid);
             continue;
         }
         if (now >= state.next_save_ms) {  // R47
             state.next_save_ms = now + settings_.save_interval_ms;
             if (Player* player = world_.find_player(guid)) world_.characters().save(*player);
         }
+    }
+    for (auto guid : cut) {
+        if (Player* player = world_.find_player(guid)) leave_world(*player, "disconnect");
     }
     for (auto guid : finished) {
         if (Player* player = world_.find_player(guid)) complete_logout(*player, "timed");

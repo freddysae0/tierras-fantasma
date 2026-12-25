@@ -109,6 +109,7 @@ func test_create_character_and_see_it_in_the_list() -> void:
 	create.created.connect(func(guid: int) -> void: created.append(guid))
 	create.set_race(3)  # elf
 	create.set_class(9)  # druid
+	var wanted := posmod(int(create.appearance["hair_style"]) + 1, GameData.appearance_options(3, "hair_style"))
 	create.step_appearance("hair_style", 1)
 	create.create("aIRe")
 	_pump()
@@ -116,7 +117,7 @@ func test_create_character_and_see_it_in_the_list() -> void:
 	var mine: Array = server.characters["prueba"]
 	assert_eq(mine.back()["name"], "Aire", "the server normalises the name")
 	assert_eq(mine.back()["race_id"], 3)
-	assert_eq(mine.back()["hair_style"], 1)
+	assert_eq(mine.back()["hair_style"], wanted)
 
 
 func test_create_reports_name_errors_from_the_server() -> void:

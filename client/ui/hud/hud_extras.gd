@@ -193,7 +193,7 @@ func _announce_zone(zone: Dictionary) -> void:
 	if zone["max_level"] > 0:
 		lines.append(hud.tr("ZONE_LEVELS").format({"levels": PlacesState.level_range(zone["min_level"], zone["max_level"])}))
 	if zone["owner"] != 0:
-		lines.append(hud.tr("ZONE_OWNER").format({"faction": GameData.faction_name(zone["owner"])}))
+		lines.append(hud.tr("ZONE_OWNER").format({"of_faction": GameData.of_faction(zone["owner"])}))
 	if zone["sanctuary"] == 1:
 		lines.append(hud.tr("ZONE_SANCTUARY"))
 	elif zone["pvp"] == 1:

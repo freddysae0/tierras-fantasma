@@ -19,6 +19,7 @@ uniform float map_side = 384.0; // corners per side of that picture
 // the corners of a shore are rounded (those of the rest, all they can be).
 uniform float wobble = 0.1;
 uniform float shore_rounding = 0.4;
+uniform vec3 night = vec3(1.0); // the light that the world has now (CartoonGround.set_light)
 
 const vec3 INK = vec3(0.165, 0.110, 0.212);
 const float PX = 1.0 / 32.0; // a pixel of the world, in tiles
@@ -168,6 +169,13 @@ vec2 pieces(vec2 p, vec2 size, float round_by, float aa) {
 	return vec2(1.0 - stroke(d + 0.028, 0.0, aa), hash(cell));
 }
 
+// What has its own light looks the same at any hour: the night, which comes
+// after this shader, only takes away what is added here.
+vec3 own_light(int id, vec3 color) {
+	bool glows = kind_of(id) == LIQUID && card(id, 2).a > 0.2;
+	return glows ? color / max(night, vec3(0.1)) : color;
+}
+
 // blot: 0 or 1, the same patches for every terrain.
 vec3 paint(int id, vec2 p, float aa, float blot) {
 	vec4 base = card(id, 0);
@@ -200,7 +208,7 @@ vec3 paint(int id, vec2 p, float aa, float blot) {
 		vec2 flow = p + vec2(noise(p * 0.7 + TIME * 0.12), noise(p * 0.7 + 40.0 - TIME * 0.1)) * 1.6;
 		float vein = abs(noise(flow * 0.9) - 0.5);
 		color = mix(color, edge, 0.4 * smoothstep(0.27, 0.27 + aa, vein));
-		return mix(color, spot, 1.0 - smoothstep(0.055, 0.055 + aa, vein));
+		return own_light(id, mix(color, spot, 1.0 - smoothstep(0.055, 0.055 + aa, vein)));
 	}
 	if (kind == VOID) {
 		vec2 cell = floor(p * 1.3);
@@ -313,7 +321,7 @@ void fragment() {
 				// The upper one takes the light from it on the lower right side.
 				float shade = (3.0 + 5.0 * max(dot(-normal, vec2(0.45, 0.9)), 0.0)) * PX;
 				if (kind_of(low) == LIQUID) {
-					lower = mix(card(low, 1).rgb, lower, smoothstep(2.5 * PX, 2.5 * PX + aa, -d));
+					lower = mix(own_light(low, card(low, 1).rgb), lower, smoothstep(2.5 * PX, 2.5 * PX + aa, -d));
 				} else {
 					lower = mix(lower, INK, 0.22 * (1.0 - smoothstep(shade - aa, shade + aa, -d)));
 				}

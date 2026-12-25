@@ -46,7 +46,7 @@ func _ready() -> void:
 		var column := UiKit.vbox(4)
 		column.custom_minimum_size.x = 200
 		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		(side[1] as Label).modulate = UiTheme.color("gold")
+		UiKit.color_text((side[1] as Label), UiTheme.on_paper("gold"))
 		column.add_child(side[1])
 		column.add_child(side[0])
 		columns.add_child(column)
@@ -128,7 +128,7 @@ func _rebuild() -> void:
 	_my_state.text = "TRADE_ACCEPTED" if int(trade.offer.get("my_accepted", 0)) == 1 else "TRADE_NOT_ACCEPTED"
 	_their_state.text = "TRADE_ACCEPTED" if int(trade.offer.get("their_accepted", 0)) == 1 else "TRADE_NOT_ACCEPTED"
 	for l: Label in [_my_state, _their_state]:
-		l.modulate = UiTheme.color("success" if l.text == "TRADE_ACCEPTED" else "text_dim")
+		UiKit.color_text(l, UiTheme.on_paper("success" if l.text == "TRADE_ACCEPTED" else "text_dim"))
 	_accept.text = "TRADE_UNACCEPT" if int(trade.offer.get("my_accepted", 0)) == 1 else "TRADE_ACCEPT"
 
 
