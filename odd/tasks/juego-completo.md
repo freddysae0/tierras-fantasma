@@ -129,17 +129,17 @@ T1: `place`, `mark` en el continente y estampado de plantas. T3: `load_static_ma
 ## Tasks
 - T1 | S1, S2 | Servidor, mundo: plantas de lugares, POI con clave, zonas de la tabla, apariciones por zona y por marca, exploración por clave · escritor A | hecho, falta la suite entera | commit: 72552f5, a14069a
 - T2 | S5, S9 | Servidor, criaturas: hechizos de criatura, guiones de jefe, áreas avisadas, rodear obstáculos, patrullas · escritor B | hecho | commit: 8fb7c0f
-- T3 | S5, S9 | Servidor, mazmorras (sistema 25): copias, entrada y salida, muerte dentro, ajuste al grupo, límites · escritor C | en curso | commit: —
+- T3 | S5, S9 | Servidor, mazmorras (sistema 25): copias, entrada y salida, muerte dentro, ajuste al grupo, límites · escritor C | hecho y fusionado | commit: ccb3a39
 - T4 | S1, S2, S6 | Cliente y arte: edificios enteros a partir de `build.*`, muebles, murallas, suelos no transitables, luces · escritor D | hecho (falta verlo en ventana) | commit: 3cb09b5
-- T5 | S6, S7 | Cliente, interfaz: seguimiento y marcas de misión, mapa con nombres, cartel de zona, subida de nivel, efectos, áreas avisadas, marco de jefe, talentos, grupo, pantalla de carga · escritor E | en curso | commit: —
-- T6 | S6 | Cliente, ambiente: audio generado, música por zona, día y noche, clima · escritor F | en curso | commit: —
+- T5 | S6, S7 | Cliente, interfaz: seguimiento y marcas de misión, mapa con nombres, cartel de zona, subida de nivel, efectos, áreas avisadas, marco de jefe, talentos, grupo, pantalla de carga · escritor E | hecho y fusionado | commit: c5bc3d3
+- T6 | S6 | Cliente, ambiente: audio generado, música por zona, día y noche, clima · escritor F | hecho y fusionado | commit: 852d7cb
 - T7 | S3 | Contenido: criaturas, botín, equipo, hechizos y talentos hasta el 60; `tools/content/check.py` · escritor G | hecho | commit: 9688191, c591e40
 - T8 | S3, S4 | Contenido: historia y misiones de las 8 razas y todas las zonas · escritores H | hecho en datos, sin fusionar ni jugar | commit: 481ba50, 5b94334 (jc/historia)
 - T9 | S5 | Contenido: plantas, jefes y botín de las ocho mazmorras · escritores I | hecho en datos, sin pelear en el servidor | commit: d00054b, 4fbe759
 - T10 | S3-S5, S8 | Simulación de 1 a 60, historia y mazmorras en el servidor real; rendimiento con el mundo lleno · principal | en curso (a: subida del 1 al 60, `jc/simulacion`; b: los 24 jefes, `jc/jefes`) | commit: —
 - T11 | S8 | Bucle de calidad con ventana (necesita permiso) y verificador independiente · principal, verificador | pendiente | commit: —
 - T14 | S1, S4 | Contenido: habitantes de las 8 capitales (instructores, oficios, vendedores, vecinos con ronda) y sus misiones · escritor J | hecho en datos, sin fusionar | commit: 481ba50 (jc/historia)
-- T12 | S3, S7, S8 | Huecos del motor que encontró T7: usar objetos (`CMSG_USE_ITEM`), críticos de hechizo, invocar, sigilo frente a criaturas, misiones en varios archivos · escritor G | en curso | commit: —
+- T12 | S3, S7, S8 | Huecos del motor que encontró T7: usar objetos (`CMSG_USE_ITEM`), críticos de hechizo, invocar, sigilo frente a criaturas, misiones en varios archivos · escritor G | hecho y fusionado | commit: a82e4b8
 - T13 | S5, S8 | Jefes inmunes a los controles (R16 del 08), y el coste del tick en los sistemas 03 y 21 con miles de criaturas · escritor B | escrito y fusionado, sin compilar ni medir | commit: ed0cee3, 1fa83b6
 
 ## Log
@@ -154,3 +154,4 @@ L8. Suite del servidor con las ciudades fusionadas (T1): 876 bien, 1 mal. El que
 L9. Mazmorras en solitario: `group_size.json` reducía también los golpes en porcentaje (35 % se quedaba en 7 %) y esquivar daba igual. Se decide una lista aparte, `mechanics`, de 0,6 a 1,0.
 L10. Freddy pide ir más rápido (25-12-2026). El freno era el disco USB donde vive el repositorio y una sola cola para todo. Cambios: compilar en el SSD con `TF_BUILD_DIR`, colas separadas para servidor y cliente en `tools/turno.ps1`, tests del servidor en 6 procesos y cabeceras precompiladas. Límite que queda: 16 GB de memoria, así que solo una compilación de C++ a la vez.
 L11. Todo el contenido junto (mundo, historia, capitales y mazmorras) pasa `check.py` con 0 errores y 0 huecos.
+L12. Interfaz, sonido, objetos y motor de mazmorras fusionados en `jc/integracion` (25-12-2026). Primera suite con todo junto: 951 de 960 en el servidor y 502 de 506 en el cliente (los 2 fallos del cliente son límites de tiempo con la máquina cargada). El servidor real arranca con todo el contenido y 13.632 criaturas. Fallos reales que salieron al juntar: dos reglas de inmunidad distintas (ahora una), un hechizo de criatura con el objetivo mal puesto (`check.py` ya lo mira) y buzones que no se podían usar.
