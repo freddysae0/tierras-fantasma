@@ -2,10 +2,14 @@ class_name Minimap
 extends Control
 ## Round minimap drawn from the chunks already loaded (17-mundo-zonas-y-viaje.md,
 ## R13): terrain colours around the player, entities as dots, north up.
-## Redrawn a few times per second, not every frame.
+## Redrawn a few times per second, not every frame. A sea serpent is coiled
+## around it, as in the corners of the old maps.
 
 const TILES_RADIUS := 36.0
 const REFRESH := 0.25
+## Its drawing is this wide where the map is this radius.
+const SERPENT_SIZE := 300.0
+const SERPENT_MAP := 104.0
 ## The mark of our body stays this far from the edge: room for its arrow.
 const MARK_MARGIN := 14.0
 
@@ -16,6 +20,11 @@ var corpse_position := Vector2.INF
 ## Quests and quest givers.
 var marks: MapMarks
 var _elapsed := 0.0
+var _serpent := Ink.art("serpent")
+
+
+func _init() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
 func _process(delta: float) -> void:
@@ -31,8 +40,8 @@ func _draw() -> void:
 	var radius := size.x / 2.0
 	var center := Vector2(radius, radius)
 	var scale := radius / TILES_RADIUS
-	draw_circle(center, radius + 2, UiTheme.color("minimap_ring"))
-	draw_circle(center, radius, Color.BLACK)
+	draw_circle(center + Vector2(0, 3), radius + 5, UiTheme.color("ink"), true, -1.0, true)
+	draw_circle(center, radius, UiTheme.color("bar_back"))
 	var step := 2  # one dot every 2 tiles is plenty at this size
 	for dy in range(-int(TILES_RADIUS), int(TILES_RADIUS) + 1, step):
 		for dx in range(-int(TILES_RADIUS), int(TILES_RADIUS) + 1, step):
@@ -48,8 +57,11 @@ func _draw() -> void:
 		UnitDots.draw(self, dot["at"], dot)
 	for giver in givers():
 		MapMarks.draw_sign(self, giver["at"], giver["sign"], giver["color"])
-	draw_circle(center, 2.5, Color.WHITE)
-	draw_string(get_theme_default_font(), Vector2(radius - 3, 11), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.size("font"), UiTheme.color("gold"))
+	Ink.shape(self, PackedVector2Array([center + Vector2(0, -6), center + Vector2(4.5, 5), center + Vector2(0, 2.5), center + Vector2(-4.5, 5)]), Color.WHITE, 1.5)
+	if _serpent != null:
+		var wide := SERPENT_SIZE * radius / SERPENT_MAP
+		draw_texture_rect(_serpent, Rect2(center - Vector2.ONE * wide / 2.0, Vector2.ONE * wide), false)
+	Ink.text(self, get_theme_default_font(), Vector2(radius, 12), "N", UiTheme.size("font"), UiTheme.color("gold"))
 	var way := goal_mark()
 	if way["shown"]:
 		MapMarks.draw_arrow(self, way["tip"], way["out"], UiTheme.color("gold"))

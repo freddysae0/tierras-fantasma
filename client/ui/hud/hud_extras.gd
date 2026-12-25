@@ -44,13 +44,13 @@ func build_frames(owner: Hud) -> void:
 	tracker.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	tracker.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	tracker.offset_right = -6
-	tracker.offset_top = 160
+	tracker.offset_top = 212
 	hud.add_child(tracker)
-	party_frames.position = Vector2(6, 100)
+	party_frames.position = Vector2(8, 102)
 	hud.add_child(party_frames)
 	boss_frame.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	boss_frame.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	boss_frame.offset_right = -138  # by the minimap
+	boss_frame.offset_right = -158  # by the minimap
 	boss_frame.offset_top = 6
 	hud.add_child(boss_frame)
 	hud.add_child(announcer)
@@ -61,14 +61,14 @@ func build_frames(owner: Hud) -> void:
 	notes.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	notes.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	notes.offset_right = -8
-	notes.offset_top = 134  # under the countdown of the bell
+	notes.offset_top = 210  # under the countdown of the bell
 	_mail_note.modulate = UiTheme.color("gold")
 	notes.add_child(UiKit.backed(_mail_note))
 	_mail_note.visible = false
 	_dungeon_button.visible = false
 	notes.add_child(_dungeon_button)
 	hud.add_child(notes)
-	notes.resized.connect(func() -> void: tracker.offset_top = maxf(138.0, 138.0 + notes.size.y))
+	notes.resized.connect(func() -> void: tracker.offset_top = 212.0 + notes.size.y)
 
 
 func build_windows(bottom_right: Control) -> void:
@@ -79,7 +79,7 @@ func build_windows(bottom_right: Control) -> void:
 	_windows_menu.index_pressed.connect(func(i: int) -> void: _window(MENU[i][1]).toggle())
 	hud.add_child(_windows_menu)
 	hud.add_child(player_menu)
-	var more := UiKit.button("HUD_MORE", _open_menu, "MoreButton")
+	var more := ObjectButton.new("chest", "HUD_MORE", "", _open_menu, "MoreButton")
 	bottom_right.add_child(more)
 	bottom_right.move_child(more, 0)
 
@@ -186,6 +186,7 @@ func _ask(title: String, text: String, answer: Callable, seconds: int) -> void:
 
 
 func _announce_zone(zone: Dictionary) -> void:
+	hud.set_zone(zone["name"])
 	if zone["name"] == "":
 		return
 	var lines: Array[String] = []
@@ -253,8 +254,9 @@ func update() -> void:
 	announcer.paused = hud.loading.active
 	if hud.is_death_shown():
 		announcer.modulate.a = 0.0  # its panel is there
-	target_cast.position = Vector2(hud.target_frame.position.x + 48, 53)
+	target_cast.position = Vector2(hud.target_frame.position.x + 4, 46)
 	target_cast.refresh()
+	hud.target_frame.hide_mood(target_cast.visible)
 
 
 func handle_key(event: InputEvent) -> bool:

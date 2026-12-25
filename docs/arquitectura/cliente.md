@@ -25,7 +25,7 @@ Copiamos esos flujos y esa estructura; nunca su arte, sus nombres ni su código.
 
 | Tema | Decisión | Por qué |
 |---|---|---|
-| Resolución | Base lógica **960 × 540**, modo de estiramiento `canvas_items`, aspecto `expand`, escala **entera** | El mundo es vectorial y se dibuja a la resolución de la pantalla; la interfaz, que sigue siendo pixel art, a escala entera. A 1080p se ve a ×2; a 1440p, ×2 con más mundo visible (1280 × 720). Lo que ve cada jugador lo limita igualmente el radio de visión del servidor |
+| Resolución | Base lógica **960 × 540**, modo de estiramiento `canvas_items`, aspecto `expand`, escala **entera** | El mundo es vectorial y se dibuja a la resolución de la pantalla; la interfaz, también vectorial, a escala entera: los iconos antiguos son pixel art. A 1080p se ve a ×2; a 1440p, ×2 con más mundo visible (1280 × 720). Lo que ve cada jugador lo limita igualmente el radio de visión del servidor |
 | Texturas | Filtro `nearest`, ajuste al píxel de transformaciones y vértices | Guía de arte |
 | Mundo | Un `TileMapLayer` por trozo de 64 × 64 casillas y por capa (suelo, decoración) | Se cargan y descargan por trozos, igual que en el servidor |
 | Entidades | Nodos con `y_sort` dentro de un contenedor común | Los personajes se tapan bien según su fila |
@@ -157,18 +157,19 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
 
 ## La interfaz (HUD) de la v0.1
 
-Disposición tipo WoW, con arte propio:
+Disposición tipo WoW, con arte propio. La idea es que **los márgenes están vivos**: los bordes de la pantalla son los de un manuscrito medieval y cada pieza es un personaje que, además, dice algo útil.
 
 | Marco | Dónde | Qué enseña |
 |---|---|---|
-| Jugador | Arriba a la izquierda | Retrato redondo, nombre, nivel, barra de energía |
-| Objetivo | A su derecha | El jugador, PNJ o criatura seleccionado (clic o `Tab`). De PNJ y criaturas, el retrato es su propio dibujo (`UnitPortrait`); la figura provisional, solo si no tienen arte |
-| Minimapa | Arriba a la derecha, redondo | Terreno cercano, unidades a la vista con el color de su nombre (los jugadores, un rombo más grande; el resto, un punto), tu cadáver si eres ánima, nombre de la zona; botones de mapa y de **cuenta atrás a la campana** |
+| Jugador | Arriba a la izquierda | Retrato con la cabeza por fuera del marco, nombre, nivel en su sello, salud y recurso. Con menos del 25 % de salud, suda; muerto, gris y con aureola |
+| Objetivo | A su derecha | El jugador, PNJ o criatura seleccionado (clic o `Tab`). De PNJ y criaturas, el retrato es su propio dibujo (`UnitPortrait`); la figura provisional, solo si no tienen arte. Va al revés que el nuestro. Las criaturas hostiles y neutrales dicen cómo lo llevan ("Tranquilo", "Mosqueado", "Se arrepiente de todo", "Criando malvas") |
+| Minimapa | Arriba a la derecha, redondo, con una serpiente marina enroscada | Terreno cercano, unidades a la vista con el color de su nombre (los jugadores, un rombo más grande; el resto, un punto), tu cadáver si eres ánima, y el nombre de la zona en su cartel |
+| Campana (`BellView`) | Bajo el minimapa | **Cuenta atrás a la campana.** Duerme; abre un ojo a los 30 minutos, se despierta a los 5 y grita al sonar |
 | Chat | Abajo a la izquierda | Pestañas General, Facción y Sistema; siempre líneas enteras; `Intro` para escribir; comandos `/f`, `/g`, `/s` |
-| Barra de acciones | Abajo al centro | Habilidad racial y lo que vayan trayendo los sistemas |
-| Experiencia | Debajo de la barra de acciones | Nivel y progreso |
-| Bolsas | Abajo a la derecha | Botones que abren el inventario |
-| Errores | Arriba al centro, en rojo | Lo que el servidor rechaza ("Estás demasiado lejos") |
+| Barra de acciones | Abajo al centro | Habilidades. Cada hueco es un ojo: la que está en espera duerme bajo sus párpados, que se abren poco a poco, con los segundos encima. La espera global es solo un parpadeo |
+| Experiencia (`XpBar`) | Debajo de la barra de acciones | Un caracol con lanza camina hacia el castillo del nivel siguiente. Nivel, progreso y descanso |
+| Accesos (`ObjectButton`) | Abajo a la derecha | Cofre (más ventanas), yelmo (personaje), saco (bolsas), lágrima del Velo (Brecha), mapa y diario, cada uno con su tecla |
+| Errores | Arriba al centro, en un cartel que sujeta un conejo (`Herald`), enfadado o contento | Lo que el servidor rechaza ("Estás demasiado lejos") |
 | Panel de la Brecha | Ventana (`B`) | Cuenta atrás, elegir atacar o defender, resultado y crónica de la última batalla |
 
 ### Lo que cuelga de `WorldSystems`
@@ -188,7 +189,7 @@ Disposición tipo WoW, con arte propio:
 | Pistas (`Hints`) | Sobre la barra de acciones | Moverse, hablar, atacar y coger botín. Cada una sale cuando hace falta y no vuelve cuando ya se ha hecho. Se apagan en su botón o en Opciones |
 | Ventanas | Teclas o botón "Más…" | Talentos, grupo, amigos, profesiones, logros, comercio, correo y mazmorra. Clic derecho en el marco de un jugador aliado: susurrar, invitar, comerciar, añadir o ignorar |
 
-**Combate (`CombatFx`):** los efectos salen de `client/data/fx.json` (escuela, hechizo o arma → arte de `client/assets/fx`). El número y el impacto de un hechizo que vuela esperan a que llegue. Color del número: rojo lo que recibes, dorado el crítico y, si no, el de su escuela. La cámara solo tiembla con un golpe del 15 % de tu salud o más, y se puede apagar. Al recibir un golpe, el cuerpo se oscurece un instante (también las criaturas): un destello rojo confundía la ropa con la piel.
+**Combate (`CombatFx`):** los efectos salen de `client/data/fx.json` (escuela, hechizo o arma → arte de `client/assets/fx`). El número y el impacto de un hechizo que vuela esperan a que llegue. Color del número: rojo lo que recibes, dorado el crítico y, si no, el de su escuela. La cámara solo tiembla con un golpe del 15 % de tu salud o más, y se puede apagar. Al recibir un golpe, el muñeco se aclara un instante (`UnitAction.tint`, también las criaturas): un destello rojo confundía la ropa con la piel.
 
 **Alturas sobre los pies (`OverFeet`):** a qué altura van los números de daño, los avisos de combate, los impactos y los nombres está en un solo archivo, y sigue la escala del cuerpo. El signo de misión (`QuestSign`) va justo encima del nombre.
 
@@ -202,7 +203,7 @@ Nombres sobre los personajes con el color de su relación contigo, tooltips al p
 
 **Teclas por defecto** (todas se pueden cambiar en Opciones): WASD / flechas moverse (clic en el suelo para ir andando) · `Intro` chat · `B` Brecha · `I` bolsas · `C` personaje · `K` profesiones · `M` mapa · `P` habilidades · `L` diario · `N` talentos · `O` amigos · `Y` logros · `G` grupo · `Tab` siguiente objetivo · `Esc` cerrar ventana o menú · `F3` panel de depuración.
 
-**Design system:** colores, espaciados y tipografías son **tokens** en `ui/theme/tokens.json`, que se convierten en un `Theme` de Godot. Ningún marco escribe un color a mano. El tema de la raíz no atraviesa un `CanvasLayer`: `Hud` se lo da a cada marco y ventana.
+**Design system:** colores, espaciados y tipografías son **tokens** en `ui/theme/tokens.json`, que se convierten en un `Theme` de Godot. Ningún marco escribe un color a mano. Las formas con tinta (barras, sellos, párpados, carteles) las dibuja `Ink`; los personajes y objetos son SVG de `client/assets/ui/hud/`. Para ver el HUD en los momentos difíciles de alcanzar: `res://dev/hud_review.tscn -- --mock --mute --shots=<carpeta>`. El tema de la raíz no atraviesa un `CanvasLayer`: `Hud` se lo da a cada marco y ventana.
 
 ## Opciones del jugador
 Pantalla completa o ventana, escala del píxel (×1 a ×4, automática por defecto), escala de la interfaz, volumen general, música y efectos, temblor de la cámara, pistas para empezar, teclas, idioma (solo español al principio). Se guardan en `user://settings.cfg`.
@@ -214,7 +215,7 @@ Pantalla completa o ventana, escala del píxel (×1 a ×4, automática por defec
 | Personajes (cuerpo, cabezas, pelo, ropa, animaciones) | Generador LPC con el filtro CC0 + CC-BY + OGA-BY | Creación de personaje |
 | Terreno, naturaleza, pueblo, Brechas | Claude, pixel a pixel (`art/` + script de render) | Mundo |
 | Marcos, botones, barras, retratos, iconos | Claude | Interfaz |
-| Fuente pixel con todos los caracteres del español (á, é, í, ó, ú, ü, ñ, ¿, ¡, «, ») | **Claude**, como fuente bitmap propia en estilo LPC (decisión de 2026-12-08), en **BMFont de texto (`.fnt`) + PNG**, que Godot importa como `FontFile`: `ui.font_small` (12 px, v0.1) y `ui.font_large` (16 px, v0.2). Ver `docs/arte/catalogo-de-assets.md` (rama de assets). Los caracteres que no tiene (`·`, `×`, `…`, `ö`) salen con la fuente por defecto de Godot | Desde la primera pantalla |
+| Fuentes con todos los caracteres del español: **Baloo 2** para leer y **Grenze Gotisch** para los títulos (decisión de 2026-12-25; antes, dos fuentes bitmap propias) | Google Fonts, licencia OFL; créditos en `client/assets/font/CREDITOS.md` | Desde la primera pantalla |
 | Música y efectos | Pendiente; la regla de licencias de siempre | Más adelante |
 
 Hasta que exista el arte, el cliente usa **piezas provisionales** (cuadrados de color con su contorno) generadas por script, para no bloquear el código.
@@ -259,7 +260,7 @@ Antes de abrir una ventana del juego, **se pregunta** (`AGENTS.md`). Los tests d
 | Plantillas de exportación 4.7.2 | Instaladas |
 | GUT (tests, MIT) | Permiso dado (2026-12-08); se descarga del repositorio oficial al empezar C0, en `client/addons/gut/` |
 | Python | Instalado (ya lo usa `tools/agentes/sync.py`); para el render del pixel art y el generador de opcodes |
-| Fuente pixel | La dibuja Claude (no se descarga nada) |
+| Fuentes | Baloo 2 y Grenze Gotisch (OFL), en `client/assets/font/` con su licencia |
 
 ## Por fases
 

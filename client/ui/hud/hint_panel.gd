@@ -15,7 +15,7 @@ func _init() -> void:
 	set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	grow_vertical = Control.GROW_DIRECTION_BEGIN
-	offset_bottom = -112  # over the cast bar
+	offset_bottom = -146  # over the cast bar
 	add_theme_stylebox_override("panel", UiTheme.window_style())
 	var box := UiKit.vbox(4)
 	add_child(box)

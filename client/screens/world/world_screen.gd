@@ -143,7 +143,7 @@ func _ready() -> void:
 			var key: String = {Opcodes.AiReaction.AI_REACTION_AGGRO: "COMBAT_AGGRO", Opcodes.AiReaction.AI_REACTION_FLEE: "COMBAT_FLEE",
 				Opcodes.AiReaction.AI_REACTION_EVADE: "COMBAT_EVADE"}.get(f["reaction"], "")
 			if key != "":
-				FloatingText.spawn(view.entities, e.position + WorldTilt.up(60), tr(key), UiTheme.color("error"), true))
+				FloatingText.spawn(view.entities, OverFeet.at(e, OverFeet.WORDS), tr(key), UiTheme.color("error"), true))
 	_dispatcher.listen(Game.world)
 	# Packets that arrived while the screen was changing (verify world, our own
 	# object, chunks, health, death state…): replayed through the connection's
@@ -465,7 +465,7 @@ func _show_damage(f: Dictionary) -> void:
 	if f["amount"] > 0:
 		victim.show_combat_pose(false)
 	var crit: bool = f["critical"] == 1 or f["hit_result"] == Opcodes.AttackHitResult.HIT_CRIT
-	FloatingText.spawn(view.entities, victim.position + WorldTilt.up(56), CombatController.damage_text(f),
+	FloatingText.spawn(view.entities, OverFeet.at(victim, OverFeet.DAMAGE), CombatController.damage_text(f),
 		UiTheme.color(CombatFx.number_token(f, my_guid)), crit)
 
 

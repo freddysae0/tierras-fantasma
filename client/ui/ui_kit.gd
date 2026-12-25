@@ -25,6 +25,13 @@ static func backed(l: Label) -> Label:
 	return l
 
 
+## A label that is read over anything: with the ink outline of the drawings.
+static func inked(l: Label) -> Label:
+	l.add_theme_constant_override("outline_size", UiTheme.size("text_outline"))
+	l.add_theme_color_override("font_outline_color", UiTheme.color("ink"))
+	return l
+
+
 ## A label whose text is built in code with tr(): automatic translation off.
 static func dynamic_label(node_name: String = "") -> Label:
 	var l := Label.new()

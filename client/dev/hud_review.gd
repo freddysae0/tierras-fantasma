@@ -1,0 +1,100 @@
+extends Node
+## Pictures of the interface in the moments that are hard to reach by playing:
+## calm, in a fight, hurt, dead and with the bell ringing. It uses the simulated
+## server and leaves: res://dev/hud_review.tscn -- --mock --mute --shots=folder
+
+const MockServer := preload("res://dev/mock_server.gd")
+const WORLD := "res://screens/world/world_screen.tscn"
+
+var _screen: Node
+var _hud: Hud
+var _folder := ""
+
+
+func _ready() -> void:
+	_folder = Game.args.shots_directory
+	Game.args.shots_directory = ""  # or the world takes its own ones and leaves
+	Game.args.use_mock = true
+	Game.mock_server = MockServer.new()
+	Game.open_world().connect_to("127.0.0.1", 7410)
+	Game.world.poll()
+	Game.world.conn["account"] = "prueba"
+	Game.world.conn["state"] = Opcodes.STATE_AUTHENTICATED
+	Game.session = {"character": {"guid": 1, "name": "Peña", "race_id": 1, "class_id": 1}}
+	Game.start_world_backlog()
+	Game.world.send_fields(Opcodes.CMSG_PLAYER_LOGIN, {"guid": 1})
+	Game.world.poll()
+	_screen = load(WORLD).instantiate()
+	add_child(_screen)
+	_hud = _screen.hud
+	while _hud.loading.active or not _screen.view.chunk_built_at(_screen.player.position):
+		await get_tree().process_frame
+	await _seconds(6.0)  # the sign with the name of the zone goes away
+	_hud.extras.hint_panel.modulate.a = 0.0
+	await _calm()
+	await _fight()
+	await _hurt()
+	await _dead()
+	get_tree().quit()
+
+
+func _calm() -> void:
+	_receive(Opcodes.SMSG_XP_STATE, {"level": 12, "max_level": 60, "rest_state": 0, "xp": 1900, "xp_to_next": 4800, "rest_xp": 700})
+	_hud.errors.show_message("WORLD_TAXI_TRAVELLING", "gold")
+	await _seconds(2.5)
+	await _shot("calm")
+
+
+func _fight() -> void:
+	var foe := _foe()
+	_screen._set_target(foe)
+	_health(1, 0.8)
+	_health(foe, 0.5)
+	_receive(Opcodes.SMSG_COOLDOWN, {"spell_id": _hud.spells.castable()[0], "category_id": 0, "duration_ms": 9000, "gcd_ms": 0})
+	_receive(Opcodes.SMSG_COOLDOWN, {"spell_id": _hud.spells.castable()[2], "category_id": 0, "duration_ms": 30000, "gcd_ms": 0})
+	await _seconds(3.5)
+	_receive(Opcodes.SMSG_COOLDOWN, {"spell_id": _hud.spells.castable()[1], "category_id": 0, "duration_ms": 0, "gcd_ms": 1500})
+	_hud.errors.show_message("SPELL_FAILED_ON_COOLDOWN")
+	await _seconds(0.5)
+	await _shot("fight")
+
+
+func _hurt() -> void:
+	_health(1, 0.18)
+	_health(_foe(), 0.12)
+	await _seconds(0.7)
+	_hud.bell.mood = BellView.Mood.RING
+	await _shot("hurt")
+
+
+func _dead() -> void:
+	_health(_hud.target_frame.guid, 0.0)
+	await _seconds(0.4)
+	await _shot("target_dead")
+
+
+func _foe() -> int:
+	for guid: int in _screen.view.views:
+		var u: Dictionary = _hud.state.unit(guid)
+		if u.get("relation", -1) == UnitRelation.Kind.HOSTILE:
+			return guid
+	return 0
+
+
+func _health(guid: int, part: float) -> void:
+	var u: Dictionary = _hud.state.unit(guid)
+	_receive(Opcodes.SMSG_UNIT_HEALTH, {"guid": guid, "health": int(u["health_max"] * part), "max_health": u["health_max"],
+		"power_type": u["power_type"], "power": 62 if guid == 1 else u["power"], "max_power": 100, "secondary_power": 0})
+
+
+func _receive(opcode: int, fields: Dictionary) -> void:
+	Game.world.packet_received.emit(opcode, PacketCodec.write_fields(opcode, fields))
+
+
+func _seconds(time: float) -> void:
+	await get_tree().create_timer(time).timeout
+
+
+func _shot(label: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(_folder.path_join("hud_%s.png" % label))

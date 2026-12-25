@@ -8,7 +8,7 @@ signal selected(guid: int)
 signal window_requested
 
 const WIDTH := 130
-const HEALTH_HEIGHT := 6
+const HEALTH_HEIGHT := 9
 
 var social: SocialController
 var units: UnitState
@@ -63,12 +63,8 @@ func _frame(m: Dictionary) -> Control:
 	bar.custom_minimum_size = Vector2(WIDTH - 10, HEALTH_HEIGHT)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.draw.connect(func() -> void:
-		var area := Rect2(Vector2.ZERO, bar.size)
 		var ratio := health_of(m["guid"])
-		bar.draw_rect(area, UiTheme.color("health_bg" if ratio >= 0.0 else "power_bg"))
-		if ratio > 0.0:
-			bar.draw_rect(Rect2(Vector2.ZERO, Vector2(area.size.x * ratio, area.size.y)), UiTheme.color("health"))
-		bar.draw_rect(area, UiTheme.color("panel_border"), false, 1.0))
+		Ink.bar(bar, Rect2(Vector2.ZERO, bar.size), ratio, UiTheme.color("health"), UiTheme.color("bar_back" if ratio >= 0.0 else "power_bg")))
 	box.add_child(bar)
 	return frame
 

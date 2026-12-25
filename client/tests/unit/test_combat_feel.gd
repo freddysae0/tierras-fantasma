@@ -111,9 +111,11 @@ func test_the_damage_of_a_spell_waits_for_it_to_arrive() -> void:
 func test_a_creature_flashes_when_hit() -> void:
 	var wolf: EntityView = screen.view.views[WOLF]
 	_hit(1, WOLF, 9)
-	assert_lt(wolf._clip.modulate.g, 1.0)
-	await get_tree().create_timer(HitFlash.SECONDS + 0.2).timeout
-	assert_eq(wolf._clip.modulate, Color.WHITE, "and it goes")
+	var action := wolf.puppet().action  # the puppet tints itself
+	await wait_seconds(0.05)
+	assert_gt(action.tint().a, 0.0)
+	await wait_seconds(1.0)
+	assert_eq(action.tint().a, 0.0, "and it goes")
 
 
 func test_the_numbers_follow_the_size_of_the_body() -> void:
