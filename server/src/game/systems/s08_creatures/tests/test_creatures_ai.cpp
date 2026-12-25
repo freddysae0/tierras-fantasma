@@ -1,5 +1,6 @@
 // System 08: the creature AI (docs/sistemas/08-criaturas-y-pnj.md, R9-R13,
 // R20, R25 and test cases 8-13, 19, 22).
+#include "common/metrics.hpp"
 #include "game/systems/s08_creatures/tests/creatures_fakes.hpp"
 #include "game/core/contracts/s06_spells.hpp"
 #include "game/core/contracts/s21_visibility.hpp"
@@ -559,4 +560,64 @@ TF_TEST(creatures_ai_moves_through_relocate) {
     TF_CHECK(wolf.position.x > before.x);
     TF_CHECK(visibility->relocations > 0);
     TF_CHECK(wolf.position.facing == Facing::east);
+}
+
+// --- Walls when it runs and when it strolls (R10) ---
+
+// A wall right behind it, open at one end: it runs along it, never through it.
+TF_TEST(creatures_ai_flee_goes_round_the_walls) {
+    Fixture f;
+    f.tw.tick();
+    f.terrain->blocked = [](float x, float y) { return x >= -4 && x < -2 && y >= -30 && y < 30; };
+    Creature& deer = f.spawn(3, 0.5f, 0.5f, 5);
+    auto client = f.tw.connect();
+    Player& player = add_player(f, client, 2.5f, 0.5f, 5);
+    f.tw.world().events().publish(DamageDealt{player.guid(), deer.guid(), 1, DamageSchool::physical, 0, false});
+    float farthest = 0;
+    bool inside = false;
+    for (int i = 0; i < 60; ++i) {
+        f.tw.tick();
+        inside = inside || f.terrain->blocked(deer.position.x, deer.position.y);
+        farthest = std::max(farthest, std::hypot(deer.position.x - player.position.x, deer.position.y - player.position.y));
+    }
+    TF_CHECK(!inside);
+    TF_CHECK(farthest > 7.0f);  // in a straight line it stayed at 4, against the wall
+}
+
+// Its strolls cross to the other side by the gap, and never leave its area.
+TF_TEST(creatures_ai_wander_goes_round_the_walls) {
+    Fixture f;
+    f.tw.tick();
+    f.terrain->blocked = [](float x, float y) { return x >= 1 && x < 2 && !(y >= 2 && y < 4); };
+    Creature& boar = f.spawn(2, 0.5f, 0.5f, 5);
+    f.state(boar).movement = MovementType::wander;
+    f.state(boar).wander_radius = 6.0f;
+    bool inside = false, left = false, right = false;
+    float farthest = 0;
+    for (int i = 0; i < 20 * 600; ++i) {
+        f.tw.tick();
+        inside = inside || f.terrain->blocked(boar.position.x, boar.position.y);
+        left = left || boar.position.x < 0;
+        right = right || boar.position.x > 3;
+        farthest = std::max(farthest, std::hypot(boar.position.x - 0.5f, boar.position.y - 0.5f));
+    }
+    TF_CHECK(!inside);
+    TF_CHECK(left && right);
+    TF_CHECK(farthest <= 8.5f);
+}
+
+// Far from everybody it does not stroll, so it looks for no way either.
+TF_TEST(creatures_ai_wander_costs_nothing_far_away) {
+    tf::test::TestWorld tw({"s08_creatures", "s21_movement"});
+    auto terrain = std::make_shared<FakeTerrain>();
+    terrain->blocked = [](float x, float y) { return std::fmod(std::abs(x), 3.0f) < 1 && std::fmod(std::abs(y), 7.0f) > 1; };
+    tw.world().services().provide<ITerrain>(terrain);
+    tw.tick();
+    auto& service = *static_cast<CreaturesService*>(tw.world().services().get<ICreatures>());
+    for (int i = 0; i < 50; ++i) service.spawn(2, {0, 500.5f + 3.0f * static_cast<float>(i), 500.5f, Facing::south});
+    tw.advance(3s);
+    const auto before = metrics().counter("creatures.path_searches");
+    tw.advance(30s);
+    TF_CHECK_EQ(service.awake_count(), 0u);
+    TF_CHECK_EQ(metrics().counter("creatures.path_searches"), before);
 }

@@ -1,9 +1,12 @@
 // What thousands of creatures cost (R24, R25), and the bounded path search.
+#include "common/metrics.hpp"
 #include "game/systems/s08_creatures/tests/creatures_fakes.hpp"
 #include "tests/tf_test.hpp"
 
 #include <chrono>
 #include <cstdio>
+#include <map>
+#include <string>
 
 using namespace tf;
 using namespace tf::s08;
@@ -83,12 +86,19 @@ TF_TEST(creatures_load_6000_with_50_players) {
     using Clock = std::chrono::steady_clock;
     double total = 0, worst = 0;
     constexpr int kTicks = 200;
+    const std::string systems[] = {"s03_stats", "s05_combat", "s06_spells", "s08_creatures", "s21_movement"};
+    auto cost = [](const std::string& system) { return metrics().counter("system." + system + ".update_us"); };
+    std::map<std::string, std::uint64_t> costs;
+    for (const auto& system : systems) costs[system] = cost(system);
     for (int i = 0; i < kTicks; ++i) {
         const auto start = Clock::now();
         tw.tick();
         const double ms = std::chrono::duration<double, std::milli>(Clock::now() - start).count();
         total += ms;
         worst = std::max(worst, ms);
+    }
+    for (const auto& system : systems) {
+        std::printf("    %s %.2f ms\n", system.c_str(), static_cast<double>(cost(system) - costs[system]) / 1000.0 / kTicks);
     }
     double alone = 0;
     for (int i = 0; i < kTicks; ++i) {
