@@ -488,7 +488,7 @@ func _on_battle_result(f: Dictionary) -> void:
 	var text := tr("BATTLE_RESULT_HEADER")
 	for b in f["brechas"]:
 		var key := "BATTLE_RESULT_CHANGED" if b["old_owner"] != b["new_owner"] else "BATTLE_RESULT_HELD"
-		text += "\n" + tr(key).format({"region": BattleWindow.brecha_name(b), "faction": GameData.faction_name(b["new_owner"])})
+		text += "\n" + tr(key).format({"region": BattleWindow.brecha_name(b), "of_faction": GameData.of_faction(b["new_owner"])})
 	if f["participated"]:
 		text += "\n" + tr("BATTLE_RESULT_WON" if f["won"] else "BATTLE_RESULT_LOST")
 		if f["fallen"]:
