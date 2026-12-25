@@ -45,6 +45,6 @@ func _rebuild() -> void:
 			var l := UiKit.dynamic_label()
 			l.text = "   " + line
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			l.modulate = UiTheme.color("text_dim")
+			UiKit.color_text(l, UiTheme.on_paper("text_dim"))
 			entry.add_child(l)
 		_list.add_child(entry)

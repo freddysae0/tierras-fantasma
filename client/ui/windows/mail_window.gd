@@ -78,7 +78,7 @@ func _rebuild() -> void:
 func _show(m: Dictionary) -> void:
 	var title := UiKit.dynamic_label()
 	title.text = MailController.text_of(m["subject"])
-	title.modulate = UiTheme.color("gold")
+	UiKit.color_text(title, UiTheme.on_paper("gold"))
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_letter.add_child(title)
 	if m["body"] != "":
@@ -88,7 +88,7 @@ func _show(m: Dictionary) -> void:
 		_letter.add_child(text)
 	var expires := UiKit.dynamic_label()
 	expires.text = tr("MAIL_EXPIRES").format({"days": ceili(m["expires_in_s"] / 86400.0)})
-	expires.modulate = UiTheme.color("text_dim")
+	UiKit.color_text(expires, UiTheme.on_paper("text_dim"))
 	_letter.add_child(expires)
 	var items := mail.attachments_of(m["mail_id"])
 	if m["money"] > 0:

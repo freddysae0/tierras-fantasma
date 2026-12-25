@@ -20,6 +20,7 @@ var _items := UiKit.vbox(3)
 
 func _init() -> void:
 	name = "QuestRewards"
+	theme = UiTheme.build()  # dark on the vellum: the eye goes there
 	var style := UiTheme.panel_style("gold")
 	style.bg_color = UiTheme.color("bar_back")
 	add_theme_stylebox_override("panel", style)

@@ -113,10 +113,13 @@ static func hbox(separation: int = 6) -> HBoxContainer:
 	return box
 
 
-## Shows a status message (an i18n key) in white or in the error colour.
+## Shows a status message (an i18n key) in the colour of the text or in the one of the errors.
 static func show_status(status: Label, text_key: String, is_error: bool) -> void:
 	status.text = text_key
-	status.modulate = UiTheme.color("error") if is_error else Color.WHITE
+	if is_error:  # its colour depends on what it is written on
+		status.add_theme_color_override("font_color", status.get_theme_color("error_color", "Label"))
+	else:
+		status.remove_theme_color_override("font_color")
 
 
 ## Enter (main or keypad), pressed now. Not "ui_accept": that one includes Space.

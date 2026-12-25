@@ -113,7 +113,7 @@ func _recipe_row(r: Dictionary, skill: int) -> Control:
 	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var title := UiKit.dynamic_label()
 	title.text = t.get("name", tr("BAGS_LOADING_ITEM"))
-	title.modulate = UiTheme.color(ProfessionController.recipe_token(r, skill))
+	UiKit.color_text(title, UiTheme.on_paper(ProfessionController.recipe_token(r, skill)))
 	texts.add_child(title)
 	var needs: Array[String] = []
 	for reagent in r["reagents"]:
@@ -125,7 +125,7 @@ func _recipe_row(r: Dictionary, skill: int) -> Control:
 	need.text = " · ".join(needs)
 	need.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	need.custom_minimum_size.x = 230
-	need.modulate = UiTheme.color("text_dim")
+	UiKit.color_text(need, UiTheme.on_paper("text_dim"))
 	texts.add_child(need)
 	row.add_child(texts)
 	var times := possible(r)

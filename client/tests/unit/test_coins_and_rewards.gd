@@ -53,7 +53,7 @@ func test_the_coins_do_not_make_the_lines_taller() -> void:
 func test_nothing_paints_over_the_coins_of_the_bags() -> void:
 	var money: Label = screen.hud.bags_window._money
 	assert_eq(money.modulate, Color.WHITE)
-	assert_eq(money.get_theme_color("font_color"), UiTheme.color("gold"))
+	assert_eq(money.get_theme_color("font_color"), UiTheme.color("ink"))
 
 
 func test_a_long_story_scrolls_and_the_reward_stays_in_sight() -> void:

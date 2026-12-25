@@ -24,7 +24,7 @@ func setup(controller: AchievementController) -> void:
 
 func _ready() -> void:
 	super()
-	_points.modulate = UiTheme.color("gold")
+	UiKit.color_text(_points, UiTheme.on_paper("gold"))
 	body.add_child(_points)
 	var columns := UiKit.hbox(12)
 	_categories.custom_minimum_size.x = 110
@@ -77,7 +77,7 @@ func _row(a: Dictionary) -> Control:
 	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var title := UiKit.dynamic_label()
 	title.text = "%s · %s" % [a["name"], tr("ACHIEVEMENTS_VALUE").format({"n": int(a["points"])})]
-	title.modulate = UiTheme.color("gold" if done else "text")
+	UiKit.color_text(title, UiTheme.on_paper("gold" if done else "text"))
 	texts.add_child(title)
 	var lines: Array[String] = [a["description"]]
 	if done:
@@ -89,7 +89,7 @@ func _row(a: Dictionary) -> Control:
 	var text := UiKit.dynamic_label()
 	text.text = "\n".join(lines)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.modulate = UiTheme.color("text_dim")
+	UiKit.color_text(text, UiTheme.on_paper("text_dim"))
 	texts.add_child(text)
 	row.add_child(texts)
 	return row
