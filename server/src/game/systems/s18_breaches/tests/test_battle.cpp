@@ -221,6 +221,30 @@ TF_TEST(s18_chronicle_is_spanish_without_names_unless_opted_in) {
     }
 }
 
+TF_TEST(s18_the_client_is_told_whether_the_chronicle_names_it) {  // R32: the option is a check box
+    Fixture f;
+    auto a = f.spawn("Orgullosa", 60, Faction::seal, 10);
+    auto told = [&] {
+        auto packet = a.client.expect(Opcode::SMSG_CHRONICLE_OPT_IN);
+        return packet ? static_cast<int>(packet->payload.read_u8().value_or(9)) : -1;
+    };
+    auto ask = [&](std::uint8_t enabled) {
+        a.client.take_received();
+        a.client.send(Opcode::CMSG_SET_CHRONICLE_OPT_IN, [&](ByteBuffer& b) { b.write_u8(enabled); });
+        f.tw.tick();
+        return told();
+    };
+    TF_CHECK_EQ(ask(1), 1);
+    TF_CHECK_EQ(ask(0), 1);  // too soon: nothing changes, and it says so
+    f.tw.advance(std::chrono::milliseconds(10'000));
+    TF_CHECK_EQ(ask(0), 0);
+    f.tw.advance(std::chrono::milliseconds(10'000));
+    TF_CHECK_EQ(ask(1), 1);
+    a.client.take_received();
+    f.tw.world().events().publish(PlayerEnteredWorld{a.player->guid(), false});
+    TF_CHECK_EQ(told(), 1);
+}
+
 TF_TEST(s18_warlock_debuff_lasts_three_battles) {
     breaches::BrechaState s;
     s.brecha_id = 1;

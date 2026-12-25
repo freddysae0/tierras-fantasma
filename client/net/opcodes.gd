@@ -430,6 +430,7 @@ const SMSG_FRIEND_STATUS := 0x0F04  # worldserver
 const CMSG_ADD_IGNORE := 0x0F05  # worldserver
 const CMSG_DEL_IGNORE := 0x0F06  # worldserver
 const CMSG_SET_APPEAR_OFFLINE := 0x0F07  # worldserver
+const SMSG_APPEAR_OFFLINE := 0x0F08  # worldserver
 const CMSG_GROUP_INVITE := 0x0F10  # worldserver
 const SMSG_GROUP_INVITE := 0x0F11  # worldserver
 const CMSG_GROUP_ACCEPT := 0x0F12  # worldserver
@@ -500,6 +501,7 @@ const SMSG_BATTLE_CHRONICLE := 0x1208  # worldserver
 const SMSG_HONOR_UPDATE := 0x1209  # worldserver
 const SMSG_BATTLE_BELL_WARNING := 0x120A  # worldserver
 const CMSG_SET_CHRONICLE_OPT_IN := 0x120B  # worldserver
+const SMSG_CHRONICLE_OPT_IN := 0x120C  # worldserver
 const CMSG_GMTICKET_CREATE := 0x1300  # worldserver
 const SMSG_GMTICKET_RESULT := 0x1301  # worldserver
 const CMSG_GMTICKET_UPDATE_TEXT := 0x1302  # worldserver
@@ -709,6 +711,7 @@ const NAMES := {
 	CMSG_ADD_IGNORE: "CMSG_ADD_IGNORE",
 	CMSG_DEL_IGNORE: "CMSG_DEL_IGNORE",
 	CMSG_SET_APPEAR_OFFLINE: "CMSG_SET_APPEAR_OFFLINE",
+	SMSG_APPEAR_OFFLINE: "SMSG_APPEAR_OFFLINE",
 	CMSG_GROUP_INVITE: "CMSG_GROUP_INVITE",
 	SMSG_GROUP_INVITE: "SMSG_GROUP_INVITE",
 	CMSG_GROUP_ACCEPT: "CMSG_GROUP_ACCEPT",
@@ -779,6 +782,7 @@ const NAMES := {
 	SMSG_HONOR_UPDATE: "SMSG_HONOR_UPDATE",
 	SMSG_BATTLE_BELL_WARNING: "SMSG_BATTLE_BELL_WARNING",
 	CMSG_SET_CHRONICLE_OPT_IN: "CMSG_SET_CHRONICLE_OPT_IN",
+	SMSG_CHRONICLE_OPT_IN: "SMSG_CHRONICLE_OPT_IN",
 	CMSG_GMTICKET_CREATE: "CMSG_GMTICKET_CREATE",
 	SMSG_GMTICKET_RESULT: "SMSG_GMTICKET_RESULT",
 	CMSG_GMTICKET_UPDATE_TEXT: "CMSG_GMTICKET_UPDATE_TEXT",
@@ -989,6 +993,7 @@ const MIN_STATE := {
 	CMSG_ADD_IGNORE: STATE_IN_WORLD,
 	CMSG_DEL_IGNORE: STATE_IN_WORLD,
 	CMSG_SET_APPEAR_OFFLINE: STATE_IN_WORLD,
+	SMSG_APPEAR_OFFLINE: STATE_IN_WORLD,
 	CMSG_GROUP_INVITE: STATE_IN_WORLD,
 	SMSG_GROUP_INVITE: STATE_IN_WORLD,
 	CMSG_GROUP_ACCEPT: STATE_IN_WORLD,
@@ -1059,6 +1064,7 @@ const MIN_STATE := {
 	SMSG_HONOR_UPDATE: STATE_IN_WORLD,
 	SMSG_BATTLE_BELL_WARNING: STATE_IN_WORLD,
 	CMSG_SET_CHRONICLE_OPT_IN: STATE_IN_WORLD,
+	SMSG_CHRONICLE_OPT_IN: STATE_IN_WORLD,
 	CMSG_GMTICKET_CREATE: STATE_IN_WORLD,
 	SMSG_GMTICKET_RESULT: STATE_IN_WORLD,
 	CMSG_GMTICKET_UPDATE_TEXT: STATE_IN_WORLD,
@@ -1269,6 +1275,7 @@ const SERVICE := {
 	CMSG_ADD_IGNORE: "worldserver",
 	CMSG_DEL_IGNORE: "worldserver",
 	CMSG_SET_APPEAR_OFFLINE: "worldserver",
+	SMSG_APPEAR_OFFLINE: "worldserver",
 	CMSG_GROUP_INVITE: "worldserver",
 	SMSG_GROUP_INVITE: "worldserver",
 	CMSG_GROUP_ACCEPT: "worldserver",
@@ -1339,6 +1346,7 @@ const SERVICE := {
 	SMSG_HONOR_UPDATE: "worldserver",
 	SMSG_BATTLE_BELL_WARNING: "worldserver",
 	CMSG_SET_CHRONICLE_OPT_IN: "worldserver",
+	SMSG_CHRONICLE_OPT_IN: "worldserver",
 	CMSG_GMTICKET_CREATE: "worldserver",
 	SMSG_GMTICKET_RESULT: "worldserver",
 	CMSG_GMTICKET_UPDATE_TEXT: "worldserver",
@@ -1549,6 +1557,7 @@ const FIELDS := {
 	CMSG_ADD_IGNORE: [["name", "string"]],
 	CMSG_DEL_IGNORE: [["guid", "u64"]],
 	CMSG_SET_APPEAR_OFFLINE: [["enabled", "u8"]],
+	SMSG_APPEAR_OFFLINE: [["enabled", "u8"]],
 	CMSG_GROUP_INVITE: [["name", "string"]],
 	SMSG_GROUP_INVITE: [["inviter_name", "string"], ["expires_in_s", "u16"]],
 	CMSG_GROUP_ACCEPT: [],
@@ -1619,6 +1628,7 @@ const FIELDS := {
 	SMSG_HONOR_UPDATE: [["honor_total", "u32"], ["honor_season", "u32"], ["honorable_kills_total", "u32"], ["honorable_kills_today", "u32"], ["delta", "i32"], ["source", "u8"], ["victim_name", "string"], ["dr_percent", "u8"]],
 	SMSG_BATTLE_BELL_WARNING: [["minutes_left", "u8"]],
 	CMSG_SET_CHRONICLE_OPT_IN: [["enabled", "u8"]],
+	SMSG_CHRONICLE_OPT_IN: [["enabled", "u8"]],
 	CMSG_GMTICKET_CREATE: [["category", "u8"], ["text", "string"]],
 	SMSG_GMTICKET_RESULT: [["result", "u8"], ["ticket_id", "u32"]],
 	CMSG_GMTICKET_UPDATE_TEXT: [["text", "string"]],

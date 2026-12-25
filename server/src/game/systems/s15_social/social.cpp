@@ -183,6 +183,7 @@ void Social::on_entered_world(Player& player, bool same_body) {
         }
     }
     send_friend_list(player);
+    send_appear_offline(player, state.appear_offline);
     if (!same_body) notify_friends_presence(player, true);  // for the others it never left
 
     if (Group* group = group_of(player.guid())) {

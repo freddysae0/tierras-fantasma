@@ -262,7 +262,15 @@ void Social::handle_appear_offline(Player& player, Packet& packet) {
         if (!wanted) notify_friends_presence(player, true);
         persist_appear_offline(player.guid(), wanted);
     }
+    send_appear_offline(player, wanted);
     send_result(player, SocialCommand::SOCIAL_CMD_APPEAR_OFFLINE, SocialResult::SOCIAL_OK);
+}
+
+// The client shows this option as a check box: it has to know how it is.
+void Social::send_appear_offline(const Player& player, bool enabled) {
+    ByteBuffer b;
+    b.write_u8(enabled ? 1 : 0);
+    world_.send_to(player, {Opcode::SMSG_APPEAR_OFFLINE, std::move(b)});
 }
 
 // --------------------------------------------------------- persistence ---
