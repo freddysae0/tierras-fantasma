@@ -14,10 +14,10 @@ S4. Las fuentes son OFL, con su licencia y sus autores en los créditos del jueg
 S5. Observabilidad: es dibujo del cliente, no añade eventos. Se vigila con los que hay (`client.shot_saved`, `ui.screen_changed`).
 
 ## Tasks
-- T1 | S1 | Tokens, fuentes, `Ink` y dibujos SVG · principal | hecho | commit: —
-- T2 | S1-S3 | Marcos, barra, camino, campana, minimapa, conejo y accesos · principal | hecho | commit: —
-- T3 | S2-S4 | Tests nuevos y los que cambian de contrato · principal | en curso | commit: —
-- T4 | S1 | Documentación y créditos · principal | hecho | commit: —
+- T1 | S1, S4 | Tokens, fuentes, `Ink` y dibujos SVG · principal | hecho | commit: 6a0553b, 5df3737
+- T2 | S1-S3 | Marcos, barra, camino, campana, minimapa, conejo y accesos · principal | hecho | commit: 5df3737
+- T3 | S2-S4 | Tests nuevos y los que cambian de contrato · principal | hecho | commit: 5df3737
+- T4 | S1 | Documentación y créditos · principal | hecho | commit: 6a0553b, 5df3737
 
 ## Log
 L1. Petición original, palabra por palabra: "Monta el HUD".
@@ -25,3 +25,8 @@ L2. Viene del concepto (maqueta 1, «Los márgenes están vivos») de esta otra 
 L3. Decisión de la persona: se acepta la licencia OFL en las fuentes. Cambia la norma 8 de `AGENTS.md`.
 L4. La rama sale de `feature/estilo-cartoon` y junta `jc/interfaz` (c5bc3d3), para vestir también sus piezas en vez de duplicarlas.
 L5. Contratos que cambian: el texto de la experiencia va dentro del camino (antes, encima de la barra) y el camino queda fuera del panel de la barra de acciones.
+L6. Al juntar las dos ramas fallaban tests de avisos, orilla, cuerpo y golpes que no contaban con la cámara inclinada ni con los muñecos: ajustados. Comprobado en una copia de la fusión sin este trabajo que notices, puppets y shore ya fallaban.
+L7. Fallo encontrado y corregido (4672318): un muñeco que pedía pose dos veces en el mismo fotograma se dibujaba en dos hilos a la vez y cerraba el juego.
+L8. Los mensajes apilados pasan de tres a dos: los carteles son más altos y con tres empujaban los números de daño a más de 100 píxeles de su dueño.
+L9. Batería completa (486 tests, antes del último arreglo del muñeco): 484 pasan, 1 pendiente que ya lo estaba y `test_city_loading` (mide tiempos) falló con dos baterías a la vez; solo, pasa. Tras el arreglo se repitieron los 77 de muñecos, HUD y personajes: pasan.
+L10. Queda por hacer: ventanas y menús con la misma dirección, y redibujar los iconos de las otras nueve clases.
