@@ -127,7 +127,7 @@ Los datos mandan (`server/data/s25_dungeons/` y `s08_creatures/scripts/`). Aquí
 |---|---|
 | 1 · La Nao | Las tres ratas las manda la Tuerta, que es inmune mientras vivan las otras dos: solo se elige el orden de esas dos. En la última fase del Piloto, el empuje va a lo largo de las franjas para no meterte en una ola. |
 | 2 · La Veta | Los nichos seguros del Capataz se alternan en diagonal. Con el escudo, la Reina recibe el 10 % del daño, no cero. El Pulmón muere como cualquier criatura (la misión pide su muerte); que se cura lo cuenta su frase. |
-| 3 · El Scriptorium | Cada charco del Tintero cae bajo un jugador al azar, no bajo todos. La Errata no cambia de dibujo. El borrado de media sala avisa con 4 s. |
+| 3 · El Scriptorium | Cada charco del Tintero cae bajo un jugador al azar, no bajo todos. La Errata cambia de dibujo en cada fase (araña, pluma, borrón y pluma rota), solo en el cliente. El borrado de media sala avisa con 4 s. |
 | 4 · Jasconius | El Percebe Rey también atrae, para enseñar a andar contra el empuje. La luz de Barinto no daña a los suyos; el abad recibe la mitad de daño mientras viva un hermano. El Corazón tiene un primer silencio, más flojo, al 60 %. |
 | 5 · La Danza | El Emperador no baja del 55 % mientras viva el Mendigo, y el luto salta al 40 %. La Tarasca pierde a sus porteadores al 50 % y vuelve al 45 %. La Muerte muere para el motor; su frase aclara que no la has matado. |
 | 6 · El Reloj | El Gallo «amanece» al 50 % y enseña a esquivar las agujas. Las campanadas suenan cada 9 s, no cada 15, para que quepan las doce. |

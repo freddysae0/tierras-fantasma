@@ -36,6 +36,7 @@ func _init(world: Transport, view: WorldView, units: UnitState, quests: QuestCon
 	marks.places = places
 	fx.setup(world, view, units, my_guid)
 	view.add_child(fx)
+	encounter.changed.connect(_show_phase.bind(view))
 	ground.setup(world)
 	view.add_child(ground)
 	view.move_child(ground, view.entities.get_index())  # on the terrain, under everybody
@@ -46,6 +47,12 @@ func close() -> void:
 	for system in _all:
 		system.close()
 	MapMarks.forget_icons()
+
+
+## The boss we fight looks as its phase says; without a fight, as always.
+func _show_phase(view: WorldView) -> void:
+	for guid: int in view.views:
+		view.views[guid].set_phase(encounter.fight["phase"] if encounter.is_boss(guid) else 0)
 
 
 ## Another map: nothing of the old one stays.
