@@ -6,7 +6,8 @@ extends Node2D
 ## By day they are only a hint; when a CanvasModulate darkens the world, what
 ## they add stands out more.
 
-const LAMPS := 6
+## With the 12 of WorldObjectDirector, the 16 that the renderer admits.
+const LAMPS := 4
 const PIXELS := 128  # side of the picture of a light
 const ENERGY := 0.75
 

@@ -135,6 +135,18 @@ TF_TEST(loot_table_skips_future_versions_and_quest_items_without_the_quest) {
     TF_CHECK(!version_greater("0.1", "0.1"));
 }
 
+TF_TEST(loot_table_quests_add_entries_to_the_table_of_any_creature) {
+    LootTables tables;
+    TF_CHECK_EQ(tables.add_file(json::parse(R"({ "additions": [ { "loot_id": 1, "entries": [ { "item": 6000, "chance": 100000, "quest": 7 } ] } ] })"), "a.json"), std::string());
+    TF_CHECK_EQ(tables.add_file(json::parse(R"({ "tables": [ { "loot_id": 1, "entries": [ { "item": 10, "chance": 100000 } ] } ] })"), "b.json"), std::string());
+    TF_CHECK_EQ(tables.finish(), std::string());
+    TF_CHECK_EQ(tables.roll(1, 5).size(), std::size_t(1));  // nobody has the quest
+
+    LootTables orphan;
+    orphan.add_file(json::parse(R"({ "additions": [ { "loot_id": 9, "entries": [ { "item": 6000, "chance": 100000 } ] } ] })"), "a.json");
+    TF_CHECK(!orphan.finish().empty());
+}
+
 TF_TEST(loot_table_real_data_loads_and_has_the_breach_tables) {
     ContentStore content(TF_DATA_DIR);
     LootTables tables;
@@ -143,7 +155,7 @@ TF_TEST(loot_table_real_data_loads_and_has_the_breach_tables) {
         TF_CHECK(json_file.has_value());
         if (json_file) TF_CHECK_EQ(tables.add_file(*json_file, file), std::string());
     }
-    TF_CHECK_EQ(tables.validate(), std::string());
+    TF_CHECK_EQ(tables.finish(), std::string());
     for (std::uint32_t id : {1801u, 1802u, 1803u, 1804u}) TF_CHECK(tables.find(id) != nullptr);
     TF_CHECK(!tables.roll(1801, 9).empty());  // a won battle always gives something
 
@@ -155,4 +167,15 @@ TF_TEST(loot_table_real_data_loads_and_has_the_breach_tables) {
             if (id != 0 && !tables.find(id)) TF_CHECK_EQ(id, 0u);
         }
     }
+}
+
+// Used by the quest areas: which creatures carry what a quest asks for.
+TF_TEST(loot_table_knows_what_it_can_drop) {
+    auto tables = tables_from(json::parse(R"({ "tables": [ { "loot_id": 1, "entries": [
+        { "item": 10, "chance": 100 },
+        { "item": 11, "chance": 0, "group": 1 } ] } ] })"));
+    TF_CHECK(tables.contains(1, 10));
+    TF_CHECK(tables.contains(1, 11));
+    TF_CHECK(!tables.contains(1, 12));
+    TF_CHECK(!tables.contains(2, 10));
 }

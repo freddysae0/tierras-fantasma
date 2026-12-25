@@ -74,6 +74,7 @@ El pixel art no se dibuja con una herramienta: se **escribe**.
 | Pieza | `art/sprites/<grupo>/<id>.sprite` | Cabecera (id, tamaño, tipo, etiquetas, leyenda, variantes de paleta, colisión) y la cuadrícula de caracteres; los fotogramas se separan con `~~~` |
 | Generadores | `tools/art/gen_*.py` | Escriben los `.sprite` de lo repetitivo con semilla fija (mismo resultado siempre) |
 | Render y control | `python tools/art/build.py` | PNG en `art/build/png/` (no se versiona) y control de calidad de cada pieza; falla si una pieza incumple una regla |
+| Lugares | `python tools/art/paint_blueprint.py <planta.json>` | Pinta la planta de una ciudad o una mazmorra con el arte real, sin abrir el juego (ver abajo) |
 | Revisión | `python tools/art/review.py <grupo>` | Hoja con las piezas a escala, repetidas como en el mundo, junto a referencias LPC y un personaje LPC |
 | Progreso | `python tools/art/catalog.py` | Cuánto del catálogo está pintado y aprobado |
 
@@ -82,6 +83,18 @@ El pixel art no se dibuja con una herramienta: se **escribe**.
 **Que no se note la repetición:** cada terreno es una textura de 128 × 128 (4 × 4 tiles) y el mundo usa el trozo `(x mod 4, y mod 4)`, con sus transiciones recortadas igual. Los detalles pequeños (flores, piedras, grietas) son calcomanías que el generador del mundo esparce con la semilla, fuera de la rejilla. Las líneas continuas en una textura se leen como tablas o vetas de madera: el campo arado se dibuja con montoncitos de tierra sueltos, no con franjas. Las reglas están en el [catálogo](catalogo-de-assets.md#reglas-de-los-conjuntos-de-terreno).
 
 **Colisiones:** el movimiento es libre y las colisiones las calcula el servidor. Todo objeto que bloquea el paso lleva la etiqueta `blocks` y una forma en la cabecera de su sprite, en píxeles desde la esquina superior izquierda: `collision: rect x,y,w,h` o `collision: circle cx,cy,r`. Cubre solo la base (el tronco, no la copa), para que los personajes puedan pasar por detrás de la copa.
+
+**Lugares y mazmorras.** Antes de dar por buena una planta de `server/data/s22_worldgen/structures/` o `server/data/s25_dungeons/`, píntala y mírala:
+
+```powershell
+python tools/art/export.py                                          # si has cambiado algún sprite
+python tools/art/paint_blueprint.py <planta.json> --marks           # con las marcas y lo que no se pisa en rojo
+python tools/art/paint_blueprint.py <planta.json> --night           # a oscuras, para ver las luces
+```
+
+Sale en `art/build/blueprints/`. Avisa de los objetos sin dibujo y de las marcas donde no se puede estar de pie. Usa las mismas reglas que el cliente (`TerrainWalls`, `TerrainArt` y `WorldObjectView`): si cambias unas, cambia las otras. Hay una ciudad y una mazmorra de ejemplo en `tools/art/tests/data/`.
+
+**Objetos fijos en el cliente.** Lo que se ve de cada objeto está en `shared/data/world_objects.json`: `art` (el dibujo), `footprint` (las casillas que ocupa), `frames` (su animación) y `light` (su luz, con radio en casillas y color). Con `footprint`, la posición del objeto es el borde de abajo de su base. Los edificios y árboles que tapan al jugador se vuelven semitransparentes. Las luces solo se encienden si hay un `CanvasModulate` que oscurezca el mundo, y como mucho 12 a la vez.
 
 **Para que el volumen sea viable:**
 - **Variantes por paleta:** una armadura, una roca o un árbol se dibujan una vez y salen en varios colores intercambiando la paleta (hierro, acero, bronce; árbol de verano, otoño, nevado).

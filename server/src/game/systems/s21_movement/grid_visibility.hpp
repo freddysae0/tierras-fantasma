@@ -52,6 +52,7 @@ public:
     float speed(const Entity& entity) const override;
     void set_speed(Entity& entity, float tiles_per_second) override;
     bool is_moving(const Entity& entity) const override;
+    void carry(Player& player, float dx, float dy) override;
 
     // --- used by the system ---
     // PlayerEnteredWorld: its own SMSG_OBJECT_CREATE first, then everything around.

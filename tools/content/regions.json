@@ -1,0 +1,1316 @@
+{
+"regions": [
+{
+"id": 39,
+"zone": 40,
+"level": 55
+},
+{
+"id": 54,
+"zone": 40,
+"level": 52
+},
+{
+"id": 55,
+"zone": 40,
+"level": 53
+},
+{
+"id": 57,
+"zone": 36,
+"level": 57
+},
+{
+"id": 58,
+"zone": 33,
+"level": 50
+},
+{
+"id": 59,
+"zone": 33,
+"level": 47
+},
+{
+"id": 60,
+"zone": 33,
+"level": 46
+},
+{
+"id": 70,
+"zone": 26,
+"level": 35
+},
+{
+"id": 71,
+"zone": 40,
+"level": 51
+},
+{
+"id": 72,
+"zone": 36,
+"level": 56
+},
+{
+"id": 73,
+"zone": 33,
+"level": 49
+},
+{
+"id": 74,
+"zone": 33,
+"level": 48
+},
+{
+"id": 75,
+"zone": 33,
+"level": 45
+},
+{
+"id": 76,
+"zone": 27,
+"level": 32
+},
+{
+"id": 77,
+"zone": 23,
+"level": 20
+},
+{
+"id": 84,
+"zone": 22,
+"level": 18
+},
+{
+"id": 85,
+"zone": 22,
+"level": 23
+},
+{
+"id": 86,
+"zone": 26,
+"level": 32
+},
+{
+"id": 87,
+"zone": 26,
+"level": 36
+},
+{
+"id": 88,
+"zone": 32,
+"level": 46
+},
+{
+"id": 89,
+"zone": 32,
+"level": 51
+},
+{
+"id": 90,
+"zone": 27,
+"level": 36
+},
+{
+"id": 91,
+"zone": 27,
+"level": 33
+},
+{
+"id": 92,
+"zone": 23,
+"level": 23
+},
+{
+"id": 93,
+"zone": 23,
+"level": 17
+},
+{
+"id": 99,
+"zone": 13,
+"level": 5
+},
+{
+"id": 100,
+"zone": 20,
+"level": 9
+},
+{
+"id": 101,
+"zone": 20,
+"level": 15
+},
+{
+"id": 102,
+"zone": 24,
+"level": 27
+},
+{
+"id": 103,
+"zone": 28,
+"level": 40
+},
+{
+"id": 104,
+"zone": 28,
+"level": 43
+},
+{
+"id": 105,
+"zone": 27,
+"level": 37
+},
+{
+"id": 106,
+"zone": 27,
+"level": 35
+},
+{
+"id": 107,
+"zone": 21,
+"level": 15
+},
+{
+"id": 108,
+"zone": 17,
+"level": 5
+},
+{
+"id": 109,
+"zone": 8,
+"level": 1
+},
+{
+"id": 114,
+"zone": 14,
+"level": 5
+},
+{
+"id": 115,
+"zone": 2,
+"level": 1
+},
+{
+"id": 116,
+"zone": 11,
+"level": 5
+},
+{
+"id": 117,
+"zone": 20,
+"level": 12
+},
+{
+"id": 118,
+"zone": 22,
+"level": 21
+},
+{
+"id": 119,
+"zone": 28,
+"level": 38
+},
+{
+"id": 120,
+"zone": 30,
+"level": 43
+},
+{
+"id": 121,
+"zone": 30,
+"level": 40
+},
+{
+"id": 122,
+"zone": 27,
+"level": 34
+},
+{
+"id": 123,
+"zone": 21,
+"level": 13
+},
+{
+"id": 124,
+"zone": 6,
+"level": 1
+},
+{
+"id": 130,
+"zone": 3,
+"level": 1
+},
+{
+"id": 131,
+"zone": 1,
+"level": 1
+},
+{
+"id": 132,
+"zone": 12,
+"level": 5
+},
+{
+"id": 133,
+"zone": 20,
+"level": 13
+},
+{
+"id": 134,
+"zone": 22,
+"level": 20
+},
+{
+"id": 135,
+"zone": 28,
+"level": 39
+},
+{
+"id": 136,
+"zone": 28,
+"level": 42
+},
+{
+"id": 137,
+"zone": 30,
+"level": 41
+},
+{
+"id": 138,
+"zone": 25,
+"level": 26
+},
+{
+"id": 139,
+"zone": 21,
+"level": 9
+},
+{
+"id": 140,
+"zone": 16,
+"level": 5
+},
+{
+"id": 141,
+"zone": 5,
+"level": 1
+},
+{
+"id": 147,
+"zone": 4,
+"level": 1
+},
+{
+"id": 148,
+"zone": 20,
+"level": 10
+},
+{
+"id": 149,
+"zone": 22,
+"level": 17
+},
+{
+"id": 150,
+"zone": 24,
+"level": 28
+},
+{
+"id": 151,
+"zone": 28,
+"level": 38
+},
+{
+"id": 152,
+"zone": 30,
+"level": 47
+},
+{
+"id": 153,
+"zone": 30,
+"level": 45
+},
+{
+"id": 154,
+"zone": 31,
+"level": 38
+},
+{
+"id": 155,
+"zone": 23,
+"level": 21
+},
+{
+"id": 156,
+"zone": 21,
+"level": 10
+},
+{
+"id": 157,
+"zone": 7,
+"level": 1
+},
+{
+"id": 158,
+"zone": 15,
+"level": 5
+},
+{
+"id": 164,
+"zone": 24,
+"level": 25
+},
+{
+"id": 165,
+"zone": 24,
+"level": 26
+},
+{
+"id": 166,
+"zone": 24,
+"level": 30
+},
+{
+"id": 167,
+"zone": 28,
+"level": 41
+},
+{
+"id": 168,
+"zone": 34,
+"level": 50
+},
+{
+"id": 170,
+"zone": 31,
+"level": 41
+},
+{
+"id": 171,
+"zone": 25,
+"level": 28
+},
+{
+"id": 172,
+"zone": 23,
+"level": 18
+},
+{
+"id": 173,
+"zone": 21,
+"level": 12
+},
+{
+"id": 174,
+"zone": 18,
+"level": 5
+},
+{
+"id": 180,
+"zone": 26,
+"level": 34
+},
+{
+"id": 181,
+"zone": 26,
+"level": 33
+},
+{
+"id": 182,
+"zone": 26,
+"level": 37
+},
+{
+"id": 183,
+"zone": 29,
+"level": 46
+},
+{
+"id": 184,
+"zone": 34,
+"level": 52
+},
+{
+"id": 185,
+"zone": 34,
+"level": 51
+},
+{
+"id": 186,
+"zone": 31,
+"level": 43
+},
+{
+"id": 187,
+"zone": 31,
+"level": 39
+},
+{
+"id": 188,
+"zone": 25,
+"level": 30
+},
+{
+"id": 189,
+"zone": 25,
+"level": 25
+},
+{
+"id": 197,
+"zone": 29,
+"level": 45
+},
+{
+"id": 198,
+"zone": 29,
+"level": 48
+},
+{
+"id": 199,
+"zone": 29,
+"level": 50
+},
+{
+"id": 200,
+"zone": 34,
+"level": 55
+},
+{
+"id": 201,
+"zone": 34,
+"level": 53
+},
+{
+"id": 202,
+"zone": 41,
+"level": 52
+},
+{
+"id": 203,
+"zone": 41,
+"level": 51
+},
+{
+"id": 217,
+"zone": 41,
+"level": 55
+},
+{
+"id": 218,
+"zone": 41,
+"level": 53
+}
+],
+"places": [
+{
+"key": "start_human",
+"region": 131,
+"zone": 1
+},
+{
+"key": "start_dwarf",
+"region": 115,
+"zone": 2
+},
+{
+"key": "start_elf",
+"region": 130,
+"zone": 3
+},
+{
+"key": "start_gnome",
+"region": 147,
+"zone": 4
+},
+{
+"key": "start_orc",
+"region": 141,
+"zone": 5
+},
+{
+"key": "start_troll",
+"region": 124,
+"zone": 6
+},
+{
+"key": "start_goblin",
+"region": 157,
+"zone": 7
+},
+{
+"key": "start_undead",
+"region": 109,
+"zone": 8
+},
+{
+"key": "city_human",
+"region": 116,
+"zone": 11
+},
+{
+"key": "city_dwarf",
+"region": 132,
+"zone": 12
+},
+{
+"key": "city_elf",
+"region": 99,
+"zone": 13
+},
+{
+"key": "city_gnome",
+"region": 114,
+"zone": 14
+},
+{
+"key": "city_orc",
+"region": 158,
+"zone": 15
+},
+{
+"key": "city_troll",
+"region": 140,
+"zone": 16
+},
+{
+"key": "city_goblin",
+"region": 108,
+"zone": 17
+},
+{
+"key": "city_undead",
+"region": 174,
+"zone": 18
+},
+{
+"key": "town_20",
+"region": 100,
+"zone": 20
+},
+{
+"key": "hamlet_20",
+"region": 133,
+"zone": 20
+},
+{
+"key": "town_22",
+"region": 149,
+"zone": 22
+},
+{
+"key": "hamlet_22",
+"region": 118,
+"zone": 22
+},
+{
+"key": "town_24",
+"region": 165,
+"zone": 24
+},
+{
+"key": "hamlet_24",
+"region": 150,
+"zone": 24
+},
+{
+"key": "town_26",
+"region": 86,
+"zone": 26
+},
+{
+"key": "hamlet_26",
+"region": 70,
+"zone": 26
+},
+{
+"key": "town_28",
+"region": 119,
+"zone": 28
+},
+{
+"key": "hamlet_28",
+"region": 167,
+"zone": 28
+},
+{
+"key": "town_29",
+"region": 197,
+"zone": 29
+},
+{
+"key": "hamlet_29",
+"region": 198,
+"zone": 29
+},
+{
+"key": "town_40",
+"region": 71,
+"zone": 40
+},
+{
+"key": "hamlet_40",
+"region": 55,
+"zone": 40
+},
+{
+"key": "town_21",
+"region": 139,
+"zone": 21
+},
+{
+"key": "hamlet_21",
+"region": 123,
+"zone": 21
+},
+{
+"key": "town_23",
+"region": 93,
+"zone": 23
+},
+{
+"key": "hamlet_23",
+"region": 155,
+"zone": 23
+},
+{
+"key": "town_25",
+"region": 189,
+"zone": 25
+},
+{
+"key": "hamlet_25",
+"region": 171,
+"zone": 25
+},
+{
+"key": "town_27",
+"region": 76,
+"zone": 27
+},
+{
+"key": "hamlet_27",
+"region": 106,
+"zone": 27
+},
+{
+"key": "town_31",
+"region": 154,
+"zone": 31
+},
+{
+"key": "hamlet_31",
+"region": 170,
+"zone": 31
+},
+{
+"key": "town_33",
+"region": 75,
+"zone": 33
+},
+{
+"key": "hamlet_33",
+"region": 74,
+"zone": 33
+},
+{
+"key": "town_41",
+"region": 203,
+"zone": 41
+},
+{
+"key": "hamlet_41",
+"region": 218,
+"zone": 41
+},
+{
+"key": "camp_30_seal",
+"region": 120,
+"zone": 30
+},
+{
+"key": "camp_30_veil",
+"region": 121,
+"zone": 30
+},
+{
+"key": "camp_32_seal",
+"region": 88,
+"zone": 32
+},
+{
+"key": "camp_32_veil",
+"region": 88,
+"zone": 32
+},
+{
+"key": "camp_34_seal",
+"region": 184,
+"zone": 34
+},
+{
+"key": "camp_34_veil",
+"region": 201,
+"zone": 34
+},
+{
+"key": "camp_36_seal",
+"region": 72,
+"zone": 36
+},
+{
+"key": "camp_36_veil",
+"region": 72,
+"zone": 36
+},
+{
+"key": "dungeon_1_seal",
+"region": 100,
+"zone": 20
+},
+{
+"key": "dungeon_1_veil",
+"region": 123,
+"zone": 21
+},
+{
+"key": "dungeon_2_seal",
+"region": 84,
+"zone": 22
+},
+{
+"key": "dungeon_2_veil",
+"region": 92,
+"zone": 23
+},
+{
+"key": "dungeon_3_seal",
+"region": 166,
+"zone": 24
+},
+{
+"key": "dungeon_3_veil",
+"region": 188,
+"zone": 25
+},
+{
+"key": "dungeon_4_seal",
+"region": 181,
+"zone": 26
+},
+{
+"key": "dungeon_4_veil",
+"region": 76,
+"zone": 27
+},
+{
+"key": "dungeon_5_seal",
+"region": 104,
+"zone": 28
+},
+{
+"key": "dungeon_5_veil",
+"region": 186,
+"zone": 31
+},
+{
+"key": "dungeon_6_seal",
+"region": 199,
+"zone": 29
+},
+{
+"key": "dungeon_6_veil",
+"region": 58,
+"zone": 33
+},
+{
+"key": "dungeon_7_seal",
+"region": 55,
+"zone": 40
+},
+{
+"key": "dungeon_7_veil",
+"region": 218,
+"zone": 41
+},
+{
+"key": "dungeon_8_seal",
+"region": 57,
+"zone": 36
+},
+{
+"key": "dungeon_8_veil",
+"region": 57,
+"zone": 36
+},
+{
+"key": "poi_1_primera_cruz",
+"region": 131,
+"zone": 1
+},
+{
+"key": "poi_1_barco_cuarentena",
+"region": 131,
+"zone": 1
+},
+{
+"key": "poi_1_granja_quemada",
+"region": 131,
+"zone": 1
+},
+{
+"key": "poi_2_galeria_caliente",
+"region": 115,
+"zone": 2
+},
+{
+"key": "poi_2_horno_frio",
+"region": 115,
+"zone": 2
+},
+{
+"key": "poi_2_tumba_capataz",
+"region": 115,
+"zone": 2
+},
+{
+"key": "poi_3_claro_sin_nombre",
+"region": 130,
+"zone": 3
+},
+{
+"key": "poi_3_fuente_velada",
+"region": 130,
+"zone": 3
+},
+{
+"key": "poi_3_arco_roto",
+"region": 130,
+"zone": 3
+},
+{
+"key": "poi_4_fuente_hirviente",
+"region": 147,
+"zone": 4
+},
+{
+"key": "poi_4_carro_estallado",
+"region": 147,
+"zone": 4
+},
+{
+"key": "poi_4_torre_lentes",
+"region": 147,
+"zone": 4
+},
+{
+"key": "poi_5_remo_partido",
+"region": 141,
+"zone": 5
+},
+{
+"key": "poi_5_campo_grilletes",
+"region": 141,
+"zone": 5
+},
+{
+"key": "poi_5_fogata_libres",
+"region": 141,
+"zone": 5
+},
+{
+"key": "poi_6_abuelo_piedra",
+"region": 124,
+"zone": 6
+},
+{
+"key": "poi_6_lenador",
+"region": 124,
+"zone": 6
+},
+{
+"key": "poi_6_claro_cuervos",
+"region": 124,
+"zone": 6
+},
+{
+"key": "poi_7_alijo",
+"region": 157,
+"zone": 7
+},
+{
+"key": "poi_7_muelle_hundido",
+"region": 157,
+"zone": 7
+},
+{
+"key": "poi_7_almacen_vacio",
+"region": 157,
+"zone": 7
+},
+{
+"key": "poi_8_fosa",
+"region": 109,
+"zone": 8
+},
+{
+"key": "poi_8_capilla",
+"region": 109,
+"zone": 8
+},
+{
+"key": "poi_8_barco_peste",
+"region": 109,
+"zone": 8
+},
+{
+"key": "poi_20_valla_quemada",
+"region": 100,
+"zone": 20
+},
+{
+"key": "poi_20_campo_banderas",
+"region": 148,
+"zone": 20
+},
+{
+"key": "poi_20_guarida_bandidos",
+"region": 133,
+"zone": 20
+},
+{
+"key": "poi_20_mirador_nao",
+"region": 101,
+"zone": 20
+},
+{
+"key": "poi_22_mina_mercurio",
+"region": 149,
+"zone": 22
+},
+{
+"key": "poi_22_casa_udo",
+"region": 84,
+"zone": 22
+},
+{
+"key": "poi_22_sello_plata",
+"region": 118,
+"zone": 22
+},
+{
+"key": "poi_22_mineros",
+"region": 84,
+"zone": 22
+},
+{
+"key": "poi_24_astillero_mudo",
+"region": 165,
+"zone": 24
+},
+{
+"key": "poi_24_barco_arbol",
+"region": 165,
+"zone": 24
+},
+{
+"key": "poi_24_buzos",
+"region": 150,
+"zone": 24
+},
+{
+"key": "poi_24_faro_ciego",
+"region": 166,
+"zone": 24
+},
+{
+"key": "poi_26_baile",
+"region": 87,
+"zone": 26
+},
+{
+"key": "poi_26_fuente_olvido",
+"region": 181,
+"zone": 26
+},
+{
+"key": "poi_26_mesa_puesta",
+"region": 70,
+"zone": 26
+},
+{
+"key": "poi_26_hermano_eithne",
+"region": 182,
+"zone": 26
+},
+{
+"key": "poi_28_muro",
+"region": 119,
+"zone": 28
+},
+{
+"key": "poi_28_garita_vacia",
+"region": 135,
+"zone": 28
+},
+{
+"key": "poi_28_primer_blanco",
+"region": 167,
+"zone": 28
+},
+{
+"key": "poi_28_vigias",
+"region": 104,
+"zone": 28
+},
+{
+"key": "poi_29_campanario",
+"region": 197,
+"zone": 29
+},
+{
+"key": "poi_29_taller_retorta",
+"region": 183,
+"zone": 29
+},
+{
+"key": "poi_29_reloj_sol",
+"region": 198,
+"zone": 29
+},
+{
+"key": "poi_29_mina_engranajes",
+"region": 199,
+"zone": 29
+},
+{
+"key": "poi_40_redes_nombres",
+"region": 71,
+"zone": 40
+},
+{
+"key": "poi_40_compania",
+"region": 54,
+"zone": 40
+},
+{
+"key": "poi_40_barca_volcada",
+"region": 55,
+"zone": 40
+},
+{
+"key": "poi_40_borde_mapa",
+"region": 71,
+"zone": 40
+},
+{
+"key": "poi_21_pozo_juramento",
+"region": 139,
+"zone": 21
+},
+{
+"key": "poi_21_piedras_cuatro",
+"region": 156,
+"zone": 21
+},
+{
+"key": "poi_21_naufragio_gemelo",
+"region": 107,
+"zone": 21
+},
+{
+"key": "poi_21_campo_cadenas",
+"region": 123,
+"zone": 21
+},
+{
+"key": "poi_23_galera_amos",
+"region": 93,
+"zone": 23
+},
+{
+"key": "poi_23_banco_remeros",
+"region": 172,
+"zone": 23
+},
+{
+"key": "poi_23_brecha_sangrante",
+"region": 155,
+"zone": 23
+},
+{
+"key": "poi_23_ermita_hundida",
+"region": 92,
+"zone": 23
+},
+{
+"key": "poi_25_subasta",
+"region": 188,
+"zone": 25
+},
+{
+"key": "poi_25_recuerdos",
+"region": 138,
+"zone": 25
+},
+{
+"key": "poi_25_carro_mapas",
+"region": 171,
+"zone": 25
+},
+{
+"key": "poi_25_torre_peaje",
+"region": 188,
+"zone": 25
+},
+{
+"key": "poi_27_durmientes",
+"region": 76,
+"zone": 27
+},
+{
+"key": "poi_27_fuente_toba",
+"region": 122,
+"zone": 27
+},
+{
+"key": "poi_27_lenadores",
+"region": 106,
+"zone": 27
+},
+{
+"key": "poi_27_cantera",
+"region": 105,
+"zone": 27
+},
+{
+"key": "poi_31_arca_tributo",
+"region": 154,
+"zone": 31
+},
+{
+"key": "poi_31_embarcadero",
+"region": 187,
+"zone": 31
+},
+{
+"key": "poi_31_ropa_vacia",
+"region": 187,
+"zone": 31
+},
+{
+"key": "poi_31_huerto_borrado",
+"region": 186,
+"zone": 31
+},
+{
+"key": "poi_33_volcan_apagado",
+"region": 75,
+"zone": 33
+},
+{
+"key": "poi_33_trono_antiguo",
+"region": 59,
+"zone": 33
+},
+{
+"key": "poi_33_pacto",
+"region": 74,
+"zone": 33
+},
+{
+"key": "poi_33_mercado_brazos",
+"region": 74,
+"zone": 33
+},
+{
+"key": "poi_41_corte",
+"region": 203,
+"zone": 41
+},
+{
+"key": "poi_41_caravana",
+"region": 202,
+"zone": 41
+},
+{
+"key": "poi_41_retrato",
+"region": 218,
+"zone": 41
+},
+{
+"key": "poi_41_pecios_arena",
+"region": 218,
+"zone": 41
+},
+{
+"key": "poi_30_pueblo_nadie",
+"region": 121,
+"zone": 30
+},
+{
+"key": "poi_30_trinchera",
+"region": 137,
+"zone": 30
+},
+{
+"key": "poi_30_grieta_madre",
+"region": 153,
+"zone": 30
+},
+{
+"key": "poi_30_ermita_paz",
+"region": 153,
+"zone": 30
+},
+{
+"key": "poi_32_dos_estaciones",
+"region": 88,
+"zone": 32
+},
+{
+"key": "poi_32_desertores",
+"region": 89,
+"zone": 32
+},
+{
+"key": "poi_32_costura",
+"region": 89,
+"zone": 32
+},
+{
+"key": "poi_34_agua_olvido",
+"region": 168,
+"zone": 34
+},
+{
+"key": "poi_34_bebedores",
+"region": 185,
+"zone": 34
+},
+{
+"key": "poi_34_puerta_septima",
+"region": 201,
+"zone": 34
+},
+{
+"key": "poi_34_caravana_muerta",
+"region": 201,
+"zone": 34
+},
+{
+"key": "poi_36_mesa_firmas",
+"region": 72,
+"zone": 36
+},
+{
+"key": "poi_36_duelo",
+"region": 57,
+"zone": 36
+},
+{
+"key": "poi_36_mirador_blanco",
+"region": 57,
+"zone": 36
+}
+]
+}

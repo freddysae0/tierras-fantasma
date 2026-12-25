@@ -26,6 +26,7 @@ def content(**parts):
         "spell_texts": {"60000": {"name": "Mordisco"}},
         "talents": [], "trainers": [], "node_types": [], "node_rules": [], "recipes": [], "quests": [], "quest_texts": {},
         "loot_rows": [{"loot_id": 2000, "source": "CREATURE", "entries": [{"item": 2001, "chance": 50000}]}],
+        "additions": [], "marks": {"town_20": {"inn"}},
         "vendors": [{"creature_entry": 5000, "items": [{"item_entry": 2001}, {"item_entry": 2000}]}],
         "spawns": {}, "zone_spawns": {"spawns": [{"entry": 2000, "zone": 20, "count": 5, "radius": 10, "respawn_s": 180}]},
         "proficiency": {}, "xp_to_next": {}, "icons": None, "sheets": None,
@@ -39,7 +40,7 @@ def recipe(**fields):
 
 
 QUEST = {"id": 22001, "quest_level": 10, "starter_npc": 5000, "ender_npc": 5000, "objectives": [{"type": "kill", "target": 2000, "count": 5}], "reward_xp": 100}
-QUEST_TEXT = {"22001": {"title": "Perros", "details": "Muerden.", "objectives": "Caza 5."}}
+QUEST_TEXT = {"22001": {"title": "Perros", "details": "Muerden.", "objectives": "Caza 5.", "objective_texts": ["Perros cazados"]}}
 
 
 class CheckTests(unittest.TestCase):
@@ -54,6 +55,17 @@ class CheckTests(unittest.TestCase):
 
     def test_duplicated_ids(self):
         self.assertFinds(check.check_duplicates(content(item_rows=[{"entry": 1}, {"entry": 1}])), "objeto 1: id repetido")
+
+    def test_quests_only_ask_for_what_is_in_the_world(self):
+        nobody = {"fixed": [{"entry": 5000, "anchor": {"place": "town_20", "mark": "inn"}}], "rules": []}
+        self.assertFinds(check.check_quests(content(quests=[QUEST], quest_texts=QUEST_TEXT, spawns=nobody)), "la criatura 2000 no está en el mundo")
+        place = {**QUEST, "objectives": [{"type": "explore", "place": "town_99"}]}
+        self.assertFinds(check.check_quests(content(quests=[place], quest_texts=QUEST_TEXT)), "el lugar town_99 no existe")
+
+    def test_spawns_point_at_places_and_marks_that_exist(self):
+        spawns = {"fixed": [{"entry": 5000, "anchor": {"place": "town_20", "mark": "bank"}}, {"entry": 5000, "anchor": {"place": "town_99"}}]}
+        self.assertFinds(check.check_spawns(content(spawns=spawns)), "town_20 no tiene la marca bank")
+        self.assertFinds(check.check_spawns(content(spawns=spawns)), "el lugar town_99 no existe")
 
     def test_broken_references(self):
         creature = {"entry": 2000, "name": "Perro", "level_min": 1, "level_max": 1, "sprite_key": "mob.x"}

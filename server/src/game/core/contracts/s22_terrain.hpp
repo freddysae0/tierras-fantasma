@@ -61,6 +61,7 @@ struct RegionInfo {
     std::uint8_t level = 1;                  // grows with the distance to its faction's home
     Faction faction = Faction::none;         // none = contested (frontier, has a breach)
     bool land = false;                       // false = open sea
+    std::uint32_t zone_id = 0;               // zone (17) of the designed world; 0 = 17 works it out
 };
 
 // A map that is not generated: a dungeon copy. Its floor is a blueprint, the same
@@ -121,6 +122,11 @@ public:
     // `place_key` is empty and `map_id` is one of them.
     virtual std::optional<Position> mark(std::string_view /*place_key*/, std::string_view /*mark*/,
                                          std::uint32_t /*map_id*/ = 0) const {
+        return std::nullopt;
+    }
+    // The place whose plan covers (x, y), or is at most `margin` tiles away from it (up to 8).
+    virtual std::optional<PointOfInterest> place_at(std::uint32_t /*map_id*/, float /*x*/, float /*y*/,
+                                                    float /*margin*/ = 0.0f) const {
         return std::nullopt;
     }
     // Reads a blueprint file under server/data ("s25_dungeons/nao.json") as a whole map.

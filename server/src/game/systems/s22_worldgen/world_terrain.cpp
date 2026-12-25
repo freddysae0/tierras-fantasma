@@ -197,4 +197,18 @@ std::optional<Position> WorldTerrain::find_walkable_near(std::uint32_t map_id, f
     return generator_->find_land_near(x, y, std::min(max_radius, 256.0f));
 }
 
+std::optional<PointOfInterest> WorldTerrain::place(std::string_view key) const {
+    const auto* poi = generator_->place(key);
+    return poi ? std::optional(*poi) : std::nullopt;
+}
+
+std::optional<PointOfInterest> WorldTerrain::place_at(std::uint32_t map_id, float x, float y, float margin) const {
+    const auto* poi = map_id == kContinentMapId ? generator_->place_at(x, y, margin) : nullptr;
+    return poi ? std::optional(*poi) : std::nullopt;
+}
+
+std::optional<Position> WorldTerrain::mark(std::string_view place_key, std::string_view mark, std::uint32_t map_id) const {
+    return map_id == kContinentMapId ? generator_->mark(place_key, mark) : std::nullopt;
+}
+
 }  // namespace tf::worldgen

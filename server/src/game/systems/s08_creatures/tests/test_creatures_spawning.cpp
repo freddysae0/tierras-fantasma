@@ -1,6 +1,7 @@
 // System 08: content, spawning, spawn points, respawn and corpses
 // (docs/sistemas/08-criaturas-y-pnj.md, R1-R8, R22 and test cases 1-7, 24).
 #include "game/systems/s08_creatures/tests/creatures_fakes.hpp"
+#include "game/core/content.hpp"
 #include "tests/tf_test.hpp"
 
 #include <fstream>
@@ -13,14 +14,11 @@ using namespace std::chrono_literals;
 
 namespace {
 
-nlohmann::json read_data(const std::string& name) {
-    std::ifstream in(std::filesystem::path(TF_DATA_DIR) / "s08_creatures" / name);
-    return nlohmann::json::parse(in);
-}
-
 ContentFiles real_files() {
-    return {read_data("creature_templates.json"), read_data("creature_ranks.json"), read_data("creature_damage.json"),
-            read_data("gossip_menus.json"), read_data("creature_spawns.json"), read_data("../s06_spells/trainers.json")};
+    ContentStore content{TF_DATA_DIR};
+    ContentFiles files;
+    read_content_files(content, files);
+    return files;
 }
 
 SpawnPoint point_at(std::uint64_t id, std::uint32_t entry, float x, float y, std::uint32_t respawn_secs = 0) {

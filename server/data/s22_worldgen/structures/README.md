@@ -25,4 +25,10 @@ Una planta es un dibujo con letras. La lee `server/src/game/systems/s22_worldgen
 - **Marcas**: sitios con nombre que usan las apariciones, las misiones y los guiones. Cada nombre, una sola vez por planta.
 - **origin**: la esquina que cae sobre el punto del lugar. Si falta, el centro.
 
+- **Estilos**: una planta pequeña puede servir a varios lugares. Los textos `{race}`, `{side}`, `{road}`, `{plaza}` y `{wall}` se cambian por los del `style` del lugar en `../places.json`: `"build_{race}_inn"` es una posada humana o élfica. Las ciudades no comparten planta.
+
+## Quién las escribe
+
+Las plantas de esta carpeta y `../places.json` las genera `tools/world/` (`cities.py`, `small.py`, `places.py`): el dibujo se cambia allí, no aquí. `py tools/world/places.py --check` dice si están al día. Cómo se añade un lugar: `docs/sistemas/22-generacion-del-mundo.md`, «Lugares».
+
 Una planta con una letra sin leyenda, un código que no existe o un edificio que no cabe no se carga, y el servidor no arranca.

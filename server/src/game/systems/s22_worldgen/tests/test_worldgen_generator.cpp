@@ -73,9 +73,10 @@ TF_TEST(worldgen_generator_valid_ids_objects_and_ocean_border) {
             TF_CHECK(ids_ok);
             TF_CHECK(chunk.objects.size() <= kMaxObjectsPerChunk);
             for (const ChunkObject& object : chunk.objects) {
+                TF_CHECK(chunk_of(object.x) == cx && chunk_of(object.y) == cy);
+                if (g.place_at(object.x, object.y)) continue;  // furniture of a plan, checked when it is read
                 ++objects_seen;
                 TF_CHECK(object.kind >= 1 && object.kind <= 9);
-                TF_CHECK(chunk_of(object.x) == cx && chunk_of(object.y) == cy);
                 const int li = static_cast<int>(object.x) - cx * kChunkTiles;
                 const int lj = static_cast<int>(object.y) - cy * kChunkTiles;
                 for (int j = 0; j <= 1; ++j) {

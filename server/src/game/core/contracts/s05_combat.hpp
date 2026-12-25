@@ -45,6 +45,8 @@ public:
     // creature for the first player. No-op if already tapped or evading.
     virtual void claim_tap(Entity& /*creature*/, const Entity& /*source*/) {}
     virtual float threat(const Entity& /*creature*/, ObjectGuid /*source*/) const { return 0.0f; }
+    // Everybody on the creature's threat table, in no order (08: random targets).
+    virtual std::vector<ObjectGuid> threat_list(const Entity& /*creature*/) const { return {}; }
     // Evade (08): wipes the threat table and the tap.
     virtual void clear_threat(Entity& /*creature*/) {}
     // Vanish-like effects (06): takes `source` out of the creature's table.

@@ -57,6 +57,11 @@ func _ready() -> void:
 	entities.name = "Entities"
 	entities.y_sort_enabled = true
 	add_child(entities)
+	var director := WorldObjectDirector.new()
+	director.name = "ObjectDirector"
+	director.player = func() -> Node2D: return camera.get_parent() as Node2D
+	director.screen = _seen
+	add_child(director)
 	add_child(lights)
 	add_child(SunVeil.new())
 
@@ -253,11 +258,16 @@ func _put_art_on(budget: int) -> void:
 
 ## Lights of the units, names over the heads and numbers of the fight, each in a free place.
 func _place_names() -> void:
-	var seen := get_viewport_rect().size / camera.zoom
-	var screen := Rect2(_eye - seen / 2.0, seen)
+	var screen := _seen()
 	lights.shine(views, screen)
 	NamePlacer.place(views, hovered_guid, target_guid, screen, get_tree().get_nodes_in_group(FloatingText.GROUP),
 		_in_world(notices, screen), _in_world(usual_notices, screen))
+
+
+## What the screen shows, in pixels of the world.
+func _seen() -> Rect2:
+	var seen := get_viewport_rect().size / camera.zoom
+	return Rect2(_eye - seen / 2.0, seen)
 
 
 ## Something on screen, in pixels of the world; a bit bigger, because whoever

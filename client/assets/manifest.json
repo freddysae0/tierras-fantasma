@@ -5261,6 +5261,954 @@
   ],
   "collision": "rect 10,112,46,10"
  },
+ "building.dwarf@hall": {
+  "group": "buildings",
+  "size": [
+   352,
+   272
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,320,192"
+ },
+ "building.dwarf@house_large": {
+  "group": "buildings",
+  "size": [
+   224,
+   208
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,192,128"
+ },
+ "building.dwarf@house_small": {
+  "group": "buildings",
+  "size": [
+   160,
+   144
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,36,128,96"
+ },
+ "building.dwarf@inn": {
+  "group": "buildings",
+  "size": [
+   288,
+   240
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,256,160"
+ },
+ "building.dwarf@shop": {
+  "group": "buildings",
+  "size": [
+   192,
+   208
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,160,128"
+ },
+ "building.dwarf@temple": {
+  "group": "buildings",
+  "size": [
+   256,
+   272
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,100,224,160"
+ },
+ "building.dwarf@tower": {
+  "group": "buildings",
+  "size": [
+   160,
+   224
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,84,128,128"
+ },
+ "building.dwarf@workshop": {
+  "group": "buildings",
+  "size": [
+   224,
+   192
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,52,192,128"
+ },
+ "building.elf@hall": {
+  "group": "buildings",
+  "size": [
+   352,
+   272
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,320,192"
+ },
+ "building.elf@house_large": {
+  "group": "buildings",
+  "size": [
+   224,
+   208
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,192,128"
+ },
+ "building.elf@house_small": {
+  "group": "buildings",
+  "size": [
+   160,
+   176
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,128,96"
+ },
+ "building.elf@inn": {
+  "group": "buildings",
+  "size": [
+   288,
+   256
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,84,256,160"
+ },
+ "building.elf@shop": {
+  "group": "buildings",
+  "size": [
+   192,
+   224
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,84,160,128"
+ },
+ "building.elf@temple": {
+  "group": "buildings",
+  "size": [
+   256,
+   272
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,100,224,160"
+ },
+ "building.elf@tower": {
+  "group": "buildings",
+  "size": [
+   160,
+   320
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,180,128,128"
+ },
+ "building.elf@workshop": {
+  "group": "buildings",
+  "size": [
+   224,
+   208
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,192,128"
+ },
+ "building.entrance@cathedral": {
+  "group": "buildings",
+  "size": [
+   192,
+   256
+  ],
+  "frames": 4,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,148,160,96"
+ },
+ "building.entrance@clock": {
+  "group": "buildings",
+  "size": [
+   192,
+   208
+  ],
+  "frames": 4,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,100,160,96"
+ },
+ "building.entrance@mine": {
+  "group": "buildings",
+  "size": [
+   192,
+   160
+  ],
+  "frames": 4,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,52,160,96"
+ },
+ "building.entrance@ossuary": {
+  "group": "buildings",
+  "size": [
+   192,
+   192
+  ],
+  "frames": 4,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,84,160,96"
+ },
+ "building.entrance@rift": {
+  "group": "buildings",
+  "size": [
+   192,
+   224
+  ],
+  "frames": 4,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,116,160,96"
+ },
+ "building.entrance@scriptorium": {
+  "group": "buildings",
+  "size": [
+   192,
+   208
+  ],
+  "frames": 4,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,100,160,96"
+ },
+ "building.entrance@ship": {
+  "group": "buildings",
+  "size": [
+   192,
+   256
+  ],
+  "frames": 4,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,148,160,96"
+ },
+ "building.entrance@whale": {
+  "group": "buildings",
+  "size": [
+   192,
+   208
+  ],
+  "frames": 4,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,100,160,96"
+ },
+ "building.gnome@hall": {
+  "group": "buildings",
+  "size": [
+   352,
+   272
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,320,192"
+ },
+ "building.gnome@house_large": {
+  "group": "buildings",
+  "size": [
+   224,
+   208
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,192,128"
+ },
+ "building.gnome@house_small": {
+  "group": "buildings",
+  "size": [
+   160,
+   160
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,52,128,96"
+ },
+ "building.gnome@inn": {
+  "group": "buildings",
+  "size": [
+   288,
+   240
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,256,160"
+ },
+ "building.gnome@shop": {
+  "group": "buildings",
+  "size": [
+   192,
+   192
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,52,160,128"
+ },
+ "building.gnome@temple": {
+  "group": "buildings",
+  "size": [
+   256,
+   272
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,100,224,160"
+ },
+ "building.gnome@tower": {
+  "group": "buildings",
+  "size": [
+   160,
+   224
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,84,128,128"
+ },
+ "building.gnome@workshop": {
+  "group": "buildings",
+  "size": [
+   224,
+   192
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,52,192,128"
+ },
+ "building.goblin@hall": {
+  "group": "buildings",
+  "size": [
+   352,
+   272
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,320,192"
+ },
+ "building.goblin@house_large": {
+  "group": "buildings",
+  "size": [
+   224,
+   208
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,192,128"
+ },
+ "building.goblin@house_small": {
+  "group": "buildings",
+  "size": [
+   160,
+   176
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,128,96"
+ },
+ "building.goblin@inn": {
+  "group": "buildings",
+  "size": [
+   288,
+   256
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,84,256,160"
+ },
+ "building.goblin@shop": {
+  "group": "buildings",
+  "size": [
+   192,
+   224
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,84,160,128"
+ },
+ "building.goblin@temple": {
+  "group": "buildings",
+  "size": [
+   256,
+   272
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,100,224,160"
+ },
+ "building.goblin@tower": {
+  "group": "buildings",
+  "size": [
+   160,
+   240
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,100,128,128"
+ },
+ "building.goblin@workshop": {
+  "group": "buildings",
+  "size": [
+   224,
+   208
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,192,128"
+ },
+ "building.human@hall": {
+  "group": "buildings",
+  "size": [
+   352,
+   272
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,320,192"
+ },
+ "building.human@house_large": {
+  "group": "buildings",
+  "size": [
+   224,
+   208
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,192,128"
+ },
+ "building.human@house_small": {
+  "group": "buildings",
+  "size": [
+   160,
+   144
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,36,128,96"
+ },
+ "building.human@inn": {
+  "group": "buildings",
+  "size": [
+   288,
+   240
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,256,160"
+ },
+ "building.human@shop": {
+  "group": "buildings",
+  "size": [
+   192,
+   208
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,160,128"
+ },
+ "building.human@temple": {
+  "group": "buildings",
+  "size": [
+   256,
+   272
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,100,224,160"
+ },
+ "building.human@tower": {
+  "group": "buildings",
+  "size": [
+   160,
+   288
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,148,128,128"
+ },
+ "building.human@workshop": {
+  "group": "buildings",
+  "size": [
+   224,
+   176
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,36,192,128"
+ },
+ "building.orc@hall": {
+  "group": "buildings",
+  "size": [
+   352,
+   272
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,320,192"
+ },
+ "building.orc@house_large": {
+  "group": "buildings",
+  "size": [
+   224,
+   208
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,192,128"
+ },
+ "building.orc@house_small": {
+  "group": "buildings",
+  "size": [
+   160,
+   176
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,128,96"
+ },
+ "building.orc@inn": {
+  "group": "buildings",
+  "size": [
+   288,
+   256
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,84,256,160"
+ },
+ "building.orc@shop": {
+  "group": "buildings",
+  "size": [
+   192,
+   208
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,160,128"
+ },
+ "building.orc@temple": {
+  "group": "buildings",
+  "size": [
+   256,
+   272
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,100,224,160"
+ },
+ "building.orc@tower": {
+  "group": "buildings",
+  "size": [
+   160,
+   240
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,100,128,128"
+ },
+ "building.orc@workshop": {
+  "group": "buildings",
+  "size": [
+   224,
+   208
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,192,128"
+ },
+ "building.ruin@arch": {
+  "group": "buildings",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 18,102,92,14"
+ },
+ "building.ruin@house": {
+  "group": "buildings",
+  "size": [
+   192,
+   144
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,36,160,96"
+ },
+ "building.ruin@tower": {
+  "group": "buildings",
+  "size": [
+   128,
+   144
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,36,96,96"
+ },
+ "building.tent@seal": {
+  "group": "buildings",
+  "size": [
+   160,
+   160
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,52,128,96"
+ },
+ "building.tent@veil": {
+  "group": "buildings",
+  "size": [
+   160,
+   160
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,52,128,96"
+ },
+ "building.tower_round": {
+  "group": "buildings",
+  "size": [
+   128,
+   208
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,100,96,96"
+ },
+ "building.tower_square": {
+  "group": "buildings",
+  "size": [
+   128,
+   224
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,116,96,96"
+ },
+ "building.troll@hall": {
+  "group": "buildings",
+  "size": [
+   352,
+   272
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,320,192"
+ },
+ "building.troll@house_large": {
+  "group": "buildings",
+  "size": [
+   224,
+   208
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,192,128"
+ },
+ "building.troll@house_small": {
+  "group": "buildings",
+  "size": [
+   160,
+   160
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,52,128,96"
+ },
+ "building.troll@inn": {
+  "group": "buildings",
+  "size": [
+   288,
+   240
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,256,160"
+ },
+ "building.troll@shop": {
+  "group": "buildings",
+  "size": [
+   192,
+   192
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,52,160,128"
+ },
+ "building.troll@temple": {
+  "group": "buildings",
+  "size": [
+   256,
+   272
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,100,224,160"
+ },
+ "building.troll@tower": {
+  "group": "buildings",
+  "size": [
+   160,
+   240
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,100,128,128"
+ },
+ "building.troll@workshop": {
+  "group": "buildings",
+  "size": [
+   224,
+   192
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,52,192,128"
+ },
+ "building.undead@hall": {
+  "group": "buildings",
+  "size": [
+   352,
+   272
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,320,192"
+ },
+ "building.undead@house_large": {
+  "group": "buildings",
+  "size": [
+   224,
+   224
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,84,192,128"
+ },
+ "building.undead@house_small": {
+  "group": "buildings",
+  "size": [
+   160,
+   160
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,52,128,96"
+ },
+ "building.undead@inn": {
+  "group": "buildings",
+  "size": [
+   288,
+   240
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,68,256,160"
+ },
+ "building.undead@shop": {
+  "group": "buildings",
+  "size": [
+   192,
+   192
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,52,160,128"
+ },
+ "building.undead@temple": {
+  "group": "buildings",
+  "size": [
+   256,
+   272
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,100,224,160"
+ },
+ "building.undead@tower": {
+  "group": "buildings",
+  "size": [
+   160,
+   224
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,84,128,128"
+ },
+ "building.undead@workshop": {
+  "group": "buildings",
+  "size": [
+   224,
+   192
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 16,52,192,128"
+ },
  "char.beard_dwarf@braided": {
   "group": "characters",
   "size": [
@@ -13539,6 +14487,18 @@
   "tags": [],
   "collision": null
  },
+ "prop.acid_pustule": {
+  "group": "props",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 4,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "circle 16,22,8"
+ },
  "prop.alchemy_table": {
   "group": "props",
   "size": [
@@ -13611,6 +14571,18 @@
   ],
   "collision": "rect 6,12,52,10"
  },
+ "prop.bishop_statue": {
+  "group": "props",
+  "size": [
+   64,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 9,100,46,20"
+ },
  "prop.boat": {
   "group": "props",
   "size": [
@@ -13622,6 +14594,66 @@
    "blocks"
   ],
   "collision": "rect 16,30,32,56"
+ },
+ "prop.bone_column": {
+  "group": "props",
+  "size": [
+   64,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 8,102,48,20"
+ },
+ "prop.bone_pile": {
+  "group": "props",
+  "size": [
+   64,
+   48
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 8,26,48,18"
+ },
+ "prop.bookshelf": {
+  "group": "props",
+  "size": [
+   96,
+   112
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 3,86,90,20"
+ },
+ "prop.brass_column": {
+  "group": "props",
+  "size": [
+   64,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 10,102,44,19"
+ },
+ "prop.bronze_bell": {
+  "group": "props",
+  "size": [
+   64,
+   96
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 4,76,56,14"
  },
  "prop.campfire@lit": {
   "group": "props",
@@ -13647,6 +14679,54 @@
   ],
   "collision": "circle 16,19,7"
  },
+ "prop.canary_cage": {
+  "group": "props",
+  "size": [
+   32,
+   64
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "circle 8,59,2"
+ },
+ "prop.candelabra": {
+  "group": "props",
+  "size": [
+   32,
+   64
+  ],
+  "frames": 4,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "circle 16,58,5"
+ },
+ "prop.candle_rack": {
+  "group": "props",
+  "size": [
+   64,
+   48
+  ],
+  "frames": 4,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 5,34,54,10"
+ },
+ "prop.capstan": {
+  "group": "props",
+  "size": [
+   64,
+   64
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 10,38,44,20"
+ },
  "prop.cart": {
   "group": "props",
   "size": [
@@ -13658,6 +14738,16 @@
    "blocks"
   ],
   "collision": "rect 7,40,46,16"
+ },
+ "prop.chains": {
+  "group": "props",
+  "size": [
+   32,
+   64
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
  },
  "prop.chair": {
   "group": "props",
@@ -13704,6 +14794,28 @@
   "frames": 6,
   "tags": [],
   "collision": null
+ },
+ "prop.cobweb": {
+  "group": "props",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [],
+  "collision": null
+ },
+ "prop.column_broken": {
+  "group": "props",
+  "size": [
+   64,
+   64
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 9,40,46,18"
  },
  "prop.cooking_pot": {
   "group": "props",
@@ -13944,6 +15056,18 @@
    "blocks"
   ],
   "collision": "rect 6,50,54,8"
+ },
+ "prop.dungeon_exit": {
+  "group": "props",
+  "size": [
+   64,
+   96
+  ],
+  "frames": 4,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 10,78,44,12"
  },
  "prop.fence_stone@corner_ne": {
   "group": "props",
@@ -14413,6 +15537,30 @@
   ],
   "collision": "rect 5,36,54,16"
  },
+ "prop.gas_vent": {
+  "group": "props",
+  "size": [
+   32,
+   48
+  ],
+  "frames": 4,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 4,36,24,10"
+ },
+ "prop.ghost_brazier": {
+  "group": "props",
+  "size": [
+   32,
+   64
+  ],
+  "frames": 4,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "circle 16,58,5"
+ },
  "prop.grave_cross@barrow": {
   "group": "props",
   "size": [
@@ -14473,6 +15621,30 @@
   ],
   "collision": "rect 9,20,14,6"
  },
+ "prop.great_gear": {
+  "group": "props",
+  "size": [
+   96,
+   96
+  ],
+  "frames": 4,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 8,72,80,19"
+ },
+ "prop.hammock": {
+  "group": "props",
+  "size": [
+   64,
+   48
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 4,36,56,8"
+ },
  "prop.haystack": {
   "group": "props",
   "size": [
@@ -14484,6 +15656,30 @@
    "blocks"
   ],
   "collision": "circle 16,21,8"
+ },
+ "prop.high_altar": {
+  "group": "props",
+  "size": [
+   96,
+   96
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 2,70,92,20"
+ },
+ "prop.ink_cauldron": {
+  "group": "props",
+  "size": [
+   64,
+   64
+  ],
+  "frames": 4,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 8,38,48,18"
  },
  "prop.jeweler_bench": {
   "group": "props",
@@ -14509,6 +15705,18 @@
   ],
   "collision": "rect 12,56,8,5"
  },
+ "prop.lectern": {
+  "group": "props",
+  "size": [
+   32,
+   64
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 7,52,18,8"
+ },
  "prop.loom": {
   "group": "props",
   "size": [
@@ -14532,6 +15740,30 @@
    "blocks"
   ],
   "collision": "circle 16,60,2"
+ },
+ "prop.map_table": {
+  "group": "props",
+  "size": [
+   96,
+   64
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 2,38,92,20"
+ },
+ "prop.marble_column": {
+  "group": "props",
+  "size": [
+   64,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 9,102,46,20"
  },
  "prop.market_stall": {
   "group": "props",
@@ -14569,6 +15801,30 @@
   ],
   "collision": "rect 6,44,84,14"
  },
+ "prop.mine_cart": {
+  "group": "props",
+  "size": [
+   64,
+   64
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 8,40,48,18"
+ },
+ "prop.mine_frame": {
+  "group": "props",
+  "size": [
+   96,
+   96
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 2,84,14,8; rect 80,84,14,8"
+ },
  "prop.notice_board": {
   "group": "props",
   "size": [
@@ -14580,6 +15836,42 @@
    "blocks"
   ],
   "collision": "rect 8,56,48,5"
+ },
+ "prop.pendulum": {
+  "group": "props",
+  "size": [
+   64,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "circle 32,112,8"
+ },
+ "prop.pew": {
+  "group": "props",
+  "size": [
+   96,
+   48
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 2,24,92,18"
+ },
+ "prop.rope_coil": {
+  "group": "props",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "circle 16,22,8"
  },
  "prop.sack@a": {
   "group": "props",
@@ -14605,6 +15897,18 @@
   ],
   "collision": "rect 5,20,22,9"
  },
+ "prop.sarcophagus": {
+  "group": "props",
+  "size": [
+   64,
+   96
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 4,20,54,68"
+ },
  "prop.scribe_desk": {
   "group": "props",
   "size": [
@@ -14616,6 +15920,30 @@
    "blocks"
   ],
   "collision": "rect 8,40,48,16"
+ },
+ "prop.ship_lantern": {
+  "group": "props",
+  "size": [
+   32,
+   64
+  ],
+  "frames": 4,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "circle 16,59,3"
+ },
+ "prop.ship_mast": {
+  "group": "props",
+  "size": [
+   128,
+   192
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 48,170,32,16"
  },
  "prop.shipwreck": {
   "group": "props",
@@ -14664,6 +15992,18 @@
    "blocks"
   ],
   "collision": "circle 16,60,2"
+ },
+ "prop.skull_pile": {
+  "group": "props",
+  "size": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "circle 16,23,7"
  },
  "prop.smelter": {
   "group": "props",
@@ -14725,6 +16065,42 @@
   ],
   "collision": "circle 16,59,3"
  },
+ "prop.veil_crystal": {
+  "group": "props",
+  "size": [
+   64,
+   96
+  ],
+  "frames": 4,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 8,72,48,18"
+ },
+ "prop.veil_heart": {
+  "group": "props",
+  "size": [
+   96,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 12,100,72,22"
+ },
+ "prop.veil_mirror": {
+  "group": "props",
+  "size": [
+   64,
+   96
+  ],
+  "frames": 4,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 14,76,36,15"
+ },
  "prop.weapon_rack": {
   "group": "props",
   "size": [
@@ -14748,6 +16124,18 @@
    "blocks"
   ],
   "collision": "rect 11,36,42,16"
+ },
+ "prop.whale_rib": {
+  "group": "props",
+  "size": [
+   96,
+   144
+  ],
+  "frames": 1,
+  "tags": [
+   "blocks"
+  ],
+  "collision": "rect 4,124,28,14"
  },
  "prop.woodpile": {
   "group": "props",
@@ -14773,6 +16161,19 @@
   ],
   "collision": "rect 4,40,56,14"
  },
+ "terrain.acid": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "seamless",
+   "texture"
+  ],
+  "collision": null
+ },
  "terrain.ash": {
   "group": "terrain",
   "size": [
@@ -14787,6 +16188,32 @@
   "collision": null
  },
  "terrain.basalt": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "seamless",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.bone": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "seamless",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.brass": {
   "group": "terrain",
   "size": [
    128,
@@ -14953,6 +16380,19 @@
   "frames": 1,
   "tags": [
    "overlay"
+  ],
+  "collision": null
+ },
+ "terrain.carpet": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "seamless",
+   "texture"
   ],
   "collision": null
  },
@@ -16638,6 +18078,19 @@
   ],
   "collision": null
  },
+ "terrain.deck": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "seamless",
+   "texture"
+  ],
+  "collision": null
+ },
  "terrain.desert": {
   "group": "terrain",
   "size": [
@@ -16678,6 +18131,19 @@
   "collision": null
  },
  "terrain.flagstone": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "seamless",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.flesh": {
   "group": "terrain",
   "size": [
    128,
@@ -16923,6 +18389,19 @@
   ],
   "collision": null
  },
+ "terrain.ink": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "seamless",
+   "texture"
+  ],
+  "collision": null
+ },
  "terrain.lava": {
   "group": "terrain",
   "size": [
@@ -16930,6 +18409,19 @@
    128
   ],
   "frames": 4,
+  "tags": [
+   "seamless",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.marble": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
   "tags": [
    "seamless",
    "texture"
@@ -16963,6 +18455,19 @@
   "collision": null
  },
  "terrain.otherworld": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "seamless",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.parchment": {
   "group": "terrain",
   "size": [
    128,
@@ -17759,6 +19264,630 @@
   ],
   "collision": null
  },
+ "terrain.t.bone_cave@0": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_cave@1": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_cave@10": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_cave@11": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_cave@12": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_cave@13": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_cave@14": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_cave@15": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_cave@2": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_cave@3": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_cave@4": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_cave@5": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_cave@6": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_cave@7": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_cave@8": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_cave@9": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_flesh@0": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_flesh@1": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_flesh@10": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_flesh@11": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_flesh@12": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_flesh@13": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_flesh@14": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_flesh@15": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_flesh@2": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_flesh@3": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_flesh@4": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_flesh@5": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_flesh@6": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_flesh@7": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_flesh@8": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.bone_flesh@9": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.brass_basalt@0": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.brass_basalt@1": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.brass_basalt@10": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.brass_basalt@11": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.brass_basalt@12": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.brass_basalt@13": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.brass_basalt@14": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.brass_basalt@15": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.brass_basalt@2": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.brass_basalt@3": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.brass_basalt@4": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.brass_basalt@5": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.brass_basalt@6": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.brass_basalt@7": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.brass_basalt@8": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.brass_basalt@9": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
  "terrain.t.breach_otherworld@0": {
   "group": "terrain",
   "size": [
@@ -17955,6 +20084,838 @@
   "collision": null
  },
  "terrain.t.breach_otherworld@9": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_flagstone@0": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_flagstone@1": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_flagstone@10": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_flagstone@11": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_flagstone@12": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_flagstone@13": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_flagstone@14": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_flagstone@15": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_flagstone@2": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_flagstone@3": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_flagstone@4": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_flagstone@5": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_flagstone@6": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_flagstone@7": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_flagstone@8": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_flagstone@9": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_stone@0": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_stone@1": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_stone@10": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_stone@11": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_stone@12": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_stone@13": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_stone@14": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_stone@15": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_stone@2": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_stone@3": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_stone@4": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_stone@5": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_stone@6": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_stone@7": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_stone@8": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_stone@9": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_wood@0": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_wood@1": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_wood@10": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_wood@11": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_wood@12": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_wood@13": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_wood@14": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_wood@15": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_wood@2": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_wood@3": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_wood@4": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_wood@5": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_wood@6": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_wood@7": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_wood@8": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_floor_wood@9": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_marble@0": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_marble@1": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_marble@10": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_marble@11": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_marble@12": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_marble@13": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_marble@14": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_marble@15": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_marble@2": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_marble@3": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_marble@4": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_marble@5": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_marble@6": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_marble@7": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_marble@8": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.carpet_marble@9": {
   "group": "terrain",
   "size": [
    128,
@@ -18169,6 +21130,214 @@
    128
   ],
   "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.deck_water_deep@0": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.deck_water_deep@1": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.deck_water_deep@10": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.deck_water_deep@11": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.deck_water_deep@12": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.deck_water_deep@13": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.deck_water_deep@14": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.deck_water_deep@15": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.deck_water_deep@2": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.deck_water_deep@3": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.deck_water_deep@4": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.deck_water_deep@5": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.deck_water_deep@6": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.deck_water_deep@7": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.deck_water_deep@8": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.deck_water_deep@9": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
   "tags": [
    "texture",
    "transition"
@@ -18585,6 +21754,214 @@
    128
   ],
   "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.flesh_acid@0": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.flesh_acid@1": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.flesh_acid@10": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.flesh_acid@11": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.flesh_acid@12": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.flesh_acid@13": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.flesh_acid@14": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.flesh_acid@15": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.flesh_acid@2": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.flesh_acid@3": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.flesh_acid@4": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.flesh_acid@5": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.flesh_acid@6": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.flesh_acid@7": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.flesh_acid@8": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.flesh_acid@9": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
   "tags": [
    "texture",
    "transition"
@@ -20035,6 +23412,214 @@
   "collision": null
  },
  "terrain.t.grass_grass_dry@9": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.grass_marble@0": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.grass_marble@1": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.grass_marble@10": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.grass_marble@11": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.grass_marble@12": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.grass_marble@13": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.grass_marble@14": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.grass_marble@15": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.grass_marble@2": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.grass_marble@3": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.grass_marble@4": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.grass_marble@5": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.grass_marble@6": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.grass_marble@7": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.grass_marble@8": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.grass_marble@9": {
   "group": "terrain",
   "size": [
    128,
@@ -21503,6 +25088,422 @@
   ],
   "collision": null
  },
+ "terrain.t.marble_flagstone@0": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_flagstone@1": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_flagstone@10": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_flagstone@11": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_flagstone@12": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_flagstone@13": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_flagstone@14": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_flagstone@15": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_flagstone@2": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_flagstone@3": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_flagstone@4": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_flagstone@5": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_flagstone@6": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_flagstone@7": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_flagstone@8": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_flagstone@9": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_water_shallow@0": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_water_shallow@1": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_water_shallow@10": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_water_shallow@11": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_water_shallow@12": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_water_shallow@13": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_water_shallow@14": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_water_shallow@15": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_water_shallow@2": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_water_shallow@3": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_water_shallow@4": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_water_shallow@5": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_water_shallow@6": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_water_shallow@7": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_water_shallow@8": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.marble_water_shallow@9": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
  "terrain.t.moss_rock@0": {
   "group": "terrain",
   "size": [
@@ -21907,6 +25908,422 @@
   "collision": null
  },
  "terrain.t.mud_water_swamp@9": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_floor_wood@0": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_floor_wood@1": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_floor_wood@10": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_floor_wood@11": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_floor_wood@12": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_floor_wood@13": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_floor_wood@14": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_floor_wood@15": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_floor_wood@2": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_floor_wood@3": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_floor_wood@4": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_floor_wood@5": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_floor_wood@6": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_floor_wood@7": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_floor_wood@8": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_floor_wood@9": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_ink@0": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_ink@1": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_ink@10": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_ink@11": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_ink@12": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_ink@13": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_ink@14": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_ink@15": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_ink@2": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_ink@3": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_ink@4": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_ink@5": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_ink@6": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_ink@7": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_ink@8": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 4,
+  "tags": [
+   "texture",
+   "transition"
+  ],
+  "collision": null
+ },
+ "terrain.t.parchment_ink@9": {
   "group": "terrain",
   "size": [
    128,
@@ -23164,6 +27581,1775 @@
   "tags": [
    "texture",
    "transition"
+  ],
+  "collision": null
+ },
+ "terrain.void": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "seamless",
+   "texture",
+   "void"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_basalt@1": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_basalt@10": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_basalt@11": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_basalt@12": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_basalt@13": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_basalt@14": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_basalt@2": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_basalt@3": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_basalt@4": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_basalt@5": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_basalt@6": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_basalt@7": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_basalt@8": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_basalt@9": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brass@1": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brass@10": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brass@11": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brass@12": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brass@13": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brass@14": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brass@2": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brass@3": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brass@4": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brass@5": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brass@6": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brass@7": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brass@8": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brass@9": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brick@1": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brick@10": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brick@11": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brick@12": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brick@13": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brick@14": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brick@2": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brick@3": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brick@4": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brick@5": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brick@6": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brick@7": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brick@8": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_brick@9": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_cave@1": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_cave@10": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_cave@11": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_cave@12": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_cave@13": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_cave@14": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_cave@2": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_cave@3": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_cave@4": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_cave@5": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_cave@6": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_cave@7": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_cave@8": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_cave@9": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_flesh@1": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_flesh@10": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_flesh@11": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_flesh@12": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_flesh@13": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_flesh@14": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_flesh@2": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_flesh@3": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_flesh@4": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_flesh@5": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_flesh@6": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_flesh@7": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_flesh@8": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_flesh@9": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_marble@1": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_marble@10": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_marble@11": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_marble@12": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_marble@13": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_marble@14": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_marble@2": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_marble@3": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_marble@4": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_marble@5": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_marble@6": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_marble@7": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_marble@8": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_marble@9": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_ship@1": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_ship@10": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_ship@11": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_ship@12": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_ship@13": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_ship@14": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_ship@2": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_ship@3": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_ship@4": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_ship@5": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_ship@6": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_ship@7": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_ship@8": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_ship@9": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_stone@1": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_stone@10": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_stone@11": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_stone@12": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_stone@13": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_stone@14": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_stone@2": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_stone@3": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_stone@4": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_stone@5": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_stone@6": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_stone@7": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_stone@8": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_stone@9": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_wood@1": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_wood@10": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_wood@11": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_wood@12": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_wood@13": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_wood@14": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_wood@2": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_wood@3": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_wood@4": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_wood@5": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_wood@6": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_wood@7": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_wood@8": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.w.wall_wood@9": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "overlay",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.wall_basalt": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "seamless",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.wall_brass": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "seamless",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.wall_brick": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "seamless",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.wall_cave": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "seamless",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.wall_flesh": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "seamless",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.wall_marble": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "seamless",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.wall_ship": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "seamless",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.wall_stone": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "seamless",
+   "texture"
+  ],
+  "collision": null
+ },
+ "terrain.wall_wood": {
+  "group": "terrain",
+  "size": [
+   128,
+   128
+  ],
+  "frames": 1,
+  "tags": [
+   "seamless",
+   "texture"
   ],
   "collision": null
  },

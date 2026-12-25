@@ -5,8 +5,10 @@
 #include "game/core/contracts/s07_death.hpp"
 #include "game/core/contracts/s08_creatures.hpp"
 #include "game/core/contracts/s19_moderation.hpp"
+#include "game/core/contracts/s22_terrain.hpp"
 #include "game/core/game_events.hpp"
 #include "game/systems/s21_movement/move_inputs.hpp"
+#include "game/systems/s21_movement/movement_rule.hpp"
 #include "game/world.hpp"
 
 #include <algorithm>
@@ -138,6 +140,30 @@ void GridVisibility::move_by_input(Player& player, const Position& to, bool movi
     if (moved) world_.events().publish(EntityMoved{player.guid(), from, to});
 }
 
+// Axis by axis, like movement::step, so it slides along a wall.
+void GridVisibility::carry(Player& player, float dx, float dy) {
+    const auto* terrain = world_.services().get<ITerrain>();
+    const auto map_id = player.position.map_id;
+    const WalkableFn walkable = [terrain, map_id](int tile_x, int tile_y) {
+        return !terrain || terrain->is_walkable(map_id, static_cast<float>(tile_x) + 0.5f, static_cast<float>(tile_y) + 0.5f);
+    };
+    const Position from = player.position;
+    Position to = from;
+    if (is_free({to.x + dx, to.y}, walkable)) to.x += dx;
+    if (is_free({to.x, to.y + dy}, walkable)) to.y += dy;
+    if (same_place(from, to)) return;
+    auto it = tracked_.find(player.guid());
+    if (it == tracked_.end()) {
+        player.position = to;
+    } else {
+        it->second.dirty = true;
+        set_position(player, it->second, to);
+    }
+    player.get_or_add<MoveInputs>().carried = MoveInputs::Carried::now;
+    metrics().increment("movement.carried");
+    world_.events().publish(EntityMoved{player.guid(), from, to, true});
+}
+
 void GridVisibility::relocate(Entity& entity, const Position& to) {
     const Position from = entity.position;
     const bool jumped = from.map_id != to.map_id || centre_distance(from, to) > settings_.cell_size;
@@ -162,6 +188,8 @@ void GridVisibility::relocate(Entity& entity, const Position& to) {
     if (player) {
         auto& inputs = player->get_or_add<MoveInputs>();
         inputs.queue.clear();
+        inputs.last_applied = inputs.last_received;
+        inputs.carried = MoveInputs::Carried::no;
         world_.send_to(*player, make_move_ack(inputs.last_received, player->position, speed(*player), kReliableChannel));
     }
 

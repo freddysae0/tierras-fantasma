@@ -1,0 +1,47 @@
+{
+  "name": "Bocamina",
+  "legend": { "1": { "terrain": "{ground}" }, "C": { "terrain": "wall_cave" }, "c": { "terrain": "cave" } },
+  "origin": [12, 11],
+  "rows": [
+    "                          ",
+    "                          ",
+    "        11111111111       ",
+    "    CCCCCCCCCCCCCCCCCC    ",
+    "    CCCCCCCCCCCCCCCCCCC   ",
+    "    CCCCCCCCCCCCCCCCCCC   ",
+    "   1CCCCCCCccccCCCCCCCCC  ",
+    "   1CCCCCCCccccCCCCCCCCC  ",
+    "  1CCCCCCCCccccCCCCC11111 ",
+    "  111111111cccc1111111111 ",
+    "  11111111111111111111111 ",
+    "  11111111111111111111111 ",
+    "  11111111111111111111111 ",
+    "  11111111111111111111111 ",
+    "  11111111111111111111111 ",
+    "   111111111111111111111  ",
+    "   111111111111111111111  ",
+    "    1111111111111111111   ",
+    "     11111111111111111    ",
+    "      111111111111111     ",
+    "        11111111111       ",
+    "                          "
+  ],
+  "objects": [
+    { "object": "cart", "x": 17, "y": 12 },
+    { "object": "torch", "x": 9.5, "y": 9.5 },
+    { "object": "torch", "x": 15.5, "y": 9.5 },
+    { "object": "crate_a", "x": 7.5, "y": 11.5 },
+    { "object": "workbench", "x": 6, "y": 15 },
+    { "object": "rock_large", "x": 18.5, "y": 15.5 },
+    { "object": "rock_large", "x": 20.5, "y": 12.5 },
+    { "object": "rock_large", "x": 8.5, "y": 17.5 }
+  ],
+  "marks": {
+    "center": [12.5, 11.5],
+    "quest_1": [9.5, 13.5],
+    "spawn_1": [12.5, 8.5],
+    "spawn_2": [15.5, 15.5],
+    "spawn_3": [20.5, 15.5],
+    "spawn_4": [11.5, 18.5]
+  }
+}

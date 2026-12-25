@@ -27,9 +27,26 @@ float distance(float ax, float ay, float bx, float by) {
     return std::sqrt(dx * dx + dy * dy);
 }
 
+constexpr int kCoarse = 16;  // tiles between two samples of CoarseLand
+
+// FNV-1a: a change in any byte of the layout is a new version of the chunks.
+class Hasher {
+public:
+    void bytes(const void* data, std::size_t size) {
+        const auto* p = static_cast<const unsigned char*>(data);
+        for (std::size_t i = 0; i < size; ++i) hash_ = (hash_ ^ p[i]) * 1099511628211ull;
+    }
+    template <typename T>
+    void value(T v) { bytes(&v, sizeof v); }
+    std::uint64_t result() const { return hash_; }
+
+private:
+    std::uint64_t hash_ = 14695981039346656037ull;
+};
+
 }  // namespace
 
-WorldGenerator::WorldGenerator(WorldgenData data) : data_(std::move(data)) {
+WorldGenerator::WorldGenerator(WorldgenData data, Places places) : data_(std::move(data)), places_(std::move(places)) {
     const std::uint64_t seed = data_.settings.seed;
     seed_warp_x_ = mix_seed(seed, kSaltWarpX);
     seed_warp_y_ = mix_seed(seed, kSaltWarpY);
@@ -43,9 +60,10 @@ WorldGenerator::WorldGenerator(WorldgenData data) : data_(std::move(data)) {
     seed_decals_ = mix_seed(seed, kSaltDecals);
     // The version changes with the seed, the map size and the generator
     // version, so a client never reuses a chunk of another world.
-    chunk_version_ = mix_seed(seed ^ (static_cast<std::uint64_t>(data_.settings.generator_version) << 32),
-                              kSaltVersion + static_cast<std::uint32_t>(data_.settings.map_chunks));
-    if (chunk_version_ == 0) chunk_version_ = 1;
+    base_version_ = mix_seed(seed ^ (static_cast<std::uint64_t>(data_.settings.generator_version) << 32),
+                             kSaltVersion + static_cast<std::uint32_t>(data_.settings.map_chunks));
+    if (base_version_ == 0) base_version_ = 1;
+    chunk_version_ = base_version_;
 }
 
 bool WorldGenerator::chunk_in_map(std::int32_t cx, std::int32_t cy) const {
@@ -94,6 +112,12 @@ const Biome& WorldGenerator::biome_for(const Layers& l) const {
 }
 
 CornerSample WorldGenerator::sample_corner(std::int32_t gx, std::int32_t gy) const {
+    CornerSample sample = natural_corner(gx, gy);
+    if (const auto stamped = stamped_terrain(gx, gy); stamped != Blueprint::kKeep) sample.terrain = stamped;
+    return sample;
+}
+
+CornerSample WorldGenerator::natural_corner(std::int32_t gx, std::int32_t gy) const {
     const Biome& ocean = data_.settings.biomes.front();
     if (gx < 0 || gy < 0 || gx > map_tiles() || gy > map_tiles()) return {ocean.ground, ocean.id};
 
@@ -176,9 +200,10 @@ ChunkData WorldGenerator::generate_chunk(std::int32_t cx, std::int32_t cy) const
 void WorldGenerator::apply_marks(ChunkData& chunk) const {
     const float gx0 = static_cast<float>(chunk.cx * kChunkTiles);
     const float gy0 = static_cast<float>(chunk.cy * kChunkTiles);
-    for (const PointOfInterest& poi : pois_) {
+    for (std::size_t index = 0; index < pois_.size(); ++index) {
+        const PointOfInterest& poi = pois_[index];
         const PoiMark& mark = data_.settings.marks[static_cast<std::size_t>(poi.kind)];
-        if (!mark.terrain || mark.radius <= 0) continue;
+        if (!mark.terrain || mark.radius <= 0 || stamp_of_poi_[index] >= 0) continue;  // a plan has its own ground
         const auto r = static_cast<float>(mark.radius);
         if (poi.x + r < gx0 || poi.x - r > gx0 + kChunkTiles || poi.y + r < gy0 || poi.y - r > gy0 + kChunkTiles) continue;
         for (int j = 0; j < kChunkCorners; ++j) {
@@ -191,19 +216,41 @@ void WorldGenerator::apply_marks(ChunkData& chunk) const {
     }
 }
 
-bool WorldGenerator::near_poi(float x, float y, int extra) const {
-    for (const PointOfInterest& poi : pois_) {
-        const PoiMark& mark = data_.settings.marks[static_cast<std::size_t>(poi.kind)];
-        if (distance(x, y, poi.x, poi.y) <= static_cast<float>(mark.radius + extra)) return true;
-    }
-    return false;
-}
-
-// At most one object per 4 x 4 block of tiles: 256 candidates per chunk.
+// First the objects of the plans; then nature, at most one object per 4 x 4
+// block of tiles (256 candidates per chunk) and never inside a plan.
 void WorldGenerator::place_objects(ChunkData& chunk) const {
     constexpr int kBlock = 4;
     const std::int32_t gx0 = chunk.cx * kChunkTiles;
     const std::int32_t gy0 = chunk.cy * kChunkTiles;
+    const auto& stamps = stamps_near(gx0, gy0);
+    for (const auto index : stamps) {
+        const Stamp& stamp = stamps_[index];
+        for (const auto& object : stamp.plan->objects) {
+            const float x = static_cast<float>(stamp.x0) + object.x;
+            const float y = static_cast<float>(stamp.y0) + object.y;
+            if (x < static_cast<float>(gx0) || y < static_cast<float>(gy0) || x >= static_cast<float>(gx0 + kChunkTiles) ||
+                y >= static_cast<float>(gy0 + kChunkTiles)) continue;
+            chunk.objects.push_back({object.kind, x, y});  // check_object_count(): they always fit
+        }
+    }
+    // The clear circles around the points of interest that reach this chunk.
+    struct Circle { float x, y, r; };
+    std::vector<Circle> clearings;
+    for (const PointOfInterest& poi : pois_) {
+        const float r = static_cast<float>(data_.settings.marks[static_cast<std::size_t>(poi.kind)].radius + 2);
+        if (poi.x + r < static_cast<float>(gx0) || poi.x - r > static_cast<float>(gx0 + kChunkTiles) ||
+            poi.y + r < static_cast<float>(gy0) || poi.y - r > static_cast<float>(gy0 + kChunkTiles)) continue;
+        clearings.push_back({poi.x, poi.y, r});
+    }
+    auto reserved = [&](float x, float y) {
+        for (const auto index : stamps) {
+            if (stamps_[index].covers(x, y, 1.0f)) return true;
+        }
+        for (const auto& c : clearings) {
+            if (distance(x, y, c.x, c.y) <= c.r) return true;
+        }
+        return false;
+    };
     for (int by = 0; by < kChunkTiles / kBlock; ++by) {
         for (int bx = 0; bx < kChunkTiles / kBlock; ++bx) {
             if (chunk.objects.size() >= kMaxObjectsPerChunk) return;
@@ -230,7 +277,7 @@ void WorldGenerator::place_objects(ChunkData& chunk) const {
             if (!land) continue;
             const float x = static_cast<float>(gx0 + li) + 0.25f + 0.5f * unit(hash32(seed_objects_ + 2, bgx, bgy));
             const float y = static_cast<float>(gy0 + lj) + 0.25f + 0.5f * unit(hash32(seed_objects_ + 3, bgx, bgy));
-            if (near_poi(x, y, 2)) continue;
+            if (reserved(x, y)) continue;
 
             std::uint32_t pick = (h >> 8) % biome->total_weight;
             for (const ObjectChance& chance : biome->objects) {
@@ -323,16 +370,17 @@ bool WorldGenerator::build_layout(std::string& error) {
     const float veil_x = s.veil_home_x * size, veil_y = s.veil_home_y * size;
     regions_.clear();
     pois_.clear();
+    stamps_.clear();
+    stamps_by_chunk_.assign(static_cast<std::size_t>(map_chunks()) * static_cast<std::size_t>(map_chunks()), {});
 
     // 0. A coarse land map (one sample every kCoarse tiles), so finding land
     //    in a province does not search the open sea tile by tile.
-    constexpr int kCoarse = 16;
     const int coarse_n = map_tiles() / kCoarse;
-    std::vector<bool> coarse_land(static_cast<std::size_t>(coarse_n) * coarse_n);
+    CoarseLand coarse{coarse_n, std::vector<bool>(static_cast<std::size_t>(coarse_n) * coarse_n)};
     for (int gj = 0; gj < coarse_n; ++gj) {
         for (int gi = 0; gi < coarse_n; ++gi) {
             const std::uint8_t t = sample_corner(gi * kCoarse + kCoarse / 2, gj * kCoarse + kCoarse / 2).terrain;
-            coarse_land[static_cast<std::size_t>(gj * coarse_n + gi)] = data_.terrain.walkable(t) && !data_.terrain.water(t);
+            coarse.land[static_cast<std::size_t>(gj * coarse_n + gi)] = data_.terrain.walkable(t) && !data_.terrain.water(t);
         }
     }
 
@@ -352,7 +400,7 @@ bool WorldGenerator::build_layout(std::string& error) {
             float best_x = 0.0f, best_y = 0.0f;
             for (int gj = g0j; gj <= g1j; ++gj) {
                 for (int gi = g0i; gi <= g1i; ++gi) {
-                    if (!coarse_land[static_cast<std::size_t>(gj * coarse_n + gi)]) continue;
+                    if (!coarse.at(gi, gj)) continue;
                     const auto px = static_cast<float>(gi * kCoarse + kCoarse / 2);
                     const auto py = static_cast<float>(gj * kCoarse + kCoarse / 2);
                     const float d = distance(px, py, region.center_x, region.center_y);
@@ -450,7 +498,269 @@ bool WorldGenerator::build_layout(std::string& error) {
             add_poi(PoiKind::breach, region.center_x, region.center_y, region.region_id, Faction::none, 0);
         }
     }
+
+    // 4. The designed places. Their points go after the generated ones, whose
+    //    poi_id is saved in the characters (known post houses).
+    if (!place_structures(coarse, error)) return false;
+    move_graveyards_out_of_places();
+    level_zones();
+    chunk_version_ = hash_layout();
+    return check_object_count(error);
+}
+
+// ------------------------------------------------------------ places ---
+
+const std::vector<std::uint32_t>& WorldGenerator::stamps_near(std::int32_t gx, std::int32_t gy) const {
+    static const std::vector<std::uint32_t> none;
+    if (stamps_.empty() || gx < 0 || gy < 0) return none;
+    // The last row and column of corners belong to the last chunk.
+    const int cx = std::min(gx / kChunkTiles, map_chunks() - 1);
+    const int cy = std::min(gy / kChunkTiles, map_chunks() - 1);
+    return stamps_by_chunk_[static_cast<std::size_t>(cy) * static_cast<std::size_t>(map_chunks()) + static_cast<std::size_t>(cx)];
+}
+
+std::uint8_t WorldGenerator::stamped_terrain(std::int32_t gx, std::int32_t gy) const {
+    for (const auto index : stamps_near(gx, gy)) {
+        const Stamp& stamp = stamps_[index];
+        if (const auto terrain = stamp.plan->corner(gx - stamp.x0, gy - stamp.y0); terrain != Blueprint::kKeep) return terrain;
+    }
+    return Blueprint::kKeep;
+}
+
+bool WorldGenerator::add_stamp(std::size_t poi, const PlaceDef& def, std::int32_t x, std::int32_t y, std::string& error) {
+    Stamp stamp{def.plan, x - def.plan->origin_x, y - def.plan->origin_y, poi};
+    const int right = stamp.x0 + def.plan->width - 1, bottom = stamp.y0 + def.plan->height - 1;
+    if (stamp.x0 < 0 || stamp.y0 < 0 || right >= map_tiles() || bottom >= map_tiles()) {
+        error = def.key + " does not fit in the map";
+        return false;
+    }
+    for (const Stamp& other : stamps_) {
+        if (stamp.x0 <= other.x0 + other.plan->width && other.x0 <= right + 1 &&
+            stamp.y0 <= other.y0 + other.plan->height && other.y0 <= bottom + 1) {
+            error = def.key + " overlaps " + pois_[other.poi].key;
+            return false;
+        }
+    }
+    const int margin = static_cast<int>(kPlaceMargin);
+    const auto index = static_cast<std::uint32_t>(stamps_.size());
+    for (int cy = std::max(0, stamp.y0 - margin) / kChunkTiles; cy <= std::min(map_chunks() - 1, (bottom + margin) / kChunkTiles); ++cy) {
+        for (int cx = std::max(0, stamp.x0 - margin) / kChunkTiles; cx <= std::min(map_chunks() - 1, (right + margin) / kChunkTiles); ++cx) {
+            stamps_by_chunk_[static_cast<std::size_t>(cy) * static_cast<std::size_t>(map_chunks()) + static_cast<std::size_t>(cx)].push_back(index);
+        }
+    }
+    pois_[poi].x = static_cast<float>(x) + 0.5f;
+    pois_[poi].y = static_cast<float>(y) + 0.5f;
+    stamps_.push_back(std::move(stamp));
     return true;
+}
+
+// Worlds without designed coordinates: the driest place of the region for the
+// whole plan, away from the start locations and the other cities.
+std::pair<std::int32_t, std::int32_t> WorldGenerator::capital_site(const RegionInfo& region, const Blueprint& plan,
+                                                                   const CoarseLand& coarse) const {
+    const auto centre_x = static_cast<std::int32_t>(region.center_x), centre_y = static_cast<std::int32_t>(region.center_y);
+    std::pair best{std::clamp(centre_x, plan.width, map_tiles() - plan.width),
+                   std::clamp(centre_y, plan.height, map_tiles() - plan.height)};
+    float best_score = 1e30f;
+    const int half_w = plan.width / 2 / kCoarse + 1, half_h = plan.height / 2 / kCoarse + 1;
+    const int reach = data_.settings.region_cell_tiles / kCoarse;
+    for (int gj = centre_y / kCoarse - reach; gj <= centre_y / kCoarse + reach; ++gj) {
+        for (int gi = centre_x / kCoarse - reach; gi <= centre_x / kCoarse + reach; ++gi) {
+            if (!coarse.at(gi, gj)) continue;
+            const std::int32_t x = gi * kCoarse + kCoarse / 2, y = gj * kCoarse + kCoarse / 2;
+            const auto fx = static_cast<float>(x), fy = static_cast<float>(y);
+            if (x < plan.width || y < plan.height || x > map_tiles() - plan.width || y > map_tiles() - plan.height ||
+                region_at(fx, fy) != region.region_id) continue;
+            float score = distance(fx, fy, region.center_x, region.center_y) / 64.0f;
+            for (int j = -half_h; j <= half_h; ++j) {
+                for (int i = -half_w; i <= half_w; ++i) score += coarse.at(gi + i, gj + j) ? 0.0f : 4.0f;
+            }
+            const auto w = static_cast<float>(plan.width), h = static_cast<float>(plan.height);
+            for (const Stamp& other : stamps_) {
+                const auto& poi = pois_[other.poi];
+                if (std::fabs(poi.x - fx) < (w + static_cast<float>(other.plan->width)) / 2.0f + kCoarse &&
+                    std::fabs(poi.y - fy) < (h + static_cast<float>(other.plan->height)) / 2.0f + kCoarse) score += 10000.0f;
+            }
+            for (const auto& poi : pois_) {
+                if (poi.kind == PoiKind::start_location && std::fabs(poi.x - fx) < w / 2.0f + kCoarse &&
+                    std::fabs(poi.y - fy) < h / 2.0f + kCoarse) score += 1000.0f;
+            }
+            if (score < best_score) {
+                best_score = score;
+                best = {x, y};
+            }
+        }
+    }
+    return best;
+}
+
+bool WorldGenerator::place_structures(const CoarseLand& coarse, std::string& error) {
+    const bool designed = places_.map_chunks == map_chunks() && places_.seed == seed();
+    stamp_of_poi_.assign(pois_.size(), -1);
+    places_by_key_.clear();
+    auto build = [&](std::size_t index, const PlaceDef& def) {
+        pois_[index].key = def.key;
+        pois_[index].name = def.name;
+        places_by_key_[def.key] = index;
+        if (!def.plan) return true;
+        const auto site = designed ? std::pair{def.x, def.y}
+                                   : capital_site(regions_[pois_[index].region_id - 1], *def.plan, coarse);
+        stamp_of_poi_[index] = static_cast<std::int32_t>(stamps_.size());
+        return add_stamp(index, def, site.first, site.second, error);
+    };
+    for (const PlaceDef& def : places_.places) {
+        if (def.kind == PoiKind::start_location || def.kind == PoiKind::capital) {
+            const auto it = std::find_if(pois_.begin(), pois_.end(), [&](const PointOfInterest& poi) {
+                return poi.kind == def.kind && poi.race_id == def.race_id;
+            });
+            if (it != pois_.end() && !build(static_cast<std::size_t>(it - pois_.begin()), def)) return false;
+        } else if (designed) {
+            PointOfInterest poi;
+            poi.poi_id = static_cast<std::uint32_t>(pois_.size() + 1);
+            poi.kind = def.kind;
+            poi.map_id = kContinentMapId;
+            poi.region_id = def.region_id != 0
+                                ? def.region_id
+                                : region_at(static_cast<float>(def.x) + 0.5f, static_cast<float>(def.y) + 0.5f);
+            poi.faction = def.faction;
+            pois_.push_back(poi);
+            stamp_of_poi_.push_back(-1);
+            if (!build(pois_.size() - 1, def)) return false;
+        }
+    }
+    return true;
+}
+
+// The graveyard of a capital's region is the one of its plan; any other that a
+// plan has covered goes to the nearest land outside.
+void WorldGenerator::move_graveyards_out_of_places() {
+    for (auto& graveyard : pois_) {
+        if (graveyard.kind != PoiKind::graveyard) continue;
+        bool in_city = false;
+        for (const auto& poi : pois_) {
+            if (poi.kind != PoiKind::capital || poi.region_id != graveyard.region_id) continue;
+            if (const auto at = mark(poi.key, "graveyard")) {
+                graveyard.x = at->x;
+                graveyard.y = at->y;
+                in_city = true;
+            }
+        }
+        if (in_city || !place_at(graveyard.x, graveyard.y, 2.0f)) continue;
+        const float x = graveyard.x, y = graveyard.y;
+        bool found = false;
+        for (int r = 4; r <= 160 && !found; r += 4) {
+            for (int d = -r; d <= r && !found; d += 4) {
+                for (const auto& [dx, dy] : {std::pair{d, -r}, std::pair{d, r}, std::pair{-r, d}, std::pair{r, d}}) {
+                    const float px = x + static_cast<float>(dx), py = y + static_cast<float>(dy);
+                    if (place_at(px, py, 2.0f) || !tile_is_land(static_cast<std::int32_t>(px), static_cast<std::int32_t>(py))) continue;
+                    graveyard.x = px;
+                    graveyard.y = py;
+                    found = true;
+                    break;
+                }
+            }
+        }
+    }
+}
+
+// The zone decides the levels: its regions share its range, the closest to home
+// first. The creatures of a region go up to its level + 3 (08, R4).
+void WorldGenerator::level_zones() {
+    if (places_.map_chunks != map_chunks() || places_.seed != seed()) return;
+    const GeneratorSettings& s = data_.settings;
+    const auto size = static_cast<float>(map_tiles());
+    auto from_home = [&](const RegionInfo& r) {
+        return std::min(distance(r.center_x, r.center_y, s.seal_home_x * size, s.seal_home_y * size),
+                        distance(r.center_x, r.center_y, s.veil_home_x * size, s.veil_home_y * size));
+    };
+    for (const ZoneRegions& zone : places_.zones) {
+        std::vector<RegionInfo*> members;
+        for (const auto id : zone.regions) {
+            if (id >= 1 && id <= regions_.size()) members.push_back(&regions_[id - 1]);
+        }
+        for (const auto& poi : pois_) {
+            if (zone.race_id != 0 && poi.kind == zone.home && poi.race_id == zone.race_id) members.push_back(&regions_[poi.region_id - 1]);
+        }
+        std::sort(members.begin(), members.end(),
+                  [&](const RegionInfo* a, const RegionInfo* b) { return from_home(*a) < from_home(*b); });
+        const int spread = std::max(0, zone.max_level - zone.min_level - 3);
+        for (std::size_t i = 0; i < members.size(); ++i) {
+            const int up = members.size() < 2 ? 0 : spread * static_cast<int>(i) / static_cast<int>(members.size() - 1);
+            members[i]->zone_id = zone.zone_id;
+            members[i]->level = static_cast<std::uint8_t>(zone.min_level + up);
+        }
+    }
+}
+
+bool WorldGenerator::check_object_count(std::string& error) const {
+    std::unordered_map<std::int64_t, std::size_t> count;
+    for (const Stamp& stamp : stamps_) {
+        for (const auto& object : stamp.plan->objects) {
+            const auto cx = static_cast<std::int64_t>(static_cast<float>(stamp.x0) + object.x) / kChunkTiles;
+            const auto cy = static_cast<std::int64_t>(static_cast<float>(stamp.y0) + object.y) / kChunkTiles;
+            if (++count[cy * map_chunks() + cx] > kMaxObjectsPerChunk) {
+                error = pois_[stamp.poi].key + ": more than 255 objects in a chunk";
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+std::uint32_t WorldGenerator::hash_layout() const {
+    Hasher hasher;
+    hasher.value(base_version_);
+    for (const auto& poi : pois_) {
+        hasher.value(poi.kind);
+        hasher.value(poi.x);
+        hasher.value(poi.y);
+    }
+    for (const Stamp& stamp : stamps_) {
+        hasher.value(stamp.x0);
+        hasher.value(stamp.y0);
+        hasher.value(stamp.plan->width);
+        hasher.bytes(stamp.plan->corners.data(), stamp.plan->corners.size());
+        for (const auto& object : stamp.plan->objects) {
+            hasher.value(object.kind);
+            hasher.value(object.x);
+            hasher.value(object.y);
+        }
+    }
+    const auto h = hasher.result();
+    const auto folded = static_cast<std::uint32_t>(h ^ (h >> 32));
+    return folded == 0 ? 1 : folded;
+}
+
+const PointOfInterest* WorldGenerator::place(std::string_view key) const {
+    const auto it = places_by_key_.find(std::string(key));
+    return it == places_by_key_.end() ? nullptr : &pois_[it->second];
+}
+
+const PointOfInterest* WorldGenerator::place_at(float x, float y, float margin) const {
+    if (!std::isfinite(x) || !std::isfinite(y) || x < 0.0f || y < 0.0f) return nullptr;
+    if (x >= static_cast<float>(map_tiles()) || y >= static_cast<float>(map_tiles())) return nullptr;
+    for (const auto index : stamps_near(static_cast<std::int32_t>(x), static_cast<std::int32_t>(y))) {
+        if (stamps_[index].covers(x, y, std::min(margin, kPlaceMargin))) return &pois_[stamps_[index].poi];
+    }
+    return nullptr;
+}
+
+std::optional<Position> WorldGenerator::mark(std::string_view place_key, std::string_view name) const {
+    const auto it = places_by_key_.find(std::string(place_key));
+    if (it == places_by_key_.end() || stamp_of_poi_[it->second] < 0) return std::nullopt;
+    const Stamp& stamp = stamps_[static_cast<std::size_t>(stamp_of_poi_[it->second])];
+    const auto at = stamp.plan->marks.find(std::string(name));
+    if (at == stamp.plan->marks.end()) return std::nullopt;
+    return Position{kContinentMapId, static_cast<float>(stamp.x0) + at->second.first,
+                    static_cast<float>(stamp.y0) + at->second.second, Facing::south};
+}
+
+std::vector<std::string> WorldGenerator::marks_of(std::string_view place_key) const {
+    std::vector<std::string> out;
+    const auto it = places_by_key_.find(std::string(place_key));
+    if (it == places_by_key_.end() || stamp_of_poi_[it->second] < 0) return out;
+    for (const auto& [name, at] : stamps_[static_cast<std::size_t>(stamp_of_poi_[it->second])].plan->marks) out.push_back(name);
+    return out;
 }
 
 }  // namespace tf::worldgen

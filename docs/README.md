@@ -5,6 +5,7 @@
 | `diseno/` | [idea.md](diseno/idea.md) | La idea completa del juego: mundo, facciones, clases, razas, profesiones, ciclo de juego, progresión y versiones |
 | `lore/` | [razas.md](lore/razas.md) | Cronología, historia de cada raza, tierras natales, habilidades raciales y tabla de razas y clases |
 | `lore/` | [historia.md](lore/historia.md) | La trama del 1 al 60: qué es el Velo, personajes, qué se descubre en cada zona y mazmorra, y cómo se escriben las misiones |
+| `diseno/` | [mazmorras.md](diseno/mazmorras.md) | Las ocho mazmorras: idea, recorrido, jefes y mecánicas de cada una |
 | `arte/` | [guia-de-arte.md](arte/guia-de-arte.md) | Qué arte se usa, guía de estilo LPC, cómo se genera el pixel art y licencias |
 | `arquitectura/` | [multijugador.md](arquitectura/multijugador.md) | authserver y worldserver, cuentas y personajes, bases de datos, protocolo, movimiento, batallas, stack del servidor |
 | `arquitectura/` | [cliente.md](arquitectura/cliente.md) | El cliente Godot: flujos de pantallas, interfaz, red, mundo, tests, observabilidad y fases |

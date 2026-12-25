@@ -16,6 +16,7 @@
 namespace tf {
 class ICreatures;
 class IItems;
+class ITerrain;
 }  // namespace tf
 
 namespace tf::s16 {
@@ -34,6 +35,7 @@ constexpr std::size_t kMaxRepRewards = 3;     // R22
 struct QuestObjective {
     ObjectiveType type = ObjectiveType::kill;
     std::uint32_t target = 0;  // creature entry, item id, region id or NPC entry
+    std::string place;         // explore: key of a named place ("poi_20_mirador_nao") instead of a region
     std::uint16_t count = 1;
     std::string text;
 };
@@ -91,8 +93,8 @@ public:
     // are not circular, known reputation factions. Logs quest.template_invalid.
     void validate(const ReputationData& reputation);
     // R5 against the other systems (first tick: everything is installed):
-    // NPCs and creatures in 08, items in 09. Null services are skipped.
-    void validate_against(const ICreatures* creatures, const IItems* items);
+    // NPCs and creatures in 08, items in 09, places in 22. Null services are skipped.
+    void validate_against(const ICreatures* creatures, const IItems* items, const ITerrain* terrain = nullptr);
 
     const QuestTemplate* find(std::uint32_t id) const;  // enabled or not
     std::vector<const QuestTemplate*> all() const;
