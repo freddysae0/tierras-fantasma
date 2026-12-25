@@ -112,7 +112,7 @@ T1: `place`, `mark` en el continente y estampado de plantas. T3: `load_static_ma
 - T1 | S1, S2 | Servidor, mundo: plantas de lugares, POI con clave, zonas de la tabla, apariciones por zona y por marca, exploración por clave · escritor A | en curso | commit: —
 - T2 | S5, S9 | Servidor, criaturas: hechizos de criatura, guiones de jefe, áreas avisadas, rodear obstáculos, patrullas · escritor B | hecho | commit: 8fb7c0f
 - T3 | S5, S9 | Servidor, mazmorras (sistema 25): copias, entrada y salida, muerte dentro, ajuste al grupo, límites · escritor C | en curso | commit: —
-- T4 | S1, S2, S6 | Cliente y arte: edificios enteros a partir de `build.*`, muebles, murallas, suelos no transitables, luces · escritor D | en curso | commit: —
+- T4 | S1, S2, S6 | Cliente y arte: edificios enteros a partir de `build.*`, muebles, murallas, suelos no transitables, luces · escritor D | hecho (falta verlo en ventana) | commit: 3cb09b5
 - T5 | S6, S7 | Cliente, interfaz: seguimiento y marcas de misión, mapa con nombres, cartel de zona, subida de nivel, efectos, áreas avisadas, marco de jefe, talentos, grupo, pantalla de carga · escritor E | en curso | commit: —
 - T6 | S6 | Cliente, ambiente: audio generado, música por zona, día y noche, clima · escritor F | en curso | commit: —
 - T7 | S3 | Contenido: criaturas, botín, equipo, hechizos y talentos hasta el 60; `tools/content/check.py` · escritor G | hecho | commit: 9688191, c591e40
