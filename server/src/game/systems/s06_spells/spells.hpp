@@ -166,6 +166,12 @@ private:
     bool hostile(const Entity& a, const Entity& b) const;
     bool alive(const Entity& unit) const;
     bool is_evading(const Entity& unit) const;  // immune to everything harmful (08, R11)
+    // The controls that cannot touch `unit`: bits 1 << Mechanic. The one place
+    // that decides it; add_aura and the validation of a cast ask here.
+    std::uint32_t immune_mechanics(const Entity& unit) const;
+    // The whole aura is refused: it carries a control that the unit is immune to,
+    // or it is nothing but a slow.
+    bool resists_aura(const Entity& unit, const SpellTemplate& spell, ObjectGuid caster) const;
     float distance(const Entity& a, const Entity& b) const;
     std::uint8_t level_of(const Entity& unit) const;
     std::uint32_t deal_damage(Entity& attacker, Entity& victim, std::uint32_t amount, DamageSchool school, std::uint32_t spell_id);

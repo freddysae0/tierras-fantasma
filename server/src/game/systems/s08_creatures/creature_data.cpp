@@ -279,6 +279,7 @@ bool CreatureData::load_ranks(const json& data, std::vector<std::string>& errors
         m.xp_mult = row.at("xp_mult").get<float>();
         m.respawn_min_secs = row.at("respawn_min_secs").get<std::uint32_t>();
         m.respawn_max_secs = row.at("respawn_max_secs").get<std::uint32_t>();
+        m.immune = read_immunities(row.value("immune_to", json::array()), "rank " + std::to_string(rank) + ": ", errors);
         if (m.respawn_min_secs == 0 || m.respawn_min_secs > m.respawn_max_secs) {
             errors.push_back("rank " + std::to_string(rank) + ": respawn_min_secs must be > 0 and <= max");
         }

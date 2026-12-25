@@ -79,6 +79,12 @@ struct CreatureAttack {
     std::uint8_t school = 0;  // DamageSchool
 };
 
+// Bits of ICreatures::immune_mechanics (R16): 1 << Mechanic of 06.
+namespace immune_to {
+inline constexpr std::uint32_t stun = 1u << 1, root = 1u << 2, fear = 1u << 3, incapacitate = 1u << 4, silence = 1u << 5,
+                               slow = 1u << 6, sleep = 1u << 7;
+}
+
 // Where a creature walks when nobody bothers it: from stop to stop, and back to
 // the first one (loop) or back the way it came.
 struct PatrolRoute {
@@ -138,6 +144,8 @@ public:
     // hurts it (a boss behind a shield).
     virtual float spell_damage_multiplier(const Creature& /*creature*/) const { return 1.0f; }
     virtual float damage_taken_multiplier(const Creature& /*creature*/) const { return 1.0f; }
+    // The controls that never take on it, by rank or template (immune_to). 06 asks.
+    virtual std::uint32_t immune_mechanics(const Creature& /*creature*/) const { return 0; }
 };
 
 }  // namespace tf

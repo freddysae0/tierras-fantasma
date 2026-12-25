@@ -105,10 +105,12 @@ struct CreatureState : Component {
     bool attacking = false;
     bool ranged_failed = false;
     std::uint64_t next_aggro_check_ms = 0;
-    std::uint64_t next_sleep_check_ms = 0;
+    std::uint64_t seen_ms = 0;  // the last time that a player was close (wake_near_players)
     bool asleep = false;
     std::uint64_t next_wander_ms = 0;
     std::optional<Position> wander_to;
+    std::optional<Position> flee_to;
+    std::uint64_t next_flee_plan_ms = 0;
     std::uint64_t corpse_until_ms = 0;
 
     // The way it is walking (walk_to). No points = straight to the goal.
@@ -176,6 +178,7 @@ public:
     bool in_combat(const Creature& creature) const override;
     float spell_damage_multiplier(const Creature& creature) const override;
     float damage_taken_multiplier(const Creature& creature) const override;
+    std::uint32_t immune_mechanics(const Creature& creature) const override;
 
     // --- driven by the system ---
     void update(std::chrono::milliseconds elapsed);
@@ -255,7 +258,10 @@ private:
     // `keep_dry`: a step from dry land into water counts as blocked.
     Step step_towards(Creature& creature, float x, float y, float speed, float dt, float stop, bool keep_dry = false);
     // The same, but round whatever is in the way (R10). blocked = there is no way.
-    Step walk_to(Creature& creature, CreatureState& state, float x, float y, float speed, float dt, float stop);
+    // `keep_dry` as in step_towards.
+    Step walk_to(Creature& creature, CreatureState& state, float x, float y, float speed, float dt, float stop, bool keep_dry = false);
+    void plan_flee(Creature& creature, CreatureState& state);
+    bool leaves_wander_area(const CreatureState& state) const;
     Step step_home(Creature& creature, CreatureState& state, float speed, float dt);
     bool line_of_sight(const Position& from, const Position& to) const;
     bool unit_alive(const Entity& unit) const;

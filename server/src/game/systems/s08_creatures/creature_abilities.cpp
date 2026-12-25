@@ -97,6 +97,7 @@ void CreatureData::read_abilities(const json& row, CreatureTemplate& t, const st
     t.keep_distance = row.value("keep_distance", false);
     t.stationary = row.value("stationary", false);
     if (t.keep_distance && t.preferred_range <= 0) errors.push_back(at + "keep_distance needs preferred_range");
+    if (row.contains("immune_to")) t.immune = read_immunities(row.at("immune_to"), at, errors);
     const auto spells = row.value("spells", json::array());
     for (std::size_t i = 0; i < spells.size(); ++i) {
         const auto& s = spells[i];
@@ -118,6 +119,19 @@ void CreatureData::read_abilities(const json& row, CreatureTemplate& t, const st
         }
         t.spells.push_back(std::move(spell));
     }
+}
+
+std::uint32_t CreatureData::read_immunities(const json& list, const std::string& at, std::vector<std::string>& errors) {
+    static const std::map<std::string, std::uint32_t> table = {
+        {"STUN", immune_to::stun}, {"ROOT", immune_to::root}, {"FEAR", immune_to::fear}, {"INCAPACITATE", immune_to::incapacitate},
+        {"SILENCE", immune_to::silence}, {"SLOW", immune_to::slow}, {"SLEEP", immune_to::sleep}};
+    std::uint32_t mask = 0;
+    for (const auto& code : list) {
+        auto it = table.find(code.get<std::string>());
+        if (it == table.end()) errors.push_back(at + "immune_to: there is no '" + code.get<std::string>() + "' (STUN, ROOT, FEAR, INCAPACITATE, SILENCE, SLOW, SLEEP)");
+        else mask |= it->second;
+    }
+    return mask;
 }
 
 void CreatureData::read_patrol(const json& row, PatrolPlan& plan, std::string& problem) {

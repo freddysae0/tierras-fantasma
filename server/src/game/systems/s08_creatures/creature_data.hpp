@@ -72,6 +72,7 @@ struct CreatureTemplate {
     bool casts_from_afar = false;                 // preferred_range and spells for it: it fights from there
     bool keep_distance = false;                   // steps back from whoever comes too close
     bool stationary = false;                      // never leaves its place
+    std::optional<std::uint32_t> immune;          // immune_to bits; without it, the ones of its rank
     std::string script_key;                       // s08_creatures/scripts/<key>.json
     std::shared_ptr<const BossScript> script;
 
@@ -91,6 +92,7 @@ struct CreatureTemplate {
 struct RankModifier {
     float health_mult = 1.0f, damage_mult = 1.0f, xp_mult = 1.0f;
     std::uint32_t respawn_min_secs = 240, respawn_max_secs = 240;
+    std::uint32_t immune = 0;  // immune_to bits (R16)
 };
 
 struct GossipOption {
@@ -197,6 +199,7 @@ private:
     void load_spell_facts(const std::vector<nlohmann::json>& files);
     void load_scripts(const std::map<std::string, nlohmann::json>& files, std::vector<std::string>& errors);
     static void read_abilities(const nlohmann::json& row, CreatureTemplate& t, const std::string& at, std::vector<std::string>& errors);
+    static std::uint32_t read_immunities(const nlohmann::json& list, const std::string& at, std::vector<std::string>& errors);
     static void read_patrol(const nlohmann::json& row, PatrolPlan& plan, std::string& problem);
     bool load_templates(const nlohmann::json& data, std::vector<std::string>& errors);
     bool load_ranks(const nlohmann::json& data, std::vector<std::string>& errors);

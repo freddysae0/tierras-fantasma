@@ -276,6 +276,11 @@ std::optional<SpellFailReason> Spells::check_cast(Entity& caster, const SpellTem
         }
         if (spell.is_negative() && is_evading(*target)) return SpellFailReason::SPELL_FAILED_IMMUNE;
         if (spell.is_negative() && target != &caster && immune_to_harm(*target)) return SpellFailReason::SPELL_FAILED_IMMUNE;
+        // Nothing but a control that will not take: not even started, so it costs nothing.
+        const bool only_aura = std::all_of(spell.effects.begin(), spell.effects.end(), [](const SpellEffect& e) {
+            return e.type == EffectType::apply_aura && e.target == EffectTarget::target;
+        });
+        if (only_aura && resists_aura(*target, spell, caster.guid())) return SpellFailReason::SPELL_FAILED_IMMUNE;
     }
     return std::nullopt;  // castable
 }

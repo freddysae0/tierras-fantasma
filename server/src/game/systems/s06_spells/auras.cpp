@@ -5,6 +5,7 @@
 #include "common/log.hpp"
 #include "common/metrics.hpp"
 #include "game/core/contracts/s03_stats.hpp"
+#include "game/core/contracts/s08_creatures.hpp"
 #include "game/core/contracts/s21_visibility.hpp"
 #include "game/core/contracts/s22_terrain.hpp"
 #include "game/world.hpp"
@@ -133,6 +134,61 @@ std::int32_t Spells::aura_modifier(const Entity& unit, AuraModifier kind) const 
     return total;
 }
 
+// ---------------------------------------------------------- immunity ---
+
+namespace {
+
+constexpr std::uint32_t bit(Mechanic mechanic) { return 1u << static_cast<std::uint32_t>(mechanic); }
+
+// The contract of 08 does not know the types of 06: the bits have to match.
+static_assert(bit(Mechanic::stun) == immune_to::stun && bit(Mechanic::root) == immune_to::root && bit(Mechanic::fear) == immune_to::fear &&
+              bit(Mechanic::incapacitate) == immune_to::incapacitate && bit(Mechanic::silence) == immune_to::silence &&
+              bit(Mechanic::slow) == immune_to::slow && bit(Mechanic::sleep) == immune_to::sleep);
+
+Mechanic mechanic_of(const SpellEffect& effect) {
+    if (effect.type != EffectType::apply_aura) return Mechanic::none;
+    switch (effect.aura) {
+        case AuraType::stun: return Mechanic::stun;
+        case AuraType::root: return Mechanic::root;
+        case AuraType::fear: return Mechanic::fear;
+        case AuraType::incapacitate: return Mechanic::incapacitate;
+        case AuraType::silence: return Mechanic::silence;
+        case AuraType::sleep: return Mechanic::sleep;
+        case AuraType::mod_speed_pct: return effect.base_points < 0 ? Mechanic::slow : Mechanic::none;
+        default: return Mechanic::none;
+    }
+}
+
+bool immune_slow(const SpellEffect& effect, std::uint32_t immune) {
+    return mechanic_of(effect) == Mechanic::slow && (immune & bit(Mechanic::slow)) != 0;
+}
+
+}  // namespace
+
+std::uint32_t Spells::immune_mechanics(const Entity& unit) const {
+    std::uint32_t mask = 0;
+    if (unit.guid().type() == GuidType::creature) {  // bosses, and whoever its template says (08, R16)
+        if (const auto* creatures = world_.services().get<ICreatures>()) mask |= creatures->immune_mechanics(static_cast<const Creature&>(unit));
+    }
+    return mask;
+}
+
+bool Spells::resists_aura(const Entity& unit, const SpellTemplate& spell, ObjectGuid caster) const {
+    if (!spell.is_negative() || caster == unit.guid()) return false;
+    const std::uint32_t immune = immune_mechanics(unit);
+    if (immune == 0) return false;
+    bool anything_left = false, slowed = false;
+    for (const auto& effect : spell.effects) {
+        if (effect.type != EffectType::apply_aura) continue;
+        const Mechanic mechanic = mechanic_of(effect);
+        const bool refused = mechanic != Mechanic::none && (immune & bit(mechanic)) != 0;
+        if (refused && mechanic != Mechanic::slow) return true;
+        if (refused) slowed = true;
+        else anything_left = true;
+    }
+    return slowed && !anything_left;
+}
+
 // ------------------------------------------------------- application ---
 
 bool Spells::apply_aura(Entity& target, std::uint32_t spell_id, ObjectGuid caster, std::uint32_t duration_ms) {
@@ -149,6 +205,16 @@ bool Spells::apply_aura(Entity& target, std::uint32_t spell_id, ObjectGuid caste
 bool Spells::add_aura(Entity& target, const SpellTemplate& spell, ObjectGuid caster, bool caster_is_player,
                       std::array<std::int32_t, kMaxEffects> amounts, std::uint32_t duration_override) {
     if (spell.is_negative() && is_evading(target)) return false;
+    if (resists_aura(target, spell, caster)) {
+        metrics().increment("spells.control_immune");
+        return false;
+    }
+    if (spell.is_negative() && caster != target.guid()) {  // a slow with something else: only the rest acts
+        const std::uint32_t immune = immune_mechanics(target);
+        for (std::size_t i = 0; immune != 0 && i < spell.effects.size(); ++i) {
+            if (immune_slow(spell.effects[i], immune)) amounts[i] = 0;
+        }
+    }
     auto& state = target.get_or_add<AuraState>();
     const auto now = world_.now_ms();
     std::uint32_t duration = duration_override ? duration_override : spell.duration_ms;
