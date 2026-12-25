@@ -22,6 +22,7 @@ struct CombatTuning {
     float armor_k1 = 400.0f;
     float armor_k2 = 85.0f;
     float armor_cap = 0.75f;
+    float resistance_cap = 0.75f;
     float melee_reach = 0.8f;
     float ranged_reach = 10.0f;
     float melee_leeway = 0.5f;
@@ -74,11 +75,14 @@ HitOutcome roll_attack_table(const AttackChances& chances, double roll);
 // Armor reduction in [0, armor_cap] (decision 15).
 float armor_reduction(float armor, int attacker_level, const CombatTuning& tuning);
 
+// Damage of a magic school that a resistance stops, in [0, resistance_cap] (decision 16).
+float resistance_reduction(std::int32_t resistance, int attacker_level, const CombatTuning& tuning);
+
 // Raw weapon damage (decision 10): min + roll01 * (max - min) + AP / 14 * speed in s.
 double weapon_raw_damage(std::uint32_t min, std::uint32_t max, double roll01, float attack_power,
                          std::uint32_t speed_ms, const CombatTuning& tuning);
 
-// Milliseconds between swings: speed / (1 + haste).
+// Milliseconds between swings: speed / (1 + haste). Negative haste (a curse) makes it slower.
 std::uint32_t swing_interval_ms(std::uint32_t speed_ms, float haste_pct);
 
 struct PhysicalHit {

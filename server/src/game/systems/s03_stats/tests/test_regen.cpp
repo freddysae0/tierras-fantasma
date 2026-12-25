@@ -1,6 +1,7 @@
 // Regeneration, rage, sitting and secondary points (R9-R14, cases 5-11 and 17).
 // Units are initialised at t = 0 (first read), so their 2 s ticks fall on
 // t = 2000, 4000, 6000...
+#include "common/metrics.hpp"
 #include "game/core/game_events.hpp"
 #include "game/systems/s03_stats/tests/s03_fakes.hpp"
 #include "tests/support/test_world.hpp"
@@ -209,4 +210,62 @@ TF_TEST(s03_regen_creatures_heal_out_of_combat) {
     stats.set_health(wolf, 0);
     advance_to(tw, 14000);
     TF_CHECK_EQ(stats.health(wolf), 0u);  // the dead do not regenerate
+}
+
+// Only the creatures with something to regenerate or to tell are visited.
+TF_TEST(s03_regen_creatures_at_rest_cost_nothing) {
+    test::TestWorld tw({"s03_stats"});
+    auto& stats = stats_of(tw);
+    std::vector<Creature*> wolves;
+    for (int i = 0; i < 200; ++i) {
+        wolves.push_back(&add_creature(tw.world(), 10));
+        stats.init_creature(*wolves.back(), 10, 0);
+    }
+    tw.tick();
+    tw.tick();
+    auto visits = [&](int ticks) {
+        const auto before = metrics().counter("stats.creatures_visited");
+        for (int i = 0; i < ticks; ++i) tw.tick();
+        return metrics().counter("stats.creatures_visited") - before;
+    };
+    TF_CHECK_EQ(visits(20), 0u);
+    stats.set_health(*wolves[7], 1);
+    TF_CHECK_EQ(visits(20), 20u);
+    tw.advance(12s);  // cured by itself, without anybody asking
+    TF_CHECK_EQ(visits(20), 0u);
+    TF_CHECK_EQ(stats.health(*wolves[7]), stats.max_health(*wolves[7]));
+}
+
+// Read on every tick or not read for an hour: the same numbers, tick by tick.
+TF_TEST(s03_regen_is_the_same_visited_or_not) {
+    test::TestWorld tw({"s03_stats"});
+    auto combat = provide_fake<FakeCombat, ICombat>(tw.world());
+    auto& stats = stats_of(tw);
+    auto& watched = add_creature(tw.world(), 10);
+    auto& alone = add_creature(tw.world(), 10);
+    stats.init_creature(watched, 10, 0);
+    stats.init_creature(alone, 10, 0);
+    auto run = [&](std::uint64_t until) {
+        while (tw.world().now_ms() < until) {
+            tw.tick();
+            (void)stats.health(watched);
+        }
+    };
+    run(3'600'500);  // an hour, and half a second out of step
+    stats.set_health(watched, 12);
+    stats.set_health(alone, 12);
+    run(3'601'950);
+    TF_CHECK_EQ(stats.health(alone), 12u);
+    run(3'602'000);  // its ticks are still the ones of t = 0
+    TF_CHECK_EQ(stats.health(alone), 114u);
+    TF_CHECK_EQ(stats.health(watched), 114u);
+    combat->fighting = true;
+    run(3'607'000);
+    TF_CHECK_EQ(stats.health(alone), 114u);
+    combat->fighting = false;
+    for (std::uint64_t t = 3'608'000; t <= 3'620'000; t += 2'000) {
+        run(t);
+        TF_CHECK_EQ(stats.health(alone), stats.health(watched));
+        TF_CHECK_EQ(stats.health(alone), std::min<std::uint32_t>(512u, 114u + 102u * static_cast<std::uint32_t>((t - 3'606'000) / 2'000)));
+    }
 }

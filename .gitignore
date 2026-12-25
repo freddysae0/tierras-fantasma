@@ -36,3 +36,6 @@ server/config/*.conf
 
 # Ajustes temporales de Godot (tools/client.ps1 shots)
 client/override.cfg
+
+# Python
+__pycache__/

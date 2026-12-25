@@ -230,6 +230,7 @@ bool ItemsService::set_instance_count(Player& player, std::uint64_t guid, std::u
     ItemInstance* instance = find_mut(player, guid);
     const ItemInfo* item = instance ? info(instance->entry) : nullptr;
     if (!item || count < 1 || count > item->max_stack) return false;  // R10
+    if (instance->count == count) return true;
     instance->count = count;
     persist_state(player, *instance);
     send_instance_data(player, *instance);
@@ -250,8 +251,10 @@ bool ItemsService::bind(Player& player, std::uint64_t guid) {
 
 bool ItemsService::use_charge(Player& player, std::uint64_t guid) {
     ItemInstance* instance = find_mut(player, guid);
-    if (!instance || instance->charges == 0) return false;
-    const ItemInfo* item = info(instance->entry);
+    const ItemInfo* item = instance ? info(instance->entry) : nullptr;
+    if (!instance) return false;
+    if (instance->charges == 0 && item) instance->charges = item->charges;  // created before its template had charges
+    if (instance->charges == 0) return false;
     if (item && item->bonding == static_cast<std::uint8_t>(ItemBonding::on_use)) instance->bound = true;
     if (--instance->charges > 0) {
         persist_state(player, *instance);
@@ -262,7 +265,8 @@ bool ItemsService::use_charge(Player& player, std::uint64_t guid) {
     if (instance->count > 1) {
         instance->count -= 1;
         instance->charges = item ? item->charges : 1;
-        persist_state(player, *instance);
+        // Not written here: 24 saves it with the bags, all at once. Written before
+        // them, a crash in between would leave two different counts.
         send_instance_data(player, *instance);
         return true;
     }

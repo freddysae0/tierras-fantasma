@@ -16,9 +16,21 @@ Creatures.SleepRadius = 40
 Creatures.InteractRange = 4
 Creatures.GossipCloseRange = 6
 
+# Sigilo: a cuántas casillas ve de frente una criatura a alguien de su nivel que
+# va en sigilo, cuánto cambia por cada nivel de diferencia (siempre entre 1 y 6)
+# y a cuántas lo nota si no lo tiene delante.
+Creatures.StealthFront = 3
+Creatures.StealthPerLevel = 0.5
+Creatures.StealthBehind = 0.5
+
 # Semilla del generador de niveles, merodeo y tiempos de reaparición al azar.
 # Los puntos de aparición no dependen de ella: salen de la semilla del mundo.
 Creatures.Seed = 1347
+
+# Camino alrededor de los obstáculos (R10): casillas que mira cada búsqueda
+# y las que se miran como mucho en un tick entre todas (R24).
+Creatures.PathMaxNodes = 1024
+Creatures.PathNodesPerTick = 6000
 
 # Mapa cuyos puntos de interés (22) anclan las apariciones.
 Creatures.WorldMap = 0

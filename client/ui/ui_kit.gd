@@ -25,6 +25,13 @@ static func backed(l: Label) -> Label:
 	return l
 
 
+## A label that is read over anything: with the ink outline of the drawings.
+static func inked(l: Label) -> Label:
+	l.add_theme_constant_override("outline_size", UiTheme.size("text_outline"))
+	l.add_theme_color_override("font_outline_color", UiTheme.color("ink"))
+	return l
+
+
 ## A label whose text is built in code with tr(): automatic translation off.
 static func dynamic_label(node_name: String = "") -> Label:
 	var l := Label.new()
@@ -32,6 +39,15 @@ static func dynamic_label(node_name: String = "") -> Label:
 	if node_name != "":
 		l.name = node_name
 	return l
+
+
+## A text that fits in [param width] pixels on one line, ending in "…" if it was longer.
+static func shortened(text: String, font: Font, width: float, font_size: int = UiTheme.size("font")) -> String:
+	if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= width:
+		return text
+	while text != "" and font.get_string_size(text + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+		text = text.left(-1)
+	return text.strip_edges() + "…"
 
 
 ## A number with decimals for the player: in Spanish they go after a comma.
@@ -70,12 +86,34 @@ static func key_name(keycode: int) -> String:
 ## A question with two buttons; it removes itself when it closes.
 static func question(title_key: String, text: String, ok_key: String = "COMMON_ACCEPT", cancel_key: String = "COMMON_CANCEL") -> ConfirmationDialog:
 	var dialog := ConfirmationDialog.new()
+	UiTheme.dress_dialog(dialog)
 	dialog.title = title_key
 	dialog.dialog_text = text
 	dialog.ok_button_text = ok_key
 	dialog.cancel_button_text = cancel_key
 	dialog.visibility_changed.connect(func() -> void: if not dialog.visible: dialog.queue_free())
 	return dialog
+
+
+## Something long to read, with a button to close it; it removes itself then.
+static func reading(title_key: String) -> AcceptDialog:
+	var dialog := AcceptDialog.new()
+	UiTheme.dress_dialog(dialog)
+	dialog.title = title_key
+	dialog.ok_button_text = "COMMON_CLOSE"
+	var text := RichTextLabel.new()
+	text.name = "Text"
+	text.custom_minimum_size = Vector2(560, 360)
+	dialog.add_child(text)
+	dialog.visibility_changed.connect(func() -> void: if not dialog.visible: dialog.queue_free())
+	return dialog
+
+
+## The colour of the letters alone: `modulate` would also paint the coins and
+## the icons inside the text.
+static func color_text(control: Control, color: Color) -> void:
+	for state in (["font_color"] if control is Label else ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]):
+		control.add_theme_color_override(state, color)
 
 
 static func vbox(separation: int = 6) -> VBoxContainer:
@@ -90,10 +128,13 @@ static func hbox(separation: int = 6) -> HBoxContainer:
 	return box
 
 
-## Shows a status message (an i18n key) in white or in the error colour.
+## Shows a status message (an i18n key) in the colour of the text or in the one of the errors.
 static func show_status(status: Label, text_key: String, is_error: bool) -> void:
 	status.text = text_key
-	status.modulate = UiTheme.color("error") if is_error else Color.WHITE
+	if is_error:  # its colour depends on what it is written on
+		status.add_theme_color_override("font_color", status.get_theme_color("error_color", "Label"))
+	else:
+		status.remove_theme_color_override("font_color")
 
 
 ## Enter (main or keypad), pressed now. Not "ui_accept": that one includes Space.

@@ -6,6 +6,7 @@
 #include "game/core/contracts/s03_stats.hpp"
 #include "game/core/contracts/s06_spells.hpp"
 #include "game/core/contracts/s07_death.hpp"
+#include "game/core/contracts/s15_social.hpp"
 #include "game/core/contracts/s08_creatures.hpp"
 #include "game/core/contracts/s09_items.hpp"
 #include "game/core/contracts/s10_inventory.hpp"
@@ -13,6 +14,7 @@
 #include "game/core/contracts/s19_moderation.hpp"
 #include "game/core/contracts/s21_movement.hpp"
 #include "game/core/contracts/s21_visibility.hpp"
+#include "game/core/contracts/s25_dungeons.hpp"
 #include "game/world.hpp"
 
 #include <algorithm>
@@ -114,10 +116,17 @@ bool Combat::can_attack(const Entity& attacker, const Entity& victim) const {
         }
     }
     // Nor the spirit healer (07): a graveyard without her is of no use to the dead.
+    // Nor a neutral NPC with a service (08, decision 22): it belongs to nobody's enemies.
     if (is_creature(victim)) {
-        if (const auto* creatures = world_.services().get<ICreatures>();
-            creatures && creatures->has_npc_flag(static_cast<const Creature&>(victim), NpcFlag::spirit_healer)) {
-            return false;
+        const auto& npc = static_cast<const Creature&>(victim);
+        if (const auto* creatures = world_.services().get<ICreatures>()) {
+            if (creatures->has_npc_flag(npc, NpcFlag::spirit_healer)) return false;
+            const auto* info = creatures->info(npc.entry);
+            // Nobody hits a neutral that is there to talk or just to live there.
+            if (info && (info->npc_flags != 0 || (info->flags_extra & static_cast<std::uint32_t>(CreatureFlagExtra::civilian)) != 0) &&
+                info->template_faction == static_cast<std::uint8_t>(CreatureFactionCode::neutral_passive)) {
+                return false;
+            }
         }
     }
 
@@ -153,6 +162,14 @@ ObjectGuid Combat::selection(const Player& player) const {
 ObjectGuid Combat::tapped_by(const Entity& creature) const {
     const auto* state = creature.get<CombatState>();
     return state ? state->tapped_by : ObjectGuid{};
+}
+
+std::vector<ObjectGuid> Combat::threat_list(const Entity& creature) const {
+    std::vector<ObjectGuid> out;
+    if (const auto* state = creature.get<CombatState>()) {
+        for (const auto& entry : state->threat) out.push_back(entry.source);
+    }
+    return out;
 }
 
 float Combat::threat(const Entity& creature, ObjectGuid source) const {
@@ -312,11 +329,15 @@ void Combat::process_attack(Entity& attacker, CombatState& state) {
 std::uint32_t Combat::deal_damage(Entity& attacker, Entity& victim, std::uint32_t amount, DamageSchool school,
                                   std::uint32_t spell_id, bool critical, bool mitigated) {
     std::uint32_t final_amount = amount;
-    if (!mitigated && school == DamageSchool::physical && amount > 0) {
-        // Resistances for magic schools are not in v0.1 (no contract for them yet).
+    if (!mitigated && amount > 0) {
         float reduction = 0.0f;
         if (const auto* stats = world_.services().get<IUnitStats>()) {
-            reduction = armor_reduction(static_cast<float>(stats->armor(victim)), level_of(attacker), tuning_);
+            if (school == DamageSchool::physical) {
+                reduction = armor_reduction(static_cast<float>(stats->armor(victim)), level_of(attacker), tuning_);
+            } else {
+                const auto resistance = stats->derived(victim).resistances[static_cast<std::size_t>(school) - 1];
+                reduction = resistance_reduction(resistance, level_of(attacker), tuning_);
+            }
         }
         final_amount = std::max<std::uint32_t>(1, static_cast<std::uint32_t>(std::floor(amount * (1.0 - reduction))));
     }
@@ -343,6 +364,16 @@ std::uint32_t Combat::apply_damage(Entity& attacker, Entity& victim, std::uint32
         }
         if (auto* death = world_.services().get<IDeath>(); death && is_player(attacker)) {
             scaled *= death->damage_done_multiplier(static_cast<const Player&>(attacker));
+        }
+        if (is_creature(attacker) && is_instance_map(attacker.position.map_id)) {  // group size (25)
+            if (auto* dungeons = world_.services().get<IDungeons>(); dungeons && scaled >= 1.0) {
+                scaled = std::max(1.0, scaled * dungeons->damage_multiplier(attacker));
+            }
+        }
+        // 08: group size, enrage and the shield of a boss (melee swings carry theirs in attack_info).
+        if (const auto* creatures = world_.services().get<ICreatures>()) {
+            if (is_creature(attacker) && spell_id != 0) scaled *= creatures->spell_damage_multiplier(static_cast<const Creature&>(attacker));
+            if (is_creature(victim)) scaled *= creatures->damage_taken_multiplier(static_cast<const Creature&>(victim));
         }
         amount = static_cast<std::uint32_t>(std::max(0.0, std::floor(scaled)));
         if (auto* spells = world_.services().get<ISpells>()) amount = spells->absorb_damage(victim, amount, school);
@@ -408,6 +439,16 @@ std::uint32_t Combat::heal(Entity& healer, Entity& target, std::uint32_t amount,
     return applied;
 }
 
+namespace {
+
+void forget_tap(CombatState& state) {
+    state.tapped_by = {};
+    state.tapped_group = 0;
+    state.tapped_members.clear();
+}
+
+}  // namespace
+
 void Combat::handle_kill(Entity& killer, Entity& victim) {
     const ObjectGuid victim_guid = victim.guid();
     if (is_player(victim)) {
@@ -425,17 +466,21 @@ void Combat::handle_kill(Entity& killer, Entity& victim) {
 
     auto& creature = static_cast<Creature&>(victim);
     metrics().increment("combat.kills.creature");
-    ObjectGuid tapped;
-    if (const auto* state = creature.get<CombatState>()) tapped = state->tapped_by;
+    CreatureKilled event{victim_guid, creature.entry, creature.level, killer.guid(), {}};
+    if (const auto* state = creature.get<CombatState>()) {
+        event.tapped_by = state->tapped_by;
+        event.tapped_group = state->tapped_group;
+        event.tapped_members = state->tapped_members;
+    }
     unit_died(victim);
     if (auto* state = creature.get<CombatState>()) {
         state->threat.clear();
         state->threat_target = {};
-        state->tapped_by = {};
+        forget_tap(*state);
     }
     active_.erase(victim_guid);
     // Last: 08 reacts (corpse or despawn) and the creature may be gone afterwards.
-    world_.events().publish(CreatureKilled{victim_guid, creature.entry, creature.level, killer.guid(), tapped});
+    world_.events().publish(event);
 }
 
 void Combat::unit_died(Entity& unit) {
@@ -449,6 +494,9 @@ void Combat::unit_died(Entity& unit) {
 
 void Combat::add_threat(Entity& creature, const Entity& source, float amount) {
     if (!is_creature(creature) || creature.guid() == source.guid() || is_evading(creature)) return;
+    if (const auto* spells = world_.services().get<ISpells>(); spells && amount > 0) {
+        amount *= static_cast<float>(std::max(0, 100 + spells->aura_modifier(source, ISpells::AuraModifier::threat_pct))) / 100.0f;
+    }
     auto& state = creature.get_or_add<CombatState>();
     auto it = std::find_if(state.threat.begin(), state.threat.end(),
                            [&](const ThreatEntry& e) { return e.source == source.guid(); });
@@ -500,7 +548,12 @@ void Combat::choose_threat_target(Entity& creature, CombatState& state) {
 void Combat::claim_tap(Entity& creature, const Entity& source) {
     if (!is_creature(creature) || !is_player(source) || is_evading(creature)) return;
     auto& state = creature.get_or_add<CombatState>();
-    if (state.tapped_by.empty()) state.tapped_by = source.guid();
+    if (!state.tapped_by.empty()) return;
+    state.tapped_by = source.guid();
+    if (const auto* social = world_.services().get<ISocial>()) {
+        state.tapped_group = social->group_id(static_cast<const Player&>(source));
+        if (state.tapped_group != 0) state.tapped_members = social->group_members(state.tapped_group);
+    }
 }
 
 void Combat::clear_threat(Entity& creature) {
@@ -508,7 +561,7 @@ void Combat::clear_threat(Entity& creature) {
     if (!state) return;
     state->threat.clear();
     state->threat_target = {};
-    state->tapped_by = {};  // R18: evading wipes the loot rights
+    forget_tap(*state);  // R18: evading wipes the loot rights
 }
 
 void Combat::remove_threat(Entity& creature, ObjectGuid source) {
@@ -570,21 +623,13 @@ void Combat::mark_hostile(Entity& unit) {
 void Combat::enter_combat(Entity& unit, CombatState& state) {
     state.in_combat = true;
     world_.events().publish(EnteredCombat{unit.guid()});
-    if (is_player(unit)) {
-        Packet packet{Opcode::SMSG_COMBAT_STATE, {}};
-        packet.payload.write_u8(1);
-        world_.send_to(static_cast<Player&>(unit), std::move(packet));
-    }
+    if (is_player(unit)) send_combat_state(static_cast<Player&>(unit), true);
 }
 
 void Combat::leave_combat(Entity& unit, CombatState& state) {
     state.in_combat = false;
     world_.events().publish(LeftCombat{unit.guid()});
-    if (is_player(unit)) {
-        Packet packet{Opcode::SMSG_COMBAT_STATE, {}};
-        packet.payload.write_u8(0);
-        world_.send_to(static_cast<Player&>(unit), std::move(packet));
-    }
+    if (is_player(unit)) send_combat_state(static_cast<Player&>(unit), false);
 }
 
 void Combat::update() {
@@ -620,6 +665,17 @@ void Combat::update() {
         }
         if (!state->in_combat && state->victim.empty() && state->threat.empty()) active_.erase(guid);
     }
+}
+
+void Combat::entered_world(ObjectGuid guid) {
+    const Player* player = world_.find_player(guid);
+    if (player && in_combat(*player)) send_combat_state(*player, true);
+}
+
+void Combat::send_combat_state(const Player& player, bool in_combat) {
+    Packet packet{Opcode::SMSG_COMBAT_STATE, {}};
+    packet.payload.write_u8(in_combat ? 1 : 0);
+    world_.send_to(player, std::move(packet));
 }
 
 void Combat::forget(ObjectGuid unit) {

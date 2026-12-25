@@ -29,12 +29,13 @@ func _init(world_connection: Transport) -> void:
 	set_race(1)
 
 
+## Each race starts with the look that tells it apart (PortraitArt).
 func set_race(id: int) -> void:
 	race_id = id
 	if not GameData.is_allowed(race_id, class_id):
 		class_id = first_allowed_class(race_id)
 	for slot in GameData.APPEARANCE_SLOTS:
-		appearance[slot] = 0
+		appearance[slot] = mini(int(PortraitArt.signature(race_id).get(slot, 0)), GameData.appearance_options(race_id, slot) - 1)
 	changed.emit()
 
 

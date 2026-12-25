@@ -1,12 +1,12 @@
 class_name EntityView
 extends Node2D
-## A character or creature in the world (provisional look until C6).
+## A character or creature in the world: its puppet, its name and its marks.
 ## Remote entities are drawn about 100 ms behind the server, interpolating
 ## between the last positions received, so they move smoothly even with
 ## irregular packets. The local player is moved by LocalPlayer instead.
 ##
-## Positions are not rounded to pixels here: the renderer already does it when
-## drawing (project setting snap_2d_transforms_to_pixel).
+## It stands on a ground seen at a slant (WorldTilt), so it is stretched back:
+## its own measures are in pixels of its drawing, not of the world.
 
 const INTERPOLATION_DELAY_MS := 100.0
 const MAX_SNAPSHOTS := 20
@@ -19,10 +19,14 @@ const TELEPORT_DISTANCE := 5.0
 ## If the positions come late, catch up at most this many times its own speed.
 const CATCH_UP := 2.0
 
+## The light of the world now (WorldAmbience). What this node draws itself, the
+## quest marker and the ripples, has none (DayNight.unlit()): the ripples take it from here.
+static var light := Color.WHITE
+
 var guid := 0
 var fields := {}
 var is_local := false
-var _preview: Node2D  # LpcCharacter (players) or MobSprite (creatures): both have facing and moving
+var _preview: Node2D  # CharacterPuppet, CreaturePuppet or NodeSprite: all have facing and moving
 var _name_label: Label
 var _snapshots: Array = []  # [local msec, Vector2 tiles, facing]
 var _last_tick := -1
@@ -62,6 +66,7 @@ const GHOST_BREATH := 0.14
 const GHOST_BREATH_SECONDS := 4.0
 ## Quest giver marker ("!" or "?", colour token), empty if none (16).
 var quest_marker: Array = []
+var _quest_sign: QuestSign
 ## In the water, swimming or wading by the shore: the lower body is hidden as
 ## if under the water, with ripples around; set by the world every frame.
 var swimming := false
@@ -79,6 +84,11 @@ const RIPPLE_WATER := 0.72
 var water_at: Callable
 var _water_depth := SUBMERGE_PX
 var _clip := Control.new()
+var _shadow_layer: Node
+## Its drawing is an object of the map (a mailbox): here, only its name.
+var is_object := false
+## Middle of the body over the feet, in tiles: where a click looks for it.
+var click_height := 0.5
 ## Under the mouse or targeted: the name shows its title (<Banquera>) and a
 ## gathering node shows its name at all (set by the world every frame).
 var highlighted := false:
@@ -88,10 +98,14 @@ var highlighted := false:
 			_refresh_label()
 var _base_name := ""
 var _title := ""
-## Bottom of the name over a character (or what has no art yet), in pixels
-## above the feet. Creatures have their own height (BodySize).
+## Bottom of the name over what has no body (a gathering node), in pixels
+## above the ground. The others have their own height (Puppet.body_size).
 const NAME_BOTTOM := -54
-const NAME_GAP := 4  # between the head of a creature and its name
+const NAME_GAP := 4  # between a head and its name
+## The box that cuts the body at the water line: bigger than any body.
+const CLIP := Vector2(420, 360)
+## How fast the direction a unit walks to is followed, per second.
+const TURN_RATE := 14.0
 const LABEL_SIZE := Vector2(200, 32)
 ## How far the name is now from its usual place (NamePlacer).
 var label_shift := 0.0
@@ -104,7 +118,9 @@ func setup(create_fields: Dictionary, local: bool, deferred: bool = false) -> vo
 	guid = create_fields["guid"]
 	is_local = local
 	name = "Entity_%d" % guid
+	material = DayNight.unlit()
 	var tiles := Vector2(create_fields["x"], create_fields["y"])
+	scale = WorldTilt.UPRIGHT
 	position = tiles * TerrainData.TILE_PIXELS
 	_drawn = tiles
 	_snapshots.append([_now_ms(), tiles, create_fields["facing"]])
@@ -112,20 +128,21 @@ func setup(create_fields: Dictionary, local: bool, deferred: bool = false) -> vo
 	_deferred = deferred
 	match create_fields["type"]:
 		Opcodes.ObjectType.OBJECT_CREATURE:
-			_preview = MobSprite.new()
+			_preview = CreaturePuppet.new()
 		Opcodes.ObjectType.OBJECT_GAMEOBJECT:
 			_preview = NodeSprite.new()
 		_:
-			_preview = LpcCharacter.new()
+			_preview = CharacterPuppet.new()
+			(_preview as Puppet).every_frame = local
 	_preview.facing = create_fields["facing"]
 	# The body is drawn inside a clipping box whose bottom edge is the water
 	# line when swimming (Control.clip_contents also clips Node2D children).
 	# Out of the water nothing is clipped: the soles are under the position.
 	_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_clip.position = Vector2(-64, -128)
-	_clip.size = Vector2(128, 128)
+	_clip.position = Vector2(-CLIP.x / 2.0, -CLIP.y)
+	_clip.size = CLIP
 	add_child(_clip)
-	_preview.position = Vector2(64, 128)
+	_preview.position = Vector2(CLIP.x / 2.0, CLIP.y)
 	_clip.add_child(_preview)
 	# A creature's art comes with its template: until then, nothing is drawn.
 	var has_template: bool = create_fields["type"] in [Opcodes.ObjectType.OBJECT_CREATURE, Opcodes.ObjectType.OBJECT_NPC] \
@@ -148,6 +165,7 @@ func setup(create_fields: Dictionary, local: bool, deferred: bool = false) -> vo
 	# Names go above every body, not behind the next character (y-sort).
 	_name_label.z_index = 50
 	_name_label.modulate = UnitRelation.color(relation)
+	_name_label.material = DayNight.unlit()  # as readable by night as by day
 	add_child(_name_label)
 	_base_name = create_fields["name"]
 	_refresh_label()
@@ -159,33 +177,57 @@ func _request_art() -> void:
 		put_art_on()
 
 
+## The phase of the fight against it (0: none): some bosses change with it.
+func set_phase(phase: int) -> void:
+	var creature := _preview as CreaturePuppet
+	if creature == null or creature.phase == phase:
+		return
+	creature.phase = phase
+	if CreaturePuppet.changes_in(fields["template_id"]):
+		_request_art()
+
+
 ## Whether the art has to be put on (or changed).
 func needs_art() -> bool:
 	return _needs_art
 
 
-## The textures put_art_on() is going to use.
-func art_paths() -> Array:
-	if _preview is LpcCharacter:
-		return LpcCharacter.texture_paths(_race_for(fields), _look)
-	var path := MobSprite.texture_path(fields["template_id"], _sprite_key) if _preview is MobSprite \
-		else NodeSprite.picture_for(fields["template_id"], fields["name"])[1]
-	return [path] if path != "" else []
-
-
 func put_art_on() -> void:
 	_needs_art = false
 	art_version += 1
-	if _preview is LpcCharacter:
-		(_preview as LpcCharacter).setup(_race_for(fields), _look)
-	elif _preview is MobSprite:
-		(_preview as MobSprite).setup(fields["template_id"], _sprite_key)
-		if swimming:
-			_update_waterline()
-		if _name_label != null:
-			move_label(label_shift)  # now we know how tall it is
+	if _preview is CreaturePuppet:
+		(_preview as CreaturePuppet).setup_creature(fields["template_id"], _sprite_key)
+	elif _preview is CharacterPuppet:
+		(_preview as CharacterPuppet).setup(_race_for(fields), _look)
 	else:
 		(_preview as NodeSprite).setup(fields["template_id"], fields["name"])
+	if _shadow_layer != null:
+		cast_shadow_in(_shadow_layer)
+	if swimming:
+		_update_waterline()
+	if _name_label != null:
+		move_label(label_shift)  # now we know how tall it is
+
+
+## Where its shadow is drawn (WorldView): under everybody, not only under it.
+func cast_shadow_in(layer: Node) -> void:
+	_shadow_layer = layer
+	var body := puppet()
+	if art_version > 0 and body != null and body.shadow == null:
+		body.cast_shadow_in(layer, self)
+		_refresh_shadow()
+
+
+## A spirit casts none, and under the water there is no ground.
+func _refresh_shadow() -> void:
+	var body := puppet()
+	if body != null and body.shadow != null:
+		body.shadow.cast = not ghost and not (swimming and not dead)
+
+
+## What is drawn of it.
+func puppet() -> Puppet:
+	return (_preview as NodeSprite).puppet if _preview is NodeSprite else _preview as Puppet
 
 
 ## Whether this unit wants its name on screen (the world hides the ones that
@@ -199,36 +241,46 @@ func wants_label() -> bool:
 	return true
 
 
+## Something of its drawing, in pixels of the world.
+func _in_world(rect: Rect2) -> Rect2:
+	return Rect2(position + rect.position * scale, rect.size * scale)
+
+
 ## Name rectangle in world pixels (the text, not the whole label box).
 func label_rect() -> Rect2:
 	var text_size := _name_label.get_minimum_size()
-	return Rect2(position + Vector2(-text_size.x / 2.0, _name_bottom() + label_shift - text_size.y), text_size)
+	return _in_world(Rect2(Vector2(-text_size.x / 2.0, _name_bottom() + label_shift / scale.y - text_size.y), text_size))
 
 
 func _name_bottom() -> float:
-	var tall := (_preview as MobSprite).body_size.y if _preview is MobSprite else 0.0
-	return -tall - NAME_GAP if tall > 0.0 else float(NAME_BOTTOM)
+	return -(_preview as Puppet).body_size.y - NAME_GAP if _preview is Puppet and art_version > 0 else float(NAME_BOTTOM)
 
 
-## Puts the name [param shift] pixels away from its usual place.
+## Puts the name [param shift] pixels of the world away from its usual place.
 func move_label(shift: float) -> void:
 	label_shift = shift
-	_name_label.position = Vector2(-LABEL_SIZE.x / 2.0, _name_bottom() + shift - LABEL_SIZE.y)
+	_name_label.position = Vector2(-LABEL_SIZE.x / 2.0, _name_bottom() + shift / scale.y - LABEL_SIZE.y)
 
 
 ## Whether there is a face that the names of others should not cover.
 func has_face() -> bool:
-	return visible and not dead and not _preview is NodeSprite
+	return visible and not dead and not is_object and not _preview is NodeSprite
 
 
 func is_character() -> bool:
-	return _preview is LpcCharacter
+	return _preview is CharacterPuppet and not _preview is CreaturePuppet
+
+
+## Its whole body, in world pixels: where it can be clicked.
+func body_rect() -> Rect2:
+	var body := (_preview as Puppet).body_size if _preview is Puppet else Vector2(24, 24)
+	return _in_world(Rect2(-body.x / 2.0, -body.y, body.x, body.y))
 
 
 ## The upper half of its body, in world pixels.
 func face_rect() -> Rect2:
-	var body := (_preview as MobSprite).body_size if _preview is MobSprite else BodySize.CHARACTER
-	return Rect2(position - Vector2(body.x / 2.0, body.y), Vector2(body.x, body.y / 2.0))
+	var body := body_rect()
+	return Rect2(body.position, body.size * Vector2(1.0, 0.5))
 
 
 func set_label_visible(on: bool) -> void:
@@ -256,7 +308,7 @@ func push_snapshot(x: float, y: float, facing: int, server_tick: int = -1, at_ms
 	var last: Array = _snapshots.back()
 	# A dead player that goes somewhere is a spirit (the last step before
 	# dying can arrive late).
-	if dead and _preview is LpcCharacter and to.distance_to(tile_position()) > 1.0:
+	if dead and is_character() and to.distance_to(tile_position()) > 1.0:
 		set_dead(false)
 		set_ghost(true)
 	var at := maxf(at_ms if at_ms >= 0.0 else _now_ms(), last[0] + 1.0)
@@ -281,7 +333,7 @@ func _process(delta: float) -> void:
 	if swimming:
 		queue_redraw()
 		if dead:  # rocked by the water
-			_clip.position.y = -128 + roundf(sin(Time.get_ticks_msec() / 600.0))
+			_clip.position.y = -CLIP.y + sin(Time.get_ticks_msec() / 600.0)
 	if is_local or _snapshots.is_empty() or dead:
 		return
 	var render_time := _now_ms() - INTERPOLATION_DELAY_MS
@@ -307,8 +359,12 @@ func _process(delta: float) -> void:
 
 func _place(new_position: Vector2) -> void:
 	var now := Time.get_ticks_msec()
-	if not _preview is NodeSprite:
-		_preview.walked += position.distance_to(new_position)
+	if _preview is Puppet:
+		var step := new_position - position
+		_preview.walked += step.length()
+		if step.length_squared() > 0.0001:  # little by little, or each correction would shake it
+			var smooth := 1.0 - exp(-TURN_RATE * get_process_delta_time())
+			_preview.travel = _preview.travel.lerp(step.normalized(), smooth)
 	if new_position != position:
 		_last_moved_msec = now
 	position = new_position
@@ -322,12 +378,7 @@ static func _race_for(f: Dictionary) -> int:
 	return 5 if int(f["faction"]) == GameData.FACTION_VEIL else 1
 
 
-## NPC outfits by trade ("npc/<trade>_<faction>"): torso, legs, feet options.
-const OUTFITS := {"guard": [3, 2, 2], "vendor": [4, 0, 1], "banker": [4, 1, 1], "innkeeper": [0, 0, 0],
-	"trainer": [1, 0, 0], "profession_trainer": [1, 1, 0], "flight_master": [2, 2, 0], "spirit_healer": [0, 1, 1]}
-
-
-## Trade silhouettes stay readable even where the tabard covers the legs.
+## Hair of each trade; its clothes are in data/characters_cartoon.json.
 const NPC_HAIR := {"guard": [0, 0], "vendor": [3, 2], "banker": [1, 0], "innkeeper": [4, 3],
 	"trainer": [5, 1], "profession_trainer": [2, 2], "flight_master": [3, 3], "spirit_healer": [2, 3]}
 
@@ -339,24 +390,27 @@ func apply_creature_template(t: Dictionary) -> void:
 		_request_art()
 		return
 	var sprite_key: String = t.get("sprite_key", "")
-	if _preview is LpcCharacter and sprite_key.begins_with("npc/"):
+	is_object = MailController.is_mailbox(t)
+	_clip.visible = not is_object
+	if is_object:
+		click_height = 0.85  # the box is on top of its post
+	elif is_character() and sprite_key.begins_with("npc/"):
 		var trade := sprite_key.get_file()
 		for suffix in ["_seal", "_veil", "_neutral"]:
 			trade = trade.trim_suffix(suffix)
-		var outfit: Array = OUTFITS.get(trade, [0, 0, 0])
 		var look := fields.duplicate()
 		if NPC_HAIR.has(trade):
 			look["hair_style"] = NPC_HAIR[trade][0]
 			look["hair_color"] = NPC_HAIR[trade][1]
-		look["torso"] = outfit[0]
-		look["legs"] = outfit[1]
-		look["feet"] = outfit[2]
+		look["outfit"] = trade
 		_look = look
 		_request_art()
 		if trade == "spirit_healer":
 			_tint = Color(0.75, 0.85, 1.0, 0.7)
+			_clip.self_modulate.a = _tint.a
+			_fade_as_one(true)
 			_refresh_tint()
-	elif _preview is MobSprite:
+	elif _preview is CreaturePuppet:
 		_sprite_key = sprite_key
 		_request_art()
 	else:
@@ -373,29 +427,25 @@ func apply_creature_template(t: Dictionary) -> void:
 
 
 func show_combat_pose(attacking: bool) -> void:
-	if _preview is MobSprite:
-		if attacking:
-			(_preview as MobSprite).play_attack()
-		else:
-			(_preview as MobSprite).play_hurt()
-	elif _preview is LpcCharacter:
-		if attacking:
-			(_preview as LpcCharacter).action.attack()
-		else:
-			(_preview as LpcCharacter).action.hurt()
+	if not _preview is Puppet:
+		return
+	if attacking:
+		(_preview as Puppet).action.attack()
+	else:
+		(_preview as Puppet).action.hurt()
 
 
 ## Starts a spell that takes [param seconds]: the arms stay up until
-## release_cast() or interrupt_cast(). Creatures have no drawing for it.
+## release_cast() or interrupt_cast().
 func show_cast(seconds: float) -> void:
-	if _preview is LpcCharacter:
-		(_preview as LpcCharacter).action.cast(seconds)
+	if _preview is Puppet:
+		(_preview as Puppet).action.cast(seconds)
 
 
 ## The spell goes off: lowers the arms, or the whole gesture if it was instant.
 func release_cast() -> void:
-	if _preview is LpcCharacter:
-		var action := (_preview as LpcCharacter).action
+	if _preview is Puppet:
+		var action := (_preview as Puppet).action
 		if action.is_holding():
 			action.release()
 		else:
@@ -403,8 +453,8 @@ func release_cast() -> void:
 
 
 func interrupt_cast() -> void:
-	if _preview is LpcCharacter and (_preview as LpcCharacter).action.is_holding():
-		(_preview as LpcCharacter).action.stop()
+	if _preview is Puppet and (_preview as Puppet).action.is_holding():
+		(_preview as Puppet).action.stop()
 
 
 ## Health of another unit (03). Without any it is dead: for creatures, this is
@@ -422,12 +472,10 @@ func set_health(health: int) -> void:
 func set_dead(is_dead: bool, at_once: bool = false) -> void:
 	dead = is_dead
 	_refresh_tint()
-	if _preview is MobSprite:
-		(_preview as MobSprite).set_dead(dead, at_once)
-	elif _preview is LpcCharacter and dead:
-		(_preview as LpcCharacter).action.die(at_once)
-	elif _preview is LpcCharacter:
-		(_preview as LpcCharacter).action.stop()
+	if _preview is Puppet and dead:
+		(_preview as Puppet).action.die(at_once)
+	elif _preview is Puppet and (_preview as Puppet).action.kind == UnitAction.Kind.DEATH:
+		(_preview as Puppet).action.stop()
 	_preview.moving = false
 	_update_waterline()
 	queue_redraw()
@@ -448,34 +496,35 @@ func set_lootable(can_loot: bool) -> void:
 func set_ghost(is_ghost: bool) -> void:
 	if is_ghost != ghost:
 		ghost = is_ghost
-		# The whole body fades as one drawing: with each layer on its own, the
+		# The whole body fades as one drawing: with each piece on its own, the
 		# legs show through the tunic and all together they look solid.
-		_preview.self_modulate.a *= _preview.modulate.a if not ghost else 1.0 / GHOST_TINT.a
 		_fade_as_one(true)
 	_refresh_tint()
+	_refresh_shadow()
 
 
 ## How solid a ghost is goes slowly up and down, like a breath.
 func _breathe(delta: float) -> void:
-	var wanted := 1.0
+	var wanted := 1.0 if dead else _tint.a
 	if ghost:
-		wanted = GHOST_OPACITY + GHOST_BREATH * sin(Time.get_ticks_msec() / 1000.0 * TAU / GHOST_BREATH_SECONDS)
-	if _preview.self_modulate.a != wanted:
-		_preview.self_modulate.a = move_toward(_preview.self_modulate.a, wanted, delta / GhostVeil.FADE_SECONDS)
-		if not ghost and _preview.self_modulate.a == 1.0:
+		wanted = GHOST_TINT.a * GHOST_OPACITY * (1.0 + GHOST_BREATH / GHOST_OPACITY * sin(Time.get_ticks_msec() / 1000.0 * TAU / GHOST_BREATH_SECONDS))
+	if _clip.self_modulate.a != wanted:
+		_clip.self_modulate.a = move_toward(_clip.self_modulate.a, wanted, delta / GhostVeil.FADE_SECONDS)
+		if not ghost and _clip.self_modulate.a == 1.0:
 			_fade_as_one(false)
 
 
 ## What CanvasGroup does, on the node we already have.
 func _fade_as_one(on: bool) -> void:
-	RenderingServer.canvas_item_set_canvas_group_mode(_preview.get_canvas_item(),
+	RenderingServer.canvas_item_set_canvas_group_mode(_clip.get_canvas_item(),
 		RenderingServer.CANVAS_GROUP_MODE_TRANSPARENT if on else RenderingServer.CANVAS_GROUP_MODE_DISABLED, 10.0, true, 10.0, false)
 	if not on:
-		_preview.queue_redraw()  # forgets the picture of the group
+		_clip.queue_redraw()  # forgets the picture of the group
 
 
 func _refresh_tint() -> void:
-	_preview.modulate = DEAD_TINT if dead else (GHOST_TINT if ghost else _tint)
+	# Only the colour: how solid it is belongs to the whole (_breathe).
+	_preview.modulate = Color(DEAD_TINT if dead else (GHOST_TINT if ghost else _tint), 1.0)
 
 
 func set_swimming(on: bool) -> void:
@@ -497,21 +546,23 @@ func set_water(amount: float) -> void:
 
 func _update_waterline() -> void:
 	_water_depth = SUBMERGE_PX
-	if _preview is MobSprite:
-		_water_depth = mini(SUBMERGE_PX, (_preview as MobSprite).water_depth())
+	if _preview is CreaturePuppet:
+		_water_depth = mini(SUBMERGE_PX, (_preview as CreaturePuppet).water_depth())
 	# At the very shore only the soles, which are under the position. It grows
 	# slower than the distance to the land, or the cut would show on the grass.
 	_water_depth = roundi(_water_depth * clampf(inverse_lerp(SHORE, 1.0, _water), 0.0, 1.0))
 	# The dead lie on the surface: cutting them would leave only their boots.
 	var sunk := swimming and not dead
-	_clip.size.y = 128 - (_water_depth if sunk else 0)
+	_clip.size.y = CLIP.y - (_water_depth if sunk else 0)
 	_clip.clip_contents = sunk
-	_clip.position.y = -128
+	_clip.position.y = -CLIP.y
+	_refresh_shadow()
 
 
 func set_quest_marker(marker: Array) -> void:
 	quest_marker = marker
-	queue_redraw()
+	_quest_sign = QuestSign.update(_quest_sign, self, marker,
+		func() -> float: return _name_bottom() + label_shift - _name_label.get_minimum_size().y)
 
 
 func _draw() -> void:
@@ -520,9 +571,6 @@ func _draw() -> void:
 	elif swimming:
 		# Ripples on the water line, pulsing; fainter behind the body.
 		_draw_ripples(300.0, 0.7, 0.35)
-	if not quest_marker.is_empty():
-		var font: Font = UiTheme.title_font() if UiTheme.title_font() != null else ThemeDB.fallback_font
-		draw_string(font, Vector2(-6, -70), quest_marker[0], HORIZONTAL_ALIGNMENT_CENTER, 12, UiTheme.size("font_title"), UiTheme.color(quest_marker[1]))
 
 
 ## Two rings that open, one after the other, every [param period] msec.
@@ -532,7 +580,7 @@ func _draw_ripples(period: float, front_alpha: float, back_alpha: float) -> void
 		for front: bool in [true, false]:
 			var lines := ripple_lines(grow, front)
 			if not lines.is_empty():
-				draw_multiline(lines, Color(0.85, 0.95, 1.0, (front_alpha if front else back_alpha) * (1.0 - grow)), 1.0)
+				draw_multiline(lines, Color(0.85 * light.r, 0.95 * light.g, light.b, (front_alpha if front else back_alpha) * (1.0 - grow)), 1.0)
 
 
 ## Half a ring on the water (its front, under the body, or its back), opened
@@ -543,8 +591,8 @@ func ripple_lines(grow: float, front: bool) -> PackedVector2Array:
 	var gap := 0.05 * PI  # at both sides of the body
 	if dead:
 		var wide := 18.0
-		if _preview is MobSprite:  # seen from the front, half as long
-			wide = maxf(12.0, (_preview as MobSprite).body_size.x * (0.5 if _preview.facing in [1, 2] else 0.35))
+		if _preview is CreaturePuppet:  # seen from the front, half as long
+			wide = maxf(12.0, (_preview as Puppet).body_size.x * (0.5 if _preview.facing in [1, 2] else 0.35))
 		center = Vector2(0, -8)
 		radius = Vector2(1.0, 0.6) * (wide + grow * 10.0)
 		gap = 0.0
@@ -559,7 +607,7 @@ func ripple_lines(grow: float, front: bool) -> PackedVector2Array:
 
 
 func _on_water(offset: Vector2) -> bool:
-	return not water_at.is_valid() or water_at.call((position + offset) / TerrainData.TILE_PIXELS) >= RIPPLE_WATER
+	return not water_at.is_valid() or water_at.call((position + offset * scale) / TerrainData.TILE_PIXELS) >= RIPPLE_WATER
 
 
 ## A copy of its drawing, standing and facing us, for its portrait; null while
@@ -568,12 +616,13 @@ func portrait() -> Node2D:
 	if not has_art():
 		return null
 	var copy: Node2D
-	if _preview is LpcCharacter:
-		copy = LpcCharacter.new()
-		(copy as LpcCharacter).setup(_race_for(fields), _look)
-	elif _preview is MobSprite:
-		copy = MobSprite.new()
-		(copy as MobSprite).setup(fields["template_id"], _sprite_key)
+	if _preview is CreaturePuppet:
+		copy = CreaturePuppet.new()
+		(copy as CreaturePuppet).phase = (_preview as CreaturePuppet).phase
+		(copy as CreaturePuppet).setup_creature(fields["template_id"], _sprite_key)
+	elif _preview is CharacterPuppet:
+		copy = CharacterPuppet.new()
+		(copy as CharacterPuppet).setup(_race_for(fields), _look)
 	else:
 		copy = NodeSprite.new()
 		(copy as NodeSprite).setup(fields["template_id"], fields["name"])
@@ -582,10 +631,8 @@ func portrait() -> Node2D:
 
 ## Whether it is drawn with its own art, not with the provisional figure.
 func has_art() -> bool:
-	if _preview is LpcCharacter:
-		return not (_preview as LpcCharacter)._layers.is_empty()
-	if _preview is MobSprite:
-		return (_preview as MobSprite)._sprite != null
+	if _preview is Puppet:
+		return art_version > 0 and not (_preview as Puppet).provisional
 	return not (_preview as NodeSprite)._provisional
 
 

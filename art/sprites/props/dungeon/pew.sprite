@@ -1,0 +1,63 @@
+id: prop.pew
+size: 96x48
+kind: object
+tags: blocks
+collision: rect 2,24,92,18
+legend:
+  . = clear
+  a = shadow
+  b = wood.0
+  c = wood.1
+  d = wood.2
+  e = wood.3
+  f = wood.4
+  g = wood.5
+---
+................................................................................................
+................................................................................................
+................................................................................................
+................................................................................................
+..cccccccc............................................................................cccccccc..
+..cffeeeec............................................................................cffeeeec..
+..cffeeeecggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggcffeeeec..
+..cffeeeecggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggcffeeeec..
+..cffeeeeceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedeeeeeeeeeeeeecffeeeec..
+..cffeeeeceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedeeeeeeeeeeeeecffeeeec..
+..cffeeeeceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedeeeeeeeeeeeeecffeeeec..
+..cffeeeecddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcffeeeec..
+..cffeeeeceeeeeeeeeeeeeeeefeeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefeeeeeeeeeeeeecffeeeec..
+..cffeeeeceeeeeeeeeeeeeeeeeeeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecffeeeec..
+..cffeeeeceeeeeeeeeeeeeeeeeeeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecffeeeec..
+..cffeeeeceeeeeeeeeeeeeeeeeeeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecffeeeec..
+..cffeeeeceeeeeeeeeeeeeeeeeeeeeedeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecffeeeec..
+..cffeeeecddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcffeeeec..
+..cffeeeeceeeeeeeeeeeeeeeeeeeeeeeeeeeeeefeeeefeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedeeeeeeecffeeeec..
+..cffeeeeceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedeeeeeeecffeeeec..
+..cffeeeeceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedeeeeeeecffeeeec..
+..cffeeeeceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedeeeeeeecffeeeec..
+..cffeeeeceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedeeeeeeecffeeeec..
+..cffeeeeccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccffeeeec..
+..cffeeeecddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcffeeeec..
+..cffeeeecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffcffeeeec..
+..cffeeeecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffcffeeeec..
+..cffeeeecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffcffeeeec..
+..cffeeeecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffcffeeeec..
+..cffeeeecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffcffeeeec..
+..cffeeeecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffcffeeeec..
+..cffeeeecbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcffeeeec..
+..cffeeeecddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcffeeeec..
+..cffeeeecddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcffeeeec..
+..cffeeeecddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcffeeeec..
+..cffeeeecddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcffeeeec..
+..cffeeeecddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcffeeeec..
+..cffeeeecddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddcffeeeec..
+..cffeeeecbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcffeeeec..
+..cffeeeecaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffeeeec..
+..cffeeeecaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacffeeeec..
+..ccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccc..
+......aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+......aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................................................................................
+................................................................................................
+................................................................................................
+................................................................................................

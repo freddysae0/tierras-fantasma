@@ -70,3 +70,8 @@ func test_two_texts_side_by_side_do_not_read_as_one() -> void:
 		assert_eq(same_row, gap == 20.0, "with %s pixels between them" % gap)
 		one.free()
 		other.free()
+
+
+func test_the_faction_joins_its_article() -> void:
+	assert_eq(GameData.of_faction(GameData.FACTION_SEAL), "del Sello")
+	assert_eq(GameData.of_faction(GameData.FACTION_VEIL), "del Velo")

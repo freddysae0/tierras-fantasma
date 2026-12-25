@@ -30,6 +30,7 @@ bool World::install_systems(std::vector<std::unique_ptr<System>> systems) {
             log::error("world.system_install_failed", {{"system", std::string(system->name())}});
             return false;
         }
+        system_cost_.push_back("system." + std::string(system->name()) + ".update_us");
         log::debug("world.system_installed", {{"system", std::string(system->name())}});
     }
     if (deps_.content && !deps_.content->errors().empty()) {
@@ -51,7 +52,12 @@ void World::update(std::chrono::milliseconds elapsed) {
     for (auto& [id, session] : sessions_) {
         session->update(opcodes_, settings_.max_packets_per_update, guard);
     }
-    for (auto& system : systems_) system->update(*this, elapsed);
+    for (std::size_t i = 0; i < systems_.size(); ++i) {
+        const auto started = SteadyClock::now();
+        systems_[i]->update(*this, elapsed);
+        const auto took = std::chrono::duration_cast<std::chrono::microseconds>(SteadyClock::now() - started).count();
+        if (took > 0) metrics().increment(system_cost_[i], static_cast<std::uint64_t>(took));
+    }
 
     if (deps_.auth_db) deps_.auth_db->process_callbacks();
     if (deps_.characters_db) deps_.characters_db->process_callbacks();

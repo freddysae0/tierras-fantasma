@@ -87,7 +87,8 @@ func is_open() -> bool:
 	return not loot.is_empty()
 
 
-## Money in copper as "1o 23p 45c" (gold, silver, copper as in WoW, our names).
+## Money in copper as gold, silver and copper (as in WoW): each number with its
+## coin, a character of assets/font/Coins.ttf.
 static func format_money(copper: int) -> String:
 	var parts: Array[String] = []
 	if copper >= 10000:

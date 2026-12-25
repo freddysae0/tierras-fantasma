@@ -13,7 +13,8 @@ sys.path.insert(0, str(ROOT / "tools/art"))
 class ArtDelivery(unittest.TestCase):
     def test_initial_creature_art_matches_server(self):
         templates = ROOT / "server/data/s08_creatures/creature_templates.json"
-        entries = json.loads(templates.read_text(encoding="utf-8"))["templates"]
+        files = [templates, *sorted(templates.with_suffix("").glob("*.json"))]
+        entries = [t for file in files for t in json.loads(file.read_text(encoding="utf-8"))["templates"]]
         expected = {str(t["entry"]): t["sprite_key"] for t in entries if t["sprite_key"].startswith("mob.")}
         assets = ROOT / "client/assets"
         self.assertEqual(json.loads((assets / "creature_art.json").read_text(encoding="utf-8")), expected)

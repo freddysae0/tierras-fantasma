@@ -12,7 +12,7 @@
    "effects": [
     {
      "type": "WEAPON_DAMAGE",
-     "base_points": 5,
+     "base_points": 6,
      "die_sides": 3,
      "points_per_level": 0.8,
      "ap_coef": 0.2
@@ -239,10 +239,11 @@
    "effects": [
     {
      "type": "APPLY_AURA",
-     "aura": "MOD_STAT",
-     "base_points": 3,
+     "aura": "PROC_TRIGGER_SPELL",
      "target": "CASTER",
-     "stat": "INTELLECT"
+     "proc_on": "SWING",
+     "trigger_spell_id": 2909,
+     "proc_chance_pct": 30
     }
    ],
    "attributes": [

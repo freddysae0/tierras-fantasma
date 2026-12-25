@@ -1,0 +1,28 @@
+{
+ "items": {
+  "7800": {"name": "Cordón del Prior", "description": "Lo de dentro se borró. El nudo, no."},
+  "7801": {"name": "Mitones de raspar", "description": "Las yemas están lisas. No dejan huella."},
+  "7802": {"name": "Botas del borde", "description": "Se quedaron a un palmo de donde acababa el suelo."},
+  "7803": {"name": "Tintero que no se seca", "description": "Violante lo dejó abierto. Volvía enseguida."},
+  "7804": {"name": "Brazales de encuadernar", "description": "Sujetan las tapas. Lo de dentro es cosa tuya."},
+  "7810": {"name": "Hacha del tercer turno", "description": "Sigue picando. Si callas, se oye."},
+  "7811": {"name": "Trece cuentas", "description": "Cuéntalas otra vez."},
+  "7812": {"name": "Calzas de Aldonza, de Burgos", "description": "Con su nombre cosido, por si se perdían."},
+  "7813": {"name": "Arco del remo izquierdo", "description": "Fue remo. Después fue de alguien."},
+  "7814": {"name": "Pecho para muchos nombres", "description": "Hay sitio para el tuyo. Que siga vacío."},
+  "7820": {"name": "Pañoleta de la cartógrafa", "description": "Huele a cola, a tinta y a no haber dormido."},
+  "7821": {"name": "Asta de la aguja grande", "description": "Con esto se cose un mar."},
+  "7822": {"name": "Loriga de meridianos", "description": "Cada anilla está donde dice el mapa."},
+  "7823": {"name": "Dedal de Violante", "description": "Mellado por dentro."},
+  "7824": {"name": "Capa de papel en blanco", "description": "Se dobla sola por donde nunca estuvo doblada."},
+  "7825": {"name": "Quijotes de la mitad que falta", "description": "Encajan diente con diente."},
+  "7830": {"name": "Finisterre", "description": "Se acaba donde se acaba el mapa."},
+  "7831": {"name": "La Letra que Enseñé Yo", "description": "Una B grande, con la barriga hacia el lado que no es. Alguien la corrigió con cariño."},
+  "7832": {"name": "Diente con Diente", "description": "Las dos mitades de la carta. Se nota la costura. Tiene que notarse."},
+  "7833": {"name": "Punto Final", "description": "Violante no la usó nunca. Siempre faltaba algo."},
+  "7834": {"name": "El Hilo de Violante", "description": "No lo sueltes de golpe."},
+  "7835": {"name": "Casa de Cuatro Ventanas", "description": "Un dibujo a carbón. Por detrás está la firma."},
+  "7836": {"name": "Dieciséis Firmas", "description": "Pesa lo que pesan. La última es la más ligera."},
+  "7837": {"name": "Aquí Hubo Alguien", "description": "Es lo único que el Blanco no pudo tachar."}
+ }
+}

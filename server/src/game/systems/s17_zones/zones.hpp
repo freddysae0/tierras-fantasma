@@ -45,10 +45,12 @@ struct ZoneState : Component {
     std::uint32_t zone_id = 0;                 // last zone the client was told about
     std::set<std::uint32_t> discovered;        // explored regions
     std::set<std::uint32_t> taxi_nodes;        // known post houses
+    std::set<std::uint32_t> places;            // named places it has been to (poi_id)
     std::optional<BindPoint> bind;             // nullopt = start location of the race (R17)
     std::int64_t hearth_ready_at = 0;          // unix seconds; runs while offline (R19)
 
     // Runtime only (not saved).
+    std::uint32_t place_id = 0;                // the named place it is in now
     std::uint64_t hearth_cast_end_ms = 0;      // 0 = not casting
     struct Trip {
         std::vector<Position> path;            // waypoints; path[0] is where it started
@@ -71,7 +73,9 @@ public:
     bool teleport(Player& player, const Position& destination) override;
     bool region_discovered(const Player& player, std::uint32_t region_id) const override;
     void map_region_to_zone(std::uint32_t region_id, std::uint32_t zone_id) override;
+    void add_static_zone(const ZoneInfo& zone) override { static_zones_[zone.zone_id] = zone; }
     bool is_traveling(const Player& player) const override;
+    void use_hearthstone(Player& player) override;
 
     // --- helpers (also used by the tests) ---
     const ZoneData& data() const { return data_; }
@@ -104,6 +108,12 @@ public:
 private:
     void refresh_location(Player& player, bool force_send);
     void discover_region(Player& player, ZoneState& state, std::uint32_t region_id, const ZoneInfo* zone);
+    // Named places: PlaceEntered, and SMSG_MAP_PLACES with the ones it knows.
+    void refresh_place(Player& player, ZoneState& state);
+    void send_places(Player& player, const std::vector<PointOfInterest>& places);
+    std::vector<PointOfInterest> known_places(const ZoneState& state) const;
+    // Every point with a name of the continent, by poi_id (built on first use).
+    const std::map<std::uint32_t, PointOfInterest>& named_places() const;
     void interrupt_hearth(Player& player);
     void finish_hearth(Player& player, ZoneState& state);
     void advance_trip(Player& player, ZoneState& state, float budget);
@@ -121,8 +131,10 @@ private:
     ZoneData data_;
     std::int64_t start_unix_ = 0;
     std::unordered_map<std::uint32_t, std::uint32_t> region_overrides_;           // map_region_to_zone
+    std::unordered_map<std::uint32_t, ZoneInfo> static_zones_;                    // of the dungeon copies (25)
     mutable std::unordered_map<std::uint64_t, std::uint32_t> derived_regions_;    // (map, region) -> zone (0 = none)
     mutable std::map<std::uint32_t, TaxiNetwork> networks_;                       // per map, built on first use
+    mutable std::optional<std::map<std::uint32_t, PointOfInterest>> named_places_;
     std::set<ObjectGuid> busy_;                                                   // casting or travelling
     ObjectGuid relocating_;          // set while move_server_side calls relocate
     bool relocate_published_ = false;

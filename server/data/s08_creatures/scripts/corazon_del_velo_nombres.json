@@ -1,0 +1,202 @@
+{
+  "name": "Los Nombres Perdidos",
+  "arena_radius": 22,
+  "notes": "Cuatro parejas, siempre uno de cada bando. Cada pareja vencida deja escritos sus nombres, y sobre ellos el Blanco no hace daño.",
+  "on_start": [{"action": "say", "text": "¿Hay alguien? … Llevamos mucho llamando. No sabemos llamar de otra manera."}],
+  "on_death": ["Nos habéis leído. … Ya podemos dejar de llamar.", "«Ramonet, barre el taller. Vuelvo enseguida. V.»"],
+  "on_reset": "Volved. … ¿Volveréis?",
+  "timers": [{"at_ms": 360000, "actions": [{"action": "say", "text": "¡No os vayáis! ¡No os vayáis otra vez!"}, {"action": "enrage", "damage_pct": 100, "haste_pct": 40}]}],
+  "phases": [
+    {
+      "id": "humanos_y_orcos",
+      "movement": "home",
+      "on_enter": [
+        {"action": "summon", "entry": 3821, "at": {"mark": "nombre_humanos"}, "group": "uno"},
+        {"action": "summon", "entry": 3825, "at": {"mark": "nombre_orcos"}, "group": "uno"},
+        {"action": "shield_until_dead", "group": "uno", "damage_taken_pct": 0, "delay_ms": 100},
+        {"action": "say", "text": "«Aldonza, de Burgos. ¿Hay alguien de Burgos?»", "delay_ms": 4000},
+        {"action": "say", "text": "«Banco siete, remo izquierdo. Tenía otro nombre. Era corto.»", "delay_ms": 10000}
+      ],
+      "timers": [
+        {
+          "at_ms": 7000,
+          "every_ms": 9000,
+          "actions": [{"action": "zone", "shape": "line", "at": "home", "length": 20, "width": 2.6, "arms": 2, "angle": "random_player", "warn_ms": 1800, "damage_pct": 28}]
+        },
+        {
+          "at_ms": 11500,
+          "every_ms": 9000,
+          "actions": [{"action": "zone", "shape": "cone", "at": "home", "length": 13, "opening": 70, "angle": "random_player", "warn_ms": 1800, "damage_pct": 30}]
+        }
+      ]
+    },
+    {
+      "id": "enanos_y_trols",
+      "health_below_pct": 75,
+      "movement": "home",
+      "on_enter": [
+        {"action": "summon", "entry": 3822, "at": {"mark": "nombre_enanos"}, "group": "dos"},
+        {"action": "summon", "entry": 3826, "at": {"mark": "nombre_trols"}, "group": "dos"},
+        {"action": "shield_until_dead", "group": "dos", "damage_taken_pct": 0, "delay_ms": 100},
+        {"action": "say", "text": "«Tercer turno, veta honda. Seguid picando, que os oigo.»", "delay_ms": 2500},
+        {"action": "say", "text": "«(…) Aquí. (…) Aquí.»", "delay_ms": 9000}
+      ],
+      "timers": [
+        {"at_ms": 5500, "actions": [{"action": "say", "text": "¡Viene lo blanco! ¡Poneos sobre un nombre que ya esté escrito!"}]},
+        {
+          "at_ms": 5500,
+          "every_ms": 17000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": [{"mark": "nombre_humanos"}, {"mark": "nombre_orcos"}],
+              "radius": 2.9,
+              "safe": true,
+              "warn_ms": 6000,
+              "damage_pct": 40,
+              "school": "FROST",
+              "style": "safe",
+              "notes": "Pasa el Blanco: solo se salva quien está sobre un nombre ya escrito"
+            }
+          ]
+        },
+        {
+          "at_ms": 13500,
+          "every_ms": 17000,
+          "actions": [{"action": "zone", "shape": "ring", "at": "home", "radius": 10, "inner_radius": 4.5, "warn_ms": 2400, "damage_pct": 30, "school": "NATURE"}]
+        },
+        {
+          "at_ms": 17500,
+          "every_ms": 17000,
+          "actions": [{"action": "zone", "shape": "circle", "at": "each_player", "radius": 2.6, "warn_ms": 1800, "damage_pct": 26, "school": "FROST", "style": "water"}]
+        }
+      ]
+    },
+    {
+      "id": "elfos_y_goblins",
+      "health_below_pct": 50,
+      "movement": "home",
+      "on_enter": [
+        {"action": "summon", "entry": 3823, "at": {"mark": "nombre_elfos"}, "group": "tres"},
+        {"action": "summon", "entry": 3827, "at": {"mark": "nombre_goblins"}, "group": "tres"},
+        {"action": "shield_until_dead", "group": "tres", "damage_taken_pct": 0, "delay_ms": 100},
+        {"action": "say", "text": "«Éramos trece. Contad otra vez. Trece.»", "delay_ms": 2500},
+        {"action": "say", "text": "«Vendí mi nombre por dos cornados. Lo recompro a tres.»", "delay_ms": 9000}
+      ],
+      "timers": [
+        {
+          "at_ms": 4500,
+          "every_ms": 16000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": [{"mark": "nombre_humanos"}, {"mark": "nombre_orcos"}, {"mark": "nombre_enanos"}, {"mark": "nombre_trols"}],
+              "radius": 2.9,
+              "safe": true,
+              "warn_ms": 6000,
+              "damage_pct": 40,
+              "school": "FROST",
+              "style": "safe",
+              "notes": "Pasa el Blanco: solo se salva quien está sobre un nombre ya escrito"
+            }
+          ]
+        },
+        {
+          "at_ms": 12000,
+          "every_ms": 16000,
+          "actions": [
+            {"action": "zone", "shape": "circle", "at": "each_player", "radius": 2.2, "warn_ms": 1600, "damage_pct": 24, "school": "VEIL", "style": "shadow"},
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": "each_player",
+              "radius": 2.2,
+              "warn_ms": 1600,
+              "damage_pct": 24,
+              "school": "VEIL",
+              "style": "shadow",
+              "delay_ms": 1700
+            }
+          ]
+        },
+        {
+          "at_ms": 15500,
+          "every_ms": 16000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": {"from": "home", "scatter": 12, "count": 6},
+              "radius": 2,
+              "warn_ms": 2000,
+              "damage_pct": 26,
+              "school": "FIRE",
+              "style": "fire"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gnomos_y_muertos",
+      "health_below_pct": 25,
+      "movement": "home",
+      "on_enter": [
+        {"action": "summon", "entry": 3824, "at": {"mark": "nombre_gnomos"}, "group": "cuatro"},
+        {"action": "summon", "entry": 3828, "at": {"mark": "nombre_muertos"}, "group": "cuatro"},
+        {"action": "shield_until_dead", "group": "cuatro", "damage_taken_pct": 0, "delay_ms": 100},
+        {"action": "say", "text": "«¡No era un error de imaginación! ¡Lo puse en el parte!»", "delay_ms": 2500},
+        {"action": "say", "text": "«Desperté y no sabía cuál era el mío. Cogí uno que flotaba. ¿Es tuyo?»", "delay_ms": 9000}
+      ],
+      "timers": [
+        {
+          "at_ms": 4500,
+          "every_ms": 18000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": [
+                {"mark": "nombre_humanos"},
+                {"mark": "nombre_orcos"},
+                {"mark": "nombre_enanos"},
+                {"mark": "nombre_trols"},
+                {"mark": "nombre_elfos"},
+                {"mark": "nombre_goblins"}
+              ],
+              "radius": 2.9,
+              "safe": true,
+              "warn_ms": 6000,
+              "damage_pct": 40,
+              "school": "FROST",
+              "style": "safe",
+              "notes": "Pasa el Blanco: solo se salva quien está sobre un nombre ya escrito"
+            }
+          ]
+        },
+        {
+          "at_ms": 11500,
+          "every_ms": 18000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": "home",
+              "length": 19,
+              "width": 2,
+              "arms": 2,
+              "angle": "random",
+              "warn_ms": 1500,
+              "damage_pct": 20,
+              "school": "VEIL",
+              "style": "shadow",
+              "sweep": {"steps": 12, "step_ms": 500, "angle": 8}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

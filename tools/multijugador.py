@@ -191,7 +191,8 @@ def prepare(database: Path, names: dict[str, str], place: str, who: list[str] | 
 
 def read_templates() -> list[dict]:
     path = ROOT / "server/data/s08_creatures/creature_templates.json"
-    return json.loads(path.read_text(encoding="utf-8"))["templates"]
+    files = [path, *sorted(path.with_suffix("").glob("*.json"))]
+    return [t for file in files for t in json.loads(file.read_text(encoding="utf-8"))["templates"]]
 
 
 def creature_tones(templates: list[dict]) -> dict:

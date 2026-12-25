@@ -1,0 +1,15 @@
+{
+  "_comment": "Floors and walls of the dungeons and towns (terrains 26-45 of shared/data/terrain.json, tools/art/gen_terrain_places.py). Dark to light; shadows lean to purple, lights to yellow. terrain_void is the only black: the nothing around a dungeon.",
+  "ramps": {
+    "terrain_deck":      ["#3c2230", "#5c3630", "#7c5034", "#966a3e", "#b0864c", "#caa464"],
+    "terrain_flesh":     ["#3e1230", "#5e1c34", "#7e2c3c", "#98424a", "#b4605a", "#d08a72"],
+    "terrain_parchment": ["#7a5a50", "#a8865e", "#c4a873", "#d8c48e", "#e8dca8", "#f4eec4"],
+    "terrain_ink":       ["#18162e", "#1f2140", "#2a3456", "#3a4e76", "#5a7a98", "#94b4bc"],
+    "terrain_acid":      ["#1c4a3c", "#2e6a36", "#5a8e2c", "#8fae2a", "#c0cc3e", "#eef08a"],
+    "terrain_bone":      ["#4e4050", "#7c6c68", "#a8987e", "#cabd98", "#dcd2ae", "#f2ecc4"],
+    "terrain_brass":     ["#3a2430", "#5e3e2c", "#866030", "#a8823a", "#c8a44a", "#e6ca72"],
+    "terrain_marble":    ["#6a6480", "#9694a2", "#bab6ba", "#d6d2ca", "#e6e2d6", "#f8f6e4"],
+    "terrain_carpet":    ["#34122e", "#561a32", "#782634", "#94363a", "#b4543e", "#d0884c"],
+    "terrain_void":      ["#08060a"]
+  }
+}

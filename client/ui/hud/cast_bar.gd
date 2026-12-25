@@ -16,10 +16,11 @@ func setup(state: SpellState) -> void:
 
 func _ready() -> void:
 	visible = false
-	custom_minimum_size = Vector2(200, 14)
+	custom_minimum_size = Vector2(200, 16)
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_label.size = Vector2(200, 14)
-	_label.position = Vector2(0, -2)
+	_label.size = Vector2(200, 16)
+	_label.position = Vector2.ZERO
+	UiKit.inked(_label)
 	add_child(_label)
 
 
@@ -31,6 +32,9 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	if spells == null:
 		return
-	draw_rect(Rect2(Vector2.ZERO, size), UiTheme.color("power_bg"))
-	draw_rect(Rect2(Vector2.ZERO, Vector2(size.x * spells.cast_progress(), size.y)), UiTheme.color("gold").darkened(0.2))
-	draw_rect(Rect2(Vector2.ZERO, size), UiTheme.color("panel_border_light"), false, 1.0)
+	draw_bar(self, spells.cast_progress())
+
+
+## The same bar for anyone who casts.
+static func draw_bar(bar: Control, progress: float, token: String = "gold") -> void:
+	Ink.bar(bar, Rect2(Vector2.ZERO, bar.size), progress, UiTheme.color(token), UiTheme.color("bar_back"))

@@ -146,12 +146,58 @@
         ]
       },
       {
-        "max_region_level": 60,
+        "max_region_level": 17,
         "node_types": [
           1,
           2,
           4,
           5
+        ]
+      },
+      {
+        "max_region_level": 26,
+        "node_types": [
+          2,
+          5,
+          6,
+          7,
+          11
+        ]
+      },
+      {
+        "max_region_level": 34,
+        "node_types": [
+          6,
+          7,
+          11,
+          12
+        ]
+      },
+      {
+        "max_region_level": 42,
+        "node_types": [
+          6,
+          8,
+          12,
+          13
+        ]
+      },
+      {
+        "max_region_level": 50,
+        "node_types": [
+          8,
+          9,
+          13,
+          14
+        ]
+      },
+      {
+        "max_region_level": 60,
+        "node_types": [
+          9,
+          10,
+          15,
+          16
         ]
       }
     ],

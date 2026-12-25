@@ -208,10 +208,12 @@
    "effects": [
     {
      "type": "APPLY_AURA",
-     "aura": "MOD_STAT",
-     "base_points": 3,
+     "aura": "PROC_TRIGGER_SPELL",
      "target": "CASTER",
-     "stat": "SPIRIT"
+     "proc_on": "HIT_TAKEN",
+     "trigger_spell_id": 9909,
+     "proc_chance_pct": 20,
+     "proc_cooldown_ms": 8000
     }
    ],
    "attributes": [

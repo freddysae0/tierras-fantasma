@@ -17,7 +17,8 @@ from PIL import Image
 from sprite import Palette, Sprite, hex_to_rgb
 
 # Limits. Tuned on the LPC base tiles: LPC grass has 4 colors, LPC trees ~12.
-MAX_COLORS = {"tile": 12, "object": 24, "icon": 16, "ui": 16, "fx": 16, "character": 32}
+# A building is a dozen materials at once: walls, roof, doors, glass, signs...
+MAX_COLORS = {"tile": 12, "object": 24, "building": 76, "icon": 16, "ui": 16, "fx": 16, "character": 32}
 MAX_ISOLATED_RATIO = 0.08   # single pixels unlike all 4 neighbours: noise
 MAX_DITHER_RATIO = 0.03     # 2x2 checkerboards: the guide says "almost never"
 MIN_LUMA_NON_CHARACTER = 0.06  # outlines are a darker shade, never black
@@ -95,8 +96,8 @@ def check_colors(sprite: Sprite, frame: Image.Image) -> list[Problem]:
 
 
 def check_no_black(sprite: Sprite, frame: Image.Image) -> list[Problem]:
-    if sprite.kind == "character":
-        return []
+    if sprite.kind == "character" or "void" in sprite.tags:
+        return []  # the nothing around a dungeon is the only black there is
     dark = [c for c in opaque_colors(frame) if luma(c) < MIN_LUMA_NON_CHARACTER]
     if dark:
         names = ", ".join("#%02x%02x%02x" % c[:3] for c in dark)

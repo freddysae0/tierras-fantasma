@@ -49,6 +49,19 @@ constexpr Named<AuraType> kAuras[] = {
     {"DUMMY", AuraType::dummy},
 };
 
+// What the parser knows but nobody does yet. A spell that names one would fail in
+// silence, so validate() stops the server instead.
+template <class E, std::size_t N>
+std::string_view name_of(E value, const Named<E> (&table)[N]) {
+    for (const auto& entry : table) {
+        if (entry.value == value) return entry.name;
+    }
+    return "?";
+}
+
+bool not_done(EffectType type) { return type == EffectType::summon || type == EffectType::script; }
+bool not_done(AuraType type) { return type == AuraType::stance || type == AuraType::detect_stealth; }
+
 constexpr Named<EffectTarget> kEffectTargets[] = {
     {"TARGET", EffectTarget::target}, {"CASTER", EffectTarget::caster},
     {"AREA_AROUND_CASTER", EffectTarget::area_around_caster}, {"AREA_AROUND_TARGET", EffectTarget::area_around_target},
@@ -94,6 +107,7 @@ constexpr Named<Attribute> kAttributes[] = {
     {"CAST_WHILE_MOVING", attr_cast_while_moving}, {"NO_PUSHBACK", attr_no_pushback},
     {"IGNORE_ARMOR", attr_ignore_armor}, {"PERSISTS_THROUGH_DEATH", attr_persists_through_death},
     {"NEGATIVE", attr_negative}, {"BREAKS_STEALTH", attr_breaks_stealth}, {"PHYSICAL", attr_physical},
+    {"ITEM", attr_item}, {"SITTING", attr_sitting},
 };
 
 constexpr Named<InterruptFlag> kInterruptFlags[] = {
@@ -103,6 +117,11 @@ constexpr Named<InterruptFlag> kInterruptFlags[] = {
 constexpr Named<AuraInterruptFlag> kAuraInterruptFlags[] = {
     {"ON_DAMAGE", aura_interrupt_on_damage}, {"ON_ATTACK", aura_interrupt_on_attack}, {"ON_CAST", aura_interrupt_on_cast},
     {"ON_MOVE", aura_interrupt_on_move}, {"ON_COMBAT", aura_interrupt_on_combat},
+};
+
+constexpr Named<ProcEvent> kProcEvents[] = {
+    {"HIT", ProcEvent::hit}, {"SWING", ProcEvent::swing}, {"HIT_TAKEN", ProcEvent::hit_taken},
+    {"CAST", ProcEvent::cast}, {"KILL", ProcEvent::kill},
 };
 
 class Parser {
@@ -157,12 +176,17 @@ SpellEffect parse_effect(const json& e, Parser& p) {
     effect.points_per_level = number<float>(e, "points_per_level", 0.0f);
     effect.ap_coef = number<float>(e, "ap_coef", 0.0f);
     effect.sp_coef = number<float>(e, "sp_coef", 0.0f);
+    effect.attack_power_coef = number<float>(e, "attack_power_coef", 0.0f);
     effect.pct_of_max_health = e.value("pct_of_max_health", false);
     effect.period_ms = number<std::uint32_t>(e, "period_ms", 0);
     if (e.contains("target")) effect.target = p.name(e["target"], kEffectTargets, "effect target");
     effect.radius = number<float>(e, "radius", 0.0f);
     effect.max_targets = number<std::uint8_t>(e, "max_targets", 0);
     effect.trigger_spell_id = number<std::uint32_t>(e, "trigger_spell_id", 0);
+    if (e.contains("proc_on")) effect.proc_on = p.name(e["proc_on"], kProcEvents, "proc event");
+    effect.proc_chance_pct = number<std::uint8_t>(e, "proc_chance_pct", 100);
+    effect.proc_cooldown_ms = number<std::uint32_t>(e, "proc_cooldown_ms", 0);
+    effect.proc_spell_id = number<std::uint32_t>(e, "proc_spell_id", 0);
     // misc, by meaning (readable names instead of raw numbers):
     if (e.contains("stat")) effect.misc = static_cast<std::int32_t>(p.name(e["stat"], kStats, "stat"));
     // Codes of 03 (stat_mod in s03_stats.hpp: armor, attack power...) for MOD_STAT.
@@ -279,11 +303,22 @@ std::vector<std::string> SpellBook::validate() const {
             bad(id, "a targeted spell needs a range");
         for (const auto& effect : spell.effects) {
             if (effect.type == EffectType::none) bad(id, "effect without type");
+            if (not_done(effect.type)) bad(id, "the engine does not do " + std::string(name_of(effect.type, kEffects)));
+            if (not_done(effect.aura)) bad(id, "the engine does not do " + std::string(name_of(effect.aura, kAuras)));
+            if (effect.aura == AuraType::mod_resistance && (effect.misc < 1 || effect.misc > static_cast<std::int32_t>(kMagicSchoolCount)))
+                bad(id, "MOD_RESISTANCE needs a magic school");
+            if (effect.aura == AuraType::mod_stat_pct && (effect.misc < 0 || effect.misc > static_cast<std::int32_t>(Stat::spirit)))
+                bad(id, "MOD_STAT_PCT needs a primary stat");
+            if (effect.aura == AuraType::mechanic_immunity && effect.misc == 0) bad(id, "MECHANIC_IMMUNITY without mechanics");
             if (effect.type == EffectType::apply_aura && effect.aura == AuraType::none) bad(id, "APPLY_AURA without aura type");
             if (effect.type != EffectType::apply_aura && effect.aura != AuraType::none) bad(id, "aura type on a non-aura effect");
-            if ((effect.type == EffectType::trigger_spell || effect.type == EffectType::learn_spell ||
-                 effect.aura == AuraType::proc_trigger_spell) && !find(effect.trigger_spell_id))
+            // A proc or a CHEAT_DEATH without a spell only spends the aura ("your next hit does double").
+            const bool spends_itself = effect.trigger_spell_id == 0 && (effect.aura == AuraType::cheat_death ||
+                                       (effect.aura == AuraType::proc_trigger_spell && spell.proc_charges > 0));
+            if ((effect.type == EffectType::trigger_spell || effect.type == EffectType::learn_spell || effect.aura == AuraType::cheat_death ||
+                 effect.aura == AuraType::proc_trigger_spell) && !spends_itself && !find(effect.trigger_spell_id))
                 bad(id, "trigger_spell_id " + std::to_string(effect.trigger_spell_id) + " does not exist");
+            if (effect.proc_spell_id && !find(effect.proc_spell_id)) bad(id, "proc_spell_id " + std::to_string(effect.proc_spell_id) + " does not exist");
             const bool periodic = effect.aura == AuraType::periodic_damage || effect.aura == AuraType::periodic_heal ||
                                   effect.aura == AuraType::periodic_energize || effect.aura == AuraType::periodic_leech;
             if (periodic && effect.period_ms == 0) bad(id, "periodic aura without period_ms");

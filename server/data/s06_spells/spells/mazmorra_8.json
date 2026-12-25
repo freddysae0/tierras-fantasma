@@ -1,0 +1,6 @@
+{
+ "notes": "Auras de las áreas de la mazmorra 8 (61800-61899).",
+ "spells": [
+  {"spell_id": 61800, "icon_key": "icon.buff@sleep", "school": "HOLY", "spell_level": 1, "target_type": "SELF", "cast_time_ms": 0, "gcd_ms": 0, "duration_ms": 3000, "attributes": [], "effects": [{"type": "APPLY_AURA", "aura": "PERIODIC_HEAL", "base_points": 3, "pct_of_max_health": true, "period_ms": 1000}]}
+ ]
+}

@@ -81,6 +81,16 @@ TF_TEST(combat_math_armor_formula_and_cap) {
     TF_CHECK(armor_reduction(0, 20, t) == 0.0f);
 }
 
+// Case 10: against level 10, 50 of resistance stops 75 % and 20 stops 30 %.
+TF_TEST(combat_math_resistance_formula_and_cap) {
+    CombatTuning t;
+    TF_CHECK(near(resistance_reduction(50, 10, t), 0.75, 1e-6));
+    TF_CHECK(near(resistance_reduction(500, 10, t), 0.75, 1e-6));
+    TF_CHECK(near(resistance_reduction(20, 10, t), 0.30, 1e-6));
+    TF_CHECK(resistance_reduction(0, 10, t) == 0.0f);
+    TF_CHECK(resistance_reduction(-20, 10, t) == 0.0f);
+}
+
 // Case 11: 100, crit, 30 % armor and a 50 absorb shield: 200 -> 140 -> 90.
 TF_TEST(combat_math_damage_order) {
     CombatTuning t;
@@ -108,6 +118,7 @@ TF_TEST(combat_math_weapon_damage_and_speed) {
     TF_CHECK(near(weapon_raw_damage(10, 20, 0.5, 140, 2800, t), 43.0, 1e-9));
     TF_CHECK_EQ(swing_interval_ms(2000, 0), 2000u);
     TF_CHECK_EQ(swing_interval_ms(2000, 25), 1600u);
+    TF_CHECK_EQ(swing_interval_ms(2000, -20), 2500u);
 }
 
 TF_TEST(combat_math_parse_tuning) {

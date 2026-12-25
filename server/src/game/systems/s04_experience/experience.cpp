@@ -7,6 +7,7 @@
 #include "game/core/contracts/s08_creatures.hpp"
 #include "game/core/contracts/s17_zones.hpp"
 #include "game/core/contracts/s21_visibility.hpp"
+#include "game/core/kill_credit.hpp"
 #include "game/world.hpp"
 
 #include <algorithm>
@@ -80,7 +81,7 @@ std::uint32_t Experience::grant_xp(Player& player, std::uint32_t amount, XpSourc
     return grant(player, amount, source, context);
 }
 
-std::uint32_t Experience::grant(Player& player, std::uint32_t amount, XpSource source, std::uint64_t source_ref) {
+std::uint32_t Experience::grant(Player& player, std::uint32_t amount, XpSource source, std::uint64_t source_ref, GroupShare group) {
     if (amount == 0 || player.level >= rules_.max_level) return 0;  // R13: no XP at the max level
     auto& state = player.get_or_add<XpState>();
 
@@ -113,7 +114,7 @@ std::uint32_t Experience::grant(Player& player, std::uint32_t amount, XpSource s
     payload.write_u64(source_ref);
     payload.write_u32(rest_bonus);
     payload.write_u32(racial);
-    payload.write_u32(0);  // group_bonus: v0.2
+    payload.write_u32(group.bonus);  // already inside the total
     payload.write_u32(state.xp);
     payload.write_u32(whole(state.rest_xp));
     world_.send_to(player, {Opcode::SMSG_XP_GAINED, std::move(payload)});
@@ -128,7 +129,7 @@ std::uint32_t Experience::grant(Player& player, std::uint32_t amount, XpSource s
                                  {"base", static_cast<std::int64_t>(amount)},
                                  {"racial", static_cast<std::int64_t>(racial)},
                                  {"rest", static_cast<std::int64_t>(rest_bonus)},
-                                 {"group_size", static_cast<std::int64_t>(1)},
+                                 {"group_size", static_cast<std::int64_t>(group.size)},
                                  {"total", static_cast<std::int64_t>(total)}});
     }
     world_.events().publish(XpGained{player.guid(), total, source});
@@ -202,13 +203,9 @@ void Experience::apply_level_change(Player& player, std::uint8_t old_level) {
 // ------------------------------------------------------------- sources ---
 
 void Experience::on_creature_killed(const CreatureKilled& event) {
-    // R5: only who has the loot/XP right. Fallback to the killing blow if 05 left it empty.
-    ObjectGuid recipient = event.tapped_by;
-    if (recipient.empty() && event.killer.type() == GuidType::player) recipient = event.killer;
-    if (recipient.type() != GuidType::player) return;
-    Player* player = world_.find_player(recipient);
-    if (!player) return;
-    // Group split (R17) is v0.2: in v0.1 the tapper gets it all, even with ISocial.
+    // R5 and R17: who has the right, or its group around the corpse.
+    const auto players = kill_sharers(world_, event, rules_.group_range_tiles);
+    if (players.empty()) return;
 
     std::uint8_t rank = 0;
     float modifier = 1.0f;
@@ -219,12 +216,23 @@ void Experience::on_creature_killed(const CreatureKilled& event) {
             modifier = info->experience_modifier;
         }
     }
-    const std::uint32_t base = rules_.creature_kill_xp(player->level, event.level, rank, modifier);
+    // By the member of the highest level; if it is gray for them, nobody gets any.
+    std::uint8_t top_level = 0;
+    std::uint32_t level_sum = 0;
+    for (const Player* player : players) {
+        top_level = std::max(top_level, player->level);
+        level_sum += player->level;
+    }
+    const std::uint32_t base = rules_.creature_kill_xp(top_level, event.level, rank, modifier);
     if (base == 0) {
-        if (event.level <= rules_.gray_level(player->level)) metrics().increment("gray_kills_total");
+        if (event.level <= rules_.gray_level(top_level)) metrics().increment("gray_kills_total");
         return;
     }
-    grant(*player, base, XpSource::creature, event.creature.raw);
+    if (players.size() > 1) metrics().increment("group_kills_total");
+    for (Player* player : players) {
+        const auto share = rules_.group_share(base, players.size(), player->level, level_sum);
+        grant(*player, share.xp, XpSource::creature, event.creature.raw, {players.size(), share.bonus});
+    }
 }
 
 void Experience::on_region_discovered(const RegionDiscovered& event) {
@@ -288,6 +296,10 @@ void Experience::settle_rest(Player& player, XpState& state) {
 void Experience::on_enter_world(Player& player) {
     auto& state = player.get_or_add<XpState>();
     const auto now = now_s();
+    if (state.in_world) {  // its body never left (02, R43): that time was not offline
+        settle_rest(player, state);
+        return send_state(player);
+    }
     if (state.rest_updated_at != 0 && now > state.rest_updated_at && player.level < rules_.max_level) {
         const double gained = rules_.rest_gain(player.level, now - state.rest_updated_at, state.resting);
         state.rest_xp = std::max(state.rest_xp, std::min(state.rest_xp + gained, rules_.rest_cap(player.level)));

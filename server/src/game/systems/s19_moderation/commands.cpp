@@ -164,6 +164,7 @@ void Moderation::register_builtin_commands() {
         auto x = parse_float(c.args[1]);
         auto y = parse_float(c.args[2]);
         if (!map || !x || !y) return usage(c);
+        if (!map_exists(static_cast<std::uint32_t>(*map))) return fail(c, text("tele.no_map"));
         c.player->get_or_add<GmState>().return_to = c.player->position;
         Position to = c.player->position;
         to.map_id = static_cast<std::uint32_t>(*map);
@@ -176,6 +177,7 @@ void Moderation::register_builtin_commands() {
     register_command("volver", "character.teleport", 1, "", [this, fail](CommandContext& c) -> std::string {
         if (!c.player) return fail(c, text("cmd.needs_character"));
         auto& state = c.player->get_or_add<GmState>();
+        if (state.return_to && !map_exists(state.return_to->map_id)) state.return_to.reset();  // a dungeon that closed
         if (!state.return_to) return fail(c, text("volver.nowhere"));
         const Position to = *state.return_to;
         state.return_to.reset();

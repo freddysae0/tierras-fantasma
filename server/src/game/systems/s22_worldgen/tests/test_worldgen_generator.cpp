@@ -1,6 +1,7 @@
 // Generator of system 22: determinism, seams, valid data, shape and cost
 // (docs/sistemas/22-generacion-del-mundo.md, R1-R6).
 #include "game/systems/s22_worldgen/tests/worldgen_test_helpers.hpp"
+#include "game/core/content.hpp"
 #include "tests/tf_test.hpp"
 
 #include <chrono>
@@ -64,6 +65,13 @@ TF_TEST(worldgen_generator_valid_ids_objects_and_ocean_border) {
     TF_CHECK(all_deep);  // R5: the continent is an island
     TF_CHECK(corner_chunk.objects.empty());
 
+    // The generator scatters the vegetation of each biome (9 kinds and the ones that came later).
+    const auto objects = ContentStore(TF_SHARED_DATA_DIR).load("world_objects.json");
+    TF_CHECK(objects.has_value());
+    if (!objects) return;
+    std::set<std::uint16_t> known;
+    for (const auto& object : objects->at("objects")) known.insert(object.at("id").get<std::uint16_t>());
+
     std::size_t objects_seen = 0;
     for (int cy = 26; cy <= 38; cy += 3) {
         for (int cx = 14; cx <= 50; cx += 4) {
@@ -73,9 +81,10 @@ TF_TEST(worldgen_generator_valid_ids_objects_and_ocean_border) {
             TF_CHECK(ids_ok);
             TF_CHECK(chunk.objects.size() <= kMaxObjectsPerChunk);
             for (const ChunkObject& object : chunk.objects) {
-                ++objects_seen;
-                TF_CHECK(object.kind >= 1 && object.kind <= 9);
                 TF_CHECK(chunk_of(object.x) == cx && chunk_of(object.y) == cy);
+                if (g.place_at(object.x, object.y)) continue;  // furniture of a plan, checked when it is read
+                ++objects_seen;
+                TF_CHECK(known.contains(object.kind));
                 const int li = static_cast<int>(object.x) - cx * kChunkTiles;
                 const int lj = static_cast<int>(object.y) - cy * kChunkTiles;
                 for (int j = 0; j <= 1; ++j) {

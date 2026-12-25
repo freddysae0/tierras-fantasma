@@ -5,6 +5,7 @@
 
 #include <functional>
 #include <iostream>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -35,11 +36,30 @@ inline void report_failure(const char* file, int line, const std::string& what) 
     std::cerr << "    " << file << ":" << line << ": " << what << "\n";
 }
 
+// Several processes share the tests: shard `index` (from 1) of `count` runs
+// one test out of every `count`.
+struct Shard {
+    std::size_t index = 1;
+    std::size_t count = 1;
+};
+
+// "2/4" -> {2, 4}; nothing if it is not a valid shard.
+inline std::optional<Shard> parse_shard(const std::string& text) {
+    std::istringstream in(text);
+    Shard shard;
+    char slash = 0;
+    if (!(in >> shard.index >> slash >> shard.count) || slash != '/' || !in.eof()) return std::nullopt;
+    if (shard.index < 1 || shard.index > shard.count) return std::nullopt;
+    return shard;
+}
+
 // filter: run only tests whose name contains it (tf_tests.exe <filter>).
-inline int run_all(const char* filter = nullptr) {
+inline int run_all(const char* filter = nullptr, Shard shard = {}) {
     int failed_tests = 0;
     int run = 0;
+    std::size_t position = 0;
     for (const auto& test : registry()) {
+        if (position++ % shard.count != shard.index - 1) continue;
         if (filter && std::string(test.name).find(filter) == std::string::npos) continue;
         failures_in_current_test() = 0;
         ++run;

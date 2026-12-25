@@ -44,16 +44,18 @@ func test_the_wider_bar_has_its_panel_and_covers_nobody() -> void:
 	var bar := hud.action_bar.get_global_rect()
 	var panel: Rect2 = (hud.action_bar.get_parent().get_child(0) as Panel).get_global_rect()
 	assert_true(panel.encloses(bar), "%s in %s" % [bar, panel])
-	assert_true(panel.encloses(hud.xp_bar.get_global_rect()))
+	assert_false(panel.intersects(hud.xp_bar.get_global_rect()), "the road of the snail goes under it")
+	assert_false(hud.xp_bar.get_global_rect().intersects(hud.chat_frame.get_global_rect()), "chat")
 	assert_false(panel.intersects(hud.chat_frame.get_global_rect()), "chat")
 	assert_false(panel.intersects(hud.cast_bar.get_global_rect()), "cast bar")
 
 
 func test_bags_and_equipment() -> void:
 	hud.bags_window.open()
+	hud.character_window.open()
 	await get_tree().process_frame
 	var with_icon := 0
-	for view: InventorySlotView in hud.bags_window._slot_views.values():
+	for view: InventorySlotView in hud.bags_window._slot_views.values() + hud.character_window._slot_views.values():
 		if view._icon != null:
 			with_icon += 1
 			_assert_fills(view._icon, view.icon_rect().size, str(view.address))
