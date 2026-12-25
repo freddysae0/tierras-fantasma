@@ -125,6 +125,8 @@ bool CreatureData::load(const ContentFiles& files, std::vector<std::string>& err
         load_ranks(files.ranks, errors);
         load_damage(files.damage, errors);
         load_templates(files.templates, errors);
+        load_spell_facts(files.spells);
+        load_scripts(files.scripts, errors);
         load_gossip(files.gossip, errors);
         load_spawns(files.spawns, errors);
         check_trainers(files.trainers, errors);
@@ -237,6 +239,7 @@ bool CreatureData::load_templates(const json& data, std::vector<std::string>& er
         t.respawn_secs_override = row.value("respawn_secs_override", 0u);
         t.vendor_entry = row.value("vendor_entry", 0u);
         t.trainer_id = row.value("trainer_id", 0u);
+        read_abilities(row, t, at, errors);
         // Shared view for other systems: 04 reads no_xp, 06 reads trainer_id.
         info.trainer_id = t.trainer_id;
         info.no_xp = has_extra_flag(info, CreatureFlagExtra::no_xp);
@@ -370,6 +373,7 @@ bool CreatureData::load_spawns(const json& data, std::vector<std::string>& error
         spawn.entry = row.at("entry").get<std::uint32_t>();
         std::string problem;
         auto anchor = parse_anchor(row.at("anchor"), problem);
+        read_patrol(row, spawn.patrol, problem);
         if (!find(spawn.entry)) problem = "unknown entry " + std::to_string(spawn.entry);
         if (!anchor || !problem.empty()) {
             errors.push_back("fixed spawn " + std::to_string(spawn.index) + ": " + problem);

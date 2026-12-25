@@ -282,6 +282,7 @@ Código en `server/src/game/systems/s14_chat/`, documento ODD en `odd/tasks/sist
 - **Idioma** (R8): palabras de cada facción en `language_words.json`; sílabas ≈ letras / 3 + 1; hash FNV-1a de la palabra normalizada con la facción como semilla. El emote libre llega a la otra facción como el texto de `texts.json` (`emote_garbled`).
 - **`message_id`** (R36): crece en el reino y no se repite tras reiniciar: parte de `max(MAX(message_id) del registro, segundos_unix << 20)`.
 - **Registro de moderación** (R40-R41): tabla `characters.chat_moderation_log` (`server/sql/characters/14_001_chat.sql`) con los mensajes aceptados y los bloqueados; purga cada hora de las filas con más de 30 días (`Chat.ModerationLog.RetentionDays`) salvo las retenidas con `hold_until`. Se puede desactivar con `Chat.ModerationLog.Enabled = 0`. Sin tabla de receptores todavía.
+- **Criaturas que hablan** (`IChat::creature_say`, 08): `SMSG_MESSAGECHAT` de tipo decir o gritar, con los mismos radios y sin idioma de facción, para que lo entiendan los dos bandos. No pasan por el filtro ni por el registro de moderación: son textos del juego.
 - **Pendiente para después de la v0.1 del chat:** reportes y silencio automático (R37-R39, `CMSG_CHAT_REPORT`), tabla de receptores, lectura auditada del registro (R43, con 19), emotes predefinidos (R32-R33), `/tirar` (R34), ausente y ocupado (R35), enlaces de objetos (R23), personajes nuevos (R27), susurros masivos (R26), marca `[GM]` (R45), fantasmas, y recargar el filtro sin reiniciar.
 
 ## Preguntas abiertas

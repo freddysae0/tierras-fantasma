@@ -339,3 +339,24 @@ TF_TEST(chat_system_messages_reach_one_or_everyone) {
     TF_CHECK_EQ(a.count(Opcode::SMSG_SERVER_MESSAGE), 3u);
     TF_CHECK_EQ(b.count(Opcode::SMSG_SERVER_MESSAGE), 2u);
 }
+
+// 08: a boss speaks. Everybody close understands it, whatever its faction.
+TF_TEST(chat_creatures_speak_to_everybody_near) {
+    TestWorld tw({"s14_chat"});
+    auto a = tw.connect();
+    auto b = tw.connect();
+    tw.spawn_player(a, {.name = "Aldara", .faction = Faction::seal, .position = at(15)});
+    tw.spawn_player(b, {.name = "Bran", .faction = Faction::veil, .position = at(30), .account_id = 2});
+    Creature& boss = tw.world().add_creature(std::make_unique<Creature>(ObjectGuid::make(GuidType::creature, 1)));
+    boss.position = at(0);
+    auto* chat = tw.world().services().get<IChat>();
+    chat->creature_say(boss, "Capitán", "Remad", false);
+    TF_CHECK(a.expect(Opcode::SMSG_MESSAGECHAT).has_value());
+    TF_CHECK(!b.expect(Opcode::SMSG_MESSAGECHAT).has_value());
+    chat->creature_say(boss, "Capitán", "¡Remad!", true);
+    auto heard = b.expect(Opcode::SMSG_MESSAGECHAT);
+    TF_CHECK(heard.has_value());
+    if (!heard) return;
+    const auto line = read_chat(*heard);
+    TF_CHECK(line.type == ChatMsgType::CHAT_MSG_YELL && line.sender_name == "Capitán" && line.text == "¡Remad!" && !line.garbled);
+}

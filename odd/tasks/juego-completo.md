@@ -110,7 +110,7 @@ T1: `place`, `mark` en el continente y estampado de plantas. T3: `load_static_ma
 
 ## Tasks
 - T1 | S1, S2 | Servidor, mundo: plantas de lugares, POI con clave, zonas de la tabla, apariciones por zona y por marca, exploración por clave · escritor A | en curso | commit: —
-- T2 | S5, S9 | Servidor, criaturas: hechizos de criatura, guiones de jefe, áreas avisadas, rodear obstáculos, patrullas · escritor B | en curso | commit: —
+- T2 | S5, S9 | Servidor, criaturas: hechizos de criatura, guiones de jefe, áreas avisadas, rodear obstáculos, patrullas · escritor B | hecho | commit: 8fb7c0f
 - T3 | S5, S9 | Servidor, mazmorras (sistema 25): copias, entrada y salida, muerte dentro, ajuste al grupo, límites · escritor C | en curso | commit: —
 - T4 | S1, S2, S6 | Cliente y arte: edificios enteros a partir de `build.*`, muebles, murallas, suelos no transitables, luces · escritor D | en curso | commit: —
 - T5 | S6, S7 | Cliente, interfaz: seguimiento y marcas de misión, mapa con nombres, cartel de zona, subida de nivel, efectos, áreas avisadas, marco de jefe, talentos, grupo, pantalla de carga · escritor E | en curso | commit: —
@@ -121,6 +121,7 @@ T1: `place`, `mark` en el continente y estampado de plantas. T3: `load_static_ma
 - T10 | S3-S5, S8 | Simulación de 1 a 60, historia y mazmorras en el servidor real; rendimiento con el mundo lleno · principal | pendiente | commit: —
 - T11 | S8 | Bucle de calidad con ventana (necesita permiso) y verificador independiente · principal, verificador | pendiente | commit: —
 - T12 | S3, S7, S8 | Huecos del motor que encontró T7: usar objetos (`CMSG_USE_ITEM`), críticos de hechizo, invocar, sigilo frente a criaturas, misiones en varios archivos · escritor G | en curso | commit: —
+- T13 | S5, S8 | Jefes inmunes a los controles (R16 del 08), y el coste del tick en los sistemas 03 y 21 con miles de criaturas · escritor B | en curso | commit: —
 
 ## Log
 L1. Petición original, palabra por palabra: "tener un juego que se sienta inmersivo y divertido. Que puedas avanzar en la historia, subir a nivel maximo, completar mazmorras increibles y originales, tener ciudades claves por razas, pueblos, acentamientos, y que funcione fluidamente sin bugs".

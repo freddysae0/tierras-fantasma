@@ -4,6 +4,7 @@
 #include "game/systems/s21_movement/tests/movement_test_helpers.hpp"
 #include "game/systems/s08_creatures/creature_data.hpp"
 #include "tests/support/test_world.hpp"
+#include "game/core/content.hpp"
 #include "tests/tf_test.hpp"
 
 #include <array>
@@ -27,8 +28,10 @@ nlohmann::json read_data(const std::string& name) {
 }
 
 ContentFiles real_files() {
-    return {read_data("creature_templates.json"), read_data("creature_ranks.json"), read_data("creature_damage.json"),
-            read_data("gossip_menus.json"), read_data("creature_spawns.json"), read_data("../s06_spells/trainers.json")};
+    ContentStore content{TF_DATA_DIR};
+    ContentFiles files;
+    read_content_files(content, files);
+    return files;
 }
 
 // The options a race has for a slot (shared/data/characters.json).

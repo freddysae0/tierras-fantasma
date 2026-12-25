@@ -16,6 +16,16 @@ namespace {
 
 bool close_to(float a, float b) { return std::abs(a - b) <= 0.0001f; }
 
+struct WallTerrain final : ITerrain {
+    TerrainInfo at(std::uint32_t map, float x, float y) const override {
+        TerrainInfo info;
+        info.walkable = is_walkable(map, x, y);
+        return info;
+    }
+    bool is_walkable(std::uint32_t, float x, float) const override { return x < 12.0f; }
+    std::uint64_t seed(std::uint32_t) const override { return 1; }
+};
+
 }  // namespace
 
 TF_TEST(movement_input_east_is_acked_with_the_server_position) {
@@ -217,4 +227,43 @@ TF_TEST(movement_auras_slow_and_hold_the_player) {
     }
     auras->control = ISpells::control_silenced;
     TF_CHECK(close_to(step_east(), 0.2f));
+}
+
+// IMovement::carry (08: the floor drags it, a blow throws it): it is not a
+// teleport, so the inputs on their way still count.
+TF_TEST(movement_carry_adds_to_the_inputs_and_slides_on_walls) {
+    test::TestWorld tw({"s21_movement"});
+    auto terrain = std::make_shared<WallTerrain>();
+    tw.world().services().provide<ITerrain>(terrain);
+    auto client = tw.connect();
+    Player& player = enter(tw, client, "Aldara", 10.5f, 10.5f);
+    client.take_received();
+    auto* movement = tw.world().services().get<IMovement>();
+
+    send_input(client, 1, 3);  // east: +0.2
+    movement->carry(player, -0.1f, 0.3f);
+    tw.tick();
+    TF_CHECK(close_to(player.position.x, 10.6f));
+    TF_CHECK(close_to(player.position.y, 10.8f));
+    auto acks = only(client.take_received(), Opcode::SMSG_MOVE_ACK);
+    TF_CHECK_EQ(acks.size(), 1u);  // the one of the input already says where it is
+    if (!acks.empty()) TF_CHECK(close_to(read_ack(acks[0]).y, 10.8f));
+
+    // Standing still: its client is told every tick, and once more, reliably, at the end.
+    movement->carry(player, 0.1f, 0.0f);
+    tw.tick();
+    tw.tick();
+    tw.tick();
+    acks = only(client.take_received(), Opcode::SMSG_MOVE_ACK);
+    TF_CHECK_EQ(acks.size(), 2u);
+    if (acks.size() == 2) {
+        TF_CHECK_EQ(read_ack(acks[1]).sequence, 1u);
+        TF_CHECK(close_to(read_ack(acks[1]).x, 10.7f));
+        TF_CHECK_EQ(int(acks[0].channel), int(kUnreliableChannel));
+        TF_CHECK_EQ(int(acks[1].channel), int(kReliableChannel));
+    }
+
+    for (int i = 0; i < 20; ++i) movement->carry(player, 0.2f, 0.1f);  // the wall is at x = 12
+    TF_CHECK(player.position.x > 11.0f && player.position.x < 12.0f);
+    TF_CHECK(close_to(player.position.y, 12.8f));
 }
