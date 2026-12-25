@@ -212,12 +212,8 @@ bool ItemCatalog::load_items(const CatalogFiles& files, std::pair<int, int> vers
             item.description = t.value("description", std::string());
             if (item.name.empty()) row_errors.push_back(where + ": nombre vacío");
         }
-        // R30: rare and epic only from 0.2.
         const auto item_version = parse_game_version(min_version);
         if (item_version.first == 255) row_errors.push_back(where + ": min_game_version mal escrita");
-        if (item.quality >= ItemQuality::rare && item_version < std::pair{0, 2}) {
-            row_errors.push_back(where + ": calidad rara o épica necesita min_game_version 0.2 o posterior");
-        }
         if (items_.contains(item.id) || hidden_.contains(item.id)) row_errors.push_back(where + ": entry repetido");
 
         if (!row_errors.empty()) {

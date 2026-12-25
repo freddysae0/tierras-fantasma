@@ -53,7 +53,7 @@ std::int64_t Zones::now_s() const { return start_unix_ + static_cast<std::int64_
 std::vector<PointOfInterest> Zones::pois(std::uint32_t map_id) const {
     std::vector<PointOfInterest> result;
     if (const auto* terrain = world_.services().get<ITerrain>()) {
-        for (PoiKind kind : {PoiKind::start_location, PoiKind::capital, PoiKind::breach}) {
+        for (PoiKind kind : {PoiKind::start_location, PoiKind::capital, PoiKind::breach, PoiKind::town}) {
             auto some = terrain->points_of_interest(map_id, kind);
             result.insert(result.end(), some.begin(), some.end());
         }
@@ -86,8 +86,10 @@ const ZoneInfo* Zones::zone_of_region(std::uint32_t map_id, std::uint32_t region
     const auto* terrain = world_.services().get<ITerrain>();
     const auto region = terrain ? terrain->region(map_id, region_id) : std::nullopt;
     if (!region) return nullptr;  // unknown region: the caller falls back to rectangles
-    const ZoneDef* zone = nullptr;
+    // The designed world says it; in any other, the points and the owner do.
+    const ZoneDef* zone = data_.find(region->zone_id);
     for (const auto& poi : pois(map_id)) {
+        if (zone) break;
         if (poi.region_id != region_id) continue;
         if (poi.kind == PoiKind::capital) zone = data_.for_kind(ZoneKind::capital, poi.race_id, poi.faction);
         if (!zone && poi.kind == PoiKind::start_location) zone = data_.for_kind(ZoneKind::starter, poi.race_id, poi.faction);
@@ -107,7 +109,10 @@ const ZoneInfo* Zones::zone_at(const Position& position) const {
             const ZoneDef* def = data_.find(map->zone_id);
             return def ? &def->info : nullptr;
         }
-        const auto region = terrain->at(position.map_id, position.x, position.y).region_id;
+        // A whole city is one zone, even if it reaches the next region.
+        const auto place = terrain->place_at(position.map_id, position.x, position.y);
+        const auto region = place && place->region_id != 0 ? place->region_id
+                                                           : terrain->at(position.map_id, position.x, position.y).region_id;
         if (region != 0) {
             if (const ZoneInfo* zone = zone_of_region(position.map_id, region)) return zone;
         }
@@ -128,6 +133,14 @@ std::uint32_t Zones::region_at(const Position& position) const {
 }
 
 bool Zones::is_rest_area(const Position& position) const {
+    if (const auto* terrain = world_.services().get<ITerrain>()) {
+        const auto place = terrain->place_at(position.map_id, position.x, position.y);
+        if (place && place->kind == PoiKind::capital) return true;
+        if (place && place->kind == PoiKind::town) {
+            const auto inn = terrain->mark(place->key, "inn");
+            return inn && tile_distance(position, *inn) <= data_.rules.town_rest_radius;
+        }
+    }
     for (const auto& poi : pois(position.map_id)) {
         float radius = 0.0f;
         if (poi.kind == PoiKind::capital) radius = data_.rules.capital_rest_radius;
@@ -185,6 +198,86 @@ void Zones::refresh_location(Player& player, bool force_send) {
     if (!state.trip) {  // R24: no discoveries while the post house carries you
         const auto region = region_at(player.position);
         if (region != 0 && !state.discovered.contains(region)) discover_region(player, state, region, zone);
+        refresh_place(player, state);
+    }
+}
+
+// ------------------------------------------------------- named places ---
+
+const std::map<std::uint32_t, PointOfInterest>& Zones::named_places() const {
+    if (!named_places_) {
+        named_places_.emplace();
+        if (const auto* terrain = world_.services().get<ITerrain>()) {
+            for (std::size_t kind = 1; kind < kPoiKindCount; ++kind) {
+                for (auto& poi : terrain->points_of_interest(0, static_cast<PoiKind>(kind))) {
+                    if (!poi.name.empty()) named_places_->emplace(poi.poi_id, std::move(poi));
+                }
+            }
+        }
+    }
+    return *named_places_;
+}
+
+void Zones::refresh_place(Player& player, ZoneState& state) {
+    const auto* terrain = world_.services().get<ITerrain>();
+    if (!terrain) return;
+    const Position& at_now = player.position;
+    auto place = terrain->place_at(at_now.map_id, at_now.x, at_now.y, data_.rules.place_margin);
+    if (!place && at_now.map_id == 0) {
+        for (const auto& poi : terrain->points_of_interest(0, PoiKind::start_location)) {
+            if (!poi.name.empty() && tile_distance(at_now, at(0, poi.x, poi.y)) <= data_.rules.start_place_radius) place = poi;
+        }
+    }
+    const std::uint32_t id = place ? place->poi_id : 0;
+    if (id == state.place_id) return;
+    state.place_id = id;
+    if (!place || place->key.empty()) return;
+    const bool first = state.places.insert(id).second;
+    if (first) {
+        const auto guid = static_cast<std::int64_t>(player.guid().counter());
+        const auto when = db::unix_now();
+        world_.characters_db().post([guid, id, when](db::Database& db) {
+            db.prepare("INSERT OR IGNORE INTO character_place (guid, poi_id, discovered_at) VALUES (?1, ?2, ?3)")
+                .bind(1, guid)
+                .bind(2, id)
+                .bind(3, when)
+                .run();
+        });
+        send_places(player, {*place});
+        metrics().increment("places_discovered_total");
+        log::debug("place.discovered", {{"character_id", player.guid().counter()}, {"place", place->key}});
+    }
+    world_.events().publish(PlaceEntered{player.guid(), place->key, id, first});
+}
+
+std::vector<PointOfInterest> Zones::known_places(const ZoneState& state) const {
+    std::vector<PointOfInterest> out;
+    for (const auto id : state.places) {
+        const auto it = named_places().find(id);  // an id of another seed is not here
+        if (it != named_places().end()) out.push_back(it->second);
+    }
+    return out;
+}
+
+void Zones::send_places(Player& player, const std::vector<PointOfInterest>& places) {
+    constexpr std::size_t kPerPacket = 100;
+    for (std::size_t from = 0; from < places.size(); from += kPerPacket) {
+        const auto count = std::min(kPerPacket, places.size() - from);
+        ByteBuffer b;
+        b.write_u8(from + count < places.size() ? 1 : 0);  // more
+        b.write_u8(static_cast<std::uint8_t>(count));
+        for (std::size_t i = from; i < from + count; ++i) {
+            const auto& place = places[i];
+            // zone_of_region and not zone_at: the origin of a plan is inside it anyway.
+            const ZoneInfo* zone = zone_of_region(place.map_id, place.region_id);
+            b.write_u32(place.poi_id);
+            b.write_u8(static_cast<std::uint8_t>(place.kind));
+            b.write_u32(zone ? zone->zone_id : 0);
+            b.write_string(place.name);
+            b.write_f32(place.x);
+            b.write_f32(place.y);
+        }
+        world_.send_to(player, {Opcode::SMSG_MAP_PLACES, std::move(b)});
     }
 }
 
@@ -259,7 +352,12 @@ void Zones::on_moved(const EntityMoved& event) {
 }
 
 void Zones::on_entered_world(const PlayerEnteredWorld& event) {
-    if (Player* player = world_.find_player(event.player)) refresh_location(*player, true);
+    Player* player = world_.find_player(event.player);
+    if (!player) return;
+    auto& state = player->get_or_add<ZoneState>();
+    state.place_id = 0;
+    send_places(*player, known_places(state));
+    refresh_location(*player, true);
 }
 
 void Zones::on_leaving_world(const PlayerLeavingWorld& event) {
@@ -397,7 +495,12 @@ void Zones::finish_hearth(Player& player, ZoneState& state) {
     state.hearth_ready_at = now_s() + data_.rules.hearth_cooldown_s;
     busy_.erase(player.guid());
     const ZoneInfo* from = zone_at(player.position);
-    teleport(player, bind_point(player).position, TeleportCause::TELEPORT_HEARTHSTONE);
+    Position home = bind_point(player).position;
+    if (const auto* terrain = world_.services().get<ITerrain>(); terrain && !terrain->is_walkable(home.map_id, home.x, home.y)) {
+        // Bound before the city had walls: the inn may be somewhere else now.
+        home = terrain->find_walkable_near(home.map_id, home.x, home.y, 48.0f).value_or(home);
+    }
+    teleport(player, home, TeleportCause::TELEPORT_HEARTHSTONE);
     send_hearth_result(player, HearthstoneResult::HEARTH_DONE, data_.rules.hearth_cooldown_s);
     metrics().increment("hearth_used_total");
     log::info("hearth.used", {{"result", "done"}, {"from_zone", from ? from->zone_id : 0u}});
@@ -409,10 +512,21 @@ const TaxiNetwork& Zones::taxi(std::uint32_t map_id) const {
     auto it = networks_.find(map_id);
     if (it != networks_.end()) return it->second;
     const std::string pattern = data_.rules.taxi_node_name;
-    auto network = TaxiNetwork::build(pois(map_id), [&](const PointOfInterest& poi) {
+    auto points = pois(map_id);
+    if (const auto* terrain = world_.services().get<ITerrain>()) {
+        for (auto& poi : points) {  // the post house is a mark of the plan, if there is one
+            const auto post = terrain->mark(poi.key, "flight");
+            if (!post) continue;
+            const bool in_front = terrain->is_walkable(post->map_id, post->x, post->y + 1.0f);
+            poi.x = post->x;  // arrive in front of its master, not on top of it
+            poi.y = post->y + (in_front ? 1.0f : 0.0f);
+        }
+    }
+    auto network = TaxiNetwork::build(points, [&](const PointOfInterest& poi) {
         const ZoneInfo* zone = zone_at(at(poi.map_id, poi.x, poi.y));
         std::string name = pattern;
-        if (auto pos = name.find("{zone}"); pos != std::string::npos) name.replace(pos, 6, zone ? zone->name : "?");
+        const std::string where = !poi.name.empty() ? poi.name : zone ? zone->name : "?";
+        if (auto pos = name.find("{zone}"); pos != std::string::npos) name.replace(pos, 6, where);
         return name;
     });
     return networks_.emplace(map_id, std::move(network)).first->second;

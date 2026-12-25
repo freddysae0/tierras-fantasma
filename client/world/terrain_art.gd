@@ -17,6 +17,8 @@ const SHEET := 128  # 4 × 4 tiles of 32 px
 const CELLS := 4
 ## How far the noise moves an edge away from the plain corner blend (0.5 = all).
 const EDGE_NOISE := 0.16
+## Thickness seen under the edge of a floor over the void, in pixels.
+const VOID_LIP := 7
 
 
 ## Work in other threads (false: everything at once, for the tests).
@@ -30,6 +32,7 @@ var _base_images := {}  # terrain id -> Image (provisional)
 var _frames := {}  # terrain id -> Array[Image] (art or provisional)
 var _dark_frames := {}  # terrain id -> Array[Image], for the rim of an edge
 var _edge_masks := {}  # "terrain:mask" -> [fill Image, rim Image]
+var _lips := {}  # "terrain:mask" -> Image, its thickness over the void
 var _decals := {}  # decal art -> Array[Texture2D] (empty if not exported)
 var _plans: Array[ChunkPlan] = []
 var _requests_lock := Mutex.new()
@@ -146,10 +149,13 @@ func ask_sheets(tiles: Array) -> void:
 	ask(tiles.map(_art_path).filter(func(path: String) -> bool: return path != ""))
 
 
-## Name of the sheet of a resolved tile ({"terrain"}, {"pair", "mask"} or {"blend"}).
+## Name of the sheet of a resolved tile: {"terrain"}, {"pair", "mask"}, {"blend"}
+## or {"wall", "mask", "ground"} (TerrainWalls).
 static func key_of(resolved: Dictionary) -> String:
 	if resolved.has("terrain"):
 		return "t%d" % resolved["terrain"]
+	if resolved.has("wall"):
+		return "w%d@%d/%s" % [resolved["wall"], resolved["mask"], key_of(resolved["ground"])]
 	if resolved.has("blend"):
 		return "b%d,%d,%d,%d" % resolved["blend"]
 	return "p%d@%d" % [resolved["pair"], resolved["mask"]]
@@ -197,14 +203,33 @@ func _compose(resolved: Dictionary) -> Array:
 		var texture: Texture2D = fetch(path)
 		if texture.get_size() == Vector2(SHEET, SHEET):
 			return [texture, 1]
-	var frames: Array[Image]
-	if resolved.has("terrain"):
-		frames = _terrain_frames(resolved["terrain"])
-	elif resolved.has("pair"):
-		frames = _pair_frames(resolved["pair"], resolved["mask"])
-	else:
-		frames = _blend_frames(resolved["blend"])
+	var frames := _frames_for(resolved)
 	return [_side_by_side(frames), frames.size()]
+
+
+func _frames_for(resolved: Dictionary) -> Array[Image]:
+	if resolved.has("terrain"):
+		return _terrain_frames(resolved["terrain"])
+	if resolved.has("pair"):
+		return _pair_frames(resolved["pair"], resolved["mask"])
+	if resolved.has("wall"):
+		return _wall_frames(resolved)
+	return _blend_frames(resolved["blend"])
+
+
+## A wall over its ground (which may move: ink, acid).
+func _wall_frames(resolved: Dictionary) -> Array[Image]:
+	var whole := Rect2i(0, 0, SHEET, SHEET)
+	var wall := _load_art("terrain.w.%s@%d" % [TerrainData.code(resolved["wall"]), resolved["mask"]])
+	var frames: Array[Image] = []
+	for ground in _frames_for(resolved["ground"]):
+		var image: Image = ground.duplicate()
+		if wall != null:
+			image.blend_rect(wall, whole, Vector2i.ZERO)
+		else:
+			image.blend_rect_mask(_base_image(resolved["wall"]), _mask_image(resolved["mask"]), whole, Vector2i.ZERO)
+		frames.append(image)
+	return frames
 
 
 ## Frames side by side: tile (x, y) frame i is at (x + i·4, y).
@@ -276,12 +301,36 @@ func _blend_frames(corners: Array) -> Array[Image]:
 		var image := _frame_of(layers[0], f).duplicate()
 		for i in range(1, layers.size()):
 			var top: int = layers[i]
-			var masks: Array = _edge_mask(top, TerrainTileSet.layer_mask(corners, layers, i))
+			var mask := TerrainTileSet.layer_mask(corners, layers, i)
+			var masks: Array = _edge_mask(top, mask)
 			var whole := Rect2i(0, 0, SHEET, SHEET)
+			if TerrainData.code(layers[0]) == TerrainWalls.VOID:
+				image.blend_rect(_lip_of(top, mask), whole, Vector2i.ZERO)
 			image.blend_rect_mask(_frame_of(top, f), masks[0], whole, Vector2i.ZERO)
 			image.blend_rect_mask(_dark_frame_of(top, f), masks[1], whole, Vector2i.ZERO)
 		frames.append(image)
 	return frames
+
+
+## The dark front of a floor that ends in the void: a few pixels under its edge.
+func _lip_of(id: int, mask: int) -> Image:
+	var key := "%d:%d" % [id, mask]
+	if not _lips.has(key):
+		var fill: Image = _edge_mask(id, mask)[0]
+		var floor_image := _frame_of(id, 0)
+		var lip := Image.create(SHEET, SHEET, false, Image.FORMAT_RGBA8)
+		for x in SHEET:
+			var left := 0
+			for y in SHEET:
+				if y % 32 == 0:
+					left = 0  # each tile of the sheet is drawn on its own
+				if fill.get_pixel(x, y).a > 0.5:
+					left = VOID_LIP
+				elif left > 0:
+					left -= 1
+					lip.set_pixel(x, y, floor_image.get_pixel(x, y).darkened(0.6))
+		_lips[key] = lip
+	return _lips[key]
 
 
 func _frame_of(id: int, f: int) -> Image:
@@ -311,6 +360,7 @@ func _edge_mask(id: int, mask: int) -> Array:
 	if _edge_masks.has(key):
 		return _edge_masks[key]
 	var noise := _noise_field(id)
+	var amount := 0.0 if TerrainData.terrain(id).get("edge", "") == "straight" else EDGE_NOISE
 	var inside := PackedByteArray()
 	inside.resize(SHEET * SHEET)
 	for y in SHEET:
@@ -319,7 +369,7 @@ func _edge_mask(id: int, mask: int) -> Array:
 			var u := (posmod(x, 32) + 0.5) / 32.0
 			var w := (1 - u) * (1 - v) * float(mask & 1) + u * (1 - v) * float((mask >> 1) & 1) 				+ (1 - u) * v * float((mask >> 2) & 1) + u * v * float((mask >> 3) & 1)
 			# No noise where the blend is flat: a full corner stays full.
-			var n := (noise[y * SHEET + x] - 0.5) * 2.0 * EDGE_NOISE * (1.0 - absf(w - 0.5) * 2.0)
+			var n := (noise[y * SHEET + x] - 0.5) * 2.0 * amount * (1.0 - absf(w - 0.5) * 2.0)
 			inside[y * SHEET + x] = 1 if w + n >= 0.5 else 0
 	var fill_data := PackedByteArray()
 	fill_data.resize(SHEET * SHEET * 4)

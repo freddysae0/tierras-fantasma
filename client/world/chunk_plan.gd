@@ -38,6 +38,7 @@ func _init(fields: Dictionary, art: TerrainArt) -> void:
 	decal_seed = fields["decal_seed"]
 	_art = art
 	TerrainData.data()  # read here: the worker only looks at it
+	TerrainWalls.prepare()
 
 
 func run() -> void:
@@ -45,8 +46,7 @@ func run() -> void:
 	_plan_decals()
 	var paths := {}
 	for o in objects:
-		var path := WorldObjectView.texture_path(o["kind"])
-		if path != "":
+		for path in WorldObjectView.texture_paths(o["kind"]):
 			paths[path] = true
 	if not cancelled:
 		_art.ask(paths.keys())
@@ -58,6 +58,7 @@ func run() -> void:
 func _plan_cells() -> void:
 	var size := TerrainData.CHUNK_SIZE
 	cells.resize(size * size)
+	var ground := TerrainWalls.ground_of(corners)
 	var index_of := {}  # corner terrains packed in an int -> index in shapes
 	var index_of_key := {}
 	var tiles: Array = []  # for each shape
@@ -67,11 +68,13 @@ func _plan_cells() -> void:
 			var tr := TerrainData.corner(corners, x + 1, y)
 			var bl := TerrainData.corner(corners, x, y + 1)
 			var br := TerrainData.corner(corners, x + 1, y + 1)
-			var packed := tl | tr << 8 | bl << 16 | br << 24
+			var under := [TerrainData.corner(ground, x, y), TerrainData.corner(ground, x + 1, y),
+				TerrainData.corner(ground, x, y + 1), TerrainData.corner(ground, x + 1, y + 1)]
+			var packed: int = tl | tr << 8 | bl << 16 | br << 24 | (under[0] | under[1] << 8 | under[2] << 16 | under[3] << 24) << 32
 			if not index_of.has(packed):
 				if cancelled:
 					return
-				var resolved := TerrainData.resolve(tl, tr, bl, br)
+				var resolved := TerrainWalls.resolve(under, [tl, tr, bl, br])
 				var key := TerrainArt.key_of(resolved)
 				if not index_of_key.has(key):
 					index_of_key[key] = shapes.size()
@@ -101,9 +104,15 @@ func _plan_decals() -> void:
 		var p := Vector2(rng.randf() * size, rng.randf() * size)
 		var t := TerrainData.corner(corners, int(p.x + 0.5), int(p.y + 0.5))
 		var art: String = DECAL_ART.get(TerrainData.code(t), "")
-		if art == "":
+		if art == "" or _is_walled(int(p.x), int(p.y)):
 			continue
 		var variant := rng.randi_range(0, 63)
 		var textures := _art.decal_textures(art)
 		var texture: Texture2D = textures[variant % textures.size()] if not textures.is_empty() else null
 		decals[mini(int(p.y * DECAL_BANDS / size), DECAL_BANDS - 1)].append([p * TerrainData.TILE_PIXELS, texture, t, variant])
+
+
+## Whether part of a wall is drawn in the tile: nothing grows on it.
+func _is_walled(tx: int, ty: int) -> bool:
+	return TerrainWalls.is_wall(TerrainData.corner(corners, tx, ty)) or TerrainWalls.is_wall(TerrainData.corner(corners, tx + 1, ty)) \
+		or TerrainWalls.is_wall(TerrainData.corner(corners, tx, ty + 1)) or TerrainWalls.is_wall(TerrainData.corner(corners, tx + 1, ty + 1))

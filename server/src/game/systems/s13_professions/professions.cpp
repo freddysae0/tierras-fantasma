@@ -14,6 +14,7 @@
 #include "game/world.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <random>
 
@@ -341,7 +342,7 @@ void Professions::spawn_nodes() {
         auto usable = [&](float x, float y) {
             if (!terrain) return true;
             const auto info = terrain->at(map_id, x, y);
-            return info.walkable && !info.water && terrain->is_walkable(map_id, x, y);
+            return info.walkable && !info.water && terrain->is_walkable(map_id, x, y) && !terrain->place_at(map_id, x, y);
         };
         auto place = [&](float cx, float cy, float radius, const std::vector<std::uint32_t>& types) {
             if (types.empty()) return;
@@ -532,11 +533,12 @@ bool Professions::near_station(const Player& player, const std::string& station)
     const auto& capital_stations = catalog_.capital_stations();
     if (std::find(capital_stations.begin(), capital_stations.end(), station) == capital_stations.end()) return false;
     if (auto* terrain = world_.services().get<ITerrain>()) {
+        // FORGE stands at the mark "forge" of the plan of the city; without a plan, at its centre.
+        std::string mark = station;
+        for (char& c : mark) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
         for (const auto& capital : terrain->points_of_interest(player.position.map_id, PoiKind::capital)) {
-            if (centre_distance(Position{capital.map_id, capital.x, capital.y, Facing::south}, player.position) <=
-                catalog_.capital_station_radius()) {
-                return true;
-            }
+            const auto at = terrain->mark(capital.key, mark).value_or(Position{capital.map_id, capital.x, capital.y, Facing::south});
+            if (centre_distance(at, player.position) <= catalog_.capital_station_radius()) return true;
         }
     }
     return false;

@@ -45,10 +45,12 @@ struct ZoneState : Component {
     std::uint32_t zone_id = 0;                 // last zone the client was told about
     std::set<std::uint32_t> discovered;        // explored regions
     std::set<std::uint32_t> taxi_nodes;        // known post houses
+    std::set<std::uint32_t> places;            // named places it has been to (poi_id)
     std::optional<BindPoint> bind;             // nullopt = start location of the race (R17)
     std::int64_t hearth_ready_at = 0;          // unix seconds; runs while offline (R19)
 
     // Runtime only (not saved).
+    std::uint32_t place_id = 0;                // the named place it is in now
     std::uint64_t hearth_cast_end_ms = 0;      // 0 = not casting
     struct Trip {
         std::vector<Position> path;            // waypoints; path[0] is where it started
@@ -105,6 +107,12 @@ public:
 private:
     void refresh_location(Player& player, bool force_send);
     void discover_region(Player& player, ZoneState& state, std::uint32_t region_id, const ZoneInfo* zone);
+    // Named places: PlaceEntered, and SMSG_MAP_PLACES with the ones it knows.
+    void refresh_place(Player& player, ZoneState& state);
+    void send_places(Player& player, const std::vector<PointOfInterest>& places);
+    std::vector<PointOfInterest> known_places(const ZoneState& state) const;
+    // Every point with a name of the continent, by poi_id (built on first use).
+    const std::map<std::uint32_t, PointOfInterest>& named_places() const;
     void interrupt_hearth(Player& player);
     void finish_hearth(Player& player, ZoneState& state);
     void advance_trip(Player& player, ZoneState& state, float budget);
@@ -125,6 +133,7 @@ private:
     std::unordered_map<std::uint32_t, ZoneInfo> static_zones_;                    // of the dungeon copies (25)
     mutable std::unordered_map<std::uint64_t, std::uint32_t> derived_regions_;    // (map, region) -> zone (0 = none)
     mutable std::map<std::uint32_t, TaxiNetwork> networks_;                       // per map, built on first use
+    mutable std::optional<std::map<std::uint32_t, PointOfInterest>> named_places_;
     std::set<ObjectGuid> busy_;                                                   // casting or travelling
     ObjectGuid relocating_;          // set while move_server_side calls relocate
     bool relocate_published_ = false;

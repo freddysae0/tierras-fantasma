@@ -90,6 +90,20 @@ Complementa a la [guía de arte](guia-de-arte.md) (estilo LPC, reglas y cómo se
 | terrain.t.ash_basalt | Ceniza sobre piedra volcánica | 128×128 | 16 formas de esquina | 16 | 0.3 |
 | terrain.t.sand_planks_ship | Arena sobre tablas de barco | 128×128 | 16 formas de esquina | 16 | 0.3 |
 | terrain.t.breach_otherworld | Suelo de Brecha sobre suelo del Otro Mundo | 128×128 | 16 formas de esquina | 16 | + |
+| terrain.t.carpet_marble | Alfombra con ribete dorado sobre mármol | 128×128 | 16 formas de esquina | 16 | 0.3 |
+| terrain.t.carpet_floor_stone | Alfombra sobre suelo de piedra | 128×128 | 16 formas de esquina | 16 | 0.3 |
+| terrain.t.carpet_floor_wood | Alfombra sobre madera | 128×128 | 16 formas de esquina | 16 | 0.3 |
+| terrain.t.carpet_flagstone | Alfombra sobre losas | 128×128 | 16 formas de esquina | 16 | 0.3 |
+| terrain.t.parchment_ink | Pergamino sobre tinta | 128×128 | 16 formas de esquina | 16 | 0.3 |
+| terrain.t.parchment_floor_wood | Pergamino sobre madera | 128×128 | 16 formas de esquina | 16 | 0.3 |
+| terrain.t.flesh_acid | Carne sobre ácido | 128×128 | 16 formas de esquina | 16 | 0.3 |
+| terrain.t.bone_cave | Huesos sobre cueva | 128×128 | 16 formas de esquina | 16 | 0.3 |
+| terrain.t.bone_flesh | Huesos sobre carne | 128×128 | 16 formas de esquina | 16 | 0.3 |
+| terrain.t.brass_basalt | Latón sobre basalto | 128×128 | 16 formas de esquina | 16 | 0.3 |
+| terrain.t.marble_flagstone | Mármol sobre losas | 128×128 | 16 formas de esquina | 16 | 0.3 |
+| terrain.t.marble_water_shallow | Mármol sobre agua somera | 128×128 | 16 formas de esquina | 16 | 0.3 |
+| terrain.t.deck_water_deep | Cubierta sobre agua profunda | 128×128 | 16 formas de esquina | 16 | 0.3 |
+| terrain.t.grass_marble | Hierba sobre mármol | 128×128 | 16 formas de esquina | 16 | 0.3 |
 
 ### 1.3 Acantilados, orillas y detalles de terreno
 
@@ -115,6 +129,44 @@ Complementa a la [guía de arte](guia-de-arte.md) (estilo LPC, reglas y cómo se
 | terrain.bridge_wood | Puente de madera (inicio, tramo, fin; horizontal y vertical). Hace transitable el agua de debajo | 32×32 | 6 draw | 6 | 0.1 |
 | terrain.bridge_stone | Puente de piedra | 32×32 | 6 draw | 6 | 0.2 |
 
+
+### 1.4 Suelos y muros de ciudades y mazmorras
+
+| id | Qué es | Tamaño | Variantes | Uds | Versión |
+|---|---|---|---|---|---|
+| terrain.deck | Cubierta de barco (La Santa Muerte) | 128×128 | 1 textura (4×4 tiles) | 1 | 0.3 |
+| terrain.flesh | Carne viva (el vientre de la ballena) | 128×128 | 1 textura (4×4 tiles) | 1 | 0.3 |
+| terrain.parchment | Pergamino con mapas y letras medio borrados (el Scriptorium) | 128×128 | 1 textura (4×4 tiles) | 1 | 0.3 |
+| terrain.ink | Tinta derramada, animada | 128×128 | 4 fotogramas | 4 | 0.3 |
+| terrain.acid | Ácido del estómago, animado | 128×128 | 4 fotogramas | 4 | 0.3 |
+| terrain.bone | Suelo de huesos (osario) | 128×128 | 1 textura (4×4 tiles) | 1 | 0.3 |
+| terrain.brass | Planchas de latón remachadas (el reloj) | 128×128 | 1 textura (4×4 tiles) | 1 | 0.3 |
+| terrain.marble | Mármol en damero (catedrales y salones) | 128×128 | 1 textura (4×4 tiles) | 1 | 0.3 |
+| terrain.carpet | Alfombra roja con rombos | 128×128 | 1 textura (4×4 tiles) | 1 | 0.3 |
+| terrain.void | El vacío que rodea una mazmorra: el único negro del juego | 128×128 | 1 textura (4×4 tiles) | 1 | 0.3 |
+| terrain.wall_stone | Muralla de piedra con almenas: el remate visto desde arriba | 128×128 | 1 textura (4×4 tiles) | 1 | 0.3 |
+| terrain.w.wall_stone | Muralla de piedra con almenas: remate y cara, sobre fondo transparente | 128×128 | 14 formas de esquina | 14 | 0.3 |
+| terrain.wall_wood | Empalizada de troncos: el remate visto desde arriba | 128×128 | 1 textura (4×4 tiles) | 1 | 0.3 |
+| terrain.w.wall_wood | Empalizada de troncos: remate y cara, sobre fondo transparente | 128×128 | 14 formas de esquina | 14 | 0.3 |
+| terrain.wall_cave | Roca de cueva y mina: el remate visto desde arriba | 128×128 | 1 textura (4×4 tiles) | 1 | 0.3 |
+| terrain.w.wall_cave | Roca de cueva y mina: remate y cara, sobre fondo transparente | 128×128 | 14 formas de esquina | 14 | 0.3 |
+| terrain.wall_ship | Casco de barco con cuadernas: el remate visto desde arriba | 128×128 | 1 textura (4×4 tiles) | 1 | 0.3 |
+| terrain.w.wall_ship | Casco de barco con cuadernas: remate y cara, sobre fondo transparente | 128×128 | 14 formas de esquina | 14 | 0.3 |
+| terrain.wall_flesh | Pared de carne: el remate visto desde arriba | 128×128 | 1 textura (4×4 tiles) | 1 | 0.3 |
+| terrain.w.wall_flesh | Pared de carne: remate y cara, sobre fondo transparente | 128×128 | 14 formas de esquina | 14 | 0.3 |
+| terrain.wall_brick | Ladrillo: el remate visto desde arriba | 128×128 | 1 textura (4×4 tiles) | 1 | 0.3 |
+| terrain.w.wall_brick | Ladrillo: remate y cara, sobre fondo transparente | 128×128 | 14 formas de esquina | 14 | 0.3 |
+| terrain.wall_marble | Mármol con pilastras: el remate visto desde arriba | 128×128 | 1 textura (4×4 tiles) | 1 | 0.3 |
+| terrain.w.wall_marble | Mármol con pilastras: remate y cara, sobre fondo transparente | 128×128 | 14 formas de esquina | 14 | 0.3 |
+| terrain.wall_basalt | Columnas de basalto: el remate visto desde arriba | 128×128 | 1 textura (4×4 tiles) | 1 | 0.3 |
+| terrain.w.wall_basalt | Columnas de basalto: remate y cara, sobre fondo transparente | 128×128 | 14 formas de esquina | 14 | 0.3 |
+| terrain.wall_brass | Latón con tubería de cobre: el remate visto desde arriba | 128×128 | 1 textura (4×4 tiles) | 1 | 0.3 |
+| terrain.w.wall_brass | Latón con tubería de cobre: remate y cara, sobre fondo transparente | 128×128 | 14 formas de esquina | 14 | 0.3 |
+
+- **Muros (`wall_*`):** un muro es una línea de esquinas y tapa las dos casillas que la tocan. Su dibujo va **encima del suelo** de cada lado y tiene altura: remate de 26 px de ancho y, debajo, 26 px de cara con su sombra. No sale nunca de las casillas que no se pisan, así que no hace falta ordenarlo con los personajes. Lo pinta `tools/art/gen_terrain_places.py`.
+- **`foundation`** no tiene dibujo: es lo que el servidor pone debajo de un edificio y se ve como el suelo de al lado, sin borde.
+- **`void`:** los suelos que dan al vacío enseñan 7 px de canto oscuro.
+- **`edge: "straight"`** (`shared/data/terrain.json`): los suelos hechos a mano tienen el borde recto; los naturales, irregular.
 
 ---
 
@@ -312,6 +364,80 @@ Las construcciones son **modulares**: paredes, tejados, puertas y ventanas en ti
 | prop.shrine_veil | Altar de los espíritus del Velo | 64×64 | 1 | 1 | 0.2 |
 | prop.flag_kingdom | Estandartes de los reinos colonos (Castilla, Portugal, Aragón, Inglaterra, Francia: heráldica de época) | 32×64 | 5 draw | 5 | 0.3 |
 
+
+### 3.6 Edificios enteros
+
+Cada uno es un dibujo de una pieza, montado con las piezas `build.*` de su raza. La base ocupa justo su `footprint` de `shared/data/world_objects.json`; lo demás sobresale hacia arriba. Tipos: `house_small` (casa pequeña), `house_large` (casa grande), `inn` (posada (jarra)), `workshop` (taller (martillo)), `shop` (tienda (bolsa y mostrador)), `hall` (gran salón), `tower` (torre), `temple` (templo). Los pintan `tools/art/gen_building.py` y `gen_building_entrance.py`.
+
+| id | Qué es | Tamaño | Variantes | Uds | Versión |
+|---|---|---|---|---|---|
+| building.human | Edificios de los humanos: entramado de madera, paja y teja | según el tipo | 8 draw | 8 | 0.3 |
+| building.dwarf | Edificios de los enanos: piedra con runas y pizarra | según el tipo | 8 draw | 8 | 0.3 |
+| building.elf | Edificios de los elfos: piedra blanca, arcos y hojas | según el tipo | 8 draw | 8 | 0.3 |
+| building.gnome | Edificios de los gnomos: ladrillo, lentes, engranajes y tuberías | según el tipo | 8 draw | 8 | 0.3 |
+| building.orc | Edificios de los orcos: piedra volcánica, pieles, colmillos y pinchos | según el tipo | 8 draw | 8 | 0.3 |
+| building.troll | Edificios de los trols: troncos, musgo y piedras en pie | según el tipo | 8 draw | 8 | 0.3 |
+| building.goblin | Edificios de los goblins: madera pintada, toldos y banderines | según el tipo | 8 draw | 8 | 0.3 |
+| building.undead | Edificios de los no muertos: madera de naufragio, velas rotas y luz verde | según el tipo | 8 draw | 8 | 0.3 |
+| building.tower_round | Torre redonda de muralla | 128×208 | 1 | 1 | 0.3 |
+| building.tower_square | Torre cuadrada de muralla | 128×224 | 1 | 1 | 0.3 |
+| building.tent@seal | Tienda de campaña del Sello | 160×160 | 1 | 1 | 0.3 |
+| building.tent@veil | Tienda de campaña del Velo | 160×160 | 1 | 1 | 0.3 |
+| building.ruin@house | Casa en ruinas | 192×144 | 1 | 1 | 0.3 |
+| building.ruin@tower | Torre en ruinas | 128×144 | 1 | 1 | 0.3 |
+| building.ruin@arch | Arco en ruinas | 128×128 | 1 | 1 | 0.3 |
+| building.entrance@ship | Entrada de mazmorra: el barco de la peste | 192×256 | 4 fotogramas | 4 | 0.3 |
+| building.entrance@mine | Entrada: la mina | 192×160 | 4 fotogramas | 4 | 0.3 |
+| building.entrance@scriptorium | Entrada: el Scriptorium, con la tinta que rebosa | 192×208 | 4 fotogramas | 4 | 0.3 |
+| building.entrance@whale | Entrada: la boca de la ballena | 192×208 | 4 fotogramas | 4 | 0.3 |
+| building.entrance@ossuary | Entrada: el osario de la danza | 192×192 | 4 fotogramas | 4 | 0.3 |
+| building.entrance@clock | Entrada: el gran reloj | 192×208 | 4 fotogramas | 4 | 0.3 |
+| building.entrance@cathedral | Entrada: la catedral | 192×256 | 4 fotogramas | 4 | 0.3 |
+| building.entrance@rift | Entrada: el corazón del Velo | 192×224 | 4 fotogramas | 4 | 0.3 |
+
+### 3.7 Objetos de mazmorra
+
+Ids 500-699 de `shared/data/world_objects.json`. Los pinta `tools/art/gen_props_dungeon.py`.
+
+| id | Qué es | Tamaño | Variantes | Uds | Versión |
+|---|---|---|---|---|---|
+| prop.ship_mast | Palo con la vela rota | 128×192 | 1 | 1 | 0.3 |
+| prop.capstan | Cabrestante | 64×64 | 1 | 1 | 0.3 |
+| prop.hammock | Hamaca | 64×48 | 1 | 1 | 0.3 |
+| prop.rope_coil | Rollo de cabo | 32×32 | 1 | 1 | 0.3 |
+| prop.ship_lantern | Fanal de barco con luz fantasma | 32×64 | 4 fotogramas | 4 | 0.3 |
+| prop.mine_frame | Entibado de mina con farol (se pasa por debajo) | 96×96 | 1 | 1 | 0.3 |
+| prop.mine_cart | Vagoneta con mineral | 64×64 | 1 | 1 | 0.3 |
+| prop.canary_cage | Jaula del canario | 32×64 | 1 | 1 | 0.3 |
+| prop.gas_vent | Grieta que suelta gas | 32×48 | 4 fotogramas | 4 | 0.3 |
+| prop.bookshelf | Estantería | 96×112 | 1 | 1 | 0.3 |
+| prop.lectern | Atril con libro | 32×64 | 1 | 1 | 0.3 |
+| prop.candelabra | Candelabro | 32×64 | 4 fotogramas | 4 | 0.3 |
+| prop.ink_cauldron | Caldera de tinta | 64×64 | 4 fotogramas | 4 | 0.3 |
+| prop.map_table | Mesa de mapas | 96×64 | 1 | 1 | 0.3 |
+| prop.whale_rib | Costilla de ballena | 96×144 | 1 | 1 | 0.3 |
+| prop.acid_pustule | Pústula de ácido | 32×32 | 4 fotogramas | 4 | 0.3 |
+| prop.bone_pile | Montón de huesos | 64×48 | 1 | 1 | 0.3 |
+| prop.sarcophagus | Sarcófago con yacente | 64×96 | 1 | 1 | 0.3 |
+| prop.skull_pile | Pila de calaveras | 32×32 | 1 | 1 | 0.3 |
+| prop.ghost_brazier | Brasero de fuego fantasma | 32×64 | 4 fotogramas | 4 | 0.3 |
+| prop.bone_column | Columna de calaveras | 64×128 | 1 | 1 | 0.3 |
+| prop.great_gear | Gran engranaje | 96×96 | 4 fotogramas | 4 | 0.3 |
+| prop.pendulum | Péndulo | 64×128 | 4 fotogramas | 4 | 0.3 |
+| prop.brass_column | Columna de latón y cobre | 64×128 | 1 | 1 | 0.3 |
+| prop.bronze_bell | Campana en su armazón | 64×96 | 1 | 1 | 0.3 |
+| prop.pew | Banco de iglesia | 96×48 | 1 | 1 | 0.3 |
+| prop.high_altar | Altar mayor | 96×96 | 1 | 1 | 0.3 |
+| prop.candle_rack | Velas votivas | 64×48 | 4 fotogramas | 4 | 0.3 |
+| prop.marble_column | Columna de mármol | 64×128 | 1 | 1 | 0.3 |
+| prop.column_broken | Columna rota | 64×64 | 1 | 1 | 0.3 |
+| prop.bishop_statue | Estatua de obispo sin ojos | 64×128 | 1 | 1 | 0.3 |
+| prop.veil_crystal | Cristales del Velo | 64×96 | 4 fotogramas | 4 | 0.3 |
+| prop.veil_heart | El Corazón del Velo | 96×128 | 4 fotogramas | 4 | 0.3 |
+| prop.veil_mirror | Espejo del Otro Mundo | 64×96 | 4 fotogramas | 4 | 0.3 |
+| prop.cobweb | Telaraña | 32×32 | 1 | 1 | 0.3 |
+| prop.chains | Cadenas con grilletes | 32×64 | 1 | 1 | 0.3 |
+| prop.dungeon_exit | Portal de salida de la mazmorra | 64×96 | 4 fotogramas | 4 | 0.3 |
 
 ---
 
@@ -614,18 +740,18 @@ Fuente **bitmap propia**, dibujada por Claude en estilo LPC (no se usan fuentes 
 
 | Grupo | v0.1 | Completo |
 |---|---|---|
-| 1. Terreno | 231 | 687 |
+| 1. Terreno | 231 | 1.062 |
 | 2. Naturaleza | 88 | 163 |
-| 3. Construcciones | 159 | 574 |
+| 3. Construcciones | 159 | 753 |
 | 4. Criaturas (hojas) | 7 | 44 |
 | 5. Iconos | 240 | 531 |
 | 6. Interfaz | 147 | 161 |
 | 7. Piezas de personaje (hojas) | 15 | 33 |
 | 8. Efectos (fotogramas) | 123 | 183 |
 | 9. Fuente (hojas) | 1 | 2 |
-| **Total** | **1.011** | **2.378** |
+| **Total** | **1.011** | **2.932** |
 
-**Estado (2026-12-15):** todo el catálogo está pintado, pulido y pasa el control de calidad (`python tools/art/catalog.py`: 2.378 de 2.378).
+**Estado (2026-12-25):** todo el catálogo está pintado, pulido y pasa el control de calidad (`python tools/art/catalog.py`: 2.932 de 2.932).
 
 Los totales los recalcula `python tools/art/catalog.py` a partir de las tablas; si no cuadran con este resumen, manda el script y se corrige el resumen.
 

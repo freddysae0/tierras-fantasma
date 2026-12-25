@@ -300,7 +300,7 @@ void Spells::subscribe_events() {
         if (std::hypot(e.to.x - e.from.x, e.to.y - e.from.y) < kMovedEpsilon && e.to.map_id == e.from.map_id) return;
         Entity* unit = world_.find_entity(e.entity);
         if (!unit) return;
-        if (auto* cast = unit->get<CastState>(); cast && cast->casting) {
+        if (auto* cast = unit->get<CastState>(); cast && cast->casting && !e.carried) {
             const SpellTemplate& spell = *cast->casting->spell;
             if ((spell.interrupt_flags & interrupt_on_move) && !spell.has(attr_cast_while_moving) && !(control_flags(*unit) & control_feared))
                 fail_cast(*unit, SpellFailReason::SPELL_FAILED_MOVED, true);
@@ -317,9 +317,11 @@ void Spells::subscribe_events() {
 
     events.subscribe<PlayerDied>([this](const PlayerDied& e) {
         if (Player* player = world_.find_player(e.player)) on_death(*player);
+        if (Entity* killer = world_.find_entity(e.killer); killer && e.killer != e.player) run_procs(*killer, ProcEvent::kill, 0, nullptr);
     });
     events.subscribe<CreatureKilled>([this](const CreatureKilled& e) {
         if (Creature* creature = world_.find_creature(e.creature)) on_death(*creature);
+        if (Entity* killer = world_.find_entity(e.killer)) run_procs(*killer, ProcEvent::kill, 0, nullptr);
     });
     // An evading creature is immune (08, R11), and what it carried does not follow it home.
     events.subscribe<CreatureEvaded>([this](const CreatureEvaded& e) {

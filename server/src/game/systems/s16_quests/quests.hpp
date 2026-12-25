@@ -25,6 +25,7 @@
 namespace tf {
 class World;
 struct CreatureKilled;
+struct PlaceEntered;
 struct RegionDiscovered;
 }  // namespace tf
 
@@ -103,6 +104,7 @@ private:
     void send_offer_reward(Player& player, const Creature& npc, const QuestTemplate& quest);
     void send_result(Player& player, std::uint32_t quest_id, QuestResult result, std::uint8_t slot = 0);
     void send_log(Player& player);
+    void send_areas(Player& player, const QuestTemplate& quest);  // quest_areas.cpp
 
     void set_progress(Player& player, QuestLogEntry& entry, std::size_t index, std::uint32_t value);
     void refresh_status(Player& player, QuestLogEntry& entry);
@@ -111,6 +113,8 @@ private:
     void on_creature_killed(const CreatureKilled& event);
     void credit_kill(Player& player, std::uint32_t entry);
     void on_region_discovered(const RegionDiscovered& event);
+    void on_place_entered(const PlaceEntered& event);
+    void credit_place(Player& player, const std::string& key);
     bool daily_done_today(const QuestProgress& state, std::uint32_t quest_id) const;
     std::uint32_t brecha_tasks_used(const QuestProgress& state) const;
     void add_preparation(const QuestTemplate& quest, Faction side, std::uint32_t cycle);

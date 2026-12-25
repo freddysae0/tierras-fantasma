@@ -361,16 +361,6 @@ std::shared_ptr<const ChunkData> WorldTerrain::chunk(std::uint32_t map_id, std::
     return data;
 }
 
-std::optional<Position> WorldTerrain::mark(std::string_view place_key, std::string_view mark, std::uint32_t map_id) const {
-    const StaticMap* map = place_key.empty() ? static_map(map_id) : nullptr;
-    if (!map) return std::nullopt;
-    const auto it = map->marks.find(std::string(mark));
-    if (it == map->marks.end()) return std::nullopt;
-    Position at = it->second;
-    at.map_id = map_id;
-    return at;
-}
-
 std::shared_ptr<const StaticMap> WorldTerrain::load_static_map(std::string_view data_path, std::string& error) {
     const auto json = read_json_file(data_dir_ / data_path, error);
     if (!json) return nullptr;
@@ -453,6 +443,28 @@ bool WorldTerrain::replace_static_map(std::uint32_t map_id, std::shared_ptr<cons
     it->second = std::move(map);
     if (map_changed_) map_changed_(map_id);
     return true;
+}
+
+std::optional<PointOfInterest> WorldTerrain::place(std::string_view key) const {
+    const auto* poi = generator_->place(key);
+    return poi ? std::optional(*poi) : std::nullopt;
+}
+
+std::optional<PointOfInterest> WorldTerrain::place_at(std::uint32_t map_id, float x, float y, float margin) const {
+    const auto* poi = map_id == kContinentMapId ? generator_->place_at(x, y, margin) : nullptr;
+    return poi ? std::optional(*poi) : std::nullopt;
+}
+
+// A static map is one place: its marks need no key.
+std::optional<Position> WorldTerrain::mark(std::string_view place_key, std::string_view mark, std::uint32_t map_id) const {
+    if (map_id == kContinentMapId) return generator_->mark(place_key, mark);
+    const StaticMap* map = place_key.empty() ? static_map(map_id) : nullptr;
+    if (!map) return std::nullopt;
+    const auto it = map->marks.find(std::string(mark));
+    if (it == map->marks.end()) return std::nullopt;
+    Position at = it->second;
+    at.map_id = map_id;
+    return at;
 }
 
 }  // namespace tf::worldgen

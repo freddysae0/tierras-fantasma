@@ -253,6 +253,16 @@ void UnitStatsService::compute(Entity& unit, StatsState& s) {
     d.spell_power = non_negative(bonus.spell_power);
     d.mana_per_5 = non_negative(bonus.mana_per_5);
     d.resistances = bonus.resistances;
+    if (const auto* spells = world_.services().get<ISpells>()) {  // auras in percentage (06)
+        using Mod = ISpells::AuraModifier;
+        s.armor = non_negative(static_cast<std::int64_t>(s.armor) * (100 + spells->aura_modifier(unit, Mod::armor_pct)) / 100);
+        const auto crit = static_cast<float>(spells->aura_modifier(unit, Mod::crit_pct));
+        d.crit_melee += crit;
+        d.crit_ranged += crit;
+        d.crit_spell += crit;
+        d.haste += static_cast<float>(spells->aura_modifier(unit, Mod::haste_pct));
+        s.power_regen_mult *= static_cast<float>(std::max(0, 100 + spells->aura_modifier(unit, Mod::power_regen_pct))) / 100.0f;
+    }
     s.derived = d;
 }
 
@@ -331,6 +341,7 @@ void UnitStatsService::apply_tick(Entity& unit, StatsState& s, std::uint64_t t) 
         double amount = mana_tick_amount(unit, s, false);
         if (!paused) amount += (mana_tick_amount(unit, s, true) - amount) * (combat ? 1.0 : sit_mult);
         if (s.creature && !combat && s.creature->regen_health) amount += s.max_power * c.creature_ooc_health_regen_pct / 100.0;
+        amount *= s.power_regen_mult;
         s.power = std::min<double>(s.power + std::floor(amount + 1e-9), s.max_power);
     }
     if (info.decay_per_tick > 0 && !combat && t >= s.out_of_combat_since_ms + info.decay_delay_ms) {

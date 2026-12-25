@@ -1,0 +1,88 @@
+id: prop.map_table
+size: 96x64
+kind: object
+tags: blocks
+collision: rect 2,38,92,20
+legend:
+  . = clear
+  a = shadow
+  b = bld_glass.0
+  c = bld_glass.1
+  d = prop_green.4
+  e = prop_red.3
+  f = prop_white.1
+  g = prop_white.4
+  h = terrain_ink.1
+  i = ui_parchment.1
+  j = ui_parchment.2
+  k = ui_parchment.4
+  l = wood.0
+  m = wood.1
+  n = wood.2
+  o = wood.3
+  p = wood.4
+---
+................................................................................................
+................................................................................................
+................................................................................................
+................................................................................................
+............................................................................................gf..
+............................................................................................gf..
+...........................................................................................gf...
+...........................................................................................gf...
+..........................................................................................gf....
+..........................................................................................gf....
+..........................................................................................gf....
+.........................................................................................gf.....
+.........................................................................................gf.....
+........................................................................................gf......
+..mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmnlmmmmmmmmmmmmmmmmmmmmmmmmmmmmmgfmmmm..
+..mooooooooooooooooooooooooooooooooooooooooooooooooooooooonoooojjjjjjjjjjjjjjjjjooooooogfoooom..
+..moooooooooooooooooooooooooojjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjkkkkkkkkkkkkkkkkjooooooogfoooom..
+..mooooooooojjjjjjjjjjjjjjjjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjoooobbbbbbooom..
+..mooooooooojkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjoooobccccbooom..
+..lnnnnnnnnnjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkiiiiiikkkkkkkkkkkjnnnbccccbnnnl..
+..mooooooooojkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkiiiiddiiiikkkkkkkkkjooobccccbopom..
+..mooooooooojkkkkkkkkkkkkkkiiiiiikkkkkkkkkkkkkkkkkkkkkkkkkkkiiddddddddiikkkkkkkkjooobccccbooom..
+..moooooooojkkkkkkkkkkkkiiiiiddiiiiikkkkkkkkkkkkkkkkkkkkkkkiiddddddddddiikkkkkkkjooobccccbooom..
+..moooooooojkkkkkkkkkkiiiddddddddddiiikkkkkkkkkkkkkkkkkkkkkiidddddeddddiikkkkkkkjooobccccbooom..
+..moooooooojkkkkkkkkkkiddddddddddddddikkkkkkkkkkkkkkkkkkkkkkiiddeeddddiikkkkkkkkjooobbbbbbooom..
+..lnnnnnnnnjkkkkkkkkkiiddddddddddddddiikkkkkkkkkkkkkkkkkkkkkkieeiddiiiikkkkkkkkkjnnnnnnnnnnnnl..
+..moooooooojkkkkkkkkkiidddddddeeeddddiikkkkkkkkkkkkkkkkkkkkkeekiiiiiikkkkkkkkkkkkjooooooooooom..
+..moooooooojkkkkkkkkkkidddddeedddeeeeikkkkkkkkkkkkkkkkkkkkkekkkkkkkkkkkkkkkkkkkkkjooooooooooom..
+..moooooooojkkkkkkkkkkiiiddedddddddiieeeeekkkkkkkiiiiiikkeekkkkkkkkkkkkkkkkkkkkkkjooooooooooom..
+..moooooooojkkkkkkkkkkkkieeiiddiiiiikkkkkkeeeekiiiiddiieekkkkkkkkkkkkkkkkkkkkkkkkjooooooooooom..
+..moooooooojkkkkkkkkkkkkekkiiiiiikkkkkkkkkkkkkeeeedddeediikkkkkkkkkkkkkhhhhhhkkkkjooooooooooom..
+..lnnnnnnnnjkkkkkkkkkkeekkkkkkkkkkkkkkkkkkkkkkiiddeeedddiikkkkkkkkkkkkhhhhhhhhkkkjnnnnnnnnnnnl..
+..moooooooojkkkkkkkkkekkkkkkkkkkkkkkkkkkkkkkkkkiiiiddiiiikkkkkkkkkkkkhhhhhhhhhhkkjoooooooonoom..
+..mooooooojkkkkkkkkeekkkkkkkkkkkkkkkkkkkkkkkkkkkkiiiiiikkkkkkkkkkkkkkhhhhhhhhhhkkjoooooooonoom..
+..mooooooojkkkkkkkekkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhhhhhhhhkkkkjooooooonoom..
+..mooooooojkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhhhhhhkkkkkjooooooonoom..
+..mooooooojkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjooooooonoom..
+..lnnnnnnnjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjnnnnnnnnnnl..
+..mooooooojjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjooooooooooopooooonoooooooooooooooooooooooooooom..
+..mooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooonoooooooooooooooooooooooooooom..
+..mooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooonoooooooooooooooooooooooooooom..
+..mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmnmmmmmmmmmmmmmmmmmmmmmmmmmmmmm..
+..llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll..
+..lnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnl..
+..lnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnl..
+..lnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnl..
+..llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll..
+......poooomaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaapoooomaaaa..
+......poooomaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaapoooomaaaa..
+......poooomaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaapoooomaaaa..
+......poooomaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaapoooomaaaa..
+......poooomaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaapoooomaaaa..
+......poooomaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaapoooomaaaa..
+......poooomaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaapoooomaaaa..
+......poooomaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaapoooomaaaa..
+......poooomaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaapoooomaaaa..
+......poooomaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaapoooomaaaa..
+......poooomaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaapoooomaaaa..
+................................................................................................
+................................................................................................
+................................................................................................
+................................................................................................
+................................................................................................
+................................................................................................

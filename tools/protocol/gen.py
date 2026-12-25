@@ -231,6 +231,8 @@ def client_spells(_data):
     uno de los 8 icon.skill.<clase>@* del arte en orden de nivel."""
     base = ROOT / "server" / "data" / "s06_spells"
     texts = json.loads((base / "texts_es.json").read_text(encoding="utf-8"))
+    for path in sorted((base / "texts_es").glob("*.json")):
+        texts.update(json.loads(path.read_text(encoding="utf-8")))
     icons_dir = ROOT / "client" / "assets" / "icons"
     out = {}
     for path in sorted((base / "spells").glob("*.json")):

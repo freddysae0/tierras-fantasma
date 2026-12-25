@@ -11,10 +11,10 @@ extends RefCounted
 ## Draw order of the terrains when a tile is composed by layers (no drawn
 ## transition): water at the bottom, grass and snow on top. It agrees with
 ## every drawn pair in terrain.json (its top is always higher here).
-const LAYER_ORDER := ["water_deep", "water_shallow", "water_swamp", "lava", "ice", "otherworld",
-	"planks_ship", "floor_wood", "floor_stone", "cobble", "flagstone", "white_stone", "basalt", "rock",
-	"cave", "mud", "sand", "desert", "ash", "dirt", "farmland", "breach_ground", "moss", "grass_dry",
-	"grass", "snow"]
+const LAYER_ORDER := ["void", "water_deep", "water_shallow", "water_swamp", "lava", "acid", "ink", "ice", "otherworld",
+	"deck", "planks_ship", "floor_wood", "floor_stone", "cobble", "flagstone", "white_stone", "marble", "basalt", "brass", "rock",
+	"cave", "flesh", "bone", "parchment", "mud", "sand", "desert", "ash", "dirt", "farmland", "breach_ground", "moss", "grass_dry",
+	"grass", "snow", "carpet"]
 
 var tile_set := TileSet.new()
 var art: TerrainArt

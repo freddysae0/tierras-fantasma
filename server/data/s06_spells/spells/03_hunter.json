@@ -12,13 +12,13 @@
    "effects": [
     {
      "type": "WEAPON_DAMAGE",
-     "base_points": 10,
+     "base_points": 14,
      "die_sides": 4,
-     "points_per_level": 1.2,
+     "points_per_level": 3.0,
      "ap_coef": 0.3
     }
    ],
-   "cooldown_ms": 6000,
+   "cooldown_ms": 4000,
    "power_type": "FOCUS",
    "power_cost": 25,
    "attributes": [
@@ -117,9 +117,9 @@
    "effects": [
     {
      "type": "WEAPON_DAMAGE",
-     "base_points": 6,
+     "base_points": 14,
      "die_sides": 3,
-     "points_per_level": 0.8,
+     "points_per_level": 1.9,
      "ap_coef": 0.2
     },
     {
@@ -148,7 +148,7 @@
      "type": "WEAPON_DAMAGE",
      "base_points": 12,
      "die_sides": 4,
-     "points_per_level": 1.0,
+     "points_per_level": 1.8,
      "ap_coef": 0.2,
      "target": "AREA_AROUND_TARGET",
      "radius": 2
@@ -194,10 +194,11 @@
    "effects": [
     {
      "type": "APPLY_AURA",
-     "aura": "MOD_STAT",
-     "base_points": 3,
+     "aura": "PROC_TRIGGER_SPELL",
      "target": "CASTER",
-     "stat": "AGILITY"
+     "proc_on": "SWING",
+     "trigger_spell_id": 3909,
+     "proc_chance_pct": 25
     }
    ],
    "attributes": [

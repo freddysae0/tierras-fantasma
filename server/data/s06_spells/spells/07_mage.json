@@ -221,10 +221,11 @@
    "effects": [
     {
      "type": "APPLY_AURA",
-     "aura": "MOD_STAT",
-     "base_points": 3,
+     "aura": "PROC_TRIGGER_SPELL",
      "target": "CASTER",
-     "stat": "INTELLECT"
+     "proc_on": "CAST",
+     "trigger_spell_id": 7909,
+     "proc_spell_id": 7002
     }
    ],
    "attributes": [

@@ -1,5 +1,5 @@
 {
-  "notes": "Estaciones de fabricación (crafting_station de docs/sistemas/13-profesiones-y-fabricacion.md). Toda capital generada por el 22 (ITerrain, PoiKind capital) tiene las capital_stations a capital_station_radius casillas o menos de su centro; stations son puntos fijos para cuando no hay mundo generado (pruebas y v0.1 sin capitales).",
+  "notes": "Estaciones de fabricación (crafting_station de docs/sistemas/13-profesiones-y-fabricacion.md). Toda capital generada por el 22 (ITerrain, PoiKind capital) tiene las capital_stations a capital_station_radius casillas o menos de la marca forge, anvil o alembic de su planta (o de su centro, si no tiene planta); stations son puntos fijos para cuando no hay mundo generado (pruebas y v0.1 sin capitales).",
   "capital_station_radius": 8.0,
   "capital_stations": [ "FORGE", "ANVIL", "ALEMBIC" ],
   "stations": [

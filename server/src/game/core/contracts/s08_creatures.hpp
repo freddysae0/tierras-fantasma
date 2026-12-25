@@ -44,6 +44,7 @@ struct CreatureInfo {  // read-only view of creature_template
     std::uint32_t gossip_menu_id = 0;
     std::string sprite_key;              // look in the client
     Appearance appearance;               // of NPCs (LPC bodies); 21 sends it in SMSG_OBJECT_CREATE
+    std::uint8_t race_id = 0;            // of NPCs: 0 lets the client choose by faction
 };
 
 // --- Added by system 08 (v0.1) ---------------------------------------------
@@ -79,6 +80,17 @@ struct CreatureAttack {
     std::uint8_t school = 0;  // DamageSchool
 };
 
+// Where a creature walks when nobody bothers it: from stop to stop, and back to
+// the first one (loop) or back the way it came.
+struct PatrolRoute {
+    struct Stop {
+        float x = 0.0f, y = 0.0f;
+        std::uint32_t wait_ms = 0;
+    };
+    std::vector<Stop> stops;
+    bool loop = true;
+};
+
 // A creature placed by another system (dungeon copies, story events). It never
 // comes back by itself: its owner spawns it again if it has to.
 struct SpawnRequest {
@@ -88,6 +100,7 @@ struct SpawnRequest {
     float health_mult = 1.0f;     // on top of rank and template (group size)
     float damage_mult = 1.0f;
     std::uint32_t pack_id = 0;    // the same number = they fight together (0 = alone)
+    PatrolRoute patrol = {};      // no stops = what its template says
 };
 
 class ICreatures {
@@ -122,6 +135,14 @@ public:
     virtual void despawn_map(std::uint32_t /*map_id*/) {}
     // Fighting now (not idle, evading nor dead): to close a boss room.
     virtual bool in_combat(const Creature& /*creature*/) const { return false; }
+    // 05 multiplies by them: what its spells do (group size, enrage) and what
+    // hurts it (a boss behind a shield).
+    virtual float spell_damage_multiplier(const Creature& /*creature*/) const { return 1.0f; }
+    virtual float damage_taken_multiplier(const Creature& /*creature*/) const { return 1.0f; }
+    // Where creatures of this entry appear in the world (16: the areas of a quest on
+    // the map). Empty until the world is populated.
+    virtual std::vector<Position> spawn_positions(std::uint32_t /*entry*/) const { return {}; }
+    virtual std::vector<std::uint32_t> entries() const { return {}; }  // every template
 };
 
 }  // namespace tf

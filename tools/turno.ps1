@@ -18,16 +18,27 @@ $slots = if ($env:TF_TURNOS) { [int]$env:TF_TURNOS } else { 2 }
 $dir = Join-Path $env:TEMP 'tierras-fantasma-turnos'
 New-Item -ItemType Directory -Force $dir | Out-Null
 
+# Por orden de llegada: cada uno deja un número, y solo el más antiguo puede
+# coger un turno libre. El número se borra solo si el proceso muere.
+$ticketName = 'espera-{0:D20}-{1}' -f [DateTime]::UtcNow.Ticks, $PID
+$ticket = New-Object IO.FileStream((Join-Path $dir $ticketName), [IO.FileMode]::CreateNew, [IO.FileAccess]::ReadWrite, [IO.FileShare]::Delete, 1, [IO.FileOptions]::DeleteOnClose)
 $lock = $null
 $waiting = $false
-while (-not $lock) {
-  for ($i = 1; $i -le $slots -and -not $lock; $i++) {
-    try { $lock = [IO.File]::Open((Join-Path $dir "turno-$i"), 'OpenOrCreate', 'ReadWrite', 'None') } catch [IO.IOException] { }
+try {
+  while (-not $lock) {
+    $first = Get-ChildItem $dir -Filter 'espera-*' | Sort-Object Name | Select-Object -First 1
+    if ($first -and $first.Name -eq $ticketName) {
+      for ($i = 1; $i -le $slots -and -not $lock; $i++) {
+        try { $lock = [IO.File]::Open((Join-Path $dir "turno-$i"), 'OpenOrCreate', 'ReadWrite', 'None') } catch [IO.IOException] { }
+      }
+    }
+    if (-not $lock) {
+      if (-not $waiting) { Write-Host 'Esperando turno...'; $waiting = $true }
+      Start-Sleep -Seconds 1
+    }
   }
-  if (-not $lock) {
-    if (-not $waiting) { Write-Host 'Esperando turno...'; $waiting = $true }
-    Start-Sleep -Seconds 3
-  }
+} finally {
+  $ticket.Dispose()
 }
 $code = 1
 try {

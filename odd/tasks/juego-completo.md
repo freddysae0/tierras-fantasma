@@ -78,6 +78,24 @@ Un `footprint` de A × B casillas se pinta como las (A-1) × (B-1) esquinas inte
 | Hechizos de clase nuevos | <clase>·1000 + 100-899 |
 | Hechizos de criatura | 60000-60999; de mazmorra n 61000 + 100·n |
 
+### Archivos de la historia (T8 y T14)
+Cada escritor tiene su grupo y solo escribe archivos suyos. El motor y `check.py` juntan `<tabla>.json` con `<tabla>/*.json`.
+
+| Grupo | Qué escribe | PNJ | Objetos de misión |
+|---|---|---|---|
+| `prologos` | Misiones 10100-10899 | 5000-5199 | 6000-6119 |
+| `sello` | Zonas 20, 22, 24, 26, 28, 29, 40 | 5200-5499 | 6120-6359 |
+| `velo` | Zonas 21, 23, 25, 27, 31, 33, 41 | 5500-5799 | 6360-6599 |
+| `disputa` | Zonas 30, 32, 34, 36, misiones de mazmorra (30100-30899) y final | 5800-6099 | 6600-6899 |
+| `capitales` | Habitantes de las 8 capitales y misiones 11100-11899 (100 por capital) | 6100-6999 | 6900-6999 |
+
+- `s16_quests/quests/<grupo>.json` y `s16_quests/texts.es-ES/<grupo>.json`.
+- `s08_creatures/creature_templates/<grupo>.json` (PNJ y enemigos con nombre) y `s08_creatures/creature_spawns/<grupo>.json` (`fixed`, y `rules` con `rule_id` = primer PNJ del grupo en adelante).
+- `s09_items/items/<grupo>.json` y `s09_items/item_texts.es-ES/<grupo>.json`.
+- `s12_loot/<grupo>.json`: `tables` para lo suyo y `additions` para que una criatura de otro suelte un objeto de misión (`{"loot_id": 2001, "entries": [{"item": 6120, "chance": 40000, "quest": 22001}]}`).
+- `tools/content/sites/<grupo>.json`: quién vive en cada sitio (`{"poi_20_valla_quemada": [2001]}`); se aplica con `python tools/content/spawns.py`.
+- Los inicios (`start_<raza>`) tienen marcas `plaza`, `inn`, `vendor_1`, `vendor_2`, `class_1`, `flight`, `guard_1`, `guard_2` y `quest_1` a `quest_5`.
+
 ### Mazmorras
 | n | Nombre | Nivel | Idea propia |
 |---|---|---|---|
@@ -109,20 +127,26 @@ Definidos en `shared/protocol/opcodes/` (el campo `doc` de cada uno es el contra
 T1: `place`, `mark` en el continente y estampado de plantas. T3: `load_static_map`, `add_static_map`, `remove_static_map`, `static_map`, `mark` en los demás mapas, y el paso, los trozos y la zona de esos mapas. Los dos usan el mismo lector.
 
 ## Tasks
-- T1 | S1, S2 | Servidor, mundo: plantas de lugares, POI con clave, zonas de la tabla, apariciones por zona y por marca, exploración por clave · escritor A | pendiente | commit: —
-- T2 | S5, S9 | Servidor, criaturas: hechizos de criatura, guiones de jefe, áreas avisadas, rodear obstáculos, patrullas · escritor B | pendiente | commit: —
-- T3 | S5, S9 | Servidor, mazmorras (sistema 25): copias, entrada y salida, muerte dentro, ajuste al grupo, límites · escritor C | pendiente | commit: —
-- T4 | S1, S2, S6 | Cliente y arte: edificios enteros a partir de `build.*`, muebles, murallas, suelos no transitables, luces · escritor D | pendiente | commit: —
-- T5 | S6, S7 | Cliente, interfaz: seguimiento y marcas de misión, mapa con nombres, cartel de zona, subida de nivel, efectos, áreas avisadas, marco de jefe, talentos, grupo, pantalla de carga · escritor E | pendiente | commit: —
-- T6 | S6 | Cliente, ambiente: audio generado, música por zona, día y noche, clima · escritor F | pendiente | commit: —
-- T7 | S3 | Contenido: criaturas, botín, equipo, hechizos y talentos hasta el 60; `tools/content/check.py` · escritor G | pendiente | commit: —
-- T8 | S3, S4 | Contenido: historia y misiones de las 8 razas y todas las zonas · escritores H | pendiente | commit: —
+- T1 | S1, S2 | Servidor, mundo: plantas de lugares, POI con clave, zonas de la tabla, apariciones por zona y por marca, exploración por clave · escritor A | en curso (falta: poblados iniciales, capitales más densas) | commit: 72552f5
+- T2 | S5, S9 | Servidor, criaturas: hechizos de criatura, guiones de jefe, áreas avisadas, rodear obstáculos, patrullas · escritor B | hecho | commit: 8fb7c0f
+- T3 | S5, S9 | Servidor, mazmorras (sistema 25): copias, entrada y salida, muerte dentro, ajuste al grupo, límites · escritor C | en curso | commit: —
+- T4 | S1, S2, S6 | Cliente y arte: edificios enteros a partir de `build.*`, muebles, murallas, suelos no transitables, luces · escritor D | hecho (falta verlo en ventana) | commit: 3cb09b5
+- T5 | S6, S7 | Cliente, interfaz: seguimiento y marcas de misión, mapa con nombres, cartel de zona, subida de nivel, efectos, áreas avisadas, marco de jefe, talentos, grupo, pantalla de carga · escritor E | en curso | commit: —
+- T6 | S6 | Cliente, ambiente: audio generado, música por zona, día y noche, clima · escritor F | en curso | commit: —
+- T7 | S3 | Contenido: criaturas, botín, equipo, hechizos y talentos hasta el 60; `tools/content/check.py` · escritor G | hecho | commit: 9688191, c591e40
+- T8 | S3, S4 | Contenido: historia y misiones de las 8 razas y todas las zonas · escritores H | en curso | commit: —
 - T9 | S5 | Contenido: plantas, jefes y botín de las ocho mazmorras · escritores I | pendiente | commit: —
 - T10 | S3-S5, S8 | Simulación de 1 a 60, historia y mazmorras en el servidor real; rendimiento con el mundo lleno · principal | pendiente | commit: —
 - T11 | S8 | Bucle de calidad con ventana (necesita permiso) y verificador independiente · principal, verificador | pendiente | commit: —
+- T14 | S1, S4 | Contenido: habitantes de las 8 capitales (instructores, oficios, vendedores, vecinos con ronda) y sus misiones · escritor J | en curso | commit: —
+- T12 | S3, S7, S8 | Huecos del motor que encontró T7: usar objetos (`CMSG_USE_ITEM`), críticos de hechizo, invocar, sigilo frente a criaturas, misiones en varios archivos · escritor G | en curso | commit: —
+- T13 | S5, S8 | Jefes inmunes a los controles (R16 del 08), y el coste del tick en los sistemas 03 y 21 con miles de criaturas · escritor B | en curso | commit: —
 
 ## Log
 L1. Petición original, palabra por palabra: "tener un juego que se sienta inmersivo y divertido. Que puedas avanzar en la historia, subir a nivel maximo, completar mazmorras increibles y originales, tener ciudades claves por razas, pueblos, acentamientos, y que funcione fluidamente sin bugs".
 L2. Punto de partida (2026-12-24, 1e3d6d8, `feature/bucle-de-calidad`, 100 commits por delante de `codex/calidad-arte`): servidor 100 % en verde. Hay 10 misiones (nivel 2-6), criaturas con experiencia hasta el 30, hechizos hasta el 20, equipo hasta el 15, capitales sin edificios, un solo mapa y ningún sonido. Un personaje se queda parado en el nivel 38.
 L3. Decisiones tomadas sin preguntar, por ser reversibles y seguir a WoW (decisión 1 de `AGENTS.md`): adelantar a esta versión misiones hasta el 60, instancias, talentos de las 6 filas y objetos raros y épicos.
 L4. Para no molestar mientras se usa el ordenador: compilar con prioridad baja y 2 trabajos, y ninguna ventana del juego sin permiso.
+L5. T1-T7 en curso a la vez, cada una en su copia (`jc/<nombre>`); se fusionan en `feature/juego-completo` según acaban, primero T1-T3. La trama de T8 y T9 está en `docs/lore/historia.md`.
+L6. T7: habilidades nuevas en vez de rangos, como decide el 06. Estimación de 121 h del 1 al 60 si las misiones dan el 70 %. Raro y épico valen desde esta versión.
+L7. 25-12-2026: la sesión "Estilo cartoon y cámara dinámica" avisa de que Freddy cambia el arte de pixel art a cartoon vectorial (rama `feature/estilo-cartoon`). Aquí se deja de pintar; siguen valiendo ids, `footprint`, colisión y plantas. La decisión 7 de `AGENTS.md` la cambia esa rama, no esta.

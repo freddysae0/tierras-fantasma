@@ -56,15 +56,14 @@ TF_TEST(items_catalog_loads_real_data) {
     TF_CHECK(items.info(424242) == nullptr);
 }
 
-TF_TEST(items_catalog_covers_v01_content) {
+TF_TEST(items_catalog_covers_the_content_up_to_60) {
     tf::s09::ItemCatalog catalog;
     std::vector<std::string> errors;
     TF_CHECK(catalog.load(real_catalog_files(), "0.1", errors));
     TF_CHECK(errors.empty());
     std::set<int> weapon_subclasses, armor_subclasses;
-    int consumables = 0, materials = 0, junk = 0, bags = 0, tools = 0, hearth = 0, uncommon = 0;
+    int consumables = 0, materials = 0, junk = 0, bags = 0, tools = 0, hearth = 0, uncommon = 0, rare = 0;
     catalog.for_each([&](const ItemInfo& item) {
-        TF_CHECK(item.quality <= ItemQuality::uncommon);  // R30: v0.1 only 0-2
         if (item.item_class == 2) weapon_subclasses.insert(item.item_subclass);
         if (item.item_class == 3) armor_subclasses.insert(item.item_subclass);
         if (item.item_class == 0) ++consumables;
@@ -74,10 +73,11 @@ TF_TEST(items_catalog_covers_v01_content) {
         if (item.item_class == 6) ++tools;
         if (item.use_effect_id == 1) ++hearth;
         if (item.quality == ItemQuality::uncommon) ++uncommon;
-        if (item.item_class == 2 || (item.item_class == 3 && item.item_subclass != 4)) TF_CHECK(item.required_level <= 20);
+        if (item.quality == ItemQuality::rare) ++rare;
+        TF_CHECK(item.required_level <= 60);
     });
     TF_CHECK_EQ(weapon_subclasses.size(), 14u);  // every weapon type
-    for (int sub : {0, 1, 2, 3, 5}) TF_CHECK(armor_subclasses.contains(sub));
+    for (int sub : {0, 1, 2, 3, 4, 5}) TF_CHECK(armor_subclasses.contains(sub));
     TF_CHECK(consumables >= 5);
     TF_CHECK(materials >= 10);
     TF_CHECK(junk >= 5);
@@ -85,6 +85,7 @@ TF_TEST(items_catalog_covers_v01_content) {
     TF_CHECK(tools >= 5);
     TF_CHECK_EQ(hearth, 1);
     TF_CHECK(uncommon >= 10);
+    TF_CHECK(rare >= 100);  // named pieces of the zones
     const ItemInfo* insignia = catalog.find(1);
     TF_CHECK(insignia && insignia->bonding == static_cast<std::uint8_t>(ItemBonding::on_pickup) && insignia->max_count == 1);
 }
@@ -118,10 +119,6 @@ TF_TEST(items_catalog_rejects_invalid_templates) {
     negative["buy_price"] = -5;
     TF_CHECK(has_error_about(load_with(negative), "plantilla 9001: 'buy_price'"));
 
-    auto rare_now = sword_9001();
-    rare_now["quality"] = 3;
-    TF_CHECK(has_error_about(load_with(rare_now), "plantilla 9001: calidad rara"));
-
     auto bad_stat = sword_9001();
     bad_stat["stats"] = json::array({{{"type", "strength"}, {"value", 3}}});
     TF_CHECK(has_error_about(load_with(bad_stat), "plantilla 9001: estadística"));
@@ -131,7 +128,17 @@ TF_TEST(items_catalog_rejects_invalid_templates) {
     TF_CHECK(has_error_about(load_with(duplicate), "plantilla 100: entry repetido"));
 }
 
-TF_TEST(items_rare_templates_are_hidden_until_their_version) {
+TF_TEST(items_rare_and_epic_are_valid_from_this_version) {
+    for (int quality : {3, 4}) {
+        auto item = sword_9001();
+        item["quality"] = quality;
+        tf::s09::ItemCatalog catalog;
+        TF_CHECK(load_with(item, "0.1", true, &catalog).empty());  // R30
+        TF_CHECK(catalog.find(9001) != nullptr);
+    }
+}
+
+TF_TEST(items_templates_are_hidden_until_their_version) {
     auto rare = sword_9001();
     rare["quality"] = 3;
     rare["min_game_version"] = "0.2";

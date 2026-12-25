@@ -212,10 +212,12 @@
    "effects": [
     {
      "type": "APPLY_AURA",
-     "aura": "MOD_STAT",
-     "base_points": 3,
+     "aura": "PROC_TRIGGER_SPELL",
      "target": "CASTER",
-     "stat": "STAMINA"
+     "proc_on": "HIT",
+     "trigger_spell_id": 8909,
+     "proc_spell_id": 8002,
+     "proc_chance_pct": 40
     }
    ],
    "attributes": [

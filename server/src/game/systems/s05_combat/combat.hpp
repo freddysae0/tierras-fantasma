@@ -66,6 +66,7 @@ public:
     ObjectGuid tapped_by(const Entity& creature) const override;
     void claim_tap(Entity& creature, const Entity& source) override;
     float threat(const Entity& creature, ObjectGuid source) const override;
+    std::vector<ObjectGuid> threat_list(const Entity& creature) const override;
     void clear_threat(Entity& creature) override;
     void remove_threat(Entity& creature, ObjectGuid source) override;
     void stop_combat(Entity& unit) override;
