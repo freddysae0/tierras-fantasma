@@ -140,3 +140,25 @@ TF_TEST(spells_cast_server_side_and_spell_cast_event) {
     TF_CHECK_EQ(casts, 1);
     TF_CHECK(sw.spells().has_aura(victim, 102));
 }
+
+// The costs of doc 06 are a part of the base mana: Intellect and gear give more
+// casts, they do not make them dearer. With the real systems and data.
+TF_TEST(spells_cost_is_a_part_of_the_base_mana) {
+    test::TestWorld tw({"*"});
+    auto client = tw.connect();
+    Player& priest = tw.spawn_player(client, {.class_id = 5});  // base mana 110, 190 with Intellect
+    auto& stats = *tw.world().services().get<IUnitStats>();
+    constexpr std::uint32_t kPrayer = 5001;  // 18 %
+    tw.world().services().get<ISpells>()->learn_spell(priest, kPrayer);
+    TF_CHECK_EQ(stats.max_power(priest), 190u);
+    TF_CHECK_EQ(stats.power(priest), 190u);
+    client.send(Opcode::CMSG_CAST_SPELL, [&](ByteBuffer& b) {
+        b.write_u32(1);
+        b.write_u32(kPrayer);
+        b.write_u64(priest.guid().raw);
+        b.write_f32(0.0f);
+        b.write_f32(0.0f);
+    });
+    for (int i = 0; i < 80 && stats.power(priest) == 190u; ++i) tw.tick();
+    TF_CHECK_EQ(stats.power(priest), 190u - 19u);
+}

@@ -125,13 +125,15 @@ Los datos mandan (`server/data/s25_dungeons/` y `s08_creatures/scripts/`). Aquí
 
 | Mazmorra | Cambio |
 |---|---|
-| 1 · La Nao | Las tres ratas las manda la Tuerta, que es inmune mientras vivan las otras dos: solo se elige el orden de esas dos. En la última fase del Piloto, el empuje va a lo largo de las franjas para no meterte en una ola. |
-| 2 · La Veta | Los nichos seguros del Capataz se alternan en diagonal. Con el escudo, la Reina recibe el 10 % del daño, no cero. El Pulmón muere como cualquier criatura (la misión pide su muerte); que se cura lo cuenta su frase. |
+| 1 · La Nao | Las tres ratas las manda la Tuerta, que es inmune mientras vivan las otras dos: solo se elige el orden de esas dos. En la última fase del Piloto, el empuje va a lo largo de las franjas para no meterte en una ola. El agua del Contramaestre quita un 30 %, no un 25 %: antes se le podía ganar sin esquivar. |
+| 2 · La Veta | Los nichos seguros del Capataz se alternan en diagonal. Con el escudo, la Reina recibe el 10 % del daño, no cero. El Pulmón muere como cualquier criatura (la misión pide su muerte); que se cura lo cuenta su frase. Sus nichos miden 3,2 casillas de radio y avisan con 7 s (6,7 s al toser): están a 17 casillas del centro y andando no daba tiempo. |
 | 3 · El Scriptorium | Cada charco del Tintero cae bajo un jugador al azar, no bajo todos. La Errata cambia de dibujo en cada fase (araña, pluma, borrón y pluma rota), solo en el cliente. El borrado de media sala avisa con 4 s. |
 | 4 · Jasconius | El Percebe Rey también atrae, para enseñar a andar contra el empuje. La luz de Barinto no daña a los suyos; el abad recibe la mitad de daño mientras viva un hermano. El Corazón tiene un primer silencio, más flojo, al 60 %. |
 | 5 · La Danza | El Emperador no baja del 55 % mientras viva el Mendigo, y el luto salta al 40 %. La Tarasca pierde a sus porteadores al 50 % y vuelve al 45 %. La Muerte muere para el motor; su frase aclara que no la has matado. |
 | 6 · El Reloj | El Gallo «amanece» al 50 % y enseña a esquivar las agujas. Las campanadas suenan cada 9 s, no cada 15, para que quepan las doce. |
 | 7 · La Séptima Ciudad | La Gula no se cura con la comida del suelo. De los Cuatro Mitrados manda la Avaricia, que hereda el golpe de cada uno que cae. |
 | 8 · El Corazón | Las fases de la última pelea empiezan al 75 %, 48 % y 10 %, para que a una persona sola le dé tiempo a ver los turnos de las otras siete. |
+
+**Cómo se ajustan los números.** `tf_dungeon_run` (`server/tools/dungeon_run/`) mete a personajes simulados en el servidor real, con los datos reales. Ven solo lo que manda el servidor, reaccionan tarde (0,5 s de media) y andan sin correr. Dice, por jefe, si se gana, cuánto dura y qué hizo daño. Ejemplo: `tf_dungeon_run --dungeon veta_que_respira --party solo --seeds 3`; con `--still 1` no esquivan. De esas peleas salen dos reglas: las criaturas que llama un jefe pegan poco y caen pronto, porque su daño no se puede esquivar; y lo que mata son las áreas avisadas.
 
 El motor no permite leer objetos del decorado (cartas del estante de los perdones, diario de la barca): esas historias salen en los enemigos raros de los rincones y en sus objetos.
