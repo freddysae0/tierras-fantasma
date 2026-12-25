@@ -55,12 +55,12 @@ bool gives_stat(const SpellEffect& e, std::uint8_t stat) {
     }
 }
 
-constexpr std::int32_t bit(Mechanic m) { return 1 << static_cast<int>(m); }
+constexpr std::uint32_t bit(Mechanic m) { return 1u << static_cast<std::uint32_t>(m); }
 
 // The mechanics of a harmful spell, as a mask: its own and those of its auras.
-std::int32_t mechanics_of(const SpellTemplate& spell) {
+std::uint32_t mechanics_of(const SpellTemplate& spell) {
     if (!spell.is_negative()) return 0;
-    std::int32_t mask = spell.mechanic == Mechanic::none ? 0 : bit(spell.mechanic);
+    std::uint32_t mask = spell.mechanic == Mechanic::none ? 0 : bit(spell.mechanic);
     for (const auto& e : spell.effects) {
         switch (e.aura) {
             case AuraType::stun: mask |= bit(Mechanic::stun); break;
@@ -79,10 +79,10 @@ std::int32_t mechanics_of(const SpellTemplate& spell) {
 }
 
 // MECHANIC_IMMUNITY: the mechanics this spell protects from.
-std::int32_t immunities_of(const SpellTemplate& spell) {
-    std::int32_t mask = 0;
+std::uint32_t immunities_of(const SpellTemplate& spell) {
+    std::uint32_t mask = 0;
     for (const auto& e : spell.effects) {
-        if (e.aura == AuraType::mechanic_immunity) mask |= e.misc;
+        if (e.aura == AuraType::mechanic_immunity) mask |= static_cast<std::uint32_t>(e.misc);
     }
     return mask;
 }
@@ -184,8 +184,6 @@ std::int32_t Spells::aura_modifier(const Entity& unit, AuraModifier kind) const 
 
 namespace {
 
-constexpr std::uint32_t bit(Mechanic mechanic) { return 1u << static_cast<std::uint32_t>(mechanic); }
-
 // The contract of 08 does not know the types of 06: the bits have to match.
 static_assert(bit(Mechanic::stun) == immune_to::stun && bit(Mechanic::root) == immune_to::root && bit(Mechanic::fear) == immune_to::fear &&
               bit(Mechanic::incapacitate) == immune_to::incapacitate && bit(Mechanic::silence) == immune_to::silence &&
@@ -215,6 +213,9 @@ std::uint32_t Spells::immune_mechanics(const Entity& unit) const {
     std::uint32_t mask = 0;
     if (unit.guid().type() == GuidType::creature) {  // bosses, and whoever its template says (08, R16)
         if (const auto* creatures = world_.services().get<ICreatures>()) mask |= creatures->immune_mechanics(static_cast<const Creature&>(unit));
+    }
+    if (const auto* state = unit.get<AuraState>()) {  // MECHANIC_IMMUNITY
+        for (const auto& aura : state->auras) mask |= immunities_of(*aura.spell);
     }
     return mask;
 }
@@ -270,10 +271,7 @@ bool Spells::add_aura(Entity& target, const SpellTemplate& spell, ObjectGuid cas
         std::any_of(state.auras.begin(), state.auras.end(), [](const Aura& a) { return has_aura_type(a, AuraType::school_immunity); }))
         return false;
 
-    if (const std::int32_t mechanics = mechanics_of(spell); mechanics != 0 &&
-        std::any_of(state.auras.begin(), state.auras.end(), [&](const Aura& a) { return (immunities_of(*a.spell) & mechanics) != 0; }))
-        return false;
-    if (const std::int32_t immune = immunities_of(spell); immune != 0) {  // it also frees from what was there
+    if (const std::uint32_t immune = immunities_of(spell); immune != 0) {  // it also frees from what was there
         remove_auras_if(target, [&](const Aura& a) { return (mechanics_of(*a.spell) & immune) != 0; });
     }
 

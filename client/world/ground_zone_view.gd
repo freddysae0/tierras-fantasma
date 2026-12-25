@@ -25,6 +25,7 @@ var _marks: Array[Vector2] = []  # where the sign goes
 func setup(zone: Dictionary) -> void:
 	fields = zone
 	name = "GroundZone_%d" % zone["zone_id"]
+	material = DayNight.unlit()  # a danger is as clear by night as by day
 	position = Vector2(zone["x"], zone["y"]) * TerrainData.TILE_PIXELS
 	_outline = loops(1.0)
 	if not is_safe():

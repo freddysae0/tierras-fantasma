@@ -23,6 +23,7 @@ static func update(current: QuestSign, owner_view: Node2D, new_marker: Array, na
 		current = QuestSign.new()
 		current.z_index = 50  # with the names, over every body
 		current._name_top = name_top
+		current.material = DayNight.unlit()  # seen from far away by night too
 		owner_view.add_child(current)
 	current.marker = new_marker
 	return current
