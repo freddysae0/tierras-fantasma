@@ -19,7 +19,9 @@ func before_each() -> void:
 	sfx.wait_for_files = true
 	_time += 1000.0
 	sfx.now = func() -> float: return _time
+	ambience.sounds.chance = func() -> float: return 1.0  # nobody shouts
 	ambience.sounds.set_ready()
+	ambience.events.set_ready()
 	sfx.stop_all()
 
 

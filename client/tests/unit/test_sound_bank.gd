@@ -68,7 +68,7 @@ func test_every_sound_the_code_asks_for_exists() -> void:
 			assert_true(sound.ends_with("_") or not SoundBank.takes(sound).is_empty(), "%s in %s" % [sound, path])
 	# In these, also the names of an "a if … else b".
 	call = RegEx.create_from_string("(?:_ours|_at|_by_unit|_finished|_npc_says|_click|play|emit)\\((.*)\\)")
-	var quoted := RegEx.create_from_string("(?<!\\[)\"(\\w+)\"(?!\\])")
+	var quoted := RegEx.create_from_string("(?<!\\[|get\\(|ends_with\\()\"(\\w+)\"(?!\\])")
 	for path in ["res://audio/event_sounds.gd", "res://audio/footsteps.gd", "res://audio/ui_sounds.gd", "res://audio/stray_sounds.gd", "res://ambience/world_ambience.gd",
 			"res://ui/hud/chat_frame.gd", "res://ui/windows/inventory_slot_view.gd", "res://screens/login/login_screen.gd",
 			"res://screens/character_create/character_create.gd", "res://screens/character_select/character_select.gd"]:

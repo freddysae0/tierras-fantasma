@@ -5,7 +5,7 @@ extends GutTest
 
 const WorldSession := preload("res://tests/support/world_session.gd")
 const SPELL_SOUNDS := "res://data/spell_sounds.json"
-const SERVER_SPELLS := "res://../server/data/s06_spells/spells"
+const SERVER_SPELLS := "../server/data/s06_spells/spells"
 
 const ME := 1
 const WOLF := 900
@@ -36,6 +36,7 @@ func before_each() -> void:
 	ambience = screen.get_node("WorldAmbience")
 	ambience.set_process(false)  # poll() is ours
 	sounds = ambience.sounds
+	sounds.chance = func() -> float: return 1.0  # nobody shouts
 	sfx = Audio.sfx
 	sfx.wait_for_files = true
 	_time += 1000.0
@@ -120,6 +121,7 @@ func test_a_blow_that_does_not_land_is_one_sound() -> void:
 
 
 func test_a_creature_shouts_in_some_of_its_blows() -> void:
+	sounds.chance = randf
 	_creature(WOLF, "mob.wolf")
 	var shouts := 0
 	for i in 60:
@@ -130,6 +132,7 @@ func test_a_creature_shouts_in_some_of_its_blows() -> void:
 
 
 func test_the_players_shout_less_than_the_creatures() -> void:
+	sounds.chance = randf
 	_creature(WOLF, "mob.wolf")
 	_player(20, 1)
 	SoundBank.missing.clear()
@@ -148,11 +151,11 @@ func test_the_players_shout_less_than_the_creatures() -> void:
 
 
 func test_every_race_has_its_voices() -> void:
-	var races: Array = JSON.parse_string(FileAccess.get_file_as_string("res://../shared/data/characters.json"))["races"]
+	var races: Array = GameData.races()
 	for race: Dictionary in races:
-		assert_has(SoundBank.rules()["voice_by_race"], str(int(race["id"])))
+		assert_has(SoundBank.rules()["voice_by_race"], str(int(race["race_id"])))
 		for body in 2:
-			var voice := UnitVoice.of({"type": Opcodes.ObjectType.OBJECT_PLAYER, "race_id": race["id"], "body_type": body}, {})
+			var voice := UnitVoice.of({"type": Opcodes.ObjectType.OBJECT_PLAYER, "race_id": race["race_id"], "body_type": body}, {})
 			for what in ["attack", "hurt", "death"]:
 				assert_false(SoundBank.takes("%s_%s" % [voice, what]).is_empty(), "%s_%s" % [voice, what])
 
@@ -360,7 +363,7 @@ func test_letting_the_soul_go() -> void:
 
 func test_everything_the_data_names_exists() -> void:
 	var data := _spell_sounds()
-	var asked := data["auras"].keys() + data["dot_schools"].values()
+	var asked: Array = data["auras"].keys() + data["dot_schools"].values()
 	for id: String in data["spells"]:
 		assert_false(SpellState.info(int(id)).is_empty(), "spell " + id)
 		for when in data["spells"][id]:
@@ -395,8 +398,9 @@ func test_the_lists_follow_the_spells_of_the_server() -> void:
 	var dots := {}
 	var heals := {}
 	var seen := 0
-	for file in DirAccess.get_files_at(SERVER_SPELLS):
-		var read: Variant = JSON.parse_string(FileAccess.get_file_as_string(SERVER_SPELLS.path_join(file)))
+	var folder := ProjectSettings.globalize_path("res://").path_join(SERVER_SPELLS).simplify_path()
+	for file in DirAccess.get_files_at(folder):
+		var read: Variant = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(file)))
 		for spell: Dictionary in (read["spells"] if read is Dictionary else read):
 			seen += 1
 			var id := float(spell["spell_id"])

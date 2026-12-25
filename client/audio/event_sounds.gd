@@ -201,14 +201,17 @@ func _listen_crafts() -> void:
 	_dispatcher.register(Opcodes.SMSG_CRAFT_START, func(f: Dictionary) -> void:
 		_crafts_left = f["remaining"]
 		_work = _ours(craft_sound(f["recipe_id"])))
-	_dispatcher.register(Opcodes.SMSG_CRAFT_RESULT, func(f: Dictionary) -> void:
-		match f["result"]:
-			Opcodes.CraftResult.CRAFT_OK:
-				if _crafts_left <= 1:
-					_finished("craft_done")
-			Opcodes.CraftResult.CRAFT_FAILED: _ours("craft_fail")
-			Opcodes.CraftResult.CRAFT_INTERRUPTED: sfx.stop(_work)
-			_: _refused(Opcodes.CraftResult.find_key(f["result"])))
+	_dispatcher.register(Opcodes.SMSG_CRAFT_RESULT, _on_craft_result)
+
+
+func _on_craft_result(f: Dictionary) -> void:
+	match f["result"]:
+		Opcodes.CraftResult.CRAFT_OK:
+			if _crafts_left <= 1:
+				_finished("craft_done")
+		Opcodes.CraftResult.CRAFT_FAILED: _ours("craft_fail")
+		Opcodes.CraftResult.CRAFT_INTERRUPTED: sfx.stop(_work)
+		_: _refused(Opcodes.CraftResult.find_key(f["result"]))
 
 
 func _listen_journeys() -> void:
@@ -218,12 +221,15 @@ func _listen_journeys() -> void:
 			_ours("door_locked"))
 	_dispatcher.register(Opcodes.SMSG_TAXI_RESULT, func(f: Dictionary) -> void:
 		_ours("gallop" if f["result"] == Opcodes.TaxiResult.TAXI_OK else "ui_error"))
-	_dispatcher.register(Opcodes.SMSG_HEARTHSTONE_RESULT, func(f: Dictionary) -> void:
-		match f["result"]:
-			Opcodes.HearthstoneResult.HEARTH_CASTING: _work = _ours("hearth_cast")
-			Opcodes.HearthstoneResult.HEARTH_INTERRUPTED: sfx.stop(_work)
-			Opcodes.HearthstoneResult.HEARTH_DONE: pass  # the teleport tells it
-			_: _ours("ui_error"))
+	_dispatcher.register(Opcodes.SMSG_HEARTHSTONE_RESULT, _on_hearthstone)
+
+
+func _on_hearthstone(f: Dictionary) -> void:
+	match f["result"]:
+		Opcodes.HearthstoneResult.HEARTH_CASTING: _work = _ours("hearth_cast")
+		Opcodes.HearthstoneResult.HEARTH_INTERRUPTED: sfx.stop(_work)
+		Opcodes.HearthstoneResult.HEARTH_DONE: pass  # the teleport tells it
+		_: _ours("ui_error")
 
 
 func _listen_battles() -> void:

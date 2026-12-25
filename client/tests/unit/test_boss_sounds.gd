@@ -3,8 +3,8 @@ extends GutTest
 ## boss puts its own under it or in the blow.
 
 const SPELL_SOUNDS := "res://data/spell_sounds.json"
-const CREATURES := "res://../server/data/s08_creatures/creature_templates"
-const SCRIPTS := "res://../server/data/s08_creatures/scripts"
+const CREATURES := "../server/data/s08_creatures/creature_templates"
+const SCRIPTS := "../server/data/s08_creatures/scripts"
 const WorldSession := preload("res://tests/support/world_session.gd")
 
 const BOSS := 700
@@ -158,9 +158,11 @@ func test_a_zone_that_is_taken_away_does_not_strike() -> void:
 
 ## What the data say of each boss is what its script does.
 func test_the_bosses_and_their_zones_exist() -> void:
+	var root := ProjectSettings.globalize_path("res://")
+	var creatures := root.path_join(CREATURES).simplify_path()
 	var scripts := {}
-	for file in DirAccess.get_files_at(CREATURES):
-		var read: Variant = JSON.parse_string(FileAccess.get_file_as_string(CREATURES.path_join(file)))
+	for file in DirAccess.get_files_at(creatures):
+		var read: Variant = JSON.parse_string(FileAccess.get_file_as_string(creatures.path_join(file)))
 		for list in (read.values() if read is Dictionary else [read]):
 			if list is Array:
 				for creature in list:
@@ -170,7 +172,7 @@ func test_the_bosses_and_their_zones_exist() -> void:
 	assert_gt(bosses.size(), 20)
 	for entry: String in bosses:
 		assert_has(scripts, entry)
-		var script := FileAccess.get_file_as_string(SCRIPTS.path_join(scripts.get(entry, "") + ".json"))
+		var script := FileAccess.get_file_as_string(root.path_join(SCRIPTS).simplify_path().path_join(scripts.get(entry, "") + ".json"))
 		var phases: Array = JSON.parse_string(script)["phases"]
 		var asked := []
 		for phase: String in bosses[entry].get("phases", {}):

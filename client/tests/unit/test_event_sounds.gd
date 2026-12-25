@@ -47,7 +47,7 @@ func test_a_button_clicks_unless_what_it_does_already_sounds() -> void:
 	assert_eq(sfx.playing("ui_click"), 1)
 	await _press(opens_map)
 	assert_eq(sfx.playing("map_open"), 1)
-	assert_eq(sfx.playing(), 1, "the map, without the button")
+	assert_eq(sfx.playing(), 1, "the map, without the button: %s" % [_names()])
 	await _press(opens_map)
 	assert_eq(sfx.playing("map_close"), 1)
 
@@ -111,7 +111,7 @@ func test_the_races_sound_like_their_side() -> void:
 	add_child(creation)
 	await _press(creation.find_child("RaceOrc", true, false))
 	assert_eq(sfx.playing("faction_veil"), 1)
-	assert_eq(sfx.playing(), 1, "without the click")
+	assert_eq(sfx.playing(), 1, "without the click: %s" % [_names()])
 	await _press(creation.find_child("RaceHuman", true, false))
 	assert_eq(sfx.playing("faction_seal"), 1)
 	creation.free()
@@ -448,6 +448,11 @@ func _playing() -> Array:
 func _quiet() -> void:
 	sfx.stop_all()
 	_time += 10.0
+
+
+func _names() -> Array:
+	return (sfx.world_voices + sfx.interface_voices).filter(func(v: SfxPlayer.Voice) -> bool: return not v.is_free(_time)) \
+		.map(func(v: SfxPlayer.Voice) -> String: return v.sound)
 
 
 func _press(button: BaseButton) -> void:

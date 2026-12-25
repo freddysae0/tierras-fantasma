@@ -26,6 +26,8 @@ var bosses: BossSounds
 ## With it, our blows sound like the weapon we carry; without it, like the one
 ## that is drawn.
 var inventory: InventoryState
+## Who shouts and who does not: the tests decide it.
+var chance: Callable = randf
 
 var _dispatcher := PacketDispatcher.new()
 var _ready := false
@@ -155,7 +157,7 @@ func _on_damage(f: Dictionary) -> void:
 	if spell == 0 and attacker != null:
 		if far:
 			_by_unit(shot, attacker.guid)
-		elif randf() < _attack_odds(attacker) and _voice(attacker.guid, "attack"):
+		elif chance.call() < _attack_odds(attacker) and _voice(attacker.guid, "attack"):
 			shouted = true
 		elif lands:  # the sound of a miss already has its air
 			_by_unit(weapon["swing"], attacker.guid)
@@ -167,7 +169,7 @@ func _on_damage(f: Dictionary) -> void:
 		Opcodes.AttackHitResult.HIT_BLOCK: sound = "block"
 		_: sound = _blow(f, weapon, far, victim)
 	_by_unit(sound, victim.guid, 0 if ours else -1)
-	if f["amount"] > 0 and not shouted and sound not in ["parry", "block"] and randf() < HURT_ODDS:
+	if f["amount"] > 0 and not shouted and sound not in ["parry", "block"] and chance.call() < HURT_ODDS:
 		_voice(victim.guid, "hurt")
 
 

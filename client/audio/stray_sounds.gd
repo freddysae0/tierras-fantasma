@@ -46,7 +46,7 @@ static func sounds_of(now: Dictionary) -> Dictionary:
 
 ## One of them, at random; those with a bigger share, more often.
 static func pick(shares: Dictionary) -> String:
-	var left := randf() * shares.values().reduce(func(sum: float, share: float) -> float: return sum + share, 0.0)
+	var left: float = randf() * shares.values().reduce(func(sum: float, share: float) -> float: return sum + share, 0.0)
 	for sound: String in shares:
 		left -= shares[sound]
 		if left <= 0.0:
