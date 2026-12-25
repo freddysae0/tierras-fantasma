@@ -30,6 +30,7 @@ GROUPS = {  # id prefix -> folder in client/assets
     "nature.": "nature",
     "node.": "nature",
     "build.": "build",
+    "building.": "buildings",
     "breach.": "props",
     "prop.": "props",
     "icon.": "icons",
