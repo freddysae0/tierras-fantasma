@@ -2,11 +2,14 @@ class_name Minimap
 extends Control
 ## Round minimap drawn from the chunks already loaded (17-mundo-zonas-y-viaje.md,
 ## R13): terrain colours around the player, entities as dots, north up.
-## Redrawn a few times per second, not every frame. A sea serpent is coiled
+## Redrawn a few times per second, not every frame, and the ground is a picture:
+## painting it square by square stopped the game for a moment. A sea serpent is coiled
 ## around it, as in the corners of the old maps.
 
 const TILES_RADIUS := 36.0
 const REFRESH := 0.25
+## One pixel of the ground every this many tiles is plenty at this size.
+const GROUND_STEP := 2
 ## Its drawing is this wide where the map is this radius.
 const SERPENT_SIZE := 300.0
 const SERPENT_MAP := 104.0
@@ -20,6 +23,9 @@ var corpse_position := Vector2.INF
 ## Quests and quest givers.
 var marks: MapMarks
 var _elapsed := 0.0
+var _chunk_grounds := {}  # ChunkView -> Image, only of the loaded ones
+var _ground: ImageTexture
+var _circle: Image  # what shows of the ground
 var _serpent := Ink.art("serpent")
 
 
@@ -42,14 +48,12 @@ func _draw() -> void:
 	var scale := radius / TILES_RADIUS
 	draw_circle(center + Vector2(0, 3), radius + 5, UiTheme.color("ink"), true, -1.0, true)
 	draw_circle(center, radius, UiTheme.color("bar_back"))
-	var step := 2  # one dot every 2 tiles is plenty at this size
-	for dy in range(-int(TILES_RADIUS), int(TILES_RADIUS) + 1, step):
-		for dx in range(-int(TILES_RADIUS), int(TILES_RADIUS) + 1, step):
-			if dx * dx + dy * dy > TILES_RADIUS * TILES_RADIUS:
-				continue
-			var t := _terrain_at(floori(player_position.x) + dx, floori(player_position.y) + dy)
-			if t >= 0:
-				draw_rect(Rect2(center + Vector2(dx, dy) * scale, Vector2.ONE * step * scale), TerrainData.color(t))
+	var ground := ground_image()
+	if _ground == null:
+		_ground = ImageTexture.create_from_image(ground)
+	else:
+		_ground.update(ground)
+	draw_texture_rect(_ground, Rect2(center + (Vector2(_ground_origin()) - player_position) * scale, Vector2(ground.get_size()) * GROUND_STEP * scale), false)
 	if marks != null:
 		for goal in goals():
 			MapMarks.draw_goal(self, goal["at_px"], goal["radius"] * scale, goal["turn_in"])
@@ -148,11 +152,61 @@ func _draw_corpse_mark(center: Vector2) -> void:
 		MapMarks.draw_arrow(self, center + out * (size.x / 2.0 + 4.0), out, UiTheme.color("text"))
 
 
-func _terrain_at(tx: int, ty: int) -> int:
-	var size_c := TerrainData.CHUNK_SIZE
-	var cx := floori(float(tx) / size_c)
-	var cy := floori(float(ty) / size_c)
-	var chunk: ChunkView = view.chunks.get("%d:%d" % [cx, cy])
-	if chunk == null:
-		return -1
-	return TerrainData.corner(chunk.corners, tx - cx * size_c, ty - cy * size_c)
+## The tile of the first pixel of the ground: always even, so that a pixel shows
+## the same tile wherever the player is.
+func _ground_origin() -> Vector2i:
+	return Vector2i(((player_position - Vector2.ONE * TILES_RADIUS) / GROUND_STEP).floor()) * GROUND_STEP
+
+
+## The ground around the player, one pixel every GROUND_STEP tiles; clear where
+## there is no chunk and out of the circle.
+func ground_image() -> Image:
+	var side := ceili(TILES_RADIUS * 2.0 / GROUND_STEP) + 1
+	if _circle == null:
+		_circle = Image.create_empty(side, side, false, Image.FORMAT_RGBA8)
+		for y in side:
+			for x in side:
+				if Vector2(x + 0.5, y + 0.5).distance_to(Vector2.ONE * side / 2.0) <= side / 2.0:
+					_circle.set_pixel(x, y, Color.WHITE)
+	var image := Image.create_empty(side, side, false, Image.FORMAT_RGBA8)
+	var origin := _ground_origin()
+	var chunk_side := TerrainData.CHUNK_SIZE / GROUND_STEP
+	var first := Vector2i((Vector2(origin) / TerrainData.CHUNK_SIZE).floor())
+	var last := Vector2i((Vector2(origin + Vector2i.ONE * (side - 1) * GROUND_STEP) / TerrainData.CHUNK_SIZE).floor())
+	for cy in range(first.y, last.y + 1):
+		for cx in range(first.x, last.x + 1):
+			var chunk: ChunkView = view.chunks.get("%d:%d" % [cx, cy])
+			if chunk == null:
+				continue
+			var at := (Vector2i(cx, cy) * TerrainData.CHUNK_SIZE - origin) / GROUND_STEP
+			var shown := Rect2i(Vector2i.ZERO, Vector2i.ONE * side).intersection(Rect2i(at, Vector2i.ONE * chunk_side))
+			image.blit_rect_mask(_ground_of(chunk), _circle_for(at, chunk_side), Rect2i(shown.position - at, shown.size), shown.position)
+	return image
+
+
+## The circle as the mask of a chunk whose first pixel is at [param at].
+func _circle_for(at: Vector2i, side: int) -> Image:
+	var mask := Image.create_empty(side, side, false, Image.FORMAT_RGBA8)
+	mask.blit_rect(_circle, Rect2i(at, Vector2i.ONE * side), Vector2i.ZERO)
+	return mask
+
+
+## The picture of a chunk, painted only the first time.
+func _ground_of(chunk: ChunkView) -> Image:
+	if _chunk_grounds.has(chunk):
+		return _chunk_grounds[chunk]
+	var loaded := view.chunks.values()
+	for old in _chunk_grounds.keys():
+		if not is_instance_valid(old) or old not in loaded:
+			_chunk_grounds.erase(old)
+	var side := TerrainData.CHUNK_SIZE / GROUND_STEP
+	var image := Image.create_empty(side, side, false, Image.FORMAT_RGBA8)
+	var colors := {}
+	for y in side:
+		for x in side:
+			var id := TerrainData.corner(chunk.corners, x * GROUND_STEP, y * GROUND_STEP)
+			if not colors.has(id):
+				colors[id] = TerrainData.color(id)
+			image.set_pixel(x, y, colors[id])
+	_chunk_grounds[chunk] = image
+	return image
