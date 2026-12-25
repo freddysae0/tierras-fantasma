@@ -17,7 +17,9 @@ struct PlayerEnteredWorld { ObjectGuid player; bool first_login; };     // 02
 struct PlayerLeavingWorld { ObjectGuid player; };                       // 02, before it is removed
 
 // --- Movement and world (21, 17, 22) --------------------------------------
-struct EntityMoved { ObjectGuid entity; Position from; Position to; };  // 21
+struct EntityMoved { ObjectGuid entity; Position from; Position to;      // 21
+    bool carried = false;  // pushed by something (IMovement::carry), not walking
+};
 struct ZoneChanged { ObjectGuid player; std::uint32_t old_zone; std::uint32_t new_zone; };  // 17
 struct RegionDiscovered { ObjectGuid player; std::uint32_t region_id; std::uint8_t region_level; };  // 17/22
 

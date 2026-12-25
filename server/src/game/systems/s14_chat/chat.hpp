@@ -86,6 +86,7 @@ public:
     void broadcast_system(std::string_view text, Faction faction = Faction::none) override;
     bool is_muted(const Player& player) const override;
     void send_defense(std::uint32_t zone_id, Faction faction, std::string_view text) override;
+    void creature_say(const Creature& creature, std::string_view name, std::string_view text, bool yell) override;
 
     // --- opcodes and events ---
     void handle_message(Session& session, Packet& packet);

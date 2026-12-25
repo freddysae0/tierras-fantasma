@@ -7,9 +7,9 @@
 //   passive: idle --attacked--> flee (until 6 s without a hit) --> idle, no threat
 //   idle and displaced: one that does not wander walks back to its place
 //
-// Movement is a straight line checked with ITerrain::is_walkable (the spec's
-// A* is for later) and goes through IVisibility::relocate, so 21 tells the
-// clients. Threat and the melee swings belong to 05 (ICombat).
+// Movement is a straight line while nothing is in the way, and otherwise the way
+// that pathfinder.hpp finds round it (R10). It goes through IVisibility::relocate,
+// so 21 tells the clients. Threat and the melee swings belong to 05 (ICombat).
 #include "game/systems/s08_creatures/creatures.hpp"
 
 #include "common/log.hpp"
@@ -121,7 +121,12 @@ CreaturesService::Step CreaturesService::step_towards(Creature& creature, float 
     next.y += dy / dist * advance;
     next.facing = facing_for(dx, dy);
     if (auto* terrain = world_.services().get<ITerrain>()) {
-        if (!terrain->is_walkable(next.map_id, next.x, next.y)) return Step::blocked;
+        if (!terrain->is_walkable(next.map_id, next.x, next.y)) {
+            // Whoever stands where it should not may still walk off that tile.
+            const bool same_tile = std::floor(next.x) == std::floor(creature.position.x) &&
+                                   std::floor(next.y) == std::floor(creature.position.y);
+            if (!same_tile) return Step::blocked;
+        }
         // One that ended a chase in the water can still walk out of it.
         if (keep_dry && !terrain->is_dry_land(next.map_id, next.x, next.y) &&
             terrain->is_dry_land(next.map_id, creature.position.x, creature.position.y)) {
@@ -136,9 +141,63 @@ CreaturesService::Step CreaturesService::step_towards(Creature& creature, float 
     return dist - advance <= stop + 0.001f ? Step::arrived : Step::moving;
 }
 
+// R10: straight if it can be; if not, by the way round. It looks again every
+// path_check_ms, or when the goal has moved: preys do not stand still.
+CreaturesService::Step CreaturesService::walk_to(Creature& creature, CreatureState& state, float x, float y, float speed,
+                                                 float dt, float stop) {
+    if (std::hypot(x - creature.position.x, y - creature.position.y) <= stop + 0.001f) {
+        state.path.clear();
+        return Step::arrived;
+    }
+    if (control_flags(creature) & kHeld) return Step::moving;
+    const auto* terrain = world_.services().get<ITerrain>();
+    if (!terrain) return step_towards(creature, x, y, speed, dt, stop);
+
+    const auto now = world_.now_ms();
+    if (now >= state.next_path_check_ms || std::hypot(x - state.path_goal.x, y - state.path_goal.y) > 1.0f) {
+        const auto map_id = creature.position.map_id;
+        const TileWalkableFn walkable = [terrain, map_id](int tile_x, int tile_y) {
+            return terrain->is_walkable(map_id, static_cast<float>(tile_x) + 0.5f, static_cast<float>(tile_y) + 0.5f);
+        };
+        const PathPoint from{creature.position.x, creature.position.y}, to{x, y};
+        state.next_path_check_ms = now + settings_.path_check_ms;
+        state.path_goal = to;
+        if (segment_clear(from, to, walkable)) {
+            state.path.clear();
+        } else {
+            std::vector<PathPoint> way;
+            const auto result = paths_.find(from, to, walkable, way);
+            metrics().increment("creatures.path_searches");
+            if (result == PathResult::found) {
+                state.path = std::move(way);
+                state.path_next = 0;
+            } else if (result == PathResult::none) {
+                metrics().increment("creatures.path_failures");
+                state.path.clear();
+                return Step::blocked;
+            } else {
+                // Its turn comes on another tick; meanwhile it goes on as it was going.
+                metrics().increment("creatures.path_deferred");
+                state.next_path_check_ms = now;
+                if (state.path.empty()) return Step::moving;
+            }
+        }
+    }
+    if (state.path.empty()) {
+        if (const auto step = step_towards(creature, x, y, speed, dt, stop); step != Step::blocked) return step;
+        state.next_path_check_ms = now;  // something is in the way after all
+        return Step::moving;
+    }
+    if (state.path_next >= state.path.size()) return Step::moving;  // as close as it gets, until it looks again
+    const auto& next = state.path[state.path_next];
+    if (step_towards(creature, next.x, next.y, speed, dt, 0.02f) != Step::moving) ++state.path_next;
+    return Step::moving;
+}
+
 // --------------------------------------------------------------- tick ---
 
 void CreaturesService::update_ai(Creature& creature, CreatureState& state, float dt) {
+    state.asleep = false;  // only the awake ones get here
     const std::uint32_t control = control_flags(creature);
     const bool helpless = (control & kHelpless) != 0;
     // Waiting to be free is not a lack of progress (R11), and a passive creature
@@ -149,7 +208,7 @@ void CreaturesService::update_ai(Creature& creature, CreatureState& state, float
             check_threat(creature, state);
             if (state.state != AiState::idle) return;  // it acts from the next tick on
             if (helpless) return;
-            if (is_asleep(creature, state) && !is_displaced(creature, state)) return;
+            if (!is_displaced(creature, state) && falls_asleep(creature, state)) return;
             check_aggro(creature, state);
             if (state.state == AiState::idle) update_idle(creature, state, dt);
             break;
@@ -165,21 +224,23 @@ void CreaturesService::update_ai(Creature& creature, CreatureState& state, float
 }
 
 // R25: with nobody around, idle creatures cost nothing (checked once a second).
-bool CreaturesService::is_asleep(Creature& creature, CreatureState& state) {
+// update() does not visit it again until something wakes it: a player close by
+// (wake_near_players), a blow, a fight.
+bool CreaturesService::falls_asleep(Creature& creature, CreatureState& state) {
     const auto now = world_.now_ms();
-    if (now >= state.next_sleep_check_ms) {
-        state.next_sleep_check_ms = now + settings_.sleep_check_ms;
-        auto* visibility = world_.services().get<IVisibility>();
-        state.asleep = visibility && visibility->players_near(creature.position, settings_.sleep_radius).empty();
-    }
-    if (!state.asleep) metrics().increment("creatures.awake_ticks");
+    state.asleep = false;
+    if (now < state.next_sleep_check_ms) return false;
+    state.next_sleep_check_ms = now + settings_.sleep_check_ms;
+    auto* visibility = world_.services().get<IVisibility>();
+    state.asleep = visibility && visibility->players_near(creature.position, settings_.sleep_radius).empty();
+    if (state.asleep) awake_.erase(creature.guid());
     return state.asleep;
 }
 
 // One that does not wander has a place of its own (an NPC at its post), and has
 // to be back there even if nobody is looking.
 bool CreaturesService::is_displaced(const Creature& creature, const CreatureState& state) const {
-    return state.movement != MovementType::wander && centre_distance(creature.position, state.home) > 0.05f;
+    return state.movement == MovementType::idle && !state.tmpl->stationary && centre_distance(creature.position, state.home) > 0.05f;
 }
 
 // Misses, taunts and harmless hostile spells add threat without a DamageDealt:
@@ -255,7 +316,8 @@ void CreaturesService::update_idle(Creature& creature, CreatureState& state, flo
         step_home(creature, state, state.tmpl->speed_run, dt);
         return;
     }
-    if (state.movement != MovementType::wander) return;
+    if (state.movement == MovementType::patrol) update_patrol(creature, state, dt);
+    if (state.movement != MovementType::wander || state.tmpl->stationary) return;
     const auto now = world_.now_ms();
     if (!state.wander_to) {
         if (now < state.next_wander_ms) return;
@@ -273,6 +335,26 @@ void CreaturesService::update_idle(Creature& creature, CreatureState& state, flo
     }
 }
 
+// Its round, from stop to stop. A fight breaks it off where it is, and it goes on afterwards.
+void CreaturesService::update_patrol(Creature& creature, CreatureState& state, float dt) {
+    if (!state.patrol || state.tmpl->stationary || world_.now_ms() < state.patrol_wait_until_ms) return;
+    const auto& stops = state.patrol->stops;
+    const auto& stop = stops[state.patrol_stop];
+    const auto step = walk_to(creature, state, stop.x, stop.y, state.tmpl->speed_walk, dt, 0.05f);
+    if (step == Step::moving) return;
+    // No way to this one: on to the next, without hurry.
+    state.patrol_wait_until_ms = world_.now_ms() + (step == Step::arrived ? stop.wait_ms : 1000);
+    if (stops.size() < 2) return;
+    if (state.patrol->loop) {
+        state.patrol_stop = (state.patrol_stop + 1) % stops.size();
+        return;
+    }
+    if (state.patrol_stop + 1 == stops.size()) state.patrol_back = true;
+    if (state.patrol_stop == 0) state.patrol_back = false;
+    if (state.patrol_back) --state.patrol_stop;
+    else ++state.patrol_stop;
+}
+
 // --------------------------------------------------------------- combat ---
 
 void CreaturesService::start_combat(Creature& creature, CreatureState& state, Entity& target, bool help) {
@@ -286,25 +368,40 @@ void CreaturesService::start_combat(Creature& creature, CreatureState& state, En
     state.attacking = false;
     state.ranged_failed = false;
     state.wander_to.reset();
+    state.path.clear();
+    state.next_path_check_ms = 0;
+    state.blocked_since_ms = 0;
+    if (state.movement == MovementType::patrol) state.home = creature.position;  // it comes back to its round here
+    awake_.insert(creature.guid());
+    ready_spells(state);
     if (auto* combat = world_.services().get<ICombat>()) combat->add_threat(creature, target, 0.0f);
     send_reaction(creature, AiReaction::AI_REACTION_AGGRO);
     metrics().increment("creatures.aggro");
+    if (state.tmpl->script) fights_.start(creature, state, *state.tmpl->script);
     if (help) call_for_help(creature, state, target);
 }
 
 // R12: same assist_group within assist_radius, and the whole pack.
 void CreaturesService::call_for_help(Creature& creature, CreatureState& state, Entity& target) {
+    std::vector<ObjectGuid> friends;
+    if (auto pack = packs_.find(state.pack); state.pack.pack_id != 0 && pack != packs_.end()) friends = pack->second;
+    auto* visibility = world_.services().get<IVisibility>();
+    if (visibility && state.tmpl->assist_group != 0) {
+        for (const Entity* entity : visibility->entities_near(creature.position, state.tmpl->assist_radius + 1.0f)) {
+            if (entity->guid().type() != GuidType::creature) continue;
+            const auto* other = state_of(static_cast<const Creature&>(*entity));
+            if (other && other->tmpl->assist_group == state.tmpl->assist_group &&
+                centre_distance(entity->position, creature.position) <= state.tmpl->assist_radius) {
+                friends.push_back(entity->guid());
+            }
+        }
+    }
     bool helped = false;
-    for (const auto guid : std::vector<ObjectGuid>(managed_.begin(), managed_.end())) {
+    for (const auto guid : friends) {
         if (guid == creature.guid()) continue;
         Creature* other = world_.find_creature(guid);
         auto* other_state = other ? state_of(*other) : nullptr;
         if (!other_state || other_state->state != AiState::idle) continue;
-        const bool same_pack = state.pack_id != 0 && other_state->pack_id == state.pack_id;
-        const bool same_group = state.tmpl->assist_group != 0 && other_state->tmpl->assist_group == state.tmpl->assist_group &&
-                                other->position.map_id == creature.position.map_id &&
-                                centre_distance(other->position, creature.position) <= state.tmpl->assist_radius;
-        if (!same_pack && !same_group) continue;
         start_combat(*other, *other_state, target, false);
         helped = true;
     }
@@ -320,6 +417,7 @@ void CreaturesService::on_damage(const DamageDealt& event) {
     auto* state = victim ? state_of(*victim) : nullptr;
     if (!state || state->state == AiState::dead || state->state == AiState::evade) return;
     state->last_progress_ms = now;
+    awake_.insert(victim->guid());
     if (state->state != AiState::idle) return;
     if (Entity* attacker = world_.find_entity(event.attacker)) attacked_by(*victim, *state, *attacker);
 }
@@ -337,7 +435,8 @@ void CreaturesService::attacked_by(Creature& creature, CreatureState& state, Ent
 void CreaturesService::update_combat(Creature& creature, CreatureState& state, float dt) {
     auto* combat = world_.services().get<ICombat>();
     ObjectGuid target_guid = combat ? combat->top_threat(creature) : ObjectGuid{};
-    if (target_guid.empty()) target_guid = state.target;
+    // Off the table in a scripted fight means out of the arena: nobody runs after it.
+    if (target_guid.empty() && !(combat && state.in_script)) target_guid = state.target;
     Entity* target = world_.find_entity(target_guid);
     const auto* prey = dynamic_cast<const Creature*>(target);  // of a guard (R20)
     if (!target || target->position.map_id != creature.position.map_id || !unit_alive(*target) || (prey && is_evading(*prey))) {
@@ -350,12 +449,23 @@ void CreaturesService::update_combat(Creature& creature, CreatureState& state, f
     if (state.target != target_guid) state.attacking = false;
     state.target = target_guid;
 
-    if (centre_distance(creature.position, state.combat_start) > state.tmpl->leash_radius) {
+    // A scripted fight ends when its arena is empty (boss_fights.cpp), not for
+    // running after somebody nor for a while without a blow.
+    const bool too_far = state.in_script
+                             ? centre_distance(creature.position, state.home) > state.tmpl->script->arena_radius + 3.0f
+                             : centre_distance(creature.position, state.combat_start) > state.tmpl->leash_radius;
+    if (too_far) {
         evade(creature, state, "LEASH_DISTANCE");
         return;
     }
-    if (world_.now_ms() - state.last_progress_ms > settings_.no_progress_ms) {
+    const bool called = state.in_script || !state.summoner.empty();
+    if (!called && world_.now_ms() - state.last_progress_ms > settings_.no_progress_ms) {
         evade(creature, state, "NO_PROGRESS");
+        return;
+    }
+    const auto* spells = world_.services().get<ISpells>();
+    if (spells && spells->is_casting(creature)) {  // it stands still until it is done
+        stop_swinging(creature, state);
         return;
     }
     if (state.tmpl->flee_health_pct > 0 && !state.fled_this_combat &&
@@ -363,22 +473,84 @@ void CreaturesService::update_combat(Creature& creature, CreatureState& state, f
         start_flee(creature, state, target_guid);
         return;
     }
+    if (cast_own_spell(creature, state)) {
+        if (state.state != AiState::combat) return;  // it was its last one
+        if (spells && spells->is_casting(creature)) stop_swinging(creature, state);
+        return;
+    }
+    if (state.tmpl->casts_from_afar) {
+        fight_from_afar(creature, state, *target, dt);
+        return;
+    }
 
     const bool ranged = state.tmpl->preferred_range > 0 && !state.ranged_failed;
     const float reach = ranged ? state.tmpl->preferred_range : settings_.melee_reach;
     if (distance(creature, *target) > reach) {
-        if (state.attacking && !ranged && combat) {
-            combat->stop_attack(creature);
-            state.attacking = false;
-        }
-        const float stop = reach * 0.9f + creature.radius + target->radius;
-        const auto step = step_towards(creature, target->position.x, target->position.y, state.tmpl->speed_run, dt, stop);
-        if (step == Step::blocked) evade(creature, state, "NO_PATH");
+        if (!ranged) stop_swinging(creature, state);
+        approach(creature, state, *target, reach, dt);
         return;
     }
+    state.blocked_since_ms = 0;
     if (!state.attacking && combat) {
         state.attacking = combat->start_attack(creature, *target, ranged);
         if (!state.attacking && ranged) state.ranged_failed = true;  // no ranged swing: close in
+    }
+}
+
+void CreaturesService::stop_swinging(Creature& creature, CreatureState& state) {
+    if (!state.attacking) return;
+    if (auto* combat = world_.services().get<ICombat>()) combat->stop_attack(creature);
+    state.attacking = false;
+}
+
+void CreaturesService::approach(Creature& creature, CreatureState& state, const Entity& target, float reach, float dt) {
+    if (state.tmpl->stationary) return;
+    if (state.phase && state.phase->movement != script::Movement::chase) {
+        if (state.phase->movement == script::Movement::home) {
+            walk_to(creature, state, state.home.x, state.home.y, state.tmpl->speed_run, dt, 0.05f);
+        }
+        return;
+    }
+    const float stop = reach * 0.9f + creature.radius + target.radius;
+    if (walk_to(creature, state, target.position.x, target.position.y, state.tmpl->speed_run, dt, stop) != Step::blocked) {
+        state.blocked_since_ms = 0;
+        return;
+    }
+    // Only a boss, and whoever it calls, waits for a while: the others give up.
+    const auto now = world_.now_ms();
+    if (state.blocked_since_ms == 0) state.blocked_since_ms = now;
+    const bool patient = state.in_script || !state.summoner.empty();
+    if (!patient || now - state.blocked_since_ms > settings_.no_progress_ms) evade(creature, state, "NO_PATH");
+}
+
+// Casters and archers (R10): at preferred_range and with their prey in sight.
+// Between spells they only swing at whoever is next to them.
+void CreaturesService::fight_from_afar(Creature& creature, CreatureState& state, Entity& target, float dt) {
+    const float gap = distance(creature, target);
+    if (gap > state.tmpl->preferred_range || !line_of_sight(creature.position, target.position)) {
+        stop_swinging(creature, state);
+        // Out of sight: closer, round the corner.
+        approach(creature, state, target, gap > state.tmpl->preferred_range ? state.tmpl->preferred_range : settings_.melee_reach, dt);
+        return;
+    }
+    state.blocked_since_ms = 0;
+    const bool may_walk = !state.tmpl->stationary && (!state.phase || state.phase->movement == script::Movement::chase);
+    if (state.tmpl->keep_distance && may_walk && gap < state.tmpl->preferred_range / 2.0f) {
+        const float dx = creature.position.x - target.position.x, dy = creature.position.y - target.position.y;
+        const float length = std::max(0.01f, std::hypot(dx, dy));
+        const float x = creature.position.x + dx / length * 2.0f, y = creature.position.y + dy / length * 2.0f;
+        const Position& tied_to = state.in_script ? state.home : state.combat_start;
+        const float rope = 0.8f * (state.in_script ? state.tmpl->script->arena_radius : state.tmpl->leash_radius);
+        if (std::hypot(x - tied_to.x, y - tied_to.y) < rope &&
+            step_towards(creature, x, y, state.tmpl->speed_run, dt, 0.0f) != Step::blocked) {
+            stop_swinging(creature, state);
+            return;
+        }
+    }
+    if (gap > settings_.melee_reach) {
+        stop_swinging(creature, state);
+    } else if (auto* combat = world_.services().get<ICombat>(); combat && !state.attacking) {
+        state.attacking = combat->start_attack(creature, target, false);
     }
 }
 
@@ -389,10 +561,8 @@ void CreaturesService::start_flee(Creature& creature, CreatureState& state, Obje
     state.flee_until_ms = world_.now_ms() + settings_.flee_ms;
     state.fled_this_combat = true;
     state.wander_to.reset();
-    if (state.attacking) {
-        if (auto* combat = world_.services().get<ICombat>()) combat->stop_attack(creature);
-        state.attacking = false;
-    }
+    awake_.insert(creature.guid());
+    stop_swinging(creature, state);
     send_reaction(creature, AiReaction::AI_REACTION_FLEE);
     metrics().increment("creatures.flee");
 }
@@ -425,6 +595,7 @@ void CreaturesService::update_flee(Creature& creature, CreatureState& state, flo
         dx /= length;
         dy /= length;
     }
+    if (state.tmpl->stationary) return;
     // Aim far away; a blocked step just leaves it in place this tick.
     step_towards(creature, creature.position.x + dx * 10.0f, creature.position.y + dy * 10.0f, state.tmpl->speed_run, dt, 0.0f);
 }
@@ -436,6 +607,11 @@ void CreaturesService::evade(Creature& creature, CreatureState& state, const cha
     state.state = AiState::evade;
     state.target = {};
     state.wander_to.reset();
+    state.path.clear();
+    state.next_path_check_ms = 0;
+    awake_.insert(creature.guid());
+    if (auto* spells = world_.services().get<ISpells>(); spells && spells->is_casting(creature)) spells->interrupt_cast(creature);
+    fights_.reset(creature.guid(), reason);
     if (auto* combat = world_.services().get<ICombat>()) {
         combat->stop_attack(creature);
         combat->clear_threat(creature);
@@ -447,9 +623,10 @@ void CreaturesService::evade(Creature& creature, CreatureState& state, const cha
     world_.events().publish(CreatureEvaded{creature.guid(), creature.entry});
 }
 
-// In a straight line; if it is blocked, it is put back.
-CreaturesService::Step CreaturesService::step_home(Creature& creature, const CreatureState& state, float speed, float dt) {
-    const auto step = step_towards(creature, state.home.x, state.home.y, speed, dt, 0.05f);
+// If there is no way, it is put back.
+CreaturesService::Step CreaturesService::step_home(Creature& creature, CreatureState& state, float speed, float dt) {
+    if (state.tmpl->stationary) return Step::arrived;
+    const auto step = walk_to(creature, state, state.home.x, state.home.y, speed, dt, 0.05f);
     if (step != Step::blocked) return step;
     if (auto* visibility = world_.services().get<IVisibility>()) {
         visibility->relocate(creature, state.home);

@@ -27,6 +27,8 @@ public:
     // Defense channel (R15): only the server writes it. Players of `faction`
     // in `zone_id` who did not leave the channel get it (needs IZones).
     virtual void send_defense(std::uint32_t /*zone_id*/, Faction /*faction*/, std::string_view /*text*/) {}
+    // A creature speaks (08): to every player that hears it, of any faction.
+    virtual void creature_say(const Creature& /*creature*/, std::string_view /*name*/, std::string_view /*text*/, bool /*yell*/) {}
 };
 
 }  // namespace tf
