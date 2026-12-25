@@ -27,7 +27,7 @@ Tres monedas reales de Castilla en torno a 1350:
 | **Cornado** | Cobre (vellón) | — | La moneda menuda de Castilla desde Sancho IV |
 
 - Se guarda como **un entero de 64 bits en cornados** (`characters.money`). Máximo: 999.999 doblas, 99 reales y 99 cornados (9.999.999.999 cornados).
-- La interfaz lo muestra como "3 d 45 r 12 c" con los iconos de cada moneda. Las dos facciones usan la misma moneda (las Siete Ciudades de los goblins la aceptan toda).
+- La interfaz lo muestra con la moneda dibujada detrás de cada número, nunca con letras: castillo en la dobla, corona en el real y cruz en el cornado, para distinguirlas también sin el color. Son caracteres de una fuente a color (`client/assets/font/Coins.ttf`, `tools/art/gen_font_coins.py`), así que van dentro de cualquier texto; el texto que las lleva se colorea con `UiKit.color_text`, no con `modulate`. Las dos facciones usan la misma moneda (las Siete Ciudades de los goblins la aceptan toda).
 
 ### Vendedores
 - Como WoW: lista por PNJ con existencias opcionales, compra, venta, **12 casillas de recompra** y reparación en armeros y herreros.

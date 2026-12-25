@@ -5,6 +5,8 @@ extends RefCounted
 
 const TOKENS_PATH := "res://ui/theme/tokens.json"
 const FONT_PATH := "res://assets/font/Baloo2.ttf"
+## The three coins, as characters that go inside any text (tools/art/gen_font_coins.py).
+const COINS_FONT_PATH := "res://assets/font/Coins.ttf"
 const TITLE_FONT_PATH := "res://assets/font/GrenzeGotisch.ttf"
 ## How bold each font is, and what is taken off over and under its lines: both
 ## come with a lot of air, for the accents of other scripts.
@@ -56,7 +58,7 @@ static func _font(path: String) -> Font:
 		font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): FONT_LOOK[path]["weight"]}
 		font.spacing_top = FONT_LOOK[path]["top"]
 		font.spacing_bottom = FONT_LOOK[path]["bottom"]
-		font.fallbacks = [_fallback(font, size("font" if path == FONT_PATH else "font_title"))]
+		font.fallbacks = [load(COINS_FONT_PATH), _fallback(font, size("font" if path == FONT_PATH else "font_title"))]
 		_fonts[path] = font
 	return _fonts[path]
 

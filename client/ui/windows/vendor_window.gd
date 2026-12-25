@@ -92,4 +92,4 @@ func _show_name(entry: int) -> void:
 	var t := inventory.template(entry)
 	for line in lines:
 		line[0].text = line[1].format({"name": t.get("name", "…")})
-		line[0].modulate = BagsWindow.quality_color(int(t.get("quality", 1)))
+		UiKit.color_text(line[0], BagsWindow.quality_color(int(t.get("quality", 1))))

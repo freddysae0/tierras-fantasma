@@ -72,11 +72,11 @@ func test_money_is_written_once_wherever_it_comes_from() -> void:
 	# Loot: the server sends the notice of the loot and the new balance.
 	session.receive(Opcodes.SMSG_MONEY_UPDATE, _income(21, Opcodes.MoneyReasonCode.MONEY_LOOT))
 	session.receive(Opcodes.SMSG_LOOT_MONEY_NOTIFY, {"amount": 21, "shared": 0})
-	assert_eq(_income_lines(), ["Recibes 21 c."])
+	assert_eq(_income_lines(), ["Recibes 21\ue002."])
 	session.receive(Opcodes.SMSG_MONEY_UPDATE, _income(30, Opcodes.MoneyReasonCode.MONEY_VENDOR_SELL))
 	session.receive(Opcodes.SMSG_MONEY_UPDATE, _income(150, Opcodes.MoneyReasonCode.MONEY_QUEST))
 	session.receive(Opcodes.SMSG_MONEY_UPDATE, _income(150, Opcodes.MoneyReasonCode.MONEY_QUEST))
-	assert_eq(_income_lines(), ["Recibes 21 c.", "Recibes 30 c.", "Recibes 1 p 50 c.", "Recibes 1 p 50 c."])
+	assert_eq(_income_lines(), ["Recibes 21\ue002.", "Recibes 30\ue002.", "Recibes 1\ue001 50\ue002.", "Recibes 1\ue001 50\ue002."])
 	var paid := _income(30, Opcodes.MoneyReasonCode.MONEY_VENDOR_BUY)
 	paid["delta_negative"] = 1
 	session.receive(Opcodes.SMSG_MONEY_UPDATE, paid)

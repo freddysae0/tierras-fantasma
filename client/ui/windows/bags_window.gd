@@ -48,7 +48,7 @@ func _ready() -> void:
 		_add_slot(_equipment, Vector2i(0, slot), "EQUIP_SLOT_%d" % slot)
 	for i in InventoryState.BACKPACK_SIZE:
 		_add_slot(_backpack, Vector2i(0, InventoryState.BACKPACK_START + i), "")
-	_money.modulate = UiTheme.color("gold")
+	UiKit.color_text(_money, UiTheme.color("gold"))
 	right.add_child(_money)
 
 
