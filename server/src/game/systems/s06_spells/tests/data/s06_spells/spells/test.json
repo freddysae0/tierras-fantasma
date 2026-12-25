@@ -1,5 +1,10 @@
 {
   "spells": [
+    {"spell_id": 161, "target_type": "SELF", "gcd_ms": 0, "category_id": 9, "category_cooldown_ms": 120000, "attributes": ["ITEM", "PHYSICAL"],
+     "effects": [{"type": "HEAL", "base_points": 1}]},
+    {"spell_id": 162, "target_type": "SELF", "gcd_ms": 0, "category_id": 9, "category_cooldown_ms": 120000, "attributes": ["ITEM", "PHYSICAL"],
+     "effects": [{"type": "HEAL", "base_points": 1}]},
+    {"spell_id": 163, "target_type": "SELF", "gcd_ms": 0, "cooldown_ms": 30000, "effects": [{"type": "HEAL", "base_points": 1}]},
     {"spell_id": 159, "target_type": "SELF", "gcd_ms": 0, "duration_ms": 60000, "exclusive_group": "elixir", "attributes": ["ITEM", "PHYSICAL"],
      "effects": [{"type": "APPLY_AURA", "aura": "MOD_STAT", "stat_mod": 7, "base_points": 150}]},
     {"spell_id": 160, "target_type": "SELF", "gcd_ms": 0, "duration_ms": 60000, "exclusive_group": "elixir", "attributes": ["ITEM", "PHYSICAL"],

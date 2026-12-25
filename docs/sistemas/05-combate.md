@@ -58,7 +58,7 @@ El movimiento es libre (decisión de 2026-12-08): las unidades tienen una **posi
 ### Tiempos
 18. **GCD:** 1,5 s por defecto; **1,0 s** para las habilidades de energía (pícaro, monje, druida en forma de lince). La celeridad reduce el GCD de 1,5 s hasta un mínimo de 1,0 s; no afecta al de 1,0 s. Cada habilidad puede declararse "fuera del GCD".
 19. **Cola de acciones:** si el cliente pide una habilidad en los últimos **400 ms** del GCD o de un lanzamiento, el servidor la guarda (una sola; la nueva sustituye a la anterior) y la lanza al terminar. Compensa la latencia sin dar ventaja (el servidor nunca la adelanta).
-20. **Enfriamientos:** por habilidad (`cooldown_ms`) y por categoría compartida (`category_cooldown_ms`). Los de más de 30 s se guardan al desconectar.
+20. **Enfriamientos:** por habilidad (`cooldown_ms`) y por categoría compartida (`category_cooldown_ms`). Los que duran más de 30 s se guardan al desconectar con la hora real a la que acaban: el tiempo fuera del juego también cuenta.
 21. **Lanzamiento:** las habilidades con tiempo de lanzamiento o canalizadas se cancelan si el lanzador **se mueve** (decisión 10 de la geometría). Un lanzamiento no se puede empezar en movimiento.
 22. **Retraso por daño (pushback):** cada golpe recibido durante un lanzamiento lo retrasa 0,5 s, como mucho 2 veces por lanzamiento. En una canalización, cada golpe le quita 0,5 s a lo que queda, como mucho 2 veces. Hay habilidades y talentos que lo evitan.
 23. **Interrupción:** las habilidades de interrumpir cortan el lanzamiento y **bloquean la escuela** de lo que se lanzaba durante 4 s (3 s contra jugadores en JcJ). El silencio (aura, 06) impide cualquier hechizo, pero no las habilidades físicas.

@@ -90,7 +90,7 @@ R17. El servidor envía al cliente de cada criatura visible su plantilla (una so
 R18. Los PNJ con oficio solo atienden a jugadores vivos, de su facción o neutrales, a 4 casillas o menos; la ventana se cierra si el jugador se aleja más de 6.
 R19. Cada población generada recibe los PNJ de `settlement_npc_rule` para su tipo y facción; toda aldea con posada tiene al menos posadero, vendedor de suministros y reparador.
 R20. Los guardias atacan a las criaturas hostiles y a los jugadores enemigos marcados para JcJ a 10 casillas o menos, piden ayuda a otros guardias a 8 casillas, evaden a 15 casillas y no dan experiencia ni botín.
-R21. Los PNJ civiles, guardias, bichos e invocaciones no dan experiencia (04, `NO_XP`) ni botín.
+R21. Los PNJ civiles, guardias, bichos e invocaciones no dan experiencia (04, `NO_XP`) ni botín. Lo que darían los que invoca un jefe está en la tabla del jefe (`tools/content/check.py` lo comprueba con los guiones).
 R22. El cadáver de una criatura desaparece a los 5 minutos, o a 1 minuto de quedar despojado sin nada que desollar.
 R23. En las regiones cuya Brecha controla el Sello, las reglas de aparición aplican los multiplicadores de densidad y de probabilidad de élite de `breach_spawn_modifier`; el cambio se aplica a las apariciones siguientes, no a las criaturas vivas.
 R24. El coste de la IA está acotado: como mucho una comprobación de radio de agresión cada 250 ms por criatura y un presupuesto de 2 ms de búsquedas de ruta por tic y mapa; lo que no cabe espera al tic siguiente.

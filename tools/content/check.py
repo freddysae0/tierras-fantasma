@@ -116,6 +116,11 @@ class Content:
         return {p["key"]: plans.get(p.get("plan"), set()) for p in places}
 
     @cached_property
+    def scripts(self):
+        """{name of the script: script}, those of the bosses."""
+        return {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in sorted((self.data / "s08_creatures/scripts").glob("*.json"))}
+
+    @cached_property
     def spawned(self):
         """Creatures that are somewhere in the world."""
         return {r["entry"] for r in self.spawns.get("fixed", [])} | {e["entry"] for r in self.spawns.get("rules", []) for e in r["entries"]}
@@ -302,6 +307,43 @@ def check_creatures(c):
                 out.append(f"{where}: hechizo {s['spell_id']} sin recarga")
         if c.sheets and t["sprite_key"].startswith("mob.") and f'"{t["sprite_key"]}"' not in c.sheets:
             out.append(f"{where}: no hay dibujo {t['sprite_key']}")
+    return out
+
+
+def summoned_by(script):
+    """Creatures that some action of the script calls, at any depth."""
+    if isinstance(script, list):
+        return {e for part in script for e in summoned_by(part)}
+    if not isinstance(script, dict):
+        return set()
+    own = {script["entry"]} if script.get("action") == "summon" else set()
+    return own.union(*(summoned_by(part) for part in script.values()))
+
+
+def check_summoned(c):
+    """Starting the fight again calls them again: with experience or loot they would be endless."""
+    out, callers = [], defaultdict(set)
+    for name in {t["script"] for t in c.creature_rows if t.get("script")} & set(c.scripts):
+        for entry in summoned_by(c.scripts[name]):
+            callers[entry].add(name)
+    for entry, names in sorted(callers.items()):
+        t = c.creatures.get(entry)
+        where = f"criatura {entry}: la invoca el guion {', '.join(sorted(names))}"
+        if not t:
+            out.append(f"{where} y no existe")
+            continue
+        missing = {"NO_XP", "NO_LOOT"} - set(t.get("flags_extra", []))
+        if missing:
+            out.append(f"{where} y le falta {' y '.join(sorted(missing))}")
+        if t.get("loot_id") or t.get("skinning_loot_id"):
+            out.append(f"{where} y tiene loot_id: su botín va en el jefe")
+        elif entry in c.loot:
+            out.append(f"{where}: la tabla de botín {entry} sobra")
+        if t.get("money_max"):
+            out.append(f"{where} y lleva monedas: van en el jefe")
+    for q in c.quests:
+        out += [f"misión {q['id']}: pide matar a {o['target']}, que solo sale al invocarla un guion"
+                for o in q.get("objectives", []) if o["type"] == "kill" and o["target"] in callers]
     return out
 
 
@@ -683,7 +725,7 @@ def quest_gaps(c):
     return out
 
 
-CHECKS = (check_duplicates, check_id_ranges, check_creatures, check_spawns, check_loot, check_vendors, check_professions, check_spells, check_item_effects, check_talents,
+CHECKS = (check_duplicates, check_id_ranges, check_creatures, check_summoned, check_spawns, check_loot, check_vendors, check_professions, check_spells, check_item_effects, check_talents,
           check_learning, check_item_texts, check_icons, check_quests, check_economy, check_creature_levels, check_equipment, check_affordable)
 
 

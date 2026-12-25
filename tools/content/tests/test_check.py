@@ -114,6 +114,24 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(spawn(["CRITTER", "NO_XP", "NO_LOOT"]), [])
         self.assertFinds(spawn([]), "solo hay animales pacíficos")
 
+    def test_what_a_boss_summons_gives_nothing(self):
+        boss = {"entry": 3000, "name": "Jefe", "level_min": 12, "level_max": 12, "sprite_key": "mob.x", "script": "jefe"}
+        summon = {"action": "summon", "entry": 3001, "group": "ratas"}
+        script = {"phases": [{"timers": [{"at_ms": 1, "actions": [summon]}]}]}
+        quiet = {"flags_extra": ["NO_XP", "NO_LOOT"]}
+
+        def one(rat, scripts={"jefe": script}, quests=(), loot=()):
+            rows = [boss, {"entry": 3001, "name": "Rata", "level_min": 12, "level_max": 12, "sprite_key": "mob.x", **rat}]
+            return check.check_summoned(content(creature_rows=rows, scripts=scripts, quests=list(quests), loot_rows=list(loot)))
+        self.assertEqual(one(quiet), [])
+        self.assertFinds(one({}), "la invoca el guion jefe")
+        self.assertFinds(one({"flags_extra": ["NO_XP"]}), "NO_LOOT")
+        self.assertFinds(one({**quiet, "loot_id": 3001}), "loot_id")
+        self.assertFinds(one({**quiet, "money_max": 5}), "monedas")
+        self.assertFinds(one(quiet, loot=[{"loot_id": 3001, "source": "CREATURE", "entries": []}]), "tabla de botín 3001")
+        self.assertFinds(one(quiet, quests=[{"id": 22001, "objectives": [{"type": "kill", "target": 3001, "count": 1}]}]), "misión 22001")
+        self.assertEqual(one({}, scripts={"otro": script}), [])  # nobody uses that script
+
     def test_what_an_item_does_is_an_instant_spell_of_item(self):
         def one(**change):
             spell = {"spell_id": 100, "attributes": ["ITEM"], "effects": [{"type": "HEAL"}], **change}

@@ -97,6 +97,12 @@ struct UseWorld {
             b.write_u8(0);
         });
     }
+    int saved_count(std::uint64_t guid) {
+        auto row = tw.characters_db().prepare("SELECT COALESCE(SUM(count), 0) FROM character_inventory WHERE item_guid = ?1");
+        row.bind(1, static_cast<std::int64_t>(guid));
+        row.step();
+        return static_cast<int>(row.column_int(0));
+    }
     void wound() { stats().set_health(*player, 1); }
 };
 
@@ -328,4 +334,36 @@ TF_TEST(use_item_every_effect_of_the_catalog_can_be_cast) {
         TF_CHECK(!w.spells().try_cast(*w.player, info->use_effect_id, {}));
     }
     TF_CHECK(usable >= 40);
+}
+
+// The character is saved right after: a crash cannot give back what was spent.
+TF_TEST(use_item_saves_the_character_after_spending) {
+    UseWorld w;
+    const Slot potion = w.give(kHealing, 3), bread = w.give(kBread, 1);
+    w.tw.world().characters().save(*w.player);
+    TF_CHECK_EQ(w.saved_count(potion.guid), 3);
+    TF_CHECK_EQ(int(w.use(potion).result), int(code(UseItemResult::USE_ITEM_OK)));
+    TF_CHECK_EQ(int(w.use(bread).result), int(code(UseItemResult::USE_ITEM_OK)));
+    w.tw.tick();
+    TF_CHECK_EQ(w.saved_count(potion.guid), 2);
+    TF_CHECK_EQ(w.saved_count(bread.guid), 0);
+}
+
+// The server dies after spending the last unit and before saving: the bags in the
+// database still have it. It does not come back, not even as something useless.
+TF_TEST(use_item_spent_before_a_crash_is_not_in_the_bags) {
+    UseWorld w;
+    const Slot potion = w.give(kHealing, 1), bread = w.give(kBread, 2);
+    w.tw.world().characters().save(*w.player);
+    TF_CHECK(w.items().use_charge(*w.player, potion.guid));
+
+    Player copy(w.player->guid());
+    w.tw.world().characters().load(copy.guid(), [&](bool ok, std::vector<CharacterPart::Apply> applies) {
+        TF_CHECK(ok);
+        for (auto& apply : applies) apply(copy);
+    });
+    TF_CHECK_EQ(w.bags().stored_item_guid(copy, potion.container, potion.slot), 0u);
+    TF_CHECK_EQ(w.bags().count_item(copy, kHealing), 0u);
+    TF_CHECK_EQ(w.bags().count_item(copy, kBread), 2u);
+    TF_CHECK(w.items().instance(copy, bread.guid) != nullptr);
 }

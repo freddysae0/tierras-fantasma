@@ -72,6 +72,13 @@ void Spells::send_spellbook(Player& player) {
         for (const auto& [id, ready] : cast->cooldowns) {
             if (ready > now) cooldowns.emplace_back(id, static_cast<std::uint32_t>(ready - now));
         }
+        // A shared one is sent as that of each of its spells.
+        for (const auto& [category, ready] : cast->category_cooldowns) {
+            if (ready <= now) continue;
+            for (const auto& [id, spell] : book_.all()) {
+                if (spell.category_id == category) cooldowns.emplace_back(id, static_cast<std::uint32_t>(ready - now));
+            }
+        }
     }
     ByteBuffer b;
     b.write_u8(static_cast<std::uint8_t>(std::min<std::size_t>(ids.size(), 255)));
