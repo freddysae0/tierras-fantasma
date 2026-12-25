@@ -1,0 +1,16 @@
+{
+  "notes": "Objetos de las misiones de las capitales (6900-6999).",
+  "items": [
+    {"entry": 6900, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 8, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "flags": ["no_sell"], "icon_key": "icon.parchment@ink"},
+    {"entry": 6901, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 9, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "flags": ["no_sell"], "icon_key": "icon.quest_item@relic"},
+    {"entry": 6912, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 8, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "flags": ["no_sell"], "icon_key": "icon.ore@silver"},
+    {"entry": 6913, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 11, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "flags": ["no_sell"], "icon_key": "icon.quest_item@relic"},
+    {"entry": 6924, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 10, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "flags": ["no_sell"], "icon_key": "icon.field@amber"},
+    {"entry": 6936, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 10, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "flags": ["no_sell"], "icon_key": "icon.gear@gears"},
+    {"entry": 6948, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 9, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "flags": ["no_sell"], "icon_key": "icon.quest_item@relic"},
+    {"entry": 6960, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 8, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "flags": ["no_sell"], "icon_key": "icon.axe@iron"},
+    {"entry": 6972, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 10, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "flags": ["no_sell"], "icon_key": "icon.parchment@ink"},
+    {"entry": 6984, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 8, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "flags": ["no_sell"], "icon_key": "icon.quest_item@tooth"},
+    {"entry": 6985, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 11, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "flags": ["no_sell"], "icon_key": "icon.oil_seal@normal"}
+  ]
+}

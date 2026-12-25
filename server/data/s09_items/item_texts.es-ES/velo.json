@@ -1,0 +1,276 @@
+{
+  "items": {
+    "6360": {
+      "name": "Pliego del Juramento",
+      "description": "Huele a arenque. La letra pequeña es de Nicasio."
+    },
+    "6361": {
+      "name": "Sello de lacre tragado",
+      "description": "Da fe de todo por donde ha pasado."
+    },
+    "6362": {
+      "name": "Dibujo mojado",
+      "description": "No se seca ni al sol. El trazo es de una niña."
+    },
+    "6363": {
+      "name": "Cantimplora del pozo",
+      "description": "Agua del Juramento. Sabe a hierro y a cuatro bocas."
+    },
+    "6364": {
+      "name": "Escritura en blanco",
+      "description": "Vende un pozo. Falta el comprador. El testigo ya ha firmado."
+    },
+    "6365": {
+      "name": "Bolsa de Bernal",
+      "description": "Pesa demasiado para ser de un hombre honrado, y demasiado poco para ser de uno listo."
+    },
+    "6366": {
+      "name": "Grillete desenterrado",
+      "description": "Alguien le ha limado el número. Con los dientes."
+    },
+    "6367": {
+      "name": "Silbato de capataz",
+      "description": "Tres notas. Morg no quiere oírlas."
+    },
+    "6368": {
+      "name": "Trasto del fondo",
+      "description": "Se cayó a un pozo. O alguien lo subía."
+    },
+    "6369": {
+      "name": "Página del cuaderno de a bordo",
+      "description": "La tinta aguanta el agua. El papel, casi."
+    },
+    "6370": {
+      "name": "Trozo de remo marcado",
+      "description": "Lleva un número a fuego y muchas manos encima."
+    },
+    "6390": {
+      "name": "Chapa de remero",
+      "description": "Un número y un agujero para el clavo. Ningún nombre."
+    },
+    "6391": {
+      "name": "Tambor del Cómitre",
+      "description": "El parche está gastado siempre en el mismo sitio."
+    },
+    "6392": {
+      "name": "Barro que sangra",
+      "description": "Está tibio. Si aprietas, aprieta."
+    },
+    "6393": {
+      "name": "Tendón de rata de galera",
+      "description": "Se estira tres palmos antes de quejarse."
+    },
+    "6394": {
+      "name": "Recibo de remeros",
+      "description": "«Recibidos cuarenta, sanos. Se devuelven tres.»"
+    },
+    "6395": {
+      "name": "Sanguijuela de la casa",
+      "description": "Lleva un lacito. Quirce las quiere de verdad."
+    },
+    "6396": {
+      "name": "Badajo de la Ermita",
+      "description": "Está mordido por la punta."
+    },
+    "6397": {
+      "name": "Cuerda de campana",
+      "description": "Trenzada con lo que quedaba de un hábito."
+    },
+    "6398": {
+      "name": "Taza boca abajo",
+      "description": "Dentro hay alguien suspirando. No la levantes todavía."
+    },
+    "6399": {
+      "name": "Taza con una voz dentro",
+      "description": "Si la acercas al oído, carraspea."
+    },
+    "6400": {
+      "name": "Rana sin sombra",
+      "description": "Todo lo demás lo tiene. Lo han comprobado."
+    },
+    "6401": {
+      "name": "Barrilito de aceite de ensanchar",
+      "description": "Medio lleno. O medio culpable."
+    },
+    "6402": {
+      "name": "Carta sin remitente",
+      "description": "Doblada en catorce partes."
+    },
+    "6420": {
+      "name": "Tubo de mapas",
+      "description": "Dentro hay una isla que Cornado se inventó un jueves."
+    },
+    "6421": {
+      "name": "Pagaré ajeno",
+      "description": "Debes doce reales a alguien que no conoces. Él a ti tampoco."
+    },
+    "6422": {
+      "name": "Lote cuarenta y siete",
+      "description": "Una lista de islas, con fechas. La última columna son personas."
+    },
+    "6423": {
+      "name": "Mapa con un hueco",
+      "description": "En el hueco, con letra de Cornado: «Perdón»."
+    },
+    "6424": {
+      "name": "Recuerdo de una boda",
+      "description": "Un frasco. Huele a pan y a lluvia."
+    },
+    "6425": {
+      "name": "Frasco sin abrir",
+      "description": "Una boda, y otra cosa que Tobías no quiso guardar."
+    },
+    "6426": {
+      "name": "Pesa hueca",
+      "description": "Marca una libra. Pesa lo que un suspiro."
+    },
+    "6427": {
+      "name": "Botón de Blasco",
+      "description": "Vale lo que quiera quien lo quiera."
+    },
+    "6428": {
+      "name": "Tablilla con nombre",
+      "description": "La letra es de Runolf: grande, para leerla desde lejos."
+    },
+    "6450": {
+      "name": "Esquirla con nombre",
+      "description": "Es de la planta de un pie. Pone «Haldis, la del puente»."
+    },
+    "6451": {
+      "name": "Musgo que recuerda",
+      "description": "Si lo aprietas junto al oído, alguien llama a cenar."
+    },
+    "6452": {
+      "name": "Seda de araña de musgo",
+      "description": "Hildur dice que abriga. Las arañas no opinan."
+    },
+    "6453": {
+      "name": "Pan de Hildur",
+      "description": "Pesa como Hakon."
+    },
+    "6454": {
+      "name": "Hacha requisada",
+      "description": "Tiene resina en el filo. Y un poco de vergüenza."
+    },
+    "6455": {
+      "name": "Guijarro de Stein",
+      "description": "Lo tuvo en la mano trescientos años. Es para Hildur."
+    },
+    "6456": {
+      "name": "Teja con un sello borrado",
+      "description": "La mandó alguien que cobraba, y le mandaron de vuelta a alguien que raspaba."
+    },
+    "6480": {
+      "name": "Recibo sin nombre",
+      "description": "«Recibido lo de siempre.» No dice de quién ni para quién."
+    },
+    "6481": {
+      "name": "Moneda marcada",
+      "description": "Primitiva le ha hecho una muesca. Y otra, por si acaso."
+    },
+    "6482": {
+      "name": "Tinta que no se va",
+      "description": "Mancha los dedos, la mesa y dos días de la semana."
+    },
+    "6483": {
+      "name": "Forro cosido a mano",
+      "description": "Dentro, con hilo rojo: «Andrés. Abrígate»."
+    },
+    "6484": {
+      "name": "Carta de Primitiva a Skarne",
+      "description": "Tres líneas y una suma."
+    },
+    "6485": {
+      "name": "Carta del alcalde al tesorero",
+      "description": "Baldo se escribe a sí mismo, de usted."
+    },
+    "6486": {
+      "name": "Botón de recaudador",
+      "description": "De latón. Tiene un siete por delante y nada por detrás."
+    },
+    "6487": {
+      "name": "Padrón de las Seis",
+      "description": "Todos los vecinos, por calles. Hay calles enteras en blanco."
+    },
+    "6488": {
+      "name": "Semilla con color",
+      "description": "Por aquí ya casi no quedan. Es roja. Mucho."
+    },
+    "6510": {
+      "name": "Ascua dormida",
+      "description": "Late muy despacio. Cada hora, un poco más despacio."
+    },
+    "6511": {
+      "name": "Contrato de brazos",
+      "description": "«Fuego de por vida.» No dice de la vida de quién."
+    },
+    "6512": {
+      "name": "Cuentas de Quincio Retorta",
+      "description": "Una hoja de números de gnomo. La última cifra tiene un borrón de lágrima o de sopa."
+    },
+    "6513": {
+      "name": "Piel blanca",
+      "description": "Todavía conserva el calor. No mucho."
+    },
+    "6514": {
+      "name": "Contrato de Brand",
+      "description": "La firma tiembla. Será por el frío."
+    },
+    "6515": {
+      "name": "Pellejo de lobo de ceniza",
+      "description": "Se sacude solo y pone perdido el suelo."
+    },
+    "6516": {
+      "name": "El brazo de Kettil",
+      "description": "Te saluda. Con educación."
+    },
+    "6517": {
+      "name": "Cuchara de plata",
+      "description": "Tiene el escudo de un señor que ya no come."
+    },
+    "6518": {
+      "name": "Anexo olvidado",
+      "description": "Letra diminuta. Alguien confiaba en que nadie lo leyera."
+    },
+    "6519": {
+      "name": "Dibujo de una mujer sin cara",
+      "description": "Sostiene algo muy grande por encima de la cabeza."
+    },
+    "6540": {
+      "name": "Papel de escorpión",
+      "description": "Desplegado es una hoja en blanco. Tiene dobleces y mal genio."
+    },
+    "6541": {
+      "name": "Trozo de carta",
+      "description": "Letra redonda, con prisa. Huele a sal."
+    },
+    "6542": {
+      "name": "Carta sin final",
+      "description": "Seis trozos, pegados con miga de pan. Empieza por «Blanca»."
+    },
+    "6543": {
+      "name": "Sombra doblada",
+      "description": "No pesa. Da frío llevarla en el bolsillo."
+    },
+    "6544": {
+      "name": "Trozo de martes",
+      "description": "Es martes mientras lo toques. Por la tarde, sobre las cinco."
+    },
+    "6545": {
+      "name": "Pomo de una puerta",
+      "description": "Gira solo a la hora de cenar."
+    },
+    "6546": {
+      "name": "Letra de latón",
+      "description": "Una de las cuatro que faltan."
+    },
+    "6547": {
+      "name": "Estaca de Almudena",
+      "description": "Tiene una cinta roja y la fecha de hoy."
+    },
+    "6548": {
+      "name": "Odre recuperado",
+      "description": "Lleno. Aquí eso es una fortuna."
+    }
+  }
+}

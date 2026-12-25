@@ -266,7 +266,7 @@ def check_id_ranges(c):
         if zone and 2000 <= s["entry"] <= 2999 and not base_entry(zone) <= s["entry"] < base_entry(zone) + 20:
             out.append(f"aparición de {s['entry']}: no es del rango de la zona {s['zone']}")
     for q in c.quests:
-        if q["id"] >= 10000 and not (10100 <= q["id"] < 10900 or 20000 <= q["id"] < 25000 or 30100 <= q["id"] < 30900):
+        if q["id"] >= 10000 and not (10100 <= q["id"] < 10900 or 11100 <= q["id"] < 11900 or 20000 <= q["id"] < 25000 or 30100 <= q["id"] < 30900):
             out.append(f"misión {q['id']}: fuera de los rangos del contrato")
     return out
 
@@ -481,6 +481,8 @@ def check_quests(c):
                 out.append(f"{where}: criatura {o['target']} no existe")
             elif o["type"] in ("kill", "talk") and c.spawned and o["target"] not in c.spawned and not 3100 <= o["target"] < 3900:
                 out.append(f"{where}: la criatura {o['target']} no está en el mundo")
+            if o["type"] == "talk" and o["target"] in c.creatures and "QUEST_GIVER" not in c.creatures[o["target"]].get("npc_flags", []):
+                out.append(f"{where}: con {o['target']} no se puede hablar de misiones (le falta QUEST_GIVER)")
             if o["type"] == "explore" and c.marks and o.get("place") and o["place"] not in c.marks:
                 out.append(f"{where}: el lugar {o['place']} no existe")
             if o["type"] == "collect" and o["target"] not in c.items:
