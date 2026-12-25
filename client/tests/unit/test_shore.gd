@@ -7,7 +7,6 @@ const MIDDLE := 10  # the corner where the shore passes
 const SOLE := 4  # half the width of the feet, in pixels
 
 var world: WorldView
-var _images := {}  # sheet key -> Image
 
 
 func before_each() -> void:
@@ -50,28 +49,29 @@ func _dip(e: EntityView, tiles: Vector2) -> void:
 	world._put_in_water()
 
 
-## Whether the pixel drawn there is water: blue, or the same as in the water sheet.
+## The mix of the corners is what the shader starts from; its edge can go up to
+## SHORE_MARGIN further on either side (test_cartoon_ground.gd). In between, the
+## pixel may be anything.
 func _is_water_pixel(pixel: Vector2i) -> bool:
-	var tile := pixel / 32
-	var corners: PackedByteArray = world.chunks["0:0"].corners
-	var resolved := TerrainData.resolve(TerrainData.corner(corners, tile.x, tile.y), TerrainData.corner(corners, tile.x + 1, tile.y),
-		TerrainData.corner(corners, tile.x, tile.y + 1), TerrainData.corner(corners, tile.x + 1, tile.y + 1))
-	var key := TerrainArt.key_of(resolved)
-	if not _images.has(key):
-		var sheet: Variant = world.terrain_art.sheet_for(resolved)[0]
-		_images[key] = sheet if sheet is Image else sheet.get_image()
-	var c: Color = _images[key].get_pixel(pixel.x % 128, pixel.y % 128)
-	return c.b > c.r + 0.1 and c.b >= c.g - 0.04
+	return world.water_at((Vector2(pixel) + Vector2(0.5, 0.5)) / 32.0) > 0.5 + CartoonGround.SHORE_MARGIN
+
+
+func _is_land_pixel(pixel: Vector2i) -> bool:
+	return world.water_at((Vector2(pixel) + Vector2(0.5, 0.5)) / 32.0) < 0.5 - CartoonGround.SHORE_MARGIN
 
 
 ## 1: all water under the feet; 0: all land; -1: some of each.
 func _ground(tiles: Vector2) -> int:
 	var at := Vector2i(tiles * 32.0)
 	var wet := 0
+	var dry := 0
+	var all := 0
 	for x in range(-SOLE, SOLE + 1):
 		for y in [-2, 0, 2]:
+			all += 1
 			wet += int(_is_water_pixel(at + Vector2i(x, y)))
-	return 1 if wet == (SOLE * 2 + 1) * 3 else (0 if wet == 0 else -1)
+			dry += int(_is_land_pixel(at + Vector2i(x, y)))
+	return 1 if wet == all else (0 if dry == all else -1)
 
 
 func _looks_in_water(e: EntityView) -> bool:
@@ -82,7 +82,7 @@ func test_the_feet_agree_with_the_drawing() -> void:
 	var person := _entity(Opcodes.ObjectType.OBJECT_PLAYER)
 	var wrong := []
 	var checked := [0, 0]
-	for land in ["grass", "sand", "dirt"]:  # two drawn transitions and one composed
+	for land in ["grass", "sand", "dirt"]:
 		for side: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT, Vector2(1, 1), Vector2(-1, 1)]:
 			_coast(_id(land), side)
 			for x in range(8 * 32, 12 * 32, 5):

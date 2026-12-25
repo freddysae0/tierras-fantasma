@@ -88,7 +88,7 @@ func add_chunk(fields: Dictionary) -> void:
 		_build_queue.erase(chunks[key])
 		chunks[key].free_with_objects()
 	var view := ChunkView.new()
-	view.setup(fields, terrain_art, entities)
+	view.setup(fields, terrain_art, entities, shadows)
 	terrain_root.add_child(view)
 	chunks[key] = view
 	_build_queue.append(view)

@@ -1,0 +1,32 @@
+{
+ "notes": "Cómo se dibuja la naturaleza y los nodos de recolección (client/cartoon/scenery_puppet.gd). La clave es el code de world_objects.json o el id de arte del nodo (NodeSprite). shape: la función que lo dibuja. size: ancho y alto en píxeles del mundo (32 = una casilla). wind: píxeles que se mece algo de 100 de alto; lo bajo se mece mucho menos, por eso lleva más. bloom, en las hierbas: cómo son sus flores (daisy, spike, umbel, berries, bell o cluster).",
+ "scenery": {
+  "tree_oak": {"shape": "round_tree", "size": [86, 112], "wind": 3.0, "bark": "8a5a3c", "leaf": "5fb04a", "dark": "3f8a47", "light": "86cf5a"},
+  "tree_pine": {"shape": "pine", "size": [60, 122], "wind": 2.6, "bark": "7a4f38", "leaf": "3f9468", "dark": "2f7a5c", "light": "62b57c"},
+  "tree_dead": {"shape": "dead_tree", "size": [64, 92], "wind": 0.8, "bark": "8d7a78", "dark": "5a4b58"},
+  "tree_birch": {"shape": "birch", "size": [58, 116], "wind": 4.0, "bark": "f3efe8", "marks": "4a4152", "leaf": "a9d24a", "dark": "7fb544", "light": "cfe86c"},
+  "bush": {"shape": "bush", "size": [48, 34], "wind": 14.0, "leaf": "58ab4c", "dark": "3d8a48", "light": "83cc5c", "berry": "f0506a"},
+  "rock_small": {"shape": "small_rock", "size": [32, 18], "color": "aaa6b6", "light": "c9c6d4", "dark": "7d788e"},
+  "rock_large": {"shape": "large_rock", "size": [66, 46], "color": "a19dae", "light": "c4c1d0", "dark": "777189", "moss": "7fb958"},
+  "reeds": {"shape": "reeds", "size": [36, 48], "wind": 14.0, "leaf": "8fb54a", "dark": "6a9443", "head": "8a5236"},
+  "cactus_scrub": {"shape": "cactus", "size": [44, 34], "color": "6fb56a", "dark": "4a9160", "light": "96d07c", "flower": "ff6f9c"},
+  "node.ore_copper": {"shape": "ore", "size": [54, 38], "color": "8f8798", "light": "aea7b6", "dark": "675f76", "ore": "ee8344"},
+  "node.ore_tin": {"shape": "ore", "size": [54, 38], "color": "857f92", "light": "a49eb1", "dark": "5f5872", "ore": "dfe9f0"},
+  "node.ore_iron": {"shape": "ore", "size": [54, 38], "color": "8b8491", "light": "a9a3b0", "dark": "625a6f", "ore": "b5533c"},
+  "node.ore_silver": {"shape": "ore", "size": [54, 38], "color": "6f6a82", "light": "8f8aa2", "dark": "4d4864", "ore": "f4f8ff"},
+  "node.ore_coal": {"shape": "ore", "size": [54, 38], "color": "9b96a2", "light": "b8b3bf", "dark": "6f6980", "ore": "2f2b3d"},
+  "node.stone": {"shape": "stone_blocks", "size": [54, 34], "color": "bdb8c4", "light": "dcd8e2", "dark": "8b859b"},
+  "node.herb_rue": {"shape": "herb", "size": [34, 34], "wind": 14.0, "leaf": "6aa98c", "dark": "478a78", "flower": "ffe14d", "heart": "c9a52a", "bloom": "cluster"},
+  "node.herb_sage": {"shape": "herb", "size": [34, 36], "wind": 14.0, "leaf": "9dc28c", "dark": "6f9c74", "flower": "9a6fe0", "heart": "c9a8ff", "bloom": "spike"},
+  "node.herb_yarrow": {"shape": "herb", "size": [34, 38], "wind": 14.0, "leaf": "7fb55c", "dark": "55904f", "flower": "ffffff", "heart": "ffe9a8", "bloom": "umbel"},
+  "node.herb_marigold": {"shape": "herb", "size": [34, 34], "wind": 14.0, "leaf": "6cb04e", "dark": "4a8d48", "flower": "ff9b26", "heart": "b3541e", "bloom": "daisy"},
+  "node.herb_belladonna": {"shape": "herb", "size": [34, 34], "wind": 14.0, "leaf": "4f9a55", "dark": "36764c", "flower": "3a2a5e", "heart": "8a78c8", "bloom": "berries"},
+  "node.herb_henbane": {"shape": "herb", "size": [34, 36], "wind": 14.0, "leaf": "93ad5e", "dark": "6a8a4c", "flower": "f7edc0", "heart": "7a3a78", "bloom": "daisy"},
+  "node.herb_mandrake": {"shape": "mandrake", "size": [40, 30], "wind": 10.0, "leaf": "5fa84e", "dark": "3f8549", "root": "d9ab77", "flower": "b07ae6", "heart": "ffe14d"},
+  "node.herb_vervain": {"shape": "herb", "size": [34, 38], "wind": 14.0, "leaf": "63a566", "dark": "438253", "flower": "e06fc8", "heart": "ffc2ee", "bloom": "spike"},
+  "node.herb_wormwood": {"shape": "herb", "size": [34, 36], "wind": 14.0, "leaf": "b9cdbd", "dark": "8aa598", "flower": "f2dc5a", "heart": "fff3a8", "bloom": "bell"},
+  "node.cotton": {"shape": "cotton", "size": [38, 38], "wind": 12.0, "leaf": "7aa852", "dark": "8a6a44", "flower": "ffffff"},
+  "node.mushroom_ring": {"shape": "mushrooms", "size": [52, 32], "color": "e8475a", "light": "ffffff", "stem": "f6e6d0"},
+  "node.gem_cluster": {"shape": "gems", "size": [48, 44], "color": "a562f0", "light": "e3c4ff", "dark": "7238bd", "rock": "8f8798"}
+ }
+}

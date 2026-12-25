@@ -206,7 +206,7 @@ func _refresh_shadow() -> void:
 
 ## What is drawn of it.
 func puppet() -> Puppet:
-	return _preview.get("puppet") as Puppet if _preview is NodeSprite else _preview as Puppet
+	return (_preview as NodeSprite).puppet if _preview is NodeSprite else _preview as Puppet
 
 
 ## Whether this unit wants its name on screen (the world hides the ones that
