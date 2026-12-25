@@ -38,6 +38,11 @@ public:
     // it for the durability loss on death. Default body so existing fakes keep
     // compiling: 10 must override it.
     virtual std::uint64_t equipped_item_guid(const Player& /*player*/, std::uint8_t /*slot*/) const { return 0; }
+    // Using an item: what lies in a slot of the backpack or a bag (its instance
+    // guid; 0 = nothing, or something worn), and taking one unit of it out.
+    // take_one tells the client and publishes ItemRemoved; false if it is not there.
+    virtual std::uint64_t stored_item_guid(const Player& /*player*/, std::uint8_t /*container*/, std::uint8_t /*slot*/) const { return 0; }
+    virtual bool take_one(Player& /*player*/, std::uint64_t /*item_guid*/) { return false; }
 };
 
 }  // namespace tf

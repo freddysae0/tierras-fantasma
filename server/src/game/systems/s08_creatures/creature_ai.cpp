@@ -25,6 +25,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <numbers>
 
 namespace tf::s08 {
@@ -260,6 +261,26 @@ void CreaturesService::check_threat(Creature& creature, CreatureState& state) {
     }
 }
 
+// R27: how close it has to be to notice someone hidden.
+float CreaturesService::sight_of_hidden(const Creature& creature, const Entity& candidate) const {
+    const auto* spells = world_.services().get<ISpells>();
+    const auto* player = dynamic_cast<const Player*>(&candidate);
+    const std::uint32_t flags = spells && player ? spells->control_flags(candidate) : 0;
+    if (flags & ISpells::control_invisible) return -1.0f;
+    if (!(flags & ISpells::control_stealthed)) return std::numeric_limits<float>::max();
+    const float dx = candidate.position.x - creature.position.x, dy = candidate.position.y - creature.position.y;
+    bool in_front = false;  // the quarter it looks at
+    switch (creature.position.facing) {
+        case Facing::south: in_front = dy >= std::abs(dx); break;
+        case Facing::north: in_front = -dy >= std::abs(dx); break;
+        case Facing::east: in_front = dx >= std::abs(dy); break;
+        case Facing::west: in_front = -dx >= std::abs(dy); break;
+    }
+    if (!in_front) return settings_.stealth_behind;
+    const float levels = static_cast<float>(creature.level) - static_cast<float>(player->level);
+    return std::clamp(settings_.stealth_front + levels * settings_.stealth_per_level, settings_.stealth_front_min, settings_.stealth_front_max);
+}
+
 // R9 and R20, at most every 250 ms (R24).
 void CreaturesService::check_aggro(Creature& creature, CreatureState& state) {
     const auto now = world_.now_ms();
@@ -275,6 +296,7 @@ void CreaturesService::check_aggro(Creature& creature, CreatureState& state) {
     float best_distance = 1e9f;
     auto consider = [&](Entity& candidate, float radius) {
         const float d = distance(creature, candidate);
+        radius = std::min(radius, sight_of_hidden(creature, candidate));
         if (d > radius || d >= best_distance || !unit_alive(candidate)) return;
         if (!line_of_sight(creature.position, candidate.position)) return;
         best = &candidate;

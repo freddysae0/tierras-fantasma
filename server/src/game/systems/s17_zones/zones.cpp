@@ -466,20 +466,22 @@ void Zones::handle_binder_activate(Session& session, Packet& packet) {
 }
 
 void Zones::handle_use_hearthstone(Session& session, Packet&) {
-    Player* player = world_.player_of(session);
-    if (!player) return;
-    auto& state = player->get_or_add<ZoneState>();
-    if (state.hearth_cast_end_ms != 0 || state.trip || !can_act(*player)) {  // R20
-        send_hearth_result(*player, HearthstoneResult::HEARTH_NOT_ALLOWED, 0);
+    if (Player* player = world_.player_of(session)) use_hearthstone(*player);
+}
+
+void Zones::use_hearthstone(Player& player) {
+    auto& state = player.get_or_add<ZoneState>();
+    if (state.hearth_cast_end_ms != 0 || state.trip || !can_act(player)) {  // R20
+        send_hearth_result(player, HearthstoneResult::HEARTH_NOT_ALLOWED, 0);
         return;
     }
     if (const auto now = now_s(); now < state.hearth_ready_at) {  // R19
-        send_hearth_result(*player, HearthstoneResult::HEARTH_COOLDOWN, static_cast<std::uint32_t>(state.hearth_ready_at - now));
+        send_hearth_result(player, HearthstoneResult::HEARTH_COOLDOWN, static_cast<std::uint32_t>(state.hearth_ready_at - now));
         return;
     }
     state.hearth_cast_end_ms = world_.now_ms() + data_.rules.hearth_cast_s * 1000ull;
-    busy_.insert(player->guid());
-    send_hearth_result(*player, HearthstoneResult::HEARTH_CASTING, data_.rules.hearth_cast_s);
+    busy_.insert(player.guid());
+    send_hearth_result(player, HearthstoneResult::HEARTH_CASTING, data_.rules.hearth_cast_s);
 }
 
 void Zones::interrupt_hearth(Player& player) {

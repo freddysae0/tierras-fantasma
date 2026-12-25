@@ -1,0 +1,17 @@
+{
+  "quests": [
+    {
+      "id": 9002,
+      "starter_npc": 9101,
+      "ender_npc": 9101,
+      "objectives": [
+        {
+          "type": "kill",
+          "target": 9201,
+          "count": 1
+        }
+      ],
+      "prev_quest_id": 9001
+    }
+  ]
+}

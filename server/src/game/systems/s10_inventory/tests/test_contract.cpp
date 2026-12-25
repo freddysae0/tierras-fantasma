@@ -68,3 +68,25 @@ TF_TEST(inventory_contract_average_item_level) {
     f.put(0, 15, kShield);  // 6
     TF_CHECK_EQ(inv.average_item_level(*f.player), 14.0f / 17.0f);
 }
+
+TF_TEST(inventory_contract_take_one_of_a_given_stack) {
+    Fixture f;
+    const auto first = f.put(0, 21, kBread, 2), second = f.put(0, 22, kBread, 1), worn = f.put(0, 14, kSword);
+    TF_CHECK_EQ(f.inventory->stored_item_guid(*f.player, 0, 21), first);
+    TF_CHECK_EQ(f.inventory->stored_item_guid(*f.player, 0, 30), 0u);
+    TF_CHECK_EQ(f.inventory->stored_item_guid(*f.player, 0, 14), 0u);  // worn, not carried
+    TF_CHECK_EQ(f.inventory->stored_item_guid(*f.player, 7, 3), 0u);
+    int removed = 0;
+    f.tw.world().events().subscribe<ItemRemoved>([&](const ItemRemoved& e) { removed += static_cast<int>(e.count); });
+    f.client.take_received();
+
+    TF_CHECK(f.inventory->take_one(*f.player, second));  // that stack, not the first one
+    TF_CHECK(f.at(0, 22) == nullptr);
+    TF_CHECK_EQ(f.at(0, 21)->count, 2u);
+    TF_CHECK(f.inventory->take_one(*f.player, first));
+    TF_CHECK_EQ(f.at(0, 21)->count, 1u);
+    TF_CHECK(!f.inventory->take_one(*f.player, worn));
+    TF_CHECK(!f.inventory->take_one(*f.player, second));
+    TF_CHECK_EQ(removed, 2);
+    TF_CHECK_EQ(f.client.count(Opcode::SMSG_INVENTORY_UPDATE), 2u);
+}

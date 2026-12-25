@@ -12,9 +12,9 @@
    "effects": [
     {
      "type": "WEAPON_DAMAGE",
-     "base_points": 6,
+     "base_points": 4,
      "die_sides": 3,
-     "points_per_level": 2.3,
+     "points_per_level": 2.4,
      "ap_coef": 0.3
     },
     {
