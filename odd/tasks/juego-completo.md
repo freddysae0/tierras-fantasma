@@ -134,11 +134,11 @@ T1: `place`, `mark` en el continente y estampado de plantas. T3: `load_static_ma
 - T5 | S6, S7 | Cliente, interfaz: seguimiento y marcas de misión, mapa con nombres, cartel de zona, subida de nivel, efectos, áreas avisadas, marco de jefe, talentos, grupo, pantalla de carga · escritor E | en curso | commit: —
 - T6 | S6 | Cliente, ambiente: audio generado, música por zona, día y noche, clima · escritor F | en curso | commit: —
 - T7 | S3 | Contenido: criaturas, botín, equipo, hechizos y talentos hasta el 60; `tools/content/check.py` · escritor G | hecho | commit: 9688191, c591e40
-- T8 | S3, S4 | Contenido: historia y misiones de las 8 razas y todas las zonas · escritores H | en curso | commit: —
-- T9 | S5 | Contenido: plantas, jefes y botín de las ocho mazmorras · escritores I | pendiente | commit: —
+- T8 | S3, S4 | Contenido: historia y misiones de las 8 razas y todas las zonas · escritores H | hecho en datos, sin fusionar ni jugar | commit: 481ba50, 5b94334 (jc/historia)
+- T9 | S5 | Contenido: plantas, jefes y botín de las ocho mazmorras · escritores I | en curso (1-4 escritas; faltan 5-8 y pelearlas en el servidor) | commit: —
 - T10 | S3-S5, S8 | Simulación de 1 a 60, historia y mazmorras en el servidor real; rendimiento con el mundo lleno · principal | pendiente | commit: —
 - T11 | S8 | Bucle de calidad con ventana (necesita permiso) y verificador independiente · principal, verificador | pendiente | commit: —
-- T14 | S1, S4 | Contenido: habitantes de las 8 capitales (instructores, oficios, vendedores, vecinos con ronda) y sus misiones · escritor J | en curso | commit: —
+- T14 | S1, S4 | Contenido: habitantes de las 8 capitales (instructores, oficios, vendedores, vecinos con ronda) y sus misiones · escritor J | hecho en datos, sin fusionar | commit: 481ba50 (jc/historia)
 - T12 | S3, S7, S8 | Huecos del motor que encontró T7: usar objetos (`CMSG_USE_ITEM`), críticos de hechizo, invocar, sigilo frente a criaturas, misiones en varios archivos · escritor G | en curso | commit: —
 - T13 | S5, S8 | Jefes inmunes a los controles (R16 del 08), y el coste del tick en los sistemas 03 y 21 con miles de criaturas · escritor B | en curso | commit: —
 
@@ -150,3 +150,5 @@ L4. Para no molestar mientras se usa el ordenador: compilar con prioridad baja y
 L5. T1-T7 en curso a la vez, cada una en su copia (`jc/<nombre>`); se fusionan en `feature/juego-completo` según acaban, primero T1-T3. La trama de T8 y T9 está en `docs/lore/historia.md`.
 L6. T7: habilidades nuevas en vez de rangos, como decide el 06. Estimación de 121 h del 1 al 60 si las misiones dan el 70 %. Raro y épico valen desde esta versión.
 L7. 25-12-2026: la sesión "Estilo cartoon y cámara dinámica" avisa de que Freddy cambia el arte de pixel art a cartoon vectorial (rama `feature/estilo-cartoon`). Aquí se deja de pintar; siguen valiendo ids, `footprint`, colisión y plantas. La decisión 7 de `AGENTS.md` la cambia esa rama, no esta.
+L8. Suite del servidor con las ciudades fusionadas (T1): 876 bien, 1 mal. El que falla prohibía criaturas dentro de cualquier lugar; ahora los `poi_*` de la historia tienen sus enemigos dentro a propósito. De paso: los anillos de `start_*` empiezan a 16 casillas y los poblados iniciales llegan a unas 25, así que el motor deja fuera del poblado a las criaturas salvajes.
+L9. Mazmorras en solitario: `group_size.json` reducía también los golpes en porcentaje (35 % se quedaba en 7 %) y esquivar daba igual. Se decide una lista aparte, `mechanics`, de 0,6 a 1,0.
