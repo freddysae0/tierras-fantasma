@@ -8,6 +8,7 @@ const WIDTH := 236
 const ICON := 30
 const TIME_HEIGHT := 4
 const GAP := 2
+const BOTTOM := -GameWindow.BOTTOM_HUD - GAP
 ## [choice, name of its button].
 const CHOICES := [[Opcodes.LootRollChoice.LOOT_ROLL_NEED, "Need"], [Opcodes.LootRollChoice.LOOT_ROLL_GREED, "Greed"], [Opcodes.LootRollChoice.LOOT_ROLL_PASS, "Pass"]]
 
@@ -25,7 +26,13 @@ func _init() -> void:
 	set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	grow_vertical = Control.GROW_DIRECTION_BEGIN
 	offset_left = 8
-	offset_bottom = -GameWindow.BOTTOM_HUD - GAP
+	offset_bottom = BOTTOM
+
+
+## Most of the time it is out of the tree, where nobody else would free it.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _more.get_parent() == null:
+		_more.free()
 
 
 func setup(controller: LootRolls, items: InventoryState, above: Control) -> void:
@@ -74,13 +81,16 @@ func _rebuild() -> void:
 		_more.text = tr("LOOT_ROLL_MORE").format({"n": rows.size() - fit})
 		add_child(UiKit.backed(_more))
 		_more.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	reset_size()
+	# As small as what it has, and always from the same line up.
+	offset_right = offset_left
+	offset_top = BOTTOM
+	offset_bottom = BOTTOM
 
 
 ## At least one, even with the screen full.
 func _how_many_fit(rows: Array) -> int:
 	var row_height: float = _height_of(rows[0]) + GAP
-	var room := get_viewport_rect().size.y + offset_bottom - _above.get_rect().end.y - GAP
+	var room := get_viewport_rect().size.y + BOTTOM - _above.get_rect().end.y - GAP
 	if rows.size() * row_height <= room:
 		return rows.size()
 	return maxi(1, floori((room - _height_of(UiKit.backed(_more)) - GAP) / row_height))

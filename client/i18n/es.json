@@ -857,6 +857,7 @@
 	"MAIL_UNKNOWN_SUBJECT": "Una carta para ti",
 	"MAIL_BREACH_REWARD": "Tu parte por la batalla de la Brecha",
 	"MAIL_LOOT_OVERFLOW": "Lo que no te cupo en las bolsas",
+	"MAIL_LOOT_WON": "Lo que ganaste en un sorteo",
 	"MAIL_GM_GRANT": "Un envío de los moderadores",
 	"MAIL_GM_GRANT_BODY": "Los moderadores del reino te mandan esto. Que te sirva bien.",
 	"MAIL_NOT_FOUND": "Esa carta ya no está.",

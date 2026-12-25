@@ -11,6 +11,8 @@ const DUNGEON_ID := 1
 const DUNGEON_ENTRANCE := Vector2(60.5, 60.5)
 const DUNGEON_MAP := 2
 const BOSS_CHAT := "jefe"  # saying this starts the fight to look at
+const ROLL_CHAT := "tirada"  # and this, two rolls with the companion
+const ROLLS := {9001: 102, 9002: 104}  # roll_id -> item
 const QUEST_ID := 501
 const QUEST_AREA := Vector2(90.5, 32.5)
 const MAIL := [{"mail_id": 1, "type": 0, "sender_guid": 0, "subject": "mail.breach_reward", "body": "", "money": 1250, "expires_in_s": 2592000, "read": 0},
@@ -93,7 +95,11 @@ func handle(server: RefCounted, opcode: int, f: Dictionary, conn: Dictionary) ->
 			return [_group(server, c, state)]
 		Opcodes.CMSG_GROUP_SET_LOOT:
 			state["loot_method"] = f["method"]
+			state["loot_threshold"] = f["threshold"]
+			state["master"] = f["master_guid"]
 			return [_group(server, c, state)]
+		Opcodes.CMSG_LOOT_ROLL when ROLLS.has(f["roll_id"]):
+			return _roll(server, c, f)
 		Opcodes.CMSG_INITIATE_TRADE, Opcodes.CMSG_SET_TRADE_ITEM, Opcodes.CMSG_CLEAR_TRADE_ITEM, Opcodes.CMSG_SET_TRADE_MONEY, \
 		Opcodes.CMSG_ACCEPT_TRADE, Opcodes.CMSG_UNACCEPT_TRADE, Opcodes.CMSG_CANCEL_TRADE:
 			return _trade(opcode, f, state)
@@ -142,6 +148,25 @@ func boss_fight(server: RefCounted, c: Dictionary) -> Array:
 		_ground(5, Opcodes.GroundShape.GROUND_RING, Opcodes.GroundStyle.GROUND_SHADOW, at, 9.0, 7.0, 0.0)]
 
 
+## Two rolls to look at, and to answer.
+func rolls_to_answer() -> Array:
+	return ROLLS.keys().map(func(id: int) -> Array:
+		return [Opcodes.SMSG_LOOT_START_ROLL, {"roll_id": id, "loot_id": 1, "loot_slot": id - 9001, "entry": ROLLS[id], "count": 1, "timeout_ms": 60000, "can_need": 1}])
+
+
+## The companion always chooses greed; its number is 50 and ours, 75.
+static func _roll(server: RefCounted, c: Dictionary, f: Dictionary) -> Array:
+	var greed := Opcodes.LootRollChoice.LOOT_ROLL_GREED
+	var other: int = _companion(server)["guid"]
+	var we_win: bool = f["choice"] != Opcodes.LootRollChoice.LOOT_ROLL_PASS
+	var winner := {"roll_id": f["roll_id"], "winner_guid": c["guid"] if we_win else other, "choice": f["choice"] if we_win else greed,
+		"number": 75 if we_win else 50, "by_mail": 0}
+	return [[Opcodes.SMSG_LOOT_ROLL, {"roll_id": f["roll_id"], "player_guid": c["guid"], "choice": f["choice"], "number": 0}],
+		[Opcodes.SMSG_LOOT_ROLL, {"roll_id": f["roll_id"], "player_guid": other, "choice": greed, "number": 0}],
+		[Opcodes.SMSG_LOOT_ROLL, {"roll_id": f["roll_id"], "player_guid": winner["winner_guid"], "choice": winner["choice"], "number": winner["number"]}],
+		[Opcodes.SMSG_LOOT_ROLL_WON, winner]]
+
+
 static func _ground(id: int, shape: int, style: int, at: Vector2, size_a: float, size_b: float, angle: float) -> Array:
 	return [Opcodes.SMSG_GROUND_ZONE, {"zone_id": id, "caster_guid": 0, "spell_id": 0, "shape": shape, "style": style, "x": at.x, "y": at.y,
 		"size_a": size_a, "size_b": size_b, "angle": angle, "warn_ms": 4000, "active_ms": 3000, "tiles": []}]
@@ -151,7 +176,7 @@ func _state(c: Dictionary) -> Dictionary:
 	if not c.has("extra"):
 		c["extra"] = {"friends": [{"guid": 5001, "name": "Leonor", "mutual": 1, "online": 1, "level": 14, "class_id": 2, "zone_id": 1, "note": ""},
 				{"guid": 5002, "name": "Tello", "mutual": 0, "online": 0, "level": 0, "class_id": 0, "zone_id": 0, "note": ""}],
-			"ignores": [], "talents": {}, "leader": 0, "loot_method": Opcodes.LootMethod.LOOT_NEED_GREED, "trade": {},
+			"ignores": [], "talents": {}, "leader": 0, "loot_method": Opcodes.LootMethod.LOOT_NEED_GREED, "loot_threshold": 2, "master": 0, "trade": {},
 			"mails": MAIL.duplicate(true), "attachments": ATTACHMENTS.duplicate(true), "bosses_killed": 0, "at_entrance": false,
 			"professions": {1: {"profession_id": 1, "skill": 30, "max_skill": 75, "rank": 1}}}
 	return c["extra"]
@@ -219,8 +244,8 @@ static func _group(server: RefCounted, c: Dictionary, state: Dictionary) -> Arra
 	var members := []
 	for m: Dictionary in [c, _companion(server)]:
 		members.append({"guid": m["guid"], "name": m["name"], "online": 1, "level": m["level"], "class_id": m["class_id"]})
-	return [Opcodes.SMSG_GROUP_LIST, {"group_id": 1, "leader_guid": state["leader"], "loot_method": state["loot_method"], "loot_threshold": 2,
-		"master_guid": 0, "members": members}]
+	return [Opcodes.SMSG_GROUP_LIST, {"group_id": 1, "leader_guid": state["leader"], "loot_method": state["loot_method"], "loot_threshold": state["loot_threshold"],
+		"master_guid": state["master"], "members": members}]
 
 
 ## The other one accepts anything as soon as we do.

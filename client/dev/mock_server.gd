@@ -174,6 +174,8 @@ func handle(opcode: int, fields: Dictionary, conn: Dictionary) -> Array:
 			return _attack_stop(conn)
 		Opcodes.CMSG_MESSAGECHAT when fields["text"] == MockExtra.BOSS_CHAT and conn.has("character"):
 			return extra.boss_fight(self, conn["character"])
+		Opcodes.CMSG_MESSAGECHAT when fields["text"] == MockExtra.ROLL_CHAT and conn.has("character"):
+			return extra.rolls_to_answer()
 		Opcodes.CMSG_MESSAGECHAT:
 			return _chat(fields, conn)
 		Opcodes.CMSG_REPORT_PLAYER:
