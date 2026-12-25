@@ -1,0 +1,4 @@
+{
+	"help": "Espacio: golpear   ·   F5 / F6: jefe anterior / siguiente   ·   F7: cambiar de fase   ·   F8: tumbarlo o levantarlo\nF9: tu raza   ·   F10: tu clase   ·   F11: día o noche   ·   F12: jefe quieto o peleando   ·   WASD o clic: moverse   ·   Mayús: correr",
+	"title": "%s   (%d de %d)   ·   fase %d de %d"
+}
