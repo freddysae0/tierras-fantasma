@@ -149,3 +149,4 @@ L3. Decisiones tomadas sin preguntar, por ser reversibles y seguir a WoW (decisi
 L4. Para no molestar mientras se usa el ordenador: compilar con prioridad baja y 2 trabajos, y ninguna ventana del juego sin permiso.
 L5. T1-T7 en curso a la vez, cada una en su copia (`jc/<nombre>`); se fusionan en `feature/juego-completo` según acaban, primero T1-T3. La trama de T8 y T9 está en `docs/lore/historia.md`.
 L6. T7: habilidades nuevas en vez de rangos, como decide el 06. Estimación de 121 h del 1 al 60 si las misiones dan el 70 %. Raro y épico valen desde esta versión.
+L7. 25-12-2026: la sesión "Estilo cartoon y cámara dinámica" avisa de que Freddy cambia el arte de pixel art a cartoon vectorial (rama `feature/estilo-cartoon`). Aquí se deja de pintar; siguen valiendo ids, `footprint`, colisión y plantas. La decisión 7 de `AGENTS.md` la cambia esa rama, no esta.
