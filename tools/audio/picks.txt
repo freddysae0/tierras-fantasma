@@ -3,8 +3,8 @@
 # What sounds a thousand times: short, dark and of one material. What sounds
 # once in a while: the one that tells best what has happened.
 
-# interfaz: wood to the touch, leather for the windows, paper for the maps
-ui_click=A ui_hover=A ui_tab=A ui_check=A ui_slider=A ui_open=C ui_close=C ui_error=A ui_message=A ui_mail=B ui_type=A
+# interfaz: paper to the touch (what Freddy likes), leather for the windows
+ui_click=B ui_hover=C ui_tab=B ui_check=B ui_slider=A ui_open=C ui_close=C ui_error=A ui_message=A ui_mail=B ui_type=A
 login_ok=A enter_world=B char_select=A char_create=A faction_seal=A faction_veil=A map_open=A map_close=A page=B
 bag=C bag_full=C item_pick=A item_drop=A item_destroy=A countdown_tick=A countdown_go=A group_invite=A group_join=A group_leave=A
 ready_check=B trade_open=A trade_done=A
@@ -62,3 +62,16 @@ moth_*=A horse_*=A
 # monstruos
 highwayman_*=C cultist_*=A draugr_*=A skeleton_*=B wraith_*=B wisp_*=A kobold_*=A imp_*=A selkie_*=A pooka_*=A nuckelavee_*=C
 horror_*=A basilisk_*=A lindworm_*=A wyvern_*=A giant_*=A kraken_*=A automaton_*=A ink_*=A
+
+# jefes: danger and danger_safe are heard in all the fights, so they must not be alike
+boss_start=A boss_phase=A boss_death=A boss_enrage=A boss_reset=A danger=B danger_hit=A danger_safe=A
+ship_bell=A ship_vomit=A ship_rats=A ship_wheel=A mine_inhale=A mine_exhale=A mine_gas=A mine_queen=A
+scribe_scrape=A scribe_ink=A scribe_draw=A whale_beat=A whale_tide=A whale_song=A whale_barnacle=A
+dance_step=A dance_rebec=A dance_petard=A dance_tarasca=A dance_scythe=A
+clock_tick=A clock_strike=A clock_rooster=A clock_rewind=A clock_egg=A city_plate=A city_sermon=A city_forget=B
+heart_scratch=A heart_names=A heart_tear=A heart_close=A heart_open=A
+
+# brechas
+bell_big=A bell_small=A breach_warning=A breach_join=A breach_open=A breach_seal=A breach_siege=A battle_won=A battle_lost=A
+chronicle=A day_break=A night_fall=A thunder=B gust=A gull=A owl=A songbird=A frog=A cicada=A wolf_far=A whisper=A
+wood_creak=A stone_drip=A
