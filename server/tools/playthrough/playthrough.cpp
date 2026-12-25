@@ -364,7 +364,14 @@ private:
             }
             move_input(direction_to(before, way[next]));
             pace = gap(before, me().position);
-            if (pace < 0.02f && ++lost > 40) return false;
+            if (pace >= 0.02f) continue;
+            if (++lost > 80) return false;
+            // Pushing the frame of a door: first in line with it, on the axis where it is off.
+            const Position& goal = way[next];
+            const bool across = std::abs(goal.x - before.x) > std::abs(goal.y - before.y);
+            const Position in_line{before.map_id, across ? before.x : goal.x, across ? goal.y : before.y, before.facing};
+            if (const auto direction = direction_to(before, in_line); direction != 0) move_input(direction);
+            pace = 0.4f;
         }
         return gap(me().position, target) <= range + 1.0f;
     }
@@ -1192,10 +1199,13 @@ private:
         return out;
     }
 
-    bool anything_broken() {
+    // With an empty purse the smith is a wasted walk: it fights on to earn it.
+    bool can_mend_something_broken() {
+        const auto money = service<IMoney>().money(me());
         for (std::uint8_t slot = 0; slot < s10::kEquipmentSlotCount; ++slot) {
-            const auto* instance = items().instance(me(), inventory().equipped_item_guid(me(), slot));
-            if (instance && instance->max_durability > 0 && instance->durability == 0) return true;
+            const auto guid = inventory().equipped_item_guid(me(), slot);
+            const auto* instance = items().instance(me(), guid);
+            if (instance && instance->max_durability > 0 && instance->durability == 0 && items().repair_cost(me(), guid) <= money) return true;
         }
         return false;
     }
@@ -1210,7 +1220,7 @@ private:
 
     bool needs_town() {
         const auto now = world().now_ms();
-        if (now + 15 * 60'000 >= next_town_ms_ && anything_broken()) return true;  // 5 min after the last visit
+        if (now + 15 * 60'000 >= next_town_ms_ && can_mend_something_broken()) return true;  // 5 min after the last visit
         if (now < next_town_ms_) return false;
         if (inventory().free_slots(me()) < 4 || worn_out()) return true;
         return level() >= last_lesson_level_ + 2 && !lessons().empty();
@@ -1592,7 +1602,7 @@ private:
                             lowest = std::min<int>(lowest, info->min_level);
                         }
                     }
-                    if (cost > 1e8 && comes_from_a_quest(o.target)) continue;  // when that one is done
+                    if (comes_from_a_quest(o.target)) continue;  // when that one is done
                     if (cost > 1e8 && dungeon != 0) {
                         if (level() < 60 && level() + 1 < quest->quest_level) continue;
                         if (dungeon_waits.contains(dungeon)) continue;  // everything of a dungeon in one visit

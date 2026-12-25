@@ -57,6 +57,20 @@ std::vector<Area> cluster(std::vector<Position> points, const Position& from, st
 
 }  // namespace
 
+// The quests that give an item another one asks for: the two ways out of the
+// dilemma of a prologue. None if it has already taken one of them.
+std::vector<const QuestTemplate*> QuestService::ways_to_get(Player& player, std::uint32_t item) {
+    std::vector<const QuestTemplate*> ways;
+    const auto& done = progress(player).rewarded;
+    for (const auto* quest : catalog().all()) {
+        if (!quest->enabled || (!quest->allowed_races.empty() && std::find(quest->allowed_races.begin(), quest->allowed_races.end(), player.race_id) == quest->allowed_races.end())) continue;
+        if (std::none_of(quest->fixed_rewards.begin(), quest->fixed_rewards.end(), [&](const ItemReward& r) { return r.item == item; })) continue;
+        if (done.contains(quest->id)) return {};
+        ways.push_back(quest);
+    }
+    return ways;
+}
+
 void QuestService::send_areas(Player& player, const QuestTemplate& quest) {
     const auto* creatures = world_.services().get<ICreatures>();
     const auto* terrain = world_.services().get<ITerrain>();
@@ -79,6 +93,10 @@ void QuestService::send_areas(Player& player, const QuestTemplate& quest) {
                 if (creatures) points = creatures->spawn_positions(o.target);
                 break;
             case ObjectiveType::collect:
+                if (const auto ways = ways_to_get(player, o.target); !ways.empty()) {
+                    for (const auto* way : ways) add_npc(way->starter_npc, index);
+                    break;
+                }
                 if (!creatures || !loot) break;
                 for (const auto entry : creatures->entries()) {
                     const auto* info = creatures->info(entry);

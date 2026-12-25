@@ -50,6 +50,11 @@ TF_TEST(playthrough_every_quest_has_enough_creatures_in_the_world) {
         for (const auto& objective : quest->objectives) {
             std::size_t found = 0, possible = 0;
             bool asked = false;
+            // Another quest gives it (the dilemma of a prologue): the creature is only a second chance.
+            const auto& all = static_cast<tf::s16::QuestService&>(*services.get<tf::IQuests>()).catalog().all();
+            if (objective.type == tf::s16::ObjectiveType::collect && std::any_of(all.begin(), all.end(), [&](const auto* other) {
+                    return std::any_of(other->fixed_rewards.begin(), other->fixed_rewards.end(), [&](const auto& r) { return r.item == objective.target; });
+                })) continue;
             for (const auto entry : creatures.entries()) {
                 const auto* info = creatures.info(entry);
                 const bool wanted = objective.type == tf::s16::ObjectiveType::kill ? entry == objective.target

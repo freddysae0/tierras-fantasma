@@ -171,7 +171,7 @@ def main(args):
     all_creatures = {t["entry"]: t for t in load(DATA / "s08_creatures/creature_templates.json")["templates"]} | creatures
     hosts = {s["anchor"]["place"] for f in sorted(OUT.parent.glob("*.json")) if f != OUT for s in load(f)["fixed"]
              if "place" in s["anchor"] and all_creatures[s["entry"]].get("npc_flags")}
-    result = build(zone_spawns, creatures, world["regions"], world["places"], chosen, hosts)
+    result = build(zone_spawns, all_creatures, world["regions"], world["places"], chosen, hosts)
     lost = missing(result, zone_spawns)
     if lost:
         print("sin sitio en el mundo:", lost)

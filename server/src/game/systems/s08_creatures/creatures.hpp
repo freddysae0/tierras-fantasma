@@ -194,7 +194,7 @@ public:
     void shutdown();
     void on_killed(const CreatureKilled& event);
     void on_damage(const DamageDealt& event);
-    void wake(ObjectGuid creature);  // it has something to do, even with nobody near
+    void wake(ObjectGuid creature) override;
 
     // Spawn points: generated once from the data and the terrain, on the first
     // update (other systems' services exist by then). Deterministic (R2).

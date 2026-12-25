@@ -318,7 +318,6 @@ TF_TEST(combat_state_enters_and_leaves_after_5_seconds) {
     TF_CHECK(out && read_u8(*out) == 0);
 }
 
-// Case 17: tank 1000; a mage 8 tiles away needs > 1300, a melee rogue > 1100.
 // A blow that kills and also adds threat (the ones of warriors and paladins):
 // the corpse hates nobody, or its killer would stay in combat until it is gone.
 TF_TEST(combat_a_corpse_keeps_nobody_in_combat) {
@@ -334,6 +333,7 @@ TF_TEST(combat_a_corpse_keeps_nobody_in_combat) {
     TF_CHECK(!f.combat().in_combat(player));
 }
 
+// Case 17: tank 1000; a mage 8 tiles away needs > 1300, a melee rogue > 1100.
 TF_TEST(combat_threat_switch_needs_110_or_130_percent) {
     CombatFixture f;
     auto c1 = f.tw.connect();

@@ -123,6 +123,9 @@ public:
     // --- Added by system 08 (defaults keep older fakes compiling) ----------
     // Evading creatures are immune to everything (R11): 05 and 06 skip them.
     virtual bool is_evading(const Creature& /*creature*/) const { return false; }
+    // It has something to do, even with nobody near (R25). 05 calls it for whoever
+    // gets a new enemy: asleep it would never let go of them (R19 of 05).
+    virtual void wake(ObjectGuid /*creature*/) {}
     // R18 for the NPC windows of other systems (11 vendor, 06 trainer, 10 bank,
     // 17 innkeeper, 07 spirit healer, 16 quests): alive (or a ghost talking to
     // a spirit healer), same faction or neutral, within 4 tiles, the NPC has

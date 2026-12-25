@@ -125,7 +125,7 @@ Los datos mandan (`server/data/s25_dungeons/` y `s08_creatures/scripts/`). Aquí
 
 | Mazmorra | Cambio |
 |---|---|
-| 1 · La Nao | Las tres ratas las manda la Tuerta, que es inmune mientras vivan las otras dos: solo se elige el orden de esas dos. En la última fase del Piloto, el empuje va a lo largo de las franjas para no meterte en una ola. El agua del Contramaestre quita un 30 %, no un 25 %: antes se le podía ganar sin esquivar. |
+| 1 · La Nao | Las tres ratas las manda la Tuerta, que es inmune mientras vivan las otras dos: solo se elige el orden de esas dos. En la última fase del Piloto, el empuje va a lo largo de las franjas para no meterte en una ola. El agua del Contramaestre quita un 40 %, no un 25 %: antes se le podía ganar sin esquivar. |
 | 2 · La Veta | Los nichos seguros del Capataz se alternan en diagonal. Con el escudo, la Reina recibe el 10 % del daño, no cero. El Pulmón muere como cualquier criatura (la misión pide su muerte); que se cura lo cuenta su frase. Sus nichos miden 3,2 casillas de radio y avisan con 7 s (6,7 s al toser): están a 17 casillas del centro y andando no daba tiempo. |
 | 3 · El Scriptorium | Cada charco del Tintero cae bajo un jugador al azar, no bajo todos. La Errata cambia de dibujo en cada fase (araña, pluma, borrón y pluma rota), solo en el cliente. El borrado de media sala avisa con 4 s. |
 | 4 · Jasconius | El Percebe Rey también atrae, para enseñar a andar contra el empuje. La luz de Barinto no daña a los suyos; el abad recibe la mitad de daño mientras viva un hermano. El Corazón tiene un primer silencio, más flojo, al 60 %. |

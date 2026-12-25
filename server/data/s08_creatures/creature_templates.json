@@ -69,7 +69,7 @@
     {
       "entry": 5,
       "name": "Aparecido de la peste",
-      "level_min": 8,
+      "level_min": 9,
       "level_max": 18,
       "faction": "HOSTILE",
       "type": "UNDEAD",

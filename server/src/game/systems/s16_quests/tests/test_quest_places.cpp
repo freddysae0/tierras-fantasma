@@ -13,6 +13,7 @@ using namespace tf::s16::test;
 namespace {
 
 constexpr std::uint32_t kPlaceQuest = 9060, kBadPlaceQuest = 9061;
+constexpr std::uint32_t kDilemma = 9062, kOneWay = 9063, kOtherWay = 9064;  // either of them gives what the first asks for
 
 // One place, "town_test", 20 x 20 tiles around (100, 100).
 class OnePlace final : public ITerrain {
@@ -55,6 +56,7 @@ public:
         if (entry == 9202) return {at(200, 0)};
         if (entry == kGiver) return {at(900, 900), at(1, 0)};  // in every town: the closest one counts
         if (entry == kEnder) return {at(0, 30)};
+        if (entry == kTalkNpc) return {at(0, 40)};
         return {};
     }
 };
@@ -63,7 +65,7 @@ class HerbLoot final : public ILoot {
 public:
     std::vector<LootItem> roll(std::uint32_t, std::uint64_t) const override { return {}; }
     void grant(Player&, const std::vector<LootItem>&, std::uint64_t) override {}
-    bool can_drop(std::uint32_t table, std::uint32_t item) const override { return table == 50 && item == kHerb; }
+    bool can_drop(std::uint32_t table, std::uint32_t item) const override { return table == 50 && (item == kHerb || item == kQuestItem); }
 };
 
 struct PlaceWorld {
@@ -158,4 +160,26 @@ TF_TEST(s16_quest_areas_say_where_each_objective_is) {
     client.take_received();
     w.tw.world().events().publish(PlayerEnteredWorld{player.guid(), false});
     TF_CHECK_EQ(client.count(Opcode::SMSG_QUEST_AREAS), 3u);
+}
+
+// The dilemma of a prologue: the map says who to talk to, not the strong
+// creature that also has it, which is only for whoever loses it afterwards.
+TF_TEST(s16_quest_areas_of_a_dilemma_are_the_people_to_choose_from) {
+    PlaceWorld w;
+    auto client = w.tw.connect();
+    Player& player = w.tw.spawn_player(client);
+    Creature& giver = w.npc(kGiver, 1, 0);
+    TF_CHECK(w.quests().accept(player, giver, kDilemma) == QuestResult::QUEST_RESULT_ACCEPTED);
+    auto areas = read_areas(client.expect(Opcode::SMSG_QUEST_AREAS), kDilemma);
+    TF_CHECK_EQ(areas.size(), 3u);
+    if (areas.size() == 3) {
+        TF_CHECK(areas[0].objective == 0 && areas[0].y == 40.0f && areas[0].radius == 0.0f);
+        TF_CHECK(areas[1].objective == 0 && areas[1].y == 30.0f && areas[1].radius == 0.0f);
+    }
+    w.quests().progress(player).rewarded[kOneWay] = 1;
+    client.take_received();
+    w.tw.world().events().publish(PlayerEnteredWorld{player.guid(), false});
+    areas = read_areas(client.expect(Opcode::SMSG_QUEST_AREAS), kDilemma);
+    TF_CHECK_EQ(areas.size(), 2u);
+    if (!areas.empty()) TF_CHECK(areas[0].x == 200.0f && areas[0].radius > 0.0f);
 }

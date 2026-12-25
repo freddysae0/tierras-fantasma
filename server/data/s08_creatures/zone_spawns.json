@@ -98,6 +98,7 @@
   {"entry": 2124, "zone": 40, "count": 14, "radius": 22, "respawn_s": 180},
   {"entry": 2125, "zone": 40, "count": 3, "radius": 10, "respawn_s": 480},
   {"entry": 2126, "zone": 40, "count": 1, "radius": 10, "respawn_s": 3600},
+  {"entry": 5, "zone": 21, "count": 12, "radius": 22, "respawn_s": 180},
   {"entry": 2140, "zone": 21, "count": 16, "radius": 22, "respawn_s": 180},
   {"entry": 2141, "zone": 21, "count": 18, "radius": 22, "respawn_s": 180},
   {"entry": 2142, "zone": 21, "count": 16, "radius": 22, "respawn_s": 180},
