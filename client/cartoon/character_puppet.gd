@@ -98,6 +98,8 @@ func shoulder(side: float) -> Vector3:
 
 
 func build(pen: PuppetPen) -> void:
+	if _wear.is_empty():
+		return  # nobody has said who it is yet
 	var step := walked / STRIDE * TAU
 	var going := effort()
 	var swing := sin(step) if moving else 0.0

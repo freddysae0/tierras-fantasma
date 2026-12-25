@@ -92,11 +92,15 @@ func test_what_nobody_sees_is_not_worked_out() -> void:
 	var puppet := _person()
 	puppet.every_frame = true
 	puppet.position = Vector2(100, 100)
+	await get_tree().process_frame
+	puppet.set_process(false)
 	var before := Puppet.drawn
 	puppet._process(0.02)
+	await get_tree().process_frame  # PuppetStage draws at the end of the frame
 	assert_eq(Puppet.drawn, before + 1)
 	puppet.position = Vector2(-5000, 0)
 	puppet._process(0.02)
+	await get_tree().process_frame
 	assert_eq(Puppet.drawn, before + 1)
 
 
@@ -164,3 +168,18 @@ func test_who_leaves_while_waiting_is_forgotten() -> void:
 	gone.free()
 	await get_tree().process_frame
 	assert_true(PuppetStage._waiting.is_empty())
+
+
+func test_a_puppet_that_asks_twice_is_drawn_once() -> void:
+	var puppet := CreaturePuppet.new()
+	puppet.setup_creature(0, "mob.wolf")
+	add_child_autofree(puppet)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	puppet.set_process(false)
+	var before := Puppet.drawn
+	for i in 6:  # enough to share them between threads
+		PuppetStage.ask(puppet)
+	await get_tree().process_frame
+	assert_eq(Puppet.drawn, before + 1)
+	assert_false(puppet.waiting, "it can ask again")

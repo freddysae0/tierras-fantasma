@@ -43,6 +43,7 @@ var _pen := PuppetPen.new()
 var _mesh: ArrayMesh
 var _time := 0.0
 var _yaw := 0.0
+var waiting := false  # it has asked PuppetStage for a pose
 var _until_draw := 0.0
 var _seed := randf() * 10.0  # so they do not all breathe and blink together
 var _speed := 0.0  # pixels per second, smoothed
