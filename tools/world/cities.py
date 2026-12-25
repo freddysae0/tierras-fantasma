@@ -5,6 +5,13 @@ import math
 from plan import Plan, around
 
 
+GOODS = ["barrel", "crate_a", "crate_b", "sack_a", "sack_b"]
+
+
+def homes(race, small=2, large=1):
+    return [f"build_{race}_house_small"] * small + [f"build_{race}_house_large"] * large
+
+
 def human():
     """Puerto Borondón: walls around the first camp, a square of the five crowns and an inner dock."""
     p = Plan("Puerto Borondón", 88, 80)
@@ -26,7 +33,7 @@ def human():
     p.wall("wall_stone", walls, 2)
     p.gate("cobble", 42, 4, 46, 8, (43, 6)), p.gate("cobble", 4, 38, 8, 42, (6, 39))
     p.gate("cobble", 80, 38, 84, 42, (81, 39)), p.gate("cobble", 42, 70, 46, 74, (43, 71))
-    for x, y in ((17, 8), (71, 8), (81, 17), (81, 63), (71, 73), (17, 73), (7, 63), (7, 17), (39, 8), (49, 8), (39, 73), (49, 73)):
+    for x, y in ((17, 8), (71, 8), (81, 17), (81, 63), (71, 73), (17, 73), (7, 63), (7, 17), (40, 8), (47, 8), (40, 73), (47, 73)):
         p.object("tower_round", x + .5, y)
 
     p.build("keep_seal", 17, 21, "class_2")
@@ -70,7 +77,15 @@ def human():
                        ("prof_2", 33, 58), ("prof_6", 58, 55), ("forge", 31, 56), ("anvil", 34, 55), ("alembic", 40, 56),
                        ("quest_2", 41, 46), ("quest_3", 51, 44), ("quest_4", 33, 39), ("quest_5", 62, 59), ("quest_6", 48, 15)):
         p.mark(name, x, y)
-    p.scatter(["tree_oak", "tree_birch", "bush"], 26, 8, 8, 80, 71, {"grass"}, 4)
+    p.fill(homes("human"), 30, {"grass"}, {"cobble"}, reach=9, side=0, lane="dirt")
+    p.plots(5, {"grass"}, ["bush", "reeds"])
+    p.spread(["stall_green", "stall_red"], 4, {"cobble", "flagstone"}, 2, (33, 29, 56, 50))
+    p.things("bench", ((38, 33), (49, 33), (35, 44), (52, 41), (38, 49), (48, 49)))
+    p.dress(GOODS + ["woodpile", "bench", "haystack", "sack_a"], .8, 80)
+    p.lights("lamp_post", {"cobble"}, 8, 26)
+    p.spread(["cart", "drying_rack", "loom", "workbench", "well"], 7, {"grass"}, 3)
+    p.scatter(["tree_oak", "tree_birch", "bush", "bush"], 34, 8, 8, 80, 71, {"grass"}, 2.6)
+    p.thin()
     return p
 
 
@@ -113,8 +128,6 @@ def dwarf():
     for i in range(7):
         x, y = around(46, 15, 7.4, 20 + i * 23, 5.5)
         p.object("gravestone_old" if i % 2 else "gravestone_cross", x + .5, y + .5)
-    for x, y in ((30, 34), (57, 34), (30, 46), (57, 46), (38, 57), (47, 57), (39, 70), (47, 70), (24, 36), (12, 43), (28, 28), (58, 28), (34, 26)):
-        p.object("torch", x + .5, y + .5)
     for x, y in ((62, 24), (77, 24), (15, 14), (58, 68), (68, 69), (79, 47)):
         p.object("barrel", x + .5, y + .5), p.object("crate_b", x + 1.6, y + .7)
     p.object("banner_seal", 38.5, 36.5), p.object("banner_seal", 49.5, 36.5), p.object("notice_board", 40.5, 47.5)
@@ -127,6 +140,20 @@ def dwarf():
                        ("forge", 17, 22), ("anvil", 20, 23), ("alembic", 74, 66), ("quest_2", 38, 45), ("quest_3", 75, 21),
                        ("quest_4", 24, 57), ("quest_5", 25, 11), ("quest_6", 53, 44)):
         p.mark(name, x, y)
+    p.object("shrine_seal", 40, 11), p.object("shrine_seal", 52, 11)                   # the marble hall: a chapel with its people
+    p.things("bench", ((42, 13), (48, 13), (42, 18), (45, 18), (52, 15)))
+    p.things("torch", ((39, 15), (53, 13), (43, 20), (48, 20)))
+    for x, y in ((63, 19), (76, 26), (68, 26), (72, 22), (66, 28)):                    # the wooden one: a tavern
+        p.object("table", x, y), p.things("chair", ((x - 3, y - 1), (x + 1, y - 1)))
+    p.things("cooking_pot", ((71, 26), (66, 21))), p.things("barrel", ((61, 17), (62, 16), (76, 16), (78, 18), (78, 24)))
+    p.fill(homes("dwarf"), 26, {"floor_stone", "basalt", "dirt", "brass", "floor_wood"}, reach=99)
+    p.spread(["stall_red", "stall_blue", "stall_green"], 6, {"floor_stone"}, 2)
+    p.spread(["forge", "smelter", "workbench"], 4, {"basalt"}, 3)
+    p.dress(GOODS + ["woodpile", "crate_a", "bench"], .85, 80)
+    p.lights("torch", {"cave"}, 7, 34)
+    p.lights("torch", {"floor_stone", "basalt", "dirt", "brass", "floor_wood"}, 9, 16)
+    p.spread(["cart", "weapon_rack", "table", "jeweler_bench"], 6, {"floor_stone", "dirt", "brass", "basalt"}, 3)
+    p.spread(["crate_a", "crate_b", "barrel", "chest_closed", "debris_a"], 26, {"floor_stone", "dirt", "brass", "basalt", "cave"}, 3)
     return p
 
 
@@ -181,7 +208,13 @@ def elf():
                        ("prof_5", 38, 69), ("prof_6", 51, 65), ("forge", 24, 68), ("anvil", 27, 69), ("alembic", 64, 67),
                        ("quest_2", 38, 54), ("quest_3", 60, 44), ("quest_4", 73, 35), ("quest_5", 27, 37), ("quest_6", 50, 15)):
         p.mark(name, x, y)
-    p.scatter(["tree_oak", "tree_oak", "tree_birch", "bush"], 100, 4, 4, 86, 82, {"moss", "grass"}, 3.6)
+    p.fill(homes("elf"), 18, {"grass", "moss"}, {"white_stone"}, lane="white_stone")
+    p.spread(["stall_green", "stall_blue"], 5, {"marble", "white_stone"}, 2, (30, 30, 60, 58))
+    p.plots(6, {"grass", "moss"}, ["bush"], "grass_dry", None)
+    p.dress(["bush", "bush", "barrel", "bench", "sack_a", "crate_a"], .8, 60)
+    p.lights("lamp_post", {"white_stone"}, 9, 14)
+    p.things("bench", ((34, 41), (55, 41), (34, 45), (55, 45), (42, 58), (47, 58), (42, 28), (47, 28)))
+    p.scatter(["tree_oak", "tree_oak", "tree_birch", "bush", "bush"], 100, 4, 4, 86, 82, {"moss", "grass"}, 2.8)
     return p
 
 
@@ -195,7 +228,15 @@ def gnome():
     p.disc("cobble", cx, cy, 34.5, 33.5)
     for a in range(0, 360, 30):
         p.path("cobble", [(cx, cy), around(cx, cy, 37.5, a, 36.5)], 6)
+    # A district between every two lanes, each with its own ground.
+    quarters = ("brass", "grass", "floor_stone", "dirt", "grass", "brass", "white_stone", "grass", "floor_stone", "brass", "grass", "dirt")
+    for i, ground in enumerate(quarters):
+        p.disc(ground, cx, cy, 33.5, 32.5, inner=.7, start=i * 30 + 6, end=i * 30 + 24)
+        p.path(ground, [around(cx, cy, 33, i * 30, 32), around(cx, cy, 36, i * 30, 35)], 4) if i % 3 else None
     p.disc("brass", cx, cy, 21, 20, inner=.93)
+    for a in (45, 135, 225, 315):
+        x, y = around(cx, cy, 15.5, a, 14.5)
+        p.disc("grass", x, y, 3.4, 3)
     for a in range(15, 360, 30):
         p.path("brass", [around(cx, cy, 8, a), around(cx, cy, 20, a)], 1)
     p.disc("flagstone", cx, cy, 11, 10), p.disc("brass", cx, cy, 11, 10, inner=.88), p.disc("brass", cx, cy, 5, 4.5)
@@ -219,14 +260,14 @@ def gnome():
     p.build("stall_red", 33, 50, "vendor_3"), p.build("stall_blue", 52, 50, "vendor_4")
     p.object("forge", 27, 45), p.object("anvil", 29.5, 44.5), p.object("smelter", 19, 45), p.object("alchemy_table", 28, 63)
     p.object("alchemy_table", 17, 63), p.object("workbench", 39, 70), p.object("jeweler_bench", 48, 70), p.object("scribe_desk", 60, 32)
-    p.object("mailbox", 62.5, 39.5), p.object("notice_board", 39.5, 54.5), p.object("cart", 37, 77), p.object("weapon_rack", 71, 63)
+    p.object("mailbox", 62.5, 39.5), p.object("notice_board", 39.5, 54.5), p.object("cart", 38, 74), p.object("weapon_rack", 66, 63)
     for a in range(15, 360, 30):
         x, y = around(cx, cy, 24, a, 23)
         p.object("lamp_post", x + .5, y + .5)
     for x, y in ((29, 57), (17, 53), (58, 70), (30, 70), (67, 28), (26, 42)):
         p.object("barrel", x + .5, y + .5), p.object("crate_a", x + 1.5, y + .7), p.object("sack_a", x + .6, y + 1.5)
-    for x in (66, 69):
-        p.object("training_dummy", x + .5, 66.5)
+    for x in (62, 64):
+        p.object("training_dummy", x + .5, 65.5)
     for x, y in ((50, 13), (53, 12), (49, 10), (52, 15)):
         p.object("gravestone_round", x + .5, y + .5)
 
@@ -237,6 +278,20 @@ def gnome():
                        ("forge", 26, 46), ("anvil", 29, 46), ("alembic", 27, 64), ("quest_2", 38, 56), ("quest_3", 58, 41),
                        ("quest_4", 65, 30), ("quest_5", 12, 54), ("quest_6", 47, 24)):
         p.mark(name, x, y)
+    grounds = set(quarters)
+    for box in ((7, 7, 37, 37), (49, 7, 79, 37), (7, 49, 37, 77), (49, 49, 79, 77)):      # the avenues stay open
+        p.fill(homes("gnome", 3, 1), 8, grounds, box=box, side=0)
+        p.fill(homes("gnome"), 5, grounds | {"cobble"}, box=box)
+    p.spread(["smelter"], 8, grounds, 4)                # chimneys: the city smokes
+    p.spread(["stall_red", "stall_blue", "stall_green"], 3, {"cobble", "flagstone"}, 3, (26, 26, 38, 60))
+    p.spread(["stall_red", "stall_blue", "stall_green"], 3, {"cobble", "flagstone"}, 3, (48, 26, 60, 60))
+    p.plots(4, {"grass"}, ["bush"], fence=None)
+    p.dress(GOODS + ["crate_a", "woodpile", "anvil", "bench"], .85, 80)
+    p.spread(["workbench", "alchemy_table", "scribe_desk", "cart"], 6, grounds, 3)
+    p.lights("lamp_post", {"brass"}, 9, 22)
+    p.things("bench", ((38, 39), (47, 39), (38, 46), (47, 46), (22, 29), (19, 36)))
+    p.scatter(["tree_birch", "bush", "bush"], 40, 5, 5, 80, 78, {"grass"}, 2.2)
+    p.thin()
     return p
 
 
@@ -252,7 +307,7 @@ def orc():
     p.disc("lava", cx, cy, 13, 12), p.disc("breach_ground", cx, cy, 9, 8)
     for a in range(0, 360, 90):
         p.path("basalt", [around(cx, cy, 7, a), around(cx, cy, 16, a)], 5)
-    p.disc("dirt", 66, 61, 9, 7), p.disc("bone", 66, 61, 9, 7, inner=.86)       # the arena
+    p.disc("dirt", 66, 61, 9, 7, over={"ash", "basalt"}), p.disc("bone", 66, 61, 9, 7, inner=.86, over={"dirt"})       # the arena
     p.wall("wall_basalt", star, 2.5)
     for i, (box, at) in enumerate((((42, 73, 48, 80), (44, 76)), ((42, 6, 48, 13), (44, 9)),
                                    ((8, 40, 15, 46), (10, 42)), ((75, 40, 82, 46), (79, 42)))):
@@ -282,7 +337,7 @@ def orc():
         p.object("campfire", x + .5, y + .5)
     for x, y in ((56, 74), (59, 71), (57, 77), (60, 74)):
         p.object("grave_barrow", x + .5, y + .5)
-    p.object("notice_board", 39.5, 60.5), p.object("mailbox", 62.5, 54.5), p.object("cart", 53, 78)
+    p.object("notice_board", 39.5, 60.5), p.object("mailbox", 62.5, 54.5), p.object("cart", 54, 76)
 
     for name, x, y in (("plaza", 44, 59), ("guard_1", 41, 70), ("guard_2", 48, 70), ("guard_3", 41, 15), ("guard_4", 48, 15),
                        ("guard_5", 16, 42), ("guard_6", 73, 42), ("flight", 51, 75), ("graveyard", 58, 73),
@@ -291,7 +346,16 @@ def orc():
                        ("forge", 24, 39), ("anvil", 27, 39), ("alembic", 43, 72), ("quest_2", 38, 58), ("quest_3", 52, 56),
                        ("quest_4", 73, 35), ("quest_5", 65, 57), ("quest_6", 44, 24)):
         p.mark(name, x, y)
-    p.scatter(["rock_small", "debris_a", "debris_b", "tree_dead"], 26, 6, 6, 84, 80, {"ash"}, 4)
+    p.fill(homes("orc"), 22, {"ash"}, {"basalt"}, reach=8, side=0, behind=1)
+    p.yards(4, {"ash"}), p.hearths(5, {"ash"})
+    p.fill(["tent_veil", "tent_veil", "build_orc_house_small"], 16, {"ash"}, reach=99, side=0, behind=1)
+    p.spread(["weapon_rack", "weapon_rack", "tanning_rack", "drying_rack"], 9, {"ash"}, 3)
+    p.spread(["stall_red", "stall_blue"], 3, {"ash"}, 3, (26, 25, 64, 62))
+    p.spread(["banner_veil"], 14, {"ash"}, 5)
+    p.dress(GOODS + ["woodpile", "debris_b"], .75, 50)
+    p.lights("torch", {"basalt"}, 9, 24)
+    p.scatter(["rock_small", "debris_a", "debris_b", "tree_dead"], 30, 6, 6, 84, 80, {"ash"}, 3)
+    p.thin()
     return p
 
 
@@ -347,7 +411,13 @@ def troll():
                        ("alembic", 61, 67), ("quest_2", 50, 59), ("quest_3", 66, 29), ("quest_4", 56, 45), ("quest_5", 30, 24),
                        ("quest_6", 43, 69)):
         p.mark(name, x, y)
-    p.scatter(["tree_pine", "tree_pine", "tree_pine", "rock_large", "bush"], 100, 3, 3, 87, 81, {"moss"}, 3.4)
+    p.fill(homes("troll"), 20, {"moss"}, {"dirt"}, lane="dirt")
+    p.spread(["stall_green", "stall_red"], 4, {"moss", "dirt"}, 3, (26, 22, 66, 62))
+    p.spread(["drying_rack", "tanning_rack", "cart"], 7, {"moss"}, 4)
+    p.dress(["woodpile", "woodpile", "barrel", "sack_a", "bush", "crate_b"], .8, 60)
+    p.lights("torch", {"dirt"}, 10, 14)
+    p.scatter(["reeds"], 8, 64, 46, 82, 62, {"mud"}, 1.4, 1)
+    p.scatter(["tree_pine", "tree_pine", "tree_pine", "rock_large", "bush"], 100, 3, 3, 87, 81, {"moss"}, 2.8)
     return p
 
 
@@ -380,8 +450,6 @@ def goblin():
     p.object("forge", 13, 30), p.object("anvil", 15.5, 29.5), p.object("alchemy_table", 26, 60), p.object("tanning_rack", 80, 30)
     p.object("smelter", 24, 31), p.object("jeweler_bench", 40, 45), p.object("fountain", 48, 45), p.object("weapon_rack", 87, 27)
     p.object("training_dummy", 85.5, 29.5), p.object("mailbox", 53.5, 39.5), p.object("notice_board", 42.5, 47.5)
-    for x, y in ((32, 20), (64, 21), (33, 47), (62, 34), (63, 66), (31, 64), (35, 34), (90, 40), (6, 41), (62, 51)):
-        p.object("boat", x, y)
     for x, y in ((38, 36), (58, 36), (38, 46), (58, 46), (9, 24), (9, 30), (87, 24), (45, 6), (50, 6), (45, 75), (50, 75), (69, 59), (85, 59), (28, 58)):
         p.object("lamp_post", x + .5, y + .5)
     for x, y in ((28, 27), (9, 27), (69, 28), (87, 57), (69, 57), (39, 71), (57, 71), (39, 15), (57, 15), (56, 45), (37, 41)):
@@ -396,6 +464,19 @@ def goblin():
                        ("prof_6", 41, 47), ("forge", 12, 31), ("anvil", 15, 31), ("alembic", 25, 62), ("quest_2", 44, 48),
                        ("quest_3", 41, 17), ("quest_4", 73, 60), ("quest_5", 71, 30), ("quest_6", 47, 72)):
         p.mark(name, x, y)
+    for x0, y0, x1, y1, doors in ((30, 50, 41, 56, (34, 39)), (61, 37, 68, 43, (65,)), (27, 37, 34, 43, (30,))):
+        p.rect("deck", x0, y0, x1, y1)                    # no room left on land: houses on piles
+        for x in doors:
+            p.build("build_goblin_house_small", x, y1 - 2)
+    for (x, y), ground, rx, ry in isles + [(centre, "flagstone", 15, 11)]:
+        box = (x - rx, y - ry, x + rx, y + ry)
+        p.fill(homes("goblin"), 4, {ground}, box=box, side=0, behind=1)
+        p.spread(["stall_red", "stall_blue", "stall_green"], 2, {ground}, 2, box)
+        p.spread(["workbench", "cart", "table"], 1, {ground}, 2, box)
+        p.spread(GOODS, 7, {ground}, 1.6, box)
+    p.dress(GOODS + ["crate_a", "chest_closed"], .8, 60)
+    p.lights("lamp_post", {"deck"}, 9, 16)
+    p.moor(16)
     return p
 
 
@@ -415,7 +496,7 @@ def undead():
     edge = [(14, 6), (46, 3), (78, 7), (88, 24), (86, 50), (76, 68), (60, 79), (30, 79), (12, 68), (4, 46), (5, 22)]
     p.polygon("mud", edge)
     p.path("ash", [(20, 14), (72, 14)], 14)
-    p.disc("sand", 46, 73, 24, 10), p.disc("water_swamp", 46, 75, 20, 8), p.disc("water_deep", 46, 76, 16, 5)
+    p.disc("sand", 46, 73, 24, 10, over={"mud"}), p.disc("water_swamp", 46, 75, 20, 8, over={"sand"}), p.disc("water_deep", 46, 76, 16, 5, over={"water_swamp"})
     p.wall("wall_ship", edge, 2)
     for x, y in ((46, 3), (5, 40), (87, 40)):                       # what the storms took
         p.disc("mud", x, y, 4, 4)
@@ -457,7 +538,18 @@ def undead():
                        ("prof_5", 62, 59), ("prof_6", 63, 37), ("forge", 28, 61), ("anvil", 25, 60), ("alembic", 15, 60),
                        ("quest_2", 42, 55), ("quest_3", 76, 36), ("quest_4", 56, 53), ("quest_5", 34, 45), ("quest_6", 41, 63)):
         p.mark(name, x, y)
-    p.scatter(["tree_dead", "rock_small", "reeds"], 34, 6, 6, 86, 78, {"mud"}, 4)
+    p.spread(["shipwreck"], 5, {"sand", "water_swamp", "mud"}, 4, (18, 62, 74, 78), 400)
+    p.fill(homes("undead"), 8, {"mud", "sand"}, box=(10, 60, 82, 76), reach=99)
+    for box in ((6, 26, 38, 40), (54, 26, 86, 40), (8, 50, 36, 63), (56, 50, 84, 63)):          # inside the hulls
+        p.fill(homes("undead"), 3, {"planks_ship"}, box=box, side=0, behind=1)
+    p.fill(homes("undead"), 14, {"mud"}, {"planks_ship"}, reach=9, side=0)
+    p.spread(["shipwreck"], 3, {"mud"}, 4)
+    p.spread(["stall_blue", "stall_red"], 3, {"flagstone", "planks_ship"}, 3, (34, 38, 80, 62))
+    p.dress(GOODS + ["debris_a", "debris_b", "woodpile"], .8, 70)
+    p.lights("lamp_post", {"planks_ship"}, 9, 20)
+    p.spread(["drying_rack", "cart", "table"], 6, {"mud"}, 3)
+    p.scatter(["tree_dead", "rock_small", "reeds", "debris_c"], 44, 6, 6, 86, 78, {"mud", "sand"}, 2.8)
+    p.thin()
     return p
 
 

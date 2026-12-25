@@ -602,7 +602,8 @@ bool WorldGenerator::place_structures(const CoarseLand& coarse, std::string& err
         pois_[index].key = def.key;
         pois_[index].name = def.name;
         places_by_key_[def.key] = index;
-        if (!def.plan) return true;
+        // The land around a start is only known in the designed world.
+        if (!def.plan || (def.kind == PoiKind::start_location && !designed)) return true;
         const auto site = designed ? std::pair{def.x, def.y}
                                    : capital_site(regions_[pois_[index].region_id - 1], *def.plan, coarse);
         stamp_of_poi_[index] = static_cast<std::int32_t>(stamps_.size());
@@ -631,14 +632,14 @@ bool WorldGenerator::place_structures(const CoarseLand& coarse, std::string& err
     return true;
 }
 
-// The graveyard of a capital's region is the one of its plan; any other that a
+// The graveyard of the region of a capital or a start is the one of its plan; any other that a
 // plan has covered goes to the nearest land outside.
 void WorldGenerator::move_graveyards_out_of_places() {
     for (auto& graveyard : pois_) {
         if (graveyard.kind != PoiKind::graveyard) continue;
         bool in_city = false;
         for (const auto& poi : pois_) {
-            if (poi.kind != PoiKind::capital || poi.region_id != graveyard.region_id) continue;
+            if ((poi.kind != PoiKind::capital && poi.kind != PoiKind::start_location) || poi.region_id != graveyard.region_id) continue;
             if (const auto at = mark(poi.key, "graveyard")) {
                 graveyard.x = at->x;
                 graveyard.y = at->y;

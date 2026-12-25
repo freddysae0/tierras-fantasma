@@ -109,37 +109,33 @@
       "entry": 102,
       "anchor": {
         "poi": "START_LOCATION",
-        "faction": "SEAL"
-      },
-      "dx": 3,
-      "dy": -2
+        "faction": "SEAL",
+        "mark": "vendor_1"
+      }
     },
     {
       "entry": 104,
       "anchor": {
         "poi": "START_LOCATION",
-        "faction": "SEAL"
-      },
-      "dx": -3,
-      "dy": -2
+        "faction": "SEAL",
+        "mark": "class_1"
+      }
     },
     {
       "entry": 112,
       "anchor": {
         "poi": "START_LOCATION",
-        "faction": "VEIL"
-      },
-      "dx": 3,
-      "dy": -2
+        "faction": "VEIL",
+        "mark": "vendor_1"
+      }
     },
     {
       "entry": 114,
       "anchor": {
         "poi": "START_LOCATION",
-        "faction": "VEIL"
-      },
-      "dx": -3,
-      "dy": -2
+        "faction": "VEIL",
+        "mark": "class_1"
+      }
     },
     {
       "entry": 120,
@@ -223,10 +219,9 @@
     {
       "entry": 130,
       "anchor": {
-        "poi": "START_LOCATION"
-      },
-      "dx": 0,
-      "dy": 6
+        "poi": "START_LOCATION",
+        "mark": "flight"
+      }
     },
     {
       "entry": 130,
@@ -488,8 +483,8 @@
       "anchor": {
         "poi": "START_LOCATION"
       },
-      "min_distance": 6,
-      "radius": 30,
+      "min_distance": 26,
+      "radius": 48,
       "count_min": 3,
       "count_max": 5,
       "movement_type": "WANDER",
@@ -510,8 +505,8 @@
       "anchor": {
         "poi": "START_LOCATION"
       },
-      "min_distance": 15,
-      "radius": 45,
+      "min_distance": 28,
+      "radius": 58,
       "count_min": 4,
       "count_max": 6
     },
