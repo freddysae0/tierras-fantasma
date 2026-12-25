@@ -582,7 +582,7 @@ def desert_a(r):
 def desert_b(r):
     """Some dunes hum when the sand slides."""
     p = Place(r, 24).air(120, 500, .05, 5, .7).air(3000, 7000, .008, 6, .8)
-    move = swell(r, p.n, 4, 1, 1.5)
+    move = swell(r, p.n, 5, .8)
     for f, loud in ((84, .1), (168, .08), (253, .035), (337, .015)):
         p.whistle(f, loud, 4, .06, move=move, power=1.3)
     return p.end(1.6, 1500)
@@ -652,7 +652,7 @@ def rift_b(r):
 
 
 def rift_c(r):
-    p = Place(r, 24).air(200, 700, .02, 4, .7).hum(110, .012, (1, .5))
+    p = Place(r, 24).air(120, 700, .05, 5, .6).hum(110, .012, (1, .5))
     voices = lambda r: chant(r, (220, 233, 293.7, 311), 4.5, (420, 1000))
     return p.some(lambda r: voices(r) if r.random() < .6 else backwards(voices(r)), 8, .07, .02, 2500, 1, calm=.6).some(whispering, 4, .03, .01, 5000, .7).end(4, 2400)
 
@@ -676,9 +676,9 @@ def veil_heart_b(r):
 
 
 def veil_heart_c(r):
-    p = Place(r, 24).air(500, 2400, .008, 6, .9)
+    p = Place(r, 24).air(120, 600, .03, 5, .6).air(500, 2400, .012, 6, .8)
     for f, loud in ((146.8, .04), (220.4, .03), (311, .022), (466.5, .014), (622.5, .008)):
-        p.hum(f, loud, (1, .15, .05), 5, .95, 2, 4)
+        p.whistle(f, loud * 1.4, 2.5, .006, 6, .8).whistle(2.76 * f, loud * .2, 4, .006, 7)
     return p.some(lambda r: struck(r, "glass", r.uniform(500, 1100), 1.4, .1), 5, .035, .012, 5000, 1).some(ice, 2, .04, .02, 2500, 1).end(4.5, 3500)
 
 
@@ -704,7 +704,7 @@ def ghost_c(r):
 def veil_a(r):
     p = Place(r, 12).air(150, 600, .03, 6, .7)
     for f, loud in ((98, .06), (147, .04), (196, .03), (311, .02)):
-        p.hum(f, loud, (1, .4, .15), 6, .9, 2, 3)
+        p.whistle(f, loud * 1.2, 3, .012, 6, .9).whistle(2 * f, loud * .4, 5, .012, 8)
     return p.some(lambda r: breath_out(r, 1.8, 600, 2400), 3, .06, .03, 3500, .6).end(1.8, 2600)
 
 
@@ -901,8 +901,8 @@ def whale_b(r):
 
 
 def whale_c(r):
-    p = heart_beats(Place(r, 24), 4, .07, 42, 220)
-    tide = swell(r, p.n, 5, 1, 1.6)
+    p = heart_beats(Place(r, 24).air(40, 190, .035, 3, .4), 4, .07, 42, 220)
+    tide = swell(r, p.n, 5, .88, 1.6)
     p.air(70, 480, .13, move=tide).air(350, 1200, .03, move=np.roll(tide, samples(1.2)))
 
     def song(r):
@@ -1047,7 +1047,7 @@ def fountain_a(r):
 
 
 def fountain_b(r):
-    p = Place(r, 12).air(1800, 7000, .02, 15, .3, 1)
+    p = Place(r, 12).air(1800, 7000, .025, 15, .3, 1).air(400, 1700, .016, 12, .3, 1)
     return drops_of_water(p, 620, 900, 2800, .07, .008, (.012, .04), .8).end(.7, 3500)
 
 
@@ -1063,7 +1063,7 @@ def river_a(r):
 
 
 def river_b(r):
-    p = Place(r, 12).air(700, 3500, .018, 17, .4, 1)
+    p = Place(r, 12).air(700, 3800, .034, 17, .4, 1).air(160, 700, .025, 13, .4, 1)
     drops_of_water(p, 520, 420, 1700, .09, .01, (.03, .09), .9)
     return p.some(gurgle, 9, .08, .02, 2200, 0).some(lambda r: struck(r, "stone", r.uniform(500, 800), .05, .3), 2, .04, .02, 2500, 0).end(0)
 

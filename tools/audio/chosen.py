@@ -76,15 +76,24 @@ def takes(entry):
     return TAKES[max(rules, key=len)] if rules else 1
 
 
-def version(entry):
-    """The function of the version chosen, or None if it is the old one."""
+def names(entry):
+    """What it is called in the game: the voices of the races are two, his and hers."""
+    race, _, what = entry.id.rpartition("_")
+    return ["%s_%s_%s" % (race, sex, what) for sex in "mf"] if entry.family == "voces" and what in catalog.PERSON else [entry.id]
+
+
+@functools.lru_cache(None)
+def in_game():
+    """Name in the game -> entry, of all that is one of the new versions."""
+    return {name: e for e in entries().values() if letters().get(e.id, "0") != "0" for name in names(e)}
+
+
+def version(name):
+    """The function that makes a sound of the game."""
+    entry = in_game()[name]
+    module = importlib.import_module("candidates." + entry.family)
     letter = letters()[entry.id]
-    return None if letter == "0" else importlib.import_module("candidates." + entry.family).VERSIONS[entry.id][letter][1]
-
-
-def in_game(loop):
-    """The entries whose sound is one of the new versions."""
-    return [e for e in entries().values() if e.loop == loop and letters().get(e.id, "0") != "0"]
+    return module.VERSIONS[name][letter][1] if name == entry.id else module.APART[name][letter]
 
 
 def _sources(module, seen):
@@ -112,9 +121,9 @@ def source(entry):
     return hashlib.sha256(recipe.encode()).hexdigest()[:16]
 
 
-def make(entry, take):
+def make(name, take):
     """The samples (channels × samples) of an effect, ready to be written."""
-    x = np.asarray(version(entry)(synth.rng("%s %s %d" % (entry.id, letters()[entry.id], take + 1))), float)
+    x = np.asarray(version(name)(synth.rng("%s %s %d" % (name, letters()[in_game()[name].id], take + 1))), float)
     x = x if x.ndim == 1 else x.mean(axis=0)  # the world puts it to the left or the right
     x = synth.filtered(x - x.mean(), 35, 14000, 1.0) * synth.envelope(len(x), 0.0008, min(0.02, len(x) / synth.SR / 4))
     # Vorbis can lose the last hundredths of a short file: let them be silence.
@@ -123,8 +132,8 @@ def make(entry, take):
     return x * min(1.0, CEILING / np.abs(x).max())
 
 
-def make_loop(entry, level):
+def make_loop(name, level):
     """The samples of a background, as loud (dB) as the others of its kind."""
-    x = np.atleast_2d(np.asarray(version(entry)(synth.rng("%s %s 1" % (entry.id, letters()[entry.id]))), float))
+    x = np.atleast_2d(np.asarray(version(name)(synth.rng("%s %s 1" % (name, letters()[name]))), float))
     x = np.stack([synth.spectrum_filter(side, synth.band(28, 15000, 1.5)) for side in x])
     return master.soften(x * 10 ** ((level - measure.loudness(x)) / 20))

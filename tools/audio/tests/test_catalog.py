@@ -49,10 +49,15 @@ class Chosen(unittest.TestCase):
         self.assertEqual([e.id for e in catalog.read() if e.family in families and e.id not in chosen.letters()], [])
 
     def test_the_takes_are_different_and_equally_loud(self):
-        entry = chosen.entries()["step_grass"]
-        first, second = chosen.make(entry, 0), chosen.make(entry, 1)
+        first, second = chosen.make("step_grass", 0), chosen.make("step_grass", 1)
         self.assertFalse(first.shape == second.shape and (first == second).all())
         self.assertAlmostEqual(measure.loudness(first), measure.loudness(second), delta=1.5)
+
+
+    def test_the_voices_of_men_and_women_are_apart(self):
+        for race in ("human", "undead"):
+            he, she = chosen.make(race + "_m_hurt", 0), chosen.make(race + "_f_hurt", 0)
+            self.assertGreater(audition.difference(he, she), 2, race)
 
 
 class Music(unittest.TestCase):

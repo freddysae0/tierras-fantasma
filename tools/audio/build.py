@@ -42,21 +42,17 @@ def catalog():
         all_of["ambience/" + name] = ("ambience", name, 0)
     for name in ambiences.PLACES:
         all_of["place/" + name] = ("place", name, 0)
-    for entry in chosen.in_game(loop=True):
-        kind = "place" if entry.seconds <= PLACE_SECONDS else "ambience"
-        all_of["%s/%s" % (kind, entry.id)] = (kind, entry.id, 0)
+    new = chosen.in_game()
+    for name in [n for n in new if new[n].loop]:
+        kind = "place" if new[name].seconds <= PLACE_SECONDS else "ambience"
+        all_of["%s/%s" % (kind, name)] = (kind, name, 0)
     takes = {name: takes for name, (_function, takes, _peak) in effects.effects().items()
              if not name.startswith(RETIRED)}
-    takes.update((e.id, chosen.takes(e)) for e in chosen.in_game(loop=False))
+    takes.update((n, chosen.takes(e)) for n, e in new.items() if not e.loop)
     for name in takes:
         for take in range(takes[name]):
             all_of["sfx/%s_%d" % (name, take + 1)] = ("sfx", name, take)
     return all_of
-
-
-def version_of(name):
-    """The entry of the catalogue if one of the new versions is in the game."""
-    return chosen.entries()[name] if chosen.letters().get(name, "0") != "0" else None
 
 
 # Which files of this folder each kind of sound is made with.
@@ -67,8 +63,8 @@ SOURCES = {"music": ("synth", "score", "pieces"), "ambience": ("synth", "ambienc
 @functools.lru_cache(None)
 def source_hash(kind, name):
     """Changes when the sound would. The new versions have their own."""
-    if version_of(name):
-        return chosen.source(version_of(name))
+    if kind != "music" and name in chosen.in_game():
+        return chosen.source(chosen.in_game()[name])
     digest = hashlib.sha256()
     for name in SOURCES[kind] + ("measure", "master"):
         digest.update((HERE / (name + ".py")).read_bytes().replace(b"\r\n", b"\n"))
@@ -77,13 +73,12 @@ def source_hash(kind, name):
 
 def build_one(job):
     identifier, (kind, name, take), ffmpeg = job
-    entry = version_of(name)
-    if entry is None:
+    if kind == "music" or name not in chosen.in_game():
         x = master.make(kind, name, take)
     elif kind == "sfx":
-        x = chosen.make(entry, take)
+        x = chosen.make(name, take)
     else:
-        x = chosen.make_loop(entry, master.PLACE_LEVEL if kind == "place" else master.AMBIENCE_LEVEL)
+        x = chosen.make_loop(name, master.PLACE_LEVEL if kind == "place" else master.AMBIENCE_LEVEL)
     file = identifier + (".ogg" if ffmpeg else ".wav")
     path = OUT / file
     path.parent.mkdir(parents=True, exist_ok=True)

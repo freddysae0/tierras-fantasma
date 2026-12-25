@@ -75,3 +75,12 @@ heart_scratch=A heart_names=A heart_tear=A heart_close=A heart_open=A
 bell_big=A bell_small=A breach_warning=A breach_join=A breach_open=A breach_seal=A breach_siege=A battle_won=A battle_lost=A
 chronicle=A day_break=A night_fall=A thunder=B gust=A gull=A owl=A songbird=A frog=A cicada=A wolf_far=A whisper=A
 wood_creak=A stone_drip=A
+
+# voces
+human_*=A dwarf_*=A elf_*=A gnome_*=A orc_*=A troll_*=A goblin_*=A undead_*=A
+npc_hello=A npc_bye=A npc_shop=A npc_mourner=A crowd_cheer=A crowd_gasp=A
+
+# ambientes: the calm ones, which can be heard for hours
+field_day=A forest_day=A night=A sea=A marsh=A desert=A wind=A wind_cold=A rift=A rain=A storm=A city=A city_veil=A tavern=A cave=A
+ship=A scriptorium=A whale=A ossuary=A clockwork=B cathedral=A veil_heart=B ghost_world=A
+fire=A forge=A water=A veil=A river=B waterfall=A torch=A
