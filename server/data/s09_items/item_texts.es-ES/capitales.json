@@ -1,0 +1,16 @@
+{
+  "notes": "Textos de los objetos de las misiones de las capitales.",
+  "items": {
+    "6900": {"name": "Cédula de grano falsa", "description": "«Trigo limpio de San Borondón», dice. Huele a pino."},
+    "6901": {"name": "Vela sin remitente", "description": "La cera está recién hecha. El papel que la envuelve, no."},
+    "6912": {"name": "Mena marcada", "description": "Lleva una V a cincel. Los cobolds le han sacado brillo."},
+    "6913": {"name": "Lámpara del cuarto turno", "description": "Nadie la enciende. Nadie la ha visto apagada."},
+    "6924": {"name": "Eco en ámbar", "description": "Si lo acercas al oído, alguien canta muy lejos."},
+    "6936": {"name": "Pesa de reloj", "description": "Pesa exactamente un minuto, según quien la hizo."},
+    "6948": {"name": "Eslabón de galera", "description": "Está liso por dentro, del roce."},
+    "6960": {"name": "Hacha furtiva", "description": "El mango es de pino viejo. Eso es lo peor."},
+    "6972": {"name": "Recibo mojado", "description": "Se lee la cantidad. La firma, por suerte para alguien, no."},
+    "6984": {"name": "Muela marcada", "description": "Tiene un número pequeño, escrito con mucho cuidado."},
+    "6985": {"name": "Aceite del farol", "description": "Del bueno, del que no humea. A alguien le cuesta un dineral."}
+  }
+}

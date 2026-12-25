@@ -1,0 +1,116 @@
+{
+ "poi_20_valla_quemada": [
+  2000,
+  2001
+ ],
+ "poi_20_campo_banderas": [
+  2000,
+  2002
+ ],
+ "poi_20_guarida_bandidos": [
+  2001
+ ],
+ "poi_20_mirador_nao": [
+  2003,
+  2004,
+  2005,
+  2006
+ ],
+ "poi_22_mina_mercurio": [
+  2020,
+  2021
+ ],
+ "poi_22_casa_udo": [
+  2021,
+  2023
+ ],
+ "poi_22_mineros": [
+  2022,
+  2023
+ ],
+ "poi_22_sello_plata": [
+  2024,
+  2025,
+  2026
+ ],
+ "poi_24_astillero_mudo": [
+  2040,
+  2042
+ ],
+ "poi_24_barco_arbol": [
+  2041
+ ],
+ "poi_24_buzos": [
+  2042,
+  2043
+ ],
+ "poi_24_faro_ciego": [
+  2044,
+  2045,
+  2046
+ ],
+ "poi_26_baile": [
+  2064,
+  2065,
+  2066
+ ],
+ "poi_26_fuente_olvido": [
+  2061
+ ],
+ "poi_26_mesa_puesta": [
+  2060,
+  2062
+ ],
+ "poi_26_hermano_eithne": [
+  2062,
+  2063
+ ],
+ "poi_28_muro": [
+  2080,
+  2081
+ ],
+ "poi_28_garita_vacia": [
+  2080,
+  2083
+ ],
+ "poi_28_primer_blanco": [
+  2082
+ ],
+ "poi_28_vigias": [
+  2084,
+  2085,
+  2086
+ ],
+ "poi_29_campanario": [
+  2100
+ ],
+ "poi_29_taller_retorta": [
+  2101
+ ],
+ "poi_29_reloj_sol": [
+  2102,
+  2103
+ ],
+ "poi_29_mina_engranajes": [
+  2104,
+  2105,
+  2106
+ ],
+ "poi_40_redes_nombres": [
+  2120,
+  2121
+ ],
+ "poi_40_compania": [
+  2120,
+  2123
+ ],
+ "poi_40_barca_volcada": [
+  2123,
+  2125,
+  2126
+ ],
+ "poi_40_borde_mapa": [
+  2122,
+  2124
+ ]
+}
