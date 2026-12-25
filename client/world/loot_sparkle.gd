@@ -14,6 +14,7 @@ const CORE := Color(1.0, 0.98, 0.85)
 
 func _init() -> void:
 	name = "LootSparkle"
+	material = DayNight.unlit()  # it also shines at night
 
 
 func _process(_delta: float) -> void:

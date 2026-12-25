@@ -16,14 +16,17 @@ const DEFAULTS := {
 	"video": {
 		"fullscreen": false,
 		"pixel_scale": 0,  # 0 = automatic (largest integer scale that fits)
+		"weather": true,  # rain, snow, fog… in the world (data/ambience.json)
 	},
 	"ui": {
 		"scale": 1.0,
 	},
 	"audio": {
+		"enabled": true,  # off: no sound at all, whatever the volumes
 		"master": 1.0,
 		"music": 0.8,
 		"sfx": 1.0,
+		"ambience": 0.8,
 	},
 	"keys": {  # action -> physical key code (WoW-like defaults)
 		"move_up": KEY_W,

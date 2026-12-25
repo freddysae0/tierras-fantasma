@@ -55,6 +55,8 @@ client/
 │   └── handlers/              un manejador por grupo de opcodes (auth, personajes, mundo, chat…)
 ├── screens/                   login/ realm_list/ character_select/ character_create/ loading/ world/
 ├── world/                     chunk_cache.gd, chunk_view.gd, entity_manager.gd, camera, movimiento
+├── audio/                     autoload Audio: música, fondos, efectos, voces y pasos (docs/arte/audio.md)
+├── ambience/                  hora, luz del día, clima y vida pequeña; world_ambience.gd lo une todo
 ├── characters/                lpc_character.gd (compone las capas), palette_swap.gdshader, animaciones
 ├── ui/
 │   ├── theme/                 tokens.json → theme.tres (design system, vídeo 10)
@@ -176,7 +178,16 @@ Nombres sobre los personajes con el color de su relación contigo, tooltips al p
 **Design system:** colores, espaciados y tipografías son **tokens** en `ui/theme/tokens.json`, que se convierten en un `Theme` de Godot. Ningún marco escribe un color a mano. El tema de la raíz no atraviesa un `CanvasLayer`: `Hud` se lo da a cada marco y ventana.
 
 ## Opciones del jugador
-Pantalla completa o ventana, escala del píxel (×1 a ×4, automática por defecto), escala de la interfaz, volumen general, música y efectos, teclas, idioma (solo español al principio). Se guardan en `user://settings.cfg`.
+Pantalla completa o ventana, escala del píxel (×1 a ×4, automática por defecto), escala de la interfaz, sonido (encendido o apagado), volumen general, de música, de efectos y de ambiente, clima (encendido o apagado), teclas, idioma (solo español al principio). Se guardan en `user://settings.cfg`.
+
+## Día, noche y clima
+Todo cuelga de un nodo, `WorldAmbience` (`client/ambience/`), que la pantalla del mundo añade una vez. Solo mira y escucha: no cambia nada del juego. Los datos están en `client/data/ambience.json`.
+
+- **Hora:** el día del juego dura 24 horas y es la hora de Madrid, como en WoW la del reino. Sale de `SMSG_BATTLE_STATE`: `bell_at_utc - seconds_left` es la hora UTC del servidor. Hasta que llega ese mensaje se usa el reloj del ordenador. `hours_per_day` permite acortar el día.
+- **Luz:** un `CanvasModulate` con los colores del día. Ninguna combinación de hora y clima baja de un mínimo (`DARKEST`), para que se pueda jugar de noche. La interfaz está en otro canvas, y los nombres, los números de combate y los avisos de misión usan un material sin sombreado (`DayNight.unlit()`): no se oscurecen.
+- **Luces:** toda `PointLight2D` que sea hija directa de un objeto del mundo se enciende sola al oscurecer. Su `energy` es la de noche. Una luz que esté en otro sitio se apunta al grupo `night_lights`.
+- **Mazmorras:** sin hora ni clima; la luz es el campo `light` de cada mazmorra.
+- **Clima:** cambia cada 20 minutos y se calcula solo con la zona y la hora, así que todos ven lo mismo sin que el servidor mande nada. Las partículas se dibujan en una o dos llamadas y la niebla es un shader. Se apaga en Opciones.
 
 ## Arte y sonido que necesita el cliente
 
@@ -186,7 +197,7 @@ Pantalla completa o ventana, escala del píxel (×1 a ×4, automática por defec
 | Terreno, naturaleza, pueblo, Brechas | Claude, pixel a pixel (`art/` + script de render) | Mundo |
 | Marcos, botones, barras, retratos, iconos | Claude | Interfaz |
 | Fuente pixel con todos los caracteres del español (á, é, í, ó, ú, ü, ñ, ¿, ¡, «, ») | **Claude**, como fuente bitmap propia en estilo LPC (decisión de 2026-12-08), en **BMFont de texto (`.fnt`) + PNG**, que Godot importa como `FontFile`: `ui.font_small` (12 px, v0.1) y `ui.font_large` (16 px, v0.2). Ver `docs/arte/catalogo-de-assets.md` (rama de assets). Los caracteres que no tiene (`·`, `×`, `…`, `ö`) salen con la fuente por defecto de Godot | Desde la primera pantalla |
-| Música y efectos | Pendiente; la regla de licencias de siempre | Más adelante |
+| Música, ambientes y efectos | Claude, con un sintetizador propio (`tools/audio/`): sin grabaciones ni licencias ajenas. Ver [`audio.md`](../arte/audio.md) | Juego completo |
 
 Hasta que exista el arte, el cliente usa **piezas provisionales** (cuadrados de color con su contorno) generadas por script, para no bloquear el código.
 

@@ -1,0 +1,47 @@
+# Sonido del juego
+
+Toda la música, los ambientes y los efectos los genera un programa del repositorio, `tools/audio/`. No hay ninguna grabación ni recurso ajeno, así que no hay licencias que apuntar.
+
+## Cómo se genera
+
+```
+py tools/audio/build.py               lo que haya cambiado
+py tools/audio/build.py --only boss   solo lo que lleve "boss" en el nombre
+py tools/audio/build.py --check       falla si los archivos no son los de este código
+py -m unittest discover -s tools/audio/tests
+```
+
+Hace falta numpy. Con ffmpeg escribe Ogg Vorbis; sin él, WAV mono de 22 kHz, que ocupa mucho más. El resultado va a `client/assets/audio/`, con un `manifest.json` que dice qué hay. El mismo código da siempre el mismo sonido.
+
+| Archivo | Qué hace |
+|---|---|
+| `synth.py` | Instrumentos (laúd, arpa, salterio, flauta, chirimía, zanfona, viola, coro, campanas…), percusión y eco |
+| `score.py` | Lee las partituras y las toca |
+| `pieces.py` | Las partituras: melodía, acordes, instrumentos y orden de las partes |
+| `ambiences.py` | Los fondos en bucle (`AMBIENCES`) y los de un punto, como un fuego (`PLACES`) |
+| `effects.py` | Los efectos cortos, con varias tomas de cada uno |
+| `master.py` | Volumen final y escritura |
+| `measure.py` | Pico, volumen medio y continuidad del bucle |
+
+Los bucles se generan en círculo: la cola de la última nota suena encima del principio. Por eso no se oye el corte.
+
+## Cómo se elige qué suena
+
+- `client/data/ambience.json`: música y fondos de cada zona, mazmorra, posada, jefe y muerte.
+- `client/data/sounds.json`: volumen, variación de tono, prioridad, alcance y número máximo de cada efecto; qué paso suena en cada suelo y qué voz tiene cada criatura.
+
+La prioridad de la música es: jefe, muerte (silencio), mazmorra, posada y zona. Entre pieza y pieza hay un silencio de 45 a 110 segundos para que no canse. Cruzar una frontera no cambia la música hasta pasados 4 segundos.
+
+## Añadir cosas
+
+**Un efecto.** Escribe su función en `effects.py` y apúntala en la tabla de `effects()` con sus tomas y su pico. Genera con `--only`. Si no le vale la regla general, dale la suya en `sounds.json`. Se toca con `Audio.play("nombre")` o, en un punto del mundo, `Audio.sfx.play("nombre", posición)`.
+
+**Una zona.** Añade su id a `zones` en `ambience.json`: el nombre de una familia (`"coast"`), o un objeto con la familia y lo que cambia (`{"family": "forest", "climate": "snow"}`).
+
+**Una mazmorra.** Lo mismo en `dungeons`, con `music`, `ambience` y `light`.
+
+**Una pieza.** Añade un `Piece` en `pieces.py`. Cada compás tiene que sumar los tiempos que dice `beats`; si no, da un error con el compás. Debe durar entre 60 y 120 segundos.
+
+**La voz de una criatura.** Pon su arte en `voices` de `sounds.json`. Si no está, se busca por palabras de su nombre (`voices_by_word`).
+
+**Un objeto que suena.** Dale `"sound": "fire"` (o `forge`, `water`, `veil`) en `shared/data/world_objects.json`.

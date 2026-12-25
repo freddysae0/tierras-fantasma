@@ -19,6 +19,7 @@ Se construye en público, con agentes, como hilo conductor de un curso de YouTub
 | La historia que se juega (trama, personajes, zonas, mazmorras) y cómo se escriben las misiones | [`docs/lore/historia.md`](docs/lore/historia.md) |
 | El diseño de las ocho mazmorras: recorrido, jefes y mecánicas | [`docs/diseno/mazmorras.md`](docs/diseno/mazmorras.md) |
 | El arte: qué se usa, la guía de estilo LPC, cómo se genera el pixel art y las licencias | [`docs/arte/guia-de-arte.md`](docs/arte/guia-de-arte.md) |
+| El sonido: cómo se genera la música y los efectos, y cómo se añade un sonido, una zona o un clima | [`docs/arte/audio.md`](docs/arte/audio.md), [`tools/audio/`](tools/audio/) |
 | La arquitectura multijugador: authserver, worldserver, cuentas y personajes, bases de datos, protocolo, movimiento, batallas, stack del servidor | [`docs/arquitectura/multijugador.md`](docs/arquitectura/multijugador.md) |
 | El cliente: pantallas, interfaz, red, mundo, tests y fases | [`docs/arquitectura/cliente.md`](docs/arquitectura/cliente.md) |
 | Lo que aprendemos de los emuladores de WoW (TrinityCore, AzerothCore, CMaNGOS) | [`docs/arquitectura/emuladores-wow.md`](docs/arquitectura/emuladores-wow.md) |

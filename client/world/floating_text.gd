@@ -26,6 +26,7 @@ static func spawn(parent: Node, at: Vector2, text: String, color: Color, big: bo
 	label.size = Vector2(80, 16)
 	label.position = at - Vector2(40, 0)
 	label.z_index = 100
+	label.material = DayNight.unlit()  # as readable by night as by day
 	if big:
 		var font := UiTheme.title_font()
 		if font != null:
