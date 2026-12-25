@@ -189,7 +189,7 @@ def elf():
     p.object("shrine_seal", 45, 34), p.object("forge", 25, 67), p.object("anvil", 27.5, 67.5), p.object("alchemy_table", 65, 66)
     p.object("loom", 54, 67), p.object("drying_rack", 38, 67), p.object("weapon_rack", 76, 48)
     p.object("training_dummy", 79.5, 45.5), p.object("training_dummy", 79.5, 48.5)
-    p.object("mailbox", 25.5, 35.5), p.object("notice_board", 38.5, 51.5), p.object("signpost", 48.5, 77.5)
+    p.object("mailbox", 28.5, 35.5), p.object("notice_board", 38.5, 51.5), p.object("signpost", 48.5, 77.5)
     for a in range(22, 360, 45):
         x, y = around(cx, cy, 13.4, a, 12.4)
         p.object("lamp_post", x + .5, y + .5)
