@@ -1,4 +1,4 @@
-# Sistema 12 · Botín (v0.1)
+# Sistema 12 · Botín (v0.1 y reparto en grupo de la v0.2)
 Botín de criaturas en solitario (spec `docs/sistemas/12-botin.md`), tablas de botín en datos con tirada sembrada, ventana de botín por opcodes y `ILoot::grant` para misiones (16) y Brechas (18). Fuera: reparto en grupo con sus cuatro modos y tiradas (v0.2), recolección de nodos (sistema 13), desuello y pesca (v0.2), la transacción de recompensas de batalla (la hace 18 llamando a `roll`/`grant`).
 Rama: worktree del agente a partir de `feature/esqueleto-del-servidor` · Runner de tests: `powershell -ExecutionPolicy Bypass -File tools/server.ps1 test` (solo botín: `server/build/bin/tf_tests.exe loot`).
 
@@ -20,12 +20,43 @@ S7. Opcodes en `shared/protocol/opcodes/12-loot.json` (0x0C00-0x0CFF), con una m
 S8. Observabilidad: eventos `loot.generated` (loot_id, table, target, seed, entries, money, owner_guid), `loot.taken` (loot_id, slot, entry, count, character_guid), `loot.money_taken`, `loot.expired`, `loot.grant_pending` (character_guid, items, money); métricas `loot_money_created_total.creature`, `loot_items_created_total.creature`, `loot_take_conflict_total`, `loot.pending_stored`. Sin datos personales.
     Comprobación: revisión del código; en producción se buscan los eventos en el log JSON.
 
+### Reparto en grupo (v0.2; petición en L7)
+Rama: `jc/botin`, desde `jc/integracion` · Tests: `tools/server.ps1 test` (solo esto: `tf_tests.exe loot_group`) y `tools/client.ps1 test`.
+S9. "Implementa el reparto de botín en grupo de `docs/sistemas/12-botin.md` (sus cuatro modos y las tiradas)": el modo que hay al morir la criatura decide (R17).
+    - **Libre** (R18): cualquiera con derecho coge cualquier entrada y nada se sortea, como en WoW.
+    - **Por turnos** (R19): el cadáver es del siguiente en rueda; lo que llega al umbral se sortea.
+    - **Necesidad o codicia** (R19-R24): igual que por turnos. Es el modo de un grupo nuevo, como en WoW.
+    - **Maestro despojador** (R26): lo que llega al umbral solo lo ve y lo da el maestro; lo demás, por turnos.
+    Aceptación y comprobación: un test por modo en `test_loot_group.cpp`.
+S10. Tiradas (R20-R24): se abren al abrir el cadáver, 60 s, una elección por persona; necesidad solo si puede equipárselo; gana la necesidad más alta y, si no hay, la codicia más alta; los empates se repiten; si todos pasan, vuelve al cadáver. Los números los tira el servidor con la semilla del botín. Comprobación: `loot_group_roll_*`.
+S11. "qué pasa si alguien se desconecta, sale del grupo, no contesta o tiene la mochila llena":
+    - no contesta: a los 60 s, pasa;
+    - se desconecta: la tirada sigue; si vuelve a tiempo la recibe otra vez con lo que queda, si no, pasa; si ya había elegido y gana, le llega por correo;
+    - sale del grupo o lo echan: el derecho se fijó al morir la criatura (R27) y lo conserva, así nadie puede echar a otro para quedarse su premio;
+    - mochila llena: lo que no cabe le llega por correo;
+    - el dueño del turno cierra la ventana o se va: lo que deja es de cualquiera del grupo;
+    - el maestro se va del mundo o del grupo: lo que no ha repartido se sortea.
+    Comprobación: un test por caso.
+S12. Moneda (R16): a partes iguales entre los miembros a 40 casillas o menos, vivos o muertos; el resto, a quien la coge. Comprobación: 101 entre 3 (33, 33 y 35).
+S13. "ningún objeto se puede duplicar ni perder": tras cualquier orden de elecciones, desconexiones, bolsas llenas y cadáveres que caducan, lo entregado (bolsas y cartas) más lo que queda en el cadáver es lo que cayó. Comprobación: `loot_group_nothing_is_lost_or_duplicated`, con secuencias al azar de semilla fija.
+S14. "que funcione con los jefes de `s25_dungeons`": un jefe muerto en su copia se sortea entre los de dentro, y quien gana y sale de la mazmorra recibe lo suyo. Comprobación: test con el servidor entero.
+S15. "opcodes de tirada en `shared/protocol/opcodes/`": 0x0C0D-0x0C13. Aceptación: cada `CMSG_` se prueba aceptado, sin derecho y con datos inválidos.
+S16. "ventana de necesidad / codicia / pasar en el cliente": objeto con su icono, nombre, calidad y tiempo que queda, tres botones (necesidad apagado si no puede), varias a la vez; resultados en el chat; el maestro elige a quién dar cada objeto y el líder puede elegir los cuatro modos. Comprobación: `test_loot_rolls.gd`.
+S17. Observabilidad: `loot.roll` (roll_id, entry, elecciones y números, winner_guid), `loot.master_give`, `loot.money_split` y `loot.mailed_overflow`; métricas `rolls_total.need|greed|passed`. Sin nombres.
+S18. "una prueba con varios clientes reales": varios clientes contra authserver y worldserver de verdad.
+
 ## Tasks
 - T1 | S1 | Tablas de botín: carga y validación de JSON, tirada sembrada (grupos, referencias, misión, versión, 16 entradas) y datos de ejemplo · principal | hecho | commit: ver log L3
 - T2 | S7 | Opcodes del botín y regenerar `opcodes.hpp`/`opcodes.gd` · principal | hecho | commit: ver log L3
 - T3 | S2-S5, S8 | Botín de cadáver: generación al morir, ventana, recoger objeto/dinero/todo, alcance, expiración, `LootCleared`, `ItemLooted` · principal | hecho | commit: ver log L3
 - T4 | S6, S8 | `grant` con correo de 11 o buzón pendiente persistente · principal | hecho | commit: ver log L3
 - T5 | — | Spec a "implementado (v0.1)" con las decisiones · principal | hecho | commit: ver log L3
+- T6 | S15 | Opcodes de tirada y de maestro · principal | hecho | commit: ver `git log`
+- T7 | S9-S13, S17 | Servidor: modos, turnos, tiradas, maestro y moneda · principal | pendiente | commit: —
+- T8 | S16 | Cliente: ventana de tirada, maestro y modos · escritor (en paralelo: solo toca `client/`) | pendiente | commit: —
+- T9 | S14 | Jefes de mazmorra · principal | pendiente | commit: —
+- T10 | S18 | Prueba con varios clientes reales · principal | pendiente | commit: —
+- T11 | S9-S15 | Verificación independiente · verificador (protocolo y objetos: alto riesgo) | pendiente | commit: —
 
 ## Cambios fuera de mi sistema
 - `game/core/game_events.hpp`: evento nuevo al final, `LootCleared { ObjectGuid corpse; bool expired; }` (publica 12; 08 decide cuándo desaparece el cadáver).
@@ -59,3 +90,10 @@ L3. Commits: ver `git log --oneline` de la rama. Pruebas: `tf_tests.exe loot` 26
 L4. Rebase sobre la punta de `feature/esqueleto-del-servidor` (con 01-05, 07, 09, 10, 18, 21, 22 y 24) tras un corte por límite de uso; conflicto en `CreatureInfo` resuelto conservando `no_xp` de 04 y añadiendo `money_min/max` detrás.
 L5. Segundo rebase (llegó 08): `CreatureInfo` ya traía `money_min/max`, así que se queda la versión de 08; `criaturas.json` rehecho con las 12 plantillas de 08; prueba de extremo a extremo con todos los sistemas (bandido de 08 → botín → bolsa de 10).
 L6. Tercer rebase (llegó 11): el desbordamiento de `grant` va por `IMail` en cartas de 12 adjuntos; se retira el método provisional de `IMoney`. El buzón pendiente propio queda solo para reinos sin 11 o si el correo rechaza la carta.
+L7. Petición del reparto en grupo (de la sesión que coordina el juego), palabra por palabra: "Implementa el reparto de botín en grupo de `docs/sistemas/12-botin.md` (sus cuatro modos y las tiradas). Hoy `server/src/game/systems/s12_loot/loot_service.cpp` solo comprueba quién tiene derecho: cualquiera del grupo puede llevárselo todo, y el modo elegido con `CMSG_GROUP_SET_LOOT` (guardado en `s15_social/groups.cpp`) no cambia el reparto. Incluye servidor, opcodes de tirada en `shared/protocol/opcodes/`, ventana de necesidad / codicia / pasar en el cliente, qué pasa si alguien se desconecta, sale del grupo, no contesta o tiene la mochila llena, y que funcione con los jefes de `s25_dungeons`. Lee `AGENTS.md` y `docs/proceso/odd.md`, y mira si `jc/jefes` ha cambiado `loot_service.cpp` para no pisarlo. Tests primero. Toca botín y protocolo: pasa el subagente `verificador`; ningún objeto se puede duplicar ni perder. Hecho = tests de cada modo y de los casos raros en verde, suites completas en verde y una prueba con varios clientes reales. Actualiza `docs/sistemas/12-botin.md` y su documento en `odd/tasks/`. Pregunta antes de abrir el juego en una ventana. Commits pequeños; sin push ni PR."
+L8. Decisiones del reparto en grupo (decisión 1 de `AGENTS.md`: ante la duda, WoW):
+    - La spec se contradecía: R18 dejaba coger todo en libre y R20 sorteaba también en libre. Como en WoW, en libre no se sortea nada.
+    - R26 decía que solo el maestro abre el cadáver y que lo de debajo del umbral va por turnos. Abren los dos, y cada uno ve lo suyo.
+    - El modo por defecto era una pregunta abierta: necesidad o codicia con umbral poco común, como en WoW.
+    - Los objetos de misión no se sortean ni van por turnos: los coge quien tiene la misión.
+    - Con un solo miembro elegible no hay tirada: todo es suyo.
