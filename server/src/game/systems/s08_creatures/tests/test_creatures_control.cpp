@@ -35,6 +35,8 @@ public:
     void learn_spell(Player&, std::uint32_t) override {}
     std::int32_t aura_stat_modifier(const Entity&, std::uint8_t) const override { return 0; }
     std::uint32_t control_flags(const Entity&) const override { return flags; }
+    std::int32_t speed_pct = 0;
+    std::int32_t aura_modifier(const Entity&, AuraModifier kind) const override { return kind == AuraModifier::speed_pct ? speed_pct : 0; }
 };
 
 struct ControlFixture : Fixture {
@@ -133,6 +135,21 @@ TF_TEST(creatures_control_stops_a_chase_without_evading) {
         TF_CHECK(f.state(boar).state == AiState::combat);
         TF_CHECK(boar.position.x > before.x + 2.0f);  // after the player again
     }
+}
+
+TF_TEST(creatures_control_slowed_chases_at_its_slower_speed) {
+    auto advanced = [](std::int32_t pct) {
+        ControlFixture f(12.0f);
+        Creature& boar = f.spawn(kBoar, 0, 0, 3);
+        f.hit(boar);
+        f.spells->speed_pct = pct;
+        const Position before = boar.position;
+        f.tw.advance(1000ms);
+        return distance_between(boar.position, before);
+    };
+    const float normal = advanced(0);
+    TF_CHECK(normal > 1.0f);
+    TF_CHECK(std::abs(advanced(-50) - normal / 2) < 0.1f);
 }
 
 TF_TEST(creatures_control_rooted_fights_back_but_helpless_does_not) {

@@ -6,6 +6,8 @@
 #include "tests/support/test_world.hpp"
 #include "tests/tf_test.hpp"
 
+#include <cmath>
+
 using namespace tf;
 using namespace tf::s03::test;
 
@@ -200,4 +202,41 @@ TF_TEST(s03_creature_init_by_level_and_rank) {
     // A creature nobody initialised still answers (level 1, normal).
     auto& plain = add_creature(tw.world(), 1);
     TF_CHECK_EQ(stats.max_health(plain), 42u);
+}
+
+TF_TEST(s03_recalc_percentage_auras) {
+    test::TestWorld tw({"s03_stats"});
+    auto client = tw.connect();
+    auto& mage = tw.spawn_player(client, {.race_id = 1, .class_id = 7, .level = 30});
+    auto& stats = stats_of(tw);
+    const auto armor = stats.armor(mage);
+    const auto before = stats.derived(mage);
+    auto spells = provide_fake<FakeSpells, ISpells>(tw.world());
+    spells->percents = {{ISpells::AuraModifier::armor_pct, 50}, {ISpells::AuraModifier::crit_pct, 5}, {ISpells::AuraModifier::haste_pct, 20}};
+    stats.recalculate(mage);
+    TF_CHECK_EQ(stats.armor(mage), armor * 3 / 2);
+    TF_CHECK(std::abs(stats.derived(mage).crit_spell - before.crit_spell - 5.0f) < 0.01f);
+    TF_CHECK(std::abs(stats.derived(mage).crit_melee - before.crit_melee - 5.0f) < 0.01f);
+    TF_CHECK(std::abs(stats.combat_chances(mage).haste_pct - 20.0f) < 0.01f);
+}
+
+TF_TEST(s03_regen_percentage_aura_for_mana_and_energy) {
+    test::TestWorld tw({"s03_stats"});
+    auto spells = provide_fake<FakeSpells, ISpells>(tw.world());
+    auto combat = provide_fake<FakeCombat, ICombat>(tw.world());
+    combat->fighting = true;  // only the base part of mana, no sitting
+    auto gained = [&](std::uint8_t class_id, std::int32_t pct) {
+        spells->percents = {{ISpells::AuraModifier::power_regen_pct, pct}};
+        auto client = tw.connect();
+        auto& player = tw.spawn_player(client, {.name = "R" + std::to_string(class_id) + std::to_string(pct), .race_id = 1, .class_id = class_id, .level = 60});
+        auto& stats = stats_of(tw);
+        stats.recalculate(player);
+        stats.modify_power(player, -static_cast<std::int32_t>(stats.power(player)));
+        tw.advance(std::chrono::milliseconds(4000));
+        return stats.power(player);
+    };
+    const auto mana = gained(7, 0), energy = gained(4, 0);
+    TF_CHECK(mana > 0 && energy > 0);
+    TF_CHECK(gained(7, 100) >= mana * 2 - 2);
+    TF_CHECK(gained(4, 100) >= energy * 2 - 2);
 }

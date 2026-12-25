@@ -67,6 +67,11 @@ Tres monedas reales de Castilla en torno a 1350:
 - **Reconciliación horaria:** masa monetaria = Σ `characters.money` + Σ moneda en cartas + Σ pujas retenidas. Debe ser igual a la de la hora anterior + fuentes − sumideros del registro. Si no cuadra, alerta.
 - **Palancas en datos** (sin recompilar): moneda que sueltan las criaturas, precios de venta, coste de reparación, comisión, franqueo, coste de formación.
 
+### Precios del 1 al 60
+- Vender devuelve siempre la cuarta parte del precio de compra. Ningún objeto se compra o se fabrica por menos de lo que se vende: lo comprueba `tools/content/check.py`.
+- Cada zona de nivel tiene dos mercaderes: equipo común del tramo (y reparación) y provisiones (`server/data/s11_economy/vendors/`).
+- Entrenar cuesta como mucho el 40 % de lo que se gana cazando en ese tramo de diez niveles.
+
 ## Requisitos
 
 **Moneda**

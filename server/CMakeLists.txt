@@ -180,4 +180,7 @@ find_package(Python3 COMPONENTS Interpreter)
 if(Python3_Interpreter_FOUND)
   add_test(NAME protocol_generated_up_to_date
     COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/../tools/protocol/gen.py --check)
+  # References, ids, economy and balance of server/data (tools/content/check.py).
+  add_test(NAME content_checked
+    COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/../tools/content/tests/test_check.py)
 endif()

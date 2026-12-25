@@ -103,7 +103,7 @@ double weapon_raw_damage(std::uint32_t min, std::uint32_t max, double roll01, fl
 }
 
 std::uint32_t swing_interval_ms(std::uint32_t speed_ms, float haste_pct) {
-    const double interval = speed_ms / (1.0 + std::max(0.0f, haste_pct) / 100.0);
+    const double interval = speed_ms / (1.0 + std::max(-75.0f, haste_pct) / 100.0);
     return std::max<std::uint32_t>(1, static_cast<std::uint32_t>(std::lround(interval)));
 }
 

@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <cmath>
 #include <numbers>
+#include <utility>
 
 namespace tf::spells {
 
@@ -36,8 +37,20 @@ bool is_control(const Aura& aura) {
 bool touches_stats(const SpellTemplate& spell) {
     return std::any_of(spell.effects.begin(), spell.effects.end(), [](const SpellEffect& e) {
         return e.aura == AuraType::mod_stat || e.aura == AuraType::mod_stat_pct || e.aura == AuraType::mod_max_health ||
-               e.aura == AuraType::mod_armor_pct;
+               e.aura == AuraType::mod_armor_pct || e.aura == AuraType::mod_attack_power || e.aura == AuraType::mod_spell_power ||
+               e.aura == AuraType::mod_crit_pct || e.aura == AuraType::mod_haste_pct || e.aura == AuraType::mod_power_regen_pct;
     });
+}
+
+// The flat bonuses with their own aura type, as codes of 03.
+bool gives_stat(const SpellEffect& e, std::uint8_t stat) {
+    switch (e.aura) {
+        case AuraType::mod_stat: return e.misc == stat;
+        case AuraType::mod_max_health: return stat == stat_mod::max_health;
+        case AuraType::mod_attack_power: return stat == stat_mod::attack_power || stat == stat_mod::ranged_attack_power;
+        case AuraType::mod_spell_power: return stat == stat_mod::spell_power;
+        default: return false;
+    }
 }
 
 // Strength of an aura inside its exclusive group: the biggest absolute amount.
@@ -65,7 +78,7 @@ std::int32_t Spells::aura_stat_modifier(const Entity& unit, std::uint8_t stat) c
     for (const auto& aura : state->auras) {
         for (std::size_t i = 0; i < aura.spell->effects.size(); ++i) {
             const auto& e = aura.spell->effects[i];
-            if (e.aura == AuraType::mod_stat && e.misc == stat) total += aura.amounts[i] * aura.stacks;
+            if (gives_stat(e, stat)) total += aura.amounts[i] * aura.stacks;
         }
     }
     return total;
@@ -304,7 +317,13 @@ void Spells::on_damage(const DamageDealt& event) {
     if (attacker && attacker != victim) {
         remove_auras_if(*attacker, [](const Aura& a) { return (a.spell->aura_interrupt_flags & aura_interrupt_on_attack) != 0; });
     }
-    if (!victim || event.amount == 0) return;
+    if (event.amount == 0) return;
+    if (attacker && attacker != victim) {
+        if (event.spell_id == 0) run_procs(*attacker, ProcEvent::swing, 0, victim);
+        run_procs(*attacker, ProcEvent::hit, event.spell_id, victim);
+        if (victim) run_procs(*victim, ProcEvent::hit_taken, event.spell_id, attacker);
+    }
+    if (!victim) return;
     auto* state = victim->get<AuraState>();
     if (!state) return;
 
@@ -333,7 +352,9 @@ void Spells::on_damage(const DamageDealt& event) {
             const bool last = aura.charges == 1;
             if (aura.charges > 0) --aura.charges;
             if (last) remove_aura_at(*victim, i);
+            const bool outer = std::exchange(in_proc_, true);  // the owner did not strike: it sets off nothing
             deal_damage(*victim, *attacker, amount, school, spell_id);
+            in_proc_ = outer;
             return;
         }
     }
@@ -357,7 +378,74 @@ std::uint32_t Spells::absorb_damage(Entity& victim, std::uint32_t amount, Damage
         if (aura.absorb_left == 0) remove_aura_at(victim, i);
         else ++i;
     }
+    if (const auto* stats = world_.services().get<IUnitStats>(); stats && amount >= stats->health(victim) && cheat_death(victim)) return 0;
     return amount;
+}
+
+// CHEAT_DEATH: the deadly hit leaves 1 point of health, spends the aura and
+// casts its spell (usually a heal) on the owner.
+bool Spells::cheat_death(Entity& victim) {
+    auto* state = victim.get<AuraState>();
+    auto* stats = world_.services().get<IUnitStats>();
+    if (!stats->is_alive(victim)) return false;
+    for (std::size_t i = 0; i < state->auras.size(); ++i) {
+        for (const auto& effect : state->auras[i].spell->effects) {
+            if (effect.aura != AuraType::cheat_death) continue;
+            const std::uint32_t trigger = effect.trigger_spell_id, spell_id = state->auras[i].spell->spell_id;
+            remove_aura_at(victim, i);
+            stats->modify_health(victim, 1 - static_cast<std::int32_t>(stats->health(victim)));
+            if (const SpellTemplate* spell = book_.find(trigger)) execute(victim, *spell, &victim, victim.position, 0, true);
+            metrics().increment("spell_cheat_death_total{spell_id=" + std::to_string(spell_id) + "}");
+            return true;
+        }
+    }
+    return false;
+}
+
+void Spells::run_procs(Entity& owner, ProcEvent event, std::uint32_t spell_id, Entity* other) {
+    if (in_proc_ && event != ProcEvent::kill) return;
+    if (ticking_ && event == ProcEvent::hit_taken) return;
+    const auto* state = owner.get<AuraState>();
+    if (!state || !alive(owner)) return;
+    const auto now = world_.now_ms();
+
+    // The list of auras changes while they act: note first the ones that answer.
+    struct Due {
+        const SpellTemplate* spell;
+        ObjectGuid caster;
+        std::size_t effect;
+    };
+    std::vector<Due> due;
+    for (const auto& aura : state->auras) {
+        for (std::size_t i = 0; i < aura.spell->effects.size(); ++i) {
+            const auto& e = aura.spell->effects[i];
+            if (e.aura != AuraType::proc_trigger_spell || e.proc_on != event || aura.proc_ready[i] > now) continue;
+            if (e.proc_spell_id ? e.proc_spell_id != spell_id : ticking_) continue;
+            due.push_back({aura.spell, aura.caster, i});
+        }
+    }
+    const ObjectGuid other_guid = other ? other->guid() : ObjectGuid{};
+    for (const auto& d : due) {
+        const auto& effect = d.spell->effects[d.effect];
+        const SpellTemplate* triggered = book_.find(effect.trigger_spell_id);
+        Entity* target = &owner;
+        if (triggered && triggered->target_type != TargetType::self && triggered->target_type != TargetType::ally) {
+            target = other_guid.empty() ? nullptr : world_.find_entity(other_guid);
+            if (!target || !alive(*target)) continue;
+        }
+        if (effect.proc_chance_pct < 100 && random_upto(99) >= effect.proc_chance_pct) continue;
+        auto& auras = owner.get<AuraState>()->auras;
+        const auto it = std::find_if(auras.begin(), auras.end(), [&](const Aura& a) { return a.spell == d.spell && a.caster == d.caster; });
+        if (it == auras.end()) continue;
+        it->proc_ready[d.effect] = now + effect.proc_cooldown_ms;
+        if (it->charges > 0 && --it->charges == 0) remove_aura_at(owner, static_cast<std::size_t>(it - auras.begin()));
+        metrics().increment("spell_proc_total{spell_id=" + std::to_string(d.spell->spell_id) + "}");
+        if (!triggered) continue;
+        const bool outer = std::exchange(in_proc_, true);
+        execute(owner, *triggered, target, target->position, 0, true);
+        in_proc_ = outer;
+        if (!alive(owner)) return;
+    }
 }
 
 // R11: death removes every aura except PERSISTS_THROUGH_DEATH, and the cast.
@@ -419,11 +507,17 @@ void Spells::tick_aura(Entity& target, Aura& aura, std::size_t effect_index) {
     const auto spell_id = aura.spell->spell_id;
     const DamageSchool school = aura.spell->school;
     const ObjectGuid caster_guid = aura.caster;  // `aura` may be gone after dealing damage
+    const bool outer = std::exchange(ticking_, true);
     switch (effect.aura) {
         case AuraType::periodic_damage:
             if (caster) deal_damage(*caster, target, amount, school, spell_id);
             break;
-        case AuraType::periodic_heal: heal(caster ? *caster : target, target, amount, spell_id); break;
+        case AuraType::periodic_heal: {
+            Entity& healer = caster ? *caster : target;
+            const double healing = amount * (100 + aura_modifier(healer, AuraModifier::healing_done_pct)) / 100.0;
+            heal(healer, target, static_cast<std::uint32_t>(std::max(0L, std::lround(healing))), spell_id);
+            break;
+        }
         case AuraType::periodic_energize:
             if (auto* stats = world_.services().get<IUnitStats>()) stats->modify_power(target, static_cast<std::int32_t>(amount));
             break;
@@ -435,6 +529,7 @@ void Spells::tick_aura(Entity& target, Aura& aura, std::size_t effect_index) {
             break;
         default: break;
     }
+    ticking_ = outer;
 }
 
 // R17: the server moves a feared unit (random direction, never into blocked terrain).

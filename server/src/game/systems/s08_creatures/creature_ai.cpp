@@ -115,6 +115,9 @@ CreaturesService::Step CreaturesService::step_towards(Creature& creature, float 
     const float dist = std::hypot(dx, dy);
     if (dist <= stop + 0.001f) return Step::arrived;
     if (control_flags(creature) & kHeld) return Step::moving;  // it will, once it is free
+    if (const auto* spells = world_.services().get<ISpells>()) {
+        speed *= static_cast<float>(std::max(10, 100 + spells->aura_modifier(creature, ISpells::AuraModifier::speed_pct))) / 100.0f;
+    }
     const float advance = std::min(speed * dt, dist - stop);
     Position next = creature.position;
     next.x += dx / dist * advance;

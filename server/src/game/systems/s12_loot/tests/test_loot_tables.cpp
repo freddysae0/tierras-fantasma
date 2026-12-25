@@ -148,7 +148,7 @@ TF_TEST(loot_table_real_data_loads_and_has_the_breach_tables) {
     TF_CHECK(!tables.roll(1801, 9).empty());  // a won battle always gives something
 
     // Every loot_id of the creature templates (08) has a table.
-    if (auto creatures = content.load("s08_creatures/creature_templates.json")) {
+    if (auto creatures = content.load_merged("s08_creatures/creature_templates.json")) {
         const auto& rows = creatures->is_array() ? *creatures : creatures->at("templates");
         for (const auto& row : rows) {
             const auto id = row.value("loot_id", 0u);

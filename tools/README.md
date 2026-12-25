@@ -4,6 +4,8 @@
 
 - [`art/`](art/): el pipeline del pixel art: render de los `.sprite` a PNG (`build.py`), control de calidad (`checks.py`), hoja de revisión (`review.py`), progreso del catálogo (`catalog.py`) y generadores (`gen_*.py`). Tests: `python -m unittest discover -s tools/art/tests`. Solo necesita Python 3.10 y Pillow.
 
+- [`content/`](content/): el contenido de `server/data`. `check.py` comprueba referencias, ids, textos, iconos, economía y que haya criaturas, equipo y hechizos en cada nivel (y avisa de dónde faltan misiones); `balance.py` simula cuánto tarda y cómo acaba cada clase del 1 al 60; `items.py` genera el equipo. Tests: `python tools/content/tests/test_check.py` (también en `ctest`, `content_checked`).
+
 - `turno.ps1`: ejecuta una orden pesada (compilar, tests, Godot) por turnos y con prioridad baja, para que varios agentes en paralelo no agoten la memoria.
 
 - `jugar.ps1`: el juego se juega solo y deja capturas e informe ([`bucle-de-calidad.md`](../docs/proceso/bucle-de-calidad.md)). Con `-Multijugador` usa `multijugador.py`, que abre tres clientes a la vez. Tests: `py -m unittest discover -s tools/tests`.

@@ -78,7 +78,7 @@ float armor_reduction(float armor, int attacker_level, const CombatTuning& tunin
 double weapon_raw_damage(std::uint32_t min, std::uint32_t max, double roll01, float attack_power,
                          std::uint32_t speed_ms, const CombatTuning& tuning);
 
-// Milliseconds between swings: speed / (1 + haste).
+// Milliseconds between swings: speed / (1 + haste). Negative haste (a curse) makes it slower.
 std::uint32_t swing_interval_ms(std::uint32_t speed_ms, float haste_pct);
 
 struct PhysicalHit {

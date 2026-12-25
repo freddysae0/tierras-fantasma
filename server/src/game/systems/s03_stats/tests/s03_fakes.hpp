@@ -25,6 +25,11 @@ struct FakeCombat final : ICombat {
 
 struct FakeSpells final : ISpells {
     std::map<std::uint8_t, std::int32_t> modifiers;  // stat code -> total aura modifier
+    std::map<AuraModifier, std::int32_t> percents;
+    std::int32_t aura_modifier(const Entity&, AuraModifier kind) const override {
+        auto it = percents.find(kind);
+        return it == percents.end() ? 0 : it->second;
+    }
     bool cast(Entity&, std::uint32_t, ObjectGuid) override { return true; }
     bool apply_aura(Entity&, std::uint32_t, ObjectGuid, std::uint32_t) override { return true; }
     void remove_aura(Entity&, std::uint32_t) override {}

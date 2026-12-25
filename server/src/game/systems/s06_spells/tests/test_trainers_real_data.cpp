@@ -181,8 +181,8 @@ TF_TEST(trainers_real_instructors_teach_every_class_of_both_factions) {
             const auto first = offers.front();
             TF_CHECK_EQ(buy(tw, client, guid, first.spell_id), code(TrainerBuyResult::TRAINER_BUY_LEVEL_TOO_LOW));
 
-            // Old enough, but penniless.
-            player.level = 20;
+            // Old enough for all of it, but penniless.
+            player.level = 60;
             const auto purse = money->money(player);
             if (purse > 0) money->modify_money(player, -static_cast<std::int64_t>(purse), MoneyReason::training);
             TF_CHECK_EQ(buy(tw, client, guid, first.spell_id), code(TrainerBuyResult::TRAINER_BUY_NOT_ENOUGH_MONEY));
@@ -195,6 +195,7 @@ TF_TEST(trainers_real_instructors_teach_every_class_of_both_factions) {
             money->modify_money(player, total, MoneyReason::training);
             auto left = static_cast<std::uint64_t>(total);
             for (const auto& o : offers) {
+                tw.advance(std::chrono::milliseconds(200));  // the request limit of the opcode
                 TF_CHECK_EQ(buy(tw, client, guid, o.spell_id), code(TrainerBuyResult::TRAINER_BUY_OK));
                 left -= o.cost;
                 TF_CHECK_EQ(money->money(player), left);

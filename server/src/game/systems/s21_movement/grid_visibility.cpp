@@ -1,6 +1,7 @@
 #include "game/systems/s21_movement/grid_visibility.hpp"
 
 #include "common/metrics.hpp"
+#include "game/core/contracts/s06_spells.hpp"
 #include "game/core/contracts/s07_death.hpp"
 #include "game/core/contracts/s08_creatures.hpp"
 #include "game/core/contracts/s19_moderation.hpp"
@@ -8,6 +9,7 @@
 #include "game/systems/s21_movement/move_inputs.hpp"
 #include "game/world.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 namespace tf::movement {
@@ -91,8 +93,15 @@ void GridVisibility::send_to_nearby(const Entity& source, const Packet& packet, 
 // ----------------------------------------------------------- movement ---
 
 float GridVisibility::speed(const Entity& entity) const {
-    if (const auto* custom = entity.get<MoveSpeed>()) return custom->tiles_per_second;
-    return entity.guid().type() == GuidType::player ? settings_.player_speed : settings_.creature_speed;
+    const bool player = entity.guid().type() == GuidType::player;
+    const auto* custom = entity.get<MoveSpeed>();
+    const float base = custom ? custom->tiles_per_second : player ? settings_.player_speed : settings_.creature_speed;
+    const auto* spells = player ? world_.services().get<ISpells>() : nullptr;  // 08 moves the creatures with their own rules
+    if (!spells) return base;
+    constexpr std::uint32_t held = ISpells::control_stunned | ISpells::control_rooted | ISpells::control_feared | ISpells::control_asleep |
+                                   ISpells::control_incapacitated;
+    if (spells->control_flags(entity) & held) return 0.0f;
+    return base * static_cast<float>(std::max(10, 100 + spells->aura_modifier(entity, ISpells::AuraModifier::speed_pct))) / 100.0f;
 }
 
 void GridVisibility::set_speed(Entity& entity, float tiles_per_second) {

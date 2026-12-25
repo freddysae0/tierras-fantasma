@@ -43,7 +43,7 @@ public:
             {"s08_creatures/creature_spawns.json", &files.spawns},
             {"s06_spells/trainers.json", &files.trainers}};
         for (const auto& [path, target] : sources) {
-            auto data = world.content().load(path);
+            auto data = world.content().load_merged(path);
             if (!data) {
                 log::error("creatures.content_missing", {{"file", path}});
                 return false;

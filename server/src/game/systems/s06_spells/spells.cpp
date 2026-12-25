@@ -30,6 +30,8 @@ bool immune_to_harm(const Entity& unit) {
            });
 }
 
+constexpr std::uint8_t kHunter = 3;  // its abilities use the ranged attack power
+
 bool is_player(const Entity& e) { return e.guid().type() == GuidType::player; }
 
 Faction faction_of(const Entity& e) {
@@ -322,8 +324,13 @@ std::optional<SpellFailReason> Spells::start_cast(Entity& caster, const SpellTem
         return std::nullopt;
     }
 
+    std::uint32_t cast_time_ms = spell.cast_time_ms;
+    if (auto* stats = world_.services().get<IUnitStats>()) {
+        const double haste = std::max(-75.0, static_cast<double>(stats->derived(caster).haste));
+        cast_time_ms = static_cast<std::uint32_t>(std::lround(cast_time_ms * 100.0 / (100.0 + haste)));
+    }
     auto& cast = caster.get_or_add<CastState>();
-    cast.casting = PendingCast{&spell, cast_id, target ? target->guid() : ObjectGuid{}, point, world_.now_ms() + spell.cast_time_ms};
+    cast.casting = PendingCast{&spell, cast_id, target ? target->guid() : ObjectGuid{}, point, world_.now_ms() + cast_time_ms};
     if (spell.gcd_ms > 0) {
         cast.gcd_until = world_.now_ms() + spell.gcd_ms;  // the GCD starts with the cast, like WoW
     }
@@ -334,7 +341,7 @@ std::optional<SpellFailReason> Spells::start_cast(Entity& caster, const SpellTem
     b.write_u32(cast_id);
     b.write_u32(spell.spell_id);
     b.write_u64(target ? target->guid().raw : 0);
-    b.write_u32(spell.cast_time_ms);
+    b.write_u32(cast_time_ms);
     send_to_viewers(caster, {Opcode::SMSG_SPELL_START, std::move(b)}, true);
     return std::nullopt;
 }
@@ -430,6 +437,8 @@ void Spells::execute(Entity& caster, const SpellTemplate& spell, Entity* target,
         world_.events().publish(SpellCast{caster.guid(), target ? target->guid() : ObjectGuid{}, spell.spell_id});
     }
 
+    const ObjectGuid target_guid = target ? target->guid() : ObjectGuid{};  // it may die and be gone before the end
+
     // Finishers spend every point of Ventaja/Temple and multiply by them.
     std::uint8_t points_spent = 0;
     auto& cast = caster.get_or_add<CastState>();
@@ -488,6 +497,8 @@ void Spells::execute(Entity& caster, const SpellTemplate& spell, Entity* target,
         for (std::size_t i = 0; i < hit.size() && i < 255; ++i) b.write_u64(hit[i].raw);
         send_to_viewers(caster, {Opcode::SMSG_SPELL_GO, std::move(b)}, true);
     }
+    // After its effects: what the spell sets off helps the next one, not itself.
+    if (!triggered) run_procs(caster, ProcEvent::cast, spell.spell_id, target_guid.empty() ? nullptr : world_.find_entity(target_guid));
 }
 
 // A hostile spell is an attack even if it does no damage (roots, interrupts...):
@@ -565,7 +576,12 @@ std::int32_t Spells::effect_value(const Entity& caster, const SpellTemplate& spe
     double value = effect.base_points + effect.points_per_level * std::max(0, level - spell.spell_level);
     if (auto* stats = world_.services().get<IUnitStats>()) {
         if (effect.ap_coef != 0.0f) value += effect.ap_coef * stats->stat(caster, Stat::strength);
-        if (effect.sp_coef != 0.0f) value += effect.sp_coef * stats->stat(caster, Stat::intellect);
+        if (effect.sp_coef != 0.0f) value += effect.sp_coef * (stats->stat(caster, Stat::intellect) + stats->derived(caster).spell_power);
+        if (effect.attack_power_coef != 0.0f) {
+            const auto* player = dynamic_cast<const Player*>(&caster);
+            const auto derived = stats->derived(caster);
+            value += effect.attack_power_coef * (player && player->class_id == kHunter ? derived.ranged_attack_power : derived.attack_power);
+        }
         if (effect.pct_of_max_health) value = stats->max_health(target) * value / 100.0;
     }
     value += random_upto(effect.die_sides);
@@ -581,8 +597,10 @@ void Spells::apply_effect(Entity& caster, const SpellTemplate& spell, const Spel
         case EffectType::weapon_damage: {
             double amount = effect_value(caster, spell, effect, target);
             if (points_spent) amount *= points_spent;
-            amount = amount * (100 + aura_modifier(caster, AuraModifier::damage_done_pct)) / 100.0;
-            amount = amount * (100 + aura_modifier(target, AuraModifier::damage_taken_pct)) / 100.0;
+            if (!world_.services().get<ICombat>()) {  // 05 applies them to all damage, also swings and ticks
+                amount = amount * (100 + aura_modifier(caster, AuraModifier::damage_done_pct)) / 100.0;
+                amount = amount * (100 + aura_modifier(target, AuraModifier::damage_taken_pct)) / 100.0;
+            }
             const DamageSchool school = effect.type == EffectType::weapon_damage ? DamageSchool::physical : spell.school;
             if (amount > 0) deal_damage(caster, target, static_cast<std::uint32_t>(std::lround(amount)), school, spell.spell_id);
             break;

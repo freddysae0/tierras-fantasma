@@ -37,7 +37,7 @@
  },
  "1501": {
   "name": "Sangre caliente",
-  "description": "+3 de fuerza."
+  "description": "Cada golpe que recibes te da 4 de ira de más. Como mucho, una vez cada 2 s."
  },
  "1502": {
   "name": "Golpe certero",
@@ -97,7 +97,7 @@
  },
  "2501": {
   "name": "Devoción",
-  "description": "+3 de intelecto."
+  "description": "Tus ataques automáticos tienen un 30 % de probabilidades de devolverte un poco de maná."
  },
  "2502": {
   "name": "Austeridad",
@@ -145,7 +145,7 @@
  },
  "3501": {
   "name": "Ojo de halcón",
-  "description": "+3 de agilidad."
+  "description": "Tus disparos automáticos tienen un 25 % de probabilidades de devolverte 8 de foco."
  },
  "3502": {
   "name": "Munición medida",
@@ -197,7 +197,7 @@
  },
  "4501": {
   "name": "Manos rápidas",
-  "description": "+3 de agilidad."
+  "description": "Cada enemigo que cae por tu mano te hace golpear un 20 % más rápido durante 8 s."
  },
  "4502": {
   "name": "Economía de movimientos",
@@ -257,7 +257,7 @@
  },
  "5501": {
   "name": "Contemplación",
-  "description": "+3 de espíritu."
+  "description": "Castigo tiene un 30 % de probabilidades de dejar tu siguiente hechizo a mitad de coste."
  },
  "5502": {
   "name": "Ayuno",
@@ -317,7 +317,7 @@
  },
  "6501": {
   "name": "Raíz profunda",
-  "description": "+3 de intelecto."
+  "description": "Quien te golpea tiene un 25 % de probabilidades de quedarse pegado al suelo: va un 40 % más despacio durante 4 s."
  },
  "6502": {
   "name": "Ofrenda ligera",
@@ -369,7 +369,7 @@
  },
  "7501": {
   "name": "Erudición",
-  "description": "+3 de intelecto."
+  "description": "Después de lanzar Esquirla de escarcha, tu siguiente golpe hace un 20 % más de daño."
  },
  "7502": {
   "name": "Conservación",
@@ -421,7 +421,7 @@
  },
  "8501": {
   "name": "Sangre fría",
-  "description": "+3 de aguante."
+  "description": "Cada vez que Podredumbre hace daño tienes un 40 % de probabilidades de curarte un poco."
  },
  "8502": {
   "name": "Avaricia del alma",
@@ -473,7 +473,7 @@
  },
  "9501": {
   "name": "Corteza",
-  "description": "+3 de espíritu."
+  "description": "Al recibir un golpe tienes un 20 % de probabilidades de encajar un 25 % menos durante 3 s."
  },
  "9502": {
   "name": "Ciclo del bosque",
@@ -529,7 +529,7 @@
  },
  "10501": {
   "name": "Disciplina",
-  "description": "+3 de agilidad."
+  "description": "Puño de la quietud te devuelve 10 de energía."
  },
  "10502": {
   "name": "Gesto justo",
