@@ -110,6 +110,29 @@ func test_a_talent_is_chosen_and_the_locked_rows_say_so() -> void:
 	assert_eq(window._status.text, "TALENT_OK")
 
 
+func test_the_names_of_the_talents_are_read_whole_in_every_class() -> void:
+	var cut: Array[String] = []
+	for class_id in range(1, 11):
+		for row: Array in TalentsWindow.rows_of(class_id):
+			for id in row:
+				var talent: String = SpellState.info(int(id))["name"]
+				if extras.talents_window.fitting(talent) != talent:
+					cut.append(talent)
+	assert_eq(cut, [] as Array[String])
+
+
+func test_the_new_windows_leave_the_chat_and_the_action_bar_in_sight() -> void:
+	for window: GameWindow in [extras.talents_window, extras.trade_window, extras.achievements_window, extras.dungeon_window]:
+		GameWindow._positions.erase(window.name)
+		window.open()
+		for i in 4:
+			await get_tree().process_frame
+		var rect := window.get_global_rect()
+		for part: Control in [hud.chat_frame, hud.action_bar]:
+			assert_false(rect.intersects(part.get_global_rect()), "%s %s over %s %s" % [window.name, rect, part.name, part.get_global_rect()])
+		window.visible = false
+
+
 func test_the_group_shows_the_companion_and_is_left() -> void:
 	extras.group_window.open()
 	extras.group_window._name.text = "Bruma"

@@ -8,6 +8,7 @@ const WIDTH := 400
 const TOP := 156  # under the messages (ErrorText)
 const FADE_SECONDS := 0.4
 const MAX_WAITING := 6
+const BOSS_PANEL_ALPHA := 0.45  # there is a fight behind it: it must be seen through
 
 ## Nothing comes out while the loading screen covers the world.
 var paused := false
@@ -64,6 +65,7 @@ func _show(what: Dictionary) -> void:
 	_put(_title, what["title"])
 	_put(_lines, "\n".join(what.get("lines", [])))
 	_title.modulate = UiTheme.color(what["token"])
+	self_modulate.a = BOSS_PANEL_ALPHA if what["kind"] == "boss" else 1.0
 	visible = true
 	modulate.a = 0.0
 

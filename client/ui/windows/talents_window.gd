@@ -5,6 +5,8 @@ extends GameWindow
 
 const DATA_PATH := "res://data/talents.json"
 const LEVELS_PER_ROW := 10
+const OPTION_WIDTH := 184
+const NAME_WIDTH := 148  # without the icon and the margins
 static var _data := {}
 
 var spells: SpellState
@@ -19,6 +21,10 @@ static func rows_of(class_id: int) -> Array:
 	if _data.is_empty():
 		_data = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))["classes"]
 	return _data.get(str(class_id), [])
+
+
+func fitting(talent: String) -> String:
+	return UiKit.shortened(talent, get_theme_default_font(), NAME_WIDTH)
 
 
 func _init() -> void:
@@ -87,8 +93,8 @@ func _option(spell_id: int, row: int, column: int, unlocked: bool) -> Button:
 	var is_chosen := chosen(row) == column
 	var b := UiKit.dynamic_button("", spells.learn_talent.bind(row, column))
 	b.name = "Talent_%d_%d" % [row, column]
-	b.custom_minimum_size = Vector2(132, 36)
-	b.text = UiKit.shortened(("> " if is_chosen else "") + info.get("name", str(spell_id)), get_theme_default_font(), 90)
+	b.custom_minimum_size = Vector2(OPTION_WIDTH, 36)
+	b.text = fitting(info.get("name", str(spell_id)))
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.disabled = not unlocked or is_chosen
 	b.tooltip_text = "%s\n%s" % [info.get("name", ""), info.get("description", "")]
