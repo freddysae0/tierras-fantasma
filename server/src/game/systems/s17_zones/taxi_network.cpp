@@ -52,11 +52,12 @@ void TaxiNetwork::connect(std::uint32_t a, std::uint32_t b) {
 TaxiNetwork TaxiNetwork::build(const std::vector<PointOfInterest>& pois,
                                const std::function<std::string(const PointOfInterest&)>& name_of) {
     TaxiNetwork network;
-    std::vector<const PointOfInterest*> capitals, starts, breaches;
+    std::vector<const PointOfInterest*> capitals, starts, breaches, towns;
     for (const auto& poi : pois) {
         if (poi.kind == PoiKind::capital) capitals.push_back(&poi);
         else if (poi.kind == PoiKind::start_location) starts.push_back(&poi);
         else if (poi.kind == PoiKind::breach) breaches.push_back(&poi);
+        else if (poi.kind == PoiKind::town) towns.push_back(&poi);
         else continue;
         network.nodes_.push_back({poi.poi_id, name_of(poi), poi.faction, position_of(poi)});
     }
@@ -66,12 +67,13 @@ TaxiNetwork TaxiNetwork::build(const std::vector<PointOfInterest>& pois,
             network.connect(start->poi_id, capital->poi_id);
         }
     }
-    for (Faction faction : {Faction::seal, Faction::veil}) {  // Prim's tree over the faction's capitals
+    // Prim's tree over the places of a faction.
+    auto join = [&](const std::vector<const PointOfInterest*>& places, Faction faction) {
         std::vector<const PointOfInterest*> left;
-        for (const auto* c : capitals) {
+        for (const auto* c : places) {
             if (c->faction == faction) left.push_back(c);
         }
-        if (left.empty()) continue;
+        if (left.empty()) return;
         std::vector<const PointOfInterest*> joined{left.front()};
         left.erase(left.begin());
         while (!left.empty()) {
@@ -93,6 +95,13 @@ TaxiNetwork TaxiNetwork::build(const std::vector<PointOfInterest>& pois,
             joined.push_back(left[best_left]);
             left.erase(left.begin() + static_cast<std::ptrdiff_t>(best_left));
         }
+    };
+    for (Faction faction : {Faction::seal, Faction::veil}) {
+        join(capitals, faction);
+        join(towns, faction);
+    }
+    for (const auto* town : towns) {
+        if (const auto* capital = closest_capital(capitals, *town, town->faction)) network.connect(town->poi_id, capital->poi_id);
     }
     for (const auto* breach : breaches) {
         for (Faction faction : {Faction::seal, Faction::veil}) {

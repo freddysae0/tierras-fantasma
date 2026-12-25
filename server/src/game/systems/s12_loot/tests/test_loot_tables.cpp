@@ -156,3 +156,14 @@ TF_TEST(loot_table_real_data_loads_and_has_the_breach_tables) {
         }
     }
 }
+
+// Used by the quest areas: which creatures carry what a quest asks for.
+TF_TEST(loot_table_knows_what_it_can_drop) {
+    auto tables = tables_from(json::parse(R"({ "tables": [ { "loot_id": 1, "entries": [
+        { "item": 10, "chance": 100 },
+        { "item": 11, "chance": 0, "group": 1 } ] } ] })"));
+    TF_CHECK(tables.contains(1, 10));
+    TF_CHECK(tables.contains(1, 11));
+    TF_CHECK(!tables.contains(1, 12));
+    TF_CHECK(!tables.contains(2, 10));
+}

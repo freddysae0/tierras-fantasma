@@ -3,7 +3,7 @@
 // install(): loads server/data/s17_zones/ (bad data aborts startup), provides
 // IZones, listens to movement, combat and gossip events, registers the
 // opcodes and the CharacterPart (character_zone, character_homebind,
-// character_taxi_node and the rows it adds to 04's character_exploration).
+// character_taxi_node, character_place and the rows it adds to 04's character_exploration).
 #include "common/db/database.hpp"
 #include "common/log.hpp"
 #include "common/session.hpp"
@@ -25,6 +25,7 @@ struct SavedZones {
     std::uint32_t zone_id = 0;
     std::set<std::uint32_t> discovered;
     std::set<std::uint32_t> taxi_nodes;
+    std::set<std::uint32_t> places;
     std::optional<BindPoint> bind;
     std::int64_t hearth_ready_at = 0;
 };
@@ -44,6 +45,9 @@ CharacterPart zones_part() {
         auto nodes = db.prepare("SELECT node_id FROM character_taxi_node WHERE guid = ?1");
         nodes.bind(1, id);
         while (nodes.step()) loaded.taxi_nodes.insert(static_cast<std::uint32_t>(nodes.column_int(0)));
+        auto places = db.prepare("SELECT poi_id FROM character_place WHERE guid = ?1");
+        places.bind(1, id);
+        while (places.step()) loaded.places.insert(static_cast<std::uint32_t>(places.column_int(0)));
         auto bind = db.prepare(
             "SELECT bound, map_id, position_x, position_y, zone_id, hearth_ready_at FROM character_homebind WHERE guid = ?1");
         bind.bind(1, id);
@@ -63,6 +67,7 @@ CharacterPart zones_part() {
             state.zone_id = loaded.zone_id;
             state.discovered = loaded.discovered;
             state.taxi_nodes = loaded.taxi_nodes;
+            state.places = loaded.places;
             state.bind = loaded.bind;
             state.hearth_ready_at = loaded.hearth_ready_at;
         };
@@ -70,7 +75,7 @@ CharacterPart zones_part() {
     part.snapshot = [](const Player& player) -> CharacterPart::Write {
         SavedZones copy;
         if (const auto* state = player.get<ZoneState>()) {
-            copy = {state->zone_id, state->discovered, state->taxi_nodes, state->bind, state->hearth_ready_at};
+            copy = {state->zone_id, state->discovered, state->taxi_nodes, state->places, state->bind, state->hearth_ready_at};
         }
         const auto id = static_cast<std::int64_t>(player.guid().counter());
         const auto now = db::unix_now();
@@ -105,6 +110,12 @@ CharacterPart zones_part() {
                 node.run();
                 node.reset();
             }
+            auto place = db.prepare("INSERT OR IGNORE INTO character_place (guid, poi_id, discovered_at) VALUES (?1, ?2, ?3)");
+            for (const auto poi_id : copy.places) {
+                place.bind(1, id).bind(2, poi_id).bind(3, now);
+                place.run();
+                place.reset();
+            }
         };
     };
     part.erase = [](db::Database& db, ObjectGuid guid) {
@@ -112,6 +123,7 @@ CharacterPart zones_part() {
         db.prepare("DELETE FROM character_zone WHERE guid = ?1").bind(1, id).run();
         db.prepare("DELETE FROM character_homebind WHERE guid = ?1").bind(1, id).run();
         db.prepare("DELETE FROM character_taxi_node WHERE guid = ?1").bind(1, id).run();
+        db.prepare("DELETE FROM character_place WHERE guid = ?1").bind(1, id).run();
     };
     return part;
 }

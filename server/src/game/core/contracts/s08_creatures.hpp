@@ -122,6 +122,10 @@ public:
     virtual void despawn_map(std::uint32_t /*map_id*/) {}
     // Fighting now (not idle, evading nor dead): to close a boss room.
     virtual bool in_combat(const Creature& /*creature*/) const { return false; }
+    // Where creatures of this entry appear in the world (16: the areas of a quest on
+    // the map). Empty until the world is populated.
+    virtual std::vector<Position> spawn_positions(std::uint32_t /*entry*/) const { return {}; }
+    virtual std::vector<std::uint32_t> entries() const { return {}; }  // every template
 };
 
 }  // namespace tf

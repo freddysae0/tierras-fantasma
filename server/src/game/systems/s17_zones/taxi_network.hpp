@@ -6,7 +6,9 @@
 // the same network:
 //   - every start location <-> the closest capital of its faction;
 //   - the capitals of each faction joined in a tree, closest first (Prim);
-//   - every breach <-> the closest capital of each faction.
+//   - every breach <-> the closest capital of each faction;
+//   - every town <-> the closest capital of its faction, and the towns of each
+//     faction joined in a tree too, so the next town is not a trip by the capital.
 #pragma once
 
 #include "game/core/contracts/s22_terrain.hpp"

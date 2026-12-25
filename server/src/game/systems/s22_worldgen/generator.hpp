@@ -9,17 +9,22 @@
 #pragma once
 
 #include "game/core/contracts/s22_terrain.hpp"
+#include "game/systems/s22_worldgen/places.hpp"
 #include "game/systems/s22_worldgen/worldgen_data.hpp"
 
 #include <array>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
+#include <unordered_map>
 #include <vector>
 
 namespace tf::worldgen {
 
 constexpr std::uint32_t kContinentMapId = 0;  // v0.1: a single continent
+constexpr float kPlaceMargin = 8.0f;  // how far from a plan place_at() can still find it
 constexpr std::size_t kMaxObjectsPerChunk = 255;  // the protocol array has a u8 count
 
 struct CornerSample {
@@ -48,10 +53,11 @@ struct ChunkData {
 
 class WorldGenerator {
 public:
-    explicit WorldGenerator(WorldgenData data);
+    explicit WorldGenerator(WorldgenData data, Places places = {});
 
-    // Places regions and points of interest. False (with `error`) if the seed
-    // cannot hold every start location: the server must not start with it.
+    // Places regions, points of interest and the plans of the towns. False
+    // (with `error`) if the seed cannot hold every start location or two plans
+    // overlap: the server must not start with it.
     bool build_layout(std::string& error);
 
     const GeneratorSettings& settings() const { return data_.settings; }
@@ -61,10 +67,13 @@ public:
     int map_chunks() const { return data_.settings.map_chunks; }
     bool chunk_in_map(std::int32_t cx, std::int32_t cy) const;
     bool tile_in_map(std::int64_t tx, std::int64_t ty) const;
-    // Same for every chunk until players can change them (v0.2).
+    // Same for every chunk until players can change them (v0.2). After
+    // build_layout() it also depends on every plan: a new house is a new version.
     std::uint32_t chunk_version() const { return chunk_version_; }
 
-    // Terrain of one global corner, before the marks of the points of interest.
+    // Terrain of one global corner: the plan stamped there or, if there is none,
+    // the land. Without the marks of the points of interest (they never change
+    // whether you can walk).
     CornerSample sample_corner(std::int32_t gx, std::int32_t gy) const;
     // A tile is walkable when its 4 corners are walkable terrain.
     bool tile_walkable(std::int32_t tx, std::int32_t ty) const;
@@ -80,6 +89,15 @@ public:
     const std::vector<RegionInfo>& regions() const { return regions_; }
     const std::vector<PointOfInterest>& points_of_interest() const { return pois_; }
 
+    // The place with that key, or nullptr.
+    const PointOfInterest* place(std::string_view key) const;
+    // The place whose plan covers (x, y), at most `margin` tiles away (up to kPlaceMargin).
+    const PointOfInterest* place_at(float x, float y, float margin = 0.0f) const;
+    // Global position of a mark of the plan of a place.
+    std::optional<Position> mark(std::string_view place_key, std::string_view name) const;
+    // Every mark of a place, by name (empty if it has no plan).
+    std::vector<std::string> marks_of(std::string_view place_key) const;
+
     // Centre of the closest land tile in square rings of `step` tiles, up to
     // max_radius; with region_id != 0 the tile must be in that region.
     std::optional<Position> find_land_near(float x, float y, float max_radius, int step = 1,
@@ -89,21 +107,54 @@ private:
     struct Layers {
         float elevation, temperature, moisture;
     };
+    // A plan on the ground: its corner (0, 0) is the global corner (x0, y0).
+    struct Stamp {
+        std::shared_ptr<const Blueprint> plan;
+        std::int32_t x0 = 0, y0 = 0;
+        std::size_t poi = 0;  // index in pois_
+
+        bool covers(float x, float y, float margin) const {
+            return x >= static_cast<float>(x0) - margin && x < static_cast<float>(x0 + plan->width - 1) + margin &&
+                   y >= static_cast<float>(y0) - margin && y < static_cast<float>(y0 + plan->height - 1) + margin;
+        }
+    };
+    // One sample every kCoarse tiles: where there is land, roughly.
+    struct CoarseLand {
+        int side = 0;
+        std::vector<bool> land;
+        bool at(int i, int j) const { return i >= 0 && j >= 0 && i < side && j < side && land[static_cast<std::size_t>(j * side + i)]; }
+    };
+    CornerSample natural_corner(std::int32_t gx, std::int32_t gy) const;
+    const std::vector<std::uint32_t>& stamps_near(std::int32_t gx, std::int32_t gy) const;
+    std::uint8_t stamped_terrain(std::int32_t gx, std::int32_t gy) const;  // Blueprint::kKeep if none
+    bool add_stamp(std::size_t poi, const PlaceDef& def, std::int32_t x, std::int32_t y, std::string& error);
+    std::pair<std::int32_t, std::int32_t> capital_site(const RegionInfo& region, const Blueprint& plan,
+                                                       const CoarseLand& coarse) const;
+    bool place_structures(const CoarseLand& coarse, std::string& error);
+    void move_graveyards_out_of_places();
+    void level_zones();
+    bool check_object_count(std::string& error) const;
+    std::uint32_t hash_layout() const;
     Layers layers_at(float x, float y) const;
     const Biome& biome_for(const Layers& layers) const;
     void region_seed(int i, int j, float& x, float& y) const;
     int region_cells() const;
     void apply_marks(ChunkData& chunk) const;
     void place_objects(ChunkData& chunk) const;
-    bool near_poi(float x, float y, int extra) const;
 
     WorldgenData data_;
+    Places places_;
+    std::uint32_t base_version_ = 0;  // seed, size and generator version
     std::uint32_t chunk_version_ = 0;
     // One seed per noise layer, derived from the world seed.
     std::uint32_t seed_warp_x_, seed_warp_y_, seed_continent_, seed_temperature_, seed_moisture_, seed_detail_,
         seed_river_, seed_regions_, seed_objects_, seed_decals_;
     std::vector<RegionInfo> regions_;
     std::vector<PointOfInterest> pois_;
+    std::vector<Stamp> stamps_;
+    std::vector<std::vector<std::uint32_t>> stamps_by_chunk_;  // index in stamps_, by cy * map_chunks + cx
+    std::unordered_map<std::string, std::size_t> places_by_key_;  // index in pois_
+    std::vector<std::int32_t> stamp_of_poi_;                      // index in stamps_ or -1, by index in pois_
 };
 
 }  // namespace tf::worldgen

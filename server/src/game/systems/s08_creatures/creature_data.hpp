@@ -79,9 +79,16 @@ struct ServiceOption {
     GossipOption option;
 };
 
-// Where a spawn is anchored: every point of interest of a kind (optionally of
-// one faction, at most max_anchors of them), or one fixed point of a map.
+// Where a spawn is anchored, one of:
+//   place  one named place ("city_human"), at one of its marks if `mark` is set;
+//   poi    every point of interest of a kind (optionally of one faction, at most
+//          max_anchors of them), at that mark of each one if `mark` is set;
+//   zone   every region of a zone (17), or only `regions` (rules);
+//   point  one fixed point of a map.
 struct SpawnAnchor {
+    std::string place, mark;
+    std::uint32_t zone = 0;
+    std::vector<std::uint32_t> regions;  // empty = all the regions of the zone
     std::optional<PoiKind> poi;
     std::optional<Faction> faction;
     std::uint32_t max_anchors = 0;  // 0 = all
@@ -105,6 +112,7 @@ struct SpawnRule {  // creature_spawn_rule
     SpawnAnchor anchor;
     float min_distance = 0.0f, radius = 10.0f;
     std::uint32_t count_min = 1, count_max = 1;
+    float density = 0.0f;  // zone anchors: groups per 10 000 tiles, instead of count
     std::uint32_t pack_min = 1, pack_max = 1;
     float pack_spread = 2.0f;
     std::int32_t level_offset = 0;

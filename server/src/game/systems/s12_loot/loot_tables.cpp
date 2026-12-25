@@ -1,5 +1,6 @@
 #include "game/systems/s12_loot/loot_tables.hpp"
 
+#include <algorithm>
 #include <set>
 #include <sstream>
 
@@ -138,6 +139,14 @@ std::string LootTables::validate() const {
         if (auto error = visit(id, path); !error.empty()) return error;
     }
     return {};
+}
+
+bool LootTables::contains(std::uint32_t loot_id, std::uint32_t item) const {
+    const LootTable* table = find(loot_id);
+    if (!table) return false;
+    return std::any_of(table->entries.begin(), table->entries.end(), [&](const LootEntry& e) {
+        return e.reference != 0 ? contains(e.reference, item) : e.item == item;
+    });
 }
 
 const LootTable* LootTables::find(std::uint32_t loot_id) const {

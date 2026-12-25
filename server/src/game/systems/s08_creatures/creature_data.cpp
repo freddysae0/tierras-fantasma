@@ -68,7 +68,10 @@ std::optional<MovementType> parse_movement(const std::string& code) {
 std::optional<PoiKind> parse_poi(const std::string& code) {
     static const std::unordered_map<std::string, PoiKind> table = {
         {"START_LOCATION", PoiKind::start_location}, {"CAPITAL", PoiKind::capital},
-        {"GRAVEYARD", PoiKind::graveyard},           {"BREACH", PoiKind::breach}};
+        {"GRAVEYARD", PoiKind::graveyard},           {"BREACH", PoiKind::breach},
+        {"TOWN", PoiKind::town},                     {"HAMLET", PoiKind::hamlet},
+        {"CAMP", PoiKind::camp},                     {"DUNGEON", PoiKind::dungeon},
+        {"LANDMARK", PoiKind::landmark}};
     return lookup(table, code);
 }
 
@@ -338,7 +341,13 @@ namespace {
 
 std::optional<SpawnAnchor> parse_anchor(const json& row, std::string& problem) {
     SpawnAnchor anchor;
-    if (row.contains("poi")) {
+    anchor.mark = row.value("mark", std::string());
+    if (row.contains("place")) {
+        anchor.place = row.at("place").get<std::string>();
+    } else if (row.contains("zone")) {
+        anchor.zone = row.at("zone").get<std::uint32_t>();
+        anchor.regions = row.value("regions", std::vector<std::uint32_t>{});
+    } else if (row.contains("poi")) {
         anchor.poi = parse_poi(row.at("poi").get<std::string>());
         if (!anchor.poi) {
             problem = "unknown poi kind";
@@ -371,6 +380,7 @@ bool CreatureData::load_spawns(const json& data, std::vector<std::string>& error
         std::string problem;
         auto anchor = parse_anchor(row.at("anchor"), problem);
         if (!find(spawn.entry)) problem = "unknown entry " + std::to_string(spawn.entry);
+        if (anchor && anchor->zone != 0) problem = "a zone anchor is only for rules";
         if (!anchor || !problem.empty()) {
             errors.push_back("fixed spawn " + std::to_string(spawn.index) + ": " + problem);
             continue;
@@ -402,7 +412,9 @@ bool CreatureData::load_spawns(const json& data, std::vector<std::string>& error
             rule.entries.push_back(we);
         }
         rule.min_distance = row.value("min_distance", 0.0f);
-        rule.radius = row.value("radius", 10.0f);
+        // A region is a few hundred tiles wide; what falls outside it is dropped.
+        rule.radius = row.value("radius", rule.anchor.zone != 0 ? 200.0f : 10.0f);
+        rule.density = row.value("density", 0.0f);
         rule.count_min = row.value("count_min", 1u);
         rule.count_max = row.value("count_max", rule.count_min);
         rule.pack_min = row.value("pack_min", 1u);
@@ -416,6 +428,7 @@ bool CreatureData::load_spawns(const json& data, std::vector<std::string>& error
             rule.pack_min > rule.pack_max || rule.radius <= rule.min_distance) {
             errors.push_back(at + "entries, counts, packs or distances out of range");
         }
+        if ((rule.anchor.zone != 0) != (rule.density > 0.0f)) errors.push_back(at + "density goes with zone anchors, and only with them");
         rules_.push_back(std::move(rule));
     }
     return true;

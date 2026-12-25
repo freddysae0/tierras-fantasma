@@ -166,6 +166,8 @@ target_link_libraries(tf_tests PRIVATE tf_auth tf_game)
 target_compile_definitions(tf_tests PRIVATE TF_SHARED_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../shared")
 tf_strict_warnings(tf_tests)
 add_test(NAME unit COMMAND tf_tests)
+# Walks the whole continent: every place and every mark is reached on foot.
+add_test(NAME worldmap_places_reachable COMMAND tf_worldmap --check 1)
 
 # cpp-httplib's templates trigger C4702 (unreachable code) at code generation,
 # which /external:W0 cannot silence. Only for the targets that include it.

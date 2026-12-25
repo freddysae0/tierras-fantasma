@@ -28,6 +28,8 @@ public:
     virtual bool is_lootable_by(ObjectGuid /*corpse*/, const Player& /*player*/) const { return false; }
     // Rewards from grant() still waiting for bag space (items + 1 if there is money).
     virtual std::size_t pending_count(const Player& /*player*/) const { return 0; }
+    // Whether that table, or one it points to, may give the item (16: where to look for it).
+    virtual bool can_drop(std::uint32_t /*loot_table_id*/, std::uint32_t /*item_id*/) const { return false; }
 };
 
 }  // namespace tf
