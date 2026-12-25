@@ -83,7 +83,8 @@ func test_releasing_the_spirit_takes_us_to_the_graveyard() -> void:
 	assert_eq(screen.player_view.tile_position(), Vector2(40, 20))
 	assert_eq(screen.player.pending.size(), 0)
 	assert_eq(screen.death.state, DeathController.State.GHOST)
-	assert_lt(screen.player_view._preview.modulate.a, 1.0, "translucent")
+	screen.player_view._process(0.5)
+	assert_lt(screen.player_view._clip.self_modulate.a, 1.0, "translucent")
 
 
 func test_entering_as_a_ghost_shows_the_ghost_window() -> void:
@@ -101,7 +102,8 @@ func test_entering_as_a_ghost_shows_the_ghost_window() -> void:
 	assert_true(panel.visible)
 	assert_eq(screen.hud._death_text.text, tr("DEATH_GHOST"))
 	assert_false(screen.hud._release.visible)
-	assert_lt(screen.player_view._preview.modulate.a, 1.0, "our character is drawn as a ghost")
+	screen.player_view._process(0.5)
+	assert_lt(screen.player_view._clip.self_modulate.a, 1.0, "our character is drawn as a ghost")
 
 
 func test_dead_is_darker_and_alive_has_its_colours() -> void:

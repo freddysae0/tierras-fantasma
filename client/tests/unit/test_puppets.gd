@@ -38,6 +38,11 @@ func test_classes_and_trades_do_not_look_alike() -> void:
 			seen.append(card)
 
 
+## How long the arm of the weapon is, compared with one that hangs.
+func _arm_length(puppet: CharacterPuppet, blow: float) -> float:
+	return puppet.shoulder(1.0).distance_to(puppet._strong_arm(blow, 0.0, 0.0, 0.0).hand) / puppet.arm_rest()
+
+
 ## The arms are rubber: in a blow they get much longer, and then they come back.
 func test_the_arm_stretches_in_a_blow() -> void:
 	var puppet := _person()
@@ -47,9 +52,9 @@ func test_the_arm_stretches_in_a_blow() -> void:
 		puppet._process(UnitAction.ATTACK_SECONDS / 60.0)
 		var blow := puppet.action.progress(UnitAction.Kind.ATTACK)
 		if blow >= 0.0:
-			most = maxf(most, puppet._strong_arm(blow, 0.0, 0.0, 0.0).longer)
+			most = maxf(most, _arm_length(puppet, blow))
 	assert_gt(most, 1.4)
-	assert_eq(puppet._strong_arm(-1.0, 0.0, 0.0, 0.0).longer, 1.0)
+	assert_almost_eq(_arm_length(puppet, -1.0), 1.0, 0.1)
 
 
 func test_every_creature_the_client_knew_has_its_card() -> void:

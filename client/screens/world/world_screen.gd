@@ -475,7 +475,8 @@ func _update_status() -> void:
 
 func _after_ready() -> void:
 	if not Game.args.shots_directory.is_empty():
-		await get_tree().create_timer(0.5).timeout
+		await get_tree().create_timer(1.5).timeout
+		await Game.take_shot("world_alone")
 		chat.submit("Hola, ¿alguien para ir a la Brecha?")
 		hud.battle_window.open()
 		await get_tree().create_timer(0.5).timeout

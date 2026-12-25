@@ -171,13 +171,13 @@ func test_creatures_with_the_body_of_a_person_sink_as_we_do() -> void:
 	var deep := Vector2(10.5, 5.5)
 	var us := _entity(Opcodes.ObjectType.OBJECT_PLAYER)
 	_dip(us, deep)
-	for art in ["mob.highwayman", "mob.draugr", "mob.cultist", "mob.kobold", "mob.wraith", "mob.giant"]:
+	for art in ["mob.highwayman", "mob.draugr", "mob.cultist", "mob.kobold", "mob.giant"]:
 		var e := _entity(Opcodes.ObjectType.OBJECT_CREATURE, art)
 		_dip(e, deep)
 		assert_eq(e._clip.size.y, us._clip.size.y, art)
 		e.set_dead(true, true)
 		assert_false(e._clip.clip_contents, "%s: dead, it floats whole" % art)
-	for art in ["mob.plague_rat", "mob.wolf"]:  # the others, up to their knees
+	for art in ["mob.plague_rat", "mob.wolf", "mob.wraith"]:  # the others, up to their knees
 		var e := _entity(Opcodes.ObjectType.OBJECT_CREATURE, art)
 		_dip(e, deep)
 		assert_between(EntityView.CLIP.y - e._clip.size.y, 1.0, e._preview.body_size.y * 0.3, art)
