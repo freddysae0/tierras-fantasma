@@ -72,7 +72,10 @@ public:
         world.opcodes().add(Opcode::CMSG_CHUNK_REQUEST, SessionState::in_world,
                             [this, &world](Session& session, Packet& packet) { handle_request(world, session, packet); });
         world.events().subscribe<PlayerEnteredWorld>([this, &world](const PlayerEnteredWorld& e) {
-            if (Player* player = world.find_player(e.player)) send_available(world, *player);
+            Player* player = world.find_player(e.player);
+            if (!player) return;
+            player->remove<ChunkStreamState>();  // a new client has none, even if its body stayed (02, R43)
+            send_available(world, *player);
         });
         world.events().subscribe<EntityMoved>([this, &world](const EntityMoved& e) {
             if (e.entity.type() != GuidType::player) return;

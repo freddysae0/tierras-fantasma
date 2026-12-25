@@ -27,7 +27,7 @@ Tres monedas reales de Castilla en torno a 1350:
 | **Cornado** | Cobre (vellón) | — | La moneda menuda de Castilla desde Sancho IV |
 
 - Se guarda como **un entero de 64 bits en cornados** (`characters.money`). Máximo: 999.999 doblas, 99 reales y 99 cornados (9.999.999.999 cornados).
-- La interfaz lo muestra como "3 d 45 r 12 c" con los iconos de cada moneda. Las dos facciones usan la misma moneda (las Siete Ciudades de los goblins la aceptan toda).
+- La interfaz lo muestra con la moneda dibujada detrás de cada número, nunca con letras: castillo en la dobla, corona en el real y cruz en el cornado, para distinguirlas también sin el color. Son caracteres de una fuente a color (`client/assets/font/Coins.ttf`, `tools/art/gen_font_coins.py`), así que van dentro de cualquier texto; el texto que las lleva se colorea con `UiKit.color_text`, no con `modulate`. Las dos facciones usan la misma moneda (las Siete Ciudades de los goblins la aceptan toda).
 
 ### Vendedores
 - Como WoW: lista por PNJ con existencias opcionales, compra, venta, **12 casillas de recompra** y reparación en armeros y herreros.
@@ -149,6 +149,8 @@ R43. El servidor publica métricas de fuentes y sumideros por motivo y la masa m
 
 ## Mensajes cliente-servidor
 Los mensajes reales están en `shared/protocol/opcodes/11-economy.json` (0x0B00-0x0BFF). Cambios de la v0.1 respecto a la tabla: los objetos se identifican por `item_entry` + `count` (el contrato de inventario trabaja por plantilla), `SMSG_MONEY_UPDATE` lleva el delta en valor absoluto más `delta_negative` (el protocolo no tiene i64), hay un `SMSG_BUYBACK_LIST`, `CMSG_BUY_ITEM` lleva `expected_total` (0 = no comprobar) y la recompra no persiste: misma plantilla y cantidad, no el mismo guid. El buzón es un PNJ con la marca `mailbox` de `npc_flags`.
+
+**Los buzones del mundo:** la criatura 131 (`Buzón`), neutral, así que vale para los dos bandos. Está encima de cada objeto buzón (313) de las capitales, los pueblos y los poblados iniciales, en la marca `mailbox` de su planta. No se mueve, no se puede atacar y no da nada. El cliente no la dibuja (el dibujo es el objeto): enseña su nombre y, con clic derecho a 3 casillas o menos, abre el correo. Más lejos avisa con `MAIL_TOO_FAR`. Las aldeas y los campamentos no tienen buzón. El aviso «Cartas nuevas» sale bajo el minimapa con `SMSG_NEW_MAIL` y se quita al abrir el buzón, que da por leídas todas las cartas.
 
 | Opcode | Dirección | Estado de sesión | Contenido | Validación del servidor |
 |---|---|---|---|---|

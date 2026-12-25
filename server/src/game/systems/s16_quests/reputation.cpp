@@ -3,6 +3,7 @@
 #include "common/log.hpp"
 #include "common/metrics.hpp"
 #include "game/core/game_events.hpp"
+#include "game/core/kill_credit.hpp"
 #include "game/world.hpp"
 
 #include <algorithm>
@@ -218,18 +219,18 @@ void ReputationService::subscribe_events() {
 }
 
 void ReputationService::on_creature_killed(const CreatureKilled& event) {
-    const ObjectGuid credited = event.tapped_by.empty() ? event.killer : event.tapped_by;
-    Player* player = world_.find_player(credited);
-    if (!player) return;
+    const auto players = kill_sharers(world_, event);
     for (const auto& kill : data_.kills) {
         if (kill.creature_entry != event.entry) continue;
-        std::uint32_t faction_id = kill.faction_id;
-        if (faction_id == 0) {  // the killer's own major faction
-            for (const auto& f : data_.factions) {
-                if (f.kind == RepKind::major && f.side == player->faction) faction_id = f.id;
+        for (Player* player : players) {
+            std::uint32_t faction_id = kill.faction_id;
+            if (faction_id == 0) {  // the killer's own major faction
+                for (const auto& f : data_.factions) {
+                    if (f.kind == RepKind::major && f.side == player->faction) faction_id = f.id;
+                }
             }
+            if (faction_id != 0) change(*player, faction_id, kill.value, RepSource::kill);
         }
-        if (faction_id != 0) change(*player, faction_id, kill.value, RepSource::kill);
     }
 }
 

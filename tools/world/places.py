@@ -23,7 +23,7 @@ DATA = ROOT / "server" / "data"
 OUT = DATA / "s22_worldgen"
 STRUCTURES = OUT / "structures"
 RACES = ["human", "dwarf", "elf", "gnome", "orc", "troll", "goblin", "undead"]
-CITY = (["plaza", "inn", "bank", "flight", "graveyard", "forge", "anvil", "alembic", "gate_1", "gate_2"]
+CITY = (["plaza", "inn", "bank", "mailbox", "flight", "graveyard", "forge", "anvil", "alembic", "gate_1", "gate_2"]
         + [f"{k}_{i}" for k, n in (("vendor", 4), ("guard", 6), ("class", 10), ("prof", 6), ("quest", 6)) for i in range(1, n + 1)])
 
 # zone: (town, plan, hamlet, plan, style)
@@ -87,14 +87,17 @@ def plans():
     out = {}
     for race, make in cities.CITIES.items():
         plan = make()
+        plan.mark_mailbox()
         plan.check(CITY)
         out[f"city_{race}"] = (plan, " ".join(make.__doc__.split()))
     for race, make in starts.STARTS.items():
         plan = make()
+        plan.mark_mailbox()
         plan.check(starts.MARKS)
         out[f"start_{race}"] = (plan, " ".join(make.__doc__.split()))
     for name, (make, marks) in small.PLANS.items():
         plan = make()
+        plan.mark_mailbox()
         plan.check(marks)
         out[name] = (plan, " ".join((make.__doc__ or "").split()))
     return out

@@ -26,8 +26,8 @@ func test_the_windows_and_the_f3_panel() -> void:
 		"required_level": 1, "description": ""}, true)
 	var slot := InventorySlotView.new()
 	slot._template = weapon
-	seen.append(slot._tooltip())
-	assert_string_contains(slot._tooltip(), "2,6")
+	seen.append(InventorySlotView.describe(slot._template))
+	assert_string_contains(InventorySlotView.describe(slot._template), "2,6")
 	slot.free()
 	screen._update_status()
 	for key in Game.debug_info:

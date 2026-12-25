@@ -23,6 +23,18 @@ Para ver las marionetas: `res://dev/cartoon_review.tscn` (abre ventana, pide per
 
 ---
 
+## Retratos y escenas de los menús (2026-12-25)
+
+El estilo es kawaii **para adultos**: caras con carácter y proporciones creíbles, no muñecos con ojos redondos.
+
+- **Cada raza se reconoce sin leer su nombre**, y su retrato cuenta algo de `docs/lore/razas.md`: el orco lleva el collar roto de cuando remaba como esclavo; el trol, la parte de la cara que tocó el sol, de piedra; el goblin, la lupa y la cadena de monedas.
+- **Ojos con párpado, iris y brillo pequeño**, a la medida de la raza. Nunca dos círculos blancos.
+- **Luz de un lado**: base, una sombra y un brillo planos, con la línea de tinta de siempre. Sin desenfoques: Godot no los dibuja en un SVG.
+- **Por capas** (`tools/art/gen_portraits.py` → `client/data/portraits.json`): piel, cara, peinado, color de pelo, barba y cuerpo cambian de verdad. Para verlos todos: `python tools/art/gen_portraits.py <carpeta>`.
+- El puerto de la entrada sale de `tools/art/gen_harbour.py`.
+
+**Dónde va cada uno** (decisión de la persona, 2026-12-25): el retrato, en cualquier sitio donde se vea en grande la cara de un jugador: crear y elegir personaje, el marco de vida y maná (el nuestro y el de un jugador objetivo), la ficha y las caras del libro de Brechas. En el mundo se mueve el muñeco simplificado de `client/cartoon/`, que se queda como está, igual que las criaturas y los edificios. Los PNJ conservan su muñeco en el marco: su ropa dice su oficio.
+
 # Histórico: pixel art LPC (hasta el 2026-12-25)
 
 Lo que sigue ya no manda sobre el mundo. Se conserva porque la interfaz y los iconos salen de ese proceso, y por las licencias de las hojas LPC mientras estén en el repositorio.

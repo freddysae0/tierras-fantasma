@@ -40,6 +40,7 @@ struct Settings {
     std::int64_t delete_keep_days = 30;
     std::uint64_t purge_interval_ms = 24ull * 3600 * 1000;
     std::uint32_t logout_seconds = 20;
+    std::uint64_t cut_stay_ms = 20'000;  // R42
     std::uint64_t save_interval_ms = 300'000;
     std::uint64_t login_timeout_ms = 10'000;
 };
@@ -74,6 +75,7 @@ private:
     struct OnlineState {
         std::uint64_t logout_at_ms = 0;  // 0 = not logging out
         std::uint64_t next_save_ms = 0;
+        std::uint64_t cut_ends_ms = 0;  // R42: its connection is cut and it leaves then; 0 = it has one
     };
 
     // character_screen.cpp
@@ -89,6 +91,9 @@ private:
     void finish_login(std::uint64_t session_id, ObjectGuid guid, std::uint64_t token, bool ok,
                       std::vector<CharacterPart::Apply> applies);
     void fail_login(Session& session, CharLoginFailure reason);
+    // The session plays this character from now on, just loaded or not (R43).
+    void enter(Session& session, Player& player, bool first_login, bool same_body);
+    bool stays_in_fight(const Player& player) const;
     bool fix_position(Player& player);
     void handle_logout_request(Session& session, Packet& packet);
     void handle_logout_cancel(Session& session, Packet& packet);

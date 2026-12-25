@@ -143,6 +143,14 @@ TF_TEST(xp_rest_offline_accrual_on_login) {
     TF_CHECK_EQ(h.xp->rest_xp(*h.player), 11400u);  // cap 1.5 levels
 }
 
+TF_TEST(xp_time_playing_is_not_rest_when_coming_back_to_the_same_body) {  // 02, R43
+    Fixture f(non_human(10));
+    f.tw.world().events().publish(PlayerEnteredWorld{f.player->guid(), false});
+    f.state().rest_updated_at = f.impl().now_s() - 8 * 3600;
+    f.tw.world().events().publish(PlayerEnteredWorld{f.player->guid(), false, true});
+    TF_CHECK_EQ(f.xp->rest_xp(*f.player), 0u);
+}
+
 TF_TEST(xp_rest_online_only_in_rest_areas) {
     Fixture f(non_human(10));
     f.tw.world().events().publish(PlayerEnteredWorld{f.player->guid(), true});
@@ -382,4 +390,15 @@ TF_TEST(xp_group_nothing_from_a_creature_gray_for_the_highest_level) {
     f.add(60);
     kill(f, 1, 10, f.player->guid());
     TF_CHECK_EQ(f.xp->xp(*f.player), 0u);
+}
+
+TF_TEST(xp_group_who_goes_alone_has_to_be_alive_too) {
+    GroupFixture f;
+    f.group->members.clear();
+    f.death->dead.push_back(f.player->guid());
+    kill(f, 1, 10, f.player->guid());
+    TF_CHECK_EQ(f.xp->xp(*f.player), 0u);
+    f.death->dead.clear();
+    kill(f, 1, 10, f.player->guid());
+    TF_CHECK_EQ(f.xp->xp(*f.player), 95u);
 }

@@ -245,6 +245,6 @@ def undead():
     return settle(p, {"moss"}, 9, ["barrel", "crate_a", "sack_b", "debris_a", "woodpile"], "torch", ["tree_dead", "tree_dead", "bush"])
 
 
-MARKS = (["plaza", "inn", "vendor_1", "vendor_2", "class_1", "flight", "guard_1", "guard_2", "gate_1", "gate_2", "graveyard"]
+MARKS = (["plaza", "inn", "mailbox", "vendor_1", "vendor_2", "class_1", "flight", "guard_1", "guard_2", "gate_1", "gate_2", "graveyard"]
          + [f"quest_{i}" for i in range(1, 6)])
 STARTS = {f.__name__: f for f in (human, dwarf, elf, gnome, orc, troll, goblin, undead)}

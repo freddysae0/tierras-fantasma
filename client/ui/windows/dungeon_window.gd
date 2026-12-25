@@ -71,7 +71,7 @@ func _refresh() -> void:
 			l.text = "%s %s" % ["×" if b["killed"] == 1 else "·", b["name"]]
 			if b["killed"] == 1:
 				l.text += " · " + tr("DUNGEON_BOSS_KILLED")
-				l.modulate = UiTheme.color("text_dim")
+				UiKit.color_text(l, UiTheme.on_paper("text_dim"))
 			_bosses.add_child(l)
 	elif not offer.is_empty():
 		_title.text = offer["name"]

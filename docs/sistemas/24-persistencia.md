@@ -27,7 +27,7 @@ Resumen de [`referencia-azerothcore-trinitycore.md`](../arquitectura/referencia-
 - **Carga y guardado por sistema** (`CharacterPart`): cada uno de los 24 sistemas lee y escribe solo sus tablas, y el `CharacterStore` los junta en un trabajo y una transacción.
 - **Migraciones con nombre `NN_MMM_descripcion.sql`**, donde `NN` es el número del sistema: 24 sistemas añaden tablas en paralelo sin pisarse.
 - **Purga en tabla propia** (`character_purge`): el sistema 02 marca el personaje con `characters.deleted_at`, y la persistencia calcula y guarda su `purge_at` la primera vez que lo ve. Cambiar `CharDelete.KeepDays` no mueve los plazos ya dados.
-- **Guardado inmediato tras:** subir de nivel, conseguir un objeto de calidad poco común o mejor, completar una misión y el final de una batalla de Brecha (se guarda a todos los conectados: es cada 6 horas).
+- **Guardado inmediato tras:** subir de nivel, conseguir un objeto de calidad poco común o mejor, completar una misión, gastar un objeto al usarlo (`ItemUsed`) y el final de una batalla de Brecha (se guarda a todos los conectados: es cada 6 horas).
 - **Copias de seguridad en caliente** con la API de copia en línea de SQLite, periódicas y con retención, y la herramienta `tf_dbtool`.
 
 **Dejamos fuera (v0.1):** el estado por objeto (sin cambios, cambiado, nuevo, borrado) para escribir solo lo cambiado: cada sistema decide cómo escribe sus tablas. El pool de varios hilos. PostgreSQL.

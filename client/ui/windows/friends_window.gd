@@ -92,5 +92,5 @@ func _text_of(f: Dictionary) -> Label:
 			l.text += " · " + zone
 	else:
 		l.text += " · " + tr("GROUP_OFFLINE" if f["mutual"] == 1 else "FRIENDS_NOT_MUTUAL")
-		l.modulate = UiTheme.color("text_dim")
+		UiKit.color_text(l, UiTheme.on_paper("text_dim"))
 	return l

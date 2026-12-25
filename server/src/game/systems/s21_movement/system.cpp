@@ -71,11 +71,15 @@ public:
 
         auto visibility = visibility_;
         world.events().subscribe<PlayerEnteredWorld>([visibility, &world](const PlayerEnteredWorld& e) {
-            if (Player* player = world.find_player(e.player)) visibility->enter_world(*player);
+            Player* player = world.find_player(e.player);
+            if (!player) return;
+            player->remove<movement::MoveInputs>();  // a body that stayed (02, R43): the new client counts from 1
+            visibility->enter_world(*player);
         });
         world.events().subscribe<PlayerLeavingWorld>([visibility](const PlayerLeavingWorld& e) { visibility->untrack(e.player); });
-        world.events().subscribe<SessionClosed>([visibility](const SessionClosed& e) {
-            if (!e.player.empty()) visibility->untrack(e.player);
+        world.events().subscribe<SessionClosed>([visibility, &world](const SessionClosed& e) {
+            // Unless its body stays in a fight (02, R42).
+            if (!e.player.empty() && !world.find_player(e.player)) visibility->untrack(e.player);
         });
         world.events().subscribe<EntitySpawned>([visibility, &world](const EntitySpawned& e) {
             if (Entity* entity = world.find_entity(e.entity)) visibility->track(*entity);
