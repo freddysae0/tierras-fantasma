@@ -87,6 +87,8 @@ func _company() -> void:
 	await _seconds(0.2)
 	_screen.quests.open_quest(giver, {"quest_id": QUEST, "status": Opcodes.QuestGiverStatus.QUESTGIVER_AVAILABLE})
 	await _seconds(0.2)
+	await _seconds(0.5)
+	await _shot("quest")
 	_screen.quests.accept(giver, QUEST)
 	await _seconds(4.0)  # the messages of the fight go away
 	_close_windows()
@@ -103,6 +105,18 @@ func _windows() -> void:
 	_screen.systems.trade.propose(_named("Bruma"))
 	await _seconds(0.6)
 	await _shot("trade")
+	_close_windows()
+	_receive(Opcodes.SMSG_QUESTGIVER_OFFER_REWARD, {"npc_guid": _named("Hermano Anselmo"), "quest_id": QUEST, "completion_text": "Que Dios te lo pague. Toma, para el camino.",
+		"reward_xp": 250, "reward_money": 12345, "reward_items": [{"choice": 0, "item_id": 105, "count": 1}, {"choice": 1, "item_id": 102, "count": 1}, {"choice": 1, "item_id": 103, "count": 5}], "reward_reputation": []})
+	_hud.quest_window._rewards.pick(1)
+	await _seconds(0.5)
+	await _shot("quest_reward")
+	_close_windows()
+	_screen.inventory.changed.emit()
+	_hud.bags_window.open()
+	_receive(Opcodes.SMSG_MONEY_UPDATE, {"money": 1234567, "delta": 12345, "delta_negative": 0, "reason": Opcodes.MoneyReasonCode.MONEY_VENDOR_SELL})
+	await _seconds(0.5)
+	await _shot("bags")
 	_close_windows()
 	_receive(Opcodes.SMSG_DUNGEON_OFFER, {"dungeon_id": 1, "name": "Cripta de la Marea", "description": "Bajo la abadía hay una cripta que el mar llena cada noche.",
 		"min_level": 8, "max_level": 12, "players_inside": 0, "bosses_killed": 0, "bosses_total": 2})

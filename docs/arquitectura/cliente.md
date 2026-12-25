@@ -179,6 +179,7 @@ Disposición tipo WoW, con arte propio. La idea es que **los márgenes están vi
 | Pieza | Dónde | Qué hace |
 |---|---|---|
 | Seguimiento de misiones (`QuestTracker`) | Bajo el minimapa | Hasta 8 misiones con su progreso en vivo. La cabecera lo pliega; un clic abre el diario. El servidor solo manda el identificador y los contadores: los textos se recuerdan en `user://cache/quests.json` (`QuestTexts`); si faltan, se ve el contador sin nombre |
+| Recompensa de la misión (`QuestRewards`) | Abajo en la ventana de misión, fija | Dinero, experiencia y objetos, los seguros y los que se eligen. El texto de la misión se desplaza encima; la recompensa y los botones no se mueven. Al entregar se marca un objeto y luego se completa |
 | Marcas de misión (`MapMarks`) | Mapa y minimapa | Zona de cada objetivo pendiente (`SMSG_QUEST_AREAS`) y, al completarlo, a quién volver. Flecha en el borde del minimapa hacia lo más cercano. Quien da o recibe misiones lleva su signo: `!` disponible, `?` en curso (gris) y `?` entregable (dorado), también sobre su cabeza |
 | Mapa grande | `M` | Zonas con su rango de nivel, coloreado según el nuestro (`PlacesState.level_token`), lugares conocidos con una forma por tipo, rueda para acercar y arrastre para moverse |
 | Carteles (`Announcer`) | Arriba al centro, bajo los mensajes | Zona, ciudad, pueblo, aldea o mazmorra al entrar, lugar descubierto, nivel nuevo con lo que se gana, logro y lo que dice el jefe. De uno en uno; el jefe pasa delante |
