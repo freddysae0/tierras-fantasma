@@ -1,6 +1,6 @@
 # Botín
 
-> **Estado:** implementado (v0.1): botín de criaturas en solitario, `roll` y `grant`; la recolección es del sistema 13 y la entrega de recompensas de Brechas del 18. · **Versión del juego:** v0.1 (botín de criaturas en solitario, recolección de Minería y Herboristería, botín de las batallas por Brechas) · v0.2 (reparto en grupo con los cuatro modos, Desuello, Pesca) · **Depende de:** objetos (`09-objetos.md`), inventario (`10-inventario-y-equipo.md`), moneda y correo (`11-moneda-vendedores-y-comercio.md`), profesiones (`13-profesiones-y-fabricacion.md`), criaturas y combate, grupos, batallas por Brechas, mundo por semilla.
+> **Estado:** implementado: botín de criaturas en solitario, `roll` y `grant` (v0.1) y reparto en grupo con sus cuatro modos (v0.2); la recolección es del sistema 13 y la entrega de recompensas de Brechas del 18. · **Versión del juego:** v0.1 (botín de criaturas en solitario, recolección de Minería y Herboristería, botín de las batallas por Brechas) · v0.2 (reparto en grupo con los cuatro modos, Desuello, Pesca) · **Depende de:** objetos (`09-objetos.md`), inventario (`10-inventario-y-equipo.md`), moneda y correo (`11-moneda-vendedores-y-comercio.md`), profesiones (`13-profesiones-y-fabricacion.md`), criaturas y combate, grupos, batallas por Brechas, mundo por semilla.
 
 ## Qué es
 Lo que se gana al matar una criatura, al picar una veta, al coger una planta, al desollar una piel y al terminar una batalla por una Brecha. El jugador abre el cadáver o el nodo, ve una ventana con monedas y objetos y los recoge. En grupo, el botín se reparte según el modo que elija el líder (libre, por turnos, maestro despojador o necesidad/codicia) y los objetos buenos se sortean. Después de cada batalla de las 00:00, 06:00, 12:00 y 18:00, el botín de la Brecha llega por correo.
@@ -62,16 +62,17 @@ R16. En grupo, la moneda se reparte a partes iguales entre los miembros vivos o 
 
 **Reparto en grupo (v0.2)**
 R17. El líder del grupo elige el modo (`FREE_FOR_ALL`, `ROUND_ROBIN`, `MASTER_LOOTER`, `NEED_BEFORE_GREED`), el umbral de calidad (por defecto, poco común) y, en maestro despojador, el maestro; el cambio se avisa a todo el grupo y solo afecta a los cadáveres posteriores.
-R18. Libre: cualquier miembro con derecho puede recoger cualquier entrada; gana la primera petición que procesa el hilo del mapa.
-R19. Por turnos: cada cadáver se asigna en rueda al siguiente miembro elegible (en el mapa y a 40 casillas o menos); solo él ve y recoge las entradas por debajo del umbral.
-R20. En todos los modos menos maestro despojador, las entradas con calidad ≥ umbral pasan a `ROLLING` y se abre una tirada para los miembros elegibles en cuanto alguien abre el cadáver.
-R21. En una tirada cada miembro elegible elige necesidad, codicia o pasar en 60 segundos; quien no elige, pasa.
+R18. Libre: cualquier miembro con derecho puede recoger cualquier entrada y nada se sortea; gana la primera petición que procesa el hilo del mapa.
+R19. Por turnos: cada cadáver se asigna en rueda al siguiente miembro elegible (en el mapa y a 40 casillas o menos); solo él ve y recoge las entradas por debajo del umbral. Cuando cierra la ventana o se va del mundo, lo que deja es de cualquiera del grupo.
+R20. Por turnos y en necesidad o codicia, las entradas con calidad ≥ umbral pasan a `ROLLING` y se abre una tirada para los miembros elegibles en cuanto alguien abre el cadáver.
+R21. En una tirada cada miembro elegible elige necesidad, codicia o pasar en 60 segundos; quien no elige, pasa. Quien se desconecta y vuelve a tiempo recibe otra vez la tirada con lo que queda.
 R22. Solo pueden elegir necesidad quienes cumplen los requisitos para equiparse el objeto (`09-objetos.md` R13); para los no equipables, todos.
-R23. Cada elección se acompaña de un número del 1 al 100 tirado por el servidor; gana el número más alto entre los que eligieron necesidad, o si nadie, entre los de codicia; un empate se repite entre los empatados.
-R24. Si todos pasan, la entrada vuelve a `AVAILABLE` para el dueño del turno (o para todos, en libre).
-R25. El ganador recibe la entrada en `ASSIGNED`; si no tiene sitio o no la recoge antes de que desaparezca el cadáver, el servidor se la envía por correo del sistema; la creación de la instancia y la carta van en la misma transacción.
-R26. Maestro despojador: solo el maestro abre el cadáver; las entradas ≥ umbral solo las puede asignar con `CMSG_LOOT_MASTER_GIVE` a un miembro elegible (en el mapa, a 40 casillas o menos, con sitio); las de debajo, por turnos.
-R27. Ninguna tirada ni asignación puede dar un objeto a alguien que no estaba en el grupo cuando murió la criatura.
+R23. Cuando todos han elegido o se acaba el tiempo, el servidor tira un número del 1 al 100 para cada uno de los que optan al objeto; gana el número más alto entre los que eligieron necesidad, o si nadie, entre los de codicia; un empate se repite entre los empatados.
+R24. Si todos pasan, la entrada vuelve a `AVAILABLE` para el dueño del turno, o para cualquiera del grupo si ya cerró la ventana.
+R25. El objeto va directo a las bolsas del ganador; si no tiene sitio o está desconectado, el servidor se lo envía por correo del sistema. La entrada solo se queda en `ASSIGNED` si no hay correo: espera a que el ganador esté en el mundo.
+R26. Maestro despojador: abren el maestro y el dueño del turno, y cada uno ve lo suyo; las entradas ≥ umbral solo las puede asignar con `CMSG_LOOT_MASTER_GIVE` a un miembro elegible (en el mapa, a 40 casillas o menos, con sitio); las de debajo, por turnos. Si el maestro se va del mundo o del grupo, o no estaba cerca al morir la criatura, lo que no ha repartido se sortea.
+R27. Ninguna tirada ni asignación puede dar un objeto a alguien que no estaba en el grupo cuando murió la criatura. Quien sale del grupo o es expulsado después conserva su derecho: nadie puede echar a otro para quedarse su premio.
+R27b. Los objetos de misión no se sortean ni van por turnos: los coge quien tiene la misión. Con un solo miembro elegible no hay tirada: todo es suyo.
 
 **Recolección**
 R28. Los nodos (vetas, plantas, bancos de peces) se generan por semilla del mundo, trozo y versión del generador; el mismo trozo da siempre los mismos nodos.
@@ -113,12 +114,13 @@ R38. Los pícaros del bando ganador que participaron hacen una tirada extra con 
 | `CMSG_LOOT_RELEASE` | cliente → servidor | `in_world` | `loot_id` | Cierra la ventana; si el cadáver queda vacío, se marca para desaparecer |
 | `SMSG_LOOT_REMOVED` | servidor → cliente | — | `loot_id`, `loot_slot` | A todos los que tienen la ventana abierta |
 | `SMSG_LOOT_MONEY_NOTIFY` | servidor → cliente | — | `amount`, `shared` (bool) | A cada miembro que recibe su parte |
-| `CMSG_SET_LOOT_METHOD` | cliente → servidor | `in_world` | `method`, `threshold`, `master_guid` | Es el líder; el maestro es miembro; umbral entre poco común y épico |
+| `CMSG_GROUP_SET_LOOT` (sistema 15) | cliente → servidor | `in_world` | `method`, `threshold`, `master_guid` | Es el líder; el maestro es miembro; umbral entre poco común y épico |
 | `SMSG_LOOT_START_ROLL` | servidor → cliente | — | `roll_id`, `loot_id`, `loot_slot`, `entry`, `count`, `timeout_ms`, `can_need` | A los miembros elegibles |
 | `CMSG_LOOT_ROLL` | cliente → servidor | `in_world` | `roll_id`, `choice` (`NEED`, `GREED`, `PASS`) | Es elegible, no ha elegido ya, tirada abierta, `NEED` solo si `can_need` |
-| `SMSG_LOOT_ROLL` | servidor → cliente | — | `roll_id`, `player_guid`, `choice`, `number` | Al grupo |
-| `SMSG_LOOT_ROLL_WON` | servidor → cliente | — | `roll_id`, `winner_guid`, `choice`, `number` | Al grupo |
-| `SMSG_LOOT_ALL_PASSED` | servidor → cliente | — | `roll_id` | Al grupo |
+| `SMSG_LOOT_ROLL` | servidor → cliente | — | `roll_id`, `player_guid`, `choice`, `number` (0 al elegir; el número, al final) | A los de la tirada |
+| `SMSG_LOOT_ROLL_WON` | servidor → cliente | — | `roll_id`, `winner_guid`, `choice`, `number`, `by_mail` | A los de la tirada |
+| `SMSG_LOOT_ALL_PASSED` | servidor → cliente | — | `roll_id` | A los de la tirada |
+| `SMSG_LOOT_MASTER_LIST` | servidor → cliente | — | `loot_id`, `threshold`, candidatos (`guid`) | Al maestro, antes de cada `SMSG_LOOT_RESPONSE` con algo que repartir |
 | `CMSG_LOOT_MASTER_GIVE` | cliente → servidor | `in_world` | `request_id`, `loot_id`, `loot_slot`, `target_guid` | Es el maestro; R26-R27 |
 | `CMSG_GATHER` | cliente → servidor | `in_world` | `node_ref` (`chunk_x`, `chunk_y`, `node_index`) o `corpse_guid` para desollar | R29, R32; empieza el lanzamiento |
 | `SMSG_GATHER_START` | servidor → cliente | — | `node_ref`, `cast_ms` | A quien recolecta y a los que lo ven (animación) |
@@ -132,7 +134,7 @@ R38. Los pícaros del bando ganador que participaron hacen una tirada extra con 
 - **Recoger y caerse el servidor:** la entrada solo pasa a `TAKEN` tras confirmar la instancia en disco. Si el servidor cae antes, ni hay instancia ni hay botín (se pierde con la memoria); nunca hay dos.
 - **Tirada manipulada:** los números los tira el servidor con un generador sembrado; el cliente solo elige necesidad, codicia o pasar. La semilla se guarda para auditarlo.
 - **Necesidad para todo ("ninja"):** el servidor no deja pedir necesidad si no puedes equiparte el objeto.
-- **Manipular el turno en por turnos:** el turno avanza por cadáver muerto, no por cadáver abierto, y se guarda en el grupo.
+- **Manipular el turno en por turnos:** el turno avanza por cadáver muerto, no por cadáver abierto. Le toca a quien lleva más tiempo sin turno. Se guarda en memoria: al reiniciar el servidor, la rueda empieza de nuevo.
 - **Maestro despojador que se lo queda todo:** solo puede dar a miembros que estaban en el grupo cuando murió la criatura; todas sus asignaciones van al log (`loot.master_give`) para que el grupo pueda reclamar.
 - **Saltar entre grupos para conseguir derecho:** el derecho se fija al morir la criatura (R27).
 - **Abrir botín desde lejos o muerto:** distancia y estado validados al abrir y al recoger.
@@ -178,11 +180,18 @@ R38. Los pícaros del bando ganador que participaron hacen una tirada extra con 
 - **Derecho:** exclusivo del que tiene el tap (y de los miembros de su grupo en el momento de la muerte, si existe 15) hasta que expira a los 5 minutos. `Loot.FreeForAllSeconds` (0 por defecto) permite liberarlo para la facción del dueño pasado un tiempo (pregunta abierta).
 - **Fin del botín:** al vaciarse y cerrarse todas las ventanas, o al expirar, se publica `LootCleared` y, si se vació, se llama a `ICreatures::corpse_looted` (08 lo hace desaparecer al minuto). `SMSG_LOOT_AVAILABLE` marca el cadáver como saqueable para el dueño (1) y lo apaga (0).
 - **`grant`:** guarda lo que cabe; el resto va por correo del sistema (`IMail` de 11, cartas de 12 adjuntos) y, si no hay correo, a un buzón pendiente propio (`character_loot_pending`) que se entrega al entrar al mundo y cada `Loot.PendingRetrySeconds`. `roll` no da objetos de misión (no conoce al jugador).
-- **Fuera de la v0.1 de este sistema:** reparto en grupo y tiradas (v0.2), recolección (13), recompensas de batalla en la transacción de 18 (las entrega 18 con `roll` + `grant`).
+- **Fuera de este sistema:** recolección (13), recompensas de batalla en la transacción de 18 (las entrega 18 con `roll` + `grant`).
+
+## Implementación v0.2: reparto en grupo
+- **Código:** `loot_sharing.cpp`, con el resto en `loot_service.*`. En el cliente, `world/loot_rolls.gd`, `ui/hud/roll_panel.gd` y las ventanas de botín y de grupo.
+- **Se fija al morir la criatura:** modo, umbral, maestro, miembros elegibles y turno. Un cambio del líder solo cuenta para las siguientes.
+- **Ante la duda, WoW:** en libre no se sortea nada, y un grupo nuevo empieza en necesidad o codicia con umbral poco común. El umbral va de poco común a épico.
+- **Misma semilla:** los números salen de la semilla del botín, que está en `loot.generated`; la tirada se puede repetir para revisarla.
+- **Ajuste:** `Loot.RollSeconds` (60).
+- **Prueba con tres clientes reales:** `tools/jugar.ps1 -Botin`. Al final compara lo que ha caído con lo que hay en bolsas y correo.
 
 ## Preguntas abiertas
 - **Duración del cadáver y del derecho:** propuesta de 5 minutos; ¿se libera el botín para cualquiera de la facción pasado un tiempo, como hace WoW con algunos objetos?
-- **Modo por defecto de un grupo nuevo:** WoW usaba botín de grupo con umbral poco común; ¿igual?
 - **¿Ventana de 2 horas para comerciar un objeto ligado al recoger** con quienes estaban en el grupo? (ver también `11-…`).
 - **Recompensas de las Brechas:** ¿cuánto más recibe el bando ganador?, ¿cuenta el equipo o la contribución individual?, ¿hay mínimo de participación (por ejemplo, haber estado conectado en las últimas 6 horas)? Lo decide la spec de batallas; aquí solo cómo se entrega.
 - **Tirada extra del pícaro:** ¿una tirada por batalla ganada, o solo si el pícaro saboteó antes de la campana?

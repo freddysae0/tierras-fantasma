@@ -82,7 +82,7 @@ R16. El líder puede expulsar a un miembro, pasar el liderazgo a otro miembro y 
 R17. Si el líder sale o se desconecta más de 5 minutos, el liderazgo pasa al miembro que lleva más tiempo en el grupo.
 R18. Si queda un solo miembro, el grupo se disuelve.
 R19. El grupo se guarda en `characters`: sobrevive a la desconexión de sus miembros y a un reinicio del servidor.
-R20. **Modos de botín:** `free` (libre), `round_robin` (por turnos), `master` (el líder reparte) y `need_greed` (necesidad o codicia), con umbral de calidad (común, raro, épico). El reparto lo decide el servidor; las tiradas de necesidad o codicia las hace el servidor.
+R20. **Modos de botín:** `free` (libre), `round_robin` (por turnos), `master` (reparte el maestro que elige el líder) y `need_greed` (necesidad o codicia, el de un grupo nuevo), con umbral de calidad (poco común, raro o épico). Cómo se reparte está en `12-botin.md` (R17-R27b). El reparto lo decide el servidor; las tiradas de necesidad o codicia las hace el servidor.
 R21. **Experiencia compartida:** al matar una criatura, la experiencia se reparte entre los miembros vivos a 40 casillas o menos (configurable) del que la mata, en el mismo mapa, según la regla del sistema de experiencia.
 R22. Los miembros reciben del servidor, para cada compañero, vida, energía, nivel, zona y posición en el minimapa (si está en el mismo mapa) con `SMSG_PARTY_MEMBER_STATS`, como mucho una vez por segundo por miembro.
 R23. **Grupo y Brechas:** el líder puede proponer una Brecha y un lado; cada miembro confirma o no con su propia elección (ver `18-brechas-y-jcj.md`). La elección es individual: el líder nunca elige por otro.
