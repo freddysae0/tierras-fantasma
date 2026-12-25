@@ -296,6 +296,8 @@ def check_creatures(c):
                 out.append(f"{where}: objetivo de hechizo desconocido '{s['target']}'")
             elif spell.get("target_type") == "ENEMY" and s.get("target", "victim") in ("self", "lowest_ally"):
                 out.append(f"{where}: el hechizo {s['spell_id']} es para enemigos y apunta a los suyos")
+            elif (spell.get("target_type") == "SELF") != (s.get("target", "victim") == "self"):
+                out.append(f"{where}: el hechizo {s['spell_id']} es {spell.get('target_type')} y apunta a '{s.get('target', 'victim')}'")
             elif s["cooldown_ms"] <= 0:
                 out.append(f"{where}: hechizo {s['spell_id']} sin recarga")
         if c.sheets and t["sprite_key"].startswith("mob.") and f'"{t["sprite_key"]}"' not in c.sheets:
