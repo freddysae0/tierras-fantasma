@@ -115,11 +115,12 @@ T1: `place`, `mark` en el continente y estampado de plantas. T3: `load_static_ma
 - T4 | S1, S2, S6 | Cliente y arte: edificios enteros a partir de `build.*`, muebles, murallas, suelos no transitables, luces · escritor D | en curso | commit: —
 - T5 | S6, S7 | Cliente, interfaz: seguimiento y marcas de misión, mapa con nombres, cartel de zona, subida de nivel, efectos, áreas avisadas, marco de jefe, talentos, grupo, pantalla de carga · escritor E | en curso | commit: —
 - T6 | S6 | Cliente, ambiente: audio generado, música por zona, día y noche, clima · escritor F | en curso | commit: —
-- T7 | S3 | Contenido: criaturas, botín, equipo, hechizos y talentos hasta el 60; `tools/content/check.py` · escritor G | en curso | commit: —
+- T7 | S3 | Contenido: criaturas, botín, equipo, hechizos y talentos hasta el 60; `tools/content/check.py` · escritor G | hecho | commit: 9688191, c591e40
 - T8 | S3, S4 | Contenido: historia y misiones de las 8 razas y todas las zonas · escritores H | pendiente | commit: —
 - T9 | S5 | Contenido: plantas, jefes y botín de las ocho mazmorras · escritores I | pendiente | commit: —
 - T10 | S3-S5, S8 | Simulación de 1 a 60, historia y mazmorras en el servidor real; rendimiento con el mundo lleno · principal | pendiente | commit: —
 - T11 | S8 | Bucle de calidad con ventana (necesita permiso) y verificador independiente · principal, verificador | pendiente | commit: —
+- T12 | S3, S7, S8 | Huecos del motor que encontró T7: usar objetos (`CMSG_USE_ITEM`), críticos de hechizo, invocar, sigilo frente a criaturas, misiones en varios archivos · escritor G | en curso | commit: —
 
 ## Log
 L1. Petición original, palabra por palabra: "tener un juego que se sienta inmersivo y divertido. Que puedas avanzar en la historia, subir a nivel maximo, completar mazmorras increibles y originales, tener ciudades claves por razas, pueblos, acentamientos, y que funcione fluidamente sin bugs".
@@ -127,3 +128,4 @@ L2. Punto de partida (2026-12-24, 1e3d6d8, `feature/bucle-de-calidad`, 100 commi
 L3. Decisiones tomadas sin preguntar, por ser reversibles y seguir a WoW (decisión 1 de `AGENTS.md`): adelantar a esta versión misiones hasta el 60, instancias, talentos de las 6 filas y objetos raros y épicos.
 L4. Para no molestar mientras se usa el ordenador: compilar con prioridad baja y 2 trabajos, y ninguna ventana del juego sin permiso.
 L5. T1-T7 en curso a la vez, cada una en su copia (`jc/<nombre>`); se fusionan en `feature/juego-completo` según acaban, primero T1-T3. La trama de T8 y T9 está en `docs/lore/historia.md`.
+L6. T7: habilidades nuevas en vez de rangos, como decide el 06. Estimación de 121 h del 1 al 60 si las misiones dan el 70 %. Raro y épico valen desde esta versión.
