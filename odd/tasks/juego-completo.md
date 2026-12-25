@@ -127,7 +127,7 @@ Definidos en `shared/protocol/opcodes/` (el campo `doc` de cada uno es el contra
 T1: `place`, `mark` en el continente y estampado de plantas. T3: `load_static_map`, `add_static_map`, `remove_static_map`, `static_map`, `mark` en los demás mapas, y el paso, los trozos y la zona de esos mapas. Los dos usan el mismo lector.
 
 ## Tasks
-- T1 | S1, S2 | Servidor, mundo: plantas de lugares, POI con clave, zonas de la tabla, apariciones por zona y por marca, exploración por clave · escritor A | en curso (falta: poblados iniciales, capitales más densas) | commit: 72552f5
+- T1 | S1, S2 | Servidor, mundo: plantas de lugares, POI con clave, zonas de la tabla, apariciones por zona y por marca, exploración por clave · escritor A | hecho, falta la suite entera | commit: 72552f5, a14069a
 - T2 | S5, S9 | Servidor, criaturas: hechizos de criatura, guiones de jefe, áreas avisadas, rodear obstáculos, patrullas · escritor B | hecho | commit: 8fb7c0f
 - T3 | S5, S9 | Servidor, mazmorras (sistema 25): copias, entrada y salida, muerte dentro, ajuste al grupo, límites · escritor C | en curso | commit: —
 - T4 | S1, S2, S6 | Cliente y arte: edificios enteros a partir de `build.*`, muebles, murallas, suelos no transitables, luces · escritor D | hecho (falta verlo en ventana) | commit: 3cb09b5
@@ -135,12 +135,12 @@ T1: `place`, `mark` en el continente y estampado de plantas. T3: `load_static_ma
 - T6 | S6 | Cliente, ambiente: audio generado, música por zona, día y noche, clima · escritor F | en curso | commit: —
 - T7 | S3 | Contenido: criaturas, botín, equipo, hechizos y talentos hasta el 60; `tools/content/check.py` · escritor G | hecho | commit: 9688191, c591e40
 - T8 | S3, S4 | Contenido: historia y misiones de las 8 razas y todas las zonas · escritores H | hecho en datos, sin fusionar ni jugar | commit: 481ba50, 5b94334 (jc/historia)
-- T9 | S5 | Contenido: plantas, jefes y botín de las ocho mazmorras · escritores I | en curso (1-4 escritas; faltan 5-8 y pelearlas en el servidor) | commit: —
-- T10 | S3-S5, S8 | Simulación de 1 a 60, historia y mazmorras en el servidor real; rendimiento con el mundo lleno · principal | pendiente | commit: —
+- T9 | S5 | Contenido: plantas, jefes y botín de las ocho mazmorras · escritores I | hecho en datos, sin pelear en el servidor | commit: d00054b, 4fbe759
+- T10 | S3-S5, S8 | Simulación de 1 a 60, historia y mazmorras en el servidor real; rendimiento con el mundo lleno · principal | en curso (a: subida del 1 al 60, `jc/simulacion`; b: los 24 jefes, `jc/jefes`) | commit: —
 - T11 | S8 | Bucle de calidad con ventana (necesita permiso) y verificador independiente · principal, verificador | pendiente | commit: —
 - T14 | S1, S4 | Contenido: habitantes de las 8 capitales (instructores, oficios, vendedores, vecinos con ronda) y sus misiones · escritor J | hecho en datos, sin fusionar | commit: 481ba50 (jc/historia)
 - T12 | S3, S7, S8 | Huecos del motor que encontró T7: usar objetos (`CMSG_USE_ITEM`), críticos de hechizo, invocar, sigilo frente a criaturas, misiones en varios archivos · escritor G | en curso | commit: —
-- T13 | S5, S8 | Jefes inmunes a los controles (R16 del 08), y el coste del tick en los sistemas 03 y 21 con miles de criaturas · escritor B | en curso | commit: —
+- T13 | S5, S8 | Jefes inmunes a los controles (R16 del 08), y el coste del tick en los sistemas 03 y 21 con miles de criaturas · escritor B | escrito y fusionado, sin compilar ni medir | commit: ed0cee3, 1fa83b6
 
 ## Log
 L1. Petición original, palabra por palabra: "tener un juego que se sienta inmersivo y divertido. Que puedas avanzar en la historia, subir a nivel maximo, completar mazmorras increibles y originales, tener ciudades claves por razas, pueblos, acentamientos, y que funcione fluidamente sin bugs".
@@ -152,3 +152,5 @@ L6. T7: habilidades nuevas en vez de rangos, como decide el 06. Estimación de 1
 L7. 25-12-2026: la sesión "Estilo cartoon y cámara dinámica" avisa de que Freddy cambia el arte de pixel art a cartoon vectorial (rama `feature/estilo-cartoon`). Aquí se deja de pintar; siguen valiendo ids, `footprint`, colisión y plantas. La decisión 7 de `AGENTS.md` la cambia esa rama, no esta.
 L8. Suite del servidor con las ciudades fusionadas (T1): 876 bien, 1 mal. El que falla prohibía criaturas dentro de cualquier lugar; ahora los `poi_*` de la historia tienen sus enemigos dentro a propósito. De paso: los anillos de `start_*` empiezan a 16 casillas y los poblados iniciales llegan a unas 25, así que el motor deja fuera del poblado a las criaturas salvajes.
 L9. Mazmorras en solitario: `group_size.json` reducía también los golpes en porcentaje (35 % se quedaba en 7 %) y esquivar daba igual. Se decide una lista aparte, `mechanics`, de 0,6 a 1,0.
+L10. Freddy pide ir más rápido (25-12-2026). El freno era el disco USB donde vive el repositorio y una sola cola para todo. Cambios: compilar en el SSD con `TF_BUILD_DIR`, colas separadas para servidor y cliente en `tools/turno.ps1`, tests del servidor en 6 procesos y cabeceras precompiladas. Límite que queda: 16 GB de memoria, así que solo una compilación de C++ a la vez.
+L11. Todo el contenido junto (mundo, historia, capitales y mazmorras) pasa `check.py` con 0 errores y 0 huecos.

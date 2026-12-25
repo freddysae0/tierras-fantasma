@@ -136,9 +136,10 @@ bool Zones::is_rest_area(const Position& position) const {
     if (const auto* terrain = world_.services().get<ITerrain>()) {
         const auto place = terrain->place_at(position.map_id, position.x, position.y);
         if (place && place->kind == PoiKind::capital) return true;
-        if (place && place->kind == PoiKind::town) {
+        if (place && (place->kind == PoiKind::town || place->kind == PoiKind::start_location)) {
             const auto inn = terrain->mark(place->key, "inn");
-            return inn && tile_distance(position, *inn) <= data_.rules.town_rest_radius;
+            if (inn && tile_distance(position, *inn) <= data_.rules.town_rest_radius) return true;
+            if (place->kind == PoiKind::town) return false;  // a village also rests where players start
         }
     }
     for (const auto& poi : pois(position.map_id)) {
