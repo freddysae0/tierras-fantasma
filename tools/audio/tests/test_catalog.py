@@ -8,7 +8,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import audition
 import catalog
+import chosen
 import effects
+import measure
 import suno
 
 GAME = HERE.parents[2] / "client"
@@ -30,6 +32,27 @@ class Catalog(unittest.TestCase):
         for family in {e.family for e in catalog.read()}:
             ids = {e.id for e in catalog.read() if e.family == family}
             self.assertEqual(set(audition.versions(family)) - ids, set(), family)
+
+
+class Chosen(unittest.TestCase):
+    def test_every_pick_is_a_version_that_exists(self):
+        for name, letter in chosen.letters().items():
+            with self.subTest(sound=name):
+                entry = chosen.entries()[name]
+                if letter == "0":
+                    self.assertIsNotNone(audition.now(entry))
+                else:
+                    self.assertIn(letter, audition.versions(entry.family)[name])
+
+    def test_a_family_that_is_in_the_game_is_there_whole(self):
+        families = {chosen.entries()[name].family for name in chosen.letters()}
+        self.assertEqual([e.id for e in catalog.read() if e.family in families and e.id not in chosen.letters()], [])
+
+    def test_the_takes_are_different_and_equally_loud(self):
+        entry = chosen.entries()["step_grass"]
+        first, second = chosen.make(entry, 0), chosen.make(entry, 1)
+        self.assertFalse(first.shape == second.shape and (first == second).all())
+        self.assertAlmostEqual(measure.loudness(first), measure.loudness(second), delta=1.5)
 
 
 class Music(unittest.TestCase):

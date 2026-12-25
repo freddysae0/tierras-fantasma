@@ -44,7 +44,7 @@ player.onended=()=>playing?.classList.remove('on')
 function shape(v){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox',`0 0 ${v.length} 20`);s.setAttribute('preserveAspectRatio','none')
  s.innerHTML=v.map((h,i)=>`<rect x="${i}" y="${10-h*10}" width=".7" height="${Math.max(.4,h*20)}"/>`).join('');return s}
 function card(s){const box=el('article',{className:'sound'});box.sound=s
- const options=el('div',{className:'options'}),paint=()=>[...options.children].forEach(o=>{const yes=choice(s.id).letter===o.letter;o.classList.toggle('chosen',yes);o.lastChild.textContent=yes?'✓ Me quedo con esta':'Elegir';o.lastChild.setAttribute('aria-pressed',yes)})
+ const options=el('div',{className:'options'}),paint=()=>[...options.children].forEach(o=>{const yes=choice(s.id).letter===o.letter;o.classList.toggle('chosen',yes);o.lastChild.textContent=yes?'✓ Me quedo con esta':s.pick===o.letter&&!choice(s.id).letter?'● En el juego · confirmar':'Elegir';o.lastChild.setAttribute('aria-pressed',yes)})
  s.options.forEach((o,i)=>{const name=o.letter==='0'?o.label:`${o.letter} · ${o.label}`
   const b=el('button',{className:'play',title:`Tecla ${i+1}`},name,el('small',{textContent:`${o.seconds.toLocaleString('es')} s`}),shape(o.shape));b.onclick=()=>{go(box,false);play(o,b,s.loop)}
   const k=el('button',{className:'keep'});k.onclick=()=>{set(s.id,{letter:choice(s.id).letter===o.letter?'':o.letter});paint()}

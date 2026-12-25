@@ -6,7 +6,7 @@ La **música definitiva se hace con Suno** (decisión del autor, 2026-12-25): lo
 
 ## El catálogo y las versiones para elegir
 
-`tools/audio/catalog.txt` lista **todos** los sonidos del juego, los que hay y los que faltan. De cada uno se proponen tres versiones en `tools/audio/candidates/` y Freddy elige en una página:
+`tools/audio/catalog.txt` lista **todos** los sonidos del juego, los que hay y los que faltan. De cada uno se proponen tres versiones en `tools/audio/candidates/`. Claude elige una por encargo de Freddy, que puede cambiarla en una página:
 
 ```
 py tools/audio/audition.py render     genera lo que haya cambiado, en client/build/sonido/
@@ -14,7 +14,7 @@ py tools/audio/audition.py check      mide las versiones y avisa de las que fall
 py tools/audio/audition.py serve      la página: http://localhost:8347
 ```
 
-Lo elegido queda en `tools/audio/choices.json` y de ahí pasa a `effects.py` o `ambiences.py`. Cómo se escribe una versión: [`candidates/README.md`](../../tools/audio/candidates/README.md).
+La versión que está en el juego la dice `tools/audio/picks.txt` (`parry=A`). Lo que se marca en la página queda en `tools/audio/choices.json` y manda sobre `picks.txt`; después hay que ejecutar `build.py`. `chosen.py` la hace con sus tomas y al mismo volumen que las demás. Cómo se escribe una versión: [`candidates/README.md`](../../tools/audio/candidates/README.md).
 
 ## Cómo se genera
 
@@ -33,7 +33,8 @@ Hace falta numpy. Con ffmpeg escribe Ogg Vorbis; sin él, WAV mono de 22 kHz, qu
 | `score.py` | Lee las partituras y las toca |
 | `pieces.py` | Las partituras: melodía, acordes, instrumentos y orden de las partes |
 | `ambiences.py` | Los fondos en bucle (`AMBIENCES`) y los de un punto, como un fuego (`PLACES`) |
-| `effects.py` | Los efectos cortos, con varias tomas de cada uno |
+| `candidates/` y `chosen.py` | Los efectos y fondos del juego: tres versiones de cada uno y cuál se usa |
+| `effects.py` | La primera tanda de efectos: piezas que usan las versiones nuevas, y la «versión 0» de la página |
 | `master.py` | Volumen final y escritura |
 | `measure.py` | Pico, volumen medio y continuidad del bucle |
 
@@ -48,7 +49,7 @@ La prioridad de la música es: jefe, muerte (silencio), mazmorra, posada y zona.
 
 ## Añadir cosas
 
-**Un efecto.** Escribe su función en `effects.py` y apúntala en la tabla de `effects()` con sus tomas y su pico. Genera con `--only`. Si no le vale la regla general, dale la suya en `sounds.json`. Se toca con `Audio.play("nombre")` o, en un punto del mundo, `Audio.sfx.play("nombre", posición)`.
+**Un efecto.** Apúntalo en `catalog.txt`, escribe sus versiones en `candidates/<familia>.py`, di cuál se usa en `picks.txt` y genera con `build.py --only`. Las tomas las decide `chosen.py`. Si no le vale la regla general, dale la suya en `sounds.json`. Se toca con `Audio.play("nombre")` o, en un punto del mundo, `Audio.sfx.play("nombre", posición)`.
 
 **Una zona.** Añade su id a `zones` en `ambience.json`: el nombre de una familia (`"coast"`), o un objeto con la familia y lo que cambia (`{"family": "forest", "climate": "snow"}`).
 

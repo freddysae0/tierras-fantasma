@@ -23,6 +23,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 import numpy as np
 
 import catalog
+import chosen
 import master
 import measure
 import synth
@@ -241,7 +242,8 @@ def look(entries):
 
 def data():
     import suno
-    chosen = json.loads(CHOICES.read_text(encoding="utf-8")) if CHOICES.exists() else {}
+    marked = json.loads(CHOICES.read_text(encoding="utf-8")) if CHOICES.exists() else {}
+    picks = chosen.read_picks()
     families, files = [], {}
     for e in catalog.read():
         if e.family not in files:
@@ -251,8 +253,8 @@ def data():
         options = [dict(letter=v, label=files[e.family][key]["label"], seconds=files[e.family][key]["seconds"], shape=files[e.family][key]["shape"],
                         file="%s/%s.ogg?%s" % (e.family, key, files[e.family][key]["digest"]))
                    for v in "0" + LETTERS if (key := "%s_%s" % (e.id, v)) in files[e.family]]
-        families[-1]["sounds"].append({"id": e.id, "when": e.when, "character": e.character, "loop": e.loop, "options": options})
-    return {"families": families, "music": suno.songs(), "choices": chosen}
+        families[-1]["sounds"].append({"id": e.id, "when": e.when, "character": e.character, "loop": e.loop, "options": options, "pick": picks.get(e.id, "")})
+    return {"families": families, "music": suno.songs(), "choices": marked}
 
 
 class Page(http.server.SimpleHTTPRequestHandler):
