@@ -47,6 +47,11 @@ func _ready() -> void:
 	entities.name = "Entities"
 	entities.y_sort_enabled = true
 	add_child(entities)
+	var director := WorldObjectDirector.new()
+	director.name = "ObjectDirector"
+	director.player = func() -> Node2D: return camera.get_parent() as Node2D
+	director.screen = _seen
+	add_child(director)
 	camera.name = "Camera"
 	camera.position_smoothing_enabled = false
 
@@ -244,12 +249,17 @@ func _put_art_on(budget: int) -> void:
 
 ## Names over the heads and numbers of the fight, each in a free place.
 func _place_names() -> void:
+	var screen := _seen()
+	NamePlacer.place(views, hovered_guid, target_guid, screen, get_tree().get_nodes_in_group(FloatingText.GROUP),
+		_in_world(notices, screen), _in_world(usual_notices, screen))
+
+
+## What the screen shows, in pixels of the world.
+func _seen() -> Rect2:
 	var seen := get_viewport_rect().size / camera.zoom
 	# The camera itself does not know until later in the frame that we have moved.
 	var eye := camera.get_parent() as Node2D
-	var screen := Rect2((eye.position if eye != null else Vector2.ZERO) - seen / 2.0, seen)
-	NamePlacer.place(views, hovered_guid, target_guid, screen, get_tree().get_nodes_in_group(FloatingText.GROUP),
-		_in_world(notices, screen), _in_world(usual_notices, screen))
+	return Rect2((eye.position if eye != null else Vector2.ZERO) - seen / 2.0, seen)
 
 
 ## Something on screen, in pixels of the world; a bit bigger, because whoever
