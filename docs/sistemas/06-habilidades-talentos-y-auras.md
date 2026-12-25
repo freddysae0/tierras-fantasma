@@ -19,8 +19,8 @@ Todo lo que un personaje puede hacer además de dar golpes con el arma: las **ha
 
 1. **Todo es un hechizo, en datos.** Habilidades de clase, raciales, talentos, efectos de consumibles, habilidades de criaturas y auras: una fila de `world.spell_template` con hasta **3 efectos** en `world.spell_effect`. Es la estructura de WoW, escrita por nosotros y en tablas legibles (sin índices a otros archivos: tiempos y alcances en milisegundos y casillas directamente).
 2. **Sin rangos.** Una habilidad escala sola con el nivel: `valor = base + por_nivel × (min(nivel, nivel_max) − nivel_hechizo)`, como los `RealPointsPerLevel` de WoW. Diez clases con rangos multiplicarían las filas por cinco y la interfaz se llenaría de duplicados.
-3. **Aprendizaje en el entrenador** de clase, en los niveles impares (1, 3, 5… 29), por moneda. Las habilidades de nivel 1 vienen aprendidas. Es el ritmo de WoW (un motivo para volver a la ciudad) con menos visitas, porque son menos niveles.
-4. **Libro por clase:** unas **20 habilidades por clase hasta el nivel 60** (la v0.1 trae las de los niveles 1-20) (más el ataque automático), con nombres propios. La lista de esta spec es la de partida; su ajuste numérico se hace en datos.
+3. **Aprendizaje en el entrenador** de clase, por moneda, sin pasar nunca más de 5 niveles sin nada nuevo (lo comprueba `tools/content/check.py`). Las habilidades de nivel 1 vienen aprendidas. Es el ritmo de WoW (un motivo para volver a la ciudad) con menos visitas, porque son menos niveles.
+4. **Libro por clase:** unas **20 habilidades por clase hasta el nivel 60** (la v0.1 las trae todas; las del 21 al 59, en la sección "Del 21 al 60") (más el ataque automático), con nombres propios. La lista de esta spec es la de partida; su ajuste numérico se hace en datos.
 5. **Talentos sencillos, al estilo de Mists of Pandaria:** **6 filas** (niveles 10, 20, 30, 40, 50 y 60: una cada 10, la versión a nivel 60 de las filas cada 15 de Mists), **3 opciones por fila**, se elige una. Cada opción es un hechizo (pasivo o activo). Se cambian **gratis** en una zona de descanso (posada o capital), fuera de combate, con 30 s de espera entre cambios. Es fácil de entender, de equilibrar (18 opciones por clase en vez de cientos) y de explicar en un vídeo. Deja fuera el "árbol con 71 puntos", que pide un equilibrio imposible para diez clases.
 6. **Auras con reglas fijas y pocas:** tipos limitados (tabla "Tipos de aura"), refresco y acumulación como WoW, grupos exclusivos para que bufos del mismo tipo no se sumen, y límite de **32 auras** por unidad (las de control y las del propio jugador tienen prioridad).
 7. **Tipos de disipación con lore:** Magia, Maldición, Veneno y **Peste** (en lugar de "enfermedad": en 1347 no puede ser de otra manera).
@@ -43,7 +43,19 @@ Escuelas: las de [05](05-combate.md) (Física, Fuego, Escarcha, Naturaleza, Sagr
 | Modificadores | `MOD_STAT`, `MOD_STAT_PCT`, `MOD_ARMOR_PCT`, `MOD_RESISTANCE`, `MOD_DAMAGE_DONE_PCT`, `MOD_DAMAGE_TAKEN_PCT`, `MOD_HEALING_DONE_PCT`, `MOD_ATTACK_POWER`, `MOD_SPELL_POWER`, `MOD_CRIT_PCT`, `MOD_HASTE_PCT`, `MOD_SPEED_PCT` (positivo o negativo), `MOD_THREAT_PCT`, `MOD_POWER_REGEN_PCT`, `MOD_MAX_HEALTH` |
 | Defensa | `ABSORB` (escudo con puntos, por escuela), `SCHOOL_IMMUNITY`, `MECHANIC_IMMUNITY`, `DAMAGE_REFLECT_FLAT` (daña al que golpea) |
 | Control | `STUN`, `ROOT`, `SILENCE`, `FEAR` (huye en dirección aleatoria), `SLEEP` (se rompe con daño), `INCAPACITATE` (se rompe con daño), `PACIFY` (no ataca) |
-| Estado | `STEALTH`, `INVISIBILITY`, `DETECT_STEALTH`, `STANCE` (postura o forma: cambia recurso y habilidades), `PROC_TRIGGER_SPELL` (al golpear, al recibir golpe… con probabilidad y cargas), `CHEAT_DEATH` (el siguiente golpe mortal deja con 1 de salud) |
+| Estado | `STEALTH`, `INVISIBILITY`, `DETECT_STEALTH`, `STANCE` (postura o forma: cambia recurso y habilidades), `PROC_TRIGGER_SPELL` (al golpear, al recibir golpe… con probabilidad y cargas; ver "Efectos que saltan solos"), `CHEAT_DEATH` (el siguiente golpe mortal deja con 1 de salud, gasta el aura y lanza su `trigger_spell_id`) |
+
+### Efectos que saltan solos (`PROC_TRIGGER_SPELL`)
+Con ellos se hacen casi todos los talentos que cambian cómo se juega. Campos del efecto:
+- `proc_on`: `HIT` (haces daño), `SWING` (un ataque automático tuyo hace daño), `HIT_TAKEN` (te golpean), `CAST` (terminas un hechizo) o `KILL` (das el golpe de gracia).
+- `proc_spell_id`: solo con ese hechizo. Sin él, los tics de daño periódico no cuentan; con él, sí.
+- `proc_chance_pct` (100 si falta) y `proc_cooldown_ms`.
+- `trigger_spell_id`: lo que lanza, gratis. Si es para enemigos, va contra el del golpe; si no, contra el dueño del aura. Puede faltar si el aura tiene `proc_charges`: entonces solo gasta la carga ("tu siguiente golpe hace un 40 % más").
+- Lo que lanza un efecto no hace saltar otros (salvo `KILL`), así que dos auras no se pueden responder sin fin.
+- `CAST` se mira después de los efectos del hechizo: ayuda al siguiente, no al que lo provocó.
+
+### Cómo crece un hechizo
+`valor = base + por_nivel × niveles + sp_coef × (Intelecto + poder con hechizos) + attack_power_coef × poder de ataque` (el de distancia, si es un cazador). La celeridad acorta el lanzamiento: `tiempo / (1 + celeridad)`. Los `MOD_DAMAGE_*_PCT` los aplica solo el 05, una vez, a todo el daño; `MOD_HEALING_DONE_PCT` cuenta también para la curación en el tiempo.
 
 ### Reglas de aplicación de auras
 - **Mismo hechizo, mismo lanzador, mismo objetivo:** refresca la duración; si tiene `max_stacks > 1`, suma una acumulación (hasta el máximo) y refresca.
@@ -53,6 +65,41 @@ Escuelas: las de [05](05-combate.md) (Física, Fuego, Escarcha, Naturaleza, Sagr
 - **Se quitan:** al acabar la duración; al ser disipadas (tipo de disipación); por `aura_interrupt_flags` (recibir daño, atacar, lanzar, moverse, entrar en combate…); al morir, salvo `persists_through_death`; al cancelarlas el propio jugador si son beneficiosas y `cancellable`.
 - **Tic periódico:** cada `period_ms`; el primero al cumplirse el primer periodo. Si el aura se refresca, el tic en curso no se pierde.
 - **Miedo:** la unidad huye con movimiento simulado por el servidor (dirección aleatoria, sin atravesar terreno), y el cliente no puede moverla. Se rompe tras recibir daño igual al 10 % de su salud máxima.
+
+## Del 21 al 60
+Son habilidades nuevas, no rangos (decisión 2): cada una releva o acompaña a una de las primeras. Cuestan unos `10 × nivel²` cornados. Datos: `spells/<clase>_60.json` y `texts_es/clases_60.json`; ids `<clase>·1000 + 100-120`.
+
+| Clase | Instructor (nivel y habilidad) |
+|---|---|
+| Guerrero | 16 Afirmar los pies · 21 Tajo de portillo · 23 Hendir la guardia · 27 Segar · 31 Aguantar la embestida · 35 Herida abierta · 39 Sangre por ira · 43 Contragolpe · 47 Estandarte clavado · 51 Echar abajo la puerta · 55 Grito de los que quedan · 59 Última mesnada |
+| Paladín | 21 Golpe de reliquia · 23 Imposición mayor · 27 Suelo consagrado · 31 Bendición de fuerza · 35 Expulsar · 39 Escudo de promesas · 43 Sentencia · 47 Quitar el mal · 51 Hábito y coraza · 55 Martillo que no perdona · 59 Voto cumplido |
+| Cazador | 15 Por piernas · 21 Disparo cargado · 23 Flecha de abrojos · 27 Lluvia de virotes · 31 Cepo · 35 Ojo de cetrero · 39 Disparo rápido · 43 Hacerse el muerto · 47 Consejo del montero · 51 Tiro de gracia · 55 Red de tres nudos · 59 Montería mayor |
+| Pícaro | 15 Apretar los dientes · 21 Puñalada de callejón · 23 Rajar · 27 Tierra a los ojos · 31 Hacer el quite · 35 Hoja untada · 39 Abanico de cuchillos · 43 Prisa de ladrón · 47 Punto débil · 51 Salir por la ventana · 55 Corte de bolsa y cuello · 59 Noche sin luna |
+| Sacerdote | 21 Reprensión · 23 Plegaria larga · 27 Remordimiento · 31 Entereza · 35 Amparo mayor · 39 Luz de vigilia · 43 Responso · 47 Quitar la sombra · 51 Letanía · 55 Día de cólera · 59 Manos abiertas |
+| Chamán | 16 Barrizal · 21 Rayo de cantera · 23 Agua de los antiguos · 27 Sacudida de tierra · 31 Tótem de aire vivo · 35 Brasa enterrada · 39 Manantial · 43 Arma de basalto · 47 Cadena de truenos · 51 Raíz de montaña · 55 Lluvia mansa · 59 Que hablen los antepasados |
+| Mago | 16 Mojar la pluma · 21 Lengua de fuego · 23 Carámbano · 27 Cristalera rota · 31 Cálculo exacto · 35 Pared de tinta · 39 Rescoldos · 43 Paso traducido · 47 Granizada de Toledo · 51 Vaciar el tintero · 55 Fórmula sin despejar · 59 Manuscrito prohibido |
+| Brujo | 15 Marca del deudor · 21 Saeta de medianoche · 23 Gangrena · 27 Beber el alma · 31 Piel prestada · 35 Maldición de los huesos · 39 Fuego de pozo · 43 Pacto de medianoche · 47 Peste negra · 51 Espanto mayor · 55 Cobrar la deuda · 59 Contrato firmado |
+| Druida | 16 Zarpa de rama · 21 Zarza · 23 Savia mayor · 27 Claro de luna · 31 Marca del bosque · 35 Piel de alcornoque · 39 Brote doble · 43 Enjambre de avispas · 47 Ira del bosque · 51 Tranquilidad · 55 Temporal · 59 Solsticio |
+| Monje | 21 Palma de campana · 23 Puño de las siete horas · 27 Codo y rodilla · 31 Ayuno de tres días · 35 Cuerpo de granito · 39 Patada de molino · 43 Maitines · 47 Mil gotas · 51 Dedo en la llaga · 55 Silencio de clausura · 59 Toque de ánimas |
+
+Talentos de las filas nuevas (ids `<clase>·1000 + 500 + fila·10 + columna`; sus efectos ocultos, `<clase>·1000 + 909-951`):
+
+| Clase | Nivel 30: aguantar | Nivel 40: moverse | Nivel 50: el estilo de daño o cura | Nivel 60: la gran habilidad |
+|---|---|---|---|---|
+| Guerrero | Botín de guerra / No es mi hora / Costra | A por el siguiente / Romper el paso / Zancada de victoria | Ritmo de siega / Golpe de vuelta / Todo o nada | Baile de hierro / Torre humana / Cobrarse la cuenta |
+| Paladín | Penitencia / Manos juntas / Espaldar bendito | Cabalgada / Mano que libera / Al encuentro del mal | Fuego de altar / Manos de enfermero / Sentencia justa | Procesión / Juramento de sangre / Aquí no se pasa |
+| Cazador | Pieza cobrada / Piel curtida / Caldo de monte | Salto atrás / Virote de plomo / Paso de corzo | Tiro preparado / Segunda flecha / Foco de caza | Cielo negro de flechas / Uno solo / Coto cerrado |
+| Pícaro | Registrar los bolsillos / Cuerpo de goma / Trago de reserva | Aparecer detrás / Piernas / Muñecas sueltas | Ventaja de oficio / Veneno de fondo / Rematar barato | Mil cortes / La sombra se queda / Coartada |
+| Sacerdote | Consuelo / Hoy no / Piel de cirio | Pies descalzos / Paso del fiel / Dejadme pasar | Remordimiento vivo / Vocación / Eco de la homilía | Misa de campaña / La sombra del púlpito / Asilo |
+| Chamán | Escudo de musgo / Tótem de piedra de afilar / Volver del barro | Forma de viento / Suelo que agarra / Viento para todos | Trueno que vuelve / Piedra candente / Marea que vuelve | Tormenta de la cumbre / Fuente de los abuelos / Piel de menhir |
+| Mago | Hielo reflejo / Bloque de hielo / Aprender del muerto | Pie de página / Salir del texto / Suelo helado | Página encendida / Frío y calor / Chispas sueltas | El cometa de 1347 / Invierno de bolsillo / Leer del revés |
+| Brujo | Alma suelta / Sangre espesa / Que pague otro | Puerta trasera / Huir hacia delante / Barro del otro lado | Hambre de sombra / Contagio / Sin red | La cosecha / Noche de ánimas / Prestar el cuerpo |
+| Druida | Resina / Oso por dentro / Abono | Pies de liebre / Raíces curiosas / Sendero que se abre | Luna llena / Semilla / Rocío | El bosque anda / Primavera / Luna de los lobos |
+| Monje | Último aliento / Respirar entre golpes / Junco | Caminar sobre tejas / Patada voladora / Pies ligeros | Temple heredado / Octava campanada / Codo suelto | Quinientos golpes / Montaña sentada / Vaciar el cuenco |
+
+**Habilidades de criatura** (`spells/60_creatures.json`, ids 60000-60039): crecen con el nivel de quien las usa y se asignan en el campo `spells` de su plantilla (08).
+
+**Sin hacer todavía en el motor:** `SUMMON`, `SCRIPT`, `MOD_STAT_PCT`, `MOD_RESISTANCE`, `MECHANIC_IMMUNITY` y `DETECT_STEALTH` se leen pero no hacen nada, las criaturas ven igual a quien está en sigilo o es invisible, y los hechizos no hacen críticos aunque el 05 diga ×1,5. Ningún hechizo nuevo depende de ellos.
 
 ## Libro de habilidades por clase (lista de partida)
 
@@ -220,7 +267,7 @@ Las **pasivas** del 5 % las aplica cada sistema: experiencia (04), recolección 
 - **Seis filas** que se desbloquean en los niveles 10, 20, 30, 40, 50 y 60 (decisión 5 y R7). Tres opciones por fila. Una elegida por fila.
 - Cada opción es un hechizo de `spell_template` (pasivo o activo). Si es activo, aparece en el libro.
 - **Cambiar:** solo en zona de descanso, fuera de combate, con 30 s entre cambios y gratis. Al cambiar, se quitan las auras y enfriamientos del talento anterior.
-- **Tipos de fila** (para que las tres opciones de cada fila compitan entre sí): 10 recurso, 20 control, 30 supervivencia, 40 movilidad, 50 daño o curación, 60 gran habilidad. La v0.1 trae datos de las filas 10 y 20 de las 10 clases.
+- **Tipos de fila** (para que las tres opciones de cada fila compitan entre sí): 10 recurso, 20 control, 30 supervivencia, 40 movilidad, 50 daño o curación, 60 gran habilidad. La v0.1 trae las 6 filas de las 10 clases (tabla en "Del 21 al 60").
 
 Ejemplo (Guerrero):
 (Ejemplos de la propuesta inicial, con los niveles antiguos; los datos reales están en `server/data/s06_spells/spells/`.)

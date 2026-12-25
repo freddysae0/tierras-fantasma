@@ -82,6 +82,7 @@ Antes de la campana, cada participante puede **aportar suministros** a la Brecha
 ### Decisiones de la implementación (v0.1)
 - **Datos:** `server/data/s13_professions/` (`professions.json`, `recipes.json`, `nodes.json`, `stations.json`) en vez de tablas `world`. Materiales, herramientas y resultados son objetos del catálogo del 09. Instructores: entradas de criatura 1301, 1302, 1304 y 1305, e Inés la Herbolaria (106), que enseña Herboristería en la capital del Sello.
 - **Versión del reino** en `Professions.RealmGameVersion` (1 = v0.1). En la v0.1 se aprenden Minería, Herboristería, Herrería y Alquimia; las secundarias son de la v0.2.
+- **Materiales, vetas, hierbas y recetas hasta el nivel 60** en `recipes/hasta_60.json` y `nodes/hasta_60.json`; `region_rules` de `nodes.json` dice qué sale en cada nivel de región.
 - **Fundir** (mineral a lingote) es una receta de Minería en la forja, como en WoW.
 - **Nodos:** con el mundo generado, `per_region` nodos alrededor del centro de cada región de tierra, con los tipos según el nivel de la región; sin regiones, zonas fijas de los datos. Semilla del mapa (`ITerrain::seed`) o la de los datos. El cliente los ve como `OBJECT_GAMEOBJECT` (`IVisibility::add_entity` del 21); el estado agotado no se guarda todavía (`world_node_state` queda pendiente).
 - **Estaciones:** puntos fijos de los datos y, en cada capital generada, forja, yunque y alambique a 8 casillas de su centro.

@@ -234,6 +234,8 @@ Las ventanas de cada oficio usan los opcodes de su sistema: vendedor y reparaci�
 
 Código en `server/src/game/systems/s08_creatures/`, datos en `server/data/s08_creatures/`, documento ODD en `odd/tasks/sistema-08-criaturas.md`.
 
+- **Criaturas de las zonas del 1 al 60** en `creature_templates/zonas.json` (ids 2000 + 20 × orden de la zona, ver `tools/content/zones.py`): 7 por zona de nivel (5 normales, una élite y una rara con nombre) y 6 por zona inicial, con el campo `spells` del contrato de `odd/tasks/juego-completo.md`. Los puestos +17 y +18 de cada zona son sus mercaderes (equipo y provisiones). Dónde y cuántas, en `zone_spawns.json`.
+- **Varios archivos por tabla:** el servidor junta cada JSON con los de la carpeta que se llama igual (`creature_templates.json` + `creature_templates/*.json`). Vale para criaturas, objetos y sus textos, vendedores, recetas, nodos y textos de hechizos.
 - **Datos en JSON**, no en tablas `world`: `creature_templates.json`, `creature_ranks.json`, `creature_damage.json` (daño por nivel, interpolado), `gossip_menus.json` (+ textos en `gossip_texts.es-ES.json`) y `creature_spawns.json`. La salud, el maná y la armadura por nivel y rango los calcula el 03 (`IUnitStats::init_creature`); aquí solo el daño, la experiencia por rango y la reaparición.
 - **Referencias que se validan al arrancar (R1):** el `trainer_id` contra `s06_spells/trainers.json` y el `gossip_menu_id` contra los menús propios. Las demás (vendedor, botín, oficios) las comprueba por ahora un test con los datos reales (`server/tests/test_content_references.cpp`), no el arranque.
 - **Cormac el Curtidor (116)** tiene plantilla pero no aparece: su oficio, Marroquinería, es de la v0.2 (13).

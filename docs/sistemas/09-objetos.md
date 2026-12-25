@@ -1,6 +1,6 @@
 # Objetos
 
-> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 (plantillas, instancias, vinculación, durabilidad, calidad común y poco común) · v0.2 (raro y épico, todas las armaduras) · v0.3 (encantamientos y gemas) · **Depende de:** personajes (clase, raza, nivel), inventario y equipo (`10-inventario-y-equipo.md`), moneda y vendedores (`11-moneda-vendedores-y-comercio.md`), botín (`12-botin.md`), profesiones (`13-profesiones-y-fabricacion.md`), combate y batallas por Brechas.
+> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 (plantillas, instancias, vinculación, durabilidad, todas las calidades y armaduras hasta el nivel 60) · v0.3 (encantamientos y gemas) · **Depende de:** personajes (clase, raza, nivel), inventario y equipo (`10-inventario-y-equipo.md`), moneda y vendedores (`11-moneda-vendedores-y-comercio.md`), botín (`12-botin.md`), profesiones (`13-profesiones-y-fabricacion.md`), combate y batallas por Brechas.
 
 ## Qué es
 Todo lo que un personaje puede llevar encima: espadas, ballestas, cotas de malla, pociones, mineral de hierro, recetas. Cada objeto sale de una **plantilla** (qué es: "Espada de armas de hierro", calidad, nivel, estadísticas) y existe en el mundo como una **instancia única** (esta espada concreta, con su dueño, su durabilidad y quién la forjó). El jugador ve el icono, el nombre con el color de su calidad y una descripción emergente con requisitos, estadísticas, durabilidad y vinculación.
@@ -56,8 +56,8 @@ Todo lo que un personaje puede llevar encima: espadas, ballestas, cotas de malla
 | 0 | Chatarra | Gris | v0.1 | Solo se vende a PNJ |
 | 1 | Común | Blanco | v0.1 | Equipo básico, materiales, consumibles |
 | 2 | Poco común | Verde | v0.1 | Equipo fabricado y botín normal |
-| 3 | Raro | Azul | v0.2 | Botín de criaturas difíciles, recetas avanzadas, Brechas |
-| 4 | Épico | Morado | v0.2 | Botín de Brechas y fabricación de maestro de gremio |
+| 3 | Raro | Azul | v0.1 | Botín de criaturas difíciles, recetas avanzadas, Brechas |
+| 4 | Épico | Morado | v0.1 | Botín de Brechas y fabricación de maestro de gremio |
 
 ### Nivel de objeto, requisitos y estadísticas
 - **Nivel de objeto** (`item_level`): mide lo bueno que es. Decide el presupuesto de estadísticas (la herramienta de contenido lo usa para proponer valores) y el coste de reparación.
@@ -123,7 +123,7 @@ R26. Los objetos de misión (`QUEST`) no se pueden vender, comerciar, enviar ni 
 R27. Los textos que ve el jugador (nombres y descripciones) viven en una tabla de textos (`item_template_locale`), nunca en el código.
 R28. Toda plantilla equipable tiene una visualización (`display_id`) válida para su ranura si la ranura es visible (ver `10-inventario-y-equipo.md`).
 R29. Los consumibles con `charges` pierden un uso al usarlos y la instancia se destruye al llegar a 0, en la misma transacción.
-R30. En v0.1 solo se cargan plantillas de calidad 0-2; las de calidad 3-4 se marcan con `min_game_version` y no se generan ni se venden hasta su versión.
+R30. Las calidades raro y épico entran en la v0.1 (decisión L3 de `odd/tasks/juego-completo.md`). Una plantilla con `min_game_version` posterior a la del reino no se carga, sea de la calidad que sea.
 R31. Un personaje nunca recibe un objeto con requisitos de versión (`min_game_version`) superiores a la versión del reino.
 
 ## Datos
@@ -251,10 +251,15 @@ El equipar, mover y destruir están en `10-inventario-y-equipo.md`; reparar, com
 15. Dos anillos `unique_equipped` iguales: el segundo se rechaza.
 16. La auditoría detecta una instancia insertada a mano en `character_inventory` y en `mail_items` a la vez.
 17. Petición con `item_guid` que no coincide con el del lugar indicado: rechazada sin cambios.
-18. Reino en v0.1: ningún botín, vendedor ni receta produce un objeto de calidad 3-4.
+18. Reino en v0.1: una plantilla con `min_game_version` 0.2 no aparece en ningún botín, vendedor ni receta; una rara sin esa marca, sí.
 
 ## Implementación (v0.1)
 Decisiones tomadas al implementar (detalle en [`odd/tasks/sistema-09-objetos.md`](../../odd/tasks/sistema-09-objetos.md)):
+- **Equipo del 4 al 60 generado** con `python tools/content/items.py` (reproducible; `--check` avisa si está desactualizado): 15 tramos, uno cada 4 niveles, con tela, cuero, malla, placas, armas, escudos, capas y joyas. Ids 2000-4699 (tramo × 180), piezas raras con nombre 5000-5519 (20 por zona). Provisiones, bolsas y materiales: 4700-4914.
+  - Nivel de objeto = nivel requerido + 2 (común), + 4 (poco común) o + 5 (raro).
+  - Puntos = nivel de objeto × parte de la ranura × calidad (poco común 1, raro 1,25, épico 1,5; el común no da estadísticas). Se reparten según el perfil: físico (ataque 46 %, salud 38 %, crítico 16 %), de hechizos (energía 32 %, ataque 30 %, salud 32 %, regeneración 6 %) o de escudo (defensa 30 %, salud 50 %, ataque 20 %).
+  - Lo que cuesta cada punto de estadística: ataque 2, defensa 1,5, regeneración 2, el resto 1.
+  - Precio = `14 × nivel de objeto^1,53 × calidad × ranura`; se vende por la cuarta parte.
 - **Contenido como JSON** en `server/data/s09_items/` (en vez de tablas `world`): `items.json` (item_template), `item_texts.es-ES.json` (item_template_locale), `proficiency.json` (class_item_proficiency, compacta por clase, con `armor_upgrade_level` = 40) y `durability.json` (repair_cost, repair_slot_factor y los porcentajes de pérdida: 10 % al morir, 25 % con la plañidera). Catálogo de 121 plantillas para los niveles 1-20.
 - **Armadura "varios"** (subclase 0: cuello, anillos, abalorios) la lleva cualquier clase; el objeto sostenido en la mano izquierda (`inventory_type` 17) solo las clases con `held_off_hand`.
 - **Guid:** bloques de 1000 en `guid_allocator` reservados antes de usarse y, además, semilla desde `MAX(item_instance.guid) + 1`. El siguiente bloque se pide por adelantado a mitad del actual, sin bloquear el tic.
@@ -264,7 +269,6 @@ Decisiones tomadas al implementar (detalle en [`odd/tasks/sistema-09-objetos.md`
 
 ## Preguntas abiertas
 - **¿Calidades legendarias?** WoW tiene naranja; aquí podría reservarse para objetos únicos del lore (reliquias de las órdenes militares). Propuesta: no antes de "más adelante".
-- **idea.md habla de "común, raro, épico"** y deja el "equipo por calidades" para v0.2; esta spec usa cinco calidades y pone chatarra, común y poco común ya en v0.1 (la Herrería de v0.1 necesita al menos dos). Hay que confirmar.
 - **Pérdida de durabilidad por batalla de Brecha (5 %)**: buen sumidero, pero castiga participar. ¿Sí, no, o solo al bando perdedor?
 - **Bendición del paladín**: ¿permanente (+10 % de durabilidad máxima) o temporal (menos desgaste durante un día)?
 - **Carcajes** (Marroquinería, idea.md): sin munición no tienen función. ¿Contenedor, objeto de mano izquierda para cazadores o solo aspecto?
