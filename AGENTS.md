@@ -54,7 +54,7 @@ tierras-fantasma/
 5. **Servidor ligero:** el disco del autor es limitado. **Nada de Boost** ni dependencias grandes. Librerías pequeñas y de licencia permisiva (ver la tabla en `multijugador.md`).
 6. **Emuladores de WoW:** se estudian para aprender su arquitectura, **nunca se copia su código** (son GPL/AGPL y contaminarían la licencia del servidor).
 7. **Arte (redefinido el 2026-12-25):** el mundo es **cartoon vectorial dibujado por código** en el cliente (`client/cartoon/`), en la línea de Among Us: contorno grueso, brazos de goma, cámara inclinada, parallax, sombras y luces. Nada de pixel art nuevo para el mundo. No se usan librerías de arte externas. Reglas en `docs/arte/guia-de-arte.md`.
-8. **Licencias de cualquier recurso externo:** solo **CC0, CC-BY u OGA-BY**. Nada de CC-BY-SA, GPL ni packs de pago. Cada recurso externo se apunta en un archivo de créditos.
+8. **Licencias de cualquier recurso externo:** solo **CC0, CC-BY u OGA-BY**; en las **fuentes**, también **OFL**. Nada de CC-BY-SA, GPL ni packs de pago. Cada recurso externo se apunta en un archivo de créditos.
 9. **Mundo por semilla generado en el servidor** y enviado al cliente por trozos de 64 × 64 casillas.
 10. **Proceso de trabajo: ODD (Organic Driven Development)**, el protocolo de Gentle AI. Lo pequeño se hace directamente; lo grande tiene un documento de funcionalidad en `odd/tasks/`. Léelo en [`docs/proceso/odd.md`](docs/proceso/odd.md) y síguelo en cada petición.
 11. **Observabilidad desde el día 1:** logs estructurados, métricas y trazas en los servidores.
