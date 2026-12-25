@@ -391,7 +391,10 @@ func _right_click(at: Vector2) -> void:
 	elif type == Opcodes.ObjectType.OBJECT_NPC:
 		_set_target(clicked)
 		if MailController.is_mailbox(creatures.get_template(e.fields["template_id"])):
-			systems.mail.open(clicked)
+			if player.position.distance_to(e.tile_position()) <= MailController.RANGE:
+				systems.mail.open(clicked)
+			else:
+				hud.errors.show_message("MAIL_TOO_FAR")
 		elif quests.is_quest_giver(clicked):
 			quests.hello(clicked)
 		else:
@@ -476,8 +479,8 @@ func _entity_at(tiles: Vector2) -> int:
 	for guid in view.views:
 		if guid == my_guid:
 			continue
-		var feet: Vector2 = view.views[guid].tile_position()
-		var d := tiles.distance_to(feet + Vector2(0, -0.5))
+		var e: EntityView = view.views[guid]
+		var d := tiles.distance_to(e.tile_position() - Vector2(0, e.click_height))
 		if d < best_distance:
 			best = guid
 			best_distance = d

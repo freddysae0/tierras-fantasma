@@ -88,7 +88,7 @@ El movimiento es libre (decisión de 2026-12-08): las unidades tienen una **posi
 - **Resistencias (decisión 16):** `deal_damage` las aplica al daño mágico con `DerivedStats::resistances` de la víctima. Hoy las dan las auras `MOD_RESISTANCE`; ningún objeto las trae todavía.
 - Las auras `MOD_THREAT_PCT` (posturas) multiplican la amenaza que hace su dueño. Una celeridad negativa (una maldición) alarga el tiempo entre golpes, con tope en −75 %.
 - Pendiente: habilidades, GCD, cola, lanzamientos e interrupciones (06), el fallo de los hechizos (decisión 14), línea de visión, bandera JcJ voluntaria (`CMSG_TOGGLE_PVP`), dos armas, `SMSG_THREAT_UPDATE`, desconexión en combate (20 s) y los eventos `combat.encounter_end`.
-- Criaturas contra jugadores: sin facción (monstruos) son atacables por todos; con facción, solo por la contraria. A la plañidera (`SPIRIT_HEALER`, 07) no la puede atacar nadie: `SWING_CANT_ATTACK` al golpear y `SPELL_FAILED_BAD_TARGET` con un hechizo hostil; los de área la dejan fuera.
+- Criaturas contra jugadores: sin facción (monstruos) son atacables por todos; con facción, solo por la contraria. A la plañidera (`SPIRIT_HEALER`, 07) y a los buzones (`MAILBOX`, 11) no los puede atacar nadie: `SWING_CANT_ATTACK` al golpear y `SPELL_FAILED_BAD_TARGET` con un hechizo hostil; los de área los dejan fuera.
 - **Criatura que evade (08, R11):** es inmune. Ni daño, ni amenaza, ni derecho de botín, y nadie entra en combate por intentarlo. Pedir el ataque da `SWING_CANT_ATTACK`; un ataque automático en marcha se para con ese mismo aviso y hay que volver a pedirlo.
 
 ## Requisitos

@@ -84,6 +84,10 @@ const RIPPLE_WATER := 0.72
 var water_at: Callable
 var _water_depth := SUBMERGE_PX
 var _clip := Control.new()
+## Its drawing is an object of the map (a mailbox): here, only its name.
+var is_object := false
+## Middle of the body over the feet, in tiles: where a click looks for it.
+var click_height := 0.5
 ## Under the mouse or targeted: the name shows its title (<Banquera>) and a
 ## gathering node shows its name at all (set by the world every frame).
 var highlighted := false:
@@ -222,7 +226,7 @@ func move_label(shift: float) -> void:
 
 ## Whether there is a face that the names of others should not cover.
 func has_face() -> bool:
-	return visible and not dead and not _preview is NodeSprite
+	return visible and not dead and not is_object and not _preview is NodeSprite
 
 
 func is_character() -> bool:
@@ -343,7 +347,11 @@ func apply_creature_template(t: Dictionary) -> void:
 		_request_art()
 		return
 	var sprite_key: String = t.get("sprite_key", "")
-	if _preview is LpcCharacter and sprite_key.begins_with("npc/"):
+	is_object = MailController.is_mailbox(t)
+	_clip.visible = not is_object
+	if is_object:
+		click_height = 0.85  # the box is on top of its post
+	elif _preview is LpcCharacter and sprite_key.begins_with("npc/"):
 		var trade := sprite_key.get_file()
 		for suffix in ["_seal", "_veil", "_neutral"]:
 			trade = trade.trim_suffix(suffix)

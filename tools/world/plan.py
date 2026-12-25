@@ -116,6 +116,12 @@ class Plan:
         if name in ("plaza", "center", "entrance") and self.origin is None:
             self.origin = (x, y)
 
+    def mark_mailbox(self):
+        """The NPC that opens the mail stands on the mailbox (08, 11). Marked when everything
+        is in its place: a mark moves what is filled in at random after it."""
+        for x, y in [(x, y) for code, x, y in self.objects if code == "mailbox"]:
+            self.mark("mailbox", int(x), int(y))
+
     def scatter(self, codes, count, x0, y0, x1, y1, over, apart=3.0, clear=2.0):
         """Loose decor on the given terrains, away from marks, buildings and each other."""
         placed = 0
