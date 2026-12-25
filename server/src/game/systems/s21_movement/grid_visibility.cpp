@@ -453,6 +453,7 @@ Packet GridVisibility::object_create(const Entity& entity) const {
             if (const auto* info = creatures->info(creature->entry)) {
                 name = info->name;
                 appearance = info->appearance;
+                race_id = info->race_id;
                 if (info->npc_flags != 0) type = static_cast<std::uint8_t>(ObjectType::OBJECT_NPC);
             }
         }

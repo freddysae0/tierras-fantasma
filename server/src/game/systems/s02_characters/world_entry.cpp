@@ -11,6 +11,7 @@
 #include "game/core/contracts/s05_combat.hpp"
 #include "game/core/contracts/s17_zones.hpp"
 #include "game/core/contracts/s22_terrain.hpp"
+#include "game/core/contracts/s25_dungeons.hpp"
 #include "game/systems/s02_characters/characters.hpp"
 #include "game/world.hpp"
 
@@ -191,7 +192,22 @@ void Characters::fail_login(Session& session, CharLoginFailure reason) {
 bool Characters::fix_position(Player& player) {
     ITerrain* terrain = world_.services().get<ITerrain>();
     auto& p = player.position;
-    if (!terrain || terrain->is_walkable(p.map_id, p.x, p.y)) return false;
+    // Saved inside a dungeon copy (25) that is no longer there, or no longer
+    // theirs: out to its entrance. Never to a map that does not exist.
+    bool left_dungeon = false;
+    if (is_instance_map(p.map_id)) {
+        const auto* dungeons = world_.services().get<IDungeons>();
+        if (!dungeons || !dungeons->can_return(player)) {
+            const StartPosition* fallback = data_.start(player.race_id);
+            const auto home = terrain ? terrain->start_location(player.race_id) : std::nullopt;
+            const auto exit = dungeons ? dungeons->exit_for(player) : std::nullopt;
+            if (exit) p = *exit;
+            else if (home) p = Position{home->map_id, home->x, home->y, Facing::south};
+            else p = fallback ? fallback->position : Position{};
+            left_dungeon = true;
+        }
+    }
+    if (!terrain || terrain->is_walkable(p.map_id, p.x, p.y)) return left_dungeon;
     for (int radius = 1; radius <= kSearchRadius; ++radius) {
         float best_distance = 1e9f;
         float best_x = 0, best_y = 0;

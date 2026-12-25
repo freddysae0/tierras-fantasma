@@ -1,0 +1,65 @@
+{
+  "name": "Las Tres Ratas del Pañol: la Gorda",
+  "notes": "Carga en línea. A la mitad de su salud aprende a llamar crías, como la Flaca.",
+  "arena_radius": 26,
+  "on_death": "¡Uf! Me... siento.",
+  "phases": [
+    {
+      "id": "carga",
+      "timers": [
+        {"at_ms": 4000, "actions": [{"action": "say", "text": "¡Que voy! ¡Y no sé frenar!"}]},
+        {
+          "at_ms": 4000,
+          "every_ms": 10000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": "boss",
+              "angle": "victim",
+              "length": 13,
+              "width": 2.6,
+              "warn_ms": 1800,
+              "damage_pct": 25,
+              "knockback": 3
+            },
+            {"action": "cast", "spell_id": 61102, "target": "victim", "delay_ms": 1900, "wait_ms": 400}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aprende",
+      "health_below_pct": 50,
+      "on_enter": [
+        {"action": "say", "text": "¡Flaca, préstame a tus críos!"},
+        {"action": "summon", "entry": 3104, "group": "crias", "at": {"from": "boss", "distance": 2, "count": 1}, "max_alive": 1}
+      ],
+      "timers": [
+        {
+          "at_ms": 4000,
+          "every_ms": 10000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": "boss",
+              "angle": "victim",
+              "length": 13,
+              "width": 2.6,
+              "warn_ms": 1800,
+              "damage_pct": 25,
+              "knockback": 3
+            },
+            {"action": "cast", "spell_id": 61102, "target": "victim", "delay_ms": 1900, "wait_ms": 400}
+          ]
+        },
+        {
+          "at_ms": 12000,
+          "every_ms": 14000,
+          "actions": [{"action": "summon", "entry": 3104, "group": "crias", "at": {"from": "boss", "distance": 2, "count": 1}, "max_alive": 1}]
+        }
+      ]
+    }
+  ]
+}

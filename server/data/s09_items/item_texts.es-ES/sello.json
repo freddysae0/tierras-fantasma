@@ -1,0 +1,301 @@
+{
+  "notes": "Textos de items/sello.json.",
+  "items": {
+    "6120": {
+      "name": "Tea con brea buena",
+      "description": "Arde bajo la lluvia. Alguien se ha gastado los cuartos."
+    },
+    "6121": {
+      "name": "Zurrón del correo",
+      "description": "Dentro hay dos bolsas de monedas. Una es de Castilla. La otra, no."
+    },
+    "6122": {
+      "name": "Contrato chamuscado",
+      "description": "Se paga por valla ardida. La letra es preciosa."
+    },
+    "6123": {
+      "name": "Encargo de las tres luces",
+      "description": "Pagado por adelantado. Firman dos iniciales: V. O."
+    },
+    "6124": {
+      "name": "Puñado de simiente robada",
+      "description": "Trigo del bueno. Lleva pelusa de bolsillo ajeno."
+    },
+    "6125": {
+      "name": "Recado de Rui",
+      "description": "Doblado ocho veces, para que se note el desprecio."
+    },
+    "6126": {
+      "name": "Estaca mordida",
+      "description": "Castellana, por la corteza. Los dientes son de jabalí."
+    },
+    "6127": {
+      "name": "Olla de treinta raciones",
+      "description": "Le falta un asa. Sigue oliendo a conejo."
+    },
+    "6128": {
+      "name": "Cucharón quemado",
+      "description": "Tiene una S tallada en el mango. También pone «y Nuño», con letra de niño."
+    },
+    "6129": {
+      "name": "Letra de bronce",
+      "description": "De las que se clavan en la popa de un barco."
+    },
+    "6130": {
+      "name": "Aviso para Hado Barreno",
+      "description": "Lleva el sello del Concilio y una mancha de vino de la capitana."
+    },
+    "6131": {
+      "name": "Borrador del fuero",
+      "description": "Primera línea: «Este pueblo no es de nadie». Segunda: «Y tiene fuente»."
+    },
+    "6150": {
+      "name": "Ala con polvo de plata",
+      "description": "Brilla tanto que casi da envidia. Al murciélago no le sirvió."
+    },
+    "6151": {
+      "name": "Página arrancada del libro de cuentas",
+      "description": "Tiene marcas de dientes pequeños y una suma que sale."
+    },
+    "6152": {
+      "name": "Libro de cuentas de Udo",
+      "description": "Dos columnas. En la de la derecha no hay arrobas: hay nombres."
+    },
+    "6153": {
+      "name": "Trompetilla de escuchar piedras",
+      "description": "La inventó Quincio. Funciona, y a él le habría gustado que no."
+    },
+    "6154": {
+      "name": "Sebo de cabra de risco",
+      "description": "Con miel sabe a rayos. Sin miel no se ha atrevido nadie."
+    },
+    "6155": {
+      "name": "Candil apagado",
+      "description": "Cada familia le hace una muesca para no confundirlo."
+    },
+    "6156": {
+      "name": "Muelle de reloj",
+      "description": "Salta. Mucho. Guárdalo con algo encima."
+    },
+    "6157": {
+      "name": "Factura de Pip Tornillo",
+      "description": "Tres años de jornales, dos dedos quemados y un «por favor» tachado."
+    },
+    "6158": {
+      "name": "Libro de cuentas verdadero",
+      "description": "Cuatrocientos doce enfermos que cobran como sanos."
+    },
+    "6159": {
+      "name": "Escama de costra de plata",
+      "description": "Está caliente. Late, o lo parece."
+    },
+    "6160": {
+      "name": "Pedido urgente de brea",
+      "description": "«Que la traiga alguien que sepa nadar», dice al final."
+    },
+    "6180": {
+      "name": "Nudo de roble",
+      "description": "Trescientos anillos. Ninguno de esta tierra."
+    },
+    "6181": {
+      "name": "Rama brotada del casco",
+      "description": "La cortaron hace dos años. No se ha enterado."
+    },
+    "6182": {
+      "name": "Cuaderno empapado",
+      "description": "En cada hoja, un nombre. Encima de cada nombre, una raya."
+    },
+    "6183": {
+      "name": "Cuadernos a medio secar",
+      "description": "Tomé los tendió como calcetines. Han perdido dos páginas y ganado un alga."
+    },
+    "6184": {
+      "name": "Piedra pómez de copista",
+      "description": "Tiene letras pegadas. Aún se lee «puerto de»."
+    },
+    "6185": {
+      "name": "Libro de las maderas",
+      "description": "Qué tablón salió de qué isla. Sabela lo escribió regando."
+    },
+    "6186": {
+      "name": "Hoja que no se seca",
+      "description": "Llegó de un bosque donde no ha pasado el otoño desde 1349."
+    },
+    "6187": {
+      "name": "Clavo de cobre",
+      "description": "Lo mejor para un casco. Al cangrejo le hacía de sombrero."
+    },
+    "6188": {
+      "name": "Bota de señor",
+      "description": "Hebilla de plata. Dentro hay un pez pequeño y ofendido."
+    },
+    "6189": {
+      "name": "Peine de hueso",
+      "description": "Le faltan dos púas. Alguien lo ha usado durante siglos."
+    },
+    "6190": {
+      "name": "Abrigo de piel de foca",
+      "description": "Estaba en el fondo de un arcón. Huele a sal limpia."
+    },
+    "6210": {
+      "name": "Cinta de invitado",
+      "description": "Se ata a la muñeca al entrar. Lleva el nombre por dentro, para que no se vea."
+    },
+    "6211": {
+      "name": "Última piedra del hermano",
+      "description": "Lisa por un lado. Por el otro, tres letras."
+    },
+    "6212": {
+      "name": "Zapatos gastados",
+      "description": "Suelas de cuatro años. Se los quitó de pie, apoyado en nadie."
+    },
+    "6213": {
+      "name": "Lomo de cierva",
+      "description": "Tierno. La cierva también creía que la habían invitado."
+    },
+    "6214": {
+      "name": "Paño de seda de araña",
+      "description": "No se mancha. Lo que cae encima desaparece."
+    },
+    "6215": {
+      "name": "La cuenta",
+      "description": "Mide lo que una persona tumbada. Falta sumar el pan."
+    },
+    "6216": {
+      "name": "Lengüeta de gaita",
+      "description": "Mordida por unos dientes que no están en ninguna boca."
+    },
+    "6217": {
+      "name": "Cera fría",
+      "description": "Arde sin gastarse y no calienta."
+    },
+    "6218": {
+      "name": "Carta sin empezar",
+      "description": "«Querida Leonor», y luego nada. Tiene marcas de haberlo intentado."
+    },
+    "6219": {
+      "name": "Cinta de Tomás Vuelta",
+      "description": "Aún está caliente. O ha vuelto a calentarse."
+    },
+    "6240": {
+      "name": "Chapa de vigía",
+      "description": "El número se lee. El nombre se ha ido, como si lo hubieran lavado."
+    },
+    "6241": {
+      "name": "Página que se borra",
+      "description": "Date prisa. Hace un momento eran dos párrafos."
+    },
+    "6242": {
+      "name": "Puño de papel",
+      "description": "«Martín Losada», escrito cien veces. Las últimas, casi sin tinta."
+    },
+    "6243": {
+      "name": "Instancia de relevo",
+      "description": "Por triplicado. La tercera copia pide, además, una manta."
+    },
+    "6244": {
+      "name": "Retal de capa azul",
+      "description": "Paño bueno. Lo desgarraron tirando para que alguien no se fuera."
+    },
+    "6245": {
+      "name": "Capas con el nombre por dentro",
+      "description": "Puntada pequeña, a la altura del corazón."
+    },
+    "6246": {
+      "name": "Alianza cosida a un dobladillo",
+      "description": "Por dentro pone: «Urraca, no me esperes despierta»."
+    },
+    "6247": {
+      "name": "Mitad de un bocadillo",
+      "description": "De tocino. Los lobos han dejado el pan, por principios."
+    },
+    "6248": {
+      "name": "Dibujo de una cala",
+      "description": "Trazo firme. En el borde pone: «Aquí se bañaba mi hermana»."
+    },
+    "6270": {
+      "name": "Pluma de las doce",
+      "description": "Se cae sola a su hora. Hoy se ha caído antes."
+    },
+    "6271": {
+      "name": "Tira de cuentas de autómata",
+      "description": "Tres varas de números y un borrón donde dudó."
+    },
+    "6272": {
+      "name": "Cálculos de Retorta",
+      "description": "Al margen pone «ojalá me equivoque», tres veces, con tres letras distintas."
+    },
+    "6273": {
+      "name": "Pliego de Retorta",
+      "description": "Empieza: «Yo, Quincio Retorta, hice esto». Acaba con una suma."
+    },
+    "6274": {
+      "name": "Carta a la capitana",
+      "description": "Escrita con polvo y saliva. Se lee perfectamente."
+    },
+    "6275": {
+      "name": "Sumario de la causa",
+      "description": "Cuarenta folios. El acusado ha corregido las faltas."
+    },
+    "6276": {
+      "name": "Petición con firmas",
+      "description": "Ochenta y seis nombres, cada uno con su hora."
+    },
+    "6277": {
+      "name": "Llave de una casa que ya no está",
+      "description": "Abre algo. Esa puerta estaba ahí ayer."
+    },
+    "6278": {
+      "name": "Porción de tarta de jueves",
+      "description": "Tiene marcas de zorro. El zorro aún no ha llegado."
+    },
+    "6279": {
+      "name": "Regalo de Remedios",
+      "description": "Un gorro de lana. Lleva cincuenta y dos este año."
+    },
+    "6280": {
+      "name": "Minuto recuperado",
+      "description": "Dura exactamente lo que tardas en mirarlo."
+    },
+    "6300": {
+      "name": "Nombre mojado",
+      "description": "Tinta que no se corre. Si lo acercas al oído, alguien contesta «presente»."
+    },
+    "6301": {
+      "name": "Lista de la Compañía",
+      "description": "Treinta y un nombres. El papel está doblado por donde debería ir otro."
+    },
+    "6302": {
+      "name": "El nombre que faltaba",
+      "description": "Pesa más que los otros. Está seco."
+    },
+    "6303": {
+      "name": "Cabo de hilo blanco",
+      "description": "No se sabe de qué es. No se rompe."
+    },
+    "6304": {
+      "name": "Carta de Violante",
+      "description": "La tinta aún está fresca."
+    },
+    "6305": {
+      "name": "Sello de anillo",
+      "description": "Un escudo con tres torres. O tres muelas."
+    },
+    "6306": {
+      "name": "Antepasado de don Cosme",
+      "description": "Auténtico, con fecha y oficio. Ahí está el problema."
+    },
+    "6307": {
+      "name": "Eco de un nombre",
+      "description": "Solo la última sílaba: «…ín». O «…ón». Con mar no se distingue."
+    },
+    "6308": {
+      "name": "Nombre de un muerto",
+      "description": "Limpio, sin herederos. Le cabría a cualquiera."
+    },
+    "6309": {
+      "name": "Etiqueta en blanco",
+      "description": "Hilo blanco, puntada fuerte. Cabe un nombre, si es corto."
+    }
+  }
+}

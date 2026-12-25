@@ -1,0 +1,7 @@
+{
+ "notes": "Auras de las áreas de la mazmorra 7 (61700-61799).",
+ "spells": [
+  {"spell_id": 61700, "icon_key": "icon.buff@food", "school": "HOLY", "spell_level": 1, "target_type": "SELF", "cast_time_ms": 0, "gcd_ms": 0, "duration_ms": 3000, "attributes": [], "effects": [{"type": "APPLY_AURA", "aura": "PERIODIC_HEAL", "base_points": 2, "pct_of_max_health": true, "period_ms": 1000}]},
+  {"spell_id": 61701, "icon_key": "icon.buff@sleep", "school": "FROST", "spell_level": 1, "target_type": "ENEMY", "range": 30, "cast_time_ms": 0, "gcd_ms": 0, "duration_ms": 2500, "mechanic": "SLOW", "attributes": ["NEGATIVE"], "effects": [{"type": "APPLY_AURA", "aura": "MOD_SPEED_PCT", "base_points": -25}]}
+ ]
+}

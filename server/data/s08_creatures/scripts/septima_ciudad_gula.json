@@ -1,0 +1,274 @@
+{
+  "name": "El Obispo de la Gula y el Hambre",
+  "arena_radius": 22,
+  "on_start": [{"action": "say", "text": "Sentaos. Está todo caliente. Lleva seiscientos años caliente."}],
+  "on_death": "Huele a pan. … ¿No lo oléis? Es pan. Me acuerdo del…",
+  "on_reset": "Recoged la mesa. Ya vendrán otros con hambre.",
+  "timers": [{"at_ms": 360000, "actions": [{"action": "say", "text": "¡Se acabó lo que había! ¡Ahora vosotros!"}, {"action": "enrage", "damage_pct": 100, "haste_pct": 40}]}],
+  "phases": [
+    {
+      "id": "primer_plato",
+      "duration_ms": 24000,
+      "next": "primera_hambre",
+      "timers": [
+        {
+          "at_ms": 2500,
+          "actions": [
+            {"action": "say", "text": "Servíos. Pero deprisa, que aquí todo se pasa."},
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": [{"mark": "plato_1"}, {"mark": "plato_4"}],
+              "radius": 2.4,
+              "warn_ms": 1500,
+              "active_ms": 6000,
+              "tick_ms": 2000,
+              "aura": 61700,
+              "style": "holy",
+              "notes": "Comida caliente: cura a quien está dentro"
+            },
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": [{"mark": "plato_1"}, {"mark": "plato_4"}],
+              "radius": 2.4,
+              "warn_ms": 2500,
+              "active_ms": 3500,
+              "tick_ms": 1000,
+              "damage_pct": 16,
+              "school": "NATURE",
+              "style": "poison",
+              "notes": "Y se pudre",
+              "delay_ms": 5000
+            }
+          ]
+        },
+        {
+          "at_ms": 13000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": [{"mark": "plato_2"}, {"mark": "plato_3"}],
+              "radius": 2.4,
+              "warn_ms": 1500,
+              "active_ms": 6000,
+              "tick_ms": 2000,
+              "aura": 61700,
+              "style": "holy",
+              "notes": "Comida caliente: cura a quien está dentro"
+            },
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": [{"mark": "plato_2"}, {"mark": "plato_3"}],
+              "radius": 2.4,
+              "warn_ms": 2500,
+              "active_ms": 3500,
+              "tick_ms": 1000,
+              "damage_pct": 16,
+              "school": "NATURE",
+              "style": "poison",
+              "notes": "Y se pudre",
+              "delay_ms": 5000
+            }
+          ]
+        },
+        {
+          "at_ms": 8000,
+          "every_ms": 11000,
+          "actions": [
+            {"action": "say", "text": "¡Abrid la boca! ¡No, vosotros no! ¡Yo!"},
+            {"action": "zone", "shape": "cone", "length": 8, "opening": 70, "angle": "victim", "warn_ms": 1800, "damage_pct": 30}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "primera_hambre",
+      "duration_ms": 8500,
+      "next": "mesa",
+      "movement": "stay",
+      "on_enter": [
+        {"action": "say", "text": "Ya no me sabe a nada. … ¿Y vosotros? ¿A qué sabéis? ¡Venid aquí!"},
+        {"action": "push", "at": "boss", "direction": "toward", "speed": 2.4, "warn_ms": 1500, "duration_ms": 5000},
+        {"action": "zone", "shape": "circle", "at": "boss", "radius": 4, "warn_ms": 6500, "damage_pct": 40, "school": "SHADOW", "style": "shadow"}
+      ]
+    },
+    {
+      "id": "mesa",
+      "duration_ms": 24000,
+      "next": "hambre",
+      "timers": [
+        {
+          "at_ms": 2500,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": [{"mark": "plato_1"}, {"mark": "plato_4"}],
+              "radius": 2.4,
+              "warn_ms": 1500,
+              "active_ms": 6000,
+              "tick_ms": 2000,
+              "aura": 61700,
+              "style": "holy",
+              "notes": "Comida caliente: cura a quien está dentro"
+            },
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": [{"mark": "plato_1"}, {"mark": "plato_4"}],
+              "radius": 2.4,
+              "warn_ms": 2500,
+              "active_ms": 3500,
+              "tick_ms": 1000,
+              "damage_pct": 16,
+              "school": "NATURE",
+              "style": "poison",
+              "notes": "Y se pudre",
+              "delay_ms": 5000
+            }
+          ]
+        },
+        {
+          "at_ms": 13000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": [{"mark": "plato_2"}, {"mark": "plato_3"}],
+              "radius": 2.4,
+              "warn_ms": 1500,
+              "active_ms": 6000,
+              "tick_ms": 2000,
+              "aura": 61700,
+              "style": "holy",
+              "notes": "Comida caliente: cura a quien está dentro"
+            },
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": [{"mark": "plato_2"}, {"mark": "plato_3"}],
+              "radius": 2.4,
+              "warn_ms": 2500,
+              "active_ms": 3500,
+              "tick_ms": 1000,
+              "damage_pct": 16,
+              "school": "NATURE",
+              "style": "poison",
+              "notes": "Y se pudre",
+              "delay_ms": 5000
+            }
+          ]
+        },
+        {
+          "at_ms": 8000,
+          "every_ms": 11000,
+          "actions": [{"action": "zone", "shape": "cone", "length": 8, "opening": 70, "angle": "victim", "warn_ms": 1800, "damage_pct": 30}]
+        }
+      ]
+    },
+    {
+      "id": "hambre",
+      "duration_ms": 8500,
+      "next": "mesa",
+      "movement": "stay",
+      "on_enter": [
+        {"action": "say", "text": "¡Hambre!"},
+        {"action": "push", "at": "boss", "direction": "toward", "speed": 2.4, "warn_ms": 1500, "duration_ms": 5000},
+        {"action": "zone", "shape": "circle", "at": "boss", "radius": 4, "warn_ms": 6500, "damage_pct": 40, "school": "SHADOW", "style": "shadow"}
+      ]
+    },
+    {
+      "id": "las_dos",
+      "health_below_pct": 50,
+      "on_enter": [{"action": "say", "text": "Yo solo pedí dejar de comer. Nadie me avisó de que el hambre era otra cosa."}],
+      "timers": [
+        {
+          "at_ms": 3000,
+          "every_ms": 44000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": [{"mark": "plato_1"}, {"mark": "plato_4"}],
+              "radius": 2.4,
+              "warn_ms": 1500,
+              "active_ms": 6000,
+              "tick_ms": 2000,
+              "aura": 61700,
+              "style": "holy",
+              "notes": "Comida caliente: cura a quien está dentro"
+            },
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": [{"mark": "plato_1"}, {"mark": "plato_4"}],
+              "radius": 2.4,
+              "warn_ms": 2500,
+              "active_ms": 3500,
+              "tick_ms": 1000,
+              "damage_pct": 16,
+              "school": "NATURE",
+              "style": "poison",
+              "notes": "Y se pudre",
+              "delay_ms": 5000
+            }
+          ]
+        },
+        {
+          "at_ms": 25000,
+          "every_ms": 44000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": [{"mark": "plato_2"}, {"mark": "plato_3"}],
+              "radius": 2.4,
+              "warn_ms": 1500,
+              "active_ms": 6000,
+              "tick_ms": 2000,
+              "aura": 61700,
+              "style": "holy",
+              "notes": "Comida caliente: cura a quien está dentro"
+            },
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": [{"mark": "plato_2"}, {"mark": "plato_3"}],
+              "radius": 2.4,
+              "warn_ms": 2500,
+              "active_ms": 3500,
+              "tick_ms": 1000,
+              "damage_pct": 16,
+              "school": "NATURE",
+              "style": "poison",
+              "notes": "Y se pudre",
+              "delay_ms": 5000
+            }
+          ]
+        },
+        {
+          "at_ms": 5500,
+          "every_ms": 22000,
+          "actions": [{"action": "zone", "shape": "cone", "length": 8, "opening": 70, "angle": "victim", "warn_ms": 1800, "damage_pct": 30}]
+        },
+        {
+          "at_ms": 11000,
+          "every_ms": 22000,
+          "actions": [{"action": "zone", "shape": "cone", "length": 8, "opening": 70, "angle": "victim", "warn_ms": 1800, "damage_pct": 30}]
+        },
+        {
+          "at_ms": 14500,
+          "every_ms": 22000,
+          "actions": [
+            {"action": "say", "text": "¡Todo a la vez!"},
+            {"action": "push", "at": "boss", "direction": "toward", "speed": 2.2, "warn_ms": 1500, "duration_ms": 4500},
+            {"action": "zone", "shape": "circle", "at": "boss", "radius": 4, "warn_ms": 6000, "damage_pct": 40, "school": "SHADOW", "style": "shadow"}
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "name": "La Reina Cobalto",
+  "notes": "Los cristales no se van hasta que acaba la pelea: la sala se estrecha donde el grupo la lleve. Son diez como mucho y salen bajo quien la tiene encima.",
+  "arena_radius": 21,
+  "on_start": [{"action": "say", "text": "De rodillas. O de pie, si no alcanzas más."}],
+  "on_death": "¿Quién... se ha llevado... el azul?",
+  "on_reset": "Barred. Han dejado héroes por todas partes.",
+  "timers": [
+    {
+      "at_ms": 360000,
+      "actions": [{"action": "say", "text": "¡Basta! ¡Que se hunda la sala con todos!"}, {"action": "enrage", "damage_pct": 150, "haste_pct": 40}]
+    },
+    {"at_ms": 8000, "actions": [{"action": "say", "text": "Aquí plantaré uno. Y ahí. Y donde estabas tú."}]},
+    {
+      "at_ms": 8000,
+      "every_ms": 14000,
+      "times": 10,
+      "actions": [
+        {
+          "action": "zone",
+          "shape": "circle",
+          "radius": 1.9,
+          "at": "victim",
+          "warn_ms": 2000,
+          "until_reset": true,
+          "tick_ms": 1000,
+          "damage_pct": 12,
+          "school": "FROST",
+          "style": "shadow"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "id": "trono",
+      "on_enter": [
+        {"action": "say", "text": "¡Picadores! ¡Defended a vuestra reina!", "delay_ms": 2500},
+        {
+          "action": "summon",
+          "entry": 3204,
+          "group": "picadores",
+          "at": [{"mark": "picador_1"}, {"mark": "picador_2"}],
+          "max_alive": 2,
+          "delay_ms": 2500
+        },
+        {"action": "shield_until_dead", "group": "picadores", "damage_taken_pct": 10, "delay_ms": 2700}
+      ],
+      "timers": [
+        {
+          "at_ms": 13000,
+          "every_ms": 14000,
+          "actions": [{"action": "zone", "shape": "cone", "length": 7, "opening": 80, "angle": "victim", "warn_ms": 1800, "damage_pct": 25, "style": "danger"}]
+        }
+      ]
+    },
+    {
+      "id": "corte",
+      "health_below_pct": 60,
+      "on_enter": [
+        {"action": "say", "text": "¡Más picadores! ¡Los de antes eran de prueba!"},
+        {"action": "summon", "entry": 3204, "group": "picadores", "at": [{"mark": "picador_1"}, {"mark": "picador_2"}], "max_alive": 2},
+        {"action": "shield_until_dead", "group": "picadores", "damage_taken_pct": 10, "delay_ms": 200}
+      ],
+      "timers": [
+        {
+          "at_ms": 6000,
+          "every_ms": 14000,
+          "actions": [{"action": "zone", "shape": "cone", "length": 7, "opening": 80, "angle": "victim", "warn_ms": 1800, "damage_pct": 25}]
+        },
+        {
+          "at_ms": 11000,
+          "every_ms": 14000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": "boss",
+              "angle": "random_player",
+              "length": 15,
+              "width": 2.2,
+              "warn_ms": 1800,
+              "damage_pct": 22,
+              "school": "FROST",
+              "style": "shadow"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sin_corte",
+      "health_below_pct": 25,
+      "on_enter": [{"action": "say", "text": "¿No queda nadie? Pues lo haré yo. ¡Como siempre!"}, {"action": "enrage", "haste_pct": 30}],
+      "timers": [
+        {
+          "at_ms": 4000,
+          "every_ms": 9000,
+          "actions": [{"action": "zone", "shape": "cone", "length": 7, "opening": 80, "angle": "victim", "warn_ms": 1800, "damage_pct": 25}]
+        },
+        {
+          "at_ms": 8000,
+          "every_ms": 9000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": "boss",
+              "angle": "random_player",
+              "length": 15,
+              "width": 2.2,
+              "warn_ms": 1800,
+              "damage_pct": 22,
+              "school": "FROST",
+              "style": "shadow"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

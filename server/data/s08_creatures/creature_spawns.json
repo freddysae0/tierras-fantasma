@@ -2,110 +2,6 @@
   "notes": "Apariciones de docs/sistemas/08-criaturas-y-pnj.md. fixed = creature_spawn_fixed (sitios diseñados): una criatura por ancla, a (dx, dy) casillas de ella (0 si no se dice). rules = creature_spawn_rule: puntos sembrados alrededor del ancla, entre min_distance y radius casillas, con count_min-count_max grupos de pack_min-pack_max criaturas separadas hasta pack_spread casillas. Ancla, una de: {\"place\": \"city_human\", \"mark\": \"bank\"} (lugar con clave de s22_worldgen/places.json y marca de su planta; sin mark, el centro); {\"poi\": START_LOCATION | CAPITAL | TOWN | HAMLET | CAMP | DUNGEON | LANDMARK | GRAVEYARD | BREACH, \"faction\": SEAL | VEIL, \"mark\": \"inn\", \"max_anchors\": n} (todos los de ese tipo; lo demás es opcional); {\"zone\": 20, \"regions\": [148]} (solo rules: todas las regiones de la zona, o esas; con density = grupos por cada 10 000 casillas en vez de count, y radius desde el centro de cada región, 200 si no se dice); {\"map\": 0, \"x\": .., \"y\": ..}. Las rules no caen en el agua, ni junto a un cementerio, ni dentro de un lugar (salvo las ancladas a él). Un ancla que no existe sale en el log como creature.anchor_missing. respawn_secs 0 = por rango. Los índices de fixed entran en el spawn_id: lo nuevo, al final.",
   "fixed": [
     {
-      "entry": 101,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL",
-        "mark": "guard_1"
-      }
-    },
-    {
-      "entry": 101,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL",
-        "mark": "guard_2"
-      }
-    },
-    {
-      "entry": 102,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL",
-        "mark": "vendor_1"
-      }
-    },
-    {
-      "entry": 103,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL",
-        "mark": "inn"
-      }
-    },
-    {
-      "entry": 104,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL",
-        "mark": "class_1"
-      }
-    },
-    {
-      "entry": 105,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL",
-        "mark": "bank"
-      }
-    },
-    {
-      "entry": 106,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL",
-        "mark": "prof_5"
-      }
-    },
-    {
-      "entry": 111,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL",
-        "mark": "guard_1"
-      }
-    },
-    {
-      "entry": 111,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL",
-        "mark": "guard_2"
-      }
-    },
-    {
-      "entry": 112,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL",
-        "mark": "vendor_1"
-      }
-    },
-    {
-      "entry": 113,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL",
-        "mark": "inn"
-      }
-    },
-    {
-      "entry": 114,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL",
-        "mark": "class_1"
-      }
-    },
-    {
-      "entry": 115,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL",
-        "mark": "bank"
-      }
-    },
-    {
       "entry": 102,
       "anchor": {
         "poi": "START_LOCATION",
@@ -146,70 +42,6 @@
       "dy": 0
     },
     {
-      "entry": 1301,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL",
-        "mark": "prof_1"
-      }
-    },
-    {
-      "entry": 1302,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL",
-        "mark": "prof_2"
-      }
-    },
-    {
-      "entry": 1304,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL",
-        "mark": "prof_3"
-      }
-    },
-    {
-      "entry": 1305,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL",
-        "mark": "prof_4"
-      }
-    },
-    {
-      "entry": 1301,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL",
-        "mark": "prof_1"
-      }
-    },
-    {
-      "entry": 1302,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL",
-        "mark": "prof_2"
-      }
-    },
-    {
-      "entry": 1304,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL",
-        "mark": "prof_3"
-      }
-    },
-    {
-      "entry": 1305,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL",
-        "mark": "prof_4"
-      }
-    },
-    {
       "entry": 130,
       "anchor": {
         "poi": "CAPITAL",
@@ -230,38 +62,6 @@
       },
       "dx": 0,
       "dy": 6
-    },
-    {
-      "entry": 101,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL",
-        "mark": "guard_3"
-      }
-    },
-    {
-      "entry": 101,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL",
-        "mark": "guard_4"
-      }
-    },
-    {
-      "entry": 101,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL",
-        "mark": "guard_5"
-      }
-    },
-    {
-      "entry": 101,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "SEAL",
-        "mark": "guard_6"
-      }
     },
     {
       "entry": 103,
@@ -341,38 +141,6 @@
         "poi": "CAMP",
         "faction": "SEAL",
         "mark": "guard_2"
-      }
-    },
-    {
-      "entry": 111,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL",
-        "mark": "guard_3"
-      }
-    },
-    {
-      "entry": 111,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL",
-        "mark": "guard_4"
-      }
-    },
-    {
-      "entry": 111,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL",
-        "mark": "guard_5"
-      }
-    },
-    {
-      "entry": 111,
-      "anchor": {
-        "poi": "CAPITAL",
-        "faction": "VEIL",
-        "mark": "guard_6"
       }
     },
     {

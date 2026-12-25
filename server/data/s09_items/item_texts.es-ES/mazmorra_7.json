@@ -1,0 +1,22 @@
+{
+ "items": {
+  "7700": {"name": "Cinturón del último agujero", "description": "Tiene doce. Los once primeros están nuevos."},
+  "7701": {"name": "Cucharón del refectorio", "description": "Sirve a todos por igual: nada."},
+  "7702": {"name": "Peto de servilleta", "description": "Las manchas son de seis siglos distintos."},
+  "7703": {"name": "Guantes de trinchar", "description": "Limpios. Eso es lo que da miedo."},
+  "7704": {"name": "Tajadera de la cocina episcopal", "description": "Nunca se afiló. Nunca hizo falta."},
+  "7710": {"name": "Mitra abollada de la Ira", "description": "La abolló contra la de la Envidia."},
+  "7711": {"name": "Sello copiado de la Envidia", "description": "Es igual que el tuyo, pero le queda mejor."},
+  "7712": {"name": "Manta de la Pereza", "description": "La capa que usaba para no levantarse."},
+  "7713": {"name": "Manos cerradas de la Avaricia", "description": "Entran con esfuerzo. No sueltan."},
+  "7714": {"name": "Báculo a cuatro manos", "description": "Tiraban cada uno de un lado. Por eso está torcido."},
+  "7720": {"name": "Casulla sin mancha", "description": "La lavan cada noche. No recuerdan de qué."},
+  "7721": {"name": "Losa de arrodillarse", "description": "Dos huecos gastados, uno por rodilla."},
+  "7722": {"name": "Raspador de pecados", "description": "Borra lo escrito. Lo hecho, no."},
+  "7723": {"name": "Arco del campanario mudo", "description": "La cuerda es la de la campana."},
+  "7724": {"name": "Grebas del que no se arrodilla", "description": "Las rodillas están sin estrenar."},
+  "7725": {"name": "Hombreras de penitente ajeno", "description": "Cargó con las culpas de otro. Le quedaban bien."},
+  "7726": {"name": "Mea Culpa", "description": "Lleva grabado: «Fui yo». Falta el resto."},
+  "7727": {"name": "Qué Hice Yo", "description": "Un papel doblado. Lo has leído ya tres veces y no sabes qué pone."}
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "notes": "Nombres del botín de la mazmorra.",
+ "items": {
+  "7500": {"name": "Coraza de llevar corona", "description": "Se abolla por dentro. Pesa ser el primero de la fila."},
+  "7501": {"name": "Guantes de la reverencia", "description": "Se inclinan solos ante quien no lo merece."},
+  "7502": {"name": "Escudilla afilada", "description": "Pedía con ella. Un día dejó de pedir."},
+  "7503": {"name": "Cuerda de los dos", "description": "Unía dos muñecas. Le queda un nudo por cada baile."},
+  "7504": {"name": "Mesa del último banquete", "description": "Se fueron todos sin pagar. También el anfitrión."},
+  "7510": {"name": "Quijada de la Tarasca", "description": "El resto es cartón. Los dientes, no."},
+  "7511": {"name": "Hombreras de porteador", "description": "Forma de viga. Años de llevar un dragón."},
+  "7512": {"name": "Cuera de escamas pintadas", "description": "Los niños pintaron las de abajo. Son las mejores."},
+  "7513": {"name": "Quijotes de pata sobrante", "description": "Nadie sabe a cuál de las catorce corresponden."},
+  "7514": {"name": "Costilla de caña", "description": "Aguantó mil ferias. Tira recto por costumbre."},
+  "7520": {"name": "Batuta de la que espera", "description": "Marca un compás que ya conoces. Todavía no toca."},
+  "7521": {"name": "Hopalanda de sentarse un rato", "description": "Huele a silla, a vela y a trabajo sin acabar."},
+  "7522": {"name": "Botas del paso cambiado", "description": "La izquierda siempre llega tarde. Por eso nadie te acierta."},
+  "7523": {"name": "Llave de la lista", "description": "No abre nada. Tacha."},
+  "7524": {"name": "Peonza del niño", "description": "No la soltó. Te la dio, que es otra cosa."},
+  "7530": {"name": "Guadaña enderezada", "description": "Pidió que la guardaras tú. Tiene la agenda llena."},
+  "7531": {"name": "Pliego de los renglones en blanco", "description": "Si lo lees en voz alta, alguien vuelve la cabeza."},
+  "7540": {"name": "Cejilla del rabel mudo", "description": "Por fin sabe otra canción. No la ha tocado nadie."}
+ }
+}

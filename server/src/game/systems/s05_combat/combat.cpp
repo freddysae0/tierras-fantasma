@@ -13,6 +13,7 @@
 #include "game/core/contracts/s19_moderation.hpp"
 #include "game/core/contracts/s21_movement.hpp"
 #include "game/core/contracts/s21_visibility.hpp"
+#include "game/core/contracts/s25_dungeons.hpp"
 #include "game/world.hpp"
 
 #include <algorithm>
@@ -351,6 +352,11 @@ std::uint32_t Combat::apply_damage(Entity& attacker, Entity& victim, std::uint32
         }
         if (auto* death = world_.services().get<IDeath>(); death && is_player(attacker)) {
             scaled *= death->damage_done_multiplier(static_cast<const Player&>(attacker));
+        }
+        if (is_creature(attacker) && is_instance_map(attacker.position.map_id)) {  // group size (25)
+            if (auto* dungeons = world_.services().get<IDungeons>(); dungeons && scaled >= 1.0) {
+                scaled = std::max(1.0, scaled * dungeons->damage_multiplier(attacker));
+            }
         }
         // 08: group size, enrage and the shield of a boss (melee swings carry theirs in attack_info).
         if (const auto* creatures = world_.services().get<ICreatures>()) {

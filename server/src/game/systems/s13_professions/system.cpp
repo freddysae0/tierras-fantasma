@@ -18,7 +18,7 @@ public:
 
     bool install(World& world) override {
         auto& content = world.content();
-        auto professions = content.load("s13_professions/professions.json");
+        auto professions = content.load_merged("s13_professions/professions.json");
         auto recipes = content.load_merged("s13_professions/recipes.json");
         auto nodes = content.load_merged("s13_professions/nodes.json");
         auto stations = content.load("s13_professions/stations.json");

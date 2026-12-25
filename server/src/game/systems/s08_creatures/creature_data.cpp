@@ -203,6 +203,8 @@ bool CreatureData::load_templates(const json& data, std::vector<std::string>& er
         info.combat_radius = row.value("combat_radius", 0.35f);
         info.gossip_menu_id = row.value("gossip_menu_id", 0u);
         info.sprite_key = row.value("sprite_key", std::string());
+        info.race_id = row.value("race_id", std::uint8_t{0});
+        if (info.race_id > 8) errors.push_back(at + "race_id must be 1-8");
         if (const auto look = row.find("appearance"); look != row.end()) {
             info.appearance.body_type = look->at("body_type").get<std::uint8_t>();
             info.appearance.skin_tone = look->at("skin_tone").get<std::uint8_t>();

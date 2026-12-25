@@ -1,0 +1,235 @@
+{
+  "name": "El Obispo que Olvidó su Pecado",
+  "arena_radius": 29,
+  "on_start": [{"action": "say", "text": "Pasad, pasad. Qué alegría. ¿Venís a confesaros?"}],
+  "on_death": "Ya sé lo que hice. Apuntadlo, deprisa, antes de que… ¿Qué estabais apuntando?",
+  "on_reset": "Id en paz. Y si averiguáis qué hice, volved a contármelo.",
+  "timers": [{"at_ms": 360000, "actions": [{"action": "say", "text": "No lo digáis. ¡Que no lo diga nadie!"}, {"action": "enrage", "damage_pct": 100, "haste_pct": 40}]}],
+  "phases": [
+    {
+      "id": "bendice",
+      "timers": [
+        {
+          "at_ms": 3500,
+          "every_ms": 24000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": [{"mark": "bendicion_1"}, {"mark": "bendicion_4"}],
+              "radius": 2.6,
+              "warn_ms": 1500,
+              "active_ms": 6000,
+              "tick_ms": 2000,
+              "aura": 61700,
+              "style": "holy",
+              "notes": "Bendice de verdad"
+            }
+          ]
+        },
+        {
+          "at_ms": 15500,
+          "every_ms": 24000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": [{"mark": "bendicion_2"}, {"mark": "bendicion_3"}],
+              "radius": 2.6,
+              "warn_ms": 1500,
+              "active_ms": 6000,
+              "tick_ms": 2000,
+              "aura": 61700,
+              "style": "holy",
+              "notes": "Bendice de verdad"
+            }
+          ]
+        },
+        {"at_ms": 6500, "actions": [{"action": "say", "text": "Dadme la mano. La otra. Las dos."}]},
+        {
+          "at_ms": 6500,
+          "every_ms": 11000,
+          "actions": [{"action": "zone", "shape": "cone", "length": 7, "opening": 60, "angle": "victim", "warn_ms": 1800, "damage_pct": 25, "school": "HOLY", "style": "danger"}]
+        },
+        {"at_ms": 11500, "actions": [{"action": "say", "text": "Y tú, ¿qué hiciste? … No hay prisa. Yo tampoco me acuerdo."}]},
+        {"at_ms": 23000, "actions": [{"action": "say", "text": "Los otros seis me dicen que no pregunte. ¿No es raro?"}]}
+      ]
+    },
+    {
+      "id": "pruebas",
+      "health_below_pct": 75,
+      "on_enter": [{"action": "say", "text": "Esperad. Algo hice. Dejadme probar."}],
+      "timers": [
+        {"at_ms": 3500, "actions": [{"action": "say", "text": "¿Fue la ira? … No. Se me apaga enseguida."}]},
+        {
+          "at_ms": 3500,
+          "every_ms": 30000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": "boss",
+              "length": 26,
+              "width": 2.4,
+              "arms": 4,
+              "angle": "random_player",
+              "warn_ms": 1900,
+              "damage_pct": 30,
+              "school": "FIRE",
+              "style": "fire"
+            }
+          ]
+        },
+        {"at_ms": 12500, "actions": [{"action": "say", "text": "¿La pereza? … Tampoco. Yo madrugaba."}]},
+        {
+          "at_ms": 12500,
+          "every_ms": 30000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": "each_player",
+              "radius": 2.4,
+              "warn_ms": 1800,
+              "active_ms": 9000,
+              "tick_ms": 1000,
+              "damage_pct": 3,
+              "aura": 61701,
+              "school": "FROST",
+              "style": "water"
+            }
+          ]
+        },
+        {"at_ms": 21500, "actions": [{"action": "say", "text": "¿La gula? … Qué va. Yo ayunaba. Y me encargaba de que se supiera."}]},
+        {
+          "at_ms": 21500,
+          "every_ms": 30000,
+          "actions": [
+            {"action": "push", "at": "boss", "direction": "toward", "speed": 2.2, "warn_ms": 1500, "duration_ms": 4500},
+            {"action": "zone", "shape": "circle", "at": "boss", "radius": 4, "warn_ms": 6000, "damage_pct": 35, "school": "SHADOW", "style": "shadow"}
+          ]
+        },
+        {
+          "at_ms": 9000,
+          "every_ms": 15000,
+          "actions": [{"action": "zone", "shape": "cone", "length": 7, "opening": 60, "angle": "victim", "warn_ms": 1800, "damage_pct": 25, "school": "HOLY", "style": "danger"}]
+        }
+      ]
+    },
+    {
+      "id": "olvido",
+      "health_below_pct": 50,
+      "on_enter": [
+        {"action": "say", "text": "Aquí había bancos. ¿Para quién eran? … Fuera. Fuera todo lo que no recuerdo."},
+        {
+          "action": "hazard_map",
+          "at": {"x": 30, "y": 18},
+          "anchor": "top_left",
+          "mode": "once",
+          "warn_ms": 3000,
+          "step_ms": 2500,
+          "until_reset": true,
+          "damage_pct": 14,
+          "school": "SHADOW",
+          "style": "shadow",
+          "frames": [
+            [
+              "......................................",
+              "......................................",
+              "......................................",
+              "......................................",
+              "......................................",
+              "######################################",
+              "######################################",
+              "######################################"
+            ],
+            [
+              "......................................",
+              "......................................",
+              "######################################",
+              "######################################",
+              "######################################",
+              "######################################",
+              "######################################",
+              "######################################"
+            ],
+            [
+              "######################################",
+              "######################################",
+              "######################################",
+              "######################################",
+              "######################################",
+              "######################################",
+              "######################################",
+              "######################################"
+            ]
+          ],
+          "notes": "Borra los bancos y el fondo de la nave hasta el final"
+        }
+      ],
+      "timers": [
+        {
+          "at_ms": 10000,
+          "every_ms": 13000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": "boss",
+              "length": 26,
+              "width": 2.4,
+              "arms": 4,
+              "angle": "random_player",
+              "warn_ms": 1900,
+              "damage_pct": 30,
+              "school": "FIRE",
+              "style": "fire"
+            }
+          ]
+        },
+        {
+          "at_ms": 15500,
+          "every_ms": 13000,
+          "actions": [{"action": "zone", "shape": "cone", "length": 7, "opening": 60, "angle": "victim", "warn_ms": 1800, "damage_pct": 25, "school": "HOLY", "style": "danger"}]
+        },
+        {
+          "at_ms": 6000,
+          "every_ms": 9000,
+          "actions": [{"action": "zone", "shape": "circle", "at": "each_player", "radius": 2.2, "warn_ms": 1700, "damage_pct": 26, "school": "SHADOW", "style": "shadow"}]
+        }
+      ]
+    },
+    {
+      "id": "soberbia",
+      "health_below_pct": 20,
+      "movement": "home",
+      "on_enter": [{"action": "say", "text": "Ya me acuerdo."}, {"action": "say", "text": "Me arrodillé ahí una vez. Y pensé: qué bien me arrodillo.", "delay_ms": 2500}],
+      "timers": [
+        {
+          "at_ms": 4500,
+          "every_ms": 13000,
+          "actions": [
+            {"action": "say", "text": "¡YO LOS SALVÉ! ¡YO! ¡A LOS SIETE!"},
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": {"mark": "losa_gastada"},
+              "radius": 2.8,
+              "safe": true,
+              "warn_ms": 6500,
+              "damage_pct": 45,
+              "school": "HOLY",
+              "style": "safe",
+              "notes": "Solo se salva quien se pone donde él se arrodilló"
+            }
+          ]
+        },
+        {
+          "at_ms": 13500,
+          "every_ms": 13000,
+          "actions": [{"action": "zone", "shape": "circle", "at": "each_player", "radius": 2, "warn_ms": 1600, "damage_pct": 24, "school": "HOLY", "style": "holy"}]
+        }
+      ]
+    }
+  ]
+}

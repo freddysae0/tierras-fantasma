@@ -1,0 +1,9 @@
+{
+ "notes": "Hechizos de El Vientre de Jasconius (61400-61499).",
+ "spells": [
+  {"spell_id": 61400, "icon_key": "icon.potion_energy", "school": "FROST", "spell_level": 1, "target_type": "ENEMY", "range": 8, "cast_time_ms": 2000, "gcd_ms": 0, "interrupt_flags": ["ON_INTERRUPT"], "attributes": ["NEGATIVE"], "effects": [{"type": "SCHOOL_DAMAGE", "base_points": 3, "die_sides": 4, "points_per_level": 2.6}]},
+  {"spell_id": 61401, "icon_key": "icon.poison", "school": "NATURE", "spell_level": 1, "target_type": "SELF", "cast_time_ms": 2000, "gcd_ms": 0, "attributes": ["NEGATIVE"], "effects": [{"type": "SCHOOL_DAMAGE", "base_points": 5, "die_sides": 8, "points_per_level": 4.6, "target": "AREA_AROUND_CASTER", "radius": 2.5}]},
+  {"spell_id": 61402, "icon_key": "icon.buff@shield", "school": "PHYSICAL", "spell_level": 1, "target_type": "SELF", "cast_time_ms": 0, "gcd_ms": 0, "duration_ms": 600000, "attributes": ["PHYSICAL"], "effects": [{"type": "APPLY_AURA", "aura": "MOD_DAMAGE_TAKEN_PCT", "base_points": -1, "target": "CASTER"}]},
+  {"spell_id": 61403, "icon_key": "icon.skill.priest@prayer", "school": "PHYSICAL", "spell_level": 1, "target_type": "SELF", "cast_time_ms": 0, "gcd_ms": 0, "duration_ms": 600000, "attributes": ["PHYSICAL"], "effects": [{"type": "APPLY_AURA", "aura": "MOD_DAMAGE_TAKEN_PCT", "base_points": -1, "target": "CASTER"}]}
+ ]
+}
