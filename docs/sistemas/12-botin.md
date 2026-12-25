@@ -50,7 +50,7 @@ R7. Los objetos del botín no son instancias: la instancia se crea, con guid nue
 **Derechos y acceso**
 R8. El dueño del botín es el primer personaje (o su grupo) que daña a la criatura; nadie más puede abrir el cadáver.
 R9. Abrir un cadáver o un nodo exige estar vivo, a 2 casillas o menos y tener derecho; la ventana se cierra si el personaje se aleja más de 3 casillas.
-R10. Un cadáver con botín dura 5 minutos (o hasta vaciarse); un cadáver con una tirada pendiente no desaparece hasta que se resuelve.
+R10. Un cadáver con botín dura 5 minutos (o hasta vaciarse); un cadáver con una tirada pendiente no desaparece hasta que se resuelve, y desde entonces queda al menos un minuto para recoger lo que nadie quiso.
 R11. Cada entrada del botín tiene un estado: `AVAILABLE`, `TAKING` (escritura en curso), `TAKEN`, `ROLLING` o `ASSIGNED` (a un ganador); solo se puede recoger una entrada `AVAILABLE` (o `ASSIGNED` a ti).
 R12. Al pedir una entrada, el servidor la pone en `TAKING` antes de lanzar la transacción; si la transacción falla, vuelve a `AVAILABLE`; si se confirma, pasa a `TAKEN`, se avisa con `SMSG_LOOT_REMOVED` a todos los que tienen la ventana abierta y solo entonces se envía `SMSG_ITEM_PUSH_RESULT`.
 R13. Si quien recoge no tiene sitio, la entrada sigue `AVAILABLE` y recibe `INV_FULL`.
@@ -62,7 +62,7 @@ R16. En grupo, la moneda se reparte a partes iguales entre los miembros vivos o 
 
 **Reparto en grupo (v0.2)**
 R17. El líder del grupo elige el modo (`FREE_FOR_ALL`, `ROUND_ROBIN`, `MASTER_LOOTER`, `NEED_BEFORE_GREED`), el umbral de calidad (por defecto, poco común) y, en maestro despojador, el maestro; el cambio se avisa a todo el grupo y solo afecta a los cadáveres posteriores.
-R18. Libre: cualquier miembro con derecho puede recoger cualquier entrada y nada se sortea; gana la primera petición que procesa el hilo del mapa.
+R18. Libre: cualquier miembro con derecho puede recoger cualquier entrada (salvo R27b) y nada se sortea; gana la primera petición que procesa el hilo del mapa.
 R19. Por turnos: cada cadáver se asigna en rueda al siguiente miembro elegible (en el mapa y a 40 casillas o menos); solo él ve y recoge las entradas por debajo del umbral. Cuando cierra la ventana o se va del mundo, lo que deja es de cualquiera del grupo.
 R20. Por turnos y en necesidad o codicia, las entradas con calidad ≥ umbral pasan a `ROLLING` y se abre una tirada para los miembros elegibles en cuanto alguien abre el cadáver.
 R21. En una tirada cada miembro elegible elige necesidad, codicia o pasar en 60 segundos; quien no elige, pasa. Quien se desconecta y vuelve a tiempo recibe otra vez la tirada con lo que queda.
@@ -72,7 +72,7 @@ R24. Si todos pasan, la entrada vuelve a `AVAILABLE` para el dueño del turno, o
 R25. El objeto va directo a las bolsas del ganador; si no tiene sitio o está desconectado, el servidor se lo envía por correo del sistema. La entrada solo se queda en `ASSIGNED` si no hay correo: espera a que el ganador esté en el mundo.
 R26. Maestro despojador: abren el maestro y el dueño del turno, y cada uno ve lo suyo; las entradas ≥ umbral solo las puede asignar con `CMSG_LOOT_MASTER_GIVE` a un miembro elegible (en el mapa, a 40 casillas o menos, con sitio); las de debajo, por turnos. Si el maestro se va del mundo o del grupo, o no estaba cerca al morir la criatura, lo que no ha repartido se sortea.
 R27. Ninguna tirada ni asignación puede dar un objeto a alguien que no estaba en el grupo cuando murió la criatura. Quien sale del grupo o es expulsado después conserva su derecho: nadie puede echar a otro para quedarse su premio.
-R27b. Los objetos de misión no se sortean ni van por turnos: los coge quien tiene la misión. Con un solo miembro elegible no hay tirada: todo es suyo.
+R27b. Los objetos de misión no se sortean ni van por turnos: en todos los modos, también en libre, solo los ve y los coge quien tiene la misión. Con un solo miembro elegible no hay tirada: todo es suyo.
 
 **Recolección**
 R28. Los nodos (vetas, plantas, bancos de peces) se generan por semilla del mundo, trozo y versión del generador; el mismo trozo da siempre los mismos nodos.
@@ -142,7 +142,7 @@ R38. Los pícaros del bando ganador que participaron hacen una tirada extra con 
 - **Repetir el trabajo de la batalla:** la clave única de `battle_reward` impide entregar dos veces; el trabajo puede reintentarse sin miedo.
 
 ## Observabilidad
-- **Eventos anchos:** `loot.generated` (source, loot_id, target, seed, entries, money, owner_guid o group_id), `loot.taken` (loot_id, loot_slot, entry, count, item_guid, character_guid, mode), `loot.money_split` (loot_id, amount, members), `loot.roll` (roll_id, entry, choices y números, winner), `loot.master_give` (loot_id, entry, target_guid), `loot.mailed_overflow` (roll_id, mail_id), `gather.completed` (node_type, character_guid, energy, skill_before, skill_after), `node.depleted`, `battle.rewards_written` (battle_id, participants, money_total, items_total).
+- **Eventos anchos:** `loot.generated` (source, loot_id, target, seed, entries, money, owner_guid o group_id), `loot.taken` (loot_id, loot_slot, entry, count, item_guid, character_guid, mode), `loot.money_split` (loot_id, amount, members), `loot.roll` (roll_id, entry, elección de cada uno, números, winner), `loot.master_give` (loot_id, entry, target_guid), `loot.mailed_overflow` (character_guid, items, money; loot_id si es un premio), `gather.completed` (node_type, character_guid, energy, skill_before, skill_after), `node.depleted`, `battle.rewards_written` (battle_id, participants, money_total, items_total).
 - **Métricas (fuentes de la economía):** `loot_money_created_total{source}` (criaturas, Brechas), `loot_items_created_total{source,quality}`, `gather_completed_total{node_type}`, `nodes_depleted` (por mapa), `rolls_total{result}`, `loot_take_conflict_total` (peticiones a entradas ya ocupadas), `battle_rewards_total{outcome,role}`.
 - **Alertas:** tasa de épicos por hora muy por encima de la esperada según las tablas; un personaje con recolecciones constantes durante más de 12 horas seguidas; `battle.rewards_written` que no llega tras una batalla.
 - Sin datos personales.
@@ -187,6 +187,8 @@ R38. Los pícaros del bando ganador que participaron hacen una tirada extra con 
 - **Se fija al morir la criatura:** modo, umbral, maestro, miembros elegibles y turno. Un cambio del líder solo cuenta para las siguientes.
 - **Ante la duda, WoW:** en libre no se sortea nada, y un grupo nuevo empieza en necesidad o codicia con umbral poco común. El umbral va de poco común a épico.
 - **Misma semilla:** los números salen de la semilla del botín, que está en `loot.generated`; la tirada se puede repetir para revisarla.
+- **Grupo deshecho antes de la muerte:** se reparte como en un grupo nuevo, así nadie puede echar a otro para quedarse con todo.
+- **El cadáver espera:** el sistema 08 pregunta con `ILoot::holds_corpse` antes de retirarlo.
 - **Ajuste:** `Loot.RollSeconds` (60).
 - **Prueba con tres clientes reales:** `tools/jugar.ps1 -Botin`. Al final compara lo que ha caído con lo que hay en bolsas y correo.
 

@@ -83,8 +83,11 @@ struct CorpseLoot {
     std::vector<LootSlot> slots;
     std::set<ObjectGuid> viewers;     // window open
     std::uint64_t created_ms = 0;
+    std::uint64_t expires_ms = 0;
+    bool was_rolled = false;          // its corpse stays until the loot expires
 
     bool empty() const;
+    bool rolling() const;
     bool shared() const { return method != LootMethod::LOOT_FREE; }
 };
 
@@ -124,6 +127,7 @@ public:
     void grant(Player& player, const std::vector<LootItem>& items, std::uint64_t money) override;
     bool is_lootable_by(ObjectGuid corpse, const Player& player) const override;
     std::size_t pending_count(const Player& player) const override;
+    bool holds_corpse(ObjectGuid corpse) const override;
     bool can_drop(std::uint32_t loot_table_id, std::uint32_t item_id) const override { return tables_.contains(loot_table_id, item_id); }
 
     // --- events and ticks ---
@@ -191,6 +195,7 @@ private:
     void resolve_roll(std::uint32_t roll_id);
     void deliver_prize(CorpseLoot& loot, std::uint8_t slot);
     void item_gone(CorpseLoot& loot, std::uint8_t slot, ObjectGuid who, const char* mode);
+    void end_turn(CorpseLoot& loot);
     void refresh_viewers(const CorpseLoot& loot);
     void update_sharing();
     LootResult split_money(Player& player, CorpseLoot& loot);

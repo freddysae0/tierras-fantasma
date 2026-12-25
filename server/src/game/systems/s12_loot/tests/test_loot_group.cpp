@@ -274,6 +274,34 @@ TF_TEST(loot_group_what_the_turn_leaves_is_for_everybody) {
     TF_CHECK(p.f.service().is_lootable_by(second, p.player(2)));
 }
 
+TF_TEST(loot_group_who_is_looking_sees_what_the_turn_leaves) {
+    Party p(LootMethod::LOOT_NEED_GREED);
+    const auto corpse = p.kill();
+    const auto window = p.open(0, corpse);
+    TF_CHECK(!sees(p.open(1, corpse), kJunk));
+    p.release(0, window.loot_id);
+    TF_CHECK(sees(read_response(first(p.client(1), Opcode::SMSG_LOOT_RESPONSE)), kJunk));
+
+    const auto second = p.kill();  // the turn of member 1, that leaves the game
+    TF_CHECK(!sees(p.open(2, second), kJunk));
+    p.leave_world(1);
+    p.f.tw.tick();
+    TF_CHECK(sees(read_response(first(p.client(2), Opcode::SMSG_LOOT_RESPONSE)), kJunk));
+}
+
+TF_TEST(loot_group_that_breaks_up_before_the_kill_still_rolls) {
+    Party p(LootMethod::LOOT_FREE, 2);
+    auto& wolf = p.f.add_wolf();
+    p.social->group_of.clear();
+    const std::vector<ObjectGuid> group{p.guid(0), p.guid(1)};
+    CreatureKilled killed{wolf.guid(), wolf.entry, wolf.level, p.guid(0), p.guid(0)};
+    killed.tapped_group = kParty;
+    killed.tapped_members = group;
+    p.f.tw.world().events().publish(killed);
+    p.open(0, wolf.guid());
+    TF_CHECK_EQ(p.rolls(1).size(), std::size_t(2));
+}
+
 TF_TEST(loot_group_need_beats_greed_and_greed_beats_nothing) {  // R20-R23, case 11
     Party p(LootMethod::LOOT_NEED_GREED);
     const auto corpse = p.kill();
@@ -385,6 +413,41 @@ TF_TEST(loot_group_quest_items_are_for_whoever_has_the_quest) {
 }
 
 // ---------------------------------------------------------------- rolls ---
+
+TF_TEST(loot_group_free_does_not_give_the_quest_item_to_who_has_no_quest) {  // R27b
+    struct OnlyOne final : IQuests {
+        ObjectGuid who;
+        bool is_quest_complete(const Player&, std::uint32_t) const override { return false; }
+        bool has_quest(const Player& player, std::uint32_t quest) const override { return quest == 77 && player.guid() == who; }
+    };
+    Party p(LootMethod::LOOT_FREE);
+    auto quests = std::make_shared<OnlyOne>();
+    quests->who = p.guid(0);
+    p.f.tw.world().services().provide<IQuests>(quests);
+    const auto corpse = p.kill();
+    const auto window = p.open(1, corpse);
+    TF_CHECK(!sees(window, 950));
+    p.client(1).send(Opcode::CMSG_AUTOLOOT_ALL, [&](ByteBuffer& b) { b.write_u32(window.loot_id); });
+    p.f.tw.tick();
+    TF_CHECK_EQ(p.in_bags(1, kSword), 1u);
+    TF_CHECK_EQ(p.in_bags(1, 950), 0u);
+    TF_CHECK(!p.f.service().is_lootable_by(corpse, p.player(1)));
+    TF_CHECK(sees(p.open(0, corpse), 950));
+    TF_CHECK(p.take(0, window.loot_id, 3) == LootResult::LOOT_OK);
+}
+
+TF_TEST(loot_group_master_needs_the_window_open_and_a_whole_message) {
+    Party p(LootMethod::LOOT_MASTER);
+    p.social->master = p.guid(0);
+    const auto corpse = p.kill();
+    const auto loot_id = p.f.service().loot_of(corpse)->loot_id;
+    TF_CHECK(p.give(0, loot_id, 1, p.guid(1)) == LootResult::LOOT_NOT_OPEN);
+    p.open(0, corpse);
+    TF_CHECK(p.give(0, loot_id + 50, 1, p.guid(1)) == LootResult::LOOT_NOT_OPEN);
+    p.client(0).send(Opcode::CMSG_LOOT_MASTER_GIVE, [&](ByteBuffer& b) { b.write_u32(1); });
+    p.f.tw.tick();
+    TF_CHECK_EQ(p.in_all_bags(kSword), 0u);
+}
 
 TF_TEST(loot_group_roll_need_only_with_what_one_can_wear) {  // R22, case 10
     Party p(LootMethod::LOOT_NEED_GREED);
@@ -590,10 +653,30 @@ TF_TEST(loot_group_roll_keeps_the_corpse_until_it_ends) {  // R10
     p.f.tw.advance(seconds(20), milliseconds(500));
     TF_CHECK(p.f.cleared.empty());
     p.choose(1, roll, kNeed);
+    TF_CHECK(p.f.service().holds_corpse(corpse));
     p.f.tw.advance(seconds(45), milliseconds(500));
     TF_CHECK_EQ(p.in_bags(1, kSword), 1u);
+    TF_CHECK(p.f.cleared.empty());  // and there is time to take what nobody wanted
+    TF_CHECK(p.f.service().holds_corpse(corpse));
+    p.f.tw.advance(seconds(60), milliseconds(500));
     TF_CHECK_EQ(p.f.cleared.size(), std::size_t(1));
+    TF_CHECK(!p.f.service().holds_corpse(corpse));
     TF_CHECK(p.f.service().loot_of(corpse) == nullptr);
+}
+
+TF_TEST(loot_group_a_prize_that_waits_is_sent_when_the_corpse_expires) {
+    Party p(LootMethod::LOOT_NEED_GREED);
+    p.mail->works = false;
+    p.open(0, p.kill());
+    const auto roll = roll_of(p.rolls(0), kSword)->roll_id;
+    p.choose(2, roll, kNeed);
+    p.leave_world(2);
+    p.choose(0, roll, kGreed);
+    p.choose(1, roll, kGreed);
+    TF_CHECK_EQ(p.in_all_bags(kSword) + p.in_mail(kSword), 0u);
+    p.mail->works = true;
+    p.f.tw.advance(milliseconds(p.f.service().config().corpse_ms + 1'000), milliseconds(1'000));
+    TF_CHECK_EQ(p.in_mail(kSword, p.guid(2)), 1u);
 }
 
 // ---------------------------------------------------------------- money ---
@@ -642,6 +725,10 @@ TF_TEST(loot_group_nothing_is_lost_or_duplicated) {
                 }
             }
             for (const auto& [item, count] : fell) TF_CHECK_EQ(p.in_all_bags(item) + p.in_mail(item) + left[item], count);
+            std::uint64_t coins = 0;
+            for (const auto& [who, amount] : p.f.money->wallet) coins += amount;
+            const auto* loot = p.f.service().loot_of(corpse);
+            TF_CHECK(coins == (loot && !loot->money_taken ? 0u : 101u));
         };
         for (int step = 0; step < 40 && p.f.service().loot_of(corpse); ++step) {
             const int who = pick(size);

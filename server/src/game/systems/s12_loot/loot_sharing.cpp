@@ -52,10 +52,15 @@ void LootService::set_up_sharing(CorpseLoot& loot, const CreatureKilled& event) 
         if (member && is_near(loot, *member)) loot.eligible.push_back(guid);
     }
     if (loot.eligible.empty()) return;  // whoever comes first
-    loot.method = static_cast<LootMethod>(social->group_loot_method(loot.group_id));
+    if (social->group_members(loot.group_id).empty()) {  // it broke up during the fight: as any new group
+        loot.method = LootMethod::LOOT_NEED_GREED;
+        loot.threshold = static_cast<std::uint8_t>(ItemQuality::uncommon);
+    } else {
+        loot.method = static_cast<LootMethod>(social->group_loot_method(loot.group_id));
+        loot.threshold = social->group_loot_threshold(loot.group_id);
+    }
     if (!loot.shared()) return;
 
-    loot.threshold = social->group_loot_threshold(loot.group_id);
     loot.master = social->group_master_looter(loot.group_id);
     loot.turn = next_turn(loot.group_id, loot.eligible);
     if (loot.eligible.size() > 1) {  // alone, everything is its own
@@ -97,11 +102,11 @@ bool LootService::gives(const CorpseLoot& loot, const LootSlot& slot, const Play
 bool LootService::can_take(const CorpseLoot& loot, const LootSlot& slot, const Player& player) const {
     if (slot.state == LootSlotState::LOOT_SLOT_ASSIGNED) return slot.winner == player.guid();
     if (slot.state != LootSlotState::LOOT_SLOT_AVAILABLE || !has_rights(loot, player)) return false;
-    if (is_free_for_all(loot)) return true;
-    if (slot.quest != 0) {
+    if (slot.quest != 0) {  // in every mode (R27b)
         const auto* quests = world_.services().get<IQuests>();
         return quests && quests->has_quest(player, slot.quest);
     }
+    if (is_free_for_all(loot)) return true;
     return !slot.good && (loot.turn.empty() || loot.turn == player.guid());
 }
 
@@ -112,7 +117,7 @@ bool LootService::can_see(const CorpseLoot& loot, const LootSlot& slot, const Pl
 
 bool LootService::can_open(const CorpseLoot& loot, const Player& player) const {
     if (!has_rights(loot, player)) return false;
-    if (is_free_for_all(loot)) return true;
+    if (is_free_for_all(loot) && (loot.empty() || (loot.money > 0 && !loot.money_taken))) return true;
     if (loot.money > 0 && !loot.money_taken && (loot.turn.empty() || loot.turn == player.guid())) return true;
     return std::any_of(loot.slots.begin(), loot.slots.end(), [&](const LootSlot& slot) {
         const bool to_roll = slot.good && slot.state == LootSlotState::LOOT_SLOT_AVAILABLE && loot.method != LootMethod::LOOT_MASTER;
@@ -208,6 +213,12 @@ void LootService::resolve_roll(std::uint32_t roll_id) {
     CorpseLoot* loot = find_loot(roll.loot_id);
     if (!loot) return;  // finish() waits for the rolls: it cannot happen
     LootSlot& slot = loot->slots[roll.slot];
+    loot->was_rolled = true;  // time to take what nobody wanted
+    loot->expires_ms = std::max(loot->expires_ms, world_.now_ms() + config_.roll_ms);
+    std::string choices;  // of everybody, to look into a complaint
+    for (const auto& who : roll.participants) {
+        choices += (choices.empty() ? "" : " ") + std::to_string(who.guid.raw) + ":" + (who.choice ? name_of(*who.choice) : "none");
+    }
 
     std::vector<LootRoll::Participant*> best;
     for (const auto wanted : {LootRollChoice::LOOT_ROLL_NEED, LootRollChoice::LOOT_ROLL_GREED}) {
@@ -220,7 +231,7 @@ void LootService::resolve_roll(std::uint32_t roll_id) {
         slot.state = LootSlotState::LOOT_SLOT_AVAILABLE;
         slot.good = false;
         metrics().increment("rolls_total.passed");
-        log::info("loot.roll", {{"roll_id", roll_id}, {"loot_id", loot->loot_id}, {"entry", slot.item_id}, {"choices", "all_passed"}, {"winner_guid", 0}});
+        log::info("loot.roll", {{"roll_id", roll_id}, {"loot_id", loot->loot_id}, {"entry", slot.item_id}, {"choices", choices}, {"winner_guid", 0}});
         ByteBuffer b;
         b.write_u32(roll_id);
         send_to_all(world_, roll, {Opcode::SMSG_LOOT_ALL_PASSED, std::move(b)});
@@ -238,7 +249,7 @@ void LootService::resolve_roll(std::uint32_t roll_id) {
             who->number = static_cast<std::uint8_t>(rng.between(1, 100));
             top = std::max(top, who->number);
             send_to_all(world_, roll, roll_packet(roll_id, *who));
-            numbers += (numbers.empty() ? "" : " ") + std::to_string(who->guid.raw) + ":" + name_of(*who->choice) + ":" + std::to_string(who->number);
+            numbers += (numbers.empty() ? "" : " ") + std::to_string(who->guid.raw) + ":" + std::to_string(who->number);
         }
         std::erase_if(best, [top](const auto* who) { return who->number != top; });
     } while (best.size() > 1);
@@ -247,7 +258,7 @@ void LootService::resolve_roll(std::uint32_t roll_id) {
     slot.state = LootSlotState::LOOT_SLOT_ASSIGNED;
     slot.winner = winner.guid;
     metrics().increment(std::string("rolls_total.") + name_of(*winner.choice));
-    log::info("loot.roll", {{"roll_id", roll_id}, {"loot_id", loot->loot_id}, {"entry", slot.item_id}, {"choices", numbers}, {"winner_guid", winner.guid.raw}});
+    log::info("loot.roll", {{"roll_id", roll_id}, {"loot_id", loot->loot_id}, {"entry", slot.item_id}, {"choices", choices}, {"numbers", numbers}, {"winner_guid", winner.guid.raw}});
 
     const Player* here = world_.find_player(winner.guid);
     const auto* inventory = world_.services().get<IInventory>();
@@ -276,7 +287,7 @@ void LootService::deliver_prize(CorpseLoot& loot, std::uint8_t index) {
         letter.subject = "mail.loot_won";
         letter.items.push_back({prize.item_id, prize.count});
         if (!mail || !mail->send_system_mail(letter)) return;
-        log::info("loot.mailed_overflow", {{"character_guid", slot.winner.raw}, {"items", 1}, {"money", 0}});
+        log::info("loot.mailed_overflow", {{"loot_id", loot.loot_id}, {"character_guid", slot.winner.raw}, {"items", 1}, {"money", 0}});
     }
     item_gone(loot, index, slot.winner, "ROLL");
 }
@@ -294,6 +305,12 @@ void LootService::item_gone(CorpseLoot& loot, std::uint8_t index, ObjectGuid who
                              {"count", slot.count},
                              {"character_guid", who.raw},
                              {"mode", mode}});
+}
+
+// What was only for one is now for anybody: who is looking has to see it.
+void LootService::end_turn(CorpseLoot& loot) {
+    loot.turn = {};
+    if (!loot.empty()) refresh_viewers(loot);
 }
 
 void LootService::refresh_viewers(const CorpseLoot& loot) {
@@ -398,7 +415,7 @@ void LootService::update_sharing() {
     for (auto& [id, loot] : loots_) {
         if (!loot.shared()) continue;
         if (!loot.turn.empty() && !world_.find_player(loot.turn)) {
-            loot.turn = {};
+            end_turn(loot);
             changed.push_back(id);
         }
         if (loot.method == LootMethod::LOOT_MASTER && !master_is_here(loot)) {

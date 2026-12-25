@@ -47,6 +47,10 @@ bool CorpseLoot::empty() const {
                         [](const LootSlot& s) { return s.state != LootSlotState::LOOT_SLOT_TAKEN; });
 }
 
+bool CorpseLoot::rolling() const {
+    return std::any_of(slots.begin(), slots.end(), [](const LootSlot& s) { return s.state == LootSlotState::LOOT_SLOT_ROLLING; });
+}
+
 LootService::LootService(World& world, LootConfig config, LootTables tables)
     : world_(world), config_(std::move(config)), tables_(std::move(tables)), seed_base_(config_.random_seed) {
     if (seed_base_ == 0) seed_base_ = (static_cast<std::uint64_t>(std::random_device{}()) << 32) | std::random_device{}();
@@ -69,6 +73,11 @@ std::size_t LootService::pending_count(const Player& player) const {
     const auto* pending = player.get<PendingRewards>();
     if (!pending) return 0;
     return pending->items.size() + (pending->money > 0 ? 1 : 0);
+}
+
+bool LootService::holds_corpse(ObjectGuid corpse) const {
+    const CorpseLoot* loot = loot_of(corpse);
+    return loot && (loot->rolling() || (loot->was_rolled && world_.now_ms() < loot->expires_ms));
 }
 
 const CorpseLoot* LootService::loot_of(ObjectGuid corpse) const {
@@ -124,6 +133,7 @@ void LootService::on_creature_killed(const CreatureKilled& event) {
     const bool still_theirs = std::find(loot.group.begin(), loot.group.end(), event.tapped_by) != loot.group.end();
     loot.owner = still_theirs || loot.group.empty() ? event.tapped_by : loot.group.front();
     loot.created_ms = world_.now_ms();
+    loot.expires_ms = loot.created_ms + config_.corpse_ms;
 
     const Player* owner = world_.find_player(loot.owner);
     for (std::size_t i = 0; !owner && i < loot.group.size(); ++i) owner = world_.find_player(loot.group[i]);
@@ -285,7 +295,7 @@ LootResult LootService::check_window(Player& player, std::uint32_t loot_id, Corp
 void LootService::close_window(Player& player, CorpseLoot& loot, bool notify) {
     loot.viewers.erase(player.guid());
     if (auto* window = player.get<LootWindow>(); window && window->loot_id == loot.loot_id) window->loot_id = 0;
-    if (loot.turn == player.guid()) loot.turn = {};  // what it leaves is for anybody, like in WoW
+    if (loot.turn == player.guid()) end_turn(loot);  // what it leaves is for anybody, like in WoW
     if (notify) {
         ByteBuffer b;
         b.write_u32(loot.loot_id);
@@ -392,6 +402,7 @@ void LootService::finish(std::uint32_t loot_id, bool expired) {
     CorpseLoot loot = std::move(it->second);
     loots_.erase(it);
     loot_by_corpse_.erase(loot.corpse);
+    loot.turn = {};
     for (ObjectGuid viewer : std::set<ObjectGuid>(loot.viewers)) {
         if (Player* p = world_.find_player(viewer)) close_window(*p, loot, true);
     }
@@ -428,9 +439,7 @@ void LootService::update() {
     std::vector<std::uint32_t> expired;
     std::vector<std::uint32_t> changed;
     for (auto& [id, loot] : loots_) {
-        const bool rolling = std::any_of(loot.slots.begin(), loot.slots.end(),
-                                         [](const LootSlot& s) { return s.state == LootSlotState::LOOT_SLOT_ROLLING; });
-        if (now >= loot.created_ms + config_.corpse_ms && !rolling) {  // R10
+        if (now >= loot.expires_ms && !loot.rolling()) {  // R10
             expired.push_back(id);
             continue;
         }
