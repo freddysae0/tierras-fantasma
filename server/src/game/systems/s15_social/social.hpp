@@ -232,7 +232,7 @@ public:
 
 private:
     // --- social.cpp ---
-    void on_entered_world(Player& player);
+    void on_entered_world(Player& player, bool same_body);
     void on_leaving_world(Player& player);
     void send_result(const Player& player, SocialCommand command, SocialResult result, const std::string& name = {});
     // Finds a character by name: online now, or in the database (callback on

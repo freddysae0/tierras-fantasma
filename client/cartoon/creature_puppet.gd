@@ -5,6 +5,8 @@ extends CharacterPuppet
 ## animal is a few lines of data. Those with the body of a person are drawn as one.
 
 const CARDS_PATH := "res://data/creatures_cartoon.json"
+const BOSSES_PATH := "res://data/bosses_cartoon.json"
+const SHAPES := "res://cartoon/bosses/%s.gd"
 ## Something to draw while a creature has no card: a plain blob with eyes.
 const UNKNOWN := {"kind": "wisp", "fat": 9.0, "color": "b08fd0", "core": "e6d6f5", "high": 11.0, "plain": true}
 ## The server's sprite_key ("creature/boar") -> card. Names that differ go here.
@@ -16,9 +18,14 @@ const MOCK_ART := {1: "mob.boar", 2: "mob.wolf"}
 const ART_INDEX := "res://assets/creature_art.json"
 
 static var _cards := {}
+static var _bosses := {}
 static var _initial_art := {}
 
 var key := ""
+## The phase of its fight, if it is a boss: some change their shape with it.
+var phase := 0
+var _template_id := 0
+var _shape: BossShape  # only of those with a body of their own
 var _card := {}
 var _kind := ""
 var _color := Color.WHITE
@@ -38,6 +45,21 @@ static func card_for(art: String) -> Dictionary:
 	if art.contains("@") and card.has("variants"):
 		return card.merged(card["variants"].get(art.get_slice("@", 1), {}), true)
 	return card
+
+
+static func bosses() -> Dictionary:
+	if _bosses.is_empty():
+		_bosses = JSON.parse_string(FileAccess.get_file_as_string(BOSSES_PATH))["bosses"]
+	return _bosses
+
+
+## The card of a boss in a phase of its fight; empty for everybody else.
+static func boss_card(template_id: int, in_phase := 0) -> Dictionary:
+	var own: Dictionary = bosses().get(str(template_id), {})
+	if own.is_empty():
+		return {}
+	var card := card_for(own["like"]).merged(own, true) if own.has("like") else own
+	return card.merged(own.get("phases", {}).get(str(in_phase), {}), true)
 
 
 static func art_for(sprite_key: String) -> String:
@@ -60,22 +82,31 @@ static func initial_art(template_id: int) -> String:
 ## falls back to the template table.
 func setup_creature(template_id: int, sprite_key: String = "") -> void:
 	key = art_for(sprite_key) if sprite_key != "" else initial_art(template_id)
-	_card = card_for(key)
+	_template_id = template_id
+	_card = boss_card(template_id, phase)
+	if _card.is_empty():
+		_card = card_for(key)
 	provisional = _card.is_empty()
 	if provisional:
 		_card = UNKNOWN
 	_card = painted(_card)
 	_kind = _card["kind"]
 	size = _card.get("size", 1.0)
+	_shape = load(SHAPES % _card["shape"]).new() if _kind == "boss" else null
 	if _kind == "person":
 		setup(int(_card["race"]), _card["look"])
 		body_size *= size
 		return
-	_color = _card["color"]
-	_belly = _card.get("belly", _card["color"])
+	_color = _card.get("color", Color.WHITE)
+	_belly = _card.get("belly", _color)
 	_eyes = _card.get("eyes", Color.WHITE)
 	body_size = _measure() * size
 	settle()
+
+
+## Whether its look changes in another phase of its fight.
+static func changes_in(template_id: int) -> bool:
+	return bosses().get(str(template_id), {}).has("phases")
 
 
 ## Until we know what it is there is nothing to draw, not even a provisional figure.
@@ -106,8 +137,10 @@ func water_depth() -> int:
 
 ## Width and height, without what only sticks out a little.
 func _measure() -> Vector2:
-	var fat: float = _card["fat"]
+	var fat := _n("fat")
 	match _kind:
+		"boss":
+			return _shape.body(_card)
 		"quadruped":
 			return Vector2(_n("half") * 2.0 + _n("head") + _n("snout"), _n("leg") + fat * 1.5 + _n("neck") + _n("head") * 1.6 + 3.0)
 		"bird":
@@ -135,6 +168,9 @@ func face_area() -> Rect2:
 	var side := 0.0
 	match _kind:
 		"person": return super()
+		"boss":
+			var face: Vector3 = _shape.face(_card) * size
+			return Rect2(face.x - face.z / 2.0, -face.y - face.z / 2.0, face.z, face.z)
 		"quadruped":
 			side = _n("head") * 3.2 + 2.0
 			middle = _n("leg") + fat * 1.05 + _n("neck") + _n("head") * 0.35 - fat * 0.3
@@ -157,6 +193,7 @@ func face_area() -> Rect2:
 ## its side it would look as if it stood on its tail.
 func fall_turn() -> float:
 	match _kind:
+		"boss": return _shape.fall_turn()
 		"quadruped": return PI * (0.97 if absf(sin(_yaw)) > 0.5 else 0.47)
 		"crawler", "bird", "horror": return PI * 0.96
 		"serpent": return 0.0  # it just drops its head
@@ -186,6 +223,7 @@ func build(pen: PuppetPen) -> void:
 		"crawler": _crawler(pen)
 		"ghost": _ghost(pen)
 		"horror": _horror(pen)
+		"boss": _shape.draw(self, pen, _card)
 		_: _wisp(pen)
 
 

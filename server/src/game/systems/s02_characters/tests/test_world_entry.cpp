@@ -337,7 +337,7 @@ TF_TEST(s02_reconnect_in_time_gets_the_same_body_back) {
         tw.world().services().provide<ICombat>(combat);
         std::size_t leaving = 0, entered = 0;
         tw.world().events().subscribe<PlayerLeavingWorld>([&](const PlayerLeavingWorld&) { ++leaving; });
-        tw.world().events().subscribe<PlayerEnteredWorld>([&](const PlayerEnteredWorld& e) { entered += e.first_login ? 0 : 1; });
+        tw.world().events().subscribe<PlayerEnteredWorld>([&](const PlayerEnteredWorld& e) { entered += e.same_body ? 1 : 0; });
         auto [first, guid] = create_and_login(tw);
         Player* body = tw.world().find_player(ObjectGuid{guid});
         combat->fighting = true;

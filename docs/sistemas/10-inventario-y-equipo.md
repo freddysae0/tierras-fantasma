@@ -106,7 +106,7 @@ R19. Las casillas de recompra solo las escribe el sistema (venta a un PNJ) y se 
 R20. Un objeto bloqueado (en una ventana de comercio, en una escritura pendiente, en el correo que se está enviando) no se puede mover, dividir, equipar, usar, vender ni destruir.
 R21. Los movimientos dentro del mismo personaje se aplican en memoria, se encolan en orden en la cola de escritura del personaje y se guardan en una transacción como mucho 1 segundo después; al desconectarse se vacía la cola antes de liberar al personaje.
 R22. Si falla una escritura de la cola de un personaje, el servidor lo desconecta, descarta su estado en memoria y lo vuelve a cargar de la base de datos en el siguiente inicio de sesión.
-R23. Cada petición de inventario lleva `request_id`; una petición repetida recibe la misma respuesta y no se vuelve a aplicar.
+R23. Cada petición de inventario lleva `request_id`; una petición repetida recibe la misma respuesta y no se vuelve a aplicar. Al entrar en el mundo la cuenta empieza de cero.
 R24. Cada petición indica `item_guid` esperado en el origen; si no coincide con el que hay, se rechaza con `ITEM_NOT_FOUND`.
 R25. Todo rechazo envía `SMSG_INVENTORY_CHANGE_FAILURE` con el `request_id` y un código de error, y el inventario del cliente vuelve al estado del servidor.
 R26. Al entrar en el mundo, el servidor envía el inventario completo (`SMSG_INVENTORY_SNAPSHOT`); después, solo diferencias (`SMSG_INVENTORY_DELTA`).

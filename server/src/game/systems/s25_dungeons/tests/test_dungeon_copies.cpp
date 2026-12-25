@@ -50,6 +50,16 @@ TF_TEST(dungeon_is_offered_at_the_entrance_and_withdrawn_away_from_it) {
     TF_CHECK(gone && gone->payload.read_u32().value_or(9) == 0);
 }
 
+// Cut in combat and back in the same body (02, R43): the new client has not seen it.
+TF_TEST(dungeon_is_offered_again_to_who_comes_back_to_its_body) {
+    DungeonWorld w;
+    auto hero = w.hero();
+    hero.client.take_received();
+    w.tw.world().events().publish(PlayerEnteredWorld{w.player(hero).guid(), false, true});
+    w.tw.advance(seconds(1));
+    TF_CHECK_EQ(hero.client.count(Opcode::SMSG_DUNGEON_OFFER), std::size_t(1));
+}
+
 TF_TEST(dungeon_entrance_of_the_other_faction_is_not_offered) {
     DungeonWorld w;
     auto hero = w.hero(Faction::veil);

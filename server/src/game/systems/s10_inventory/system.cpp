@@ -90,6 +90,7 @@ public:
         world.events().subscribe<PlayerEnteredWorld>([this, &world](const PlayerEnteredWorld& e) {
             Player* player = world.find_player(e.player);
             if (!player) return;
+            player->get_or_add<InventoryState>().recent_replies.clear();  // the new client counts from 1
             if (e.first_login) give_starting_items(*player);
             world.send_to(*player, inventory_->full_packet(*player));
             // Stats may depend on the loaded gear.

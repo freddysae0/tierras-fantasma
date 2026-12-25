@@ -177,6 +177,16 @@ func _request_art() -> void:
 		put_art_on()
 
 
+## The phase of the fight against it (0: none): some bosses change with it.
+func set_phase(phase: int) -> void:
+	var creature := _preview as CreaturePuppet
+	if creature == null or creature.phase == phase:
+		return
+	creature.phase = phase
+	if CreaturePuppet.changes_in(fields["template_id"]):
+		_request_art()
+
+
 ## Whether the art has to be put on (or changed).
 func needs_art() -> bool:
 	return _needs_art
@@ -608,6 +618,7 @@ func portrait() -> Node2D:
 	var copy: Node2D
 	if _preview is CreaturePuppet:
 		copy = CreaturePuppet.new()
+		(copy as CreaturePuppet).phase = (_preview as CreaturePuppet).phase
 		(copy as CreaturePuppet).setup_creature(fields["template_id"], _sprite_key)
 	elif _preview is CharacterPuppet:
 		copy = CharacterPuppet.new()

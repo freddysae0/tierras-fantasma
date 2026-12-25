@@ -79,6 +79,8 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
 `boot` → lee los ajustes y los argumentos → abre el **login** (o entra solo con `--autologin`).
 
 ### Login
+- El fondo (`Harbour`) es San Borondón al anochecer: la ciudad amurallada, la rasgadura en el cielo y un barco que llega. Según la leyenda la isla era un ser vivo: bajo el agua hay un ojo que mira al ratón, se cierra mientras se escribe una contraseña y se abre de golpe si hay un error. El dibujo sale de `tools/art/gen_harbour.py`; el barco, el ojo y las luces se mueven aparte.
+- Las pantallas de antes del mundo ponen sus cosas en una hoja de 960 × 540 centrada (`MenuSheet`). Para verlas sin jugar: `res://dev/menus_review.tscn -- --mock --mute --shots=<carpeta>`.
 - Campos de cuenta y contraseña; casilla "Recordar cuenta" (guarda solo el nombre en `user://settings.cfg`).
 - Petición HTTPS al authserver (`POST /v1/logon`). Mientras espera: "Conectando…".
 - Botón "Crear cuenta": los mismos campos más "Repite la contraseña" (`POST /v1/register`).
@@ -88,21 +90,22 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
 - Enlace "Crear cuenta" (el registro con edad mínima y política de privacidad lo define la spec de cuentas).
 
 ### Lista de reinos
+- Cada reino es una tarjeta (`RealmCard`) con su puerto, a oscuras si está fuera de línea. El borde de oro marca el recomendado. Detrás, el puerto de la entrada, más oscuro.
 - Nombre, población (baja, media, alta, llena) y número de personajes del jugador en cada uno. Al principio solo hay uno, Brumaria; se recuerda el último elegido y se entra directo, como en WoW.
 - Si el pase al reino se pierde (`status 0`), el cliente lo pide otra vez, una sola. Nunca pasa de 3 pases por minuto, el límite del servidor: antes de pasarse, enseña "Demasiados intentos".
 
 ### Selección de personaje
-- Lista a la derecha (hasta 10), personaje elegido en el centro animado, con nombre, nivel, raza, clase y zona.
+- Lista a la derecha (hasta 10, `CharacterCard`), con la cara de cada uno; los borrados, en gris y con los ojos cerrados. Del elegido se ve el retrato (`PortraitView`) y, al lado, cómo se ve en el mundo. Su nombre, nivel, raza, clase y bando salen en el cartel, bajo el cielo del Sello o la noche del Velo: la rasgadura cruza la pantalla al cambiar de bando.
 - Botones: **Entrar al mundo**, **Crear personaje**, **Borrar personaje** (pide escribir `BORRAR`), **Cambiar de reino**, **Volver** (al login).
 - Doble clic o Intro entra con el seleccionado. Se recuerda el último personaje usado.
 - Si la lista no llega, el cliente la vuelve a pedir hasta tenerla, con 2,1 s entre peticiones: el servidor descarta sin avisar las que llegan a menos de 2 s de la última que atendió. Sin lista no se puede entrar.
 
 ### Creación de personaje
 - El fondo (`SplitSky`) está partido por una rasgadura: a la izquierda el cielo del Sello, a la derecha la noche del Velo, cada uno con su lema. El bando elegido le gana terreno al otro.
-- Cada raza es una ventana en arco con uno de los suyos asomado (`RaceCard`); la elegida se pone de oro. Su nombre y su historia salen en el cartel de arriba.
+- Cada raza es una ventana en arco con el retrato de uno de los suyos (`RaceCard`); la elegida se pone de oro. Su nombre y su historia salen en el cartel de arriba.
 - Clases: solo las permitidas para esa raza; las demás duermen, con el párpado cerrado (`ClassSlot`), con un tooltip que explica por qué no (de `razas.md`).
-- Aspecto con flechas (`LookPicker`; sin flechas si solo hay una opción): cuerpo, tono de piel, cara, peinado, color de pelo, barba. Botón **Aleatorio**.
-- El personaje gira sobre una isla, en el centro, y da un salto al cambiar de raza o de clase.
+- Aspecto con flechas (`LookPicker`; sin flechas si solo hay una opción): cuerpo, tono de piel, cara, peinado, color de pelo, barba. Todo cambia el retrato. Cada raza empieza con su aspecto más propio (`signature` en `data/portraits.json`). Botón **Aleatorio**.
+- En el centro, el retrato (`PortraitView`), que respira y parpadea. Al lado, cómo se ve en el mundo, con la ropa de su clase; da un salto al cambiar de raza o de clase.
 - Nombre: el cliente solo comprueba lo evidente (2 a 12 letras) para avisar antes; **el servidor decide** (único, filtro de palabras) y el cliente enseña su error tal cual.
 - Todo va en una hoja de 960 × 540 centrada; en una ventana mayor solo crece el fondo. Para verla sin jugar: `res://dev/create_review.tscn -- --mock --mute --shots=<carpeta>`.
 - Los botones grandes de color son `BigButton` (`ui/big_button.gd`); se usan solo para lo que importa en cada pantalla.
@@ -118,6 +121,7 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
 - **Entidades:** el servidor manda un bloque de **creación** cuando algo entra en el radio de visión, **actualizaciones** solo de los campos que cambian y un bloque de **destrucción** cuando sale. El cliente nunca inventa entidades. El dibujo de una criatura se pone cuando llega su plantilla; la figura provisional queda para las que no tienen arte.
 - **Personajes y criaturas en pantalla:**
   - **Marionetas (`client/cartoon/`):** personajes y criaturas se dibujan por código. La CPU solo escribe la lista de piezas de la pose (`PuppetPen`), y `puppet.gdshader` les da forma sobre una malla que comparten todas. Lo que no se ve en pantalla no se calcula, y quien anda se recalcula hasta 30 veces por segundo (12 si está quieto). `PuppetStage` reparte ese trabajo entre los núcleos y le pone un tope de 3 ms por fotograma: tu personaje y quien golpea van primero, y el resto se turna. Cada raza, clase y oficio está en `client/data/characters_cartoon.json`, y cada criatura en `creatures_cartoon.json`. Los objetos del mundo también son marionetas: `WorldObjectView.drawer_of` elige entre `SceneryPuppet` (naturaleza), `BuildingPuppet`, `LandmarkPuppet` (construcciones únicas), `PropPuppet` (muebles) y `DungeonPropPuppet`, cada una con sus fichas en `client/data/*_cartoon.json`. Todas las fichas se leen antes de preparar trozos en otros hilos (`WorldObjectView.prepare`). Para revisarlas, `client/dev/town_review.tscn` monta las ciudades del servidor (`TF_CITY=human,elf`) y saca capturas.
+  - **Jefes (`client/cartoon/bosses/`):** cada jefe tiene su dibujo, una clase que hereda de `BossShape`, y su ficha por `entry` en `client/data/bosses_cartoon.json`. Con `phases`, el dibujo cambia según la fase que manda `SMSG_ENCOUNTER`; si el combate se reinicia, vuelve al primero. Se revisan todos con `client/dev/boss_review.tscn`.
   - **Cámara inclinada (`WorldTilt`, `MouseCamera`):** la cámara aplasta el suelo (zoom vertical 0,8) y lo que está de pie se estira lo mismo para compensarlo. Lo alto se inclina según lo lejos que está del centro (parallax, en el shader). La cámara se asoma hacia el ratón, con un tope. Solo es dibujo: posiciones, colisiones y clics son los de siempre.
   - **Sombras y luces:** todas las sombras van en un `CanvasGroup` entre el suelo y las unidades, así donde se cruzan no se oscurecen más. `UnitLights` reparte 4 luces entre los hechizos, bastones y fuegos fatuos que más brillan. `SunVeil` da luz cálida arriba a la izquierda y oscurece un poco las esquinas.
   - **Andar:** las piernas dependen de los píxeles recorridos, no del tiempo, así los pies siguen al suelo andando, corriendo, nadando o persiguiendo. Lo que avanza cada criatura por ciclo es el `stride` de su ficha.
