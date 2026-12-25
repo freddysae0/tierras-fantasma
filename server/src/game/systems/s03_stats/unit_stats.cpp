@@ -79,10 +79,29 @@ std::uint32_t non_negative(std::int64_t v) { return static_cast<std::uint32_t>(s
 
 StatsState& UnitStatsService::mutable_state(const Entity& unit) const {
     // See the header: lazy regeneration needs to write on reads.
-    return const_cast<UnitStatsService*>(this)->state(const_cast<Entity&>(unit));
+    return const_cast<UnitStatsService*>(this)->synced(const_cast<Entity&>(unit));
 }
 
 StatsState& UnitStatsService::state(Entity& unit) {
+    auto& s = synced(unit);
+    list(unit, s);
+    return s;
+}
+
+void UnitStatsService::list(const Entity& unit, StatsState& s) {
+    if (s.listed || unit.guid().type() != GuidType::creature) return;  // players are always visited
+    s.listed = true;
+    active_.push_back(unit.guid());
+}
+
+bool UnitStatsService::at_rest(const StatsState& s) const {
+    if (s.was_in_combat || s.sitting) return false;
+    if (s.health == 0) return true;
+    if (s.health < s.max_health || s.secondary > 0) return false;
+    return power_info(s).decay_per_tick > 0 ? s.power <= 0 : s.power >= s.max_power;
+}
+
+StatsState& UnitStatsService::synced(Entity& unit) {
     auto& s = unit.get_or_add<StatsState>();
     if (!s.initialized) {
         if (auto* creature = dynamic_cast<Creature*>(&unit); creature && !s.creature) {
@@ -111,6 +130,7 @@ void UnitStatsService::initialize(Entity& unit, StatsState& s, std::string_view 
     apply_login_values(unit, s);
     s.initialized = true;
     s.send_now = true;
+    list(unit, s);
     metrics().increment("stats_recalc_total." + std::string(trigger));
 }
 
@@ -293,6 +313,14 @@ double UnitStatsService::mana_tick_amount(const Entity& unit, const StatsState& 
 void UnitStatsService::sync(Entity& unit, StatsState& s) {
     if (!s.initialized) return;
     const auto now = world_.now_ms();
+    // At rest every tick would do nothing: hours of them are skipped at once.
+    if (s.next_tick_ms <= now && at_rest(s)) {
+        const auto tick = data_.constants().regen_tick_ms;
+        s.next_tick_ms += ((now - s.next_tick_ms) / tick + 1) * tick;
+        s.last_continuous_ms = now;
+        s.was_in_combat = in_combat(unit, s);
+        return;
+    }
     while (s.next_tick_ms <= now) {
         advance_continuous(s, s.next_tick_ms);
         apply_tick(unit, s, s.next_tick_ms);
@@ -610,7 +638,19 @@ void UnitStatsService::update() {
         s.sent_secondary = s.secondary;
     };
     world_.for_each_player([&](Player& p) { visit(p); });
-    world_.for_each_creature([&](Creature& c) { visit(c); });
+    std::vector<ObjectGuid> visiting;
+    visiting.swap(active_);
+    metrics().increment("stats.creatures_visited", visiting.size());
+    for (const auto guid : visiting) {
+        Creature* creature = world_.find_creature(guid);
+        if (!creature) continue;
+        visit(*creature);
+        auto& s = *creature->get<StatsState>();
+        const bool told = s.ever_sent && s.health == s.sent_health && s.max_health == s.sent_max_health &&
+                          floor_u32(s.power) == s.sent_power && s.max_power == s.sent_max_power;
+        if (told && at_rest(s) && !in_combat(*creature, s)) s.listed = false;
+        else active_.push_back(guid);
+    }
 }
 
 void UnitStatsService::broadcast(const Entity& unit, const Packet& packet) {

@@ -36,18 +36,24 @@ GridVisibility::GridVisibility(World& world, VisibilitySettings settings)
 // ------------------------------------------------------------ queries ---
 
 Entity* GridVisibility::resolve(ObjectGuid guid) const {
+    if (externals_ > 0 && guid.type() != GuidType::player && guid.type() != GuidType::creature) {
+        auto it = tracked_.find(guid);
+        if (it != tracked_.end() && it->second.external) return it->second.external;
+    }
+    if (Entity* entity = world_.find_entity(guid)) return entity;
     auto it = tracked_.find(guid);
-    if (it != tracked_.end() && it->second.external) return it->second.external;
-    return world_.find_entity(guid);
+    return it == tracked_.end() ? nullptr : it->second.external;
 }
 
 std::vector<Player*> GridVisibility::players_near(const Position& position, float radius) {
     std::vector<Player*> out;
-    for (Entity* entity : entities_near(position, radius)) {
-        if (entity->guid().type() == GuidType::player) {
-            if (Player* player = world_.find_player(entity->guid())) out.push_back(player);
+    grid_.for_each_near(position, radius, [&](ObjectGuid guid) {  // without looking up the creatures: many ask, often
+        if (guid.type() != GuidType::player) return;
+        Player* player = world_.find_player(guid);
+        if (player && player->position.map_id == position.map_id && centre_distance(player->position, position) <= radius) {
+            out.push_back(player);
         }
-    }
+    });
     return out;
 }
 
@@ -115,6 +121,12 @@ bool GridVisibility::is_moving(const Entity& entity) const {
     return it != tracked_.end() && it->second.moving;
 }
 
+void GridVisibility::mark_moved(ObjectGuid guid, Tracked& tracked) {
+    if (tracked.queued) return;
+    tracked.queued = true;
+    moved_.push_back(guid);
+}
+
 void GridVisibility::set_position(Entity& entity, Tracked& tracked, const Position& to) {
     entity.position = to;
     const CellKey cell = grid_.key_of(to);
@@ -135,6 +147,7 @@ void GridVisibility::move_by_input(Player& player, const Position& to, bool movi
         tracked.dirty = tracked.dirty || moved || from.facing != to.facing;
         tracked.moving = moving;
         tracked.server_driven = false;
+        if (tracked.dirty || tracked.moving != tracked.sent_moving) mark_moved(player.guid(), tracked);
         set_position(player, tracked, to);
     }
     if (moved) world_.events().publish(EntityMoved{player.guid(), from, to});
@@ -157,6 +170,7 @@ void GridVisibility::carry(Player& player, float dx, float dy) {
         player.position = to;
     } else {
         it->second.dirty = true;
+        mark_moved(player.guid(), it->second);
         set_position(player, it->second, to);
     }
     player.get_or_add<MoveInputs>().carried = MoveInputs::Carried::now;
@@ -175,6 +189,7 @@ void GridVisibility::relocate(Entity& entity, const Position& to) {
         tracked.dirty = true;
         tracked.moving = true;
         tracked.server_driven = true;
+        mark_moved(entity.guid(), tracked);
     } else {
         entity.position = to;
     }
@@ -210,6 +225,11 @@ GridVisibility::Tracked& GridVisibility::start_tracking(Entity& entity, Entity* 
     auto [it, inserted] = tracked_.try_emplace(entity.guid());
     if (inserted) {
         it->second.external = external;
+        if (external) ++externals_;
+        // Each player looks around at its own moment: a crowd that came in
+        // together would make one tick out of five very long.
+        const auto turn = static_cast<std::int64_t>(entity.guid().counter() % 5);
+        it->second.look_in = settings_.update_interval * (5 - turn) / 5;
         it->second.cell = grid_.key_of(entity.position);
         grid_.insert(entity.guid(), it->second.cell);
     }
@@ -248,6 +268,7 @@ void GridVisibility::untrack(ObjectGuid guid) {
     auto it = tracked_.find(guid);
     if (it == tracked_.end()) return;
     Tracked gone = std::move(it->second);
+    if (gone.external) --externals_;
     tracked_.erase(it);
     grid_.remove(guid, gone.cell);
 
@@ -319,12 +340,14 @@ void GridVisibility::update_player(Player& player) {
     if (it == tracked_.end()) return;
     Tracked& state = it->second;  // stays valid: nothing is erased from tracked_ below
 
-    std::vector<ObjectGuid> candidates;
-    grid_.for_each_near(player.position, settings_.radius, [&](ObjectGuid guid) { candidates.push_back(guid); });
+    const std::vector<ObjectGuid> known(state.known.begin(), state.known.end());
+    std::vector<ObjectGuid> candidates;  // the ones it does not know yet
+    grid_.for_each_near(player.position, settings_.radius, [&](ObjectGuid guid) {
+        if (!state.known.contains(guid)) candidates.push_back(guid);
+    });
     for (const auto guid : candidates) {
         if (Entity* entity = resolve(guid)) evaluate(player, state, *entity);
     }
-    const std::vector<ObjectGuid> known(state.known.begin(), state.known.end());
     for (const auto guid : known) {
         Entity* entity = resolve(guid);
         if (!entity) {
@@ -352,31 +375,44 @@ void GridVisibility::refresh_around(Entity& entity) {
     if (Player* player = world_.find_player(entity.guid())) update_player(*player);
 }
 
-void GridVisibility::run_batch() {
+// A system forgot the event. It walks everything, so only when the numbers do
+// not match, and now and then just in case (one too many hides one too few).
+void GridVisibility::find_lost() {
     metrics().increment("visibility.batches");
+    constexpr std::uint32_t kFullCheckEvery = 40;  // batches: 10 s
+    const bool match = tracked_.size() == world_.player_count() + world_.creature_count() + externals_;
+    if (match && ++batches_ % kFullCheckEvery != 0) return;
 
-    // Entities in World that nobody announced (a system forgot the event):
-    // track them anyway, so nothing stays invisible.
+    // In World but not here: track them anyway, so nothing stays invisible.
     std::vector<ObjectGuid> missing;
     world_.for_each_player([&](Player& p) { if (!is_tracked(p.guid())) missing.push_back(p.guid()); });
     world_.for_each_creature([&](Creature& c) { if (!is_tracked(c.guid())) missing.push_back(c.guid()); });
     for (const auto guid : missing) {
         if (Entity* entity = world_.find_entity(guid)) track(*entity);
     }
-
-    // Entities that left World without an event: destroy them for everyone.
+    // Here but not in World any more: destroy them for everyone.
     std::vector<ObjectGuid> stale;
-    std::vector<ObjectGuid> players;
     for (const auto& [guid, tracked] : tracked_) {
-        if (!resolve(guid)) {
-            stale.push_back(guid);
-        } else if (guid.type() == GuidType::player) {
-            players.push_back(guid);
-        }
+        if (!resolve(guid)) stale.push_back(guid);
     }
     for (const auto guid : stale) untrack(guid);
+}
 
-    for (const auto guid : players) {
+// R16: every player, once per interval.
+void GridVisibility::look_around(std::chrono::milliseconds elapsed) {
+    std::vector<ObjectGuid> due;
+    world_.for_each_player([&](Player& player) {
+        auto it = tracked_.find(player.guid());
+        if (it == tracked_.end()) return;
+        auto& left = it->second.look_in;
+        left -= elapsed;
+        if (left.count() > 0) return;
+        left += settings_.update_interval;
+        if (left.count() <= 0) left = settings_.update_interval;
+        due.push_back(player.guid());
+    });
+    metrics().increment("visibility.player_updates", due.size());
+    for (const auto guid : due) {
         if (Player* player = world_.find_player(guid)) update_player(*player);
     }
 }
@@ -384,12 +420,21 @@ void GridVisibility::run_batch() {
 // ------------------------------------------------------------ the tick ---
 
 void GridVisibility::send_move_updates() {
-    for (auto& [guid, tracked] : tracked_) {
+    std::vector<ObjectGuid> now;
+    now.swap(moved_);
+    metrics().increment("movement.entities_checked", now.size());
+    std::vector<ObjectGuid> again;  // still walking: next tick it may have stopped
+    for (const auto guid : now) {
+        auto it = tracked_.find(guid);
+        if (it == tracked_.end() || !it->second.queued) continue;
+        Tracked& tracked = it->second;
+        tracked.queued = false;
         // Moved by the server last tick but not this one: it has stopped.
         if (tracked.server_driven && !tracked.dirty && tracked.moving) tracked.moving = false;
         const bool changed = tracked.dirty || tracked.moving != tracked.sent_moving;
         tracked.dirty = false;
         tracked.sent_moving = tracked.moving;
+        if (tracked.server_driven && tracked.moving) again.push_back(guid);
         if (!changed || tracked.watchers.empty()) continue;
         const Entity* entity = resolve(guid);
         if (!entity) continue;
@@ -406,6 +451,7 @@ void GridVisibility::send_move_updates() {
             if (Player* player = world_.find_player(watcher)) world_.send_to(*player, packet);
         }
     }
+    for (const auto guid : again) mark_moved(guid, tracked_.at(guid));
 }
 
 void GridVisibility::end_tick(std::chrono::milliseconds elapsed) {
@@ -414,8 +460,9 @@ void GridVisibility::end_tick(std::chrono::milliseconds elapsed) {
     since_batch_ += elapsed;
     if (since_batch_ >= settings_.update_interval) {
         since_batch_ = std::chrono::milliseconds{0};
-        run_batch();
+        find_lost();
     }
+    look_around(elapsed);
 }
 
 // ------------------------------------------------------------ packets ---
