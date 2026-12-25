@@ -1,8 +1,8 @@
 class_name GameWindow
 extends PanelContainer
-## Base of the movable in-game windows (Breach, character, options…): a title
-## bar you can drag, a close button, and the position remembered while the
-## game runs. A window is as big as its contents, up to the size of the
+## Base of the movable in-game windows (Breach, character, options…): a sheet
+## of vellum with a title bar you can drag, a seal that closes it, and the
+## position remembered while the game runs. A window is as big as its contents, up to the size of the
 ## screen: from there on, the contents scroll.
 
 ## Free space kept between a window and the edge of the screen.
@@ -29,7 +29,8 @@ func _init(window_title_key: String, min_size: Vector2) -> void:
 	title_key = window_title_key
 	custom_minimum_size = min_size
 	visible = false
-	add_theme_stylebox_override("panel", UiTheme.window_style())
+	theme = UiTheme.paper()
+	add_theme_stylebox_override("panel", UiTheme.paper_style())
 
 
 func _ready() -> void:
@@ -37,11 +38,11 @@ func _ready() -> void:
 	add_child(box)
 	var title := UiKit.label(title_key, "Title")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.modulate = UiTheme.color("gold")
+	UiKit.color_text(title, UiTheme.on_paper("title"))
 	UiTheme.style_title(title)
 	title.mouse_filter = Control.MOUSE_FILTER_PASS
 	_bar.add_child(title)
-	_bar.add_child(UiKit.dynamic_button("x", close))
+	_bar.add_child(SealButton.new(close))
 	_bar.gui_input.connect(_on_bar_input)
 	box.add_child(_bar)
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL

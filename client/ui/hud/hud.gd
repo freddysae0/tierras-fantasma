@@ -100,7 +100,8 @@ func _init() -> void:
 	# and window hung from it has to receive it.
 	child_entered_tree.connect(func(node: Node) -> void:
 		if node is Control or node is Window:
-			node.theme = node.get_tree().root.theme)
+			if node.theme == null:  # the windows bring theirs, of vellum
+				node.theme = node.get_tree().root.theme)
 
 
 func _ready() -> void:

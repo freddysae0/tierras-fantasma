@@ -67,7 +67,7 @@ func _rebuild() -> void:
 		text.text = "%s · %s" % [m["name"], tr("GROUP_LEVEL").format({"level": m["level"]})] if m["online"] == 1 else "%s · %s" % [m["name"], tr("GROUP_OFFLINE")]
 		if social.is_leader(m["guid"]):
 			text.text += " · " + tr("GROUP_LEADER")
-			text.modulate = UiTheme.color("gold")
+			UiKit.color_text(text, UiTheme.on_paper("gold"))
 		row.add_child(text)
 		if social.is_leader() and m["guid"] != social.my_guid:
 			if m["online"] == 1:

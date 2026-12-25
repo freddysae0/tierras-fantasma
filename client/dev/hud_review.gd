@@ -2,6 +2,7 @@ extends Node
 ## Pictures of the interface in the moments that are hard to reach by playing:
 ## calm, in a fight, hurt, dead and with the bell ringing. It uses the simulated
 ## server and leaves: res://dev/hud_review.tscn -- --mock --mute --shots=folder
+## With "windows" at the end, only the windows.
 
 const MockServer := preload("res://dev/mock_server.gd")
 const WORLD := "res://screens/world/world_screen.tscn"
@@ -31,8 +32,13 @@ func _ready() -> void:
 	_hud = _screen.hud
 	while _hud.loading.active or not _screen.view.chunk_built_at(_screen.player.position):
 		await get_tree().process_frame
-	await _seconds(6.0)  # the sign with the name of the zone goes away
 	_hud.extras.hint_panel.modulate.a = 0.0
+	if "windows" in OS.get_cmdline_user_args():
+		await _seconds(1.0)
+		await _windows()
+		get_tree().quit()
+		return
+	await _seconds(6.0)  # the sign with the name of the zone goes away
 	await _calm()
 	await _fight()
 	await _hurt()
@@ -120,7 +126,9 @@ func _windows() -> void:
 	_close_windows()
 	_receive(Opcodes.SMSG_DUNGEON_OFFER, {"dungeon_id": 1, "name": "Cripta de la Marea", "description": "Bajo la abadía hay una cripta que el mar llena cada noche.",
 		"min_level": 8, "max_level": 12, "players_inside": 0, "bosses_killed": 0, "bosses_total": 2})
-	for window: Control in [extras.dungeon_window, extras.talents_window, extras.group_window, extras.friends_window, extras.professions_window, extras.achievements_window]:
+	Game.world.send_fields(Opcodes.CMSG_GROUP_ACCEPT, {})
+	for window: Control in [_hud.battle_window, _hud.character_window, _hud.options_window, _hud.spellbook_window, _hud.quest_log_window,
+			_hud.help_window, _hud.map_window, extras.dungeon_window, extras.talents_window, extras.group_window, extras.friends_window, extras.professions_window, extras.achievements_window]:
 		_close_windows()
 		window.open()
 		await _seconds(0.5)

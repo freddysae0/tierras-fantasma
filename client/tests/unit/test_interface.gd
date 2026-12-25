@@ -54,7 +54,7 @@ func test_the_hud_and_its_windows_use_the_game_theme() -> void:
 			fail_test("%s does not have the font of the game" % node.get_path())
 			return
 	assert_gt(checked, 50)
-	assert_eq(hud.options_window.get_theme_stylebox("panel").border_color, UiTheme.color("panel_border"))
+	assert_eq(hud.options_window.get_theme_stylebox("panel").border_color, UiTheme.color("ink"))
 	for node in Game.debug_overlay.find_children("*", "Label", true, false):
 		assert_eq(node.get_theme_font("font"), theme.default_font, "F3")
 

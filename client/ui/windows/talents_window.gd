@@ -81,7 +81,7 @@ func _rebuild() -> void:
 		at_level.text = str((row + 1) * LEVELS_PER_ROW)
 		at_level.custom_minimum_size.x = 22
 		at_level.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		at_level.modulate = UiTheme.color("gold" if row < unlocked else "text_disabled")
+		UiKit.color_text(at_level, UiTheme.on_paper("gold" if row < unlocked else "text_disabled"))
 		line.add_child(at_level)
 		for column in (rows[row] as Array).size():
 			line.add_child(_option(int(rows[row][column]), row, column, row < unlocked))
