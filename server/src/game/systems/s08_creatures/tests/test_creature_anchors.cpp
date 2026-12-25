@@ -139,8 +139,13 @@ TF_TEST(creatures_services_of_every_city_town_hamlet_and_camp_are_at_their_marks
             expect(place.key, "guard_2", NpcFlag::guard);
         }
     }
-    // And no wolf walks about a square.
+    // No wolf walks about a square. Only the sites of the wild have creatures
+    // inside: the camp of the bandits is the camp of the bandits.
     for (const auto& point : points) {
-        if (creatures.info(point.entry)->npc_flags == 0) TF_CHECK(!terrain.place_at(0, point.position.x, point.position.y, 2.0f));
+        if (creatures.info(point.entry)->npc_flags != 0) continue;
+        const auto place = terrain.place_at(0, point.position.x, point.position.y, 2.0f);
+        const bool allowed = !place || place->kind == PoiKind::landmark;
+        if (!allowed) std::cout << "    creature " << point.entry << " inside " << place->key << "\n";
+        TF_CHECK(allowed);
     }
 }

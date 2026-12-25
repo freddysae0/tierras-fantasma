@@ -447,12 +447,22 @@ std::vector<SpawnPoint> CreaturesService::generate_spawn_points() const {
     for (const auto& rule : data_.rules()) {
         std::uint32_t total_weight = 0;
         for (const auto& e : rule.entries) total_weight += e.weight;
-        // Wild creatures stay out of towns, unless the rule is about that place.
-        const bool wild = terrain && rule.anchor.place.empty() && rule.anchor.mark.empty();
+        // Wild creatures stay out of places. The exceptions are the marks and the
+        // place the rule is about, but the village where players start is never one.
+        std::string own_place;
+        if (terrain && !rule.anchor.place.empty()) {
+            const auto place = terrain->place(rule.anchor.place);
+            if (place && place->kind != PoiKind::start_location) own_place = place->key;
+        }
+        auto inside_other_place = [&](const Position& at) {
+            if (!terrain || !rule.anchor.mark.empty()) return false;
+            const auto place = terrain->place_at(at.map_id, at.x, at.y, settings_.place_clearance);
+            return place && place->key != own_place;
+        };
         const bool by_zone = rule.anchor.zone != 0;
         auto fits = [&](const Position& at, const Anchor& anchor) {
             if (!clear_of_graveyards(at)) return false;
-            if (wild && terrain->place_at(at.map_id, at.x, at.y, settings_.place_clearance)) return false;
+            if (inside_other_place(at)) return false;
             return anchor.region_id == 0 || terrain->at(at.map_id, at.x, at.y).region_id == anchor.region_id;
         };
         for (const auto& anchor : resolve_anchors(rule.anchor, terrain, settings_.world_map, missing)) {
