@@ -43,6 +43,9 @@ public:
     // True while the server moves the player along a post-house route (casas de
     // postas): 21 should ignore its movement input until SMSG_TELEPORT arrives.
     virtual bool is_traveling(const Player& /*player*/) const { return false; }
+    // Starts the journey home (the pilgrim's badge, also when used as an item).
+    // The answer reaches the player in SMSG_HEARTHSTONE_RESULT.
+    virtual void use_hearthstone(Player& /*player*/) {}
 };
 
 }  // namespace tf

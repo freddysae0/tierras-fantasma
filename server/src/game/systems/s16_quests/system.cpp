@@ -34,12 +34,13 @@ public:
             return false;
         }
 
+        // quests.json + quests/*.json (each zone, its file), and the texts too.
         // Quests.TemplatesFile lets the tests load their own fixture.
         const auto templates_file = world.config().get_string("Quests.TemplatesFile", "s16_quests/quests.json");
         const auto texts_file = world.config().get_string("Quests.TextsFile", "s16_quests/texts.es-ES.json");
         QuestCatalog catalog;
-        auto quests_json = world.content().load(templates_file);
-        auto texts_json = world.content().load(texts_file);
+        auto quests_json = world.content().load_merged(templates_file);
+        auto texts_json = world.content().load_merged(texts_file);
         static const std::vector<FieldRule> rules = {
             {"id", FieldType::unsigned_integer},
             {"starter_npc", FieldType::unsigned_integer},

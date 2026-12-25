@@ -1,0 +1,9 @@
+{
+  "quests": {
+    "9002": {
+      "title": "De una zona",
+      "details": "Caza un lobo.",
+      "objectives": "Caza 1 lobo."
+    }
+  }
+}

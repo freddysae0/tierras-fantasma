@@ -96,6 +96,7 @@ R23. En las regiones cuya Brecha controla el Sello, las reglas de aparición apl
 R24. El coste de la IA está acotado: como mucho una comprobación de radio de agresión cada 250 ms por criatura y un presupuesto de 2 ms de búsquedas de ruta por tic y mapa; lo que no cabe espera al tic siguiente.
 R25. Las criaturas de trozos sin jugadores en su radio de visión no ejecutan IA (están dormidas) salvo las que están en combate o evadiendo.
 R26. Los textos de criaturas y PNJ (nombres, saludos, gritos de jefe) viven en tablas de textos, no en el código.
+R27. **Sigilo.** Una criatura solo nota a un jugador en `STEALTH` si lo tiene delante (en el cuarto de círculo hacia el que mira) a `3 + 0,5 × (nivel de la criatura − nivel del jugador)` casillas o menos, siempre entre 1 y 6. Por los lados y por detrás, a 0,5: casi rozándola. A quien está en `INVISIBILITY` no lo nota nunca. Fuera de eso valen las reglas de siempre (radio de agresión, línea de visión, criaturas grises). Se ajusta en `s08_creatures.conf.dist` (`Creatures.Stealth*`).
 
 ## Datos
 
@@ -235,6 +236,7 @@ Las ventanas de cada oficio usan los opcodes de su sistema: vendedor y reparaci�
 Código en `server/src/game/systems/s08_creatures/`, datos en `server/data/s08_creatures/`, documento ODD en `odd/tasks/sistema-08-criaturas.md`.
 
 - **Criaturas de las zonas del 1 al 60** en `creature_templates/zonas.json` (ids 2000 + 20 × orden de la zona, ver `tools/content/zones.py`): 7 por zona de nivel (5 normales, una élite y una rara con nombre) y 6 por zona inicial, con el campo `spells` del contrato de `odd/tasks/juego-completo.md`. Los puestos +17 y +18 de cada zona son sus mercaderes (equipo y provisiones). Dónde y cuántas, en `zone_spawns.json`.
+- **Animales de las capitales:** ratas, cuervos, liebres y cabras (13, 14, 15 y 2520), en las filas de `zone_spawns.json` de las zonas 11-18. Son `CRITTER`: huyen, no dan experiencia ni botín. Faltan dibujos de gato, gallina y perro doméstico.
 - **Varios archivos por tabla:** el servidor junta cada JSON con los de la carpeta que se llama igual (`creature_templates.json` + `creature_templates/*.json`). Vale para criaturas, objetos y sus textos, vendedores, recetas, nodos y textos de hechizos.
 - **Datos en JSON**, no en tablas `world`: `creature_templates.json`, `creature_ranks.json`, `creature_damage.json` (daño por nivel, interpolado), `gossip_menus.json` (+ textos en `gossip_texts.es-ES.json`) y `creature_spawns.json`. La salud, el maná y la armadura por nivel y rango los calcula el 03 (`IUnitStats::init_creature`); aquí solo el daño, la experiencia por rango y la reaparición.
 - **Referencias que se validan al arrancar (R1):** el `trainer_id` contra `s06_spells/trainers.json` y el `gossip_menu_id` contra los menús propios. Las demás (vendedor, botín, oficios) las comprueba por ahora un test con los datos reales (`server/tests/test_content_references.cpp`), no el arranque.

@@ -476,6 +476,30 @@ std::uint64_t Inventory::equipped_item_guid(const Player& player, std::uint8_t s
     return stack ? stack->guid : 0;
 }
 
+std::uint64_t Inventory::stored_item_guid(const Player& player, std::uint8_t container, std::uint8_t slot) const {
+    const Slots& slots = slots_of(player);
+    const auto storage = storage_slots(slots);
+    const SlotKey key{container, slot};
+    if (std::find(storage.begin(), storage.end(), key) == storage.end()) return 0;
+    const ItemStack* stack = find(slots, key);
+    return stack ? stack->guid : 0;
+}
+
+bool Inventory::take_one(Player& player, std::uint64_t item_guid) {
+    if (item_guid == 0) return false;
+    Slots next = slots_of(player);
+    for (SlotKey key : storage_slots(next)) {
+        auto it = next.find(key);
+        if (it == next.end() || it->second.guid != item_guid) continue;
+        const std::uint32_t item_id = it->second.item_id;
+        if (--it->second.count == 0) next.erase(it);
+        world_.send_to(player, commit(player, std::move(next), 0).update);
+        world_.events().publish(ItemRemoved{player.guid(), item_id, 1});
+        return true;
+    }
+    return false;
+}
+
 float Inventory::average_item_level(const Player& player) const {
     const Slots& slots = slots_of(player);
     std::uint32_t total = 0;

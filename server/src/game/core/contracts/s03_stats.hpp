@@ -132,6 +132,7 @@ public:
     // unit (moving, casting, attacking, being hit) should stand it up.
     virtual bool is_sitting(const Entity& /*unit*/) const { return false; }
     virtual void stand_up(Entity& /*unit*/) {}
+    virtual void sit_down(Entity& /*unit*/) {}  // 06: eating and drinking
 
     // --- Added by system 05 (default: the base values of UnitCombatChances) ---
     virtual UnitCombatChances combat_chances(const Entity& /*unit*/) const { return {}; }

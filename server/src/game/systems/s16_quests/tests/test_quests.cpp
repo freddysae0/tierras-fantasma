@@ -43,6 +43,19 @@ TF_TEST(s16_templates_invalid_ones_are_disabled) {  // R5, case 21-like
     TF_CHECK_EQ(catalog.find(9001)->title, std::string("Lobos de prueba"));
 }
 
+// Each zone writes its quests in its own file: quests.json + quests/*.json, texts too.
+TF_TEST(s16_templates_join_the_files_of_their_folder) {
+    QuestWorld qw("Quests.TemplatesFile = s16_quests/fixtures/split_quests.json\n"
+                  "Quests.TextsFile = s16_quests/fixtures/split_texts.json\n", /*real_content=*/true);
+    TF_CHECK(qw.tw.installed_ok());
+    const auto& catalog = qw.quests().catalog();
+    for (const auto& [id, title] : {std::pair{9001u, "De la base"}, std::pair{9002u, "De una zona"}}) {
+        const auto* quest = catalog.find(id);
+        TF_CHECK(quest != nullptr && quest->enabled);
+        if (quest) TF_CHECK_EQ(quest->title, std::string(title));
+    }
+}
+
 TF_TEST(s16_templates_real_content_loads_and_is_valid) {  // S10
     QuestWorld qw("", /*real_content=*/true);
     TF_CHECK(qw.tw.installed_ok());

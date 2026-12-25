@@ -38,10 +38,10 @@ enum class EffectType : std::uint8_t {
     charge,          // moves the caster next to the target
     leap,            // moves the caster forward `base_points` tiles
     resurrect,       // base points = % of health
-    summon,          // v0.2
+    summon,          // v0.2: validate() refuses it
     learn_spell,
     trigger_spell,
-    script,          // named hook; not used in v0.1
+    script,          // named hook; validate() refuses it
 };
 
 enum class AuraType : std::uint8_t {
@@ -83,6 +83,8 @@ enum Attribute : std::uint32_t {
     attr_negative = 1u << 9,
     attr_breaks_stealth = 1u << 10,
     attr_physical = 1u << 11,  // a "physical ability": silence does not block it
+    attr_item = 1u << 12,      // what an item does (09): it never crits nor sets off CAST procs
+    attr_sitting = 1u << 13,   // eating and drinking: sits the caster down, and the aura ends on standing up
 };
 
 // spell_template.interrupt_flags (what cancels the cast)

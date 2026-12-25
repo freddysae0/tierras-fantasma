@@ -163,7 +163,7 @@ func acknowledge(ack_sequence: int, server_position: Vector2, server_speed: floa
 		if pending[0][0] == ack_sequence:
 			factor = pending[0][3]
 		_forget_pending(1)
-	if server_speed > 0.0 and factor > 0.0:
+	if server_speed >= 0.0 and factor > 0.0:  # 0: rooted
 		speed = server_speed / factor
 	_start_from(server_position)
 

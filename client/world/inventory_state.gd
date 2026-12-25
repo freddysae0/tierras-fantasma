@@ -43,6 +43,11 @@ func _init(world_connection: Transport) -> void:
 	_dispatcher.register(Opcodes.SMSG_INVENTORY_ERROR, func(f: Dictionary) -> void:
 		failed.emit(Opcodes.InventoryError.find_key(f["error"]))
 		changed.emit())  # nothing changed: redraw the server's state
+	_dispatcher.register(Opcodes.SMSG_USE_ITEM_RESULT, func(f: Dictionary) -> void:
+		if f["result"] == Opcodes.UseItemResult.USE_ITEM_CAST_FAILED:
+			failed.emit(Opcodes.SpellFailReason.find_key(f["reason"]))
+		elif f["result"] != Opcodes.UseItemResult.USE_ITEM_OK:
+			failed.emit(Opcodes.UseItemResult.find_key(f["result"])))
 	_dispatcher.register(Opcodes.SMSG_ITEM_QUERY_RESPONSE, _on_template)
 	_dispatcher.register(Opcodes.SMSG_ITEM_INSTANCE_DATA, func(f: Dictionary) -> void:
 		instances[f["item_guid"]] = f
@@ -115,7 +120,8 @@ func split(src: Vector2i, dst: Vector2i, count: int) -> void:
 		"src_item_guid": item["item_guid"], "dst_container": dst.x, "dst_slot": dst.y, "count": count})
 
 
-## Right click (as in WoW): equip what can be equipped; take off what is equipped.
+## Right click (as in WoW): equip what can be equipped, take off what is equipped
+## and use the rest (the server says if it can be used).
 func use_slot(at: Vector2i) -> void:
 	var item := item_at(at.x, at.y)
 	if item.is_empty():
@@ -125,6 +131,9 @@ func use_slot(at: Vector2i) -> void:
 		world.send_fields(Opcodes.CMSG_AUTOSTORE_ITEM, fields)
 	elif int(template(item["item_id"]).get("inventory_type", 0)) > 0:
 		world.send_fields(Opcodes.CMSG_EQUIP_ITEM, fields)
+	elif not template(item["item_id"]).is_empty():
+		world.send_fields(Opcodes.CMSG_USE_ITEM, {"request_id": fields["request_id"], "container": at.x, "slot": at.y,
+			"item_guid": item["item_guid"], "target_guid": 0, "confirm_bind": 0})
 
 
 func destroy(at: Vector2i, confirm: bool) -> void:

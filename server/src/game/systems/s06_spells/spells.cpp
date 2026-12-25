@@ -30,6 +30,7 @@ bool immune_to_harm(const Entity& unit) {
            });
 }
 
+constexpr double kPhysicalCrit = 2.0, kSpellCrit = 1.5;  // 05, R7
 constexpr std::uint8_t kHunter = 3;  // its abilities use the ranged attack power
 
 bool is_player(const Entity& e) { return e.guid().type() == GuidType::player; }
@@ -116,15 +117,28 @@ std::uint32_t Spells::random_upto(std::int32_t sides) {
     return std::uniform_int_distribution<std::uint32_t>(0, static_cast<std::uint32_t>(sides))(rng_);
 }
 
-std::uint32_t Spells::deal_damage(Entity& attacker, Entity& victim, std::uint32_t amount, DamageSchool school, std::uint32_t spell_id) {
+std::uint32_t Spells::deal_damage(Entity& attacker, Entity& victim, std::uint32_t amount, DamageSchool school, std::uint32_t spell_id,
+                                  bool critical) {
     if (amount == 0) return 0;
-    if (auto* combat = world_.services().get<ICombat>()) return combat->deal_damage(attacker, victim, amount, school, spell_id);
+    if (auto* combat = world_.services().get<ICombat>()) return combat->deal_damage(attacker, victim, amount, school, spell_id, critical);
     // Without 05 (tests, tools): shields here, then health directly.
     amount = absorb_damage(victim, amount, school);
     std::uint32_t applied = amount;
     if (auto* stats = world_.services().get<IUnitStats>()) applied = static_cast<std::uint32_t>(-stats->modify_health(victim, -static_cast<std::int32_t>(amount)));
-    world_.events().publish(DamageDealt{attacker.guid(), victim.guid(), applied, school, spell_id, false});
+    world_.events().publish(DamageDealt{attacker.guid(), victim.guid(), applied, school, spell_id, critical});
     return applied;
+}
+
+// Creatures and items never do; ticks do not come through here.
+double Spells::crit_multiplier(const Entity& caster, const SpellTemplate& spell, bool physical) {
+    const auto* player = dynamic_cast<const Player*>(&caster);
+    const auto* stats = world_.services().get<IUnitStats>();
+    if (!player || !stats || spell.has(attr_item)) return 1.0;
+    const auto d = stats->derived(caster);
+    const float chance = !physical ? d.crit_spell : player->class_id == kHunter ? d.crit_ranged : d.crit_melee;
+    if (chance <= 0.0f || std::uniform_real_distribution<float>(0.0f, 100.0f)(rng_) >= chance) return 1.0;
+    metrics().increment("spell_crit_total");
+    return physical ? kPhysicalCrit : kSpellCrit;
 }
 
 std::uint32_t Spells::heal(Entity& healer, Entity& target, std::uint32_t amount, std::uint32_t spell_id) {
@@ -304,12 +318,14 @@ std::optional<SpellFailReason> Spells::player_cast(Player& player, std::uint32_t
     return start_cast(player, *spell, target, point, cast_id);
 }
 
-bool Spells::cast(Entity& caster, std::uint32_t spell_id, ObjectGuid target) {
+bool Spells::cast(Entity& caster, std::uint32_t spell_id, ObjectGuid target) { return !try_cast(caster, spell_id, target); }
+
+std::optional<SpellFailReason> Spells::try_cast(Entity& caster, std::uint32_t spell_id, ObjectGuid target) {
     const SpellTemplate* spell = book_.find(spell_id);
-    if (!spell) return false;
+    if (!spell) return SpellFailReason::SPELL_FAILED_NOT_KNOWN;
     Position point = caster.position;
     if (Entity* t = world_.find_entity(target)) point = t->position;
-    return start_cast(caster, *spell, target, point, 0) == std::nullopt;
+    return start_cast(caster, *spell, target, point, 0);
 }
 
 std::optional<SpellFailReason> Spells::start_cast(Entity& caster, const SpellTemplate& spell, ObjectGuid target_guid, Position point, std::uint32_t cast_id) {
@@ -481,6 +497,10 @@ void Spells::execute(Entity& caster, const SpellTemplate& spell, Entity* target,
         for (ObjectGuid guid : aura_targets) provoke(caster, guid);  // also if the aura did not stick
     }
 
+    if (spell.has(attr_sitting)) {  // after SpellCast, which stands the caster up (03)
+        if (auto* stats = world_.services().get<IUnitStats>()) stats->sit_down(caster);
+    }
+
     // Acting breaks the caster's auras that end on casting (stealth, invisibility).
     if (!triggered) {
         remove_auras_if(caster, [&](const Aura& a) {
@@ -498,7 +518,7 @@ void Spells::execute(Entity& caster, const SpellTemplate& spell, Entity* target,
         send_to_viewers(caster, {Opcode::SMSG_SPELL_GO, std::move(b)}, true);
     }
     // After its effects: what the spell sets off helps the next one, not itself.
-    if (!triggered) run_procs(caster, ProcEvent::cast, spell.spell_id, target_guid.empty() ? nullptr : world_.find_entity(target_guid));
+    if (!triggered && !spell.has(attr_item)) run_procs(caster, ProcEvent::cast, spell.spell_id, target_guid.empty() ? nullptr : world_.find_entity(target_guid));
 }
 
 // A hostile spell is an attack even if it does no damage (roots, interrupts...):
@@ -602,12 +622,14 @@ void Spells::apply_effect(Entity& caster, const SpellTemplate& spell, const Spel
                 amount = amount * (100 + aura_modifier(target, AuraModifier::damage_taken_pct)) / 100.0;
             }
             const DamageSchool school = effect.type == EffectType::weapon_damage ? DamageSchool::physical : spell.school;
-            if (amount > 0) deal_damage(caster, target, static_cast<std::uint32_t>(std::lround(amount)), school, spell.spell_id);
+            const double crit = amount > 0 ? crit_multiplier(caster, spell, school == DamageSchool::physical) : 1.0;
+            if (amount > 0) deal_damage(caster, target, static_cast<std::uint32_t>(std::lround(amount * crit)), school, spell.spell_id, crit > 1.0);
             break;
         }
         case EffectType::heal: {
             double amount = effect_value(caster, spell, effect, target);
             amount = amount * (100 + aura_modifier(caster, AuraModifier::healing_done_pct)) / 100.0;
+            if (amount > 0) amount *= crit_multiplier(caster, spell, false);
             if (amount > 0) heal(caster, target, static_cast<std::uint32_t>(std::lround(amount)), spell.spell_id);
             break;
         }
@@ -678,7 +700,7 @@ void Spells::apply_effect(Entity& caster, const SpellTemplate& spell, const Spel
             if (const SpellTemplate* triggered = book_.find(effect.trigger_spell_id)) execute(caster, *triggered, &target, target.position, 0, true);
             break;
         case EffectType::apply_aura:  // handled in execute()
-        case EffectType::summon:      // v0.2 (pets)
+        case EffectType::summon:      // v0.2 (pets): validate() refuses it, like script
         case EffectType::script:
         case EffectType::none: break;
     }

@@ -110,6 +110,7 @@ public:
     void init_creature(Creature& creature, std::uint8_t level, std::uint8_t rank, const CreatureStatMods& mods = {}) override;
     bool is_sitting(const Entity& unit) const override;
     void stand_up(Entity& unit) override;
+    void sit_down(Entity& unit) override;
 
     // --- used by the system (events, handlers, update) ---
     // The state, created and initialised if needed, and brought up to date.

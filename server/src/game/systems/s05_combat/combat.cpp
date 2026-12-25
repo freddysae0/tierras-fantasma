@@ -312,11 +312,15 @@ void Combat::process_attack(Entity& attacker, CombatState& state) {
 std::uint32_t Combat::deal_damage(Entity& attacker, Entity& victim, std::uint32_t amount, DamageSchool school,
                                   std::uint32_t spell_id, bool critical, bool mitigated) {
     std::uint32_t final_amount = amount;
-    if (!mitigated && school == DamageSchool::physical && amount > 0) {
-        // Resistances for magic schools are not in v0.1 (no contract for them yet).
+    if (!mitigated && amount > 0) {
         float reduction = 0.0f;
         if (const auto* stats = world_.services().get<IUnitStats>()) {
-            reduction = armor_reduction(static_cast<float>(stats->armor(victim)), level_of(attacker), tuning_);
+            if (school == DamageSchool::physical) {
+                reduction = armor_reduction(static_cast<float>(stats->armor(victim)), level_of(attacker), tuning_);
+            } else {
+                const auto resistance = stats->derived(victim).resistances[static_cast<std::size_t>(school) - 1];
+                reduction = resistance_reduction(resistance, level_of(attacker), tuning_);
+            }
         }
         final_amount = std::max<std::uint32_t>(1, static_cast<std::uint32_t>(std::floor(amount * (1.0 - reduction))));
     }

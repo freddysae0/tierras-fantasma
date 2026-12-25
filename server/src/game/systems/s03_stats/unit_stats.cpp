@@ -181,7 +181,15 @@ void UnitStatsService::compute(Entity& unit, StatsState& s) {
             }
         }
     }
-    if (auto* spells = world_.services().get<ISpells>()) bonus += aura_bonuses(*spells, unit);
+    std::array<std::int32_t, 5> primary_pct{};
+    if (auto* spells = world_.services().get<ISpells>()) {
+        bonus += aura_bonuses(*spells, unit);
+        for (std::uint8_t i = 0; i < 5; ++i) primary_pct[i] = spells->aura_stat_pct(unit, i);
+    }
+    // Auras in percent come last: they also count gear and flat bonuses.
+    auto primary_total = [&](std::size_t i, std::int32_t base) {
+        return static_cast<std::int32_t>(std::max<std::int64_t>(static_cast<std::int64_t>(base + bonus.primary[i]) * (100 + primary_pct[i]) / 100, 0));
+    };
 
     const ClassInfo* klass = player ? data_.class_info(player->class_id) : nullptr;
     const LevelStats* table = player ? data_.level_stats(player->class_id, level) : nullptr;
@@ -193,7 +201,7 @@ void UnitStatsService::compute(Entity& unit, StatsState& s) {
         const auto race = data_.race_mods(player->race_id);
         for (std::size_t i = 0; i < 5; ++i) {
             s.base[i] = table->stats[i] + race[i];
-            s.total[i] = std::max(s.base[i] + bonus.primary[i], 0);
+            s.total[i] = primary_total(i, s.base[i]);
         }
         const auto str = s.total[0], agi = s.total[1], sta = s.total[2], intel = s.total[3];
         s.max_health = s03::max_health(table->base_health, sta, bonus.max_health);
@@ -235,7 +243,7 @@ void UnitStatsService::compute(Entity& unit, StatsState& s) {
         const CreatureBase base = s.creature.value_or(CreatureBase{});
         for (std::size_t i = 0; i < 5; ++i) {
             s.base[i] = 0;
-            s.total[i] = std::max(bonus.primary[i], 0);
+            s.total[i] = primary_total(i, 0);
         }
         s.max_health = static_cast<std::uint32_t>(std::max<std::int64_t>(static_cast<std::int64_t>(base.health) + bonus.max_health, 1));
         s.base_mana = base.mana;
@@ -476,6 +484,14 @@ bool UnitStatsService::is_sitting(const Entity& unit) const { return mutable_sta
 void UnitStatsService::stand_up(Entity& unit) {
     auto& s = state(unit);
     if (s.sitting) stand(unit, s, true);
+}
+
+void UnitStatsService::sit_down(Entity& unit) {
+    auto& s = state(unit);
+    if (s.sitting || s.health == 0) return;
+    s.sitting = true;
+    s.sitting_since_ms = world_.now_ms();
+    broadcast(unit, stand_state_packet(unit, s));
 }
 
 void UnitStatsService::stand(Entity& unit, StatsState& s, bool notify) {

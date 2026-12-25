@@ -72,6 +72,7 @@ public:
     bool region_discovered(const Player& player, std::uint32_t region_id) const override;
     void map_region_to_zone(std::uint32_t region_id, std::uint32_t zone_id) override;
     bool is_traveling(const Player& player) const override;
+    void use_hearthstone(Player& player) override;
 
     // --- helpers (also used by the tests) ---
     const ZoneData& data() const { return data_; }
