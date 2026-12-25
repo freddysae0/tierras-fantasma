@@ -123,6 +123,12 @@ float CreaturesService::damage_taken_multiplier(const Creature& creature) const 
     return state ? state->damage_taken : 1.0f;
 }
 
+std::uint32_t CreaturesService::immune_mechanics(const Creature& creature) const {
+    const auto* tmpl = data_.find(creature.entry);
+    if (!tmpl) return 0;
+    return tmpl->immune.value_or(data_.rank(tmpl->info.rank).immune);
+}
+
 void CreaturesService::join_pack(Creature& creature, const PackKey& pack) {
     auto& state = *state_of(creature);
     if (auto old = packs_.find(state.pack); old != packs_.end()) {
@@ -134,7 +140,11 @@ void CreaturesService::join_pack(Creature& creature, const PackKey& pack) {
 }
 
 void CreaturesService::wake(ObjectGuid creature) {
-    if (managed_.contains(creature)) awake_.insert(creature);
+    if (!managed_.contains(creature) || !awake_.insert(creature).second) return;
+    // The ones that wake up together do not look around on the same tick (R24).
+    if (Creature* c = world_.find_creature(creature)) {
+        state_of(*c)->next_aggro_check_ms = world_.now_ms() + settings_.aggro_check_ms * (creature.counter() % 5) / 5;
+    }
 }
 
 void CreaturesService::despawn(ObjectGuid creature) { remove_creature(creature, true); }
@@ -214,6 +224,8 @@ Creature* CreaturesService::spawn_instance(const CreatureTemplate& tmpl, const P
     if (point) state.patrol = point->patrol;
     if (state.patrol) state.movement = MovementType::patrol;
     state.next_wander_ms = world_.now_ms() + std::uniform_int_distribution<std::uint32_t>(1000, 8000)(rng_);
+    state.seen_ms = world_.now_ms();
+    state.next_aggro_check_ms = world_.now_ms() + settings_.aggro_check_ms * (creature->guid().counter() % 5) / 5;
 
     Creature& added = world_.add_creature(std::move(creature));
     if (auto* stats = world_.services().get<IUnitStats>()) {
@@ -447,12 +459,22 @@ std::vector<SpawnPoint> CreaturesService::generate_spawn_points() const {
     for (const auto& rule : data_.rules()) {
         std::uint32_t total_weight = 0;
         for (const auto& e : rule.entries) total_weight += e.weight;
-        // Wild creatures stay out of towns, unless the rule is about that place.
-        const bool wild = terrain && rule.anchor.place.empty() && rule.anchor.mark.empty();
+        // Wild creatures stay out of places. The exceptions are the marks and the
+        // place the rule is about, but the village where players start is never one.
+        std::string own_place;
+        if (terrain && !rule.anchor.place.empty()) {
+            const auto place = terrain->place(rule.anchor.place);
+            if (place && place->kind != PoiKind::start_location) own_place = place->key;
+        }
+        auto inside_other_place = [&](const Position& at) {
+            if (!terrain || !rule.anchor.mark.empty()) return false;
+            const auto place = terrain->place_at(at.map_id, at.x, at.y, settings_.place_clearance);
+            return place && place->key != own_place;
+        };
         const bool by_zone = rule.anchor.zone != 0;
         auto fits = [&](const Position& at, const Anchor& anchor) {
             if (!clear_of_graveyards(at)) return false;
-            if (wild && terrain->place_at(at.map_id, at.x, at.y, settings_.place_clearance)) return false;
+            if (inside_other_place(at)) return false;
             return anchor.region_id == 0 || terrain->at(at.map_id, at.x, at.y).region_id == anchor.region_id;
         };
         for (const auto& anchor : resolve_anchors(rule.anchor, terrain, settings_.world_map, missing)) {
@@ -727,7 +749,9 @@ void CreaturesService::wake_near_players() {
     if (!visibility) return;
     world_.for_each_player([&](Player& player) {
         for (const Entity* entity : visibility->entities_near(player.position, settings_.sleep_radius)) {
-            if (entity->guid().type() == GuidType::creature) wake(entity->guid());
+            if (entity->guid().type() != GuidType::creature) continue;
+            wake(entity->guid());
+            if (auto* state = state_of(static_cast<const Creature&>(*entity))) state->seen_ms = world_.now_ms();
         }
     });
 }

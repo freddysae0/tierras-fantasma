@@ -16,6 +16,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 Log="*res://core/log.gd"
 Settings="*res://core/settings.gd"
 Game="*res://core/game.gd"
+Audio="*res://audio/audio_director.gd"
 
 [display]
 

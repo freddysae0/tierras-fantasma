@@ -1,0 +1,16 @@
+{
+  "notes": "Lo que las criaturas de los alrededores sueltan solo con la misión de la capital.",
+  "tables": [
+
+  ],
+  "additions": [
+    {"loot_id": 2363, "entries": [{"item": 6900, "chance": 60000, "quest": 11103}]},
+    {"loot_id": 2382, "entries": [{"item": 6912, "chance": 60000, "quest": 11203}]},
+    {"loot_id": 2402, "entries": [{"item": 6924, "chance": 60000, "quest": 11305}]},
+    {"loot_id": 2422, "entries": [{"item": 6936, "chance": 60000, "quest": 11405}]},
+    {"loot_id": 2442, "entries": [{"item": 6948, "chance": 60000, "quest": 11504}]},
+    {"loot_id": 2462, "entries": [{"item": 6960, "chance": 60000, "quest": 11603}]},
+    {"loot_id": 2482, "entries": [{"item": 6972, "chance": 60000, "quest": 11705}]},
+    {"loot_id": 2503, "entries": [{"item": 6984, "chance": 60000, "quest": 11803}]}
+  ]
+}

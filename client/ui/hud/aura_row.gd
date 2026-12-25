@@ -3,7 +3,7 @@ extends HBoxContainer
 ## Aura icons of a unit (under its frame): buffs, then debuffs with a red
 ## border; right click cancels one of ours if it can be cancelled (flag 2).
 
-const ICON := 16
+const ICON := 20
 
 var spells: SpellState
 var guid := 0
@@ -34,8 +34,9 @@ func _rebuild() -> void:
 		var icon := TextureRect.new()
 		icon.custom_minimum_size = Vector2(ICON, ICON)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		var path := "res://assets/icons/%s.png" % info.get("icon", "")
+		var path := IconStore.path_of(info.get("icon", ""))
 		if ResourceLoader.exists(path):
 			icon.texture = load(path)
 		icon.tooltip_text = "%s\n%s" % [info.get("name", str(a["spell_id"])), info.get("description", "")]

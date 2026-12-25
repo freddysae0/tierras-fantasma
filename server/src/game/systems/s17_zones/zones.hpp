@@ -73,7 +73,9 @@ public:
     bool teleport(Player& player, const Position& destination) override;
     bool region_discovered(const Player& player, std::uint32_t region_id) const override;
     void map_region_to_zone(std::uint32_t region_id, std::uint32_t zone_id) override;
+    void add_static_zone(const ZoneInfo& zone) override { static_zones_[zone.zone_id] = zone; }
     bool is_traveling(const Player& player) const override;
+    void use_hearthstone(Player& player) override;
 
     // --- helpers (also used by the tests) ---
     const ZoneData& data() const { return data_; }
@@ -129,6 +131,7 @@ private:
     ZoneData data_;
     std::int64_t start_unix_ = 0;
     std::unordered_map<std::uint32_t, std::uint32_t> region_overrides_;           // map_region_to_zone
+    std::unordered_map<std::uint32_t, ZoneInfo> static_zones_;                    // of the dungeon copies (25)
     mutable std::unordered_map<std::uint64_t, std::uint32_t> derived_regions_;    // (map, region) -> zone (0 = none)
     mutable std::map<std::uint32_t, TaxiNetwork> networks_;                       // per map, built on first use
     mutable std::optional<std::map<std::uint32_t, PointOfInterest>> named_places_;

@@ -298,3 +298,4 @@ En `creature_templates.json`. Sirve para cualquier criatura, no solo para jefes.
 | `preferred_range` | Si tiene hechizos a distancia, pelea desde ahí y a la vista |
 | `keep_distance` | Retrocede si se le acercan a menos de la mitad |
 | `stationary` | No se mueve nunca |
+| `immune_to` | Controles que no le hacen nada: `STUN`, `ROOT`, `FEAR`, `INCAPACITATE`, `SILENCE`, `SLOW`, `SLEEP`. Sin el campo, los de su rango (un jefe, todos); `[]` = ninguno. Cortarle un lanzamiento y provocarlo funciona siempre |

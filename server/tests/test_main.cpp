@@ -22,5 +22,14 @@ int main(int argc, char** argv) {
     // Tests must not spam the console with server logs: send them to a sink.
     static std::ostringstream sink;
     tf::log::init("tests", tf::log::Level::debug, &sink);
+    // tf_tests.exe [filter] | tf_tests.exe --shard 2/4
+    if (argc > 2 && std::string(argv[1]) == "--shard") {
+        const auto shard = tf::test::parse_shard(argv[2]);
+        if (!shard) {
+            std::cerr << "--shard needs index/count, like 2/4\n";
+            return 2;
+        }
+        return tf::test::run_all(nullptr, *shard);
+    }
     return tf::test::run_all(argc > 1 ? argv[1] : nullptr);
 }

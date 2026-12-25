@@ -54,6 +54,7 @@ R16. `CMSG_CHUNK_REQUEST`: el servidor responde con `SMSG_CHUNK_DATA` solo los t
 R17. Un trozo ya enviado a un jugador no se reenvía mientras siga en su radio (evita que un cliente pida lo mismo en bucle). Al salir del radio se olvida y se puede volver a pedir.
 R18. Un paquete mal formado se descarta sin respuesta.
 R19. Caché de trozos generados: se descarga un trozo cuando no hay ningún jugador a menos de radio + 1 trozos durante `Worldgen.UnloadDelaySeconds`.
+R20. Un mapa fijo (la copia de una mazmorra, [`25-mazmorras.md`](25-mazmorras.md)) se envía con los mismos mensajes que el continente. La versión de cada trozo sale de su contenido; si cambia mientras hay alguien en él (una puerta), se vuelve a avisar con `SMSG_CHUNK_AVAILABLE`.
 
 ## Datos
 No hay tablas en la v0.1: todo sale de la semilla. En la v0.2, los cambios de los jugadores irán en `characters` (`world_chunk_change`: `map_id`, `cx`, `cy`, `x`, `y`, `kind`, `value`, `changed_at`).
@@ -112,7 +113,7 @@ Ciudades, pueblos, aldeas, campamentos, entradas de mazmorra y sitios de la hist
 
 | Clave | Qué es | Marcas que siempre tiene |
 |---|---|---|
-| `start_<raza>` | Punto de inicio (sin planta) | — |
+| `start_<raza>` | Poblado inicial, una planta propia por raza con el tema de su prólogo (`docs/lore/historia.md`) | `plaza` (donde aparece quien juega, sin objetos a menos de 3 casillas), `inn`, `flight`, `class_1`, `vendor_1..2`, `guard_1..2`, `quest_1..5`, `gate_1..2`, `graveyard` |
 | `city_<raza>` | Capital, una planta propia por raza | `plaza`, `inn`, `bank`, `flight`, `graveyard`, `forge`, `anvil`, `alembic`, `vendor_1..4`, `guard_1..6`, `class_1..10`, `prof_1..6`, `quest_1..6`, `gate_1..` |
 | `town_<zona>` | Pueblo con posada y posta | `plaza`, `inn`, `flight`, `vendor_1..2`, `guard_1..2`, `quest_1..4` |
 | `hamlet_<zona>` | Aldea | `plaza`, `vendor_1`, `guard_1..2`, `quest_1..3` |
@@ -122,16 +123,18 @@ Ciudades, pueblos, aldeas, campamentos, entradas de mazmorra y sitios de la hist
 
 - **El suelo manda.** La planta se aplica en `WorldGenerator::sample_corner`, la función de la que salen los trozos y también `is_walkable` cuando el trozo no está en caché. Así un muro es un muro en los dos casos.
 - **Coste.** Un índice por trozo guarda qué plantas lo tocan: una esquina mira como mucho esas, no las 162.
-- **Objetos.** Los de la planta entran en el trozo donde cae su base, los primeros; la naturaleza no crece dentro de una planta. Siguen siendo 255 como mucho.
+- **Objetos.** Los de la planta entran en el trozo donde cae su base, los primeros; la naturaleza no crece dentro de una planta. Siguen siendo 255 como mucho; los generadores de `tools/world/` no pasan de 200 por trozo.
 - **`poi_id`.** Los lugares nuevos van detrás de los puntos generados, porque los `poi_id` se guardan con los personajes. Por eso, en `places.json`, lo nuevo se añade **al final**.
-- **Otra semilla.** Las coordenadas valen para la semilla 1347 y 64 × 64 trozos. En otro mundo solo se colocan las 8 capitales, cada una en el mejor sitio de su región, y las regiones conservan su nivel por distancia.
+- **Otra semilla.** Las coordenadas valen para la semilla 1347 y 64 × 64 trozos. En otro mundo solo se colocan las 8 capitales, cada una en el mejor sitio de su región; los puntos de inicio se quedan sin poblado, y las regiones conservan su nivel por distancia.
+- **Inicios y cementerios.** El generador decide dónde empieza cada raza y la `plaza` de su poblado cae ahí: ese punto no se elige ni se mueve. El cementerio de la región de una capital o de un inicio es la marca `graveyard` de su planta.
 - **Región propia.** Algunas provincias son casi todo mar. Su capital se levanta en la tierra más cercana y lleva `region` en los datos para seguir siendo de su provincia.
 - **Lo que no cuadra no arranca.** Dos plantas que se pisan, una marca que falta o un código de terreno que no existe son un error al arrancar, con el nombre del lugar.
 
 **Cambiar o añadir un lugar**
-1. Las ciudades se dibujan en `tools/world/cities.py` y el resto en `tools/world/small.py`. Los nombres y las zonas están en `tools/world/places.py`.
+1. Las ciudades se dibujan en `tools/world/cities.py`, los poblados iniciales en `tools/world/starts.py` y el resto en `tools/world/small.py`. Los nombres y las zonas están en `tools/world/places.py`.
 2. `tf_worldmap --natural 1 --step 1 --ppm land.ppm > land.json` vuelca la tierra sin lugares y `py tools/world/places.py land.json land.ppm` elige los sitios y escribe los datos. Recolocar lugares cambia los que ya existen: con jugadores dentro, mejor añadir a mano al final.
-3. `tf_worldmap --check 1` recorre el continente a pie desde un punto de inicio de cada facción y falla si no llega a alguna marca.
+3. Si solo cambia el dibujo, `py tools/world/places.py --plans` reescribe las plantas sin mover nada. `py tools/world/places.py --show town_20 town_20.json` vuelca la planta de un lugar con su estilo ya puesto, para pintarla con `tools/art/paint_blueprint.py`.
+4. `tf_worldmap --check 1` recorre el continente a pie desde un punto de inicio de cada facción y falla si no llega a alguna marca.
 
 ## Reglas de autoridad y anti-trampas
 - El cliente nunca manda terreno ni dice qué se puede andar: el movimiento (21) consulta `ITerrain`.

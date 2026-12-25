@@ -202,7 +202,7 @@ func test_no_ripple_is_drawn_on_the_land() -> void:
 						for grow in [0.0, 0.5, 0.99]:
 							for point: Vector2 in e.ripple_lines(grow, true) + e.ripple_lines(grow, false):
 								drawn += 1
-								if not _is_water_pixel(Vector2i((e.position + point).floor())):
+								if not _is_water_pixel(Vector2i((e.position + point * e.scale).floor())):
 									on_land.append([land, side, e.position, point])
 	assert_gt(drawn, 5000)
 	assert_eq(on_land.size(), 0, str(on_land.slice(0, 4)))

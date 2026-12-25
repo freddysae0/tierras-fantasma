@@ -19,6 +19,10 @@ const TELEPORT_DISTANCE := 5.0
 ## If the positions come late, catch up at most this many times its own speed.
 const CATCH_UP := 2.0
 
+## The light of the world now (WorldAmbience). What this node draws itself, the
+## quest marker and the ripples, has none (DayNight.unlit()): the ripples take it from here.
+static var light := Color.WHITE
+
 var guid := 0
 var fields := {}
 var is_local := false
@@ -62,6 +66,7 @@ const GHOST_BREATH := 0.14
 const GHOST_BREATH_SECONDS := 4.0
 ## Quest giver marker ("!" or "?", colour token), empty if none (16).
 var quest_marker: Array = []
+var _quest_sign: QuestSign
 ## In the water, swimming or wading by the shore: the lower body is hidden as
 ## if under the water, with ripples around; set by the world every frame.
 var swimming := false
@@ -109,6 +114,7 @@ func setup(create_fields: Dictionary, local: bool, deferred: bool = false) -> vo
 	guid = create_fields["guid"]
 	is_local = local
 	name = "Entity_%d" % guid
+	material = DayNight.unlit()
 	var tiles := Vector2(create_fields["x"], create_fields["y"])
 	scale = WorldTilt.UPRIGHT
 	position = tiles * TerrainData.TILE_PIXELS
@@ -155,6 +161,7 @@ func setup(create_fields: Dictionary, local: bool, deferred: bool = false) -> vo
 	# Names go above every body, not behind the next character (y-sort).
 	_name_label.z_index = 50
 	_name_label.modulate = UnitRelation.color(relation)
+	_name_label.material = DayNight.unlit()  # as readable by night as by day
 	add_child(_name_label)
 	_base_name = create_fields["name"]
 	_refresh_label()
@@ -536,7 +543,8 @@ func _update_waterline() -> void:
 
 func set_quest_marker(marker: Array) -> void:
 	quest_marker = marker
-	queue_redraw()
+	_quest_sign = QuestSign.update(_quest_sign, self, marker,
+		func() -> float: return _name_bottom() + label_shift - _name_label.get_minimum_size().y)
 
 
 func _draw() -> void:
@@ -545,9 +553,6 @@ func _draw() -> void:
 	elif swimming:
 		# Ripples on the water line, pulsing; fainter behind the body.
 		_draw_ripples(300.0, 0.7, 0.35)
-	if not quest_marker.is_empty():
-		var font: Font = UiTheme.title_font() if UiTheme.title_font() != null else ThemeDB.fallback_font
-		draw_string(font, Vector2(-6, minf(-70.0, _name_bottom() - 16.0)), quest_marker[0], HORIZONTAL_ALIGNMENT_CENTER, 12, UiTheme.size("font_title"), UiTheme.color(quest_marker[1]))
 
 
 ## Two rings that open, one after the other, every [param period] msec.
@@ -557,7 +562,7 @@ func _draw_ripples(period: float, front_alpha: float, back_alpha: float) -> void
 		for front: bool in [true, false]:
 			var lines := ripple_lines(grow, front)
 			if not lines.is_empty():
-				draw_multiline(lines, Color(0.85, 0.95, 1.0, (front_alpha if front else back_alpha) * (1.0 - grow)), 1.0)
+				draw_multiline(lines, Color(0.85 * light.r, 0.95 * light.g, light.b, (front_alpha if front else back_alpha) * (1.0 - grow)), 1.0)
 
 
 ## Half a ring on the water (its front, under the body, or its back), opened

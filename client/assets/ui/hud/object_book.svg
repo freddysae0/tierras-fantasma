@@ -1,0 +1,6 @@
+<!-- Drawn for Tierras Fantasma (docs/arte/guia-de-arte.md, cartoon style). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="68" height="68" viewBox="-2 -2 68 68">
+<path d="M8 10 L50 6 Q56 6 56 12 L56 52 L14 58 Q8 58 8 52 Z" fill="#d8433f" stroke="#2a1c36" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M14 50 L56 45 L56 53 L14 58 Q9 56 14 50 Z" fill="#f6ead0" stroke="#2a1c36" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M24 18 L42 16 L42 32 L33 28 L24 34 Z" fill="#f3b93b" stroke="#2a1c36" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,14 @@
+<!-- Drawn for Tierras Fantasma (docs/arte/guia-de-arte.md, cartoon style). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="172" height="144" viewBox="-22 -4 172 144">
+<circle cx="64" cy="118" r="11" fill="#c98a24" stroke="#2a1c36" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M64 14 Q98 18 98 62 Q98 90 116 106 L12 106 Q30 90 30 62 Q30 18 64 14 Z" fill="#f3b93b" stroke="#2a1c36" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M74 16 Q98 24 98 62 Q98 90 116 106 L64 106 Q96 70 74 16 Z" fill="#2a1c36" fill-opacity="0.22" stroke="none"/>
+<path d="M12 106 L116 106" stroke="#2a1c36" stroke-width="10" stroke-linecap="round"/>
+<path d="M14 106 L114 106" stroke="#ffd97a" stroke-width="4" stroke-linecap="round"/>
+<circle cx="64" cy="10" r="8" fill="none" stroke="#2a1c36" stroke-width="6"/>
+<ellipse cx="50" cy="64" rx="11" ry="12.649999999999999" fill="#fff" stroke="#2a1c36" stroke-width="3"/>
+<circle cx="50" cy="64" r="4.95" fill="#2a1c36"/>
+<ellipse cx="78" cy="64" rx="11" ry="12.649999999999999" fill="#fff" stroke="#2a1c36" stroke-width="3"/>
+<circle cx="78" cy="64" r="4.95" fill="#2a1c36"/>
+<path d="M56 80 Q64 88 72 80" fill="none" stroke="#2a1c36" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

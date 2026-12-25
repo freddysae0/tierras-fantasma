@@ -24,7 +24,11 @@ static var _batch: Array[Puppet] = []
 
 
 ## [param puppet] needs a new pose. It may have to wait for some frames.
+## Twice in the same frame is once: two threads must not draw the same one.
 static func ask(puppet: Puppet) -> void:
+	if puppet.waiting:
+		return
+	puppet.waiting = true
 	if _waiting.is_empty():
 		_draw_the_urgent.call_deferred()  # once everybody has asked
 	_waiting.append(puppet)
@@ -33,6 +37,8 @@ static func ask(puppet: Puppet) -> void:
 static func _draw_the_urgent() -> void:
 	var start := Time.get_ticks_usec()
 	_batch.assign(_waiting.filter(func(p: Variant) -> bool: return is_instance_valid(p)))
+	for puppet in _batch:
+		puppet.waiting = false
 	_waiting.clear()
 	var fit := maxi(AT_LEAST, int(BUDGET_MS / pose_ms))
 	if _batch.size() > fit:

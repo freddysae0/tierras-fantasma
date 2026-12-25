@@ -7,6 +7,9 @@ extends PanelContainer
 
 ## Free space kept between a window and the edge of the screen.
 const SCREEN_MARGIN := 8.0
+## What the chat and the action bar take at the bottom: a window that fits
+## above them does not cover them.
+const BOTTOM_HUD := 142.0
 
 static var _positions := {}
 
@@ -97,6 +100,7 @@ func _fit() -> void:
 		position = _positions[name]
 	else:
 		position = ((screen - size) / 2).round()
+		position.y = maxf(minf(position.y, screen.y - BOTTOM_HUD - size.y), minf(position.y, SCREEN_MARGIN))
 	_keep_on_screen()
 
 

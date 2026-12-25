@@ -92,11 +92,15 @@ func test_what_nobody_sees_is_not_worked_out() -> void:
 	var puppet := _person()
 	puppet.every_frame = true
 	puppet.position = Vector2(100, 100)
+	await get_tree().process_frame
+	puppet.set_process(false)
 	var before := Puppet.drawn
 	puppet._process(0.02)
+	await get_tree().process_frame  # PuppetStage draws at the end of the frame
 	assert_eq(Puppet.drawn, before + 1)
 	puppet.position = Vector2(-5000, 0)
 	puppet._process(0.02)
+	await get_tree().process_frame
 	assert_eq(Puppet.drawn, before + 1)
 
 
@@ -164,3 +168,40 @@ func test_who_leaves_while_waiting_is_forgotten() -> void:
 	gone.free()
 	await get_tree().process_frame
 	assert_true(PuppetStage._waiting.is_empty())
+
+
+func test_a_puppet_that_asks_twice_is_drawn_once() -> void:
+	var puppet := CreaturePuppet.new()
+	puppet.setup_creature(0, "mob.wolf")
+	add_child_autofree(puppet)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	puppet.set_process(false)
+	var before := Puppet.drawn
+	for i in 6:  # enough to share them between threads
+		PuppetStage.ask(puppet)
+	await get_tree().process_frame
+	assert_eq(Puppet.drawn, before + 1)
+	assert_false(puppet.waiting, "it can ask again")
+
+
+## The one of the character list, while there is nobody to show.
+func test_a_person_without_a_name_yet_is_not_drawn() -> void:
+	var puppet := CharacterPuppet.new()
+	puppet.position = Vector2(100, 100)
+	add_child_autofree(puppet)
+	await get_tree().process_frame
+	puppet._process(1.0)
+	assert_false(puppet.waiting)
+
+
+## Creatures wear nothing, and they are somebody all the same.
+func test_every_creature_asks_to_be_drawn_once_it_is_known() -> void:
+	for key: String in CreaturePuppet.cards():
+		var puppet := CreaturePuppet.new()
+		puppet.position = Vector2(100, 100)
+		add_child_autofree(puppet)
+		puppet.set_process(false)
+		assert_false(puppet._in_sight(), "%s: nobody yet" % key)
+		puppet.setup_creature(0, key)
+		assert_true(puppet._in_sight(), key)

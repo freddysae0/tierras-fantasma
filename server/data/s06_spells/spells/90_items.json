@@ -1,0 +1,1169 @@
+{
+ "notes": "Lo que hacen los objetos al usarlos (09, «Usar un objeto»): spell_id = use_effect_id del objeto. Siempre instantáneos: el objeto se gasta al lanzarlos. category_id 1, pociones; 2, vendas.",
+ "spells": [
+  {
+   "spell_id": 100,
+   "icon_key": "icon.food@bread",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_HEAL",
+     "base_points": 12,
+     "period_ms": 3000
+    }
+   ],
+   "duration_ms": 24000,
+   "exclusive_group": "comida",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "SITTING",
+    "NOT_IN_COMBAT",
+    "CANCELLABLE"
+   ],
+   "aura_interrupt_flags": [
+    "ON_DAMAGE",
+    "ON_MOVE",
+    "ON_COMBAT"
+   ]
+  },
+  {
+   "spell_id": 101,
+   "icon_key": "icon.food@cheese",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_HEAL",
+     "base_points": 38,
+     "period_ms": 3000
+    }
+   ],
+   "duration_ms": 24000,
+   "exclusive_group": "comida",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "SITTING",
+    "NOT_IN_COMBAT",
+    "CANCELLABLE"
+   ],
+   "aura_interrupt_flags": [
+    "ON_DAMAGE",
+    "ON_MOVE",
+    "ON_COMBAT"
+   ]
+  },
+  {
+   "spell_id": 102,
+   "icon_key": "icon.food@empanada",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_HEAL",
+     "base_points": 80,
+     "period_ms": 3000
+    }
+   ],
+   "duration_ms": 24000,
+   "exclusive_group": "comida",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "SITTING",
+    "NOT_IN_COMBAT",
+    "CANCELLABLE"
+   ],
+   "aura_interrupt_flags": [
+    "ON_DAMAGE",
+    "ON_MOVE",
+    "ON_COMBAT"
+   ]
+  },
+  {
+   "spell_id": 103,
+   "icon_key": "icon.food@pottage",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_HEAL",
+     "base_points": 140,
+     "period_ms": 3000
+    }
+   ],
+   "duration_ms": 24000,
+   "exclusive_group": "comida",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "SITTING",
+    "NOT_IN_COMBAT",
+    "CANCELLABLE"
+   ],
+   "aura_interrupt_flags": [
+    "ON_DAMAGE",
+    "ON_MOVE",
+    "ON_COMBAT"
+   ]
+  },
+  {
+   "spell_id": 104,
+   "icon_key": "icon.food@grilled_fish",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_HEAL",
+     "base_points": 190,
+     "period_ms": 3000
+    }
+   ],
+   "duration_ms": 24000,
+   "exclusive_group": "comida",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "SITTING",
+    "NOT_IN_COMBAT",
+    "CANCELLABLE"
+   ],
+   "aura_interrupt_flags": [
+    "ON_DAMAGE",
+    "ON_MOVE",
+    "ON_COMBAT"
+   ]
+  },
+  {
+   "spell_id": 105,
+   "icon_key": "icon.food@roast",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_HEAL",
+     "base_points": 245,
+     "period_ms": 3000
+    }
+   ],
+   "duration_ms": 24000,
+   "exclusive_group": "comida",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "SITTING",
+    "NOT_IN_COMBAT",
+    "CANCELLABLE"
+   ],
+   "aura_interrupt_flags": [
+    "ON_DAMAGE",
+    "ON_MOVE",
+    "ON_COMBAT"
+   ]
+  },
+  {
+   "spell_id": 106,
+   "icon_key": "icon.food@stew",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_HEAL",
+     "base_points": 300,
+     "period_ms": 3000
+    }
+   ],
+   "duration_ms": 24000,
+   "exclusive_group": "comida",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "SITTING",
+    "NOT_IN_COMBAT",
+    "CANCELLABLE"
+   ],
+   "aura_interrupt_flags": [
+    "ON_DAMAGE",
+    "ON_MOVE",
+    "ON_COMBAT"
+   ]
+  },
+  {
+   "spell_id": 110,
+   "icon_key": "icon.field@waterskin",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_ENERGIZE",
+     "power": "MANA",
+     "base_points": 26,
+     "period_ms": 3000
+    }
+   ],
+   "duration_ms": 24000,
+   "exclusive_group": "bebida",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "SITTING",
+    "NOT_IN_COMBAT",
+    "CANCELLABLE"
+   ],
+   "aura_interrupt_flags": [
+    "ON_DAMAGE",
+    "ON_MOVE",
+    "ON_COMBAT"
+   ]
+  },
+  {
+   "spell_id": 111,
+   "icon_key": "icon.food@cider",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_ENERGIZE",
+     "power": "MANA",
+     "base_points": 72,
+     "period_ms": 3000
+    }
+   ],
+   "duration_ms": 24000,
+   "exclusive_group": "bebida",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "SITTING",
+    "NOT_IN_COMBAT",
+    "CANCELLABLE"
+   ],
+   "aura_interrupt_flags": [
+    "ON_DAMAGE",
+    "ON_MOVE",
+    "ON_COMBAT"
+   ]
+  },
+  {
+   "spell_id": 112,
+   "icon_key": "icon.food@mead",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_ENERGIZE",
+     "power": "MANA",
+     "base_points": 170,
+     "period_ms": 3000
+    }
+   ],
+   "duration_ms": 24000,
+   "exclusive_group": "bebida",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "SITTING",
+    "NOT_IN_COMBAT",
+    "CANCELLABLE"
+   ],
+   "aura_interrupt_flags": [
+    "ON_DAMAGE",
+    "ON_MOVE",
+    "ON_COMBAT"
+   ]
+  },
+  {
+   "spell_id": 113,
+   "icon_key": "icon.field@waterskin",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_ENERGIZE",
+     "power": "MANA",
+     "base_points": 250,
+     "period_ms": 3000
+    }
+   ],
+   "duration_ms": 24000,
+   "exclusive_group": "bebida",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "SITTING",
+    "NOT_IN_COMBAT",
+    "CANCELLABLE"
+   ],
+   "aura_interrupt_flags": [
+    "ON_DAMAGE",
+    "ON_MOVE",
+    "ON_COMBAT"
+   ]
+  },
+  {
+   "spell_id": 114,
+   "icon_key": "icon.food@cider",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_ENERGIZE",
+     "power": "MANA",
+     "base_points": 330,
+     "period_ms": 3000
+    }
+   ],
+   "duration_ms": 24000,
+   "exclusive_group": "bebida",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "SITTING",
+    "NOT_IN_COMBAT",
+    "CANCELLABLE"
+   ],
+   "aura_interrupt_flags": [
+    "ON_DAMAGE",
+    "ON_MOVE",
+    "ON_COMBAT"
+   ]
+  },
+  {
+   "spell_id": 115,
+   "icon_key": "icon.food@mead",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_ENERGIZE",
+     "power": "MANA",
+     "base_points": 420,
+     "period_ms": 3000
+    }
+   ],
+   "duration_ms": 24000,
+   "exclusive_group": "bebida",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "SITTING",
+    "NOT_IN_COMBAT",
+    "CANCELLABLE"
+   ],
+   "aura_interrupt_flags": [
+    "ON_DAMAGE",
+    "ON_MOVE",
+    "ON_COMBAT"
+   ]
+  },
+  {
+   "spell_id": 116,
+   "icon_key": "icon.field@waterskin",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_ENERGIZE",
+     "power": "MANA",
+     "base_points": 500,
+     "period_ms": 3000
+    }
+   ],
+   "duration_ms": 24000,
+   "exclusive_group": "bebida",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "SITTING",
+    "NOT_IN_COMBAT",
+    "CANCELLABLE"
+   ],
+   "aura_interrupt_flags": [
+    "ON_DAMAGE",
+    "ON_MOVE",
+    "ON_COMBAT"
+   ]
+  },
+  {
+   "spell_id": 120,
+   "icon_key": "icon.potion_health",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "HEAL",
+     "base_points": 40,
+     "die_sides": 20
+    }
+   ],
+   "category_id": 1,
+   "category_cooldown_ms": 120000,
+   "attributes": [
+    "ITEM",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 121,
+   "icon_key": "icon.potion_energy",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "ENERGIZE",
+     "base_points": 40
+    },
+    {
+     "type": "ENERGIZE",
+     "power": "MANA",
+     "base_points": 40
+    }
+   ],
+   "category_id": 1,
+   "category_cooldown_ms": 120000,
+   "attributes": [
+    "ITEM",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 130,
+   "icon_key": "icon.elixir@defense",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_STAT",
+     "stat_mod": 7,
+     "base_points": 60
+    }
+   ],
+   "duration_ms": 1800000,
+   "exclusive_group": "elixir",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "CANCELLABLE"
+   ]
+  },
+  {
+   "spell_id": 131,
+   "icon_key": "icon.elixir@defense",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_STAT",
+     "stat_mod": 7,
+     "base_points": 150
+    }
+   ],
+   "duration_ms": 1800000,
+   "exclusive_group": "elixir",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "CANCELLABLE"
+   ]
+  },
+  {
+   "spell_id": 132,
+   "icon_key": "icon.elixir@speed",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_STAT",
+     "stat": "AGILITY",
+     "base_points": 10
+    }
+   ],
+   "duration_ms": 1800000,
+   "exclusive_group": "elixir",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "CANCELLABLE"
+   ]
+  },
+  {
+   "spell_id": 133,
+   "icon_key": "icon.elixir@defense",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_STAT",
+     "stat": "INTELLECT",
+     "base_points": 14
+    }
+   ],
+   "duration_ms": 1800000,
+   "exclusive_group": "elixir",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "CANCELLABLE"
+   ]
+  },
+  {
+   "spell_id": 134,
+   "icon_key": "icon.elixir@speed",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_STAT",
+     "stat": "STAMINA",
+     "base_points": 18
+    }
+   ],
+   "duration_ms": 1800000,
+   "exclusive_group": "elixir",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "CANCELLABLE"
+   ]
+  },
+  {
+   "spell_id": 135,
+   "icon_key": "icon.elixir",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MECHANIC_IMMUNITY",
+     "mechanics": [
+      "FEAR"
+     ]
+    }
+   ],
+   "duration_ms": 120000,
+   "cooldown_ms": 600000,
+   "exclusive_group": "elixir",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "CANCELLABLE",
+    "USABLE_WHILE_CONTROLLED"
+   ]
+  },
+  {
+   "spell_id": 140,
+   "icon_key": "icon.bandage@linen",
+   "target_type": "ALLY",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "range": 1.5,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_HEAL",
+     "base_points": 8,
+     "period_ms": 1000
+    }
+   ],
+   "duration_ms": 8000,
+   "exclusive_group": "venda",
+   "category_id": 2,
+   "category_cooldown_ms": 60000,
+   "aura_interrupt_flags": [
+    "ON_DAMAGE",
+    "ON_MOVE"
+   ],
+   "attributes": [
+    "ITEM",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 141,
+   "icon_key": "icon.bandage@salve",
+   "target_type": "ALLY",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "range": 1.5,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_HEAL",
+     "base_points": 25,
+     "period_ms": 1000
+    }
+   ],
+   "duration_ms": 8000,
+   "exclusive_group": "venda",
+   "category_id": 2,
+   "category_cooldown_ms": 60000,
+   "aura_interrupt_flags": [
+    "ON_DAMAGE",
+    "ON_MOVE"
+   ],
+   "attributes": [
+    "ITEM",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 142,
+   "icon_key": "icon.bandage@wool",
+   "target_type": "ALLY",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "range": 1.5,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_HEAL",
+     "base_points": 45,
+     "period_ms": 1000
+    }
+   ],
+   "duration_ms": 8000,
+   "exclusive_group": "venda",
+   "category_id": 2,
+   "category_cooldown_ms": 60000,
+   "aura_interrupt_flags": [
+    "ON_DAMAGE",
+    "ON_MOVE"
+   ],
+   "attributes": [
+    "ITEM",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 143,
+   "icon_key": "icon.bandage@wool",
+   "target_type": "ALLY",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "range": 1.5,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_HEAL",
+     "base_points": 80,
+     "period_ms": 1000
+    }
+   ],
+   "duration_ms": 8000,
+   "exclusive_group": "venda",
+   "category_id": 2,
+   "category_cooldown_ms": 60000,
+   "aura_interrupt_flags": [
+    "ON_DAMAGE",
+    "ON_MOVE"
+   ],
+   "attributes": [
+    "ITEM",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 144,
+   "icon_key": "icon.bandage@silk",
+   "target_type": "ALLY",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "range": 1.5,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_HEAL",
+     "base_points": 110,
+     "period_ms": 1000
+    }
+   ],
+   "duration_ms": 8000,
+   "exclusive_group": "venda",
+   "category_id": 2,
+   "category_cooldown_ms": 60000,
+   "aura_interrupt_flags": [
+    "ON_DAMAGE",
+    "ON_MOVE"
+   ],
+   "attributes": [
+    "ITEM",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 145,
+   "icon_key": "icon.bandage@silk",
+   "target_type": "ALLY",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "range": 1.5,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_HEAL",
+     "base_points": 140,
+     "period_ms": 1000
+    }
+   ],
+   "duration_ms": 8000,
+   "exclusive_group": "venda",
+   "category_id": 2,
+   "category_cooldown_ms": 60000,
+   "aura_interrupt_flags": [
+    "ON_DAMAGE",
+    "ON_MOVE"
+   ],
+   "attributes": [
+    "ITEM",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 146,
+   "icon_key": "icon.bandage@silk",
+   "target_type": "ALLY",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "range": 1.5,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "PERIODIC_HEAL",
+     "base_points": 170,
+     "period_ms": 1000
+    }
+   ],
+   "duration_ms": 8000,
+   "exclusive_group": "venda",
+   "category_id": 2,
+   "category_cooldown_ms": 60000,
+   "aura_interrupt_flags": [
+    "ON_DAMAGE",
+    "ON_MOVE"
+   ],
+   "attributes": [
+    "ITEM",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 150,
+   "icon_key": "icon.oil_seal@normal",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_ATTACK_POWER",
+     "base_points": 4
+    },
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_SPELL_POWER",
+     "base_points": 2
+    }
+   ],
+   "duration_ms": 1800000,
+   "exclusive_group": "aceite",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "CANCELLABLE"
+   ]
+  },
+  {
+   "spell_id": 151,
+   "icon_key": "icon.oil_seal@normal",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_ATTACK_POWER",
+     "base_points": 12
+    },
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_SPELL_POWER",
+     "base_points": 7
+    }
+   ],
+   "duration_ms": 1800000,
+   "exclusive_group": "aceite",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "CANCELLABLE"
+   ]
+  },
+  {
+   "spell_id": 152,
+   "icon_key": "icon.oil_seal@normal",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_ATTACK_POWER",
+     "base_points": 20
+    },
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_SPELL_POWER",
+     "base_points": 11
+    }
+   ],
+   "duration_ms": 1800000,
+   "exclusive_group": "aceite",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "CANCELLABLE"
+   ]
+  },
+  {
+   "spell_id": 153,
+   "icon_key": "icon.oil_seal@major",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_ATTACK_POWER",
+     "base_points": 30
+    },
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_SPELL_POWER",
+     "base_points": 16
+    }
+   ],
+   "duration_ms": 1800000,
+   "exclusive_group": "aceite",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "CANCELLABLE"
+   ]
+  },
+  {
+   "spell_id": 154,
+   "icon_key": "icon.oil_seal@major",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_ATTACK_POWER",
+     "base_points": 42
+    },
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_SPELL_POWER",
+     "base_points": 23
+    }
+   ],
+   "duration_ms": 1800000,
+   "exclusive_group": "aceite",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "CANCELLABLE"
+   ]
+  },
+  {
+   "spell_id": 155,
+   "icon_key": "icon.oil_seal@major",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_ATTACK_POWER",
+     "base_points": 56
+    },
+    {
+     "type": "APPLY_AURA",
+     "aura": "MOD_SPELL_POWER",
+     "base_points": 31
+    }
+   ],
+   "duration_ms": 1800000,
+   "exclusive_group": "aceite",
+   "attributes": [
+    "ITEM",
+    "PHYSICAL",
+    "CANCELLABLE"
+   ]
+  },
+  {
+   "spell_id": 160,
+   "icon_key": "icon.potion_health",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "HEAL",
+     "base_points": 240,
+     "die_sides": 60
+    }
+   ],
+   "category_id": 1,
+   "category_cooldown_ms": 120000,
+   "attributes": [
+    "ITEM",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 161,
+   "icon_key": "icon.potion_health@normal",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "HEAL",
+     "base_points": 420,
+     "die_sides": 90
+    }
+   ],
+   "category_id": 1,
+   "category_cooldown_ms": 120000,
+   "attributes": [
+    "ITEM",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 162,
+   "icon_key": "icon.potion_health@normal",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "HEAL",
+     "base_points": 580,
+     "die_sides": 120
+    }
+   ],
+   "category_id": 1,
+   "category_cooldown_ms": 120000,
+   "attributes": [
+    "ITEM",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 163,
+   "icon_key": "icon.potion_health@major",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "HEAL",
+     "base_points": 750,
+     "die_sides": 150
+    }
+   ],
+   "category_id": 1,
+   "category_cooldown_ms": 120000,
+   "attributes": [
+    "ITEM",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 164,
+   "icon_key": "icon.potion_health@major",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "HEAL",
+     "base_points": 900,
+     "die_sides": 180
+    }
+   ],
+   "category_id": 1,
+   "category_cooldown_ms": 120000,
+   "attributes": [
+    "ITEM",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 170,
+   "icon_key": "icon.potion_energy",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "ENERGIZE",
+     "base_points": 40
+    },
+    {
+     "type": "ENERGIZE",
+     "power": "MANA",
+     "base_points": 340
+    }
+   ],
+   "category_id": 1,
+   "category_cooldown_ms": 120000,
+   "attributes": [
+    "ITEM",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 171,
+   "icon_key": "icon.potion_energy@normal",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "ENERGIZE",
+     "base_points": 40
+    },
+    {
+     "type": "ENERGIZE",
+     "power": "MANA",
+     "base_points": 500
+    }
+   ],
+   "category_id": 1,
+   "category_cooldown_ms": 120000,
+   "attributes": [
+    "ITEM",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 172,
+   "icon_key": "icon.potion_energy@normal",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "ENERGIZE",
+     "base_points": 40
+    },
+    {
+     "type": "ENERGIZE",
+     "power": "MANA",
+     "base_points": 660
+    }
+   ],
+   "category_id": 1,
+   "category_cooldown_ms": 120000,
+   "attributes": [
+    "ITEM",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 173,
+   "icon_key": "icon.potion_energy@major",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "ENERGIZE",
+     "base_points": 40
+    },
+    {
+     "type": "ENERGIZE",
+     "power": "MANA",
+     "base_points": 860
+    }
+   ],
+   "category_id": 1,
+   "category_cooldown_ms": 120000,
+   "attributes": [
+    "ITEM",
+    "PHYSICAL"
+   ]
+  },
+  {
+   "spell_id": 174,
+   "icon_key": "icon.potion_energy@major",
+   "target_type": "SELF",
+   "cast_time_ms": 0,
+   "gcd_ms": 0,
+   "effects": [
+    {
+     "type": "ENERGIZE",
+     "base_points": 40
+    },
+    {
+     "type": "ENERGIZE",
+     "power": "MANA",
+     "base_points": 1060
+    }
+   ],
+   "category_id": 1,
+   "category_cooldown_ms": 120000,
+   "attributes": [
+    "ITEM",
+    "PHYSICAL"
+   ]
+  }
+ ]
+}

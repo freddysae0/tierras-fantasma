@@ -81,6 +81,8 @@ TF_TEST(zones_real_world_you_rest_in_a_city_and_at_the_inn_of_a_town) {
     RealWorld w;
     TF_CHECK(w.zones().is_rest_area(w.mark("city_human", "gate_2")));  // 37 tiles from the square
     TF_CHECK(w.zones().is_rest_area(w.mark("town_20", "inn")));
+    TF_CHECK(w.zones().is_rest_area(w.mark("start_human", "inn")));  // R15: every village with an inn
+    TF_CHECK(!w.zones().is_rest_area(w.mark("start_human", "gate_2")));
     TF_CHECK(!w.zones().is_rest_area(w.mark("town_20", "gate_2")));
     TF_CHECK(!w.zones().is_rest_area(w.mark("hamlet_20", "plaza")));
 }

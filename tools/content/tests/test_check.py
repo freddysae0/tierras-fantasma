@@ -72,6 +72,8 @@ class CheckTests(unittest.TestCase):
         self.assertFinds(check.check_creatures(content(creature_rows=[{**creature, "loot_id": 9}])), "loot_id 9 no existe")
         self.assertFinds(check.check_creatures(content(creature_rows=[{**creature, "spells": [{"spell_id": 9, "cooldown_ms": 1}]}])), "hechizo 9 no existe")
         self.assertFinds(check.check_creatures(content(creature_rows=[{**creature, "spells": [{"spell_id": 60000, "cooldown_ms": 1, "target": "self"}]}])), "apunta a los suyos")
+        around = content(creature_rows=[{**creature, "spells": [{"spell_id": 60000, "cooldown_ms": 1}]}], spell_rows=[{"spell_id": 60000, "target_type": "SELF", "effects": []}])
+        self.assertFinds(check.check_creatures(around), "es SELF y apunta a 'victim'")
         self.assertFinds(check.check_loot(content(loot_rows=[{"loot_id": 2000, "source": "CREATURE", "entries": [{"reference": 7, "chance": 1}]}])), "referencia 7")
         self.assertFinds(check.check_vendors(content(vendors=[{"creature_entry": 2000, "items": []}])), "no es vendedor")
         self.assertFinds(check.check_professions(content(recipes=[recipe(result_item=9)])), "objeto 9 no existe")
@@ -82,6 +84,7 @@ class CheckTests(unittest.TestCase):
             return check.check_spells(content(spell_rows=[{"spell_id": 60000, "effects": [effect]}]))
         self.assertFinds(one({"type": "TRIGGER_SPELL", "trigger_spell_id": 5}), "lanza el hechizo 5")
         self.assertFinds(one({"type": "SUMMON"}), "todavía no hace")
+        self.assertFalse(one({"type": "APPLY_AURA", "aura": "STEALTH"}))
         self.assertFinds(check.check_spells(content(spell_texts={})), "sin nombre")
         self.assertEqual(len(check.check_talents(content(proficiency={"classes": [{"class_id": 1}]}))), 18)
 
@@ -103,6 +106,36 @@ class CheckTests(unittest.TestCase):
         self.assertFinds(spawn(zone=22), "fuera de 17-26")
         self.assertFinds(spawn(zone=22), "no es del rango")
         self.assertFinds(spawn(count=0), "mayores que 0")
+
+    def test_capitals_only_have_harmless_animals(self):
+        def spawn(flags):
+            rat = {"entry": 14, "name": "Rata", "level_min": 1, "level_max": 1, "sprite_key": "mob.plague_rat", "flags_extra": flags}
+            return check.check_spawns(content(creature_rows=[rat], zone_spawns={"spawns": [{"entry": 14, "zone": 11, "count": 5, "radius": 10, "respawn_s": 180}]}))
+        self.assertEqual(spawn(["CRITTER", "NO_XP", "NO_LOOT"]), [])
+        self.assertFinds(spawn([]), "solo hay animales pacíficos")
+
+    def test_what_an_item_does_is_an_instant_spell_of_item(self):
+        def one(**change):
+            spell = {"spell_id": 100, "attributes": ["ITEM"], "effects": [{"type": "HEAL"}], **change}
+            return check.check_item_effects(content(item_rows=[{"entry": 1, "use_effect_id": 1}, {"entry": 300, "use_effect_id": 100}], spell_rows=[spell]))
+        self.assertEqual(one(), [])  # entry 1, the badge, is not a spell
+        self.assertFinds(one(spell_id=101), "efecto de uso 100 no es un hechizo")
+        self.assertFinds(one(spell_id=101), "ningún objeto lo usa")
+        self.assertFinds(one(cast_time_ms=1500), "no es instantáneo")
+        self.assertFinds(one(attributes=[]), "atributo ITEM")
+        self.assertFinds(one(target_type="ENEMY"), "necesita un objetivo")
+
+    def test_quests_and_their_texts_join_the_files_of_their_folder(self):
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder) / "s16_quests"
+            for name, first, second in (("quests", {"quests": [QUEST]}, {"quests": [{**QUEST, "id": 22002}]}),
+                                        ("texts.es-ES", {"quests": QUEST_TEXT}, {"quests": {"22002": QUEST_TEXT["22001"]}})):
+                (base / name).mkdir(parents=True)
+                (base / f"{name}.json").write_text(json.dumps(first), encoding="utf-8")
+                (base / name / "zona.json").write_text(json.dumps(second), encoding="utf-8")
+            c = check.Content(folder, folder)
+            self.assertEqual([q["id"] for q in c.quests], [22001, 22002])
+            self.assertEqual(sorted(c.quest_texts), ["22001", "22002"])
 
     def test_quests(self):
         def one(**change):

@@ -94,6 +94,8 @@ public:
     std::uint32_t equipped_item(const Player& player, std::uint8_t slot) const override;
     std::uint64_t equipped_item_guid(const Player& player, std::uint8_t slot) const override;
     float average_item_level(const Player& player) const override;
+    std::uint64_t stored_item_guid(const Player& player, std::uint8_t container, std::uint8_t slot) const override;
+    bool take_one(Player& player, std::uint64_t item_guid) override;
 
 private:
     void sync_instances(Player& player, const Slots& before, const Slots& after);

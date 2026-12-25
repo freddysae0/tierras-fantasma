@@ -14,7 +14,7 @@ func _ready() -> void:
 	layer = 100
 	visible = false
 	var panel := PanelContainer.new()
-	panel.position = Vector2(6, 92)  # under the unit frames, over the chat
+	panel.position = Vector2(6, 104)  # under the unit frames, over the chat
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.theme = get_tree().root.theme  # it does not go through a CanvasLayer
 	add_child(panel)

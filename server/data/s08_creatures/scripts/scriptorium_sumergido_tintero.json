@@ -1,0 +1,156 @@
+{
+ "name": "El Hermano Tintero",
+ "notes": "Los charcos se quedan toda la pelea: hay que llevarlos al borde. Como mucho salen 23.",
+ "arena_radius": 18,
+ "on_start": [
+  {
+   "action": "say",
+   "text": "No me hables. Voy por la mitad de una isla."
+  }
+ ],
+ "on_death": "Punto... y aparte.",
+ "on_reset": "¿Por dónde iba?",
+ "timers": [
+  {
+   "at_ms": 360000,
+   "actions": [
+    {
+     "action": "say",
+     "text": "¡Me he quedado sin página! ¡Pues sobre ti!"
+    },
+    {
+     "action": "enrage",
+     "damage_pct": 150,
+     "haste_pct": 40
+    }
+   ]
+  },
+  {
+   "at_ms": 5500,
+   "actions": [
+    {
+     "action": "say",
+     "text": "Se me ha caído una gota. Donde cae, se queda."
+    }
+   ]
+  },
+  {
+   "at_ms": 11500,
+   "actions": [
+    {
+     "action": "say",
+     "text": "¡Aparta, que vuelco el tintero!"
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "id": "copia",
+   "timers": [
+    {
+     "at_ms": 6000,
+     "every_ms": 10000,
+     "times": 14,
+     "actions": [
+      {
+       "action": "zone",
+       "shape": "circle",
+       "radius": 1.8,
+       "at": "random",
+       "warn_ms": 1800,
+       "until_reset": true,
+       "tick_ms": 1000,
+       "damage_pct": 9,
+       "school": "VEIL",
+       "style": "ink"
+      }
+     ]
+    },
+    {
+     "at_ms": 12000,
+     "every_ms": 14000,
+     "actions": [
+      {
+       "action": "zone",
+       "shape": "cone",
+       "length": 10,
+       "opening": 70,
+       "angle": "victim",
+       "warn_ms": 2000,
+       "damage_pct": 35,
+       "school": "VEIL",
+       "style": "ink"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "derrame",
+   "health_below_pct": 50,
+   "on_enter": [
+    {
+     "action": "say",
+     "text": "¡Mira lo que has hecho! ¡Se ha corrido toda la línea!"
+    }
+   ],
+   "timers": [
+    {
+     "at_ms": 3000,
+     "every_ms": 10000,
+     "times": 9,
+     "actions": [
+      {
+       "action": "zone",
+       "shape": "circle",
+       "radius": 1.8,
+       "at": "random",
+       "warn_ms": 1800,
+       "until_reset": true,
+       "tick_ms": 1000,
+       "damage_pct": 9,
+       "school": "VEIL",
+       "style": "ink"
+      }
+     ]
+    },
+    {
+     "at_ms": 8000,
+     "every_ms": 16000,
+     "actions": [
+      {
+       "action": "zone",
+       "shape": "cone",
+       "length": 10,
+       "opening": 70,
+       "angle": "victim",
+       "warn_ms": 2000,
+       "damage_pct": 35,
+       "school": "VEIL",
+       "style": "ink"
+      }
+     ]
+    },
+    {
+     "at_ms": 14000,
+     "every_ms": 16000,
+     "actions": [
+      {
+       "action": "zone",
+       "shape": "line",
+       "length": 17,
+       "width": 2.2,
+       "arms": 4,
+       "angle": "random",
+       "warn_ms": 2000,
+       "damage_pct": 30,
+       "school": "VEIL",
+       "style": "ink"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

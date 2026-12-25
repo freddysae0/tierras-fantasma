@@ -1,0 +1,237 @@
+{
+  "name": "Los Cuatro Mitrados",
+  "arena_radius": 21,
+  "notes": "El jefe es la Avaricia: no recibe daño mientras predica otro, y se queda con la regla de cada uno que cae.",
+  "on_start": [{"action": "say", "text": "Cuatro púlpitos y un sermón. Atended, que pasamos el cepillo al final."}],
+  "on_death": "Sabíamos cuál era el suyo. Los cuatro. Callarlo es lo único que hicimos juntos.",
+  "on_reset": "Quien se va antes del amén paga doble.",
+  "timers": [{"at_ms": 360000, "actions": [{"action": "say", "text": "¡Se acabó el sermón! ¡A pagar!"}, {"action": "enrage", "damage_pct": 100, "haste_pct": 40}]}],
+  "phases": [
+    {
+      "id": "ira",
+      "movement": "home",
+      "on_enter": [
+        {"action": "say", "text": "¡LA CULPA ES DE LA ENVIDIA! ¡MIRADLA! ¡MIRAD CÓMO ME MIRA!", "delay_ms": 3500},
+        {"action": "summon", "entry": 3705, "at": {"mark": "pulpito_ira"}, "group": "ira"},
+        {"action": "shield_until_dead", "group": "ira", "damage_taken_pct": 0, "delay_ms": 100}
+      ],
+      "timers": [
+        {
+          "at_ms": 6000,
+          "every_ms": 9000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": "home",
+              "length": 20,
+              "width": 2.4,
+              "arms": 4,
+              "angle": "random_player",
+              "warn_ms": 1900,
+              "damage_pct": 30,
+              "school": "FIRE",
+              "style": "fire"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "envidia",
+      "health_below_pct": 75,
+      "movement": "home",
+      "on_enter": [
+        {"action": "say", "text": "¿La Ira ya no está? Entonces su fuego es mío. … Lo guardo yo."},
+        {"action": "say", "text": "Yo no la miraba. Miraba a la Pereza, que no hace nada y duerme mejor que yo.", "delay_ms": 4500},
+        {"action": "summon", "entry": 3706, "at": {"mark": "pulpito_envidia"}, "group": "envidia"},
+        {"action": "shield_until_dead", "group": "envidia", "damage_taken_pct": 0, "delay_ms": 100}
+      ],
+      "timers": [
+        {"at_ms": 6500, "actions": [{"action": "say", "text": "Eso que pisas. Eso. Lo quiero."}]},
+        {
+          "at_ms": 6500,
+          "every_ms": 13000,
+          "actions": [
+            {"action": "zone", "shape": "circle", "at": "each_player", "radius": 2.2, "warn_ms": 1600, "damage_pct": 26, "school": "NATURE", "style": "poison"},
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": "each_player",
+              "radius": 2.2,
+              "warn_ms": 1600,
+              "damage_pct": 26,
+              "school": "NATURE",
+              "style": "poison",
+              "delay_ms": 1700
+            },
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": "each_player",
+              "radius": 2.2,
+              "warn_ms": 1600,
+              "damage_pct": 26,
+              "school": "NATURE",
+              "style": "poison",
+              "delay_ms": 3400
+            }
+          ]
+        },
+        {
+          "at_ms": 12000,
+          "every_ms": 13000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": "home",
+              "length": 20,
+              "width": 2.4,
+              "arms": 4,
+              "angle": "random_player",
+              "warn_ms": 1900,
+              "damage_pct": 30,
+              "school": "FIRE",
+              "style": "fire"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pereza",
+      "health_below_pct": 50,
+      "movement": "home",
+      "on_enter": [
+        {"action": "say", "text": "Otro que no firmó testamento. … También para mí."},
+        {"action": "say", "text": "La Avaricia. … Eso. Lo que sea que haya hecho. Él.", "delay_ms": 4500},
+        {"action": "summon", "entry": 3707, "at": {"mark": "pulpito_pereza"}, "group": "pereza"},
+        {"action": "shield_until_dead", "group": "pereza", "damage_taken_pct": 0, "delay_ms": 100}
+      ],
+      "timers": [
+        {
+          "at_ms": 5500,
+          "every_ms": 11000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": "each_player",
+              "radius": 2.4,
+              "warn_ms": 1800,
+              "active_ms": 9000,
+              "tick_ms": 1000,
+              "damage_pct": 3,
+              "aura": 61701,
+              "school": "FROST",
+              "style": "water"
+            }
+          ]
+        },
+        {
+          "at_ms": 10000,
+          "every_ms": 14000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": "home",
+              "length": 20,
+              "width": 2.4,
+              "arms": 4,
+              "angle": "random_player",
+              "warn_ms": 1900,
+              "damage_pct": 30,
+              "school": "FIRE",
+              "style": "fire"
+            }
+          ]
+        },
+        {
+          "at_ms": 15000,
+          "every_ms": 22000,
+          "actions": [
+            {"action": "zone", "shape": "circle", "at": "each_player", "radius": 2.2, "warn_ms": 1600, "damage_pct": 26, "school": "NATURE", "style": "poison"},
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": "each_player",
+              "radius": 2.2,
+              "warn_ms": 1600,
+              "damage_pct": 26,
+              "school": "NATURE",
+              "style": "poison",
+              "delay_ms": 1700
+            },
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": "each_player",
+              "radius": 2.2,
+              "warn_ms": 1600,
+              "damage_pct": 26,
+              "school": "NATURE",
+              "style": "poison",
+              "delay_ms": 3400
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "avaricia",
+      "health_below_pct": 25,
+      "on_enter": [
+        {"action": "say", "text": "¡Todo mío! ¡El fuego, los ojos y la siesta!"},
+        {"action": "say", "text": "¿Señalarme a mí? Yo señalo a la catedral. Cuatro púlpitos, y de ese no predica nadie.", "delay_ms": 5000}
+      ],
+      "timers": [
+        {"at_ms": 3000, "actions": [{"action": "say", "text": "¡No os quedéis quietos encima de mi suelo!"}]},
+        {
+          "at_ms": 3000,
+          "every_ms": 3500,
+          "actions": [{"action": "zone", "shape": "circle", "at": "each_player", "radius": 1.4, "warn_ms": 1500, "damage_pct": 20, "school": "HOLY", "style": "holy"}]
+        },
+        {
+          "at_ms": 7000,
+          "every_ms": 12000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": "home",
+              "length": 20,
+              "width": 2.4,
+              "arms": 4,
+              "angle": "random_player",
+              "warn_ms": 1900,
+              "damage_pct": 30,
+              "school": "FIRE",
+              "style": "fire"
+            }
+          ]
+        },
+        {
+          "at_ms": 12500,
+          "every_ms": 12000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "at": "each_player",
+              "radius": 2.4,
+              "warn_ms": 1800,
+              "active_ms": 9000,
+              "tick_ms": 1000,
+              "damage_pct": 3,
+              "aura": 61701,
+              "school": "FROST",
+              "style": "water"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

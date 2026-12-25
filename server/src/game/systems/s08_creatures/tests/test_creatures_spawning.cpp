@@ -146,7 +146,7 @@ TF_TEST(creatures_spawn_points_are_deterministic_walkable_and_clear_of_graveyard
     TF_CHECK(same);
 
     std::set<std::uint64_t> ids;
-    bool walkable = true, clear = true, wolf_levels = true, veil_npcs = false, seal_capital_npcs = false;
+    bool walkable = true, clear = true, wolf_levels = true, capital_npcs = false, others_npcs = false;
     for (const auto& p : first) {
         ids.insert(p.spawn_id);
         walkable = walkable && f.terrain->is_walkable(0, p.position.x, p.position.y);
@@ -155,26 +155,26 @@ TF_TEST(creatures_spawn_points_are_deterministic_walkable_and_clear_of_graveyard
             clear = clear && std::hypot(p.position.x - 130, p.position.y - 100) >= 10.0f;
         }
         if (p.entry == 1) wolf_levels = wolf_levels && p.level_min == 3 && p.level_max == 6;  // [2,8] x [3,6]
-        if (p.entry == 111) veil_npcs = true;
-        if (p.entry == 101) seal_capital_npcs = true;
+        if (p.entry == 130 && p.position.x > 300) capital_npcs = true;
+        if (p.entry == 103 || p.entry == 113) others_npcs = true;
     }
     TF_CHECK_EQ(ids.size(), first.size());  // unique ids
     TF_CHECK(walkable);
     TF_CHECK(clear);
     TF_CHECK(wolf_levels);
-    TF_CHECK(veil_npcs);           // the Velo capital got its guards
-    TF_CHECK(!seal_capital_npcs);  // there is no Sello capital in this world
+    TF_CHECK(capital_npcs);  // the capital got its flight master
+    TF_CHECK(!others_npcs);  // the innkeepers of the towns: there is no town in this world
 
     f.terrain->world_seed = 43;  // another world, other places
     const auto other = f.service().generate_spawn_points();
     TF_CHECK(other.empty() || other[0].spawn_id != first[0].spawn_id);
 }
 
-// The flight master goes 6 tiles south of the start: beyond a river it would
+// The flight master goes 6 tiles south of a Breach: beyond a river it would
 // stand on dry land, but nobody could walk up to it.
 TF_TEST(creatures_fixed_npcs_stay_on_the_near_side_of_a_river) {
     Fixture f;
-    f.terrain->pois = {{1, PoiKind::start_location, 0, 100.5f, 100.5f, 1, Faction::seal, 1}};
+    f.terrain->pois = {{1, PoiKind::breach, 0, 100.5f, 100.5f, 1, Faction::seal, 1}};
     auto flight_master = [&]() -> Position {
         for (const auto& p : f.service().generate_spawn_points()) {
             if (p.entry == 130) return p.position;

@@ -1,0 +1,18 @@
+{
+ "61400": {
+  "name": "Escupitajo de salmuera",
+  "description": "Agua helada a distancia. Se puede interrumpir."
+ },
+ "61401": {
+  "name": "Reventar en bilis",
+  "description": "Estalla y quema a quien esté a 2,5 casillas. Da 2 s para apartarse."
+ },
+ "61402": {
+  "name": "Cerrado a cal y canto",
+  "description": "No recibe daño mientras vivan sus percebes."
+ },
+ "61403": {
+  "name": "Hermandad",
+  "description": "Recibe menos daño mientras le quede un hermano en pie."
+ }
+}

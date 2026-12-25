@@ -2,7 +2,7 @@
 
 ## Decisión (2026-12-25): cartoon vectorial
 
-La persona ha redefinido la dirección de arte. **Todo lo del mundo es cartoon vectorial dibujado por código** (`client/cartoon/`), en la línea de Among Us: siluetas de judía, contorno grueso y movimiento de goma. El pixel art LPC deja de usarse en el mundo; la interfaz y los iconos siguen como están hasta que se decida.
+La persona ha redefinido la dirección de arte. **Todo lo del mundo es cartoon vectorial dibujado por código** (`client/cartoon/`), en la línea de Among Us: siluetas de judía, contorno grueso y movimiento de goma. El pixel art LPC deja de usarse en el mundo. La interfaz del juego (HUD) sigue el mismo estilo, con dibujos vectoriales en `client/assets/ui/hud/`; los iconos se van redibujando en `client/assets/ui/skills/` y, mientras no lo estén, se ve el antiguo.
 
 | Regla | Valor |
 |---|---|

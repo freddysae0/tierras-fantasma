@@ -79,6 +79,11 @@ func is_open() -> bool:
 	return not state.is_empty() and state["status"] == Opcodes.BattleStatus.BATTLE_OPEN
 
 
+## From the bell until the result is out.
+func is_ringing() -> bool:
+	return not state.is_empty() and state["status"] != Opcodes.BattleStatus.BATTLE_OPEN and seconds_left() == 0
+
+
 func _on_state(f: Dictionary) -> void:
 	state = f
 	_received_at_msec = Time.get_ticks_msec()

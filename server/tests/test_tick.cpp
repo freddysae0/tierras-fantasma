@@ -41,3 +41,10 @@ TF_TEST(tick_stats_track_count_average_max_and_overruns) {
     stats.reset();
     TF_CHECK_EQ(stats.ticks(), 0ull);
 }
+
+TF_TEST(test_runner_shards_are_read_from_the_command_line) {
+    const auto shard = tf::test::parse_shard("2/4");
+    TF_CHECK(shard.has_value());
+    if (shard) TF_CHECK(shard->index == 2 && shard->count == 4);
+    for (const auto* wrong : {"", "0/4", "5/4", "2", "2-4", "2/4x", "a/b"}) TF_CHECK(!tf::test::parse_shard(wrong).has_value());
+}

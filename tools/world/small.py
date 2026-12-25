@@ -4,14 +4,14 @@ serves several places: the names in braces come from the style of each place
 from plan import Plan, around
 
 STYLES = {
-    "human": {"race": "human", "side": "seal", "road": "dirt", "plaza": "cobble", "wall": "wall_wood"},
-    "dwarf": {"race": "dwarf", "side": "seal", "road": "rock", "plaza": "flagstone", "wall": "wall_stone"},
-    "elf": {"race": "elf", "side": "seal", "road": "white_stone", "plaza": "marble", "wall": "wall_marble"},
-    "gnome": {"race": "gnome", "side": "seal", "road": "cobble", "plaza": "flagstone", "wall": "wall_brick"},
-    "orc": {"race": "orc", "side": "veil", "road": "ash", "plaza": "basalt", "wall": "wall_basalt"},
-    "troll": {"race": "troll", "side": "veil", "road": "dirt", "plaza": "sand", "wall": "wall_cave"},
-    "goblin": {"race": "goblin", "side": "veil", "road": "deck", "plaza": "cobble", "wall": "wall_wood"},
-    "undead": {"race": "undead", "side": "veil", "road": "mud", "plaza": "flagstone", "wall": "wall_ship"},
+    "human": {"race": "human", "side": "seal", "road": "dirt", "plaza": "cobble", "wall": "wall_wood", "tree": "tree_oak"},
+    "dwarf": {"race": "dwarf", "side": "seal", "road": "rock", "plaza": "flagstone", "wall": "wall_stone", "tree": "tree_pine"},
+    "elf": {"race": "elf", "side": "seal", "road": "white_stone", "plaza": "marble", "wall": "wall_marble", "tree": "tree_birch"},
+    "gnome": {"race": "gnome", "side": "seal", "road": "cobble", "plaza": "flagstone", "wall": "wall_brick", "tree": "tree_birch"},
+    "orc": {"race": "orc", "side": "veil", "road": "ash", "plaza": "basalt", "wall": "wall_basalt", "tree": "tree_dead"},
+    "troll": {"race": "troll", "side": "veil", "road": "dirt", "plaza": "sand", "wall": "wall_cave", "tree": "tree_pine"},
+    "goblin": {"race": "goblin", "side": "veil", "road": "deck", "plaza": "cobble", "wall": "wall_wood", "tree": "tree_oak"},
+    "undead": {"race": "undead", "side": "veil", "road": "mud", "plaza": "flagstone", "wall": "wall_ship", "tree": "tree_dead"},
     # Ground of the places of the story and of the dungeon entrances.
     "green": {"ground": "dirt", "floor": "flagstone", "tree": "tree_oak", "wall": "wall_stone", "side": "seal"},
     "north": {"ground": "rock", "floor": "floor_stone", "tree": "tree_pine", "wall": "wall_stone", "side": "seal"},
@@ -28,6 +28,23 @@ STYLES = {
     "dungeon_7": {"entrance": "entrance_cathedral", "ground": "white_stone", "decor": "gravestone_cross"},
     "dungeon_8": {"entrance": "entrance_rift", "ground": "breach_ground", "decor": "pylon"},
 }
+
+GOODS = ["barrel", "crate_a", "crate_b", "sack_a", "sack_b", "woodpile", "bench"]
+STREETS = {"{road}", "{plaza}"}
+
+
+def live_in(p, houses, light, things, trees, stalls=2, plots=2):
+    """Fills a settlement: rows of houses, stalls, gardens, light and trees."""
+    p.fill(["build_{race}_house_small"] * 3 + ["build_{race}_house_large"], houses, {None}, STREETS, reach=7, side=0, lane="{road}")
+    p.spread(["stall_red", "stall_blue", "stall_green"], stalls, STREETS, 2)
+    p.plots(plots, {None}, ["bush", "reeds"])
+    p.scatter(["bush", "reeds", "bush"], 5 * trees // 8, 2, 2, p.width - 3, p.height - 3, {"farmland"}, 1.4, 1)      # crops
+    p.spread(["cart", "drying_rack", "workbench"], 3, {None}, 3)
+    p.dress(GOODS, .85, things)
+    p.lights(light, STREETS, 8, 14)
+    p.scatter(["{tree}", "{tree}", "bush"], trees, 2, 2, p.width - 3, p.height - 3, {None}, 2.6)
+    p.thin()
+    return p
 
 
 def town_cross():
@@ -55,7 +72,7 @@ def town_cross():
     for name, x, y in (("plaza", 25, 27), ("flight", 11, 28), ("guard_1", 28, 7), ("guard_2", 29, 41), ("quest_1", 22, 24),
                        ("quest_3", 30, 27), ("quest_4", 32, 9)):
         p.mark(name, x, y)
-    return p
+    return live_in(p, 12, "lamp_post", 40, 26)
 
 
 def town_street():
@@ -81,7 +98,7 @@ def town_street():
     for name, x, y in (("plaza", 30, 24), ("flight", 9, 23), ("guard_1", 4, 20), ("guard_2", 56, 21), ("quest_1", 27, 22),
                        ("quest_3", 36, 21), ("quest_4", 32, 36)):
         p.mark(name, x, y)
-    return p
+    return live_in(p, 14, "lamp_post", 44, 34)
 
 
 def town_ring():
@@ -107,7 +124,7 @@ def town_ring():
     for name, x, y in (("plaza", 26, 28), ("flight", 30, 38), ("guard_1", 23, 43), ("guard_2", 43, 11), ("quest_1", 23, 27),
                        ("quest_3", 31, 26), ("quest_4", 42, 29)):
         p.mark(name, x, y)
-    return p
+    return live_in(p, 12, "torch", 40, 26)
 
 
 def hamlet_well():
@@ -124,7 +141,7 @@ def hamlet_well():
     for name, x, y in (("plaza", 15, 17), ("guard_1", 4, 16), ("guard_2", 27, 15), ("quest_1", 19, 16), ("quest_3", 16, 22),
                        ("gate_1", 1, 15), ("gate_2", 29, 14)):
         p.mark(name, x, y)
-    return p
+    return live_in(p, 5, "torch", 22, 16, 1, 1)
 
 
 def hamlet_yard():
@@ -138,7 +155,7 @@ def hamlet_yard():
     for name, x, y in (("plaza", 16, 19), ("guard_1", 15, 24), ("guard_2", 29, 17), ("quest_1", 13, 16), ("quest_3", 21, 17),
                        ("gate_1", 16, 26), ("gate_2", 31, 17)):
         p.mark(name, x, y)
-    return p
+    return live_in(p, 5, "torch", 22, 16, 1, 1)
 
 
 def camp():
@@ -155,6 +172,12 @@ def camp():
     p.object("crate_a", 12.5, 13.5), p.object("barrel", 6.5, 13.5), p.object("torch", 13.5, 28.5), p.object("torch", 26.5, 29.5)
     for name, x, y in (("plaza", 19, 23), ("guard_1", 17, 28), ("guard_2", 22, 28)):
         p.mark(name, x, y)
+    p.fill(["tent_{side}"], 5, {"dirt"}, side=0, behind=1)
+    p.spread(["weapon_rack", "table", "stall_red", "cart"], 4, {"dirt"}, 2)
+    p.dress(["barrel", "crate_a", "crate_b", "sack_a", "woodpile"], .9, 30)
+    p.hearths(2, {"dirt"})
+    p.lights("torch", {"dirt"}, 9, 8)
+    p.scatter(["{tree}", "bush"], 6, 1, 1, 38, 34, {None}, 3)
     return p
 
 

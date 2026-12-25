@@ -53,6 +53,10 @@ struct Settings {
     std::uint32_t flee_ms = 6'000;            // R13
     float evade_speed_mult = 1.5f;            // R11
     float guard_radius = 10.0f;               // R20
+    float stealth_front = 3.0f;               // stealth: tiles a creature sees them, facing it
+    float stealth_per_level = 0.5f;           //      more (or less) for each level it has over the player
+    float stealth_front_min = 1.0f, stealth_front_max = 6.0f;
+    float stealth_behind = 0.5f;              //      from behind: almost touching
     std::uint32_t respawn_retry_ms = 10'000;  // R8
     std::uint32_t respawn_max_delays = 3;     // R8
     float respawn_blocking_radius = 2.0f;     // R8
@@ -106,10 +110,12 @@ struct CreatureState : Component {
     bool attacking = false;
     bool ranged_failed = false;
     std::uint64_t next_aggro_check_ms = 0;
-    std::uint64_t next_sleep_check_ms = 0;
+    std::uint64_t seen_ms = 0;  // the last time that a player was close (wake_near_players)
     bool asleep = false;
     std::uint64_t next_wander_ms = 0;
     std::optional<Position> wander_to;
+    std::optional<Position> flee_to;
+    std::uint64_t next_flee_plan_ms = 0;
     std::uint64_t corpse_until_ms = 0;
 
     // The way it is walking (walk_to). No points = straight to the goal.
@@ -179,6 +185,7 @@ public:
     float damage_taken_multiplier(const Creature& creature) const override;
     std::vector<Position> spawn_positions(std::uint32_t entry) const override;
     std::vector<std::uint32_t> entries() const override;
+    std::uint32_t immune_mechanics(const Creature& creature) const override;
 
     // --- driven by the system ---
     void update(std::chrono::milliseconds elapsed);
@@ -245,6 +252,8 @@ private:
     void check_threat(Creature& creature, CreatureState& state);
     void attacked_by(Creature& creature, CreatureState& state, Entity& attacker);
     void check_aggro(Creature& creature, CreatureState& state);
+    // How far it notices the candidate: no limit unless it hides (06: stealth, invisibility).
+    float sight_of_hidden(const Creature& creature, const Entity& candidate) const;
     void update_idle(Creature& creature, CreatureState& state, float dt);
     void update_combat(Creature& creature, CreatureState& state, float dt);
     void update_flee(Creature& creature, CreatureState& state, float dt);
@@ -258,7 +267,10 @@ private:
     // `keep_dry`: a step from dry land into water counts as blocked.
     Step step_towards(Creature& creature, float x, float y, float speed, float dt, float stop, bool keep_dry = false);
     // The same, but round whatever is in the way (R10). blocked = there is no way.
-    Step walk_to(Creature& creature, CreatureState& state, float x, float y, float speed, float dt, float stop);
+    // `keep_dry` as in step_towards.
+    Step walk_to(Creature& creature, CreatureState& state, float x, float y, float speed, float dt, float stop, bool keep_dry = false);
+    void plan_flee(Creature& creature, CreatureState& state);
+    bool leaves_wander_area(const CreatureState& state) const;
     Step step_home(Creature& creature, CreatureState& state, float speed, float dt);
     bool line_of_sight(const Position& from, const Position& to) const;
     bool unit_alive(const Entity& unit) const;

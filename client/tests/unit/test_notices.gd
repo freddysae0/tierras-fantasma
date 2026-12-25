@@ -23,9 +23,10 @@ func after_each() -> void:
 	session.stop()
 
 
-## [param tiles]: from our character, who is always at the centre.
+## [param tiles]: from our character, who is always at the centre, as they are
+## seen: the camera squeezes the ground (WorldTilt).
 func _creature(guid: int, art: String, tiles: Vector2) -> EntityView:
-	var at: Vector2 = screen.player.position + tiles
+	var at: Vector2 = screen.player.position + tiles / Vector2(1.0, WorldTilt.GROUND)
 	session.receive(Opcodes.SMSG_OBJECT_CREATE, WorldSession.creature(guid, 0, at.x, at.y))
 	var view: EntityView = screen.view.views[guid]
 	view.apply_creature_template({"name": "Bandido de los caminos", "sprite_key": art, "subname": "", "rank": 0})
@@ -83,9 +84,9 @@ func test_no_name_is_covered_and_the_target_keeps_its_own() -> void:
 				covered.append_array(_covered())
 				lost += int(not target._name_label.is_visible_in_tree())
 				# Between its head or its feet and the name there is no place for anybody else.
-				var body := Rect2(target.position - Vector2(12, target._preview.body_size.y), Vector2(24, target._preview.body_size.y))
+				var body := target.body_rect()
 				var apart := maxf(body.position.y - target.label_rect().end.y, target.label_rect().position.y - body.end.y)
-				assert_lt(apart, 45.0, "%s: the name is far from its owner" % art)
+				assert_lt(apart * WorldTilt.GROUND, 45.0, "%s: the name is far from its owner" % art)
 			assert_eq(covered, [], "%d messages, %s" % [count, art])
 			assert_eq(lost, 0, "the target keeps its name")
 
@@ -152,10 +153,10 @@ func test_the_texts_of_the_fight_are_never_covered_nor_far_from_their_owner() ->
 			for text: FloatingText in _texts():
 				for other: FloatingText in _texts():
 					stuck += int(other != text and text.text_rect().grow_individual(2.0, -2.0, 2.0, -2.0).intersects(other.text_rect()))
-				if last.has(text) and absf(text.position.y - last[text]) > 8.0:
+				if last.has(text) and absf(text.position.y - last[text]) * WorldTilt.GROUND > 8.0:
 					jumps += 1
 				last[text] = text.position.y
-				assert_lt(absf(text.text_rect().get_center().y - (victim.position.y - 64.0)), 100.0, "far from its owner")
+				assert_lt(absf(text.text_rect().get_center().y - OverFeet.at(victim, 64.0).y) * WorldTilt.GROUND, 100.0, "far from its owner")
 		assert_eq(covered, [], "fight at %s" % tiles)
 		assert_eq(stuck, 0, "two numbers side by side do not read as one: %s" % tiles)
 		assert_lte(jumps, 6, "each text makes room at most a couple of times: %s" % tiles)
@@ -189,7 +190,7 @@ func test_the_messages_stay_where_they_are_expected() -> void:
 	_notices(3)
 	await wait_process_frames(2)
 	var lines: Array = screen.hud.errors.get_children()
-	assert_eq(lines.size(), 3)
+	assert_eq(lines.size(), ErrorText.MAX_LINES)
 	for line: Control in lines:
 		var rect := line.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, line.size)
 		assert_almost_eq(rect.get_center().x, 480.0, 1.0)

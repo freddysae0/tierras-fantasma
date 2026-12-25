@@ -208,8 +208,8 @@ R31. Un personaje nunca recibe un objeto con requisitos de versión (`min_game_v
 | `CMSG_ITEM_QUERY` | cliente → servidor | `in_world` | `entry` | Que la plantilla exista y su versión esté publicada; límite de 20 por segundo |
 | `SMSG_ITEM_QUERY_RESPONSE` | servidor → cliente | — | Plantilla visible (nombre, calidad, requisitos, estadísticas, precio de venta, ranura, icono, display) | — |
 | `SMSG_ITEM_INSTANCE_DATA` | servidor → cliente | — | `guid`, `entry`, `count`, `durability`, `max_durability`, `bound`, `charges`, `creator_name`, encantamiento, gemas | Se envía al aparecer o cambiar una instancia del jugador |
-| `CMSG_USE_ITEM` | cliente → servidor | `in_world` | `request_id`, `container`, `slot`, `item_guid`, `target_guid`, `confirm_bind` | El objeto está en ese lugar y es del jugador, tiene efecto de uso, cumple requisitos, no está bloqueado (comercio, correo), el jugador está vivo y fuera de un lanzamiento; si liga al usarse, exige `confirm_bind` |
-| `SMSG_USE_ITEM_RESULT` | servidor → cliente | — | `request_id`, resultado, motivo | — |
+| `CMSG_USE_ITEM` (0x0904) | cliente → servidor | `in_world` | `request_id`, `container`, `slot`, `item_guid`, `target_guid`, `confirm_bind` | El objeto está en ese lugar y es del jugador, tiene efecto de uso, cumple requisitos, no está bloqueado (comercio, correo), el jugador está vivo y fuera de un lanzamiento; si liga al usarse, exige `confirm_bind` |
+| `SMSG_USE_ITEM_RESULT` (0x0905) | servidor → cliente | — | `request_id`, `result` (`UseItemResult`), `reason` (`SpellFailReason`, solo con `USE_ITEM_CAST_FAILED`) | — |
 | `SMSG_BIND_CONFIRM_REQUIRED` | servidor → cliente | — | `request_id`, `item_guid` | — |
 | `SMSG_DURABILITY_UPDATE` | servidor → cliente | — | Lista de (`item_guid`, `durability`) | — |
 | `SMSG_ITEM_PUSH_RESULT` | servidor → cliente | — | `item_guid`, `entry`, `count`, `reason` (botín, compra, fabricación…), `container`, `slot` | Solo tras confirmar la transacción |
@@ -265,7 +265,16 @@ Decisiones tomadas al implementar (detalle en [`odd/tasks/sistema-09-objetos.md`
 - **Guid:** bloques de 1000 en `guid_allocator` reservados antes de usarse y, además, semilla desde `MAX(item_instance.guid) + 1`. El siguiente bloque se pide por adelantado a mitad del actual, sin bloquear el tic.
 - **La plañidera** quita el 25 % de la durabilidad máxima de todo lo que lleva el personaje (equipado y en bolsas), como en WoW clásico.
 - **Uso de cargas en pilas:** al gastar la última carga de una pila de más de uno se quita un objeto de la pila; la instancia solo se destruye cuando es el último.
-- **Pendiente:** `CMSG_USE_ITEM`, `SMSG_BIND_CONFIRM_REQUIRED` y `SMSG_ITEM_PUSH_RESULT` (necesitan las posiciones del 10 y los efectos del 06), validar `display_id` contra `item_display` del 10, auditoría horaria de lugar y `items_alive{quality}`.
+- **Usar un objeto** (`use_item.cpp`):
+  1. El servidor comprueba, en este orden: que el objeto está en ese hueco de la mochila o de una bolsa y es del jugador, que tiene efecto, los requisitos, que no está puesto en un comercio y, si se liga al usarlo, la confirmación.
+  2. Lanza el hechizo `use_effect_id` (06, "Hechizos de objetos"), que mira si está vivo, el alcance, la espera y el combate. Si dice que no, el objeto no se gasta.
+  3. Gasta un uso y quita la unidad de la bolsa, todo en el mismo tic. Así no se puede gastar dos veces.
+  - Un `request_id` repetido recibe la respuesta de antes y no gasta nada (los últimos 64 por sesión).
+  - Máximo 5 por segundo (`Items.UseRateLimit`); los que pasan se rechazan con `SPELL_FAILED_RATE_LIMITED`.
+  - La insignia de peregrino (`use_effect_id` 1) empieza el viaje a la posada (17) y no se gasta. Contesta además con `SMSG_HEARTHSTONE_RESULT`.
+  - En el cliente, clic derecho en la bolsa. Va sin objetivo: las vendas, a uno mismo.
+  - La confirmación de ligar va en `USE_ITEM_CONFIRM_BIND`, sin `SMSG_BIND_CONFIRM_REQUIRED`. Ningún objeto se liga al usarse todavía.
+- **Pendiente:** `SMSG_BIND_CONFIRM_REQUIRED` al equipar y `SMSG_ITEM_PUSH_RESULT`, objetos en la barra de acciones, validar `display_id` contra `item_display` del 10, auditoría horaria de lugar y `items_alive{quality}`.
 
 ## Preguntas abiertas
 - **¿Calidades legendarias?** WoW tiene naranja; aquí podría reservarse para objetos únicos del lore (reliquias de las órdenes militares). Propuesta: no antes de "más adelante".

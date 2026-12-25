@@ -62,6 +62,15 @@ static func _pick(colours: Array, option: Variant) -> Color:
 	return Color(String(colours[int(option) % colours.size()]))
 
 
+## Until setup() says who it is, there is nothing to draw.
+func _in_sight() -> bool:
+	return _is_somebody() and super()
+
+
+func _is_somebody() -> bool:
+	return not _wear.is_empty()
+
+
 ## The pose of an arm: where the hand is, how its elbow bends, where the
 ## weapon points and how thick the arm is (longer, thinner).
 class Arm:

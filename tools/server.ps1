@@ -61,7 +61,9 @@ switch ($Command) {
   'build' { Invoke-Build }
   'test' {
     Invoke-Build
-    ctest --test-dir $Build --output-on-failure
+    # TF_TEST_JOBS: cuántos procesos de tests a la vez.
+    $testJobs = if ($env:TF_TEST_JOBS) { $env:TF_TEST_JOBS } else { 4 }
+    ctest --test-dir $Build --output-on-failure --parallel $testJobs
     exit $LASTEXITCODE
   }
   'run' {

@@ -62,6 +62,30 @@ TF_TEST(spells_data_rejects_trigger_cycles_and_bad_references) {
     TF_CHECK(mentions("spell 5: periodic aura without period_ms"));
 }
 
+// An effect that does nothing is a mistake of the data: better not to start.
+TF_TEST(spells_data_rejects_effects_the_engine_does_not_do) {
+    SpellBook book;
+    std::vector<std::string> errors;
+    book.add_file(json::parse(R"({"spells": [
+        {"spell_id": 1, "effects": [{"type": "SUMMON", "base_points": 1}]},
+        {"spell_id": 2, "effects": [{"type": "SCRIPT"}]},
+        {"spell_id": 3, "duration_ms": 1000, "effects": [{"type": "APPLY_AURA", "aura": "STANCE"}]},
+        {"spell_id": 4, "duration_ms": 1000, "effects": [{"type": "APPLY_AURA", "aura": "DETECT_STEALTH"}]},
+        {"spell_id": 5, "duration_ms": 1000, "effects": [{"type": "APPLY_AURA", "aura": "MOD_RESISTANCE", "base_points": 5}]},
+        {"spell_id": 6, "duration_ms": 1000, "effects": [{"type": "APPLY_AURA", "aura": "MECHANIC_IMMUNITY"}]},
+        {"spell_id": 7, "duration_ms": 1000, "effects": [{"type": "APPLY_AURA", "aura": "MOD_RESISTANCE", "school": "FROST", "base_points": 5}]}
+    ]})"), errors);
+    TF_CHECK(errors.empty());
+    const auto problems = book.validate();
+    auto mentions = [&](const std::string& text) {
+        return std::any_of(problems.begin(), problems.end(), [&](const std::string& p) { return p.find(text) != std::string::npos; });
+    };
+    for (int id = 1; id <= 4; ++id) TF_CHECK(mentions("spell " + std::to_string(id) + ": the engine does not do"));
+    TF_CHECK(mentions("spell 5: MOD_RESISTANCE needs a magic school"));
+    TF_CHECK(mentions("spell 6: MECHANIC_IMMUNITY without mechanics"));
+    TF_CHECK(!mentions("spell 7"));
+}
+
 TF_TEST(spells_data_unknown_names_are_errors) {
     SpellBook book;
     std::vector<std::string> errors;

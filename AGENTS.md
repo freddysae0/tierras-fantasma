@@ -19,6 +19,7 @@ Se construye en público, con agentes, como hilo conductor de un curso de YouTub
 | La historia que se juega (trama, personajes, zonas, mazmorras) y cómo se escriben las misiones | [`docs/lore/historia.md`](docs/lore/historia.md) |
 | El diseño de las ocho mazmorras: recorrido, jefes y mecánicas | [`docs/diseno/mazmorras.md`](docs/diseno/mazmorras.md) |
 | El arte: el estilo cartoon, sus reglas, y el histórico del pixel art y sus licencias | [`docs/arte/guia-de-arte.md`](docs/arte/guia-de-arte.md) |
+| El sonido: cómo se genera la música y los efectos, y cómo se añade un sonido, una zona o un clima | [`docs/arte/audio.md`](docs/arte/audio.md), [`tools/audio/`](tools/audio/) |
 | La arquitectura multijugador: authserver, worldserver, cuentas y personajes, bases de datos, protocolo, movimiento, batallas, stack del servidor | [`docs/arquitectura/multijugador.md`](docs/arquitectura/multijugador.md) |
 | El cliente: pantallas, interfaz, red, mundo, tests y fases | [`docs/arquitectura/cliente.md`](docs/arquitectura/cliente.md) |
 | Lo que aprendemos de los emuladores de WoW (TrinityCore, AzerothCore, CMaNGOS) | [`docs/arquitectura/emuladores-wow.md`](docs/arquitectura/emuladores-wow.md) |
@@ -54,7 +55,7 @@ tierras-fantasma/
 5. **Servidor ligero:** el disco del autor es limitado. **Nada de Boost** ni dependencias grandes. Librerías pequeñas y de licencia permisiva (ver la tabla en `multijugador.md`).
 6. **Emuladores de WoW:** se estudian para aprender su arquitectura, **nunca se copia su código** (son GPL/AGPL y contaminarían la licencia del servidor).
 7. **Arte (redefinido el 2026-12-25):** el mundo es **cartoon vectorial dibujado por código** en el cliente (`client/cartoon/`), en la línea de Among Us: contorno grueso, brazos de goma, cámara inclinada, parallax, sombras y luces. Nada de pixel art nuevo para el mundo. No se usan librerías de arte externas. Reglas en `docs/arte/guia-de-arte.md`.
-8. **Licencias de cualquier recurso externo:** solo **CC0, CC-BY u OGA-BY**. Nada de CC-BY-SA, GPL ni packs de pago. Cada recurso externo se apunta en un archivo de créditos.
+8. **Licencias de cualquier recurso externo:** solo **CC0, CC-BY u OGA-BY**; en las **fuentes**, también **OFL**. Nada de CC-BY-SA, GPL ni packs de pago. Cada recurso externo se apunta en un archivo de créditos.
 9. **Mundo por semilla generado en el servidor** y enviado al cliente por trozos de 64 × 64 casillas.
 10. **Proceso de trabajo: ODD (Organic Driven Development)**, el protocolo de Gentle AI. Lo pequeño se hace directamente; lo grande tiene un documento de funcionalidad en `odd/tasks/`. Léelo en [`docs/proceso/odd.md`](docs/proceso/odd.md) y síguelo en cada petición.
 11. **Observabilidad desde el día 1:** logs estructurados, métricas y trazas en los servidores.

@@ -4,6 +4,7 @@
 // changing or removing one breaks other systems: avoid it.
 #pragma once
 
+#include "common/opcodes.hpp"  // SpellFailReason
 #include "game/core/entity.hpp"
 #include "game/core/game_events.hpp"
 
@@ -62,6 +63,14 @@ public:
     virtual bool is_casting(const Entity& /*unit*/) const { return false; }
     // Stops the unit's cast in progress (pushback, death, 05's interrupts).
     virtual void interrupt_cast(Entity& /*unit*/) {}
+
+    // Like cast(), but says why not (09: what an item does is a spell). nullopt = cast.
+    virtual std::optional<SpellFailReason> try_cast(Entity& caster, std::uint32_t spell_id, ObjectGuid target) {
+        if (cast(caster, spell_id, target)) return std::nullopt;
+        return SpellFailReason::SPELL_FAILED_REQUIREMENTS;
+    }
+    // Sum of the percentages on a primary stat (03 multiplies base, gear and flat bonuses by it).
+    virtual std::int32_t aura_stat_pct(const Entity& /*unit*/, std::uint8_t /*stat*/) const { return 0; }
 };
 
 }  // namespace tf

@@ -25,6 +25,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <numbers>
 
 namespace tf::s08 {
@@ -147,20 +148,22 @@ CreaturesService::Step CreaturesService::step_towards(Creature& creature, float 
 // R10: straight if it can be; if not, by the way round. It looks again every
 // path_check_ms, or when the goal has moved: preys do not stand still.
 CreaturesService::Step CreaturesService::walk_to(Creature& creature, CreatureState& state, float x, float y, float speed,
-                                                 float dt, float stop) {
+                                                 float dt, float stop, bool keep_dry) {
     if (std::hypot(x - creature.position.x, y - creature.position.y) <= stop + 0.001f) {
         state.path.clear();
         return Step::arrived;
     }
     if (control_flags(creature) & kHeld) return Step::moving;
     const auto* terrain = world_.services().get<ITerrain>();
-    if (!terrain) return step_towards(creature, x, y, speed, dt, stop);
+    if (!terrain) return step_towards(creature, x, y, speed, dt, stop, keep_dry);
 
     const auto now = world_.now_ms();
     if (now >= state.next_path_check_ms || std::hypot(x - state.path_goal.x, y - state.path_goal.y) > 1.0f) {
         const auto map_id = creature.position.map_id;
-        const TileWalkableFn walkable = [terrain, map_id](int tile_x, int tile_y) {
-            return terrain->is_walkable(map_id, static_cast<float>(tile_x) + 0.5f, static_cast<float>(tile_y) + 0.5f);
+        const bool dry = keep_dry && terrain->is_dry_land(map_id, creature.position.x, creature.position.y);
+        const TileWalkableFn walkable = [terrain, map_id, dry](int tile_x, int tile_y) {
+            const float tx = static_cast<float>(tile_x) + 0.5f, ty = static_cast<float>(tile_y) + 0.5f;
+            return dry ? terrain->is_dry_land(map_id, tx, ty) : terrain->is_walkable(map_id, tx, ty);
         };
         const PathPoint from{creature.position.x, creature.position.y}, to{x, y};
         state.next_path_check_ms = now + settings_.path_check_ms;
@@ -187,13 +190,13 @@ CreaturesService::Step CreaturesService::walk_to(Creature& creature, CreatureSta
         }
     }
     if (state.path.empty()) {
-        if (const auto step = step_towards(creature, x, y, speed, dt, stop); step != Step::blocked) return step;
+        if (const auto step = step_towards(creature, x, y, speed, dt, stop, keep_dry); step != Step::blocked) return step;
         state.next_path_check_ms = now;  // something is in the way after all
         return Step::moving;
     }
     if (state.path_next >= state.path.size()) return Step::moving;  // as close as it gets, until it looks again
     const auto& next = state.path[state.path_next];
-    if (step_towards(creature, next.x, next.y, speed, dt, 0.02f) != Step::moving) ++state.path_next;
+    if (step_towards(creature, next.x, next.y, speed, dt, 0.02f, keep_dry) != Step::moving) ++state.path_next;
     return Step::moving;
 }
 
@@ -230,12 +233,9 @@ void CreaturesService::update_ai(Creature& creature, CreatureState& state, float
 // update() does not visit it again until something wakes it: a player close by
 // (wake_near_players), a blow, a fight.
 bool CreaturesService::falls_asleep(Creature& creature, CreatureState& state) {
-    const auto now = world_.now_ms();
-    state.asleep = false;
-    if (now < state.next_sleep_check_ms) return false;
-    state.next_sleep_check_ms = now + settings_.sleep_check_ms;
-    auto* visibility = world_.services().get<IVisibility>();
-    state.asleep = visibility && visibility->players_near(creature.position, settings_.sleep_radius).empty();
+    if (!world_.services().get<IVisibility>()) return false;
+    // wake_near_players() goes round once per sleep_check_ms: one round without it is enough.
+    state.asleep = world_.now_ms() > state.seen_ms + settings_.sleep_check_ms;
     if (state.asleep) awake_.erase(creature.guid());
     return state.asleep;
 }
@@ -261,6 +261,26 @@ void CreaturesService::check_threat(Creature& creature, CreatureState& state) {
     }
 }
 
+// R27: how close it has to be to notice someone hidden.
+float CreaturesService::sight_of_hidden(const Creature& creature, const Entity& candidate) const {
+    const auto* spells = world_.services().get<ISpells>();
+    const auto* player = dynamic_cast<const Player*>(&candidate);
+    const std::uint32_t flags = spells && player ? spells->control_flags(candidate) : 0;
+    if (flags & ISpells::control_invisible) return -1.0f;
+    if (!(flags & ISpells::control_stealthed)) return std::numeric_limits<float>::max();
+    const float dx = candidate.position.x - creature.position.x, dy = candidate.position.y - creature.position.y;
+    bool in_front = false;  // the quarter it looks at
+    switch (creature.position.facing) {
+        case Facing::south: in_front = dy >= std::abs(dx); break;
+        case Facing::north: in_front = -dy >= std::abs(dx); break;
+        case Facing::east: in_front = dx >= std::abs(dy); break;
+        case Facing::west: in_front = -dx >= std::abs(dy); break;
+    }
+    if (!in_front) return settings_.stealth_behind;
+    const float levels = static_cast<float>(creature.level) - static_cast<float>(player->level);
+    return std::clamp(settings_.stealth_front + levels * settings_.stealth_per_level, settings_.stealth_front_min, settings_.stealth_front_max);
+}
+
 // R9 and R20, at most every 250 ms (R24).
 void CreaturesService::check_aggro(Creature& creature, CreatureState& state) {
     const auto now = world_.now_ms();
@@ -276,6 +296,7 @@ void CreaturesService::check_aggro(Creature& creature, CreatureState& state) {
     float best_distance = 1e9f;
     auto consider = [&](Entity& candidate, float radius) {
         const float d = distance(creature, candidate);
+        radius = std::min(radius, sight_of_hidden(creature, candidate));
         if (d > radius || d >= best_distance || !unit_alive(candidate)) return;
         if (!line_of_sight(creature.position, candidate.position)) return;
         best = &candidate;
@@ -329,13 +350,30 @@ void CreaturesService::update_idle(Creature& creature, CreatureState& state, flo
         Position to = state.home;
         to.x += dist * std::cos(angle);
         to.y += dist * std::sin(angle);
+        const auto* terrain = world_.services().get<ITerrain>();
+        const bool dry = terrain && terrain->is_dry_land(to.map_id, creature.position.x, creature.position.y);  // not one of the water
+        if (terrain && !(dry ? terrain->is_dry_land(to.map_id, to.x, to.y) : terrain->is_walkable(to.map_id, to.x, to.y))) {
+            // A wall, the sea: it thinks of another one.
+            state.next_wander_ms = now + settings_.sleep_check_ms;
+            return;
+        }
         state.wander_to = to;
+        state.next_path_check_ms = 0;
     }
-    const auto step = step_towards(creature, state.wander_to->x, state.wander_to->y, state.tmpl->speed_walk, dt, 0.05f, true);
-    if (step != Step::moving) {
+    const auto step = walk_to(creature, state, state.wander_to->x, state.wander_to->y, state.tmpl->speed_walk, dt, 0.05f, true);
+    const bool at_home = centre_distance(creature.position, state.home) <= state.wander_radius + 1.0f;  // or it is coming back
+    if (step != Step::moving || (at_home && leaves_wander_area(state))) {
+        state.path.clear();
         state.wander_to.reset();
         state.next_wander_ms = now + std::uniform_int_distribution<std::uint32_t>(4000, 10000)(rng_);
     }
+}
+
+// On the other side of a wall may be close, and the way there long.
+bool CreaturesService::leaves_wander_area(const CreatureState& state) const {
+    return std::any_of(state.path.begin(), state.path.end(), [&](const PathPoint& p) {
+        return std::hypot(p.x - state.home.x, p.y - state.home.y) > state.wander_radius + 2.0f;
+    });
 }
 
 // Its round, from stop to stop. A fight breaks it off where it is, and it goes on afterwards.
@@ -564,6 +602,9 @@ void CreaturesService::start_flee(Creature& creature, CreatureState& state, Obje
     state.flee_until_ms = world_.now_ms() + settings_.flee_ms;
     state.fled_this_combat = true;
     state.wander_to.reset();
+    state.flee_to.reset();
+    state.next_flee_plan_ms = 0;
+    state.path.clear();
     awake_.insert(creature.guid());
     stop_swinging(creature, state);
     send_reaction(creature, AiReaction::AI_REACTION_FLEE);
@@ -586,21 +627,52 @@ void CreaturesService::update_flee(Creature& creature, CreatureState& state, flo
         }
         return;
     }
+    if (state.tmpl->stationary) return;
+    if (!state.flee_to) {
+        if (world_.now_ms() < state.next_flee_plan_ms) return;  // cornered: it looks again in a moment
+        plan_flee(creature, state);
+        if (!state.flee_to) return;
+    }
+    const auto step = walk_to(creature, state, state.flee_to->x, state.flee_to->y, state.tmpl->speed_run, dt, 0.2f);
+    if (step != Step::moving || world_.now_ms() >= state.next_flee_plan_ms) state.flee_to.reset();
+    if (step == Step::blocked) state.next_flee_plan_ms = world_.now_ms() + settings_.path_check_ms;
+    else if (!state.flee_to) state.next_flee_plan_ms = 0;
+}
+
+// Straight away from it if there is room; if there is a wall, to one side, and
+// more and more to it. With none of them clear, round the obstacle to the first
+// place where it can stand.
+void CreaturesService::plan_flee(Creature& creature, CreatureState& state) {
+    constexpr float kRun = 7.0f;                // tiles
+    constexpr std::uint32_t kReplanMs = 1'500;  // the other one moves too
     const Entity* from = world_.find_entity(state.flee_from);
     const Position away_from = from ? from->position : state.combat_start;
-    float dx = creature.position.x - away_from.x;
-    float dy = creature.position.y - away_from.y;
-    const float length = std::hypot(dx, dy);
-    if (length < 0.01f) {
-        dx = 1.0f;
-        dy = 0.0f;
-    } else {
-        dx /= length;
-        dy /= length;
+    const float dx = creature.position.x - away_from.x, dy = creature.position.y - away_from.y;
+    const float away = std::hypot(dx, dy) < 0.01f ? 0.0f : std::atan2(dy, dx);
+    const auto now = world_.now_ms();
+    state.next_flee_plan_ms = now + settings_.path_check_ms;
+    state.next_path_check_ms = 0;
+    const auto* terrain = world_.services().get<ITerrain>();
+    const auto map_id = creature.position.map_id;
+    const TileWalkableFn walkable = [terrain, map_id](int x, int y) {
+        return !terrain || terrain->is_walkable(map_id, static_cast<float>(x) + 0.5f, static_cast<float>(y) + 0.5f);
+    };
+    std::optional<Position> round;
+    for (const float turn : {0.0f, 0.6f, -0.6f, 1.2f, -1.2f, 1.8f, -1.8f}) {
+        Position to = creature.position;
+        to.x += kRun * std::cos(away + turn);
+        to.y += kRun * std::sin(away + turn);
+        if (!walkable(static_cast<int>(std::floor(to.x)), static_cast<int>(std::floor(to.y)))) continue;
+        if (segment_clear({creature.position.x, creature.position.y}, {to.x, to.y}, walkable)) {
+            state.flee_to = to;
+            state.next_flee_plan_ms = now + kReplanMs;
+            return;
+        }
+        if (!round) round = to;
     }
-    if (state.tmpl->stationary) return;
-    // Aim far away; a blocked step just leaves it in place this tick.
-    step_towards(creature, creature.position.x + dx * 10.0f, creature.position.y + dy * 10.0f, state.tmpl->speed_run, dt, 0.0f);
+    if (!round) return;
+    state.flee_to = round;
+    state.next_flee_plan_ms = now + kReplanMs;
 }
 
 // ---------------------------------------------------------------- evade ---

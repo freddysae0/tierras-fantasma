@@ -1,0 +1,107 @@
+{
+  "name": "El Gallo de Bronce",
+  "notes": "Los huevos son criaturas lentas que a los 8 s se dan cuerda. El sol del 50 % es la primera aguja: una banda que avanza; se pasa a donde acaba de dar.",
+  "arena_radius": 24,
+  "on_start": [
+    {"action": "say", "text": "¡KIKIRIKÍ! ¡Las seis! ¡Arriba todo el mundo!"}
+  ],
+  "on_death": "Las seis… y… uno.",
+  "on_reset": [
+    "¡Las seis! ¡Las seis! ¡Las seis!"
+  ],
+  "timers": [
+    {
+      "at_ms": 360000,
+      "actions": [{"action": "say", "text": "¡Las seis de la tarde! ¡Más fuerte!"}, {"action": "enrage", "damage_pct": 150, "haste_pct": 50}]
+    }
+  ],
+  "phases": [
+    {
+      "id": "canto",
+      "timers": [
+        {"at_ms": 3500, "actions": [{"action": "say", "text": "¡Oído! ¡Que canto!"}]},
+        {
+          "at_ms": 3500,
+          "every_ms": 14000,
+          "actions": [{"action": "zone", "shape": "cone", "warn_ms": 2400, "length": 17, "opening": 100, "angle": "victim", "damage_pct": 40}]
+        },
+        {"at_ms": 9000, "actions": [{"action": "say", "text": "¡Tú, el del fondo! ¡Te has dormido!"}]},
+        {
+          "at_ms": 9000,
+          "every_ms": 14000,
+          "actions": [
+            {"action": "zone", "shape": "circle", "warn_ms": 1600, "radius": 2, "at": "farthest", "damage_pct": 28},
+            {"action": "cast", "spell_id": 61601, "target": "farthest", "delay_ms": 1600, "wait_ms": 400}
+          ]
+        },
+        {
+          "at_ms": 12000,
+          "every_ms": 28000,
+          "actions": [
+            {"action": "say", "text": "¡Tres huevos! En cuanto se den cuerda, a trabajar."},
+            {"action": "summon", "entry": 3610, "group": "huevos", "at": [{"mark": "nido_1"}, {"mark": "nido_2"}, {"mark": "nido_3"}], "max_alive": 3}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amanece",
+      "health_below_pct": 50,
+      "timers": [
+        {
+          "at_ms": 1500,
+          "every_ms": 28000,
+          "actions": [
+            {"action": "say", "text": "¡KIKIRIKÍ! ¡Amanece!"},
+            {
+              "action": "zone",
+              "shape": "line",
+              "warn_ms": 1600,
+              "at": {"from": "home", "dx": 14.4, "dy": -17},
+              "angle": 90,
+              "length": 34,
+              "width": 2.4,
+              "damage_pct": 32,
+              "school": "FIRE",
+              "style": "fire",
+              "sweep": {"steps": 9, "step_ms": 800, "dx": -2.4}
+            },
+            {"action": "say", "text": "…¿Amanece? Espera. Vuelve atrás.", "delay_ms": 8600},
+            {
+              "action": "zone",
+              "shape": "line",
+              "warn_ms": 1600,
+              "delay_ms": 8600,
+              "at": {"from": "home", "dx": -4.8, "dy": -17},
+              "angle": 90,
+              "length": 34,
+              "width": 2.4,
+              "damage_pct": 32,
+              "school": "FIRE",
+              "style": "fire",
+              "sweep": {"steps": 9, "step_ms": 800, "dx": 2.4}
+            }
+          ]
+        },
+        {
+          "at_ms": 19500,
+          "every_ms": 28000,
+          "actions": [{"action": "zone", "shape": "cone", "warn_ms": 2400, "length": 17, "opening": 100, "angle": "victim", "damage_pct": 40}]
+        },
+        {
+          "at_ms": 23500,
+          "every_ms": 28000,
+          "actions": [
+            {"action": "zone", "shape": "circle", "warn_ms": 1600, "radius": 2, "at": "farthest", "damage_pct": 28},
+            {"action": "cast", "spell_id": 61601, "target": "farthest", "delay_ms": 1600, "wait_ms": 400}
+          ]
+        },
+        {
+          "at_ms": 12000,
+          "every_ms": 28000,
+          "actions": [{"action": "summon", "entry": 3610, "group": "huevos", "at": [{"mark": "nido_1"}, {"mark": "nido_2"}, {"mark": "nido_3"}], "max_alive": 3}]
+        }
+      ]
+    }
+  ]
+}

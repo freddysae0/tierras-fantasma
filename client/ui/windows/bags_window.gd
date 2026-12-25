@@ -11,6 +11,7 @@ const QUALITY_TOKENS := ["text_dim", "text", "success", "faction_seal", "power_m
 
 var inventory: InventoryState
 var economy: EconomyController  # to sell while a vendor is open (11)
+var trade_window: TradeWindow  # to offer while trading (11)
 var _money := UiKit.dynamic_label("Money")
 var _equipment := GridContainer.new()
 var _backpack := GridContainer.new()
@@ -78,10 +79,13 @@ func _process(_delta: float) -> void:
 		_money.text = LootController.format_money(economy.money)
 
 
-## Right click: sell to the open vendor, or equip / take off.
+## Right click: offer it in the open trade, sell to the open vendor, or equip / take off.
 func use(at: Vector2i) -> void:
 	var item := inventory.item_at(at.x, at.y)
-	if economy != null and economy.is_vendor_open() and not item.is_empty() and not (at.x == 0 and at.y < InventoryState.EQUIPMENT_SLOTS):
+	var carried := not item.is_empty() and not (at.x == 0 and at.y < InventoryState.EQUIPMENT_SLOTS)
+	if trade_window != null and trade_window.visible and carried:
+		trade_window.add_item(item)
+	elif economy != null and economy.is_vendor_open() and carried:
 		economy.sell(item["item_id"], item["count"])
 	else:
 		inventory.use_slot(at)

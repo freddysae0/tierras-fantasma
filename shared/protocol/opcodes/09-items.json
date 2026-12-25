@@ -1,6 +1,21 @@
 {
   "system": "09 · Objetos (docs/sistemas/09-objetos.md)",
   "range": ["0x0900", "0x09FF"],
+  "enums": {
+    "UseItemResult": {
+      "type": "u8",
+      "doc": "Respuesta a CMSG_USE_ITEM (09, \"Usar un objeto\"). Con USE_ITEM_CAST_FAILED, reason dice por qué (SpellFailReason); con las demás vale 0.",
+      "values": [
+        "USE_ITEM_OK",
+        "USE_ITEM_NOT_FOUND",
+        "USE_ITEM_NO_EFFECT",
+        "USE_ITEM_REQUIREMENTS",
+        "USE_ITEM_CONFIRM_BIND",
+        "USE_ITEM_LOCKED",
+        "USE_ITEM_CAST_FAILED"
+      ]
+    }
+  },
   "opcodes": [
     {
       "opcode": "0x0900",
@@ -83,6 +98,33 @@
         ] }
       ],
       "doc": "Durabilidad nueva de los objetos que han cambiado (muerte, plañidera, reparación). durability = 0 con max_durability > 0 es un objeto roto: no da estadísticas."
+    },
+    {
+      "opcode": "0x0904",
+      "name": "CMSG_USE_ITEM",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        { "name": "request_id", "type": "u32" },
+        { "name": "container", "type": "u8" },
+        { "name": "slot", "type": "u8" },
+        { "name": "item_guid", "type": "u64" },
+        { "name": "target_guid", "type": "u64" },
+        { "name": "confirm_bind", "type": "u8" }
+      ],
+      "doc": "Usar un objeto de la mochila o de una bolsa (10: container y slot). target_guid = 0 es uno mismo. confirm_bind = 1 acepta que el objeto se ligue al usarlo. El servidor recuerda los últimos 64 request_id de la sesión: uno repetido recibe la misma respuesta y no gasta otro uso."
+    },
+    {
+      "opcode": "0x0905",
+      "name": "SMSG_USE_ITEM_RESULT",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        { "name": "request_id", "type": "u32" },
+        { "name": "result", "type": "u8", "enum": "UseItemResult" },
+        { "name": "reason", "type": "u8", "enum": "SpellFailReason" }
+      ],
+      "doc": "Resultado de CMSG_USE_ITEM. Si se ha usado, el hechizo y el hueco que cambia llegan en sus propios mensajes (06, 10)."
     }
   ]
 }

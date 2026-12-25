@@ -57,6 +57,9 @@ public:
         settings.sleep_radius = config_float(config, "Creatures.SleepRadius", settings.sleep_radius);
         settings.interact_range = config_float(config, "Creatures.InteractRange", settings.interact_range);
         settings.gossip_close_range = config_float(config, "Creatures.GossipCloseRange", settings.gossip_close_range);
+        settings.stealth_front = config_float(config, "Creatures.StealthFront", settings.stealth_front);
+        settings.stealth_per_level = config_float(config, "Creatures.StealthPerLevel", settings.stealth_per_level);
+        settings.stealth_behind = config_float(config, "Creatures.StealthBehind", settings.stealth_behind);
         settings.seed = static_cast<std::uint64_t>(config.get_int("Creatures.Seed", 1347));
         settings.path_max_nodes = static_cast<std::uint32_t>(config.get_int("Creatures.PathMaxNodes", settings.path_max_nodes));
         settings.path_nodes_per_tick =

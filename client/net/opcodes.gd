@@ -108,6 +108,9 @@ enum AiReaction { AI_REACTION_AGGRO = 0, AI_REACTION_FLEE = 1, AI_REACTION_EVADE
 ## Cómo trata una criatura a quien se le acerca (R9): huye y nunca pega, solo se defiende o ataca primero. El cliente la usa para el color del nombre.
 enum CreatureDisposition { CREATURE_PASSIVE = 0, CREATURE_DEFENSIVE = 1, CREATURE_AGGRESSIVE = 2 }
 
+## Respuesta a CMSG_USE_ITEM (09, "Usar un objeto"). Con USE_ITEM_CAST_FAILED, reason dice por qué (SpellFailReason); con las demás vale 0.
+enum UseItemResult { USE_ITEM_OK = 0, USE_ITEM_NOT_FOUND = 1, USE_ITEM_NO_EFFECT = 2, USE_ITEM_REQUIREMENTS = 3, USE_ITEM_CONFIRM_BIND = 4, USE_ITEM_LOCKED = 5, USE_ITEM_CAST_FAILED = 6 }
+
 ## Motivo de SMSG_INVENTORY_ERROR (10-inventario-y-equipo.md, R25). Los textos para el jugador van en la tabla de textos del cliente.
 enum InventoryError { INV_ITEM_NOT_FOUND = 0, INV_INVALID_SLOT = 1, INV_WRONG_SLOT = 2, INV_NOT_EQUIPPABLE = 3, INV_CANT_EQUIP_LEVEL = 4, INV_CANT_EQUIP_PROFICIENCY = 5, INV_CANT_EQUIP_IN_COMBAT = 6, INV_CANT_DUAL_WIELD = 7, INV_FULL = 8, INV_BAG_NOT_EMPTY = 9, INV_NOT_A_BAG = 10, INV_INVALID_COUNT = 11, INV_CANT_STACK = 12, INV_CONFIRM_REQUIRED = 13, INV_DEAD = 14, INV_INTERNAL_ERROR = 15 }
 
@@ -349,6 +352,8 @@ const CMSG_ITEM_QUERY := 0x0900  # worldserver
 const SMSG_ITEM_QUERY_RESPONSE := 0x0901  # worldserver
 const SMSG_ITEM_INSTANCE_DATA := 0x0902  # worldserver
 const SMSG_DURABILITY_UPDATE := 0x0903  # worldserver
+const CMSG_USE_ITEM := 0x0904  # worldserver
+const SMSG_USE_ITEM_RESULT := 0x0905  # worldserver
 const SMSG_INVENTORY_FULL := 0x0A00  # worldserver
 const SMSG_INVENTORY_UPDATE := 0x0A01  # worldserver
 const SMSG_INVENTORY_ERROR := 0x0A02  # worldserver
@@ -626,6 +631,8 @@ const NAMES := {
 	SMSG_ITEM_QUERY_RESPONSE: "SMSG_ITEM_QUERY_RESPONSE",
 	SMSG_ITEM_INSTANCE_DATA: "SMSG_ITEM_INSTANCE_DATA",
 	SMSG_DURABILITY_UPDATE: "SMSG_DURABILITY_UPDATE",
+	CMSG_USE_ITEM: "CMSG_USE_ITEM",
+	SMSG_USE_ITEM_RESULT: "SMSG_USE_ITEM_RESULT",
 	SMSG_INVENTORY_FULL: "SMSG_INVENTORY_FULL",
 	SMSG_INVENTORY_UPDATE: "SMSG_INVENTORY_UPDATE",
 	SMSG_INVENTORY_ERROR: "SMSG_INVENTORY_ERROR",
@@ -904,6 +911,8 @@ const MIN_STATE := {
 	SMSG_ITEM_QUERY_RESPONSE: STATE_IN_WORLD,
 	SMSG_ITEM_INSTANCE_DATA: STATE_IN_WORLD,
 	SMSG_DURABILITY_UPDATE: STATE_IN_WORLD,
+	CMSG_USE_ITEM: STATE_IN_WORLD,
+	SMSG_USE_ITEM_RESULT: STATE_IN_WORLD,
 	SMSG_INVENTORY_FULL: STATE_IN_WORLD,
 	SMSG_INVENTORY_UPDATE: STATE_IN_WORLD,
 	SMSG_INVENTORY_ERROR: STATE_IN_WORLD,
@@ -1182,6 +1191,8 @@ const SERVICE := {
 	SMSG_ITEM_QUERY_RESPONSE: "worldserver",
 	SMSG_ITEM_INSTANCE_DATA: "worldserver",
 	SMSG_DURABILITY_UPDATE: "worldserver",
+	CMSG_USE_ITEM: "worldserver",
+	SMSG_USE_ITEM_RESULT: "worldserver",
 	SMSG_INVENTORY_FULL: "worldserver",
 	SMSG_INVENTORY_UPDATE: "worldserver",
 	SMSG_INVENTORY_ERROR: "worldserver",
@@ -1460,6 +1471,8 @@ const FIELDS := {
 	SMSG_ITEM_QUERY_RESPONSE: [["entry", "u32"], ["found", "u8"], ["name", "string"], ["description", "string"], ["quality", "u8"], ["item_class", "u8"], ["item_subclass", "u8"], ["inventory_type", "u8"], ["item_level", "u16"], ["required_level", "u8"], ["allowed_classes", "u32"], ["allowed_races", "u32"], ["bonding", "u8"], ["max_stack", "u32"], ["max_count", "u16"], ["unique_equipped", "u8"], ["bag_slots", "u8"], ["buy_price", "u32"], ["sell_price", "u32"], ["armor", "u32"], ["block", "u32"], ["damage_min", "u32"], ["damage_max", "u32"], ["weapon_speed_ms", "u32"], ["max_durability", "u32"], ["stats", "array", [["type", "u8"], ["value", "i32"]]], ["icon_key", "string"], ["display_id", "u32"], ["flags", "u32"]],
 	SMSG_ITEM_INSTANCE_DATA: [["item_guid", "u64"], ["entry", "u32"], ["count", "u32"], ["durability", "u32"], ["max_durability", "u32"], ["bound", "u8"], ["charges", "u16"], ["creator_guid", "u64"]],
 	SMSG_DURABILITY_UPDATE: [["items", "array", [["item_guid", "u64"], ["durability", "u32"], ["max_durability", "u32"]]]],
+	CMSG_USE_ITEM: [["request_id", "u32"], ["container", "u8"], ["slot", "u8"], ["item_guid", "u64"], ["target_guid", "u64"], ["confirm_bind", "u8"]],
+	SMSG_USE_ITEM_RESULT: [["request_id", "u32"], ["result", "u8"], ["reason", "u8"]],
 	SMSG_INVENTORY_FULL: [["containers", "array", [["container", "u8"], ["size", "u8"]]], ["slots", "array", [["container", "u8"], ["slot", "u8"], ["item_guid", "u64"], ["item_id", "u32"], ["count", "u32"]]]],
 	SMSG_INVENTORY_UPDATE: [["request_id", "u32"], ["containers", "array", [["container", "u8"], ["size", "u8"]]], ["slots", "array", [["container", "u8"], ["slot", "u8"], ["item_guid", "u64"], ["item_id", "u32"], ["count", "u32"]]]],
 	SMSG_INVENTORY_ERROR: [["request_id", "u32"], ["error", "u8"]],

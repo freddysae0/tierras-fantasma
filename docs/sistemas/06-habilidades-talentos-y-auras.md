@@ -99,7 +99,27 @@ Talentos de las filas nuevas (ids `<clase>·1000 + 500 + fila·10 + columna`; su
 
 **Habilidades de criatura** (`spells/60_creatures.json`, ids 60000-60039): crecen con el nivel de quien las usa y se asignan en el campo `spells` de su plantilla (08).
 
-**Sin hacer todavía en el motor:** `SUMMON`, `SCRIPT`, `MOD_STAT_PCT`, `MOD_RESISTANCE`, `MECHANIC_IMMUNITY` y `DETECT_STEALTH` se leen pero no hacen nada, las criaturas ven igual a quien está en sigilo o es invisible, y los hechizos no hacen críticos aunque el 05 diga ×1,5. Ningún hechizo nuevo depende de ellos.
+**Sin hacer todavía en el motor:** `SUMMON`, `SCRIPT`, `STANCE` y `DETECT_STEALTH`. Si un hechizo de los datos cita uno, el servidor no arranca y dice cuál (`SpellBook::validate`), para que no falle en silencio. `tools/content/check.py` avisa de lo mismo.
+
+### Hechizos de objetos
+Lo que hace un objeto al usarlo (09) es un hechizo cuyo `spell_id` es su `use_effect_id`. Están en `spells/90_items.json` (textos en `texts_es/objetos.json`), ids 100-199.
+- **Atributo `ITEM`:** nunca critica ni hace saltar efectos `CAST`. Llevan también `PHYSICAL` (el silencio no impide beber una poción), van sin GCD y son siempre instantáneos, porque el objeto se gasta en ese momento.
+- **Atributo `SITTING`** (comida y bebida): al lanzarlo te sientas, y el aura se acaba en cuanto te levantas. Se puede comer y beber a la vez.
+- **Grupos exclusivos** `elixir` y `aceite`: entre objetos manda el último que usas, no el más fuerte (dan cosas distintas y el objeto ya se ha gastado).
+
+| Objeto | Efecto |
+|---|---|
+| Comida / bebida | Salud / maná en 24 s, un tic cada 3 s. Fuera de combate. Se corta al levantarse, moverse, recibir daño o entrar en combate |
+| Poción de sangría / de vigor | Salud al momento / maná (o 40 de ira, energía o foco). Comparten 2 min de espera |
+| Venda y ungüento | Salud en 8 s, a uno mismo o a un aliado al lado. Se corta si el herido se mueve o recibe daño. Una por minuto |
+| Elixir | Armadura, agilidad, intelecto o aguante 30 min. El de la calma, inmunidad al miedo 2 min (espera de 10 min) |
+| Aceite de afilar | Poder de ataque y con hechizos 30 min |
+
+### Inmunidad a mecánicas
+`MECHANIC_IMMUNITY` lleva una lista (`mechanics`). Al aplicarse quita los perjuicios de esas mecánicas, y mientras dura no entra ninguno nuevo. La mecánica de un perjuicio es la suya (`mechanic`) más la de sus auras: una ralentización (`MOD_SPEED_PCT` negativo) cuenta como `SLOW` aunque no lo diga.
+
+### Quién ve a quien se esconde
+Las criaturas, según las reglas de "Sigilo" del [08](08-criaturas-y-pnj.md). Los demás jugadores todavía ven a quien está en sigilo (R18 pendiente en el 21).
 
 ## Libro de habilidades por clase (lista de partida)
 
@@ -337,7 +357,7 @@ R23. Los textos (nombres, descripciones) de hechizos, talentos y auras viven en 
 | `target_type` | `SELF`, `ENEMY`, `ALLY`, `ANY_UNIT`, `POINT`, `DEAD_ALLY` |
 | `projectile_speed` | Casillas/s; 0 = instantáneo |
 | `interrupt_flags` | `ON_MOVE`, `ON_PUSHBACK`, `ON_INTERRUPT` |
-| `attributes` | Máscara: `PASSIVE`, `HIDDEN`, `CANCELLABLE`, `NOT_IN_COMBAT`, `USABLE_WHILE_CONTROLLED`, `CAST_WHILE_MOVING`, `NO_PUSHBACK`, `IGNORE_ARMOR`, `PERSISTS_THROUGH_DEATH`, `NEGATIVE`, `BREAKS_STEALTH` |
+| `attributes` | Máscara: `PASSIVE`, `HIDDEN`, `CANCELLABLE`, `NOT_IN_COMBAT`, `USABLE_WHILE_CONTROLLED`, `CAST_WHILE_MOVING`, `NO_PUSHBACK`, `IGNORE_ARMOR`, `PERSISTS_THROUGH_DEATH`, `NEGATIVE`, `BREAKS_STEALTH`, `PHYSICAL`, `ITEM`, `SITTING` |
 | `dispel_type` | `NONE`, `MAGIC`, `CURSE`, `POISON`, `PLAGUE` |
 | `mechanic` | `STUN`, `ROOT`, `FEAR`, `INCAPACITATE`, `SILENCE`, `SLOW`… (inmunidades y rendimientos decrecientes) |
 | `duration_ms`, `max_stacks`, `exclusive_group`, `aura_interrupt_flags` | Para los que aplican aura |
@@ -456,6 +476,7 @@ Código en `server/src/game/systems/s06_spells/`; documento ODD en [`odd/tasks/s
 - **Coeficientes:** mientras 05 no exponga PA y PH, `ap_coef` multiplica la Fuerza y `sp_coef` el Intelecto del lanzador. La Ventaja y el Temple se guardan en 06 hasta que 03 los exponga en `IUnitStats` (tras la mezcla, pasar a `modify_secondary_power`).
 - **Escudos y daño:** `ICombat::deal_damage` debe llamar a `ISpells::absorb_damage` tras la mitigación; sin 05, 06 aplica escudos y salud él mismo. El daño rompe sueño e incapacitación, y miedo y raíz al llegar al 10 % de la salud máxima, escuchando `DamageDealt`.
 - **Criatura que evade (08, R11):** un hechizo dañino contra ella da `SPELL_FAILED_IMMUNE`, también si empezó a evadir durante el lanzamiento. Los de área la dejan fuera. Al empezar a evadir pierde las auras dañinas que llevaba, así que los daños periódicos no la matan ni la siguen a casa.
+- **Inmunidad a los controles (08, R16):** se decide en un solo sitio, `Spells::immune_mechanics(unidad)`, que `resists_aura` consulta al validar el lanzamiento y en `add_aura`, por donde pasan todas las auras. Un aura con un control al que es inmune no se pone. Si solo sobra la ralentización, se pone lo demás. Un hechizo que no hace nada más da `SPELL_FAILED_IMMUNE` antes de empezar, sin coste. Cuenta el efecto del aura, no el campo `mechanic`. Lo que se lanza uno a sí mismo se pone siempre. Métrica `spells.control_immune`.
 - **Empujones (`EntityMoved` con `carried`, 08 y 21):** no cancelan un lanzamiento; andar, sí.
 - **Hechizo hostil sin daño contra una criatura:** suma 0 de amenaza a su lanzador (`ICombat::add_threat`), así que los dos entran en combate y la criatura reacciona (08), aunque el aura no llegue a ponerse.
 - **Rendimientos decrecientes:** solo si lanzador y objetivo son jugadores; el tope de 8 s se aplica a cualquier control sobre un jugador.

@@ -13,6 +13,7 @@
 #include "game/core/contracts/s19_moderation.hpp"
 #include "game/core/contracts/s21_movement.hpp"
 #include "game/core/contracts/s21_visibility.hpp"
+#include "game/core/contracts/s25_dungeons.hpp"
 #include "game/world.hpp"
 
 #include <algorithm>
@@ -114,10 +115,17 @@ bool Combat::can_attack(const Entity& attacker, const Entity& victim) const {
         }
     }
     // Nor the spirit healer (07): a graveyard without her is of no use to the dead.
+    // Nor a neutral NPC with a service (08, decision 22): it belongs to nobody's enemies.
     if (is_creature(victim)) {
-        if (const auto* creatures = world_.services().get<ICreatures>();
-            creatures && creatures->has_npc_flag(static_cast<const Creature&>(victim), NpcFlag::spirit_healer)) {
-            return false;
+        const auto& npc = static_cast<const Creature&>(victim);
+        if (const auto* creatures = world_.services().get<ICreatures>()) {
+            if (creatures->has_npc_flag(npc, NpcFlag::spirit_healer)) return false;
+            const auto* info = creatures->info(npc.entry);
+            // Nobody hits a neutral that is there to talk or just to live there.
+            if (info && (info->npc_flags != 0 || (info->flags_extra & static_cast<std::uint32_t>(CreatureFlagExtra::civilian)) != 0) &&
+                info->template_faction == static_cast<std::uint8_t>(CreatureFactionCode::neutral_passive)) {
+                return false;
+            }
         }
     }
 
@@ -320,11 +328,15 @@ void Combat::process_attack(Entity& attacker, CombatState& state) {
 std::uint32_t Combat::deal_damage(Entity& attacker, Entity& victim, std::uint32_t amount, DamageSchool school,
                                   std::uint32_t spell_id, bool critical, bool mitigated) {
     std::uint32_t final_amount = amount;
-    if (!mitigated && school == DamageSchool::physical && amount > 0) {
-        // Resistances for magic schools are not in v0.1 (no contract for them yet).
+    if (!mitigated && amount > 0) {
         float reduction = 0.0f;
         if (const auto* stats = world_.services().get<IUnitStats>()) {
-            reduction = armor_reduction(static_cast<float>(stats->armor(victim)), level_of(attacker), tuning_);
+            if (school == DamageSchool::physical) {
+                reduction = armor_reduction(static_cast<float>(stats->armor(victim)), level_of(attacker), tuning_);
+            } else {
+                const auto resistance = stats->derived(victim).resistances[static_cast<std::size_t>(school) - 1];
+                reduction = resistance_reduction(resistance, level_of(attacker), tuning_);
+            }
         }
         final_amount = std::max<std::uint32_t>(1, static_cast<std::uint32_t>(std::floor(amount * (1.0 - reduction))));
     }
@@ -351,6 +363,11 @@ std::uint32_t Combat::apply_damage(Entity& attacker, Entity& victim, std::uint32
         }
         if (auto* death = world_.services().get<IDeath>(); death && is_player(attacker)) {
             scaled *= death->damage_done_multiplier(static_cast<const Player&>(attacker));
+        }
+        if (is_creature(attacker) && is_instance_map(attacker.position.map_id)) {  // group size (25)
+            if (auto* dungeons = world_.services().get<IDungeons>(); dungeons && scaled >= 1.0) {
+                scaled = std::max(1.0, scaled * dungeons->damage_multiplier(attacker));
+            }
         }
         // 08: group size, enrage and the shield of a boss (melee swings carry theirs in attack_info).
         if (const auto* creatures = world_.services().get<ICreatures>()) {

@@ -37,9 +37,10 @@ func enter() -> Node:
 	Game.world.poll()
 	screen = load(WORLD).instantiate()
 	test.add_child(screen)
+	LoadingScreen.min_seconds = 0.0  # nobody has to read it
 	# The terrain under our feet comes from other threads.
 	var until := Time.get_ticks_msec() + 20000
-	while Time.get_ticks_msec() < until and not screen.view.chunk_built_at(screen.player.position):
+	while Time.get_ticks_msec() < until and (not screen.view.chunk_built_at(screen.player.position) or screen.hud.loading.active):
 		await test.get_tree().process_frame
 	return screen
 

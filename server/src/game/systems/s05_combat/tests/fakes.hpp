@@ -21,6 +21,7 @@ public:
     struct Unit {
         std::uint32_t health = 1000, max_health = 1000, armor = 0;
         UnitCombatChances chances{};
+        DerivedStats derived{};
     };
     std::unordered_map<ObjectGuid, Unit, ObjectGuidHash> units;
 
@@ -50,6 +51,7 @@ public:
     std::uint32_t armor(const Entity& u) const override { return get(u).armor; }
     void recalculate(Entity&) override {}
     UnitCombatChances combat_chances(const Entity& u) const override { return get(u).chances; }
+    DerivedStats derived(const Entity& u) const override { return get(u).derived; }
 };
 
 class FakeItems final : public IItems {

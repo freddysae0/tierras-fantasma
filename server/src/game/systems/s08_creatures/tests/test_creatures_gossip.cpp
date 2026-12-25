@@ -74,15 +74,16 @@ TF_TEST(creatures_gossip_vendor_range_and_close) {
     TF_CHECK(menu.has_value());
     if (menu) {
         TF_CHECK_EQ(menu->text_key, std::string("gossip.greeting.default"));
-        TF_CHECK_EQ(menu->options.size(), 1u);  // VENDOR (REPAIR is inside the vendor window)
-        if (!menu->options.empty()) {
-            TF_CHECK(menu->options[0].first == static_cast<std::uint8_t>(GossipAction::GOSSIP_ACTION_OPEN_VENDOR));
+        TF_CHECK_EQ(menu->options.size(), 2u);  // quests and VENDOR (REPAIR is inside the vendor window)
+        if (menu->options.size() == 2) {
+            TF_CHECK(menu->options[0].first == static_cast<std::uint8_t>(GossipAction::GOSSIP_ACTION_QUEST_LIST));
+            TF_CHECK(menu->options[1].first == static_cast<std::uint8_t>(GossipAction::GOSSIP_ACTION_OPEN_VENDOR));
         }
     }
 
     std::vector<GossipOptionSelected> selected;
     f.tw.world().events().subscribe<GossipOptionSelected>([&](const GossipOptionSelected& e) { selected.push_back(e); });
-    select(client, vendor.guid(), 0);
+    select(client, vendor.guid(), 1);
     f.tw.tick();
     TF_CHECK_EQ(selected.size(), 1u);
     if (!selected.empty()) {

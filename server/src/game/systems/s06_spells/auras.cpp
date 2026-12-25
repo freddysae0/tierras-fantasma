@@ -5,6 +5,7 @@
 #include "common/log.hpp"
 #include "common/metrics.hpp"
 #include "game/core/contracts/s03_stats.hpp"
+#include "game/core/contracts/s08_creatures.hpp"
 #include "game/core/contracts/s21_visibility.hpp"
 #include "game/core/contracts/s22_terrain.hpp"
 #include "game/world.hpp"
@@ -37,7 +38,7 @@ bool is_control(const Aura& aura) {
 bool touches_stats(const SpellTemplate& spell) {
     return std::any_of(spell.effects.begin(), spell.effects.end(), [](const SpellEffect& e) {
         return e.aura == AuraType::mod_stat || e.aura == AuraType::mod_stat_pct || e.aura == AuraType::mod_max_health ||
-               e.aura == AuraType::mod_armor_pct || e.aura == AuraType::mod_attack_power || e.aura == AuraType::mod_spell_power ||
+               e.aura == AuraType::mod_resistance || e.aura == AuraType::mod_armor_pct || e.aura == AuraType::mod_attack_power || e.aura == AuraType::mod_spell_power ||
                e.aura == AuraType::mod_crit_pct || e.aura == AuraType::mod_haste_pct || e.aura == AuraType::mod_power_regen_pct;
     });
 }
@@ -47,10 +48,43 @@ bool gives_stat(const SpellEffect& e, std::uint8_t stat) {
     switch (e.aura) {
         case AuraType::mod_stat: return e.misc == stat;
         case AuraType::mod_max_health: return stat == stat_mod::max_health;
+        case AuraType::mod_resistance: return stat == stat_mod::resistance_base + e.misc - 1;  // misc: magic school (1-6)
         case AuraType::mod_attack_power: return stat == stat_mod::attack_power || stat == stat_mod::ranged_attack_power;
         case AuraType::mod_spell_power: return stat == stat_mod::spell_power;
         default: return false;
     }
+}
+
+constexpr std::uint32_t bit(Mechanic m) { return 1u << static_cast<std::uint32_t>(m); }
+
+// The mechanics of a harmful spell, as a mask: its own and those of its auras.
+std::uint32_t mechanics_of(const SpellTemplate& spell) {
+    if (!spell.is_negative()) return 0;
+    std::uint32_t mask = spell.mechanic == Mechanic::none ? 0 : bit(spell.mechanic);
+    for (const auto& e : spell.effects) {
+        switch (e.aura) {
+            case AuraType::stun: mask |= bit(Mechanic::stun); break;
+            case AuraType::root: mask |= bit(Mechanic::root); break;
+            case AuraType::silence: mask |= bit(Mechanic::silence); break;
+            case AuraType::fear: mask |= bit(Mechanic::fear); break;
+            case AuraType::sleep: mask |= bit(Mechanic::sleep); break;
+            case AuraType::incapacitate: mask |= bit(Mechanic::incapacitate); break;
+            case AuraType::mod_speed_pct:
+                if (e.base_points < 0) mask |= bit(Mechanic::slow);
+                break;
+            default: break;
+        }
+    }
+    return mask;
+}
+
+// MECHANIC_IMMUNITY: the mechanics this spell protects from.
+std::uint32_t immunities_of(const SpellTemplate& spell) {
+    std::uint32_t mask = 0;
+    for (const auto& e : spell.effects) {
+        if (e.aura == AuraType::mechanic_immunity) mask |= static_cast<std::uint32_t>(e.misc);
+    }
+    return mask;
 }
 
 // Strength of an aura inside its exclusive group: the biggest absolute amount.
@@ -79,6 +113,19 @@ std::int32_t Spells::aura_stat_modifier(const Entity& unit, std::uint8_t stat) c
         for (std::size_t i = 0; i < aura.spell->effects.size(); ++i) {
             const auto& e = aura.spell->effects[i];
             if (gives_stat(e, stat)) total += aura.amounts[i] * aura.stacks;
+        }
+    }
+    return total;
+}
+
+std::int32_t Spells::aura_stat_pct(const Entity& unit, std::uint8_t stat) const {
+    const auto* state = unit.get<AuraState>();
+    if (!state) return 0;
+    std::int32_t total = 0;
+    for (const auto& aura : state->auras) {
+        for (std::size_t i = 0; i < aura.spell->effects.size(); ++i) {
+            const auto& e = aura.spell->effects[i];
+            if (e.aura == AuraType::mod_stat_pct && e.misc == stat) total += aura.amounts[i] * aura.stacks;
         }
     }
     return total;
@@ -133,6 +180,62 @@ std::int32_t Spells::aura_modifier(const Entity& unit, AuraModifier kind) const 
     return total;
 }
 
+// ---------------------------------------------------------- immunity ---
+
+namespace {
+
+// The contract of 08 does not know the types of 06: the bits have to match.
+static_assert(bit(Mechanic::stun) == immune_to::stun && bit(Mechanic::root) == immune_to::root && bit(Mechanic::fear) == immune_to::fear &&
+              bit(Mechanic::incapacitate) == immune_to::incapacitate && bit(Mechanic::silence) == immune_to::silence &&
+              bit(Mechanic::slow) == immune_to::slow && bit(Mechanic::sleep) == immune_to::sleep);
+
+Mechanic mechanic_of(const SpellEffect& effect) {
+    if (effect.type != EffectType::apply_aura) return Mechanic::none;
+    switch (effect.aura) {
+        case AuraType::stun: return Mechanic::stun;
+        case AuraType::root: return Mechanic::root;
+        case AuraType::fear: return Mechanic::fear;
+        case AuraType::incapacitate: return Mechanic::incapacitate;
+        case AuraType::silence: return Mechanic::silence;
+        case AuraType::sleep: return Mechanic::sleep;
+        case AuraType::mod_speed_pct: return effect.base_points < 0 ? Mechanic::slow : Mechanic::none;
+        default: return Mechanic::none;
+    }
+}
+
+bool immune_slow(const SpellEffect& effect, std::uint32_t immune) {
+    return mechanic_of(effect) == Mechanic::slow && (immune & bit(Mechanic::slow)) != 0;
+}
+
+}  // namespace
+
+std::uint32_t Spells::immune_mechanics(const Entity& unit) const {
+    std::uint32_t mask = 0;
+    if (unit.guid().type() == GuidType::creature) {  // bosses, and whoever its template says (08, R16)
+        if (const auto* creatures = world_.services().get<ICreatures>()) mask |= creatures->immune_mechanics(static_cast<const Creature&>(unit));
+    }
+    if (const auto* state = unit.get<AuraState>()) {  // MECHANIC_IMMUNITY
+        for (const auto& aura : state->auras) mask |= immunities_of(*aura.spell);
+    }
+    return mask;
+}
+
+bool Spells::resists_aura(const Entity& unit, const SpellTemplate& spell, ObjectGuid caster) const {
+    if (!spell.is_negative() || caster == unit.guid()) return false;
+    const std::uint32_t immune = immune_mechanics(unit);
+    if (immune == 0) return false;
+    bool anything_left = false, slowed = false;
+    for (const auto& effect : spell.effects) {
+        if (effect.type != EffectType::apply_aura) continue;
+        const Mechanic mechanic = mechanic_of(effect);
+        const bool refused = mechanic != Mechanic::none && (immune & bit(mechanic)) != 0;
+        if (refused && mechanic != Mechanic::slow) return true;
+        if (refused) slowed = true;
+        else anything_left = true;
+    }
+    return slowed && !anything_left;
+}
+
 // ------------------------------------------------------- application ---
 
 bool Spells::apply_aura(Entity& target, std::uint32_t spell_id, ObjectGuid caster, std::uint32_t duration_ms) {
@@ -149,6 +252,16 @@ bool Spells::apply_aura(Entity& target, std::uint32_t spell_id, ObjectGuid caste
 bool Spells::add_aura(Entity& target, const SpellTemplate& spell, ObjectGuid caster, bool caster_is_player,
                       std::array<std::int32_t, kMaxEffects> amounts, std::uint32_t duration_override) {
     if (spell.is_negative() && is_evading(target)) return false;
+    if (resists_aura(target, spell, caster)) {
+        metrics().increment("spells.control_immune");
+        return false;
+    }
+    if (spell.is_negative() && caster != target.guid()) {  // a slow with something else: only the rest acts
+        const std::uint32_t immune = immune_mechanics(target);
+        for (std::size_t i = 0; immune != 0 && i < spell.effects.size(); ++i) {
+            if (immune_slow(spell.effects[i], immune)) amounts[i] = 0;
+        }
+    }
     auto& state = target.get_or_add<AuraState>();
     const auto now = world_.now_ms();
     std::uint32_t duration = duration_override ? duration_override : spell.duration_ms;
@@ -157,6 +270,10 @@ bool Spells::add_aura(Entity& target, const SpellTemplate& spell, ObjectGuid cas
     if (spell.is_negative() && caster != target.guid() &&
         std::any_of(state.auras.begin(), state.auras.end(), [](const Aura& a) { return has_aura_type(a, AuraType::school_immunity); }))
         return false;
+
+    if (const std::uint32_t immune = immunities_of(spell); immune != 0) {  // it also frees from what was there
+        remove_auras_if(target, [&](const Aura& a) { return (mechanics_of(*a.spell) & immune) != 0; });
+    }
 
     // Controls: diminishing returns in PvP and the 8 s cap on players (R14).
     const bool control = std::any_of(spell.effects.begin(), spell.effects.end(), [](const SpellEffect& e) { return is_control_aura(e.aura); });
@@ -199,10 +316,11 @@ bool Spells::add_aura(Entity& target, const SpellTemplate& spell, ObjectGuid cas
     const bool coexists = spell.is_negative() && spell.is_periodic();
     if (!coexists) remove_auras_if(target, [&](const Aura& a) { return a.spell == &spell; });
 
-    // Exclusive group: only the strongest acts.
+    // Exclusive group: only the strongest acts. With items, the last one: they are
+    // different things (armor, agility...) and the one just spent cannot be lost.
     if (!spell.exclusive_group.empty()) {
         for (const auto& aura : state.auras) {
-            if (aura.spell->exclusive_group == spell.exclusive_group && strength(aura.amounts) > strength(amounts)) return false;
+            if (!spell.has(attr_item) && aura.spell->exclusive_group == spell.exclusive_group && strength(aura.amounts) > strength(amounts)) return false;
         }
         remove_auras_if(target, [&](const Aura& a) { return a.spell->exclusive_group == spell.exclusive_group; });
     }
@@ -492,6 +610,8 @@ void Spells::update_auras() {
         }
         if (auto* state = unit->get<AuraState>()) {
             remove_auras_if(*unit, [&](const Aura& a) { return a.expires_at != 0 && a.expires_at <= now; });
+            if (const auto* stats = world_.services().get<IUnitStats>(); stats && !stats->is_sitting(*unit))
+                remove_auras_if(*unit, [](const Aura& a) { return a.spell->has(attr_sitting); });
             if (control_flags(*unit) & control_feared) step_feared(*unit, *state);
         }
         const bool casting = is_casting(*unit);
@@ -519,7 +639,9 @@ void Spells::tick_aura(Entity& target, Aura& aura, std::size_t effect_index) {
             break;
         }
         case AuraType::periodic_energize:
-            if (auto* stats = world_.services().get<IUnitStats>()) stats->modify_power(target, static_cast<std::int32_t>(amount));
+            if (auto* stats = world_.services().get<IUnitStats>();
+                stats && (effect.misc == 0 || static_cast<std::int32_t>(stats->power_type(target)) == effect.misc))
+                stats->modify_power(target, static_cast<std::int32_t>(amount));
             break;
         case AuraType::periodic_leech:
             if (caster) {

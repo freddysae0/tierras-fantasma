@@ -203,6 +203,8 @@ bool CreatureData::load_templates(const json& data, std::vector<std::string>& er
         info.combat_radius = row.value("combat_radius", 0.35f);
         info.gossip_menu_id = row.value("gossip_menu_id", 0u);
         info.sprite_key = row.value("sprite_key", std::string());
+        info.race_id = row.value("race_id", std::uint8_t{0});
+        if (info.race_id > 8) errors.push_back(at + "race_id must be 1-8");
         if (const auto look = row.find("appearance"); look != row.end()) {
             info.appearance.body_type = look->at("body_type").get<std::uint8_t>();
             info.appearance.skin_tone = look->at("skin_tone").get<std::uint8_t>();
@@ -282,6 +284,7 @@ bool CreatureData::load_ranks(const json& data, std::vector<std::string>& errors
         m.xp_mult = row.at("xp_mult").get<float>();
         m.respawn_min_secs = row.at("respawn_min_secs").get<std::uint32_t>();
         m.respawn_max_secs = row.at("respawn_max_secs").get<std::uint32_t>();
+        m.immune = read_immunities(row.value("immune_to", json::array()), "rank " + std::to_string(rank) + ": ", errors);
         if (m.respawn_min_secs == 0 || m.respawn_min_secs > m.respawn_max_secs) {
             errors.push_back("rank " + std::to_string(rank) + ": respawn_min_secs must be > 0 and <= max");
         }

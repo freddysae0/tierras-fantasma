@@ -1,0 +1,24 @@
+{
+ "items": {
+  "7100": {"name": "Espita del contramaestre", "description": "La abrió para un trago. No supo cerrarla."},
+  "7101": {"name": "Faja de lastre", "description": "Pesa lo que pesaba la carga que tiraron por la borda."},
+  "7102": {"name": "Botas de sentina", "description": "Una está llena de agua. Siempre la misma."},
+  "7103": {"name": "Esclavina de lona mojada", "description": "Cortada de la vela mayor. Aún tira cuando sopla."},
+  "7104": {"name": "Fondo de tonel", "description": "«Agua dulce», pone. Mentía."},
+  "7110": {"name": "Diente de la Flaca", "description": "Roía con él los candados. Se abrían por aburrimiento."},
+  "7111": {"name": "Matarratas", "description": "Nunca acertó a ninguna de las tres."},
+  "7112": {"name": "Capirote del gatero", "description": "El gato de a bordo desembarcó en el primer puerto. Él no."},
+  "7113": {"name": "Mitones del recuento", "description": "Tienta el grano y sabe cuánto falta. Falta siempre."},
+  "7114": {"name": "Anillo de tres colas", "description": "Trenzado. Si se escucha de cerca, desafina."},
+  "7120": {"name": "Pala de timón", "description": "Señala un rumbo. Quien la lleva no lo ha elegido."},
+  "7121": {"name": "Vara de sondar", "description": "Marca doce brazas. En la arena."},
+  "7122": {"name": "Loriga de la guardia larga", "description": "Las guardias duran cuatro horas. Esta lleva dos años."},
+  "7123": {"name": "Ropón del pasaje", "description": "Alguien cosió dentro el nombre de un puerto. Cádiz."},
+  "7124": {"name": "Calzones de gaviero", "description": "Los remiendos cuentan las caídas. El último no está cosido."},
+  "7125": {"name": "Aguja de marear", "description": "No apunta al norte. Apunta a quien la dibujó."},
+  "7126": {"name": "Relevo de Guardia", "description": "El piloto esperaba que alguien se la quitara de la mano."},
+  "7127": {"name": "El Rumbo que Diga la Señora", "description": "De un roble que no ha crecido todavía. V. O. lo dibujó antes."},
+  "7190": {"name": "Muñeca de la que no subió", "description": "Le pusieron plato durante todo el viaje."},
+  "7191": {"name": "Carta para la que no subió", "description": "«La niña del pasaje no embarcó. Que nadie toque su ración ni su cama. Si vuelve, tendrá hambre.» El despensero."}
+ }
+}

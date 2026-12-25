@@ -48,6 +48,12 @@ std::set<std::string> required_marks(PoiKind kind) {
             add(numbered("prof", 6));
             add(numbered("quest", 6));
             break;
+        case PoiKind::start_location:
+            add({"plaza", "inn", "flight", "class_1", "gate_1", "gate_2", "graveyard"});
+            add(numbered("vendor", 2));
+            add(numbered("guard", 2));
+            add(numbered("quest", 5));
+            break;
         case PoiKind::town:
             add({"plaza", "inn", "flight"});
             add(numbered("vendor", 2));
@@ -194,7 +200,50 @@ TF_TEST(worldgen_places_are_walked_from_the_square_to_every_mark_and_out) {
         if (!out) std::cout << "    cannot leave " << poi.key << "\n";
         TF_CHECK(out);
     }
-    TF_CHECK_EQ(checked, 8 + 28 + 8 + 16 + static_cast<int>(terrain.points_of_interest(0, PoiKind::landmark).size()));
+    TF_CHECK_EQ(checked, 8 + 8 + 28 + 8 + 16 + static_cast<int>(terrain.points_of_interest(0, PoiKind::landmark).size()));
+}
+
+// The first minutes of the game: a settlement around the point where each race
+// appears, which does not move, with nothing standing on it.
+TF_TEST(worldgen_places_every_race_begins_in_the_empty_square_of_its_settlement) {
+    TestWorld tw({"s22_worldgen"});
+    WorldTerrain& terrain = terrain_of(tw);
+    const std::vector<std::pair<float, float>> points = {{584.5f, 2088.5f}, {616.5f, 1864.5f}, {504.5f, 2040.5f}, {744.5f, 2312.5f},
+                                                         {3224.5f, 2184.5f}, {2984.5f, 1848.5f}, {3176.5f, 2488.5f}, {3176.5f, 1576.5f}};
+    for (std::uint8_t race = 1; race <= 8; ++race) {
+        const auto start = *terrain.start_location(race);
+        TF_CHECK(start.x == points[race - 1u].first && start.y == points[race - 1u].second);
+        const auto plaza = terrain.mark(start.key, "plaza");
+        TF_CHECK(plaza && plaza->x == start.x && plaza->y == start.y);
+        int around = 0, on_top = 0;
+        for (int cy = chunk_of(start.y - 30.0f); cy <= chunk_of(start.y + 30.0f); ++cy) {
+            for (int cx = chunk_of(start.x - 30.0f); cx <= chunk_of(start.x + 30.0f); ++cx) {
+                for (const auto& object : terrain.chunk(cx, cy)->objects) {
+                    if (std::hypot(object.x - start.x, object.y - start.y) < 3.0f) ++on_top;
+                    const auto in = terrain.place_at(0, object.x, object.y);
+                    if (in && in->key == start.key && object.kind >= 100 && object.kind < 200) ++around;
+                }
+            }
+        }
+        TF_CHECK_EQ(on_top, 0);
+        TF_CHECK(around >= 7);  // houses
+        // Whoever falls near home wakes up at home.
+        const auto rest = terrain.mark(start.key, "graveyard");
+        const auto graveyard = terrain.nearest_poi(0, PoiKind::graveyard, start.x, start.y, start.faction);
+        TF_CHECK(rest && graveyard && graveyard->x == rest->x && graveyard->y == rest->y);
+    }
+}
+
+// In a world nobody designed the settlement could fall in the sea: only the point.
+TF_TEST(worldgen_places_other_worlds_keep_the_start_without_its_settlement) {
+    TestWorld tw({"s22_worldgen"}, "Worldgen.Seed = 99\n");
+    const WorldTerrain& terrain = terrain_of(tw);
+    TF_CHECK(tw.installed_ok());
+    const auto start = *terrain.start_location(1);
+    TF_CHECK_EQ(start.key, std::string("start_human"));
+    TF_CHECK(!terrain.mark("start_human", "plaza").has_value());
+    TF_CHECK(!terrain.place_at(0, start.x, start.y).has_value());
+    TF_CHECK(terrain.is_dry_land(0, start.x, start.y));
 }
 
 TF_TEST(worldgen_places_a_city_blocks_the_same_with_and_without_its_chunk) {
@@ -230,10 +279,10 @@ TF_TEST(worldgen_places_keep_nature_out_and_bring_their_own_objects) {
             for (const auto& object : terrain.chunk(cx, cy)->objects) {
                 const auto in = terrain.place_at(0, object.x, object.y);
                 if (object.kind >= 100 && object.kind < 300) ++buildings;
-                // Its trees are designed: always on its grass, never in a street.
+                // Its plants are designed: always on its grass or in a garden, never in a street.
                 if (object.kind < 10 && in) {
                     const auto& code = terrain.generator().terrain().by_id[terrain.at(0, object.x, object.y).tile].code;
-                    wild_inside += code == "grass" ? 0 : 1;
+                    wild_inside += code == "grass" || code == "farmland" ? 0 : 1;
                 }
             }
         }

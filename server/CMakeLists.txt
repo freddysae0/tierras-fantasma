@@ -165,9 +165,20 @@ target_link_libraries(tf_tests PRIVATE tf_auth tf_game)
 # shared/ holds the protocol reference bytes used by both server and client.
 target_compile_definitions(tf_tests PRIVATE TF_SHARED_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../shared")
 tf_strict_warnings(tf_tests)
-add_test(NAME unit COMMAND tf_tests)
+# Split in several processes (ctest -j): together they run every test once.
+set(TF_TEST_SHARDS 6)
+foreach(shard RANGE 1 ${TF_TEST_SHARDS})
+  add_test(NAME unit_${shard} COMMAND tf_tests --shard ${shard}/${TF_TEST_SHARDS})
+endforeach()
 # Walks the whole continent: every place and every mark is reached on foot.
 add_test(NAME worldmap_places_reachable COMMAND tf_worldmap --check 1)
+
+# The headers almost every file includes, compiled once per target.
+foreach(t tf_game tf_tests)
+  target_precompile_headers(${t} PRIVATE
+    <algorithm> <chrono> <cmath> <cstdint> <deque> <filesystem> <fstream> <functional> <map> <memory>
+    <optional> <random> <set> <sstream> <string> <string_view> <unordered_map> <vector> <nlohmann/json.hpp>)
+endforeach()
 
 # cpp-httplib's templates trigger C4702 (unreachable code) at code generation,
 # which /external:W0 cannot silence. Only for the targets that include it.

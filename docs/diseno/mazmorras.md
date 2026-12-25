@@ -118,3 +118,20 @@ Diseño de cada mazmorra: qué se siente, por dónde se pasa y cómo pelea cada 
 | **Violante y el Blanco** (Carta) | Fase 1: Violante sostiene el mapa y el Blanco habla con su voz; los dos lados se turnan. Fase 2 (65 %): el Blanco la suelta y ataca él: un borde recto que avanza. Fase 3 (35 %): todas las ideas, una por turno: escora, respiración, tinta, latido, compás, agujas. Fase 4 (10 %): no queda suelo salvo los ocho nombres; el Blanco se deshace mientras cada pueblo firma |
 
 **Se encuentra:** el final. No se cierra ni se abre: se cose.
+
+## Cómo han quedado al construirlas
+
+Los datos mandan (`server/data/s25_dungeons/` y `s08_creatures/scripts/`). Aquí está lo que cambió frente al diseño de arriba y por qué.
+
+| Mazmorra | Cambio |
+|---|---|
+| 1 · La Nao | Las tres ratas las manda la Tuerta, que es inmune mientras vivan las otras dos: solo se elige el orden de esas dos. En la última fase del Piloto, el empuje va a lo largo de las franjas para no meterte en una ola. |
+| 2 · La Veta | Los nichos seguros del Capataz se alternan en diagonal. Con el escudo, la Reina recibe el 10 % del daño, no cero. El Pulmón muere como cualquier criatura (la misión pide su muerte); que se cura lo cuenta su frase. |
+| 3 · El Scriptorium | Cada charco del Tintero cae bajo un jugador al azar, no bajo todos. La Errata no cambia de dibujo. El borrado de media sala avisa con 4 s. |
+| 4 · Jasconius | El Percebe Rey también atrae, para enseñar a andar contra el empuje. La luz de Barinto no daña a los suyos; el abad recibe la mitad de daño mientras viva un hermano. El Corazón tiene un primer silencio, más flojo, al 60 %. |
+| 5 · La Danza | El Emperador no baja del 55 % mientras viva el Mendigo, y el luto salta al 40 %. La Tarasca pierde a sus porteadores al 50 % y vuelve al 45 %. La Muerte muere para el motor; su frase aclara que no la has matado. |
+| 6 · El Reloj | El Gallo «amanece» al 50 % y enseña a esquivar las agujas. Las campanadas suenan cada 9 s, no cada 15, para que quepan las doce. |
+| 7 · La Séptima Ciudad | La Gula no se cura con la comida del suelo. De los Cuatro Mitrados manda la Avaricia, que hereda el golpe de cada uno que cae. |
+| 8 · El Corazón | Las fases de la última pelea empiezan al 75 %, 48 % y 10 %, para que a una persona sola le dé tiempo a ver los turnos de las otras siete. |
+
+El motor no permite leer objetos del decorado (cartas del estante de los perdones, diario de la barca): esas historias salen en los enemigos raros de los rincones y en sus objetos.

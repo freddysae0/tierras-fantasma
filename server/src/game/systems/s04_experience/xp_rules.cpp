@@ -89,6 +89,9 @@ std::optional<XpRules> XpRules::load(ContentStore& content, std::uint8_t max_lev
         rules.explore_mult = c.at("explore_mult").get<double>();
         rules.explore_gray_mult = c.at("explore_gray_mult").get<double>();
         rules.gather_mult = c.at("gather_mult").get<double>();
+        rules.group_mult = c.at("group_mult").get<std::vector<double>>();
+        rules.group_range_tiles = c.at("group_range_tiles").get<float>();
+        if (rules.group_mult.empty()) throw std::runtime_error("group_mult is empty");
         rules.craft_mult = c.at("craft_mult").get<double>();
         const auto colors = c.at("color_mult").get<std::vector<double>>();
         if (colors.size() != rules.color_mult.size()) throw std::runtime_error("color_mult needs 4 values");
@@ -147,6 +150,14 @@ std::uint32_t XpRules::creature_kill_xp(std::uint8_t player_level, std::uint8_t 
     }
     const double rank_multiplier = rank < rank_mult.size() ? rank_mult[rank] : 1.0;
     return floor_xp(base * rank_multiplier * experience_modifier);
+}
+
+XpRules::Share XpRules::group_share(std::uint32_t creature_xp, std::size_t members, std::uint8_t level,
+                                    std::uint32_t level_sum) const {
+    if (members <= 1 || level_sum == 0) return {creature_xp, 0};
+    const double part = static_cast<double>(creature_xp) * level / level_sum;
+    const auto total = floor_xp(part * group_mult[std::min(members, group_mult.size()) - 1]);
+    return {total, total - std::min(total, floor_xp(part))};
 }
 
 std::uint32_t XpRules::exploration_xp(std::uint8_t player_level, std::uint8_t region_level) const {

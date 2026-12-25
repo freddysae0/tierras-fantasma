@@ -26,7 +26,7 @@ struct PlaceDef {
     std::uint8_t race_id = 0;               // start_location and capital
     std::int32_t x = 0, y = 0;              // tile where the origin of the plan goes
     std::uint32_t region_id = 0;            // province it belongs to; 0: the one it stands in
-    std::shared_ptr<const Blueprint> plan;  // null: only a name (start locations)
+    std::shared_ptr<const Blueprint> plan;  // null: only a name
 };
 
 // The regions of a zone, with the levels it spreads over them.

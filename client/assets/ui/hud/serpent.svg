@@ -1,0 +1,40 @@
+<!-- Drawn for Tierras Fantasma (docs/arte/guia-de-arte.md, cartoon style). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+<circle cx="150" cy="150" r="107" fill="none" stroke="#2a1c36" stroke-width="7"/>
+<path d="M93.5 247.9 A113 113 0 0 1 39.5 173.5" fill="none" stroke="#2a1c36" stroke-width="30" stroke-linecap="round"/>
+<path d="M93.5 247.9 A113 113 0 0 1 39.5 173.5" fill="none" stroke="#3fa77a" stroke-width="21" stroke-linecap="round"/>
+<circle cx="85.5" cy="242.8" r="3" fill="#ffd84d"/>
+<circle cx="70.9" cy="230.7" r="3" fill="#ffd84d"/>
+<circle cx="58.6" cy="216.4" r="3" fill="#ffd84d"/>
+<circle cx="48.8" cy="200.2" r="3" fill="#ffd84d"/>
+<circle cx="41.8" cy="182.7" r="3" fill="#ffd84d"/>
+<path d="M37.3 142.1 A113 113 0 0 1 80.4 61.0" fill="none" stroke="#2a1c36" stroke-width="30" stroke-linecap="round"/>
+<path d="M37.3 142.1 A113 113 0 0 1 80.4 61.0" fill="none" stroke="#3fa77a" stroke-width="21" stroke-linecap="round"/>
+<circle cx="38.3" cy="132.7" r="3" fill="#ffd84d"/>
+<circle cx="42.8" cy="114.3" r="3" fill="#ffd84d"/>
+<circle cx="50.2" cy="96.9" r="3" fill="#ffd84d"/>
+<circle cx="60.5" cy="81.1" r="3" fill="#ffd84d"/>
+<circle cx="73.2" cy="67.1" r="3" fill="#ffd84d"/>
+<path d="M107.7 45.2 A113 113 0 0 1 203.1 50.2" fill="none" stroke="#2a1c36" stroke-width="30" stroke-linecap="round"/>
+<path d="M107.7 45.2 A113 113 0 0 1 203.1 50.2" fill="none" stroke="#3fa77a" stroke-width="21" stroke-linecap="round"/>
+<circle cx="117.0" cy="41.9" r="3" fill="#ffd84d"/>
+<circle cx="136.2" cy="37.8" r="3" fill="#ffd84d"/>
+<circle cx="155.9" cy="37.2" r="3" fill="#ffd84d"/>
+<circle cx="175.4" cy="39.9" r="3" fill="#ffd84d"/>
+<circle cx="194.2" cy="46.0" r="3" fill="#ffd84d"/>
+<path d="M228.5 68.7 A113 113 0 0 1 259.6 177.3" fill="none" stroke="#2a1c36" stroke-width="30" stroke-linecap="round"/>
+<path d="M228.5 68.7 A113 113 0 0 1 259.6 177.3" fill="none" stroke="#3fa77a" stroke-width="21" stroke-linecap="round"/>
+<circle cx="235.3" cy="75.9" r="3" fill="#ffd84d"/>
+<circle cx="246.9" cy="91.8" r="3" fill="#ffd84d"/>
+<circle cx="255.5" cy="109.5" r="3" fill="#ffd84d"/>
+<circle cx="260.9" cy="128.4" r="3" fill="#ffd84d"/>
+<circle cx="263.0" cy="148.0" r="3" fill="#ffd84d"/>
+<circle cx="261.6" cy="167.7" r="3" fill="#ffd84d"/>
+<path d="M236 176 Q232 150 256 146 Q284 144 286 172 Q288 194 268 212 Q250 208 246 196 Z" fill="#3fa77a" stroke="#2a1c36" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="255" cy="172" rx="9" ry="10.35" fill="#ffe27a" stroke="#2a1c36" stroke-width="3"/>
+<circle cx="253" cy="174" r="4.05" fill="#2a1c36"/>
+<ellipse cx="275" cy="176" rx="8" ry="9.2" fill="#ffe27a" stroke="#2a1c36" stroke-width="3"/>
+<circle cx="273" cy="178" r="3.6" fill="#2a1c36"/>
+<path d="M262 210 L258 226 L250 234 M258 226 L266 234" fill="none" stroke="#2a1c36" stroke-width="9" stroke-linecap="round"/>
+<path d="M262 210 L258 226 L250 234 M258 226 L266 234" fill="none" stroke="#d8433f" stroke-width="4" stroke-linecap="round"/>
+</svg>

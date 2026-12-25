@@ -64,6 +64,38 @@ func test_equip_takes_off_and_wrong_slot() -> void:
 	assert_eq(errors, ["INV_WRONG_SLOT"])
 
 
+## Takes note of what is asked (09, "Usar un objeto").
+class Notebook extends Transport:
+	var sent: Array = []
+	func send(opcode: int, payload: PackedByteArray, _channel: int = CHANNEL_RELIABLE) -> void:
+		sent.append([opcode, PacketCodec.read_fields(opcode, payload)])
+
+
+func test_right_click_uses_what_cannot_be_worn() -> void:
+	var note := Notebook.new()
+	inv.world = note
+	var ore := inv.item_at(0, 23)
+	inv.use_slot(Vector2i(0, 23))
+	assert_eq(note.sent.size(), 1)
+	assert_eq(note.sent[0][0], Opcodes.CMSG_USE_ITEM)
+	assert_eq(note.sent[0][1]["item_guid"], ore["item_guid"])
+	assert_eq([note.sent[0][1]["container"], note.sent[0][1]["slot"]], [0, 23])
+
+
+func test_why_an_item_could_not_be_used() -> void:
+	var answer := func(result: int, reason: int) -> void:
+		inv.dispatch(Opcodes.SMSG_USE_ITEM_RESULT, PacketCodec.write_fields(Opcodes.SMSG_USE_ITEM_RESULT,
+			{"request_id": 1, "result": result, "reason": reason}))
+	answer.call(Opcodes.UseItemResult.USE_ITEM_OK, 0)
+	assert_eq(errors, [], "nothing to say")
+	answer.call(Opcodes.UseItemResult.USE_ITEM_REQUIREMENTS, 0)
+	answer.call(Opcodes.UseItemResult.USE_ITEM_CAST_FAILED, Opcodes.SpellFailReason.SPELL_FAILED_ON_COOLDOWN)
+	assert_eq(errors, ["USE_ITEM_REQUIREMENTS", "SPELL_FAILED_ON_COOLDOWN"])
+	for key in Opcodes.UseItemResult.keys():
+		if key != "USE_ITEM_OK" and key != "USE_ITEM_CAST_FAILED":
+			assert_ne(tr(key), key, "%s has a text" % key)
+
+
 func test_split_and_stack() -> void:
 	inv.split(Vector2i(0, 23), Vector2i(0, 31), 4)
 	world.poll()

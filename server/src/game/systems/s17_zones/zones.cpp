@@ -10,6 +10,7 @@
 #include "game/core/contracts/s08_creatures.hpp"
 #include "game/core/contracts/s11_money.hpp"
 #include "game/core/contracts/s21_visibility.hpp"
+#include "game/core/contracts/s25_dungeons.hpp"
 #include "game/world.hpp"
 
 #include <algorithm>
@@ -103,6 +104,11 @@ const ZoneInfo* Zones::zone_of_region(std::uint32_t map_id, std::uint32_t region
 
 const ZoneInfo* Zones::zone_at(const Position& position) const {
     if (const auto* terrain = world_.services().get<ITerrain>()) {
+        if (const StaticMap* map = terrain->static_map(position.map_id)) {  // a dungeon is one zone
+            if (auto it = static_zones_.find(map->zone_id); it != static_zones_.end()) return &it->second;
+            const ZoneDef* def = data_.find(map->zone_id);
+            return def ? &def->info : nullptr;
+        }
         // A whole city is one zone, even if it reaches the next region.
         const auto place = terrain->place_at(position.map_id, position.x, position.y);
         const auto region = place && place->region_id != 0 ? place->region_id
@@ -117,6 +123,8 @@ const ZoneInfo* Zones::zone_at(const Position& position) const {
 
 std::uint32_t Zones::region_at(const Position& position) const {
     if (const auto* terrain = world_.services().get<ITerrain>()) {
+        // Nothing to discover in a dungeon: its zone id is not a region.
+        if (terrain->static_map(position.map_id)) return 0;
         const auto region = terrain->at(position.map_id, position.x, position.y).region_id;
         if (region != 0) return region;
     }
@@ -128,9 +136,10 @@ bool Zones::is_rest_area(const Position& position) const {
     if (const auto* terrain = world_.services().get<ITerrain>()) {
         const auto place = terrain->place_at(position.map_id, position.x, position.y);
         if (place && place->kind == PoiKind::capital) return true;
-        if (place && place->kind == PoiKind::town) {
+        if (place && (place->kind == PoiKind::town || place->kind == PoiKind::start_location)) {
             const auto inn = terrain->mark(place->key, "inn");
-            return inn && tile_distance(position, *inn) <= data_.rules.town_rest_radius;
+            if (inn && tile_distance(position, *inn) <= data_.rules.town_rest_radius) return true;
+            if (place->kind == PoiKind::town) return false;  // a village also rests where players start
         }
     }
     for (const auto& poi : pois(position.map_id)) {
@@ -412,6 +421,7 @@ BindPoint Zones::bind_point(const Player& player) const {
 }
 
 void Zones::bind_at(Player& player, const Creature& innkeeper) {
+    if (is_instance_map(innkeeper.position.map_id)) return;  // a dungeon copy is nobody's home: it closes
     auto& state = player.get_or_add<ZoneState>();
     BindPoint bind;
     bind.position = at(innkeeper.position.map_id, innkeeper.position.x, innkeeper.position.y);
@@ -456,20 +466,22 @@ void Zones::handle_binder_activate(Session& session, Packet& packet) {
 }
 
 void Zones::handle_use_hearthstone(Session& session, Packet&) {
-    Player* player = world_.player_of(session);
-    if (!player) return;
-    auto& state = player->get_or_add<ZoneState>();
-    if (state.hearth_cast_end_ms != 0 || state.trip || !can_act(*player)) {  // R20
-        send_hearth_result(*player, HearthstoneResult::HEARTH_NOT_ALLOWED, 0);
+    if (Player* player = world_.player_of(session)) use_hearthstone(*player);
+}
+
+void Zones::use_hearthstone(Player& player) {
+    auto& state = player.get_or_add<ZoneState>();
+    if (state.hearth_cast_end_ms != 0 || state.trip || !can_act(player)) {  // R20
+        send_hearth_result(player, HearthstoneResult::HEARTH_NOT_ALLOWED, 0);
         return;
     }
     if (const auto now = now_s(); now < state.hearth_ready_at) {  // R19
-        send_hearth_result(*player, HearthstoneResult::HEARTH_COOLDOWN, static_cast<std::uint32_t>(state.hearth_ready_at - now));
+        send_hearth_result(player, HearthstoneResult::HEARTH_COOLDOWN, static_cast<std::uint32_t>(state.hearth_ready_at - now));
         return;
     }
     state.hearth_cast_end_ms = world_.now_ms() + data_.rules.hearth_cast_s * 1000ull;
-    busy_.insert(player->guid());
-    send_hearth_result(*player, HearthstoneResult::HEARTH_CASTING, data_.rules.hearth_cast_s);
+    busy_.insert(player.guid());
+    send_hearth_result(player, HearthstoneResult::HEARTH_CASTING, data_.rules.hearth_cast_s);
 }
 
 void Zones::interrupt_hearth(Player& player) {

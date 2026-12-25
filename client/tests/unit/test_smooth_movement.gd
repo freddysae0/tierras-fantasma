@@ -85,6 +85,44 @@ func test_a_small_correction_is_smoothed_and_a_teleport_is_not() -> void:
 	assert_eq(p.drawn_position(), Vector2(200, 300))
 
 
+## The push of a boss: 20 times a second, a bit further, with the sequence of
+## the last input, because we send none.
+func _push(p: LocalPlayer, sequence: int) -> void:
+	var from := p.position
+	var drawn := p.drawn_position().x
+	var widest := 0.0
+	for i in 60:  # one second
+		if i % 3 == 0:
+			p.acknowledge(sequence, p.position + Vector2(0.15, 0), 4.0)
+		p.advance(1.0 / 60.0, func() -> int: return 0)
+		assert_gte(p.drawn_position().x, drawn - 0.0001, "never backwards")
+		widest = maxf(widest, p.drawn_position().x - drawn)
+		drawn = p.drawn_position().x
+	assert_almost_eq(p.position.x, from.x + 3.0, 0.001, "it is where the server says")
+	assert_lt(widest, 0.075, "in small steps, not in one of 0.15 every three frames")
+
+
+func test_a_push_moves_who_stands_still_and_smoothly() -> void:
+	var p := LocalPlayer.new(Vector2(10, 10), 4.0)
+	_push(p, 0)  # we have just come in: nothing sent yet
+	p.tick(3)
+	for i in 30:  # it stops: that is an input too
+		p.advance(1.0 / 60.0, func() -> int: return 0)
+	p.acknowledge(2, p.position, 4.0)
+	_push(p, 2)
+	assert_eq(p.speed, 4.0)
+
+
+func test_a_push_after_a_teleport_is_told_from_an_ack_from_before() -> void:
+	var p := LocalPlayer.new(Vector2(10, 10), 4.0)
+	p.tick(3)
+	p.teleport(Vector2(200, 300), 0)
+	p.acknowledge(1, Vector2(10.2, 10), 4.0)
+	assert_eq(p.position, Vector2(200, 300), "from where we were")
+	p.acknowledge(1, Vector2(200.15, 300), 4.0)
+	assert_eq(p.position, Vector2(200.15, 300))
+
+
 # --- S13: stalls and bursts -----------------------------------------------------
 
 ## A chunk with every terrain mixed (the worst case to draw) and many objects.
