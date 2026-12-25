@@ -51,17 +51,17 @@ func test_login_keeps_its_names() -> void:
 		assert_true(_node(node_name) is LineEdit, node_name)
 
 
-func test_the_whale_does_not_look_at_a_password() -> void:
+func test_the_eye_does_not_look_at_a_password() -> void:
 	await _open("login/login_screen")
 	_screen._password.grab_focus()
 	await wait_process_frames(2)
-	assert_false(_screen._whale.asleep, "nothing written yet")
+	assert_false(_screen._harbour.asleep, "nothing written yet")
 	_screen._password.text = "secreta"
 	await wait_process_frames(2)
-	assert_true(_screen._whale.asleep)
+	assert_true(_screen._harbour.asleep)
 	_screen._account.grab_focus()
 	await wait_process_frames(2)
-	assert_false(_screen._whale.asleep)
+	assert_false(_screen._harbour.asleep)
 
 
 func test_an_error_does_not_stay_in_the_other_form() -> void:
@@ -82,16 +82,16 @@ func test_the_card_to_create_an_account_fits() -> void:
 	assert_lt((_node("Card") as Control).size.y, 500.0)
 
 
-func test_a_closed_realm_sleeps_and_cannot_be_chosen() -> void:
+func test_a_closed_realm_is_dark_and_cannot_be_chosen() -> void:
 	var chosen := []
 	var open := RealmCard.new(_realm(1, Opcodes.RealmStatus.REALM_ONLINE, Opcodes.RealmPopulation.POPULATION_HIGH, 3), chosen.append.bind(1))
 	var closed := RealmCard.new(_realm(2, Opcodes.RealmStatus.REALM_OFFLINE, Opcodes.RealmPopulation.POPULATION_LOW, 0), chosen.append.bind(2))
 	add_child_autofree(open)
 	add_child_autofree(closed)
 	assert_eq(String(open.name), "Realm1")
-	assert_false(open.disabled or open.whale.asleep)
-	assert_true(closed.disabled and closed.whale.asleep)
-	assert_gt(open.whale.houses, closed.whale.houses, "more people, more houses")
+	assert_false(open.disabled)
+	assert_true(closed.disabled)
+	assert_lt(closed._scene.modulate.get_luminance(), open._scene.modulate.get_luminance())
 	open.pressed.emit()
 	assert_eq(chosen, [1])
 

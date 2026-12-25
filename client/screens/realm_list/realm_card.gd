@@ -1,7 +1,7 @@
 class_name RealmCard
 extends BaseButton
-## A realm to choose: its island at the left, with more houses the more people
-## live there, asleep if the realm is closed; its name and how it is, at the right.
+## A realm to choose: its harbour at the left, dark if the realm is closed; its
+## name and how it is, at the right.
 
 const SIZE := Vector2(600, 92)
 const VIEW := Rect2(6, 6, 190, 76)
@@ -9,11 +9,10 @@ const DROP := 5.0
 const CORNER := 14.0
 const STATUS_COLORS := {Opcodes.RealmStatus.REALM_ONLINE: "success", Opcodes.RealmStatus.REALM_OFFLINE: "text_disabled",
 	Opcodes.RealmStatus.REALM_FULL: "error", Opcodes.RealmStatus.REALM_RECOMMENDED: "success"}
-const HOUSES := {Opcodes.RealmPopulation.POPULATION_LOW: 1, Opcodes.RealmPopulation.POPULATION_MEDIUM: 2,
-	Opcodes.RealmPopulation.POPULATION_HIGH: 3, Opcodes.RealmPopulation.POPULATION_FULL: 4}
+const SCENE := Rect2(60, 130, 1460, 584)  # of the picture of the login screen
 
-var whale := WhaleIsland.new()
-var _view := Control.new()
+var view := Panel.new()
+var _scene := TextureRect.new()
 var _places := {}  # label -> where it goes
 var _recommended: bool
 
@@ -27,24 +26,22 @@ func _init(realm: Dictionary, on_pressed: Callable) -> void:
 	disabled = realm["status"] == Opcodes.RealmStatus.REALM_OFFLINE
 	_recommended = realm["status"] == Opcodes.RealmStatus.REALM_RECOMMENDED
 	pressed.connect(on_pressed)
-	_view.position = VIEW.position
-	_view.size = VIEW.size
-	_view.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_view.draw.connect(func() -> void:
-		_view.draw_style_box(Ink.style(UiTheme.color("dusk_high" if disabled else "dusk_edge"), CORNER - 5.0), Rect2(Vector2.ZERO, VIEW.size)))
-	add_child(_view)
-	whale.scale = Vector2(0.46, 0.46)
-	whale.position = Vector2(108, 62)
-	whale.asleep = disabled
-	whale.houses = HOUSES.get(int(realm["population"]), 1)
-	_view.add_child(whale)
-	var sea := Panel.new()
-	sea.add_theme_stylebox_override("panel", Ink.style(UiTheme.color("sea_middle" if disabled else "sea_near"), 0.0))
-	sea.position = Vector2(0, 62)
-	sea.size = Vector2(VIEW.size.x, 30)
-	sea.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_view.add_child(sea)
+	view.position = VIEW.position
+	view.size = VIEW.size
+	view.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	view.add_theme_stylebox_override("panel", Ink.style(Color.WHITE, CORNER - 5.0))
+	add_child(view)
+	var part := AtlasTexture.new()
+	part.atlas = load("res://assets/ui/menu/harbour.svg")
+	part.region = SCENE
+	_scene.texture = part
+	_scene.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_scene.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_scene.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_scene.modulate = UiTheme.color("menu_far_realm") if disabled else Color.WHITE
+	_scene.pivot_offset = VIEW.size / 2.0
+	view.add_child(UiKit.full_rect(_scene))
 
 	var title := _text(realm["name"], Rect2(212, 8, 260, 30), "Title")
 	UiTheme.style_title(title)
@@ -81,8 +78,8 @@ func _text(words: String, rect: Rect2, node_name: String) -> Label:
 
 
 func _show_state() -> void:
-	if is_hovered() and not disabled and not button_pressed:
-		whale.spout()
+	var closer := 1.08 if is_hovered() and not disabled else 1.0
+	create_tween().tween_property(_scene, "scale", Vector2.ONE * closer, 0.25)
 	queue_redraw()
 
 

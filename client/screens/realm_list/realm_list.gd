@@ -1,5 +1,5 @@
 extends Control
-## Realm list: each realm is an island on a card, over the sea of the login
+## Realm list: each realm is a card with its harbour, over the one of the login
 ## screen. As in WoW, if the last realm used is online, it is entered directly.
 
 const CHARACTER_SELECT := "res://screens/character_select/character_select.tscn"
@@ -48,10 +48,9 @@ func _on_entered_realm(realm: Dictionary) -> void:
 
 
 func _build() -> void:
-	var sea := GhostSea.new()
-	sea.horizon = -110.0
-	sea.shore = 150.0
-	add_child(UiKit.full_rect(sea))
+	var harbour := Harbour.new()
+	harbour.dimmed = 0.45
+	add_child(UiKit.full_rect(harbour))
 	var sheet := MenuSheet.new()
 	add_child(sheet)
 	sheet.put_title("REALM_TITLE", Rect2(180, 24, 600, 46), "font_side")

@@ -1,8 +1,7 @@
 class_name SplitSky
 extends Control
-## Behind the creation of a character: the sky of the Seal, the night of the
-## Veil and the tear between them, with an island for the character. The side
-## that is chosen gains some ground.
+## Behind the characters: the sky of the Seal, the night of the Veil and the
+## tear between them. The side that is chosen gains some ground.
 
 const MIDDLE := Vector2(480, 270)  # of the drawing, which is in pixels of the base
 const TEAR: PackedVector2Array = [Vector2(480, -5), Vector2(465, 45), Vector2(492, 85), Vector2(462, 140), Vector2(487, 190),
@@ -10,14 +9,9 @@ const TEAR: PackedVector2Array = [Vector2(480, -5), Vector2(465, 45), Vector2(49
 const GULLS: PackedVector2Array = [Vector2(278, 72), Vector2(395, 122), Vector2(268, 372), Vector2(410, 60), Vector2(20, 400), Vector2(120, 440)]
 const SHARDS: PackedVector2Array = [Vector2(545, 110), Vector2(684, 78), Vector2(560, 372), Vector2(690, 366), Vector2(840, 420), Vector2(930, 392)]
 const GAIN := 18.0  # pixels that the chosen side pushes the tear
-const ISLAND := Vector2(480, 342)
-## The parts of the island: centre from ISLAND, radii and token ("" = shadow).
-const SOIL := [[Vector2(0, 12), Vector2(165, 52), ""], [Vector2(0, 0), Vector2(162, 52), "ink"], [Vector2(0, 0), Vector2(159, 49), "create_sand"],
-	[Vector2(0, -8), Vector2(138, 39), "create_grass_edge"], [Vector2(0, -8), Vector2(134, 36), "create_grass"], [Vector2(5, 2), Vector2(62, 12), ""]]
 
 var faction := GameData.FACTION_SEAL
-## Where the character stands, and how far the tear goes to each side.
-var island := ISLAND
+## How far the tear goes to each side.
 var pushes := {GameData.FACTION_SEAL: GAIN, GameData.FACTION_VEIL: -GAIN}
 var _push := NAN
 var _time := 0.0
@@ -56,18 +50,7 @@ func _draw() -> void:
 		Ink.shape(self, [at + Vector2(-4, 0), at + Vector2(0, -9), at + Vector2(4, 0), at + Vector2(0, 9)], UiTheme.color("create_shard"))
 	draw_polyline(tear, UiTheme.color("ink"), 13.0, true)
 	draw_polyline(tear, UiTheme.color("create_tear"), 5.0, true)
-	for part in SOIL:
-		_ellipse(island + part[0], part[1], Color(UiTheme.color("ink"), 0.28) if part[2] == "" else UiTheme.color(part[2]))
 	draw_set_transform(Vector2.ZERO)
-
-
-func _ellipse(center: Vector2, radii: Vector2, color: Color) -> void:
-	var edge := PackedVector2Array()
-	for i in 73:
-		edge.append(center + Vector2.from_angle(TAU * i / 72.0) * radii)
-	draw_colored_polygon(edge.slice(0, 72), color)
-	if color.a == 1.0:
-		draw_polyline(edge, color, 1.0, true)  # polygons have no soft edge
 
 
 ## A bird far away: two arcs that open and close.

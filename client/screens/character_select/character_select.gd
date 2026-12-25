@@ -1,23 +1,25 @@
 extends Control
-## Character selection: list on the right, the chosen character on its island,
-## under the sky of its side, buttons below. Double click or Enter plays.
+## Character selection: list on the right, the portrait of the chosen character
+## under the sky of its side, with how it is seen in the world; buttons below. Double click or Enter plays.
 
 const CREATE := "res://screens/character_create/character_create.tscn"
 const REALMS := "res://screens/realm_list/realm_list.tscn"
 const WORLD := "res://screens/world/world_screen.tscn"
 const MAX_CHARACTERS := 10
 const LIST_TIMEOUT_SECONDS := 8.0
-const ISLAND := Vector2(322, 372)
+const PORTRAIT := Rect2(176, 92, 292, 362)
+const FEET := Vector2(452, 440)  # of the one of the world
 ## How far each side pushes the tear: the sky of the character fills its place.
 const PUSHES := {GameData.FACTION_SEAL: 150.0, GameData.FACTION_VEIL: -455.0}
 ## The character is drawn at DETAIL times its size, for a finer line, and enlarged.
 const DETAIL := 1.8
-const ZOOM := 4.3 / DETAIL
+const ZOOM := 1.9 / DETAIL
 
 var controller: CharacterSelectController
 var _list: VBoxContainer
 var _preview: CharacterPuppet
 var _sky: SplitSky
+var _portrait: PortraitView
 var _sign: Control
 var _name: Label
 var _info: Label
@@ -117,11 +119,14 @@ func _select(c: Dictionary) -> void:
 	for b in _list.get_children():
 		b.button_pressed = not c.is_empty() and b.name == "Char%d" % c["guid"]
 	_preview.visible = not c.is_empty()
+	_portrait.visible = not c.is_empty()
 	_sign.visible = not c.is_empty()
 	_enter.disabled = c.is_empty() or not controller.playable(c)
 	_delete.disabled = c.is_empty() or c["purge_at"] > 0
 	if c.is_empty():
 		return
+	_portrait.gone = c["purge_at"] > 0
+	_portrait.show_character(int(c["race_id"]), c)
 	_preview.setup(c["race_id"], c)
 	_preview.start_turn()
 	_preview.modulate = Color(1, 1, 1, 0.45 if c["purge_at"] > 0 else 1.0)  # a ghost
@@ -130,7 +135,7 @@ func _select(c: Dictionary) -> void:
 	_name.text = c["name"]
 	_info.text = "%s · %s" % [tr("CHAR_ROW").format({"level": c["level"], "race": GameData.race(c["race_id"]).get("name", "?"),
 		"class": GameData.klass(c["class_id"]).get("name", "?")}), GameData.faction_name(faction)]
-	_preview.scale = Vector2(ZOOM * 1.14, ZOOM * 0.84)  # it lands on the island
+	_preview.scale = Vector2(ZOOM * 1.14, ZOOM * 0.84)  # it lands
 	create_tween().set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT) \
 		.tween_property(_preview, "scale", Vector2(ZOOM, ZOOM), 0.7)
 
@@ -166,16 +171,19 @@ func _ask_delete() -> void:
 
 func _build() -> void:
 	_sky = SplitSky.new()
-	_sky.island = ISLAND
 	_sky.pushes = PUSHES
 	add_child(UiKit.full_rect(_sky))
 	var sheet := MenuSheet.new()
 	add_child(sheet)
+	_portrait = PortraitView.new()
+	_portrait.alive = true
+	_portrait.visible = false
+	sheet.put(_portrait, PORTRAIT)
 	_preview = CharacterPuppet.new()
 	_preview.spin = true
 	_preview.size = DETAIL
 	_preview.scale = Vector2(ZOOM, ZOOM)
-	_preview.position = ISLAND
+	_preview.position = FEET
 	_preview.visible = false
 	sheet.add_child(_preview)
 	_add_sign(sheet)
@@ -187,7 +195,7 @@ func _build() -> void:
 	_status = sheet.put_status()
 
 
-## Who the one on the island is, on a piece of parchment.
+## Who the one of the portrait is, on a piece of parchment.
 func _add_sign(sheet: MenuSheet) -> void:
 	var board := PanelContainer.new()
 	board.name = "Sign"
@@ -196,7 +204,7 @@ func _add_sign(sheet: MenuSheet) -> void:
 	style.content_margin_top = 5
 	style.content_margin_bottom = 7
 	board.add_theme_stylebox_override("panel", style)
-	_sign = sheet.put(board, Rect2(ISLAND.x - 160.0, 20, 320, 60))
+	_sign = sheet.put(board, Rect2(PORTRAIT.get_center().x - 160.0, 18, 320, 60))
 	_sign.visible = false
 	var lines := UiKit.vbox(0)
 	board.add_child(lines)

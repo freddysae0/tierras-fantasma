@@ -1,7 +1,7 @@
 extends Control
 ## Login screen: a card with account, password and "remember account", over
-## the sea of the ghost islands. The island in front is a whale that shuts its
-## eyes while a password is written. The logic lives in LoginController; this
+## the harbour of San Borondón. What lies under the island shuts its eye while
+## a password is written. The logic lives in LoginController; this
 ## script only builds the nodes and shows what the controller reports.
 ## Texts are keys of i18n/es.json, translated automatically by Godot.
 
@@ -22,7 +22,7 @@ var _read_terms: Button
 var _mode_button: Button
 var _registering := false
 var _card_title: Label
-var _whale: WhaleIsland
+var _harbour: Harbour
 
 
 func _ready() -> void:
@@ -95,7 +95,7 @@ func _on_status_changed(text_key: String, is_error: bool) -> void:
 	UiKit.show_status(_status, text_key, is_error)
 	_status.visible = text_key != ""
 	if is_error:
-		_whale.dive()
+		_harbour.startle()
 	_submit.disabled = controller.step == LoginController.Step.WAITING
 
 
@@ -109,24 +109,21 @@ func _on_logged_in() -> void:
 
 ## It looks at the mouse, but never at a password.
 func _process(_delta: float) -> void:
-	_whale.look_at_point = get_global_mouse_position()
-	_whale.asleep = [_password, _repeat].any(func(field: LineEdit) -> bool: return field.has_focus() and field.text != "")
+	_harbour.look_at_point = get_global_mouse_position()
+	_harbour.asleep = [_password, _repeat].any(func(field: LineEdit) -> bool: return field.has_focus() and field.text != "")
 
 
 func _build() -> void:
-	var sea := GhostSea.new()
-	add_child(UiKit.full_rect(sea))
-	_whale = WhaleIsland.new()
-	_whale.scale = Vector2(1.45, 1.45)
-	sea.add_afloat(_whale, Vector2(338, 386))
+	_harbour = Harbour.new()
+	add_child(UiKit.full_rect(_harbour))
 	var sheet := MenuSheet.new()
 	add_child(sheet)
-	sheet.put_title("GAME_TITLE", Rect2(24, 44, 580, 90), "font_logo")
+	sheet.put_title("GAME_TITLE", Rect2(606, 16, 348, 60), "font_logo")
 	var subtitle := UiKit.inked(UiKit.label("LOGIN_MOTTO", "Motto"))
 	subtitle.add_theme_font_size_override("font_size", UiTheme.size("font_sign"))
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sheet.put(subtitle, Rect2(24, 134, 580, 22))
-	sheet.put(_build_card(), Rect2(620, 0, 320, MenuSheet.SIZE.y))
+	sheet.put(subtitle, Rect2(606, 80, 348, 22))
+	sheet.put(_build_card(), Rect2(620, 100, 320, MenuSheet.SIZE.y - 100))
 	sheet.put_button(BigButton.new("LOGIN_QUIT", "tab_off", func() -> void: Game.quit(0, "login_quit"), "Quit"), Rect2(30, 475, 92, 36))
 	sheet.put_button(BigButton.new("CREDITS_OPEN", "tab_off", _show_credits, "Credits"), Rect2(132, 475, 112, 36))
 	if Game.args.use_mock:

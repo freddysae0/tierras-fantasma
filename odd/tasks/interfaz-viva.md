@@ -15,6 +15,8 @@ S5. Observabilidad: es dibujo del cliente, no añade eventos. Se vigila con los 
 S6. «Sigue con las ventanas»: Brechas, mochila y crear personaje como en sus maquetas, y el resto con el mismo marco.
 S7. «Sigue con esas tres»: entrada, lista de reinos y selección de personaje con el mismo estilo, sin cambiar lo que hacen.
     Aceptación: todas de pergamino, legibles, dentro de la pantalla y sin cambiar lo que se puede hacer. Comprobación: `test_sack_and_sheet.gd`, `test_breach_book.gd`, `test_character_create_screen.gd`, `test_big_button.gd`, `test_interface.gd` y capturas.
+S8. «Kawaii, pero para adultos»: en los menús cada raza tiene su retrato, con personalidad, y todo lo que se elige del aspecto se ve en él. La entrada y los reinos cambian la ballena por San Borondón.
+    Aceptación: los retratos cambian con cada opción de cada raza. Comprobación: `test_portraits.gd` y capturas.
 
 ## Tasks
 - T1 | S1, S4 | Tokens, fuentes, `Ink` y dibujos SVG · principal | hecho | commit: 6a0553b, 5df3737
@@ -25,7 +27,8 @@ S7. «Sigue con esas tres»: entrada, lista de reinos y selección de personaje 
 - T6 | S6 | Libro de las Brechas · principal | hecho | commit: f04b09a
 - T7 | S6 | Saco y ficha de personaje · principal | hecho | commit: 98f0adc
 - T8 | S6 | Crear personaje y botón grande · subagente en su worktree | hecho | commit: 42ccf0f, 50d2956
-- T9 | S7 | Entrada, reinos, selección de personaje y diálogos de pergamino · principal | hecho | tests: `test_menu_screens.gd`
+- T9 | S7 | Entrada, reinos, selección de personaje y diálogos de pergamino · principal | hecho | tests: `test_menu_screens.gd` | commit: a19ef3a
+- T10 | S8 | Retratos de las ocho razas y puerto de San Borondón · principal | hecho | tests: `test_portraits.gd`, `test_menu_screens.gd`
 
 ## Log
 L1. Petición original, palabra por palabra: "Monta el HUD".
@@ -47,3 +50,8 @@ L16. Contrato que cambia: el equipo pasa de la ventana de la mochila (`I`) a la 
 L17. Diferencias con las maquetas: no está «Lleva algo a la batalla» (el protocolo tiene suministros, pero el cliente aún no deja elegirlos), ni «Mejor que el que llevas» en la etiqueta del objeto (no hay comparación). Las casillas de equipo dicen su nombre al pasar el ratón.
 L18. Fallo encontrado y corregido (98f0adc): una ventana con texto que salta de línea podía cambiar de tamaño sin fin y cerrar el juego: la barra de desplazamiento le quitaba ancho, el texto crecía y la barra se iba. Ahora la barra la decide la ventana, con un test.
 L19. Batería completa (576 tests, 1 pendiente de antes): 572 pasan. De los 3 fallos, `test_no_step_of_loading_a_chunk_takes_more_than_8_ms` (8,46 ms) y `test_preparing_the_terrain_leaves_nothing_in_memory` pasan al repetirlos solos, y `test_walking_is_heard` ya fallaba en 66273a9, sin este trabajo.
+L20. Petición: "Sigue con esas tres" (entrada, reinos y selección de personaje). Hecho en a19ef3a.
+L21. Crítica de la persona: "esto es un diseño para niños"; "El diseño se debe sentir para adulto. O sea, se debe sentir bien kawaii, pero para adultos". Se le enseñó una muestra con dos pasos: 1, retratos e isla; 2, el mundo. Respuesta: "Empieza por el paso 1". El paso 2 (muñecos, criaturas y edificios) no está aprobado.
+L22. «Cara» no cambiaba nada en el muñeco. En el retrato son tres: tal cual, con arrugas y con pintura.
+L23. Batería completa (596 tests, 1 pendiente de antes): 595 pasan. Partida automática de la entrada al mundo, con ventana y sin ella: sin problemas. Una primera partida con ventana perdió tres clics; no se repitió, y la causa no está confirmada (quizá el ratón de verdad).
+L24. `test_the_map_opens_at_once_and_fills_in` falla a veces por el ruido del equipo: nueve medidas por turnos dan una mediana de 40 ms en 9aa95b1 y 37 ms en a19ef3a, con picos por encima de 50 en las dos.
