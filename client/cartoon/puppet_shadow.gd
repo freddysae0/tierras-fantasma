@@ -25,7 +25,11 @@ func _init() -> void:
 
 func show_shape(pen: PuppetPen, reach: Rect2) -> void:
 	pen.show_on(material)
-	var mesh := PuppetPen.mesh_for(pen.part_count())
+	show_mesh(PuppetPen.mesh_for(pen.part_count()), reach)
+
+
+## With a material that already has its pieces, shared with others (scenery).
+func show_mesh(mesh: ArrayMesh, reach: Rect2) -> void:
 	if mesh != _mesh:
 		_mesh = mesh
 		RenderingServer.canvas_item_set_custom_rect(get_canvas_item(), true, reach)

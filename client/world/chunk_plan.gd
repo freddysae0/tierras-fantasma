@@ -1,27 +1,19 @@
 class_name ChunkPlan
 extends RefCounted
 ## Everything a chunk needs before it can be put on screen, worked out in
-## another thread so it never stops a frame: which tile shape goes in each cell
-## (with its sheet composed), where the ground decals go and the pictures of
-## its objects. ChunkView then builds the nodes from it, a little per frame.
+## another thread so it never stops a frame: the picture of its corners, the
+## small things on its ground and the pictures of its objects. ChunkView then
+## builds the nodes from it, a little per frame.
 
-const DECALS_PER_TILE := 0.35
-## The decals are drawn in bands of rows, so no frame draws all of them.
-const DECAL_BANDS := 8
-## Terrain code -> decal art (terrain.decal_<name>@<n>.png, 16 × 16).
-const DECAL_ART := {"grass": "grass", "dirt": "dirt", "sand": "sand", "rock": "rock", "breach_ground": "breach",
-	"snow": "snow", "ash": "ash", "mud": "swamp", "moss": "grass", "grass_dry": "grass"}
+## The details are drawn in bands of rows: what is out of the screen is not drawn.
+const DETAIL_BANDS := 8
 
-var cx := 0
-var cy := 0
 var corners := PackedByteArray()
 var objects: Array = []
 var decal_seed := 0
-## Shapes used: [key, sheet]; and for each cell (row by row), which one.
-var shapes: Array = []
-var cells := PackedInt32Array()
-## One array per band: [position in pixels, texture or null, terrain id, variant].
-var decals: Array = []
+## For CartoonGround.put().
+var ground: Image
+var details: Array[GroundDetails] = []  # one per band
 
 var thread: Thread
 var ready := false  # set by TerrainArt.collect() in the main thread
@@ -31,18 +23,16 @@ var _object_textures: Array = []  # only to keep them loaded
 
 
 func _init(fields: Dictionary, art: TerrainArt) -> void:
-	cx = fields["cx"]
-	cy = fields["cy"]
 	corners = fields["corners"]
 	objects = fields["objects"]
 	decal_seed = fields["decal_seed"]
 	_art = art
-	TerrainData.data()  # read here: the worker only looks at it
+	CartoonGround.prepare()  # read here: the worker only looks at it
 
 
 func run() -> void:
-	_plan_cells()
-	_plan_decals()
+	ground = CartoonGround.corners_image(corners)
+	_plan_details()
 	var paths := {}
 	for o in objects:
 		var path := WorldObjectView.texture_path(o["kind"])
@@ -55,55 +45,47 @@ func run() -> void:
 			_object_textures.append(_art.fetch(path))
 
 
-func _plan_cells() -> void:
-	var size := TerrainData.CHUNK_SIZE
-	cells.resize(size * size)
-	var index_of := {}  # corner terrains packed in an int -> index in shapes
-	var index_of_key := {}
-	var tiles: Array = []  # for each shape
-	for y in size:
-		for x in size:
-			var tl := TerrainData.corner(corners, x, y)
-			var tr := TerrainData.corner(corners, x + 1, y)
-			var bl := TerrainData.corner(corners, x, y + 1)
-			var br := TerrainData.corner(corners, x + 1, y + 1)
-			var packed := tl | tr << 8 | bl << 16 | br << 24
-			if not index_of.has(packed):
-				if cancelled:
-					return
-				var resolved := TerrainData.resolve(tl, tr, bl, br)
-				var key := TerrainArt.key_of(resolved)
-				if not index_of_key.has(key):
-					index_of_key[key] = shapes.size()
-					shapes.append([key, null])
-					tiles.append(resolved)
-				index_of[packed] = index_of_key[key]
-			cells[y * size + x] = index_of[packed]
-	_art.ask_sheets(tiles)
-	for i in shapes.size():
-		if cancelled:
-			return
-		shapes[i][1] = _art.sheet_for(tiles[i])
-
-
-## Ground details scattered off the grid with the chunk's seed, only on the
-## terrain they belong to (catalogue: terrain.decal_*). Provisional shapes
-## until the decal sprites are exported.
-func _plan_decals() -> void:
-	for band in DECAL_BANDS:
-		decals.append([])
+## Small things scattered off the grid with the chunk's seed, each on the
+## terrain it belongs to ("details" in terrain_cartoon.json).
+func _plan_details() -> void:
+	for band in DETAIL_BANDS:
+		details.append(GroundDetails.new())
+	var looks := {}  # terrain id -> CartoonGround.look()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = decal_seed
 	var size := TerrainData.CHUNK_SIZE
-	for i in int(size * size * DECALS_PER_TILE):
+	for i in int(size * size * float(CartoonGround.cards()["details_per_tile"])):
 		if cancelled:
 			return
 		var p := Vector2(rng.randf() * size, rng.randf() * size)
-		var t := TerrainData.corner(corners, int(p.x + 0.5), int(p.y + 0.5))
-		var art: String = DECAL_ART.get(TerrainData.code(t), "")
-		if art == "":
+		var luck := rng.randf()
+		var id := _whole_tile(int(p.x), int(p.y))
+		if id < 0:
 			continue
-		var variant := rng.randi_range(0, 63)
-		var textures := _art.decal_textures(art)
-		var texture: Texture2D = textures[variant % textures.size()] if not textures.is_empty() else null
-		decals[mini(int(p.y * DECAL_BANDS / size), DECAL_BANDS - 1)].append([p * TerrainData.TILE_PIXELS, texture, t, variant])
+		if not looks.has(id):
+			looks[id] = CartoonGround.look(id)
+		var what := _pick(looks[id]["details"], luck)
+		if what != "":
+			details[int(p.y * DETAIL_BANDS / size)].add(what, p * TerrainData.TILE_PIXELS, looks[id], rng)
+
+
+## The terrain of a tile, or -1 if several meet there: nothing lies on an edge.
+func _whole_tile(x: int, y: int) -> int:
+	var id := TerrainData.corner(corners, x, y)
+	if TerrainData.corner(corners, x + 1, y) != id or TerrainData.corner(corners, x, y + 1) != id \
+			or TerrainData.corner(corners, x + 1, y + 1) != id:
+		return -1
+	return id
+
+
+## One of the keys, by its weight. [param luck]: 0 to 1.
+static func _pick(weights: Dictionary, luck: float) -> String:
+	var total := 0.0
+	for key: String in weights:
+		total += weights[key]
+	var left := luck * total
+	for key: String in weights:
+		left -= weights[key]
+		if left <= 0.0:
+			return key
+	return ""

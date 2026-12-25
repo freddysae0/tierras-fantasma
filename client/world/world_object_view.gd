@@ -1,25 +1,23 @@
 class_name WorldObjectView
 extends Node2D
 ## A fixed object from a chunk (tree, rock, bush…). The kind is an id of
-## shared/data/world_objects.json; its sprite is nature.<art> exported by the
-## art pipeline. The sprite is placed so its base (the collision shape in
+## shared/data/world_objects.json. Nature is drawn by code (SceneryPuppet); the
+## rest, with a picture whose base (the collision shape in
 ## client/assets/manifest.json, or the bottom centre) sits on the object's
 ## position, so characters sort correctly in front of and behind it.
 
 const OBJECTS_PATH := "res://data/world_objects.json"
 const ASSETS_MANIFEST := "res://assets/manifest.json"
 const NATURE_DIR := "res://assets/nature"
-## world_objects code -> art id (client concern: which picture shows a kind).
-const ART := {
-	"tree_oak": "nature.oak", "tree_pine": "nature.pine", "tree_dead": "nature.dead_tree", "tree_birch": "nature.birch",
-	"bush": "nature.bush@0", "rock_small": "nature.rock_small@0", "rock_large": "nature.rock_big@0", "reeds": "nature.reeds@0",
-	"cactus_scrub": "nature.cactus_shrub@0",
-}
+## world_objects code -> art id, for the kinds that still use a picture.
+const ART := {}
 
 static var _objects := {}
 static var _manifest := {}
 
 var kind := 0
+## Its drawing, or null if it uses a picture.
+var puppet: SceneryPuppet
 var _sprite: Sprite2D
 
 
@@ -61,9 +59,15 @@ static func texture_path(object_kind: int) -> String:
 func setup(object_fields: Dictionary) -> void:
 	kind = object_fields["kind"]
 	position = (Vector2(object_fields["x"], object_fields["y"]) * TerrainData.TILE_PIXELS).round()
+	scale = WorldTilt.UPRIGHT
 	var code: String = object_data(kind).get("code", "")
-	var path := NATURE_DIR.path_join(ART.get(code, "") + ".png")
-	if ART.has(code) and ResourceLoader.exists(path):
+	if SceneryPuppet.has_card(code):
+		puppet = SceneryPuppet.new()
+		puppet.setup(code, position)
+		add_child(puppet)
+		return
+	var path := texture_path(kind)
+	if path != "":
 		_sprite = Sprite2D.new()
 		_sprite.texture = load(path)
 		_sprite.centered = false
@@ -71,8 +75,22 @@ func setup(object_fields: Dictionary) -> void:
 		add_child(_sprite)
 
 
+## Casts its shadow in the layer of shadows, if it is drawn by code. It has to
+## be in its place already: the shadow does not follow it.
+func cast_shadow_in(layer: Node) -> void:
+	if puppet != null:
+		puppet.cast_shadow_in(layer, self)
+		puppet.shadow.still = true
+
+
+func _notification(what: int) -> void:
+	# A still shadow does not look for its owner, so it goes with it.
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(puppet) and is_instance_valid(puppet.shadow):
+		puppet.shadow.queue_free()
+
+
 func _draw() -> void:
-	if _sprite != null:
+	if _sprite != null or puppet != null:
 		return
 	# Provisional shape until the art exists.
 	var color := Color(object_data(kind).get("color", "ff00ff"))

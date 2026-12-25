@@ -128,15 +128,6 @@ func test_mount_and_pet_catalogue_keys_are_preserved() -> void:
 		assert_eq(MobSprite.art_for(key), key)
 
 
-func test_all_world_object_kinds_resolve_to_textures() -> void:
-	var objects: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WorldObjectView.OBJECTS_PATH))
-	for data in objects.objects:
-		var object := WorldObjectView.new()
-		add_child_autofree(object)
-		object.setup({"kind": int(data.id), "x": 1, "y": 1})
-		assert_not_null(object._sprite, data.code)
-
-
 func test_creatures_use_real_art_before_the_query_returns() -> void:
 	var keys := {1: "mob.wolf", 2: "mob.boar", 3: "mob.deer", 4: "mob.highwayman", 15: "mob.crow"}
 	for entry in keys:
