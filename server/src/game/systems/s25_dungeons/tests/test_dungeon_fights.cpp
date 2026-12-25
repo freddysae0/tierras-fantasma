@@ -2,6 +2,7 @@
 #include "game/core/contracts/s12_loot.hpp"
 #include "game/systems/s25_dungeons/dungeon_data.hpp"
 #include "game/systems/s25_dungeons/tests/dungeon_fixture.hpp"
+#include "game/systems/s21_movement/tests/movement_test_helpers.hpp"
 
 #include <cmath>
 #include <filesystem>
@@ -236,4 +237,91 @@ TF_TEST(dungeon_group_loot_is_for_those_in_the_copy) {
     TF_CHECK(open(outside) != LootResult::LOOT_OK);
     const int with_rights = (open(hero) == LootResult::LOOT_OK ? 1 : 0) + (open(other) == LootResult::LOOT_OK ? 1 : 0);
     TF_CHECK(with_rights >= 1);  // whose turn it is, as outside (12)
+}
+
+// Five against a boss with the health of one: the rest disconnect, one starts
+// the fight, and they come back to where they were.
+TF_TEST(dungeon_fight_grows_with_whoever_comes_back_to_it) {
+    DungeonWorld w;
+    const auto sizes = rules();
+    auto hero = w.hero();
+    auto other = w.hero();
+    const auto account = w.player(other).account_id;
+    w.group(hero, other);
+    w.enter(hero);
+    w.enter(other);
+    w.disconnect(other);
+    TF_CHECK(w.world().find_player(other.guid) == nullptr);
+    w.tw.advance(seconds(2));
+    auto& stats = w.service<IUnitStats>();
+    auto& dungeons = w.service<IDungeons>();
+    Creature& giant = *w.creature(kGiant, kFirstMap);
+    TF_CHECK_EQ(dungeons.damage_multiplier(giant), sizes.elite.damage[0]);
+    provoke(w, hero, kGiant);
+    stats.set_health(giant, stats.max_health(giant) / 2);
+    const double alone = stats.max_health(giant);
+
+    TF_CHECK(w.reconnect(other, account));
+    stats.set_health(w.player(hero), stats.max_health(w.player(hero)));
+    w.tw.advance(milliseconds(1500));
+    TF_CHECK(w.service<ICreatures>().in_combat(giant));
+    TF_CHECK(std::abs(stats.max_health(giant) / alone - sizes.elite.health[1] / sizes.elite.health[0]) < 0.02);
+    TF_CHECK(std::abs(static_cast<double>(stats.health(giant)) / stats.max_health(giant) - 0.5) < 0.02);
+    TF_CHECK_EQ(dungeons.damage_multiplier(giant), sizes.elite.damage[1]);
+
+    // Never down: not even if they leave again.
+    const auto two = stats.max_health(giant);
+    TF_CHECK(w.leave(other) == DungeonResult::DUNGEON_OK);
+    provoke(w, hero, kGiant);
+    stats.set_health(w.player(hero), stats.max_health(w.player(hero)));
+    w.tw.advance(milliseconds(1500));
+    TF_CHECK_EQ(stats.max_health(giant), two);
+}
+
+// 02, R42: cutting the connection neither saves anybody nor resets a boss.
+TF_TEST(dungeon_disconnecting_in_a_fight_leaves_the_body_in_it) {
+    DungeonWorld w;
+    auto hero = w.hero();
+    const auto account = w.player(hero).account_id;
+    w.enter(hero);
+    w.put(hero, 29.5f, 7.5f);
+    auto& stats = w.service<IUnitStats>();
+    provoke(w, hero, kGiant);
+    Creature& giant = *w.creature(kGiant, kFirstMap);
+    w.tw.advance(milliseconds(500));
+    tf::test::s21::send_input(hero.client, 500, 7);
+    w.tw.tick();
+    stats.set_health(w.player(hero), stats.max_health(w.player(hero)));
+    const auto health = stats.health(w.player(hero));
+    const Player* body = &w.player(hero);
+
+    w.disconnect(hero);
+    w.tw.advance(seconds(6));
+    TF_CHECK(w.world().find_player(hero.guid) == body);
+    if (w.world().find_player(hero.guid) != body) return;
+    TF_CHECK(w.service<ICreatures>().in_combat(giant));
+    TF_CHECK(stats.health(w.player(hero)) < health);
+
+    // Back in time: the same body, in the same fight, and its client knows it all.
+    TF_CHECK(w.reconnect(hero, account));
+    TF_CHECK(&w.player(hero) == body);
+    TF_CHECK(w.service<ICreatures>().in_combat(giant));
+    TF_CHECK_EQ(hero.client.count(Opcode::SMSG_LOGIN_VERIFY_WORLD), std::size_t(1));
+    TF_CHECK(hero.client.count(Opcode::SMSG_OBJECT_CREATE) >= 2);  // itself and the giant
+    TF_CHECK(hero.client.count(Opcode::SMSG_UNIT_STATS) >= 1);
+    auto combat = hero.client.expect(Opcode::SMSG_COMBAT_STATE);
+    TF_CHECK(combat && combat->payload.read_u8().value_or(9) == 1);
+    const auto x = w.player(hero).position.x;
+    for (std::uint32_t step = 1; step <= 5; ++step) {  // a new client counts from 1
+        tf::test::s21::send_input(hero.client, step, 7);
+        w.tw.tick();
+    }
+    TF_CHECK(w.player(hero).position.x < x - 0.5f);
+
+    // Killed while nobody plays it: dead for whoever comes back.
+    w.disconnect(hero);
+    die(w, hero, kGiant);
+    TF_CHECK(w.reconnect(hero, account));
+    TF_CHECK(w.service<IDeath>().is_dead(w.player(hero)));
+    TF_CHECK_EQ(hero.client.count(Opcode::SMSG_PLAYER_DIED), std::size_t(1));
 }

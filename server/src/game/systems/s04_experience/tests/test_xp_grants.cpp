@@ -383,3 +383,14 @@ TF_TEST(xp_group_nothing_from_a_creature_gray_for_the_highest_level) {
     kill(f, 1, 10, f.player->guid());
     TF_CHECK_EQ(f.xp->xp(*f.player), 0u);
 }
+
+TF_TEST(xp_group_who_goes_alone_has_to_be_alive_too) {
+    GroupFixture f;
+    f.group->members.clear();
+    f.death->dead.push_back(f.player->guid());
+    kill(f, 1, 10, f.player->guid());
+    TF_CHECK_EQ(f.xp->xp(*f.player), 0u);
+    f.death->dead.clear();
+    kill(f, 1, 10, f.player->guid());
+    TF_CHECK_EQ(f.xp->xp(*f.player), 95u);
+}

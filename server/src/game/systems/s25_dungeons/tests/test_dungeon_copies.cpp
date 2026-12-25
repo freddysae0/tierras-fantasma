@@ -366,3 +366,31 @@ TF_TEST(dungeon_innkeeper_inside_a_copy_does_not_bind_the_hearthstone) {
     TF_CHECK(w.enter(hero) == DungeonResult::DUNGEON_OK);
     TF_CHECK_EQ(bind(), std::size_t(0));
 }
+
+// Two copies of the same dungeon for one player: theirs from before, and the
+// one of a group that broke up with them inside. The last one is the good one.
+TF_TEST(dungeon_with_two_copies_the_last_one_opened_is_used) {
+    DungeonWorld w;
+    auto hero = w.hero();
+    auto mate = w.hero();
+    w.enter(hero);
+    const auto old_map = w.map_of(hero);
+    w.leave(hero);
+    w.enter(mate);
+    const auto new_map = w.map_of(mate);
+    TF_CHECK(old_map < new_map);
+    w.group(mate, hero);
+    TF_CHECK(w.enter(hero) == DungeonResult::DUNGEON_OK);
+    TF_CHECK_EQ(w.map_of(hero), new_map);
+    w.leave(mate);
+    mate.client.send(Opcode::CMSG_GROUP_LEAVE);
+    w.tw.tick();
+    w.leave(hero);
+    TF_CHECK(w.enter(hero) == DungeonResult::DUNGEON_OK);
+    TF_CHECK_EQ(w.map_of(hero), new_map);
+    // And it is the one that a new group takes.
+    w.leave(hero);
+    w.group(hero, mate);
+    TF_CHECK(w.enter(mate) == DungeonResult::DUNGEON_OK);
+    TF_CHECK_EQ(w.map_of(mate), new_map);
+}

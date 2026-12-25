@@ -1,6 +1,7 @@
 // A copy with what the other systems bring to it: a boss with a script (08) and
 // the quests (16) and the experience (04) of a group.
 #include "game/core/contracts/s04_experience.hpp"
+#include "game/core/contracts/s12_loot.hpp"
 #include "game/core/contracts/s16_quests.hpp"
 #include "game/core/game_events.hpp"
 #include "game/systems/s16_quests/quests.hpp"
@@ -320,5 +321,64 @@ TF_TEST(dungeon_percentages_of_the_mechanics_have_their_own_group_scale) {
         }
         TF_CHECK(std::abs(part - max * 0.35 * sizes.at("mechanics").at(players - 1).get<double>()) <= 1.0);
         TF_CHECK(std::abs(fixed - 100.0 * sizes.at("boss").at("damage").at(players - 1).get<double>()) <= 1.0);
+    }
+}
+
+// The kill belongs to the group that claimed the creature, whatever happens to
+// the one who gave the first blow.
+TF_TEST(dungeon_kill_stays_with_the_group_if_the_first_to_hit_goes_away) {
+    enum class Goes { leaves_group, breaks_group, disconnects };
+    const auto config = own_data("dungeon_claim");
+    for (const auto how : {Goes::leaves_group, Goes::breaks_group, Goes::disconnects}) {
+        DungeonWorld w(config);
+        auto hero = w.hero();
+        auto mate = w.hero();
+        auto third = w.hero();
+        w.group(hero, mate);
+        std::vector<Hero*> stay{&mate};
+        if (how != Goes::breaks_group) {
+            w.group(hero, third);
+            stay.push_back(&third);
+        }
+        accept_quest(w, hero);
+        w.enter(hero);
+        for (auto* who : stay) {
+            accept_quest(w, *who);
+            w.enter(*who);
+            w.put(*who, 45.5f, 7.5f);
+        }
+        const auto map = w.map_of(mate);
+        const auto serpent = w.creature(kSerpent, map)->guid();
+        w.put(hero, 45.5f, 7.5f);
+        w.service<ICombat>().deal_damage(w.player(hero), *w.creature(kSerpent, map), 1, DamageSchool::holy, 0, false, true);
+        if (how == Goes::disconnects) {
+            w.disconnect(hero);
+            for (int i = 0; i < 90; ++i) {
+                if (w.service<IUnitStats>().is_alive(w.player(mate))) refill(w, mate);
+                refill(w, third);
+                w.service<ICombat>().deal_damage(w.player(mate), *w.creature(kSerpent, map), 1, DamageSchool::holy, 0, false, true);
+                w.tw.advance(milliseconds(250));
+            }
+            TF_CHECK(w.world().find_player(hero.guid) == nullptr);
+        } else {
+            hero.client.send(Opcode::CMSG_GROUP_LEAVE);
+            w.tw.tick();
+            w.put(hero, 3.5f, 7.5f);  // and far from the corpse
+        }
+
+        const auto& xp = w.service<IExperience>();
+        const auto xp_of = [&](const Hero* who) { return xp.xp(w.player(*who)); };
+        const auto mate_before = xp_of(stay.front()), last_before = xp_of(stay.back());
+        const auto hero_before = how == Goes::disconnects ? 0u : xp_of(&hero);
+        w.kill(mate, kSerpent);
+        TF_CHECK(xp_of(stay.front()) > mate_before && xp_of(stay.back()) > last_before);
+        for (const auto* who : stay) {
+            TF_CHECK_EQ(static_cast<int>(quest_of(w, *who).progress[0]), 1);
+            TF_CHECK(w.service<ILoot>().is_lootable_by(serpent, w.player(*who)));
+        }
+        if (how == Goes::disconnects) continue;
+        TF_CHECK_EQ(xp_of(&hero), hero_before);
+        TF_CHECK_EQ(static_cast<int>(quest_of(w, hero).progress[0]), 0);
+        if (how == Goes::leaves_group) TF_CHECK(!w.service<ILoot>().is_lootable_by(serpent, w.player(hero)));
     }
 }

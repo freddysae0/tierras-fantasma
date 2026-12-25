@@ -110,7 +110,7 @@ R14. Cada golpe recibido durante un lanzamiento lo retrasa 0,5 s (canalización:
 R15. Una interrupción cancela el lanzamiento y bloquea la escuela del hechizo interrumpido durante 4 s (3 s si lanzador y objetivo son jugadores).
 R16. Cada criatura mantiene una tabla de amenaza con las reglas de la decisión 25; cambia de objetivo solo si alguien supera al actual en un 10 % (a `MELEE`) o un 30 % (más lejos), o por provocación.
 R17. Una criatura agresiva ataca al jugador que entra en su radio de agresión (decisión 26) con línea de visión, salvo que la criatura sea gris para ese jugador.
-R18. El derecho de botín se asigna al primer jugador o grupo que hace daño o una acción hostil a la criatura, y se borra si la criatura evade.
+R18. El derecho de botín se asigna al primer jugador o grupo que hace daño o una acción hostil a la criatura, y se borra si la criatura evade. El grupo se guarda en ese momento: quien lo deja después pierde el derecho.
 R19. Un jugador sale de combate cuando no está en ninguna tabla de amenaza y lleva 5 s sin acciones hostiles; el servidor avisa con `SMSG_COMBAT_STATE`.
 R20. Un jugador solo puede dañar a otro si ambos son de facciones distintas, el defensor está marcado para JcJ (zona o bandera) y ninguno está en una zona segura; o si están en un duelo aceptado (v0.2). Esto se mira al atacar: el daño periódico ya aplicado sigue hasta acabarse aunque la víctima cruce a una zona donde no se puede luchar, y puede matarla, como en WoW (decidido el 2026-12-16).
 R21. La zona marca automáticamente a los personajes de nivel 10 o más en territorio en disputa y a cualquiera en territorio enemigo; la marca dura 5 minutos tras salir o tras la última acción JcJ.
