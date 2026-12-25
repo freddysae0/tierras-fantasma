@@ -85,10 +85,10 @@ func test_floating_texts_overlap_only_if_their_letters_do() -> void:
 	var upper := FloatingText.spawn(world, Vector2(300, 300), "7", Color.WHITE)
 	for text: FloatingText in [lower, upper]:
 		text.set_process(false)
-	upper.position.y = lower.position.y - 16.5
-	assert_gt(lower.size.y, 17.0, "its box does touch the other")
+	upper.position.y = lower.position.y - 16.5 * lower.scale.y  # they stand up (WorldTilt)
+	assert_gt(lower.size.y, 16.5, "its box does touch the other")
 	assert_eq(_overlaps(), [])
-	upper.position.y = lower.position.y - 9.0
+	upper.position.y = lower.position.y - 9.0 * lower.scale.y
 	assert_eq(_overlaps(), ["12 <> 7"])
 
 

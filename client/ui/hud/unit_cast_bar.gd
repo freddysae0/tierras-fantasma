@@ -18,6 +18,7 @@ func _init(wide: float = 120.0) -> void:
 	_label.position = Vector2(0, -1)
 	_label.size = Vector2(wide, 14)
 	_label.clip_text = true
+	UiKit.inked(_label)
 	add_child(_label)
 
 

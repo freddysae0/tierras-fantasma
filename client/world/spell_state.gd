@@ -26,6 +26,8 @@ var my_guid := 0
 var known: Array[int] = []
 var cooldown_until := {}  # spell_id -> msec
 var gcd_until := 0
+var _cooldown_total := {}  # spell_id -> msec, to know how much is left of it
+var _gcd_total := 0
 var casting := {}  # {spell_id, cast_id, ends_at_msec, total_ms}
 var casts := {}  # unit_guid -> the same as casting, for whoever we see
 var auras := {}  # unit_guid -> {slot -> fields + "ends_at"}
@@ -71,8 +73,10 @@ func _init(world_connection: Transport, own_guid: int) -> void:
 		var now := Time.get_ticks_msec()
 		if f["duration_ms"] > 0:
 			cooldown_until[f["spell_id"]] = now + f["duration_ms"]
+			_cooldown_total[f["spell_id"]] = f["duration_ms"]
 		if f["gcd_ms"] > 0:
 			gcd_until = now + f["gcd_ms"]
+			_gcd_total = f["gcd_ms"]
 		cooldowns_changed.emit())
 	_dispatcher.register(Opcodes.SMSG_AURA_UPDATE, _on_aura)
 	_dispatcher.register(Opcodes.SMSG_TALENTS, func(f: Dictionary) -> void:
@@ -124,6 +128,20 @@ func cancel_aura(spell_id: int) -> void:
 func cooldown_left(spell_id: int) -> float:
 	var now := Time.get_ticks_msec()
 	return maxf(0.0, maxf(cooldown_until.get(spell_id, 0), gcd_until) - now) / 1000.0
+
+
+## Seconds of its own cooldown, without the global one.
+func own_cooldown_left(spell_id: int) -> float:
+	return maxf(0.0, cooldown_until.get(spell_id, 0) - Time.get_ticks_msec()) / 1000.0
+
+
+## The part of its own cooldown that is left, 0 to 1.
+func own_cooldown_ratio(spell_id: int) -> float:
+	return clampf(own_cooldown_left(spell_id) * 1000.0 / maxi(1, _cooldown_total.get(spell_id, 1)), 0.0, 1.0)
+
+
+func gcd_ratio() -> float:
+	return clampf(float(gcd_until - Time.get_ticks_msec()) / maxi(1, _gcd_total), 0.0, 1.0)
 
 
 func cast_progress() -> float:
@@ -180,6 +198,7 @@ func _on_spellbook(f: Dictionary) -> void:
 	var now := Time.get_ticks_msec()
 	for c in f["cooldowns"]:
 		cooldown_until[c["spell_id"]] = now + c["remaining_ms"]
+		_cooldown_total[c["spell_id"]] = c["remaining_ms"]  # the server does not say how long it was
 	spellbook_changed.emit()
 
 

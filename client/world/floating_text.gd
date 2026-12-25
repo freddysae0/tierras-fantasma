@@ -24,6 +24,7 @@ static func spawn(parent: Node, at: Vector2, text: String, color: Color, big: bo
 	label.modulate = color
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.size = Vector2(80, 16)
+	label.scale = WorldTilt.UPRIGHT
 	label.position = at - Vector2(40, 0)
 	label.z_index = 100
 	label.material = DayNight.unlit()  # as readable by night as by day
@@ -48,15 +49,19 @@ func _make_room() -> void:
 		if other.pushed > 0.0:
 			continue  # under the messages it cannot go up: NamePlacer puts it aside
 		for below in placed:
-			if other.get_rect().intersects(below.get_rect()):
-				other.position.y = below.position.y - other.size.y - 1.0  # just touching, rounding makes them overlap
+			if other._box().intersects(below._box()):
+				other.position.y = below.position.y - other._box().size.y - 1.0  # just touching, rounding makes them overlap
 		placed.append(other)
+
+
+func _box() -> Rect2:
+	return Rect2(position, size * scale)
 
 
 ## What the text takes up, in the world: its box is wider.
 func text_rect() -> Rect2:
 	var wide := get_minimum_size()
-	return Rect2(position + Vector2((size.x - wide.x) / 2.0, 0.0), wide)
+	return Rect2(position + Vector2((size.x - wide.x) / 2.0, 0.0), wide * scale)
 
 
 func _process(delta: float) -> void:

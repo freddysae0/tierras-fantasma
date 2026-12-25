@@ -42,65 +42,55 @@ func _frames(count: int = 3) -> void:
 
 # --- S22: nothing is cut off out of the water ----------------------------------------
 
-## What the water box lets through, in the body's own pixels.
-func _visible_area(view: EntityView) -> Rect2:
-	if not view._clip.clip_contents:
-		return Rect2(-10000, -10000, 20000, 20000)
-	return Rect2(-view._preview.position, view._clip.size)
+func test_nobody_is_cut_on_land() -> void:
+	for art: String in CreaturePuppet.cards():
+		var view := _view(_fields(5, Opcodes.ObjectType.OBJECT_CREATURE))
+		view.apply_creature_template({"name": "", "sprite_key": art})
+		assert_false(view._clip.clip_contents, art)
+	for race in range(1, 9):
+		assert_false(_view(_fields(5, PLAYER, race))._clip.clip_contents, "race %d" % race)
 
 
-## The drawn pixels of every cell of a sheet put together, in the body's pixels.
-func _drawn_area(sprite: Sprite2D) -> Rect2:
-	var image := sprite.texture.get_image()
-	var cell := Vector2i(image.get_size()) / Vector2i(sprite.hframes, sprite.vframes)
-	var all := Rect2i()
-	for y in sprite.vframes:
-		for x in sprite.hframes:
-			var used := image.get_region(Rect2i(Vector2i(x, y) * cell, cell)).get_used_rect()
-			if used.has_area():
-				all = used if not all.has_area() else all.merge(used)
-	return Rect2(Vector2(all.position) + sprite.position, all.size)
-
-
-func test_creatures_are_drawn_whole_on_land() -> void:
-	for file in DirAccess.get_files_at(MobSprite.MOBS_DIR):
-		if file.ends_with(".png"):
-			var view := _view(_fields(5, Opcodes.ObjectType.OBJECT_CREATURE))
-			view.apply_creature_template({"name": "", "sprite_key": file.get_basename()})
-			var drawn := _drawn_area((view._preview as MobSprite)._sprite)
-			assert_true(_visible_area(view).encloses(drawn), "%s is cut: %s" % [file, drawn])
-
-
-func test_characters_are_drawn_whole_on_land() -> void:
-	for race in [1, 2, 6]:
-		var view := _view(_fields(5, PLAYER, race))
-		for layer in (view._preview as LpcCharacter)._layers:
-			var drawn := _drawn_area(layer)
-			assert_true(_visible_area(view).encloses(drawn), "race %d is cut: %s" % [race, drawn])
+## In the water only the bottom edge of the box cuts: the others stay far away.
+func test_the_water_box_is_bigger_than_any_body() -> void:
+	for art: String in CreaturePuppet.cards():
+		var view := _view(_fields(5, Opcodes.ObjectType.OBJECT_CREATURE))
+		view.apply_creature_template({"name": "", "sprite_key": art})
+		var body: Vector2 = view._preview.body_size
+		assert_lt(body.x / 2.0 + 40.0, EntityView.CLIP.x / 2.0, art)
+		assert_lt(body.y + 40.0, EntityView.CLIP.y, art)
 
 
 func test_the_water_still_hides_the_legs_and_gives_them_back() -> void:
 	var view := _view(_fields(5, PLAYER))
 	view.set_swimming(true)
-	assert_almost_eq(_visible_area(view).end.y, -float(EntityView.SUBMERGE_PX), 0.01)
+	assert_true(view._clip.clip_contents)
+	assert_almost_eq(view._clip.size.y, EntityView.CLIP.y - EntityView.SUBMERGE_PX, 0.01)
 	view.set_swimming(false)
-	assert_gt(_visible_area(view).end.y, 4.0, "the soles are 4 pixels under the position")
+	assert_false(view._clip.clip_contents, "the soles are under the position")
 
 
 # --- S23: fighting and dying ------------------------------------------------------------
 
-func _cell(guid: int) -> Vector2i:
-	return (screen.view.views[guid]._preview as LpcCharacter)._layers[0].frame_coords
+const NONE := UnitAction.Kind.NONE
+const ATTACK := UnitAction.Kind.ATTACK
+const CAST := UnitAction.Kind.CAST
+const HURT := UnitAction.Kind.HURT
+const DEATH := UnitAction.Kind.DEATH
 
 
-## The rows and columns drawn during [param seconds], without repeating.
-func _cells_during(guid: int, seconds: float) -> Array:
-	var cells := []
+func _puppet(guid: int) -> Puppet:
+	return screen.view.views[guid]._preview
+
+
+## What it does during [param seconds], without repeating.
+func _deeds_during(guid: int, seconds: float) -> Array:
+	var deeds := []
 	for i in int(seconds * 60):
-		(screen.view.views[guid]._preview as LpcCharacter)._process(1.0 / 60.0)
-		if cells.is_empty() or cells.back() != _cell(guid):
-			cells.append(_cell(guid))
-	return cells
+		_puppet(guid)._process(1.0 / 60.0)
+		if deeds.is_empty() or deeds.back() != _puppet(guid).action.kind:
+			deeds.append(_puppet(guid).action.kind)
+	return deeds
 
 
 func _see(guid: int, type: int = PLAYER) -> void:
@@ -120,51 +110,45 @@ func _hit(attacker: int, victim: int, amount: int) -> void:
 		"school": 0, "hit_result": 0, "critical": 0, "blocked": 0, "overkill": 0})
 
 
-func test_a_character_swings_when_it_attacks_and_stands_again() -> void:
+func test_everybody_strikes_when_it_attacks_and_stands_again() -> void:
 	await _enter_world()
-	for type in [PLAYER, NPC]:
+	for type in [PLAYER, NPC, Opcodes.ObjectType.OBJECT_CREATURE]:
 		await _see(800 + type, type)
 		_hit(800 + type, 1, 0)
-		var cells := _cells_during(800 + type, 1.0)
-		for column in 6:
-			assert_has(cells, Vector2i(column, 14), "the swing, facing us (type %d)" % type)
-		assert_eq(cells.back(), Vector2i(0, 10), "standing")
+		assert_eq(_deeds_during(800 + type, 1.0), [ATTACK, NONE], "type %d" % type)
 
 
 func test_a_hit_shows_on_who_takes_it() -> void:
 	await _enter_world()
 	await _see(800)
 	_hit(1, 800, 5)
-	var body: Sprite2D = screen.view.views[800]._preview._layers[0]
-	var cells := _cells_during(800, 0.1)
-	assert_does_not_have(cells, Vector2i(0, 10), "it bends")
-	assert_lt(body.self_modulate.g, 1.0, "with a flash")
-	assert_eq(_cells_during(800, 1.0).back(), Vector2i(0, 10))
-	assert_eq(body.self_modulate, Color.WHITE)
+	assert_eq(_deeds_during(800, 0.1), [HURT], "it is squashed")
+	assert_gt(_puppet(800).action.tint().a, 0.1, "with a flash")
+	assert_eq(_deeds_during(800, 1.0).back(), NONE)
+	assert_eq(_puppet(800).action.tint().a, 0.0)
 	_hit(1, 800, 0)
-	assert_eq(_cells_during(800, 0.3), [Vector2i(0, 10)], "a miss does not hurt")
+	assert_eq(_deeds_during(800, 0.3), [NONE], "a miss does not hurt")
 
 
 func test_a_hit_does_not_cut_our_swing() -> void:
 	await _enter_world()
 	_hit(ME, 800, 0)
 	_hit(800, ME, 3)
-	var row := LpcCharacter.sheet_row("slash", screen.player.facing)
-	assert_has(_cells_during(ME, 1.0), Vector2i(5, row))
+	assert_eq(_deeds_during(ME, 1.0), [ATTACK, NONE])
 
 
 func test_a_long_spell_keeps_the_arms_up_until_it_goes() -> void:
 	await _enter_world()
 	await _see(800)
 	session.receive(Opcodes.SMSG_SPELL_START, {"caster_guid": 800, "cast_id": 1, "spell_id": 999999, "target_guid": 1, "cast_time_ms": 3000})
-	_cells_during(800, 1.0)
-	for cell in _cells_during(800, 1.5):
-		assert_eq(cell.y, 2, "casting row")
-		assert_between(cell.x, 4, 5, "arms up")
+	_deeds_during(800, 1.0)
+	for i in 15:
+		_deeds_during(800, 0.1)
+		assert_eq(_puppet(800).action.cast_lift(), 1.0, "arms up")
 	session.receive(Opcodes.SMSG_SPELL_GO, {"caster_guid": 800, "cast_id": 1, "spell_id": 999999, "targets": []})
-	var cells := _cells_during(800, 1.0)
-	assert_has(cells, Vector2i(6, 2), "arms down")
-	assert_eq(cells.back(), Vector2i(0, 10))
+	_deeds_during(800, 0.2)
+	assert_between(_puppet(800).action.cast_lift(), 0.05, 0.95, "arms going down")
+	assert_eq(_deeds_during(800, 1.0).back(), NONE)
 
 
 func test_an_interrupted_spell_lowers_the_arms_and_a_lost_one_too() -> void:
@@ -172,20 +156,20 @@ func test_an_interrupted_spell_lowers_the_arms_and_a_lost_one_too() -> void:
 	await _see(800)
 	var start := {"caster_guid": 800, "cast_id": 1, "spell_id": 999999, "target_guid": 1, "cast_time_ms": 2000}
 	session.receive(Opcodes.SMSG_SPELL_START, start)
-	_cells_during(800, 0.8)
+	_deeds_during(800, 0.8)
 	session.receive(Opcodes.SMSG_SPELL_FAILED, {"caster_guid": 800, "cast_id": 1, "spell_id": 999999, "reason": 0})
-	assert_eq(_cells_during(800, 0.1), [Vector2i(0, 10)])
+	assert_eq(_deeds_during(800, 0.1), [NONE])
 	session.receive(Opcodes.SMSG_SPELL_START, start)
-	assert_eq(_cells_during(800, 4.0).back(), Vector2i(0, 10), "even if the end never arrives")
+	assert_eq(_deeds_during(800, 4.0), [CAST, NONE], "even if the end never arrives")
 
 
 func test_instant_spells_raise_the_arms_and_weapon_skills_swing() -> void:
 	await _enter_world()
 	await _see(800)
 	session.receive(Opcodes.SMSG_SPELL_GO, {"caster_guid": 800, "cast_id": 1, "spell_id": 999999, "targets": []})
-	assert_has(_cells_during(800, 1.0), Vector2i(5, 2))
+	assert_eq(_deeds_during(800, 1.0), [CAST, NONE])
 	session.receive(Opcodes.SMSG_SPELL_GO, {"caster_guid": 800, "cast_id": 1, "spell_id": 1001, "targets": [{"guid": 1}]})
-	assert_has(_cells_during(800, 1.0), Vector2i(5, 14), "Tajo is a blow")
+	assert_eq(_deeds_during(800, 1.0), [ATTACK, NONE], "Tajo is a blow")
 
 
 func test_the_dead_fall_stay_down_and_stand_up_when_they_come_back() -> void:
@@ -193,24 +177,27 @@ func test_the_dead_fall_stay_down_and_stand_up_when_they_come_back() -> void:
 	await _see(800)
 	_health(800, 0)
 	session.receive(Opcodes.SMSG_UNIT_DIED, {"guid": 800, "killer_guid": 1})
-	assert_eq(_cells_during(800, 1.5), range(6).map(func(c: int) -> Vector2i: return Vector2i(c, 20)), "falls once")
+	_deeds_during(800, 0.2)
+	assert_between(_puppet(800).action.progress(DEATH), 0.1, 0.9, "falling")
+	assert_eq(_deeds_during(800, 1.5), [DEATH])
 	_hit(1, 800, 5)
-	assert_eq(_cells_during(800, 1.0), [Vector2i(5, 20)], "and stays down")
+	assert_eq(_deeds_during(800, 1.0), [DEATH], "and stays down")
+	assert_eq(_puppet(800).action.progress(DEATH), 1.0, "it does not fall twice")
 	_health(800, 50)
-	assert_eq(_cells_during(800, 0.2), [Vector2i(0, 10)], "alive: standing")
-	assert_eq(screen.view.views[800]._preview.modulate, Color.WHITE)
+	assert_eq(_deeds_during(800, 0.2), [NONE], "alive: standing")
+	assert_eq(_puppet(800).modulate, Color.WHITE)
 
 
 func test_our_own_character_falls_and_stands_up_as_a_spirit_and_alive() -> void:
 	await _enter_world()
 	screen.death._change_state(DeathController.State.DEAD)
-	assert_eq(_cells_during(ME, 1.5).back(), Vector2i(5, 20))
+	assert_eq(_deeds_during(ME, 1.5).back(), DEATH)
 	screen.death._change_state(DeathController.State.GHOST)
-	assert_ne(_cells_during(ME, 0.2).back().y, 20, "a spirit stands")
+	assert_eq(_deeds_during(ME, 0.2).back(), NONE, "a spirit stands")
 	screen.death._change_state(DeathController.State.DEAD)
-	_cells_during(ME, 1.5)
+	_deeds_during(ME, 1.5)
 	screen.death._change_state(DeathController.State.ALIVE)
-	assert_ne(_cells_during(ME, 0.2).back().y, 20)
+	assert_eq(_deeds_during(ME, 0.2).back(), NONE)
 
 
 func test_who_was_already_dead_is_seen_lying_at_once() -> void:
@@ -220,7 +207,7 @@ func test_who_was_already_dead_is_seen_lying_at_once() -> void:
 	await _frames()
 	while screen.view.views[800].needs_art():
 		await get_tree().process_frame
-	assert_eq(_cells_during(800, 0.1), [Vector2i(5, 20)])
+	assert_eq(_puppet(800).action.progress(DEATH), 1.0)
 
 
 ## The server only tells the death of a creature with its health.
@@ -274,8 +261,8 @@ func test_the_target_frame_shows_the_creature_itself() -> void:
 		await get_tree().process_frame
 	await _frames()
 	drawing = screen.hud.target_frame.portrait.drawing
-	assert_true(drawing is MobSprite)
-	assert_eq((drawing as MobSprite)._sprite.texture, screen.view.views[801]._preview._sprite.texture)
+	assert_true(drawing is CreaturePuppet)
+	assert_eq((drawing as CreaturePuppet).key, (_puppet(801) as CreaturePuppet).key)
 	assert_false(screen.hud.target_frame.portrait.provisional)
 
 
@@ -285,8 +272,9 @@ func test_the_target_frame_shows_the_npc_with_its_clothes() -> void:
 	await _frames(10)
 	await _portrait_of(802)
 	await _frames(10)
-	var shown: Array = screen.hud.target_frame.portrait.drawing._layers.map(func(l: Sprite2D) -> Texture2D: return l.texture)
-	assert_eq(shown, screen.view.views[802]._preview._layers.map(func(l: Sprite2D) -> Texture2D: return l.texture))
+	var shown: CharacterPuppet = screen.hud.target_frame.portrait.drawing
+	assert_true(shown.appearance.has("outfit"), "an NPC wears its trade")
+	assert_eq(shown._wear, (_puppet(802) as CharacterPuppet)._wear)
 
 
 func test_the_provisional_portrait_is_only_for_those_without_art() -> void:
@@ -328,50 +316,44 @@ func test_icons_keep_their_proportions_in_every_window() -> void:
 
 # --- S26: the feet do not slide --------------------------------------------------------------
 
-## Walks [param tiles] at [param speed] tiles/s; returns the walk cycles done.
-func _cycles(view: EntityView, speed: float, tiles: float, columns: int) -> float:
-	var changes := 0
+## Walks [param tiles] at [param speed] tiles/s; returns the pixels it says it has walked.
+func _walk(view: EntityView, speed: float, tiles: float) -> float:
 	var at := view.tile_position()
-	var last := -1
-	var seconds := tiles / speed
-	for i in int(seconds * 60.0):
+	for i in int(tiles / speed * 60.0):
 		at.x += speed / 60.0
 		view.set_local_position(at, 2)
 		view._preview._process(1.0 / 60.0)
-		var sprite: Sprite2D = view._preview._sprite if view._preview is MobSprite else view._preview._layers[0]
-		if sprite.frame_coords.x != last:
-			changes += 1
-		last = sprite.frame_coords.x
-	return changes / float(columns)
+	return view._preview.walked
 
 
-func test_a_character_takes_the_same_steps_per_tile_at_any_speed() -> void:
-	for speed in [2.0, 4.0, 5.0, 6.4]:
-		var view := _view(_fields(5, PLAYER))
-		var pixels := 20.0 * TerrainData.TILE_PIXELS / _cycles(view, speed, 20.0, 8)
-		assert_between(pixels, 40.0, 56.0, "pixels per cycle at %.1f tiles/s: two steps of 25" % speed)
+## The legs go by the pixels walked, not by the time: so they never slide.
+func test_the_legs_follow_the_ground_at_any_speed() -> void:
+	for speed in [1.5, 4.0, 6.4]:
+		assert_almost_eq(_walk(_view(_fields(5, PLAYER)), speed, 10.0), 10.0 * TerrainData.TILE_PIXELS, 6.0, "at %.1f tiles/s" % speed)
 
 
-func test_creatures_move_their_legs_as_fast_as_they_go() -> void:
-	for art in ["mob.wolf", "mob.boar", "mob.plague_rat", "mob.giant"]:
-		var cycles: Array[float] = []
-		for speed in [1.5, 3.6]:
-			var view := _view(_fields(5, Opcodes.ObjectType.OBJECT_CREATURE))
-			view.apply_creature_template({"name": "", "sprite_key": art})
-			cycles.append(_cycles(view, speed, 20.0, 4))
-		assert_almost_eq(cycles[0], cycles[1], 1.0, "%s: the same steps walking and chasing" % art)
-		assert_almost_eq(20.0 * TerrainData.TILE_PIXELS / cycles[0], WalkCycle.pixels_for(art, 64), 4.0)
-
-
-func test_every_creature_has_its_stride() -> void:
-	for file in DirAccess.get_files_at(MobSprite.MOBS_DIR):
-		if file.ends_with(".png"):
-			assert_true(WalkCycle.knows(file.get_basename()), file)
+func test_every_creature_has_a_stride_of_its_size() -> void:
+	for art: String in CreaturePuppet.cards():
+		var puppet := CreaturePuppet.new()
+		add_child_autofree(puppet)
+		puppet.setup_creature(0, art)
+		assert_between(puppet.stride(), 6.0, 160.0, art)
 
 
 func test_standing_still_stops_the_legs() -> void:
 	var view := _view(_fields(5, PLAYER))
-	_cycles(view, 4.0, 2.0, 8)
+	_walk(view, 4.0, 2.0)
 	view._preview.moving = false
 	view._preview._process(0.1)
-	assert_eq(view._preview._layers[0].frame_coords, Vector2i(0, 11))
+	assert_eq(view._preview.walked, 0.0)
+
+
+## It turns to where it really goes, also in diagonal, and little by little.
+func test_it_looks_where_it_goes() -> void:
+	var view := _view(_fields(5, PLAYER))
+	var at := view.tile_position()
+	for i in 60:
+		at += Vector2(1, 1).normalized() * 4.0 / 60.0
+		view.set_local_position(at, 2)
+		view._preview._process(1.0 / 60.0)
+	assert_almost_eq(view._preview._yaw, PI / 4, 0.1)

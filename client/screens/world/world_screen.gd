@@ -478,6 +478,8 @@ func _entity_at(tiles: Vector2) -> int:
 			continue
 		var feet: Vector2 = view.views[guid].tile_position()
 		var d := tiles.distance_to(feet + Vector2(0, -0.5))
+		if view.views[guid].body_rect().has_point(tiles * TerrainData.TILE_PIXELS):
+			d = minf(d, CLICK_RADIUS / 2.0)  # on its body, however tall it is
 		if d < best_distance:
 			best = guid
 			best_distance = d
@@ -534,7 +536,8 @@ func _update_status(delta: float = 0.0) -> void:
 
 func _after_ready() -> void:
 	if not Game.args.shots_directory.is_empty():
-		await get_tree().create_timer(0.5).timeout
+		await get_tree().create_timer(1.5).timeout
+		await Game.take_shot("world_alone")
 		chat.submit("Hola, ¿alguien para ir a la Brecha?")
 		hud.battle_window.open()
 		await get_tree().create_timer(0.5).timeout

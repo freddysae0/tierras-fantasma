@@ -177,7 +177,13 @@ TF_TEST(creatures_of_the_starting_settlements_stand_at_their_marks) {
             const float d = std::hypot(p.position.x - start.x, p.position.y - start.y);
             if (creatures.info(p.entry)->npc_flags != 0 || d > 120.0f) continue;
             const auto inside = terrain.place_at(0, p.position.x, p.position.y);
-            TF_CHECK(!inside || inside->kind == PoiKind::landmark);  // the places of the story do have their enemies
+            const auto flags = creatures.info(p.entry)->flags_extra;
+            const bool harmless = (flags & (static_cast<std::uint32_t>(CreatureFlagExtra::civilian) |
+                                            static_cast<std::uint32_t>(CreatureFlagExtra::critter))) != 0;
+            // The places of the story have their enemies; the others, only neighbours and animals.
+            const bool fine = !inside || inside->kind == PoiKind::landmark || harmless;
+            if (!fine) std::cerr << "race " << int(race) << ": creature " << p.entry << " in " << inside->key << "\n";
+            TF_CHECK(fine);
             if (d <= 80.0f) ++wild[p.entry <= 3 ? "to_kill" : "other"];
         }
         std::cout << "    race " << int(race) << ": " << wild["to_kill"] << " to kill, " << wild["other"] << " others\n";

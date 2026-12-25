@@ -35,6 +35,7 @@ func _init() -> void:
 	_bar.draw.connect(_draw_health)
 	_health.size = BAR
 	_health.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UiKit.inked(_health)
 	_bar.add_child(_health)
 	box.add_child(_bar)
 	_cast_room.custom_minimum_size = Vector2(BAR.x, 14)  # always there: the frame does not jump
@@ -82,6 +83,4 @@ func health_ratio() -> float:
 
 
 func _draw_health() -> void:
-	_bar.draw_rect(Rect2(Vector2.ZERO, BAR), UiTheme.color("health_bg"))
-	_bar.draw_rect(Rect2(Vector2.ZERO, Vector2(BAR.x * health_ratio(), BAR.y)), UiTheme.color("boss_health"))
-	_bar.draw_rect(Rect2(Vector2.ZERO, BAR), UiTheme.color("panel_border_light"), false, 1.0)
+	Ink.bar(_bar, Rect2(Vector2.ZERO, BAR), health_ratio(), UiTheme.color("boss_health"), UiTheme.color("bar_back"))

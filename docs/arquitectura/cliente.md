@@ -25,7 +25,7 @@ Copiamos esos flujos y esa estructura; nunca su arte, sus nombres ni su código.
 
 | Tema | Decisión | Por qué |
 |---|---|---|
-| Resolución | Base lógica **960 × 540**, modo de estiramiento `viewport`, aspecto `expand`, escala **entera** | Pixel art nítido. A 1080p se ve a ×2 (30 × 17 casillas); a 1440p, ×2 con más mundo visible (1280 × 720). Lo que ve cada jugador lo limita igualmente el radio de visión del servidor |
+| Resolución | Base lógica **960 × 540**, modo de estiramiento `canvas_items`, aspecto `expand`, escala **entera** | El mundo es vectorial y se dibuja a la resolución de la pantalla; la interfaz, también vectorial, a escala entera: los iconos antiguos son pixel art. A 1080p se ve a ×2; a 1440p, ×2 con más mundo visible (1280 × 720). Lo que ve cada jugador lo limita igualmente el radio de visión del servidor |
 | Texturas | Filtro `nearest`, ajuste al píxel de transformaciones y vértices | Guía de arte |
 | Mundo | Un `TileMapLayer` por trozo de 64 × 64 casillas y por capa (suelo, decoración) | Se cargan y descargan por trozos, igual que en el servidor |
 | Entidades | Nodos con `y_sort` dentro de un contenedor común | Los personajes se tapan bien según su fila |
@@ -57,7 +57,7 @@ client/
 ├── world/                     chunk_cache.gd, chunk_view.gd, entity_manager.gd, camera, movimiento
 ├── audio/                     autoload Audio: música, fondos, efectos, voces y pasos (docs/arte/audio.md)
 ├── ambience/                  hora, luz del día, clima y vida pequeña; world_ambience.gd lo une todo
-├── characters/                lpc_character.gd (compone las capas), palette_swap.gdshader, animaciones
+├── cartoon/                   las marionetas: Puppet, CharacterPuppet, CreaturePuppet, su lápiz (PuppetPen) y sus shaders
 ├── ui/
 │   ├── theme/                 tokens.json → theme.tres (design system, vídeo 10)
 │   ├── hud/                   unit_frame, target_frame, minimap, chat, xp_bar, action_bar, battle_panel, error_text
@@ -111,14 +111,17 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
 - **Trozos:** el servidor envía cada trozo de 64 × 64 casillas cuando el personaje se acerca. El cliente lo guarda en caché (`user://cache/chunks/<semilla>/<cx>_<cy>.bin`, con su versión) y no lo vuelve a pedir si la versión coincide. Se descargan de pantalla los que quedan lejos.
   - **Montarlos no para el juego:** leer la caché y los archivos y componer las casillas se hace en otros hilos (`ChunkPlan`, `TerrainArt`, `TextureQueue`). El hilo principal crea las texturas y monta los nodos, unos 2 ms por fotograma (6 al entrar). **Las texturas solo se crean en el hilo principal:** al crearlas desde otros, con el renderizador Compatibility, salían errores de "uninitialized RID". Cada trozo tiene su propio `TileSet`: con uno para todos, cada casilla nueva obligaba a Godot a rehacer el terreno entero.
   - **Muros y edificios sobre el suelo (`TerrainWalls`):** debajo de un edificio (`foundation`) se dibuja el suelo de al lado, y los `wall_*` van encima del suelo de cada lado, con altura. Por dónde se pasa lo siguen diciendo las esquinas reales.
-  - **Objetos fijos (`WorldObjectView`):** cada uno se dibuja según `world_objects.json`. `WorldObjectDirector` hace lo que cambia con el tiempo y con el jugador: anima los que se ven, vuelve semitransparente lo que lo tapa y reparte 16 luces entre las más cercanas. Las luces siguen al `CanvasModulate` del mundo: cuanto más oscurece, más alumbran; sin él, están apagadas.
+  - **Objetos fijos (`WorldObjectView`):** cada uno se dibuja según `world_objects.json`. `WorldObjectDirector` hace lo que cambia con el tiempo y con el jugador: anima los que se ven, vuelve semitransparente lo que lo tapa y reparte 12 luces entre las más cercanas. Las luces siguen al `CanvasModulate` del mundo: cuanto más oscurece, más alumbran; sin él, están apagadas.
 - **Entidades:** el servidor manda un bloque de **creación** cuando algo entra en el radio de visión, **actualizaciones** solo de los campos que cambian y un bloque de **destrucción** cuando sale. El cliente nunca inventa entidades. El dibujo de una criatura se pone cuando llega su plantilla; la figura provisional queda para las que no tienen arte.
 - **Personajes y criaturas en pantalla:**
-  - **Andar:** el fotograma depende de los píxeles recorridos, no del tiempo (`WalkCycle`), así los pies siguen al suelo andando, corriendo, nadando o persiguiendo. Lo que avanza cada dibujo por ciclo está en `client/data/strides.json`.
-  - **Pelear y morir:** `LpcAction` usa las filas `slash`, `cast` y `hurt` de las hojas LPC; `UnitPoses` traduce los mensajes del servidor. Una unidad sin vida está muerta, aunque no llegue `SMSG_UNIT_DIED` (el servidor solo lo manda para jugadores). Si alguien anda, mandan las piernas y el golpe no se dibuja. Los muertos quedan tumbados y algo más oscuros que los vivos (`EntityView.DEAD_TINT`), con sus colores; igual los jugadores y tu propio cadáver.
+  - **Marionetas (`client/cartoon/`):** personajes y criaturas se dibujan por código. La CPU solo escribe la lista de piezas de la pose (`PuppetPen`), y `puppet.gdshader` les da forma sobre una malla que comparten todas. Lo que no se ve en pantalla no se calcula, y quien anda se recalcula hasta 30 veces por segundo (12 si está quieto). `PuppetStage` reparte ese trabajo entre los núcleos y le pone un tope de 3 ms por fotograma: tu personaje y quien golpea van primero, y el resto se turna. Cada raza, clase y oficio está en `client/data/characters_cartoon.json`, y cada criatura en `creatures_cartoon.json`.
+  - **Cámara inclinada (`WorldTilt`, `MouseCamera`):** la cámara aplasta el suelo (zoom vertical 0,8) y lo que está de pie se estira lo mismo para compensarlo. Lo alto se inclina según lo lejos que está del centro (parallax, en el shader). La cámara se asoma hacia el ratón, con un tope. Solo es dibujo: posiciones, colisiones y clics son los de siempre.
+  - **Sombras y luces:** todas las sombras van en un `CanvasGroup` entre el suelo y las unidades, así donde se cruzan no se oscurecen más. `UnitLights` reparte 4 luces entre los hechizos, bastones y fuegos fatuos que más brillan. `SunVeil` da luz cálida arriba a la izquierda y oscurece un poco las esquinas.
+  - **Andar:** las piernas dependen de los píxeles recorridos, no del tiempo, así los pies siguen al suelo andando, corriendo, nadando o persiguiendo. Lo que avanza cada criatura por ciclo es el `stride` de su ficha.
+  - **Pelear y morir:** `UnitAction` dice qué hace la unidad y por dónde va (golpe, hechizo, daño, muerte), y la marioneta calcula la pose; `UnitPoses` traduce los mensajes del servidor. Una unidad sin vida está muerta, aunque no llegue `SMSG_UNIT_DIED` (el servidor solo lo manda para jugadores). Si alguien anda, mandan las piernas y el golpe no se dibuja. Los muertos quedan tumbados y algo más oscuros que los vivos (`EntityView.DEAD_TINT`), con sus colores; igual los jugadores y tu propio cadáver.
   - **Golpe:** quien lo recibe se oscurece un instante, sin cambiar de color: un destello rojo convertía la ropa clara en piel.
-  - **Agua:** el recorte de las piernas solo existe en el agua; en tierra no se recorta nada. En la orilla, la casilla es de tierra para el servidor, pero parte de su dibujo es agua: `WorldView.water_at` mezcla las cuatro esquinas igual que el dibujo, y quien pisa agua dibujada se hunde poco a poco, desde los pies hasta nadar. Las criaturas con cuerpo de persona (`people` en `body_sizes.json`) se hunden tanto como un personaje. Las ondas solo se dibujan sobre agua dibujada. Solo cambia el dibujo: la velocidad y por dónde se anda siguen con `is_water`. Los muertos tampoco se recortan: flotan enteros, con ondas alrededor.
-  - **Dónde va cada nombre** (`NamePlacer`): encima de la cabeza, a la altura de cada dibujo (`client/data/body_sizes.json`, un test lo compara con las hojas). Un nombre que pisaría a otro o la cara de alguien no se enseña; el del objetivo y el que está bajo el ratón se enseñan siempre y, si no caben, van bajo los pies o más arriba. Los números del combate saltan por encima de los nombres y se apartan de las caras. **Bajo los avisos de arriba no se escribe nada:** los números se apartan al lado más cercano del aviso, los nombres que no caben se ocultan mientras dura, y el del objetivo evita siempre el sitio donde salen los avisos, haya o no, para no moverse con ellos.
+  - **Agua:** el recorte de las piernas solo existe en el agua; en tierra no se recorta nada. En la orilla, la casilla es de tierra para el servidor, pero parte de su dibujo es agua: `WorldView.water_at` mezcla las cuatro esquinas igual que el dibujo, y quien pisa agua dibujada se hunde poco a poco, desde los pies hasta nadar. Las criaturas con cuerpo de persona (`kind: person` en su ficha) se hunden tanto como un personaje. Las ondas solo se dibujan sobre agua dibujada. Solo cambia el dibujo: la velocidad y por dónde se anda siguen con `is_water`. Los muertos tampoco se recortan: flotan enteros, con ondas alrededor.
+  - **Dónde va cada nombre** (`NamePlacer`): encima de la cabeza, a la altura de cada dibujo (`Puppet.body_size`). Un nombre que pisaría a otro o la cara de alguien no se enseña; el del objetivo y el que está bajo el ratón se enseñan siempre y, si no caben, van bajo los pies o más arriba. Los números del combate saltan por encima de los nombres y se apartan de las caras. **Bajo los avisos de arriba no se escribe nada:** los números se apartan al lado más cercano del aviso, los nombres que no caben se ocultan mientras dura, y el del objetivo evita siempre el sitio donde salen los avisos, haya o no, para no moverse con ellos.
   - **Textos del mundo:** nombres y textos de combate usan las fuentes bitmap del juego, que ya llevan su contorno. El tema de la raíz no atraviesa un `Node2D`, así que cada `Label` del mundo lo recibe al entrar en el árbol.
   - **Botín:** un cadáver que puedes saquear lleva tres estrellas (`LootSparkle`) encima de su cuerpo; quien está delante del cadáver también las tapa. Tienen contorno oscuro para que se vean en cualquier suelo.
 - **Qué es cada unidad para ti** (`UnitRelation.of`, la única función que lo decide): hostil, neutral, aliada o ninguna. De ahí salen el color del nombre, el del marco del objetivo, el de los puntos del minimapa y del mapa, y lo que hace el clic derecho.
@@ -156,18 +159,19 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
 
 ## La interfaz (HUD) de la v0.1
 
-Disposición tipo WoW, con arte propio:
+Disposición tipo WoW, con arte propio. La idea es que **los márgenes están vivos**: los bordes de la pantalla son los de un manuscrito medieval y cada pieza es un personaje que, además, dice algo útil.
 
 | Marco | Dónde | Qué enseña |
 |---|---|---|
-| Jugador | Arriba a la izquierda | Retrato redondo, nombre, nivel, barra de energía |
-| Objetivo | A su derecha | El jugador, PNJ o criatura seleccionado (clic o `Tab`). De PNJ y criaturas, el retrato es su propio dibujo (`UnitPortrait`); la figura provisional, solo si no tienen arte |
-| Minimapa | Arriba a la derecha, redondo | Terreno cercano, unidades a la vista con el color de su nombre (los jugadores, un rombo más grande; el resto, un punto), tu cadáver si eres ánima, nombre de la zona; botones de mapa y de **cuenta atrás a la campana** |
+| Jugador | Arriba a la izquierda | Retrato con la cabeza por fuera del marco, nombre, nivel en su sello, salud y recurso. Con menos del 25 % de salud, suda; muerto, gris y con aureola |
+| Objetivo | A su derecha | El jugador, PNJ o criatura seleccionado (clic o `Tab`). De PNJ y criaturas, el retrato es su propio dibujo (`UnitPortrait`); la figura provisional, solo si no tienen arte. Va al revés que el nuestro. Las criaturas hostiles y neutrales dicen cómo lo llevan ("Tranquilo", "Mosqueado", "Se arrepiente de todo", "Criando malvas") |
+| Minimapa | Arriba a la derecha, redondo, con una serpiente marina enroscada | Terreno cercano, unidades a la vista con el color de su nombre (los jugadores, un rombo más grande; el resto, un punto), tu cadáver si eres ánima, y el nombre de la zona en su cartel |
+| Campana (`BellView`) | Bajo el minimapa | **Cuenta atrás a la campana.** Duerme; abre un ojo a los 30 minutos, se despierta a los 5 y grita al sonar |
 | Chat | Abajo a la izquierda | Pestañas General, Facción y Sistema; siempre líneas enteras; `Intro` para escribir; comandos `/f`, `/g`, `/s` |
-| Barra de acciones | Abajo al centro | Habilidad racial y lo que vayan trayendo los sistemas |
-| Experiencia | Debajo de la barra de acciones | Nivel y progreso |
-| Bolsas | Abajo a la derecha | Botones que abren el inventario |
-| Errores | Arriba al centro, en rojo | Lo que el servidor rechaza ("Estás demasiado lejos") |
+| Barra de acciones | Abajo al centro | Habilidades. Cada hueco es un ojo: la que está en espera duerme bajo sus párpados, que se abren poco a poco, con los segundos encima. La espera global es solo un parpadeo |
+| Experiencia (`XpBar`) | Debajo de la barra de acciones | Un caracol con lanza camina hacia el castillo del nivel siguiente. Nivel, progreso y descanso |
+| Accesos (`ObjectButton`) | Abajo a la derecha | Cofre (más ventanas), yelmo (personaje), saco (bolsas), lágrima del Velo (Brecha), mapa y diario, cada uno con su tecla |
+| Errores | Arriba al centro, en un cartel que sujeta un conejo (`Herald`), enfadado o contento | Lo que el servidor rechaza ("Estás demasiado lejos") |
 | Panel de la Brecha | Ventana (`B`) | Cuenta atrás, elegir atacar o defender, resultado y crónica de la última batalla |
 
 ### Lo que cuelga de `WorldSystems`
@@ -187,7 +191,7 @@ Disposición tipo WoW, con arte propio:
 | Pistas (`Hints`) | Sobre la barra de acciones | Moverse, hablar, atacar y coger botín. Cada una sale cuando hace falta y no vuelve cuando ya se ha hecho. Se apagan en su botón o en Opciones |
 | Ventanas | Teclas o botón "Más…" | Talentos, grupo, amigos, profesiones, logros, comercio, correo y mazmorra. Clic derecho en el marco de un jugador aliado: susurrar, invitar, comerciar, añadir o ignorar |
 
-**Combate (`CombatFx`):** los efectos salen de `client/data/fx.json` (escuela, hechizo o arma → arte de `client/assets/fx`). El número y el impacto de un hechizo que vuela esperan a que llegue. Color del número: rojo lo que recibes, dorado el crítico y, si no, el de su escuela. La cámara solo tiembla con un golpe del 15 % de tu salud o más, y se puede apagar. Al recibir un golpe, el cuerpo se oscurece un instante (también las criaturas): un destello rojo confundía la ropa con la piel.
+**Combate (`CombatFx`):** los efectos salen de `client/data/fx.json` (escuela, hechizo o arma → arte de `client/assets/fx`). El número y el impacto de un hechizo que vuela esperan a que llegue. Color del número: rojo lo que recibes, dorado el crítico y, si no, el de su escuela. La cámara solo tiembla con un golpe del 15 % de tu salud o más, y se puede apagar. Al recibir un golpe, el muñeco se aclara un instante (`UnitAction.tint`, también las criaturas): un destello rojo confundía la ropa con la piel.
 
 **Alturas sobre los pies (`OverFeet`):** a qué altura van los números de daño, los avisos de combate, los impactos y los nombres está en un solo archivo, y sigue la escala del cuerpo. El signo de misión (`QuestSign`) va justo encima del nombre.
 
@@ -201,7 +205,7 @@ Nombres sobre los personajes con el color de su relación contigo, tooltips al p
 
 **Teclas por defecto** (todas se pueden cambiar en Opciones): WASD / flechas moverse (clic en el suelo para ir andando) · `Intro` chat · `B` Brecha · `I` bolsas · `C` personaje · `K` profesiones · `M` mapa · `P` habilidades · `L` diario · `N` talentos · `O` amigos · `Y` logros · `G` grupo · `Tab` siguiente objetivo · `Esc` cerrar ventana o menú · `F3` panel de depuración.
 
-**Design system:** colores, espaciados y tipografías son **tokens** en `ui/theme/tokens.json`, que se convierten en un `Theme` de Godot. Ningún marco escribe un color a mano. El tema de la raíz no atraviesa un `CanvasLayer`: `Hud` se lo da a cada marco y ventana.
+**Design system:** colores, espaciados y tipografías son **tokens** en `ui/theme/tokens.json`, que se convierten en un `Theme` de Godot. Ningún marco escribe un color a mano. Las formas con tinta (barras, sellos, párpados, carteles) las dibuja `Ink`; los personajes y objetos son SVG de `client/assets/ui/hud/`. Para ver el HUD en los momentos difíciles de alcanzar: `res://dev/hud_review.tscn -- --mock --mute --shots=<carpeta>`. El tema de la raíz no atraviesa un `CanvasLayer`: `Hud` se lo da a cada marco y ventana.
 
 ## Opciones del jugador
 Pantalla completa o ventana, escala del píxel (×1 a ×4, automática por defecto), escala de la interfaz, sonido (encendido o apagado), volumen general, de música, de efectos y de ambiente, clima (encendido o apagado), temblor de la cámara, pistas para empezar, teclas, idioma (solo español al principio). Se guardan en `user://settings.cfg`.
@@ -222,7 +226,7 @@ Todo cuelga de un nodo, `WorldAmbience` (`client/ambience/`), que la pantalla de
 | Personajes (cuerpo, cabezas, pelo, ropa, animaciones) | Generador LPC con el filtro CC0 + CC-BY + OGA-BY | Creación de personaje |
 | Terreno, naturaleza, pueblo, Brechas | Claude, pixel a pixel (`art/` + script de render) | Mundo |
 | Marcos, botones, barras, retratos, iconos | Claude | Interfaz |
-| Fuente pixel con todos los caracteres del español (á, é, í, ó, ú, ü, ñ, ¿, ¡, «, ») | **Claude**, como fuente bitmap propia en estilo LPC (decisión de 2026-12-08), en **BMFont de texto (`.fnt`) + PNG**, que Godot importa como `FontFile`: `ui.font_small` (12 px, v0.1) y `ui.font_large` (16 px, v0.2). Ver `docs/arte/catalogo-de-assets.md` (rama de assets). Los caracteres que no tiene (`·`, `×`, `…`, `ö`) salen con la fuente por defecto de Godot | Desde la primera pantalla |
+| Fuentes con todos los caracteres del español: **Baloo 2** para leer y **Grenze Gotisch** para los títulos (decisión de 2026-12-25; antes, dos fuentes bitmap propias) | Google Fonts, licencia OFL; créditos en `client/assets/font/CREDITOS.md` | Desde la primera pantalla |
 | Música, ambientes y efectos | Claude, con un sintetizador propio (`tools/audio/`): sin grabaciones ni licencias ajenas. Ver [`audio.md`](../arte/audio.md) | Juego completo |
 
 Hasta que exista el arte, el cliente usa **piezas provisionales** (cuadrados de color con su contorno) generadas por script, para no bloquear el código.
@@ -267,7 +271,7 @@ Antes de abrir una ventana del juego, **se pregunta** (`AGENTS.md`). Los tests d
 | Plantillas de exportación 4.7.2 | Instaladas |
 | GUT (tests, MIT) | Permiso dado (2026-12-08); se descarga del repositorio oficial al empezar C0, en `client/addons/gut/` |
 | Python | Instalado (ya lo usa `tools/agentes/sync.py`); para el render del pixel art y el generador de opcodes |
-| Fuente pixel | La dibuja Claude (no se descarga nada) |
+| Fuentes | Baloo 2 y Grenze Gotisch (OFL), en `client/assets/font/` con su licencia |
 
 ## Por fases
 

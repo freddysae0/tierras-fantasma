@@ -9,7 +9,7 @@ signal log_requested
 const MAX_QUESTS := 8
 const WIDTH := 190
 ## Lines that fit between the minimap and the buttons at the bottom right.
-const MAX_LINES := 22
+const MAX_LINES := 12
 
 var quests: QuestController
 var folded := false
