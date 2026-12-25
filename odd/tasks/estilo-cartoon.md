@@ -43,3 +43,4 @@ L11. El decorado que quedaba en pixel art (edificios, construcciones, muebles y 
 L12. Unión con `jc/integracion` (sonido, día y noche, clima e interfaz), sin conflictos. La suite del cliente se pasa en cuatro partes por la cola. Los fallos de tiempo (abrir el mapa, conexión perdida, lista de personajes) salieron con el ordenador cargado y pasan al repetirlos.
 L13. Decisión: la lava y el ácido tienen luz propia (`glows` en `terrain_cartoon.json`) y no se apagan de noche. El shader del suelo compensa la luz de la hora, que llega por `CartoonGround.set_light`.
 L14. Los 32 jefes de las ocho mazmorras tienen dibujo propio por `entry` y por fase, en `client/cartoon/bosses/`. Se dibujaron en dos partes en paralelo; por eso hay dos bases de ayuda (`boss_parts.gd` y `robed.gd`).
+L15. La persona aprueba los jefes ("GENIAL LOS BOSSES") tras probarlos en `boss_sandbox.tscn`.
