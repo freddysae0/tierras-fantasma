@@ -193,3 +193,15 @@ func test_a_person_without_a_name_yet_is_not_drawn() -> void:
 	await get_tree().process_frame
 	puppet._process(1.0)
 	assert_false(puppet.waiting)
+
+
+## Creatures wear nothing, and they are somebody all the same.
+func test_every_creature_asks_to_be_drawn_once_it_is_known() -> void:
+	for key: String in CreaturePuppet.cards():
+		var puppet := CreaturePuppet.new()
+		puppet.position = Vector2(100, 100)
+		add_child_autofree(puppet)
+		puppet.set_process(false)
+		assert_false(puppet._in_sight(), "%s: nobody yet" % key)
+		puppet.setup_creature(0, key)
+		assert_true(puppet._in_sight(), key)

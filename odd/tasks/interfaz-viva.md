@@ -30,3 +30,4 @@ L7. Fallo encontrado y corregido (4672318): un muñeco que pedía pose dos veces
 L8. Los mensajes apilados pasan de tres a dos: los carteles son más altos y con tres empujaban los números de daño a más de 100 píxeles de su dueño.
 L9. Batería completa (486 tests, antes del último arreglo del muñeco): 484 pasan, 1 pendiente que ya lo estaba y `test_city_loading` (mide tiempos) falló con dos baterías a la vez; solo, pasa. Tras el arreglo se repitieron los 77 de muñecos, HUD y personajes: pasan.
 L10. Queda por hacer: ventanas y menús con la misma dirección, y redibujar los iconos de las otras nueve clases.
+L11. ece502b dejó invisibles a las criaturas (heredan de los personajes, y no llevan ropa). Los tests no lo vieron; salió en las capturas de `hud_review`, que ahora enseña también grupo, misión, jefe y ventanas. Corregido, con un test que recorre todas las criaturas.

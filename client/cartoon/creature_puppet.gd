@@ -79,8 +79,8 @@ func setup_creature(template_id: int, sprite_key: String = "") -> void:
 
 
 ## Until we know what it is there is nothing to draw, not even a provisional figure.
-func _in_sight() -> bool:
-	return not _card.is_empty() and super()
+func _is_somebody() -> bool:
+	return not _card.is_empty()
 
 
 func is_person() -> bool:
