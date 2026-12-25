@@ -19,6 +19,7 @@ bool Characters::install() {
     settings_.delete_keep_days = std::max<std::int64_t>(0, config.get_int("Characters.DeleteKeepDays", 30));
     settings_.purge_interval_ms = static_cast<std::uint64_t>(std::max<std::int64_t>(1, config.get_int("Characters.PurgeIntervalHours", 24))) * 3600 * 1000;
     settings_.logout_seconds = static_cast<std::uint32_t>(std::clamp<std::int64_t>(config.get_int("Characters.LogoutSeconds", 20), 0, 255));
+    settings_.cut_stay_ms = static_cast<std::uint64_t>(std::clamp<std::int64_t>(config.get_int("Characters.CutStaySeconds", 20), 0, 60)) * 1000;
     settings_.save_interval_ms = static_cast<std::uint64_t>(std::max<std::int64_t>(1, config.get_int("Characters.SaveIntervalSeconds", 300))) * 1000;
     settings_.login_timeout_ms = static_cast<std::uint64_t>(std::max<std::int64_t>(1, config.get_int("Characters.LoginTimeoutSeconds", 10))) * 1000;
 

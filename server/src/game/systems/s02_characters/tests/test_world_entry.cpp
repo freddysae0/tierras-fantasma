@@ -306,3 +306,87 @@ TF_TEST(s02_full_flow) {
     TF_CHECK(client.session().state() == SessionState::authenticated);
     TF_CHECK_EQ(tw.world().player_count(), 0u);
 }
+
+// R42: in combat the character stays 20 s after the connection is cut.
+TF_TEST(s02_disconnect_in_combat_stays_twenty_seconds) {
+    test::TestWorld tw({"s02_characters"}, kConfig);
+    auto combat = std::make_shared<FakeCombat>();
+    tw.world().services().provide<ICombat>(combat);
+    std::size_t leaving = 0;
+    tw.world().events().subscribe<PlayerLeavingWorld>([&](const PlayerLeavingWorld&) { ++leaving; });
+    auto [client, guid] = create_and_login(tw);
+    combat->fighting = true;
+    tw.world().remove_session(client.session().id());
+    tw.advance(std::chrono::seconds(19));
+    Player* body = tw.world().find_player(ObjectGuid{guid});
+    TF_CHECK(body != nullptr);
+    TF_CHECK_EQ(leaving, 0u);
+    if (!body) return;
+    body->position.y = 61.0f;  // what happens to it meanwhile is saved
+    tw.advance(std::chrono::seconds(2));
+    TF_CHECK(tw.world().find_player(ObjectGuid{guid}) == nullptr);
+    TF_CHECK_EQ(leaving, 1u);
+    TF_CHECK_EQ(db_double(tw, "SELECT position_y FROM characters WHERE guid = " + counter_of(guid)), 61.0);
+    TF_CHECK_EQ(db_int(tw, "SELECT online FROM characters WHERE guid = " + counter_of(guid)), 0);
+}
+
+TF_TEST(s02_reconnect_in_time_gets_the_same_body_back) {
+    for (const bool cut : {true, false}) {  // the old connection is gone, or still there
+        test::TestWorld tw({"s02_characters"}, kConfig);
+        auto combat = std::make_shared<FakeCombat>();
+        tw.world().services().provide<ICombat>(combat);
+        std::size_t leaving = 0, entered = 0;
+        tw.world().events().subscribe<PlayerLeavingWorld>([&](const PlayerLeavingWorld&) { ++leaving; });
+        tw.world().events().subscribe<PlayerEnteredWorld>([&](const PlayerEnteredWorld& e) { entered += e.first_login ? 0 : 1; });
+        auto [first, guid] = create_and_login(tw);
+        Player* body = tw.world().find_player(ObjectGuid{guid});
+        combat->fighting = true;
+        const auto old_session = first.session().id();
+        if (cut) tw.world().remove_session(old_session);
+        tw.advance(std::chrono::seconds(5));
+
+        auto second = authenticated(tw);
+        login(tw, second, guid);
+        TF_CHECK(tw.world().find_player(ObjectGuid{guid}) == body);
+        TF_CHECK_EQ(tw.world().player_count(), 1u);
+        TF_CHECK_EQ(leaving, 0u);
+        TF_CHECK_EQ(entered, 1u);
+        TF_CHECK_EQ(second.count(Opcode::SMSG_LOGIN_VERIFY_WORLD), 1u);
+        TF_CHECK(second.session().state() == SessionState::in_world);
+        TF_CHECK(tw.world().player_of(second.session()) == body);
+        if (!cut) {
+            TF_CHECK(tw.world().player_of(first.session()) == nullptr);  // it no longer plays it
+            tw.world().remove_session(old_session);
+        }
+        tw.advance(std::chrono::seconds(30));
+        TF_CHECK(tw.world().find_player(ObjectGuid{guid}) == body);
+        TF_CHECK_EQ(leaving, 0u);
+        // Out of combat, a cut is what it was: gone at once and saved.
+        combat->fighting = false;
+        tw.world().remove_session(second.session().id());
+        TF_CHECK(tw.world().find_player(ObjectGuid{guid}) == nullptr);
+        TF_CHECK_EQ(leaving, 1u);
+    }
+}
+
+// Nor is another character of the account a way out of a fight.
+TF_TEST(s02_other_character_waits_until_the_one_in_combat_is_out) {
+    test::TestWorld tw({"s02_characters"}, kConfig);
+    auto combat = std::make_shared<FakeCombat>();
+    tw.world().services().provide<ICombat>(combat);
+    auto setup = authenticated(tw);
+    const auto other = create(tw, setup, "Brunilda").guid;
+    const auto fighter = create(tw, setup, "Aldara").guid;
+    login(tw, setup, fighter);
+    combat->fighting = true;
+    auto second = authenticated(tw);  // without cutting the first one
+    login(tw, second, other);
+    TF_CHECK(first_u8(second, Opcode::SMSG_CHARACTER_LOGIN_FAILED) == static_cast<std::uint8_t>(CharLoginFailure::LOGIN_ERROR));
+    TF_CHECK(tw.world().find_player(ObjectGuid{fighter}) != nullptr);
+    TF_CHECK(tw.world().find_player(ObjectGuid{other}) == nullptr);
+    tw.world().remove_session(setup.session().id());
+    tw.advance(std::chrono::seconds(21));
+    TF_CHECK(tw.world().find_player(ObjectGuid{fighter}) == nullptr);
+    login(tw, second, other);
+    TF_CHECK(tw.world().find_player(ObjectGuid{other}) != nullptr);
+}

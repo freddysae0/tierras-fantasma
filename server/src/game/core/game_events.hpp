@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
 
 namespace tf {
 
@@ -38,7 +39,11 @@ struct LeftCombat { ObjectGuid entity; };                                // 05
 struct CreatureKilled {                                                  // 05/07
     ObjectGuid creature; std::uint32_t entry; std::uint8_t level;
     ObjectGuid killer;          // player or creature that dealt the killing blow
-    ObjectGuid tapped_by;       // player with loot/xp rights (group handled by 15)
+    ObjectGuid tapped_by;       // player with loot/xp rights
+    // The group that player was in when it claimed the creature (0 = none) and
+    // who was in it: see core/kill_credit.hpp.
+    std::uint32_t tapped_group = 0;
+    std::vector<ObjectGuid> tapped_members;
 };
 struct PlayerDied { ObjectGuid player; ObjectGuid killer; };            // 07
 struct PlayerResurrected { ObjectGuid player; };                        // 07
