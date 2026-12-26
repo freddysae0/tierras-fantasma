@@ -117,7 +117,7 @@ R41. "Salir del juego" es lo mismo que R40 seguido del cierre de la conexión po
 
 **Desconexión y reconexión**
 R42. Si la conexión se corta con el personaje en el mundo, este se queda 20 segundos (configurable) quieto y en el mundo, o 0 segundos si estaba en zona de descanso y fuera de combate. Mientras siga en combate, el plazo no termina, con un máximo de 60 segundos.
-R43. Si en ese plazo llega `CMSG_AUTH_RECONNECT` válido de la misma cuenta (ver [`01-cuentas-y-acceso.md`](01-cuentas-y-acceso.md), R28), la sesión nueva recupera el mismo personaje sin recargarlo de la base de datos y recibe de nuevo `SMSG_LOGIN_VERIFY_WORLD` y el estado de alrededor.
+R43. Si en ese plazo llega `CMSG_AUTH_RECONNECT` válido de la misma cuenta (ver [`01-cuentas-y-acceso.md`](01-cuentas-y-acceso.md), R28), la sesión nueva recupera el mismo personaje sin recargarlo de la base de datos y recibe de nuevo `SMSG_LOGIN_VERIFY_WORLD` y el estado de alrededor. El programa que vuelve no sabe nada: `PlayerEnteredWorld` lleva `same_body` y cada sistema olvida lo que ya había enviado (trozos del mapa, respuestas de inventario, oferta de mazmorra), sin contar ese tiempo como descanso ni avisar otra vez a amigos y hermandad.
 R44. Pasado el plazo, el personaje se guarda y sale del mundo como en R40. Si la reconexión llega después, entra a la selección de personaje con el último personaje preseleccionado.
 R45. Si en el mundo no llega nada del cliente (ni un `CMSG_PING`) en 60 segundos, el servidor da la conexión por cortada y aplica R42.
 R46. Un personaje inactivo 30 minutos en el mundo (sin intenciones de movimiento ni acciones) sale solo con el mismo flujo que R38-R40 (configurable).

@@ -86,12 +86,36 @@ static func key_name(keycode: int) -> String:
 ## A question with two buttons; it removes itself when it closes.
 static func question(title_key: String, text: String, ok_key: String = "COMMON_ACCEPT", cancel_key: String = "COMMON_CANCEL") -> ConfirmationDialog:
 	var dialog := ConfirmationDialog.new()
+	UiTheme.dress_dialog(dialog)
 	dialog.title = title_key
 	dialog.dialog_text = text
 	dialog.ok_button_text = ok_key
 	dialog.cancel_button_text = cancel_key
 	dialog.visibility_changed.connect(func() -> void: if not dialog.visible: dialog.queue_free())
 	return dialog
+
+
+## Something long to read, with a button to close it; it removes itself then.
+static func reading(title_key: String) -> AcceptDialog:
+	var dialog := AcceptDialog.new()
+	UiTheme.dress_dialog(dialog)
+	dialog.title = title_key
+	dialog.ok_button_text = "COMMON_CLOSE"
+	var text := RichTextLabel.new()
+	text.name = "Text"
+	text.custom_minimum_size = Vector2(560, 360)
+	dialog.add_child(text)
+	dialog.visibility_changed.connect(func() -> void: if not dialog.visible: dialog.queue_free())
+	return dialog
+
+
+## Empties what is going to be built again. The old nodes leave at once: until
+## they are freed they would keep their names, and the new ones would lose theirs.
+static func empty(containers: Array) -> void:
+	for container: Node in containers:
+		for child in container.get_children():
+			container.remove_child(child)
+			child.queue_free()
 
 
 ## The colour of the letters alone: `modulate` would also paint the coins and

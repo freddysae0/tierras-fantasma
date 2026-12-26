@@ -19,14 +19,15 @@ S7. Rendimiento: 60 FPS a 1080p con 100 unidades a la vista (objetivo de `client
 S8. Observabilidad: el panel F3 enseña cuántas marionetas se redibujan y lo que cuestan por fotograma.
 
 ## Tasks
-- T1 | S1, S3, S6 | Motor de marionetas (`client/cartoon/`) y personajes · principal | en curso | commit: —
-- T2 | S6 | Criaturas por datos (`client/data/creatures_cartoon.json`) · principal | pendiente | commit: —
-- T3 | S1, S5 | Terreno por shader, naturaleza y nodos · escritor | pendiente | commit: —
-- T4 | S2, S4 | Cámara con ratón, escorzo y parallax · principal | pendiente | commit: —
-- T5 | S5 | Sombras, oclusión y luces · principal | pendiente | commit: —
-- T6 | S7, S8 | Medir, tests y documentos · principal | pendiente | commit: —
-- T7 | S6 | Quitar `NPC_HAIR` y `_race_for` de `entity_view.gd` cuando el servidor mande `race_id` en los PNJ · principal | bloqueada: espera a que `jc/mazmorras` se fusione | commit: —
-- T8 | S6 | Marionetas propias para los jefes de mazmorra que hoy repiten dibujo: Contramaestre (3101), Reina Cobalto (3202), las ratas (3102, 3105, 3106) y Pulmón de Plata (3203) · principal | bloqueada: espera la lista de las ocho mazmorras (`jc/plantas`) | commit: —
+- T1 | S1, S3, S6 | Motor de marionetas (`client/cartoon/`) y personajes · principal | hecha | commit: eb4c1c08
+- T2 | S6 | Criaturas por datos (`client/data/creatures_cartoon.json`) · principal | hecha | commit: eb4c1c08
+- T3 | S1, S5 | Terreno por shader, naturaleza y nodos · escritor | hecha | commit: 347e3c52
+- T4 | S2, S4 | Cámara con ratón, escorzo y parallax · principal | hecha | commit: 728f6611
+- T5 | S5 | Sombras, oclusión y luces · principal | hecha | commit: 728f6611, 192946ca, 347df2c9
+- T6 | S7, S8 | Medir, tests y documentos · principal | en curso: faltan los 60 FPS con 100 unidades | commit: f7d8b301, 28c32550, b4288945
+- T7 | S6 | Quitar `NPC_HAIR` de `entity_view.gd`: el servidor ya manda el pelo de cada PNJ. `_race_for` se queda, porque los PNJ siguen llegando con raza 0 a propósito (la elige el cliente por facción) · principal | pendiente | commit: —
+- T8 | S6 | Marionetas propias para los jefes de mazmorra · dos escritores | hecha: los 32 jefes | commit: 6f234f4c
+- T9 | S1 | Edificios, construcciones, muebles y mazmorras en cartoon (L11) · cuatro escritores | hecha | commit: a31606c3, 1f308d35
 
 ## Log
 L1. Petición original, palabra por palabra: "Al estilo del juego, de jugabilidad, quiero darle un poco estilo cartoon, en plan estilo Among Us, donde al mover el mouse voy a poder mover la cámara un poco hacia los lados, donde esté el mouse. Las animaciones de los jugadores. Quisiera que fuesen más cartoon, menos pixel art. Que los brazos se deformen, queden espadazos. Vamos a darle un poco de parallax al juego, orientando la cámara de tal forma que quede como que en diagonal, no totalmente desde arriba, no totalmente plano. Añadimos sombras. Oclusión ambiental, luces. El mismo estilo de animaciones también lo pondríamos para los mobs, los otros jugadores, los animales, etc."
@@ -42,3 +43,6 @@ L10. Decisión: las poses se calculan en paralelo y con un tope de 3 ms por foto
 L11. El decorado que quedaba en pixel art (edificios, construcciones, muebles y mazmorras, ids 100-590) se redibuja en cuatro partes en paralelo: `BuildingPuppet`, `LandmarkPuppet`, `PropPuppet` y `DungeonPropPuppet`, cada una con sus fichas en `client/data/*_cartoon.json`. `WorldObjectView.drawer_of` elige quién dibuja cada objeto. El pixel art se queda en el repositorio, pero ya no lo usa ningún objeto del mundo.
 L12. Unión con `jc/integracion` (sonido, día y noche, clima e interfaz), sin conflictos. La suite del cliente se pasa en cuatro partes por la cola. Los fallos de tiempo (abrir el mapa, conexión perdida, lista de personajes) salieron con el ordenador cargado y pasan al repetirlos.
 L13. Decisión: la lava y el ácido tienen luz propia (`glows` en `terrain_cartoon.json`) y no se apagan de noche. El shader del suelo compensa la luz de la hora, que llega por `CartoonGround.set_light`.
+L14. Los 32 jefes de las ocho mazmorras tienen dibujo propio por `entry` y por fase, en `client/cartoon/bosses/`. Se dibujaron en dos partes en paralelo; por eso hay dos bases de ayuda (`boss_parts.gd` y `robed.gd`).
+L15. La persona aprueba los jefes ("GENIAL LOS BOSSES") tras probarlos en `boss_sandbox.tscn`.
+L16. Fluidez, sin terminar. Juego real a 1080p (`crowd_review.tscn`, otras sesiones en pausa): 146 FPS sin gente, 73 con 50 unidades y 39 con 100; el objetivo es 60. Frena la CPU (tarjeta: 2,4 ms de 24,7). Con 100 unidades, sin que anden se ahorran 7-10 ms; sin la interfaz, unos 7, casi todos en lo que queda para el final del fotograma; sin poses, unos 3-4. Descartado: la búsqueda de Godot bajo el ratón (`gui_disable_input` no cambia nada), las sombras, los nombres y las luces. Siguiente paso: ocultar la interfaz por partes para ver cuál se redibuja cuando las unidades andan, y sacar `_clip` y el nombre de `Control`. Aparte, `Minimap._draw` parece causar picos de unos 14 ms.

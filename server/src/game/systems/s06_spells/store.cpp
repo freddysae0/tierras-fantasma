@@ -1,5 +1,5 @@
-// Persistence of system 06 (S7): character_spell, character_talent and
-// character_aura (server/sql/characters/06_001_spells.sql), through a
+// Persistence of system 06 (S7): character_spell, character_talent,
+// character_aura and character_cooldown (server/sql/characters/06_*.sql), through a
 // CharacterPart: read on the DB worker, applied on the world thread.
 #include "game/systems/s06_spells/spells.hpp"
 
@@ -19,11 +19,34 @@ struct SavedAura {
     std::array<std::int32_t, kMaxEffects> amounts{};
 };
 
+struct SavedCooldown {
+    bool category = false;  // false: of one spell
+    std::uint32_t id = 0;
+    std::int64_t ready_at = 0;  // unix seconds
+};
+
+constexpr std::uint32_t kKeptCooldownMs = 30000;  // 05, decision 20: only the longer ones
+constexpr const char* kTables[] = {"character_spell", "character_talent", "character_aura", "character_cooldown"};
+
 struct SavedCharacter {
     std::vector<std::pair<std::uint32_t, LearnSource>> spells;
     std::vector<std::pair<std::uint8_t, std::uint8_t>> talents;  // row, column
     std::vector<SavedAura> auras;
+    std::vector<SavedCooldown> cooldowns;
 };
+
+// Full length of a cooldown, by the data. 0 = there is none.
+std::uint32_t full_cooldown_ms(const SpellBook& book, bool category, std::uint32_t id) {
+    if (!category) {
+        const auto* spell = book.find(id);
+        return spell ? spell->cooldown_ms : 0;
+    }
+    std::uint32_t longest = 0;
+    for (const auto& [spell_id, spell] : book.all()) {
+        if (spell.category_id == id) longest = std::max(longest, spell.category_cooldown_ms);
+    }
+    return longest;
+}
 
 }  // namespace
 
@@ -56,6 +79,10 @@ void Spells::register_character_part() {
             for (std::size_t i = 0; i < kMaxEffects; ++i) a.amounts[i] = static_cast<std::int32_t>(auras.column_int(4 + static_cast<int>(i)));
             saved.auras.push_back(a);
         }
+        auto cooldowns = db.prepare("SELECT kind, id, ready_at FROM character_cooldown WHERE character_guid = ?1");
+        cooldowns.bind(1, id);
+        while (cooldowns.step())
+            saved.cooldowns.push_back({cooldowns.column_text(0) == "CATEGORY", static_cast<std::uint32_t>(cooldowns.column_int(1)), cooldowns.column_int(2)});
 
         // On the world thread, once the Player exists.
         return [this, saved = std::move(saved)](Player& player) {
@@ -69,6 +96,14 @@ void Spells::register_character_part() {
             // Decision 10: auras paused while offline, same time left as when saved.
             auto& state = player.get_or_add<AuraState>();
             const auto now = world_.now_ms();
+            const auto unix_now = db::unix_now();
+            auto& cast = player.get_or_add<CastState>();
+            for (const auto& c : saved.cooldowns) {
+                if (c.ready_at <= unix_now) continue;
+                // Never longer than the full one (shorter in the data now, or the clock went back).
+                const auto left = std::min<std::uint64_t>(static_cast<std::uint64_t>(c.ready_at - unix_now) * 1000, full_cooldown_ms(book_, c.category, c.id));
+                if (left > 0) (c.category ? cast.category_cooldowns : cast.cooldowns)[c.id] = now + left;
+            }
             for (const auto& s : saved.auras) {
                 const SpellTemplate* spell = book_.find(s.spell_id);
                 if (!spell || state.auras.size() >= kMaxAuras) continue;
@@ -113,10 +148,21 @@ void Spells::register_character_part() {
                 saved.auras.push_back({a.spell->spell_id, a.caster.raw, a.stacks, static_cast<std::uint32_t>(a.expires_at - now), a.amounts});
             }
         }
+        if (const auto* cast = player.get<CastState>()) {
+            const auto unix_now = db::unix_now();
+            auto keep = [&](const auto& cooldowns, bool category) {
+                for (const auto& [id, ready] : cooldowns) {
+                    if (ready <= now || full_cooldown_ms(book_, category, id) <= kKeptCooldownMs) continue;
+                    saved.cooldowns.push_back({category, id, unix_now + static_cast<std::int64_t>((ready - now + 999) / 1000)});
+                }
+            };
+            keep(cast->cooldowns, false);
+            keep(cast->category_cooldowns, true);
+        }
         const auto id = static_cast<std::int64_t>(player.guid().counter());
         return [saved = std::move(saved), id](db::Database& db) {
             const auto now = db::unix_now();
-            for (const char* table : {"character_spell", "character_talent", "character_aura"}) {
+            for (const char* table : kTables) {
                 db.prepare(std::string("DELETE FROM ") + table + " WHERE character_guid = ?1").bind(1, id).run();
             }
             for (const auto& [spell_id, source] : saved.spells) {
@@ -134,11 +180,15 @@ void Spells::register_character_part() {
                     .bind(1, id).bind(2, static_cast<std::int64_t>(a.caster)).bind(3, a.spell_id).bind(4, static_cast<int>(a.stacks))
                     .bind(5, a.remaining_ms).bind(6, a.amounts[0]).bind(7, a.amounts[1]).bind(8, a.amounts[2]).bind(9, now).run();
             }
+            for (const auto& c : saved.cooldowns) {
+                db.prepare("INSERT INTO character_cooldown (character_guid, kind, id, ready_at) VALUES (?1, ?2, ?3, ?4)")
+                    .bind(1, id).bind(2, c.category ? "CATEGORY" : "SPELL").bind(3, c.id).bind(4, c.ready_at).run();
+            }
         };
     };
 
     part.erase = [](db::Database& db, ObjectGuid guid) {
-        for (const char* table : {"character_spell", "character_talent", "character_aura"}) {
+        for (const char* table : kTables) {
             db.prepare(std::string("DELETE FROM ") + table + " WHERE character_guid = ?1").bind(1, static_cast<std::int64_t>(guid.counter())).run();
         }
     };

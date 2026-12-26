@@ -232,7 +232,7 @@ public:
 
 private:
     // --- social.cpp ---
-    void on_entered_world(Player& player);
+    void on_entered_world(Player& player, bool same_body);
     void on_leaving_world(Player& player);
     void send_result(const Player& player, SocialCommand command, SocialResult result, const std::string& name = {});
     // Finds a character by name: online now, or in the database (callback on
@@ -248,6 +248,7 @@ private:
     void handle_add_ignore(Player& player, Packet& packet);
     void handle_del_ignore(Player& player, Packet& packet);
     void handle_appear_offline(Player& player, Packet& packet);
+    void send_appear_offline(const Player& player, bool enabled);
     void finish_add_friend(ObjectGuid owner, const std::string& note, const CharacterRef& target);
     void finish_add_ignore(ObjectGuid owner, const CharacterRef& target);
     bool is_mutual(const Player& owner, ObjectGuid other) const;

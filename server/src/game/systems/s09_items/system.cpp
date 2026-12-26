@@ -108,9 +108,15 @@ private:
         part.name = "s09_items";
         part.load = [weak](db::Database& db, ObjectGuid guid) -> CharacterPart::Apply {
             std::vector<ItemInstance> rows;
+            // The bags are saved a while after an instance changes. If the server died in
+            // between, the saved bags rule: their count is the good one, and what was merged
+            // or handed over after that save is still there. Only what was used up stays gone
+            // (10 empties its slot).
             auto q = db.prepare(
-                "SELECT guid, entry, count, durability, bound, charges, creator_guid, blessing_bonus_pct"
-                " FROM item_instance WHERE owner_guid = ?1 AND location = 1");
+                "SELECT i.guid, i.entry, COALESCE(c.count, i.count), i.durability, i.bound, i.charges, i.creator_guid, i.blessing_bonus_pct"
+                " FROM item_instance i LEFT JOIN character_inventory c ON c.item_guid = i.guid AND c.owner_guid = i.owner_guid"
+                " WHERE i.owner_guid = ?1 AND (i.location = 1 OR (i.location = 9 AND c.item_guid IS NOT NULL AND NOT EXISTS"
+                " (SELECT 1 FROM item_ledger l WHERE l.item_guid = i.guid AND l.event = 'DESTROY' AND l.reason = 'USE')))");
             q.bind(1, static_cast<std::int64_t>(guid.counter()));
             while (q.step()) {
                 ItemInstance item;

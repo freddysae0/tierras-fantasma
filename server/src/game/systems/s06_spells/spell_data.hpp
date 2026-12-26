@@ -141,7 +141,7 @@ struct SpellTemplate {
     std::uint8_t max_level = 60;
     PowerType power_type = PowerType::none;
     std::uint32_t power_cost = 0;
-    std::uint8_t power_cost_pct = 0;  // % of the caster's max power
+    std::uint8_t power_cost_pct = 0;  // % of the caster's base power (for mana, that of the class and level)
     std::uint8_t health_cost_pct = 0;
     std::uint8_t secondary_cost = 0;
     std::uint32_t cast_time_ms = 0;

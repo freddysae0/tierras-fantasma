@@ -1,8 +1,8 @@
 extends Control
 ## Character creation, laid out as in WoW: the races of the Seal on the left,
 ## under its sky, those of the Veil on the right, in its night; in the middle
-## the character turning on its island, with its look at both sides; classes
-## and name below. All of it is in a sheet of the base size, in the middle.
+## its portrait, with its look at both sides and how it is seen in the world;
+## classes and name below. All of it is in a sheet of the base size, in the middle.
 
 const SELECT := "res://screens/character_select/character_select.tscn"
 const SHEET := Vector2(960, 540)
@@ -11,10 +11,13 @@ const NAME_TITLE := 58.0  # what "Name" takes at the left of its field
 const LOOKS := {266: ["head", "hair_style", "beard"], 594: ["skin_tone", "hair_color", "body_type"]}
 ## The character is drawn at DETAIL times its size, for a finer line, and enlarged.
 const DETAIL := 1.8
-const ZOOM := 4.0 / DETAIL
+const ZOOM := 1.6 / DETAIL
+const PORTRAIT := Rect2(378, 100, 204, 284)
+const FEET := Vector2(566, 378)  # of the one of the world
 
 var controller: CharacterCreateController
 var _preview: CharacterPuppet
+var _portrait: PortraitView
 var _race_buttons := {}
 var _class_buttons := {}
 var _pickers := {}
@@ -42,6 +45,7 @@ func _ready() -> void:
 
 
 func _refresh() -> void:
+	_portrait.show_character(controller.race_id, controller.appearance)
 	_preview.setup(controller.race_id, controller.appearance.merged({"class_id": controller.class_id}))
 	for id in _race_buttons:
 		_race_buttons[id].button_pressed = id == controller.race_id
@@ -63,8 +67,9 @@ func _refresh() -> void:
 		_hop()
 
 
-## The new one lands on the island.
+## The new one lands.
 func _hop() -> void:
+	_preview.start_turn()
 	_preview.scale = Vector2(ZOOM * 1.14, ZOOM * 0.84)
 	create_tween().set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT) \
 		.tween_property(_preview, "scale", Vector2(ZOOM, ZOOM), 0.7)
@@ -80,11 +85,16 @@ func _build() -> void:
 	_center()
 	resized.connect(_center)
 
+	_portrait = PortraitView.new()
+	_portrait.alive = true
+	_portrait.position = PORTRAIT.position
+	_portrait.size = PORTRAIT.size
+	_sheet.add_child(_portrait)
 	_preview = CharacterPuppet.new()
 	_preview.spin = true
 	_preview.size = DETAIL
 	_preview.scale = Vector2(ZOOM, ZOOM)
-	_preview.position = SplitSky.ISLAND
+	_preview.position = FEET
 	_sheet.add_child(_preview)
 	_add_races(GameData.FACTION_SEAL, "SealRaces", 42)
 	_add_races(GameData.FACTION_VEIL, "VeilRaces", 710)

@@ -138,11 +138,20 @@ void HonorService::persist(const Player& player) {
 void HonorService::set_chronicle_opt_in(Player& player, bool enabled) {
     const std::uint64_t now = world_.now_ms();
     auto& last = last_opt_in_ms_[player.guid().raw];
-    if (last != 0 && now - last < 10'000) return;  // 1 every 10 s
+    if (last != 0 && now - last < 10'000) return send_chronicle_opt_in(player);  // 1 every 10 s
     last = now == 0 ? 1 : now;
     player.get_or_add<PvpState>().show_in_chronicle = enabled;
     persist(player);
+    send_chronicle_opt_in(player);
     send_update(player, 0, HonorReason::none, {}, 0);
+}
+
+// What is kept, which may not be what was asked for: the client shows it as a check box.
+void HonorService::send_chronicle_opt_in(const Player& player) {
+    const auto* state = player.get<PvpState>();
+    ByteBuffer b;
+    b.write_u8(state && state->show_in_chronicle ? 1 : 0);
+    world_.send_to(player, {Opcode::SMSG_CHRONICLE_OPT_IN, std::move(b)});
 }
 
 void HonorService::on_player_resurrected(ObjectGuid player) { resurrected_at_[player.raw] = clock_(); }

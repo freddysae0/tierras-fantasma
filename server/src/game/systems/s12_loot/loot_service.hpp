@@ -132,6 +132,7 @@ private:
     void after_change(CorpseLoot& loot);
     void finish(std::uint32_t loot_id, bool expired);
     void announce(const CorpseLoot& loot, bool lootable);
+    void send_available(const Player& player, const CorpseLoot& loot, bool lootable);
     void send_to_viewers(const CorpseLoot& loot, const Packet& packet);
     void send_response(Player& player, ObjectGuid target, LootResult result, const CorpseLoot* loot);
     void send_failed(Player& player, std::uint32_t request_id, std::uint32_t loot_id, std::uint8_t slot, LootResult result);

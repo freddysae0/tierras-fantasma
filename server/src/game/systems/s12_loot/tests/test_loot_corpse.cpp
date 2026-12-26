@@ -41,6 +41,25 @@ TF_TEST(loot_corpse_killed_creature_has_loot_for_the_tapper_and_sparkles_for_it)
     TF_CHECK_EQ(static_cast<int>(sparkle.payload.read_u8().value_or(9)), 1);
 }
 
+// Its enemy died while the connection was down: back in its body, it can open it.
+TF_TEST(loot_corpse_sparkles_again_for_whoever_comes_back) {
+    Fixture f;
+    auto client = f.tw.connect();
+    auto stranger_client = f.tw.connect();
+    auto& hunter = f.tw.spawn_player(client, {.name = "Aldara", .position = {0, 11.0f, 10.0f}});
+    auto& stranger = f.tw.spawn_player(stranger_client, {.name = "Bran", .position = {0, 11.0f, 10.0f}});
+    auto& wolf = f.add_wolf();
+    f.kill(wolf, &hunter);
+    client.take_received();
+    stranger_client.take_received();
+    f.tw.world().events().publish(PlayerEnteredWorld{hunter.guid(), false, true});
+    f.tw.world().events().publish(PlayerEnteredWorld{stranger.guid(), false, true});
+    auto sparkle = client.expect(Opcode::SMSG_LOOT_AVAILABLE);
+    TF_CHECK(sparkle.has_value());
+    if (sparkle) TF_CHECK_EQ(sparkle->payload.read_u64().value_or(0), wolf.guid().raw);
+    TF_CHECK(!stranger_client.expect(Opcode::SMSG_LOOT_AVAILABLE).has_value());
+}
+
 TF_TEST(loot_corpse_quest_items_drop_only_with_the_quest) {
     Fixture f;
     auto quests = std::make_shared<FakeQuests>();

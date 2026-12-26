@@ -55,6 +55,9 @@ public:
         trade_->subscribe_events();
         mail_->register_handlers();
         mail_->subscribe_events();
+        world.events().subscribe<PlayerEnteredWorld>([this, &world](const PlayerEnteredWorld& e) {
+            if (const Player* player = world.find_player(e.player)) money_->send_money(*player, 0, MoneyReason::other);
+        });
         world.events().subscribe<PlayerLeavingWorld>([this, &world](const PlayerLeavingWorld& e) {
             if (Player* player = world.find_player(e.player)) vendors_->on_player_leaving(*player);
         });

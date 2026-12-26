@@ -35,6 +35,9 @@
     { "id": 9052, "starter_npc": 9101, "ender_npc": 9101, "prev_quest_id": 9051, "objectives": [{ "type": "kill", "target": 9201 }] },
     { "id": 9053, "starter_npc": 9101, "ender_npc": 9101, "objectives": [{ "type": "kill", "target": 9201, "count": 0 }] },
     { "id": 9060, "starter_npc": 9101, "ender_npc": 9101, "objectives": [{ "type": "explore", "place": "town_test" }] },
-    { "id": 9061, "starter_npc": 9101, "ender_npc": 9101, "objectives": [{ "type": "explore", "place": "town_nowhere" }] }
+    { "id": 9061, "starter_npc": 9101, "ender_npc": 9101, "objectives": [{ "type": "explore", "place": "town_nowhere" }] },
+    { "id": 9062, "starter_npc": 9101, "ender_npc": 9101, "objectives": [{ "type": "collect", "target": 9302, "count": 1 }] },
+    { "id": 9063, "starter_npc": 9103, "ender_npc": 9103, "exclusive_group": 9063, "objectives": [{ "type": "talk", "target": 9101 }], "reward_items": [{ "item": 9302 }] },
+    { "id": 9064, "starter_npc": 9102, "ender_npc": 9102, "exclusive_group": 9063, "objectives": [{ "type": "talk", "target": 9101 }], "reward_items": [{ "item": 9302 }] }
   ]
 }

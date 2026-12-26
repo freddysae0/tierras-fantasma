@@ -107,6 +107,11 @@ func _process(delta: float) -> void:
 		PuppetStage.ask(self)
 
 
+## One that spins starts its turn again, almost facing us.
+func start_turn() -> void:
+	_time = -0.6
+
+
 ## How much it needs a new pose: the longer it has waited, the more.
 func urgency() -> float:
 	if every_frame:

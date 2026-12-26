@@ -75,14 +75,18 @@ bool MoneyService::modify_money(Player& player, std::int64_t delta, MoneyReason 
                                  {"reason", name},
                                  {"correlation_id", correlation_id}});
 
+    send_money(player, delta, reason);
+    world_.events().publish(MoneyChanged{player.guid(), delta, state.money});
+    return true;
+}
+
+void MoneyService::send_money(const Player& player, std::int64_t delta, MoneyReason reason) {
     ByteBuffer b;
-    b.write_u64(state.money);
-    b.write_u64(magnitude);
+    b.write_u64(money(player));
+    b.write_u64(delta < 0 ? 0 - static_cast<std::uint64_t>(delta) : static_cast<std::uint64_t>(delta));
     b.write_u8(delta < 0 ? 1 : 0);
     b.write_u8(static_cast<std::uint8_t>(reason));
     world_.send_to(player, {Opcode::SMSG_MONEY_UPDATE, std::move(b)});
-    world_.events().publish(MoneyChanged{player.guid(), delta, state.money});
-    return true;
 }
 
 bool MoneyService::reserve(Player& player, std::uint64_t amount) {

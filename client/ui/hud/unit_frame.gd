@@ -160,11 +160,14 @@ func _draw() -> void:
 	var ink := UiTheme.color("ink")
 	draw_circle(center + Vector2(0, 3), radius, ink, true, -1.0, true)
 	draw_circle(center, radius, ink, true, -1.0, true)
-	draw_circle(center, radius - 2.5, UiTheme.color("portrait_sky"), true, -1.0, true)
-	var ground := PackedVector2Array()
-	for i in 21:
-		ground.append(center + Vector2.from_angle(lerpf(0.12, PI - 0.12, i / 20.0)) * (radius - 2.5))
-	draw_colored_polygon(ground, UiTheme.color("portrait_ground"))
+	if portrait.entity != null and portrait.entity.is_player():
+		draw_circle(center, radius - 2.5, PortraitArt.backdrop(portrait.entity.fields["race_id"])[0], true, -1.0, true)
+	else:
+		draw_circle(center, radius - 2.5, UiTheme.color("portrait_sky"), true, -1.0, true)
+		var ground := PackedVector2Array()
+		for i in 21:
+			ground.append(center + Vector2.from_angle(lerpf(0.12, PI - 0.12, i / 20.0)) * (radius - 2.5))
+		draw_colored_polygon(ground, UiTheme.color("portrait_ground"))
 	Ink.ring(self, center, radius - 4.0, PI, TAU, _color_of(u), 3.5)
 	portrait.position = center - portrait.middle()
 	var path: String = u.get("portrait_path", "")

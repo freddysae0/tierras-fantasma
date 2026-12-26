@@ -148,7 +148,7 @@ void Social::register_handlers() {
 
 void Social::subscribe_events() {
     world_.events().subscribe<PlayerEnteredWorld>([this](const PlayerEnteredWorld& e) {
-        if (Player* player = world_.find_player(e.player)) on_entered_world(*player);
+        if (Player* player = world_.find_player(e.player)) on_entered_world(*player, e.same_body);
     });
     world_.events().subscribe<PlayerLeavingWorld>([this](const PlayerLeavingWorld& e) {
         if (Player* player = world_.find_player(e.player)) on_leaving_world(*player);
@@ -173,7 +173,7 @@ void Social::update() {
     }
 }
 
-void Social::on_entered_world(Player& player) {
+void Social::on_entered_world(Player& player, bool same_body) {
     auto& state = player.get_or_add<SocialState>();
     // Keep the reverse view of the contacts that are online now.
     for (auto& [other_guid, contact] : state.contacts) {
@@ -183,7 +183,8 @@ void Social::on_entered_world(Player& player) {
         }
     }
     send_friend_list(player);
-    notify_friends_presence(player, true);
+    send_appear_offline(player, state.appear_offline);
+    if (!same_body) notify_friends_presence(player, true);  // for the others it never left
 
     if (Group* group = group_of(player.guid())) {
         if (GroupMember* member = group->member(player.guid())) {
@@ -199,7 +200,7 @@ void Social::on_entered_world(Player& player) {
         member.level = player.level;
         member.class_id = player.class_id;
         member.last_seen_at = unix_now();
-        broadcast_guild_event(*guild, GuildEvent::GUILD_EVENT_ONLINE, player.name, {}, member.rank);
+        if (!same_body) broadcast_guild_event(*guild, GuildEvent::GUILD_EVENT_ONLINE, player.name, {}, member.rank);
     }
 }
 

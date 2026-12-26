@@ -60,9 +60,11 @@ struct Settings {
     std::uint32_t respawn_retry_ms = 10'000;  // R8
     std::uint32_t respawn_max_delays = 3;     // R8
     float respawn_blocking_radius = 2.0f;     // R8
-    float graveyard_clearance = 10.0f;        // R3
+    float graveyard_clearance = 24.0f;        // R3 asks for 10; more, for the sight (up to 12) of a stronger one that wanders
     float npc_start_clearance = 3.0f;         // R3: fixed NPCs, from any start location
     float npc_spacing = 2.0f;                 // R3: fixed NPCs, from each other
+    float weaker_site_clearance = 45.0f;      // creatures of a province, from the sites of another one...
+    int weaker_site_levels = 5;               // ...this many levels below
     float place_clearance = 6.0f;             // wild creatures, from the plan of any place (up to 8)
     std::uint32_t persist_on_shutdown_secs = 60;  // R7
     std::uint32_t gossip_per_second = 2;
@@ -192,7 +194,7 @@ public:
     void shutdown();
     void on_killed(const CreatureKilled& event);
     void on_damage(const DamageDealt& event);
-    void wake(ObjectGuid creature);  // it has something to do, even with nobody near
+    void wake(ObjectGuid creature) override;
 
     // Spawn points: generated once from the data and the terrain, on the first
     // update (other systems' services exist by then). Deterministic (R2).
@@ -213,6 +215,7 @@ public:
     // False if it cannot be now: another cast, nobody in range, in sight...
     bool cast_at(Creature& creature, CreatureState& state, std::uint32_t spell_id, SpellTarget who);
     const BossFights& fights() const { return fights_; }
+    void on_entered_world(ObjectGuid player) { fights_.on_entered_world(player); }
 
     void join_pack(Creature& creature, const PackKey& pack);
     std::size_t awake_count() const { return awake_.size(); }

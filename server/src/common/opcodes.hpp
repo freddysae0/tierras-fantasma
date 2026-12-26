@@ -1112,6 +1112,7 @@ enum class Opcode : std::uint16_t {
     CMSG_ADD_IGNORE = 0x0F05,  // worldserver · name:string
     CMSG_DEL_IGNORE = 0x0F06,  // worldserver · guid:u64
     CMSG_SET_APPEAR_OFFLINE = 0x0F07,  // worldserver · enabled:u8
+    SMSG_APPEAR_OFFLINE = 0x0F08,  // worldserver · enabled:u8
     CMSG_GROUP_INVITE = 0x0F10,  // worldserver · name:string
     SMSG_GROUP_INVITE = 0x0F11,  // worldserver · inviter_name:string, expires_in_s:u16
     CMSG_GROUP_ACCEPT = 0x0F12,  // worldserver · sin campos
@@ -1182,6 +1183,7 @@ enum class Opcode : std::uint16_t {
     SMSG_HONOR_UPDATE = 0x1209,  // worldserver · honor_total:u32, honor_season:u32, honorable_kills_total:u32, honorable_kills_today:u32, delta:i32, source:HonorSource, victim_name:string, dr_percent:u8
     SMSG_BATTLE_BELL_WARNING = 0x120A,  // worldserver · minutes_left:u8
     CMSG_SET_CHRONICLE_OPT_IN = 0x120B,  // worldserver · enabled:u8
+    SMSG_CHRONICLE_OPT_IN = 0x120C,  // worldserver · enabled:u8
     CMSG_GMTICKET_CREATE = 0x1300,  // worldserver · category:GmTicketCategory, text:string
     SMSG_GMTICKET_RESULT = 0x1301,  // worldserver · result:GmTicketResult, ticket_id:u32
     CMSG_GMTICKET_UPDATE_TEXT = 0x1302,  // worldserver · text:string
@@ -1394,6 +1396,7 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::CMSG_ADD_IGNORE: return 2;
         case Opcode::CMSG_DEL_IGNORE: return 2;
         case Opcode::CMSG_SET_APPEAR_OFFLINE: return 2;
+        case Opcode::SMSG_APPEAR_OFFLINE: return 2;
         case Opcode::CMSG_GROUP_INVITE: return 2;
         case Opcode::SMSG_GROUP_INVITE: return 2;
         case Opcode::CMSG_GROUP_ACCEPT: return 2;
@@ -1464,6 +1467,7 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::SMSG_HONOR_UPDATE: return 2;
         case Opcode::SMSG_BATTLE_BELL_WARNING: return 2;
         case Opcode::CMSG_SET_CHRONICLE_OPT_IN: return 2;
+        case Opcode::SMSG_CHRONICLE_OPT_IN: return 2;
         case Opcode::CMSG_GMTICKET_CREATE: return 2;
         case Opcode::SMSG_GMTICKET_RESULT: return 2;
         case Opcode::CMSG_GMTICKET_UPDATE_TEXT: return 2;
@@ -1676,6 +1680,7 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::CMSG_ADD_IGNORE: return "CMSG_ADD_IGNORE";
         case Opcode::CMSG_DEL_IGNORE: return "CMSG_DEL_IGNORE";
         case Opcode::CMSG_SET_APPEAR_OFFLINE: return "CMSG_SET_APPEAR_OFFLINE";
+        case Opcode::SMSG_APPEAR_OFFLINE: return "SMSG_APPEAR_OFFLINE";
         case Opcode::CMSG_GROUP_INVITE: return "CMSG_GROUP_INVITE";
         case Opcode::SMSG_GROUP_INVITE: return "SMSG_GROUP_INVITE";
         case Opcode::CMSG_GROUP_ACCEPT: return "CMSG_GROUP_ACCEPT";
@@ -1746,6 +1751,7 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::SMSG_HONOR_UPDATE: return "SMSG_HONOR_UPDATE";
         case Opcode::SMSG_BATTLE_BELL_WARNING: return "SMSG_BATTLE_BELL_WARNING";
         case Opcode::CMSG_SET_CHRONICLE_OPT_IN: return "CMSG_SET_CHRONICLE_OPT_IN";
+        case Opcode::SMSG_CHRONICLE_OPT_IN: return "SMSG_CHRONICLE_OPT_IN";
         case Opcode::CMSG_GMTICKET_CREATE: return "CMSG_GMTICKET_CREATE";
         case Opcode::SMSG_GMTICKET_RESULT: return "SMSG_GMTICKET_RESULT";
         case Opcode::CMSG_GMTICKET_UPDATE_TEXT: return "CMSG_GMTICKET_UPDATE_TEXT";

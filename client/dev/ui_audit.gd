@@ -34,11 +34,24 @@ static func audit(root: Window) -> Array:
 		var panel := _panel_of(control)
 		if panel != null and not panel.get_global_rect().grow(1.0).encloses(rect) and not _scrolls(control):
 			found.append(_problem("out_of_its_panel", control, text))
+	var seen := texts.map(func(entry: Array) -> Rect2: return _in_sight(entry[0], entry[2]).grow(-1.0))
 	for i in texts.size():
 		for j in range(i + 1, texts.size()):
-			if _can_overlap(texts[i], texts[j]) and (texts[i][2] as Rect2).grow(-1.0).intersects((texts[j][2] as Rect2).grow(-1.0)):
+			if _can_overlap(texts[i], texts[j]) and seen[i].size.x > 0.0 and seen[i].size.y > 0.0 and seen[j].size.x > 0.0 and seen[j].size.y > 0.0 \
+					and seen[i].intersects(seen[j]):
 				found.append(_problem("overlap", texts[i][0], "%s <> %s" % [texts[i][1], texts[j][1]]))
 	return found
+
+
+## The part that a list with a scroll bar lets us see: what has gone past its
+## edge covers nothing.
+static func _in_sight(control: Control, rect: Rect2) -> Rect2:
+	var node := control.get_parent()
+	while node is Control:
+		if node is ScrollContainer:
+			rect = rect.intersection(node.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, node.size))
+		node = node.get_parent()
+	return rect
 
 
 ## Those of the same place, or a message and a text of the world under it.

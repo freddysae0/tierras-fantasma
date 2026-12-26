@@ -74,6 +74,8 @@ void Persistence::install() {
             const ItemInfo* info = items ? items->info(e.item_id) : nullptr;
             if (info && info->quality >= ItemQuality::uncommon) save_player(e.player);
         });
+        // What was spent and its cooldown: a crash cannot give them back.
+        events.subscribe<ItemUsed>([save_player](const ItemUsed& e) { save_player(e.player); });
         // The event does not list the fighters: everyone online is saved (every 6 hours).
         events.subscribe<BreachBattleResolved>([this](const BreachBattleResolved&) {
             world_.for_each_player([this](Player& player) { request_save(player); });

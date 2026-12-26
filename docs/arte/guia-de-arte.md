@@ -16,12 +16,26 @@ La persona ha redefinido la dirección de arte. **Todo lo del mundo es cartoon v
 | **Movimiento** | Anticipación, estirón y rebote. Los brazos cambian de largo; el volumen se conserva al aplastarse |
 | **Ojos** | Grandes y blancos con pupila: dicen hacia dónde mira |
 | **Suelo** | Manchas planas de bordes redondeados con un reborde más oscuro. Detalle suelto y escaso |
+| **Lo que brilla** | La lava y el ácido tienen luz propia: de noche conservan su color (`glows` en `client/data/terrain_cartoon.json`) |
+| **Jefes** | Cada uno tiene su propio dibujo; un test comprueba que no hay dos fichas iguales. Si la pelea cambia de fase, el dibujo puede cambiar con ella (`client/data/bosses_cartoon.json`) |
 
 **Las piezas no se pintan: se describen.** Un personaje sale de su raza, su clase y su aspecto; una criatura, de su ficha en `client/data/creatures_cartoon.json`. Los colores y tamaños van en datos; el código solo sabe dibujar y mover.
 
-Para ver las marionetas: `res://dev/cartoon_review.tscn` (abre ventana, pide permiso antes).
+Para verlas (todas abren ventana, pide permiso antes): las marionetas en `res://dev/cartoon_review.tscn`, los jefes en `res://dev/boss_review.tscn` y las ciudades enteras en `res://dev/town_review.tscn`.
 
 ---
+
+## Retratos y escenas de los menús (2026-12-25)
+
+El estilo es kawaii **para adultos**: caras con carácter y proporciones creíbles, no muñecos con ojos redondos.
+
+- **Cada raza se reconoce sin leer su nombre**, y su retrato cuenta algo de `docs/lore/razas.md`: el orco lleva el collar roto de cuando remaba como esclavo; el trol, la parte de la cara que tocó el sol, de piedra; el goblin, la lupa y la cadena de monedas.
+- **Ojos con párpado, iris y brillo pequeño**, a la medida de la raza. Nunca dos círculos blancos.
+- **Luz de un lado**: base, una sombra y un brillo planos, con la línea de tinta de siempre. Sin desenfoques: Godot no los dibuja en un SVG.
+- **Por capas** (`tools/art/gen_portraits.py` → `client/data/portraits.json`): piel, cara, peinado, color de pelo, barba y cuerpo cambian de verdad. Para verlos todos: `python tools/art/gen_portraits.py <carpeta>`.
+- El puerto de la entrada sale de `tools/art/gen_harbour.py`.
+
+**Dónde va cada uno** (decisión de la persona, 2026-12-25): el retrato, en cualquier sitio donde se vea en grande la cara de un jugador: crear y elegir personaje, el marco de vida y maná (el nuestro y el de un jugador objetivo), la ficha y las caras del libro de Brechas. En el mundo se mueve el muñeco simplificado de `client/cartoon/`, que se queda como está, igual que las criaturas y los edificios. Los PNJ conservan su muñeco en el marco: su ropa dice su oficio.
 
 # Histórico: pixel art LPC (hasta el 2026-12-25)
 

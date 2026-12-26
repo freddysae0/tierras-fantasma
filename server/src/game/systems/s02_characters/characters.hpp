@@ -92,7 +92,7 @@ private:
                       std::vector<CharacterPart::Apply> applies);
     void fail_login(Session& session, CharLoginFailure reason);
     // The session plays this character from now on, just loaded or not (R43).
-    void enter(Session& session, Player& player, bool first_login);
+    void enter(Session& session, Player& player, bool first_login, bool same_body);
     bool stays_in_fight(const Player& player) const;
     bool fix_position(Player& player);
     void handle_logout_request(Session& session, Packet& packet);

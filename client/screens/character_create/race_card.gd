@@ -11,14 +11,14 @@ const PLATE := 27.0
 const CORNER := 11.0
 const FRAME := 4.0  # of gold, in the chosen one
 const LIFT := 3.0
-const FACE_SIDE := 68.0  # pixels of the face, see Puppet.face_area()
-const FACE_AT := Vector2(49, 62)
-## How each race is shown here, so that they are told apart at a glance.
-const LOOKS := {"dwarf": {"hair_style": 1, "beard": 3, "hair_color": 1}, "elf": {"hair_style": 2, "hair_color": 2}, "gnome": {"hair_style": 3, "hair_color": 3},
-	"orc": {"hair_style": 4, "hair_color": 4}, "troll": {"hair_style": 4, "hair_color": 5}, "undead": {"hair_style": 1, "beard": 1, "hair_color": 1}}
+const CLOSER := 0.86  # part of the width of the drawing that is seen
 
-var puppet: CharacterPuppet
+var _alive := false
+var _picture: Texture2D
+var _asleep: Texture2D
+var _time := 0.0
 var _window := Control.new()
+var _person := Control.new()
 var _plate := Label.new()
 var _raised := 0.0
 var _background: Color
@@ -35,10 +35,13 @@ func _init(race: Dictionary, on_pressed: Callable) -> void:
 	_window.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_window.draw.connect(_draw_window)
 	add_child(_window)
-	puppet = CharacterPuppet.new()
-	puppet.setup(int(race["race_id"]), LOOKS.get(race["code"], {}))
-	puppet.process_mode = Node.PROCESS_MODE_DISABLED
-	_window.add_child(puppet)
+	_person.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_person.draw.connect(_draw_person)
+	_window.add_child(_person)
+	var id := int(race["race_id"])
+	_picture = PortraitArt.picture(id, PortraitArt.signature(id), 460)
+	_asleep = PortraitArt.picture(id, PortraitArt.signature(id), 460, true)
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_plate.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_plate.text = race["name_plural"]
 	_plate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -49,21 +52,17 @@ func _init(race: Dictionary, on_pressed: Callable) -> void:
 	toggled.connect(func(_on: bool) -> void: _show_state())
 	mouse_entered.connect(_show_state)
 	mouse_exited.connect(_show_state)
-	_background = UiTheme.color("create_window_seal" if int(race["faction"]) == GameData.FACTION_SEAL else "create_window_veil")
+	_background = PortraitArt.backdrop(id)[0].lerp(PortraitArt.backdrop(id)[1], 0.35)
 
 
 func _ready() -> void:
-	puppet.show_pose()  # facing us
-	var face := puppet.face_area()
-	puppet.scale = Vector2.ONE * FACE_SIDE / face.size.x
-	puppet.position = FACE_AT - face.get_center() * puppet.scale
 	_place()
 	_show_state()
 
 
 ## The person of the chosen one, or of the one under the mouse, is alive.
 func _show_state() -> void:
-	puppet.process_mode = Node.PROCESS_MODE_INHERIT if button_pressed or is_hovered() else Node.PROCESS_MODE_DISABLED
+	_alive = button_pressed or is_hovered()
 	var plate := StyleBoxFlat.new()
 	plate.bg_color = UiTheme.color("gold" if button_pressed else "vellum")
 	plate.border_color = UiTheme.color("ink")
@@ -75,6 +74,9 @@ func _show_state() -> void:
 
 
 func _process(delta: float) -> void:
+	if _alive:
+		_time += delta
+		_person.queue_redraw()
 	var wanted := LIFT if is_hovered() else 0.0
 	if _raised != wanted:
 		_raised = move_toward(_raised, wanted, delta * 40.0)
@@ -103,6 +105,15 @@ func _draw() -> void:
 func _draw_window() -> void:
 	var edge := BORDER + (FRAME if button_pressed else 0.0)
 	_arch(_window, Rect2(edge, edge, SIZE.x - edge * 2.0, SIZE.y - DROP - BORDER - PLATE - edge + 1.0), Color.WHITE, false)
+
+
+func _draw_person() -> void:
+	_person.draw_rect(Rect2(Vector2.ZERO, SIZE), _background)
+	var picture := _asleep if _alive and fmod(_time, 3.7) > 3.57 else _picture
+	if picture == null:
+		return
+	var extent := picture.get_size() * (SIZE.x / CLOSER / picture.get_size().x) * Vector2(1.0, 1.0 + 0.005 * sin(_time * 1.8))
+	_person.draw_texture_rect(picture, Rect2(Vector2((SIZE.x - extent.x) / 2.0, SIZE.y - DROP - BORDER - PLATE + 26.0 - extent.y), extent), false)
 
 
 static func _arch(canvas: CanvasItem, rect: Rect2, fill: Color, bottom := true) -> void:

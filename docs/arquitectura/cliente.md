@@ -79,6 +79,8 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
 `boot` → lee los ajustes y los argumentos → abre el **login** (o entra solo con `--autologin`).
 
 ### Login
+- El fondo (`Harbour`) es San Borondón al anochecer: la ciudad amurallada, la rasgadura en el cielo y un barco que llega. Según la leyenda la isla era un ser vivo: bajo el agua hay un ojo que mira al ratón, se cierra mientras se escribe una contraseña y se abre de golpe si hay un error. El dibujo sale de `tools/art/gen_harbour.py`; el barco, el ojo y las luces se mueven aparte.
+- Las pantallas de antes del mundo ponen sus cosas en una hoja de 960 × 540 centrada (`MenuSheet`). Para verlas sin jugar: `res://dev/menus_review.tscn -- --mock --mute --shots=<carpeta>`.
 - Campos de cuenta y contraseña; casilla "Recordar cuenta" (guarda solo el nombre en `user://settings.cfg`).
 - Petición HTTPS al authserver (`POST /v1/logon`). Mientras espera: "Conectando…".
 - Botón "Crear cuenta": los mismos campos más "Repite la contraseña" (`POST /v1/register`).
@@ -88,21 +90,22 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
 - Enlace "Crear cuenta" (el registro con edad mínima y política de privacidad lo define la spec de cuentas).
 
 ### Lista de reinos
+- Cada reino es una tarjeta (`RealmCard`) con su puerto, a oscuras si está fuera de línea. El borde de oro marca el recomendado. Detrás, el puerto de la entrada, más oscuro.
 - Nombre, población (baja, media, alta, llena) y número de personajes del jugador en cada uno. Al principio solo hay uno, Brumaria; se recuerda el último elegido y se entra directo, como en WoW.
 - Si el pase al reino se pierde (`status 0`), el cliente lo pide otra vez, una sola. Nunca pasa de 3 pases por minuto, el límite del servidor: antes de pasarse, enseña "Demasiados intentos".
 
 ### Selección de personaje
-- Lista a la derecha (hasta 10), personaje elegido en el centro animado, con nombre, nivel, raza, clase y zona.
+- Lista a la derecha (hasta 10, `CharacterCard`), con la cara de cada uno; los borrados, en gris y con los ojos cerrados. Del elegido se ve el retrato (`PortraitView`) y, al lado, cómo se ve en el mundo. Su nombre, nivel, raza, clase y bando salen en el cartel, bajo el cielo del Sello o la noche del Velo: la rasgadura cruza la pantalla al cambiar de bando.
 - Botones: **Entrar al mundo**, **Crear personaje**, **Borrar personaje** (pide escribir `BORRAR`), **Cambiar de reino**, **Volver** (al login).
 - Doble clic o Intro entra con el seleccionado. Se recuerda el último personaje usado.
 - Si la lista no llega, el cliente la vuelve a pedir hasta tenerla, con 2,1 s entre peticiones: el servidor descarta sin avisar las que llegan a menos de 2 s de la última que atendió. Sin lista no se puede entrar.
 
 ### Creación de personaje
 - El fondo (`SplitSky`) está partido por una rasgadura: a la izquierda el cielo del Sello, a la derecha la noche del Velo, cada uno con su lema. El bando elegido le gana terreno al otro.
-- Cada raza es una ventana en arco con uno de los suyos asomado (`RaceCard`); la elegida se pone de oro. Su nombre y su historia salen en el cartel de arriba.
+- Cada raza es una ventana en arco con el retrato de uno de los suyos (`RaceCard`); la elegida se pone de oro. Su nombre y su historia salen en el cartel de arriba.
 - Clases: solo las permitidas para esa raza; las demás duermen, con el párpado cerrado (`ClassSlot`), con un tooltip que explica por qué no (de `razas.md`).
-- Aspecto con flechas (`LookPicker`; sin flechas si solo hay una opción): cuerpo, tono de piel, cara, peinado, color de pelo, barba. Botón **Aleatorio**.
-- El personaje gira sobre una isla, en el centro, y da un salto al cambiar de raza o de clase.
+- Aspecto con flechas (`LookPicker`; sin flechas si solo hay una opción): cuerpo, tono de piel, cara, peinado, color de pelo, barba. Todo cambia el retrato. Cada raza empieza con su aspecto más propio (`signature` en `data/portraits.json`). Botón **Aleatorio**.
+- En el centro, el retrato (`PortraitView`), que respira y parpadea. Al lado, cómo se ve en el mundo, con la ropa de su clase; da un salto al cambiar de raza o de clase.
 - Nombre: el cliente solo comprueba lo evidente (2 a 12 letras) para avisar antes; **el servidor decide** (único, filtro de palabras) y el cliente enseña su error tal cual.
 - Todo va en una hoja de 960 × 540 centrada; en una ventana mayor solo crece el fondo. Para verla sin jugar: `res://dev/create_review.tscn -- --mock --mute --shots=<carpeta>`.
 - Los botones grandes de color son `BigButton` (`ui/big_button.gd`); se usan solo para lo que importa en cada pantalla.
@@ -118,8 +121,9 @@ El cliente y el servidor tienen que hablar exactamente el mismo idioma. **Decidi
 - **Entidades:** el servidor manda un bloque de **creación** cuando algo entra en el radio de visión, **actualizaciones** solo de los campos que cambian y un bloque de **destrucción** cuando sale. El cliente nunca inventa entidades. El dibujo de una criatura se pone cuando llega su plantilla; la figura provisional queda para las que no tienen arte.
 - **Personajes y criaturas en pantalla:**
   - **Marionetas (`client/cartoon/`):** personajes y criaturas se dibujan por código. La CPU solo escribe la lista de piezas de la pose (`PuppetPen`), y `puppet.gdshader` les da forma sobre una malla que comparten todas. Lo que no se ve en pantalla no se calcula, y quien anda se recalcula hasta 30 veces por segundo (12 si está quieto). `PuppetStage` reparte ese trabajo entre los núcleos y le pone un tope de 3 ms por fotograma: tu personaje y quien golpea van primero, y el resto se turna. Cada raza, clase y oficio está en `client/data/characters_cartoon.json`, y cada criatura en `creatures_cartoon.json`. Los objetos del mundo también son marionetas: `WorldObjectView.drawer_of` elige entre `SceneryPuppet` (naturaleza), `BuildingPuppet`, `LandmarkPuppet` (construcciones únicas), `PropPuppet` (muebles) y `DungeonPropPuppet`, cada una con sus fichas en `client/data/*_cartoon.json`. Todas las fichas se leen antes de preparar trozos en otros hilos (`WorldObjectView.prepare`). Para revisarlas, `client/dev/town_review.tscn` monta las ciudades del servidor (`TF_CITY=human,elf`) y saca capturas.
+  - **Jefes (`client/cartoon/bosses/`):** cada jefe tiene su dibujo, una clase que hereda de `BossShape`, y su ficha por `entry` en `client/data/bosses_cartoon.json`. Con `phases`, el dibujo cambia según la fase que manda `SMSG_ENCOUNTER`; si el combate se reinicia, vuelve al primero. Se revisan todos con `client/dev/boss_review.tscn`. Para probarlos jugando está `client/dev/boss_sandbox.tscn`: el mundo de verdad con el servidor simulado, y teclas para cambiar de jefe, de fase, de raza y de clase.
   - **Cámara inclinada (`WorldTilt`, `MouseCamera`):** la cámara aplasta el suelo (zoom vertical 0,8) y lo que está de pie se estira lo mismo para compensarlo. Lo alto se inclina según lo lejos que está del centro (parallax, en el shader). La cámara se asoma hacia el ratón, con un tope. Solo es dibujo: posiciones, colisiones y clics son los de siempre.
-  - **Sombras y luces:** todas las sombras van en un `CanvasGroup` entre el suelo y las unidades, así donde se cruzan no se oscurecen más. `UnitLights` reparte 4 luces entre los hechizos, bastones y fuegos fatuos que más brillan. `SunVeil` da luz cálida arriba a la izquierda y oscurece un poco las esquinas.
+  - **Sombras y luces:** todas las sombras van en un `CanvasGroup` entre el suelo y las unidades, así donde se cruzan no se oscurecen más. `UnitLights` reparte 4 luces entre los hechizos, bastones y fuegos fatuos que más brillan. La lava y el ácido no se apagan de noche: `WorldView` pasa la luz de la hora al shader del suelo (`CartoonGround.set_light`), que la compensa en los terrenos con `glows`. `SunVeil` da luz cálida arriba a la izquierda y oscurece un poco las esquinas.
   - **Andar:** las piernas dependen de los píxeles recorridos, no del tiempo, así los pies siguen al suelo andando, corriendo, nadando o persiguiendo. Lo que avanza cada criatura por ciclo es el `stride` de su ficha.
   - **Pelear y morir:** `UnitAction` dice qué hace la unidad y por dónde va (golpe, hechizo, daño, muerte), y la marioneta calcula la pose; `UnitPoses` traduce los mensajes del servidor. Una unidad sin vida está muerta, aunque no llegue `SMSG_UNIT_DIED` (el servidor solo lo manda para jugadores). Si alguien anda, mandan las piernas y el golpe no se dibuja. Los muertos quedan tumbados y algo más oscuros que los vivos (`EntityView.DEAD_TINT`), con sus colores; igual los jugadores y tu propio cadáver.
   - **Golpe:** quien lo recibe se oscurece un instante, sin cambiar de color: un destello rojo convertía la ropa clara en piel.
@@ -166,8 +170,8 @@ Disposición tipo WoW, con arte propio. La idea es que **los márgenes están vi
 
 | Marco | Dónde | Qué enseña |
 |---|---|---|
-| Jugador | Arriba a la izquierda | Retrato con la cabeza por fuera del marco, nombre, nivel en su sello, salud y recurso. Con menos del 25 % de salud, suda; muerto, gris y con aureola |
-| Objetivo | A su derecha | El jugador, PNJ o criatura seleccionado (clic o `Tab`). De PNJ y criaturas, el retrato es su propio dibujo (`UnitPortrait`); la figura provisional, solo si no tienen arte. Va al revés que el nuestro. Las criaturas hostiles y neutrales dicen cómo lo llevan ("Tranquilo", "Mosqueado", "Se arrepiente de todo", "Criando malvas") |
+| Jugador | Arriba a la izquierda | Su retrato (`PortraitArt`, el de crear personaje), con la cabeza por fuera del marco y los ojos cerrados si ha muerto; nombre, nivel en su sello, salud y recurso. Con menos del 25 % de salud, suda; muerto, gris y con aureola |
+| Objetivo | A su derecha | El jugador, PNJ o criatura seleccionado (clic o `Tab`). De un jugador, su retrato; de PNJ y criaturas, su propio dibujo (`UnitPortrait`); la figura provisional, solo si no tienen arte. Va al revés que el nuestro. Las criaturas hostiles y neutrales dicen cómo lo llevan ("Tranquilo", "Mosqueado", "Se arrepiente de todo", "Criando malvas") |
 | Minimapa | Arriba a la derecha, redondo, con una serpiente marina enroscada | Terreno cercano, unidades a la vista con el color de su nombre (los jugadores, un rombo más grande; el resto, un punto), tu cadáver si eres ánima, y el nombre de la zona en su cartel |
 | Campana (`BellView`) | Bajo el minimapa | **Cuenta atrás a la campana.** Duerme; abre un ojo a los 30 minutos, se despierta a los 5 y grita al sonar |
 | Chat | Abajo a la izquierda | Pestañas General, Facción y Sistema; siempre líneas enteras; `Intro` para escribir; comandos `/f`, `/g`, `/s` |
@@ -195,7 +199,11 @@ Disposición tipo WoW, con arte propio. La idea es que **los márgenes están vi
 | Grupo (`PartyFrames`) | Bajo tu marco | Compañeros; la salud, solo de los que están a la vista (el servidor no manda la de los demás) |
 | Lanzamiento del objetivo (`UnitCastBar`) | Bajo su marco | Hechizo y progreso |
 | Pistas (`Hints`) | Sobre la barra de acciones | Moverse, hablar, atacar y coger botín. Cada una sale cuando hace falta y no vuelve cuando ya se ha hecho. Se apagan en su botón o en Opciones |
-| Ventanas | Teclas o botón "Más…" | Talentos, grupo, amigos, profesiones, logros, comercio, correo y mazmorra. Clic derecho en el marco de un jugador aliado: susurrar, invitar, comerciar, añadir o ignorar |
+| Ventanas | Teclas o botón "Más…" | Talentos, grupo, amigos, hermandad, profesiones, logros, fama, privacidad, comercio, correo y mazmorra. Clic derecho en el marco de un jugador aliado: susurrar, invitar al grupo o a la hermandad, comerciar, añadir o ignorar |
+| Hermandad (`GuildWindow`) | `J` | Fundar, invitar, mensaje del día, miembros y rangos. Solo se ofrece lo que permite el rango. La invitación que llega se contesta en una pregunta |
+| Fama (`FameWindow`) | `H` | Cuatro pestañas: títulos, reputación (y la facción vigilada), clasificaciones y estadísticas |
+| Privacidad y canales (`PrivacyWindow`) | Botón "Más…" | Aparecer desconectado, clasificaciones, crónica y canales de chat. Las casillas enseñan lo que ha guardado el servidor |
+| Facción vigilada (`WatchedFaction`) | Bajo el minimapa | Cuánto falta para el siguiente nivel de reputación |
 
 **Combate (`CombatFx`):** los efectos salen de `client/data/fx.json` (escuela, hechizo o arma → arte de `client/assets/fx`). El número y el impacto de un hechizo que vuela esperan a que llegue. Color del número: rojo lo que recibes, dorado el crítico y, si no, el de su escuela. La cámara solo tiembla con un golpe del 15 % de tu salud o más, y se puede apagar. Al recibir un golpe, el muñeco se aclara un instante (`UnitAction.tint`, también las criaturas): un destello rojo confundía la ropa con la piel.
 
@@ -209,7 +217,7 @@ Nombres sobre los personajes con el color de su relación contigo, tooltips al p
 
 **Abrir una ventana no para el juego:** los iconos se leen del disco en otro hilo (`IconStore`), porque con el disco en frío cada uno tarda unos 12 ms; el mapa grande solo lee y pinta los trozos que caben en su ventana, también en otro hilo; y una ventana cerrada no se rehace con cada mensaje del servidor.
 
-**Teclas por defecto** (todas se pueden cambiar en Opciones): WASD / flechas moverse (clic en el suelo para ir andando) · `Intro` chat · `B` Brecha · `I` bolsas · `C` personaje · `K` profesiones · `M` mapa · `P` habilidades · `L` diario · `N` talentos · `O` amigos · `Y` logros · `G` grupo · `Tab` siguiente objetivo · `Esc` cerrar ventana o menú · `F3` panel de depuración.
+**Teclas por defecto** (todas se pueden cambiar en Opciones): WASD / flechas moverse (clic en el suelo para ir andando) · `Intro` chat · `B` Brecha · `I` bolsas · `C` personaje · `K` profesiones · `M` mapa · `P` habilidades · `L` diario · `N` talentos · `O` amigos · `Y` logros · `G` grupo · `J` hermandad · `H` fama · `Tab` siguiente objetivo · `Esc` cerrar ventana o menú · `F3` panel de depuración.
 
 **Design system:** colores, espaciados y tipografías son **tokens** en `ui/theme/tokens.json`, que se convierten en un `Theme` de Godot. Ningún marco escribe un color a mano. Las formas con tinta (barras, sellos, párpados, carteles) las dibuja `Ink`; los personajes y objetos son SVG de `client/assets/ui/hud/`. Para ver el HUD en los momentos difíciles de alcanzar: `res://dev/hud_review.tscn -- --mock --mute --shots=<carpeta>` (con `windows` al final, solo las ventanas). El tema de la raíz no atraviesa un `CanvasLayer`: `Hud` se lo da a cada marco; las ventanas traen el suyo.
 

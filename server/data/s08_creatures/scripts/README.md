@@ -121,6 +121,8 @@ Para los hechizos normales de una criatura es más cómodo el campo `spells` de 
 | `max_alive` | No invoca más si ya hay tantas vivas de ese grupo |
 | `level` | Por defecto, el de su plantilla |
 
+La criatura lleva `NO_XP` y `NO_LOOT` y no tiene `loot_id` ni monedas: si la pelea se reinicia, se la vuelve a invocar. Lo que tenga que dar va en la tabla del jefe. `tools/content/check.py` lo comprueba.
+
 Aparecen peleando contra alguien al azar, con la salud y el daño ajustados al grupo como el jefe.
 
 ### `shield_until_dead`: escudo mientras vivan

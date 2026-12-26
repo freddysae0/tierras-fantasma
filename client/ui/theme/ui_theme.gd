@@ -12,6 +12,8 @@ const TITLE_FONT_PATH := "res://assets/font/GrenzeGotisch.ttf"
 ## come with a lot of air, for the accents of other scripts.
 const FONT_LOOK := {FONT_PATH: {"weight": 700, "top": -3, "bottom": -2}, TITLE_FONT_PATH: {"weight": 800, "top": -4, "bottom": -2}}
 
+const DIALOG_TITLE := 34  # height of the title of a dialog
+
 static var _tokens := {}
 static var _paper: Theme
 static var _fonts := {}  # path -> Font
@@ -124,6 +126,16 @@ static func paper() -> Theme:
 			_paper.set_color(state, "SpinBox", color("ink"))
 		for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 			_paper.set_stylebox(state, "CheckBox", StyleBoxEmpty.new())
+		_paper.set_color("default_color", "RichTextLabel", color("ink"))
+		_paper.set_stylebox("panel", "AcceptDialog", _inside_a_dialog())
+		_paper.set_constant("title_height", "Window", DIALOG_TITLE)
+		_paper.set_color("title_color", "Window", color("paper_title"))
+		_paper.set_constant("title_outline_size", "Window", 0)
+		for state in ["embedded_border", "embedded_unfocused_border"]:
+			var frame := paper_style()
+			frame.set_expand_margin_all(size("paper_border"))
+			frame.expand_margin_top = DIALOG_TITLE
+			_paper.set_stylebox(state, "Window", frame)
 		for type in ["LineEdit", "TextEdit"]:
 			_paper.set_color("font_color", type, color("ink"))
 			_paper.set_color("caret_color", type, color("ink"))
@@ -140,6 +152,24 @@ static func paper() -> Theme:
 			_paper.set_stylebox(state, "LineEdit", s)
 			_paper.set_stylebox(state, "TextEdit", s)
 	return _paper
+
+
+## The sheet inside a dialog: its outline is the one of its window.
+static func _inside_a_dialog() -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = color("vellum")
+	s.set_content_margin_all(size("paper_padding"))
+	return s
+
+
+## A dialog as a sheet of vellum. It closes with its buttons or with Esc: the
+## cross of the engine does not fit in the frame.
+static func dress_dialog(dialog: AcceptDialog) -> void:
+	dialog.theme = paper()
+	dialog.add_theme_font_override("title_font", title_font())
+	dialog.add_theme_font_size_override("title_font_size", size("font_title"))
+	for state in ["close", "close_pressed"]:
+		dialog.add_theme_icon_override(state, ImageTexture.create_from_image(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8)))
 
 
 ## Windows hide what is under them, so their text can be read.

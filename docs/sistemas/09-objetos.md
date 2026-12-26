@@ -269,6 +269,7 @@ Decisiones tomadas al implementar (detalle en [`odd/tasks/sistema-09-objetos.md`
   1. El servidor comprueba, en este orden: que el objeto está en ese hueco de la mochila o de una bolsa y es del jugador, que tiene efecto, los requisitos, que no está puesto en un comercio y, si se liga al usarlo, la confirmación.
   2. Lanza el hechizo `use_effect_id` (06, "Hechizos de objetos"), que mira si está vivo, el alcance, la espera y el combate. Si dice que no, el objeto no se gasta.
   3. Gasta un uso y quita la unidad de la bolsa, todo en el mismo tic. Así no se puede gastar dos veces.
+  4. El personaje se guarda en ese momento (24). El registro de objetos se escribe un instante antes que las bolsas: si el servidor cae justo entre las dos cosas, al cargar manda el registro y el hueco queda vacío (10). Con lo que se junta, se divide o se entrega es al revés: mandan las bolsas guardadas, y todo lo que hay en ellas vuelve entero y se puede usar.
   - Un `request_id` repetido recibe la respuesta de antes y no gasta nada (los últimos 64 por sesión).
   - Máximo 5 por segundo (`Items.UseRateLimit`); los que pasan se rechazan con `SPELL_FAILED_RATE_LIMITED`.
   - La insignia de peregrino (`use_effect_id` 1) empieza el viaje a la posada (17) y no se gasta. Contesta además con `SMSG_HEARTHSTONE_RESULT`.
