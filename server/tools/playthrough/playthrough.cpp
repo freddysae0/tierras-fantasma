@@ -1264,9 +1264,23 @@ private:
         return best;
     }
 
+    bool guarded_by_the_others(const Position& at) {
+        const auto theirs = static_cast<std::uint8_t>(me().faction == Faction::seal ? Faction::veil : Faction::seal);
+        bool found = false;
+        around(at, 40.0f, [&](Creature& c) {
+            const auto* info = creatures().info(c.entry);
+            found = found || (info && info->template_faction == theirs && hostile(c) && aggressive(c));
+        });
+        return found;
+    }
+
     const std::vector<Position>& positions(std::uint32_t entry) {
         const auto [it, fresh] = positions_.try_emplace(entry);
-        if (fresh) it->second = creatures().spawn_positions(entry);
+        if (fresh) {
+            it->second = creatures().spawn_positions(entry);
+            // A neutral shop among the guards of the other side is no shop for us.
+            std::erase_if(it->second, [&](const Position& at) { return guarded_by_the_others(at); });
+        }
         return it->second;
     }
 
