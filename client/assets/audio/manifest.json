@@ -1,0 +1,6215 @@
+{
+ "notes": "Generado por tools/audio/build.py. No lo edites a mano.",
+ "sounds": {
+  "ambience/cathedral": {
+   "file": "ambience/cathedral.ogg",
+   "kind": "ambience",
+   "seconds": 24.1016,
+   "source": "e33f83f156b2a13c"
+  },
+  "ambience/cave": {
+   "file": "ambience/cave.ogg",
+   "kind": "ambience",
+   "seconds": 24.1016,
+   "source": "e33f83f156b2a13c"
+  },
+  "ambience/city": {
+   "file": "ambience/city.ogg",
+   "kind": "ambience",
+   "seconds": 24.1016,
+   "source": "e33f83f156b2a13c"
+  },
+  "ambience/city_veil": {
+   "file": "ambience/city_veil.ogg",
+   "kind": "ambience",
+   "seconds": 24.1016,
+   "source": "e33f83f156b2a13c"
+  },
+  "ambience/clockwork": {
+   "file": "ambience/clockwork.ogg",
+   "kind": "ambience",
+   "seconds": 24.1016,
+   "source": "27e9b42e16654d63"
+  },
+  "ambience/desert": {
+   "file": "ambience/desert.ogg",
+   "kind": "ambience",
+   "seconds": 24.1016,
+   "source": "e33f83f156b2a13c"
+  },
+  "ambience/field_day": {
+   "file": "ambience/field_day.ogg",
+   "kind": "ambience",
+   "seconds": 24.1016,
+   "source": "e33f83f156b2a13c"
+  },
+  "ambience/forest_day": {
+   "file": "ambience/forest_day.ogg",
+   "kind": "ambience",
+   "seconds": 24.1016,
+   "source": "e33f83f156b2a13c"
+  },
+  "ambience/ghost_world": {
+   "file": "ambience/ghost_world.ogg",
+   "kind": "ambience",
+   "seconds": 24.1016,
+   "source": "e33f83f156b2a13c"
+  },
+  "ambience/marsh": {
+   "file": "ambience/marsh.ogg",
+   "kind": "ambience",
+   "seconds": 24.1016,
+   "source": "e33f83f156b2a13c"
+  },
+  "ambience/night": {
+   "file": "ambience/night.ogg",
+   "kind": "ambience",
+   "seconds": 24.1016,
+   "source": "e33f83f156b2a13c"
+  },
+  "ambience/ossuary": {
+   "file": "ambience/ossuary.ogg",
+   "kind": "ambience",
+   "seconds": 24.1016,
+   "source": "e33f83f156b2a13c"
+  },
+  "ambience/rain": {
+   "file": "ambience/rain.ogg",
+   "kind": "ambience",
+   "seconds": 20.062,
+   "source": "e33f83f156b2a13c"
+  },
+  "ambience/rift": {
+   "file": "ambience/rift.ogg",
+   "kind": "ambience",
+   "seconds": 24.1016,
+   "source": "e33f83f156b2a13c"
+  },
+  "ambience/scriptorium": {
+   "file": "ambience/scriptorium.ogg",
+   "kind": "ambience",
+   "seconds": 24.1016,
+   "source": "e33f83f156b2a13c"
+  },
+  "ambience/sea": {
+   "file": "ambience/sea.ogg",
+   "kind": "ambience",
+   "seconds": 24.1016,
+   "source": "e33f83f156b2a13c"
+  },
+  "ambience/ship": {
+   "file": "ambience/ship.ogg",
+   "kind": "ambience",
+   "seconds": 24.1016,
+   "source": "e33f83f156b2a13c"
+  },
+  "ambience/storm": {
+   "file": "ambience/storm.ogg",
+   "kind": "ambience",
+   "seconds": 20.062,
+   "source": "e33f83f156b2a13c"
+  },
+  "ambience/tavern": {
+   "file": "ambience/tavern.ogg",
+   "kind": "ambience",
+   "seconds": 20.062,
+   "source": "e33f83f156b2a13c"
+  },
+  "ambience/veil_heart": {
+   "file": "ambience/veil_heart.ogg",
+   "kind": "ambience",
+   "seconds": 24.1016,
+   "source": "27e9b42e16654d63"
+  },
+  "ambience/whale": {
+   "file": "ambience/whale.ogg",
+   "kind": "ambience",
+   "seconds": 24.1016,
+   "source": "e33f83f156b2a13c"
+  },
+  "ambience/wind": {
+   "file": "ambience/wind.ogg",
+   "kind": "ambience",
+   "seconds": 24.1016,
+   "source": "e33f83f156b2a13c"
+  },
+  "ambience/wind_cold": {
+   "file": "ambience/wind_cold.ogg",
+   "kind": "ambience",
+   "seconds": 24.1016,
+   "source": "e33f83f156b2a13c"
+  },
+  "music/boss": {
+   "file": "music/boss.ogg",
+   "kind": "music",
+   "seconds": 73.4694,
+   "source": "7e5e33227a0dac64"
+  },
+  "music/city_seal": {
+   "file": "music/city_seal.ogg",
+   "kind": "music",
+   "seconds": 94.0408,
+   "source": "7e5e33227a0dac64"
+  },
+  "music/city_veil": {
+   "file": "music/city_veil.ogg",
+   "kind": "music",
+   "seconds": 87.0748,
+   "source": "7e5e33227a0dac64"
+  },
+  "music/coast": {
+   "file": "music/coast.ogg",
+   "kind": "music",
+   "seconds": 95.6633,
+   "source": "7e5e33227a0dac64"
+  },
+  "music/desert": {
+   "file": "music/desert.ogg",
+   "kind": "music",
+   "seconds": 92.8798,
+   "source": "7e5e33227a0dac64"
+  },
+  "music/dungeon_dance": {
+   "file": "music/dungeon_dance.ogg",
+   "kind": "music",
+   "seconds": 78.3673,
+   "source": "7e5e33227a0dac64"
+  },
+  "music/dungeon_deep": {
+   "file": "music/dungeon_deep.ogg",
+   "kind": "music",
+   "seconds": 103.3163,
+   "source": "7e5e33227a0dac64"
+  },
+  "music/forest": {
+   "file": "music/forest.ogg",
+   "kind": "music",
+   "seconds": 103.3163,
+   "source": "7e5e33227a0dac64"
+  },
+  "music/inn": {
+   "file": "music/inn.ogg",
+   "kind": "music",
+   "seconds": 70.5306,
+   "source": "7e5e33227a0dac64"
+  },
+  "music/marsh": {
+   "file": "music/marsh.ogg",
+   "kind": "music",
+   "seconds": 100.3102,
+   "source": "7e5e33227a0dac64"
+  },
+  "music/menu": {
+   "file": "music/menu.ogg",
+   "kind": "music",
+   "seconds": 114.2596,
+   "source": "7e5e33227a0dac64"
+  },
+  "music/moor": {
+   "file": "music/moor.ogg",
+   "kind": "music",
+   "seconds": 102.0408,
+   "source": "7e5e33227a0dac64"
+  },
+  "music/mountain": {
+   "file": "music/mountain.ogg",
+   "kind": "music",
+   "seconds": 104.4898,
+   "source": "7e5e33227a0dac64"
+  },
+  "music/rift": {
+   "file": "music/rift.ogg",
+   "kind": "music",
+   "seconds": 96.4065,
+   "source": "7e5e33227a0dac64"
+  },
+  "music/victory": {
+   "file": "music/victory.ogg",
+   "kind": "music",
+   "seconds": 68.8776,
+   "source": "7e5e33227a0dac64"
+  },
+  "place/fire": {
+   "file": "place/fire.ogg",
+   "kind": "place",
+   "seconds": 12.0508,
+   "source": "e33f83f156b2a13c"
+  },
+  "place/forge": {
+   "file": "place/forge.ogg",
+   "kind": "place",
+   "seconds": 12.0508,
+   "source": "e33f83f156b2a13c"
+  },
+  "place/river": {
+   "file": "place/river.ogg",
+   "kind": "place",
+   "seconds": 12.0508,
+   "source": "27e9b42e16654d63"
+  },
+  "place/torch": {
+   "file": "place/torch.ogg",
+   "kind": "place",
+   "seconds": 8.0339,
+   "source": "e33f83f156b2a13c"
+  },
+  "place/veil": {
+   "file": "place/veil.ogg",
+   "kind": "place",
+   "seconds": 12.0508,
+   "source": "e33f83f156b2a13c"
+  },
+  "place/water": {
+   "file": "place/water.ogg",
+   "kind": "place",
+   "seconds": 12.0508,
+   "source": "e33f83f156b2a13c"
+  },
+  "place/waterfall": {
+   "file": "place/waterfall.ogg",
+   "kind": "place",
+   "seconds": 12.0508,
+   "source": "e33f83f156b2a13c"
+  },
+  "sfx/achievement_1": {
+   "file": "sfx/achievement_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.838,
+   "source": "f2ddf10d221a3560"
+  },
+  "sfx/arcane_cast_1": {
+   "file": "sfx/arcane_cast_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.63,
+   "source": "221096db1867ada0"
+  },
+  "sfx/arcane_go_1": {
+   "file": "sfx/arcane_go_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "source": "221096db1867ada0"
+  },
+  "sfx/arcane_go_2": {
+   "file": "sfx/arcane_go_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "source": "221096db1867ada0"
+  },
+  "sfx/arcane_hit_1": {
+   "file": "sfx/arcane_hit_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.55,
+   "source": "221096db1867ada0"
+  },
+  "sfx/arcane_hit_2": {
+   "file": "sfx/arcane_hit_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.55,
+   "source": "221096db1867ada0"
+  },
+  "sfx/arcane_hit_3": {
+   "file": "sfx/arcane_hit_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.55,
+   "source": "221096db1867ada0"
+  },
+  "sfx/arrow_hit_1": {
+   "file": "sfx/arrow_hit_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.32,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/arrow_hit_2": {
+   "file": "sfx/arrow_hit_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.32,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/arrow_hit_3": {
+   "file": "sfx/arrow_hit_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.32,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/arrow_miss_1": {
+   "file": "sfx/arrow_miss_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.415,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/arrow_miss_2": {
+   "file": "sfx/arrow_miss_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.415,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/arrow_miss_3": {
+   "file": "sfx/arrow_miss_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.415,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/arrow_shot_1": {
+   "file": "sfx/arrow_shot_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/arrow_shot_2": {
+   "file": "sfx/arrow_shot_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/arrow_shot_3": {
+   "file": "sfx/arrow_shot_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/aura_off_1": {
+   "file": "sfx/aura_off_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.48,
+   "source": "48bd608bb31b1abc"
+  },
+  "sfx/automaton_alert_1": {
+   "file": "sfx/automaton_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.08,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/automaton_alert_2": {
+   "file": "sfx/automaton_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.08,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/automaton_attack_1": {
+   "file": "sfx/automaton_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.4,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/automaton_attack_2": {
+   "file": "sfx/automaton_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.4,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/automaton_attack_3": {
+   "file": "sfx/automaton_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.4,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/automaton_death_1": {
+   "file": "sfx/automaton_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.7201,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/automaton_hurt_1": {
+   "file": "sfx/automaton_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/automaton_hurt_2": {
+   "file": "sfx/automaton_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/automaton_hurt_3": {
+   "file": "sfx/automaton_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/bag_1": {
+   "file": "sfx/bag_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "source": "1527b209fca28837"
+  },
+  "sfx/bag_full_1": {
+   "file": "sfx/bag_full_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "source": "1527b209fca28837"
+  },
+  "sfx/bandage_1": {
+   "file": "sfx/bandage_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.15,
+   "source": "f2ddf10d221a3560"
+  },
+  "sfx/barrel_break_1": {
+   "file": "sfx/barrel_break_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.73,
+   "source": "f872078338a79c22"
+  },
+  "sfx/basilisk_alert_1": {
+   "file": "sfx/basilisk_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.8974,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/basilisk_alert_2": {
+   "file": "sfx/basilisk_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.88,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/basilisk_attack_1": {
+   "file": "sfx/basilisk_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.39,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/basilisk_attack_2": {
+   "file": "sfx/basilisk_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.39,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/basilisk_attack_3": {
+   "file": "sfx/basilisk_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.39,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/basilisk_death_1": {
+   "file": "sfx/basilisk_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.68,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/basilisk_hurt_1": {
+   "file": "sfx/basilisk_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.25,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/basilisk_hurt_2": {
+   "file": "sfx/basilisk_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.25,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/basilisk_hurt_3": {
+   "file": "sfx/basilisk_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.25,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/bat_alert_1": {
+   "file": "sfx/bat_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.7999,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/bat_alert_2": {
+   "file": "sfx/bat_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.8052,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/bat_attack_1": {
+   "file": "sfx/bat_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3691,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/bat_attack_2": {
+   "file": "sfx/bat_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3511,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/bat_attack_3": {
+   "file": "sfx/bat_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3732,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/bat_death_1": {
+   "file": "sfx/bat_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.7316,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/bat_hurt_1": {
+   "file": "sfx/bat_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3034,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/bat_hurt_2": {
+   "file": "sfx/bat_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3054,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/bat_hurt_3": {
+   "file": "sfx/bat_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.2945,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/battle_lost_1": {
+   "file": "sfx/battle_lost_1.ogg",
+   "kind": "sfx",
+   "seconds": 3.0694,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/battle_won_1": {
+   "file": "sfx/battle_won_1.ogg",
+   "kind": "sfx",
+   "seconds": 3.2315,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/bear_alert_1": {
+   "file": "sfx/bear_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.6222,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/bear_alert_2": {
+   "file": "sfx/bear_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.6369,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/bear_attack_1": {
+   "file": "sfx/bear_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.58,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/bear_attack_2": {
+   "file": "sfx/bear_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.58,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/bear_attack_3": {
+   "file": "sfx/bear_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.58,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/bear_death_1": {
+   "file": "sfx/bear_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.63,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/bear_hurt_1": {
+   "file": "sfx/bear_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.63,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/bear_hurt_2": {
+   "file": "sfx/bear_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.63,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/bear_hurt_3": {
+   "file": "sfx/bear_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.63,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/bell_big_1": {
+   "file": "sfx/bell_big_1.ogg",
+   "kind": "sfx",
+   "seconds": 4.3726,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/bell_small_1": {
+   "file": "sfx/bell_small_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.7121,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/block_1": {
+   "file": "sfx/block_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/block_2": {
+   "file": "sfx/block_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/block_3": {
+   "file": "sfx/block_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/boar_alert_1": {
+   "file": "sfx/boar_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.2605,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/boar_alert_2": {
+   "file": "sfx/boar_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.2542,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/boar_attack_1": {
+   "file": "sfx/boar_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.58,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/boar_attack_2": {
+   "file": "sfx/boar_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.58,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/boar_attack_3": {
+   "file": "sfx/boar_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.58,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/boar_death_1": {
+   "file": "sfx/boar_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.4321,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/boar_hurt_1": {
+   "file": "sfx/boar_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.5818,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/boar_hurt_2": {
+   "file": "sfx/boar_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.5508,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/boar_hurt_3": {
+   "file": "sfx/boar_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.5707,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/body_fall_1": {
+   "file": "sfx/body_fall_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.55,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/body_fall_2": {
+   "file": "sfx/body_fall_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.55,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/boss_death_1": {
+   "file": "sfx/boss_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 3.9267,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/boss_enrage_1": {
+   "file": "sfx/boss_enrage_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.8028,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/boss_phase_1": {
+   "file": "sfx/boss_phase_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.3902,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/boss_reset_1": {
+   "file": "sfx/boss_reset_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.6191,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/boss_start_1": {
+   "file": "sfx/boss_start_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.9234,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/breach_join_1": {
+   "file": "sfx/breach_join_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.1776,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/breach_open_1": {
+   "file": "sfx/breach_open_1.ogg",
+   "kind": "sfx",
+   "seconds": 3.444,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/breach_seal_1": {
+   "file": "sfx/breach_seal_1.ogg",
+   "kind": "sfx",
+   "seconds": 3.6405,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/breach_siege_1": {
+   "file": "sfx/breach_siege_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.5435,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/breach_warning_1": {
+   "file": "sfx/breach_warning_1.ogg",
+   "kind": "sfx",
+   "seconds": 3.1172,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/buff_on_1": {
+   "file": "sfx/buff_on_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.82,
+   "source": "48bd608bb31b1abc"
+  },
+  "sfx/canary_1": {
+   "file": "sfx/canary_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.7836,
+   "source": "f872078338a79c22"
+  },
+  "sfx/cast_fail_1": {
+   "file": "sfx/cast_fail_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "source": "221096db1867ada0"
+  },
+  "sfx/cast_interrupt_1": {
+   "file": "sfx/cast_interrupt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.46,
+   "source": "0b148762a9d10b53"
+  },
+  "sfx/char_create_1": {
+   "file": "sfx/char_create_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.09,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/char_select_1": {
+   "file": "sfx/char_select_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/chest_close_1": {
+   "file": "sfx/chest_close_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.41,
+   "source": "f872078338a79c22"
+  },
+  "sfx/chest_open_1": {
+   "file": "sfx/chest_open_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.96,
+   "source": "f872078338a79c22"
+  },
+  "sfx/chronicle_1": {
+   "file": "sfx/chronicle_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.5617,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/cicada_1": {
+   "file": "sfx/cicada_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.5241,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/cicada_2": {
+   "file": "sfx/cicada_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.5205,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/city_forget_1": {
+   "file": "sfx/city_forget_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.8291,
+   "source": "b281cf059c8337ea"
+  },
+  "sfx/city_plate_1": {
+   "file": "sfx/city_plate_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.64,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/city_sermon_1": {
+   "file": "sfx/city_sermon_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.7217,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/clock_egg_1": {
+   "file": "sfx/clock_egg_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.61,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/clock_rewind_1": {
+   "file": "sfx/clock_rewind_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.78,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/clock_rooster_1": {
+   "file": "sfx/clock_rooster_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.6441,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/clock_strike_1": {
+   "file": "sfx/clock_strike_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.8025,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/clock_tick_1": {
+   "file": "sfx/clock_tick_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3259,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/clock_tick_2": {
+   "file": "sfx/clock_tick_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3307,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/combat_enter_1": {
+   "file": "sfx/combat_enter_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.83,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/combat_leave_1": {
+   "file": "sfx/combat_leave_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.8964,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/countdown_go_1": {
+   "file": "sfx/countdown_go_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.73,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/countdown_tick_1": {
+   "file": "sfx/countdown_tick_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/crab_alert_1": {
+   "file": "sfx/crab_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.7929,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/crab_alert_2": {
+   "file": "sfx/crab_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.7466,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/crab_attack_1": {
+   "file": "sfx/crab_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.2854,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/crab_attack_2": {
+   "file": "sfx/crab_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.2602,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/crab_attack_3": {
+   "file": "sfx/crab_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3007,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/crab_death_1": {
+   "file": "sfx/crab_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.9927,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/crab_hurt_1": {
+   "file": "sfx/crab_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3437,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/crab_hurt_2": {
+   "file": "sfx/crab_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3498,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/crab_hurt_3": {
+   "file": "sfx/crab_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3106,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/craft_1": {
+   "file": "sfx/craft_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.9,
+   "source": "f872078338a79c22"
+  },
+  "sfx/craft_alchemy_1": {
+   "file": "sfx/craft_alchemy_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.36,
+   "source": "f872078338a79c22"
+  },
+  "sfx/craft_cook_1": {
+   "file": "sfx/craft_cook_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.45,
+   "source": "f872078338a79c22"
+  },
+  "sfx/craft_done_1": {
+   "file": "sfx/craft_done_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.1,
+   "source": "127bacbcc4e8c4a1"
+  },
+  "sfx/craft_engineer_1": {
+   "file": "sfx/craft_engineer_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.08,
+   "source": "f872078338a79c22"
+  },
+  "sfx/craft_fail_1": {
+   "file": "sfx/craft_fail_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.688,
+   "source": "f872078338a79c22"
+  },
+  "sfx/craft_jewel_1": {
+   "file": "sfx/craft_jewel_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.05,
+   "source": "f872078338a79c22"
+  },
+  "sfx/craft_leather_1": {
+   "file": "sfx/craft_leather_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.06,
+   "source": "f872078338a79c22"
+  },
+  "sfx/craft_quench_1": {
+   "file": "sfx/craft_quench_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.44,
+   "source": "f872078338a79c22"
+  },
+  "sfx/craft_scribe_1": {
+   "file": "sfx/craft_scribe_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.21,
+   "source": "f872078338a79c22"
+  },
+  "sfx/craft_skill_up_1": {
+   "file": "sfx/craft_skill_up_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.19,
+   "source": "ee59ff06a1de5e7d"
+  },
+  "sfx/craft_smith_1": {
+   "file": "sfx/craft_smith_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.1685,
+   "source": "f872078338a79c22"
+  },
+  "sfx/craft_tailor_1": {
+   "file": "sfx/craft_tailor_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.95,
+   "source": "f872078338a79c22"
+  },
+  "sfx/crossbow_shot_1": {
+   "file": "sfx/crossbow_shot_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/crossbow_shot_2": {
+   "file": "sfx/crossbow_shot_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/crow_alert_1": {
+   "file": "sfx/crow_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.0102,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/crow_alert_2": {
+   "file": "sfx/crow_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.0713,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/crow_attack_1": {
+   "file": "sfx/crow_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3797,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/crow_attack_2": {
+   "file": "sfx/crow_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3966,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/crow_attack_3": {
+   "file": "sfx/crow_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3919,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/crow_death_1": {
+   "file": "sfx/crow_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.9108,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/crow_hurt_1": {
+   "file": "sfx/crow_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3335,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/crow_hurt_2": {
+   "file": "sfx/crow_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3312,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/crow_hurt_3": {
+   "file": "sfx/crow_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3474,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/crowd_cheer_1": {
+   "file": "sfx/crowd_cheer_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.1142,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/crowd_gasp_1": {
+   "file": "sfx/crowd_gasp_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.939,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/cultist_alert_1": {
+   "file": "sfx/cultist_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.8824,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/cultist_alert_2": {
+   "file": "sfx/cultist_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.8967,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/cultist_attack_1": {
+   "file": "sfx/cultist_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.2887,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/cultist_attack_2": {
+   "file": "sfx/cultist_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3031,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/cultist_attack_3": {
+   "file": "sfx/cultist_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.2845,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/cultist_death_1": {
+   "file": "sfx/cultist_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.3455,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/cultist_hurt_1": {
+   "file": "sfx/cultist_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.2904,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/cultist_hurt_2": {
+   "file": "sfx/cultist_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.2945,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/cultist_hurt_3": {
+   "file": "sfx/cultist_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.2845,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/dance_petard_1": {
+   "file": "sfx/dance_petard_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.8975,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/dance_rebec_1": {
+   "file": "sfx/dance_rebec_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.0914,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/dance_scythe_1": {
+   "file": "sfx/dance_scythe_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.3707,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/dance_step_1": {
+   "file": "sfx/dance_step_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/dance_step_2": {
+   "file": "sfx/dance_step_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/dance_step_3": {
+   "file": "sfx/dance_step_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/dance_tarasca_1": {
+   "file": "sfx/dance_tarasca_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.437,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/danger_1": {
+   "file": "sfx/danger_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.61,
+   "source": "b281cf059c8337ea"
+  },
+  "sfx/danger_hit_1": {
+   "file": "sfx/danger_hit_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.8,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/danger_safe_1": {
+   "file": "sfx/danger_safe_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.33,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/day_break_1": {
+   "file": "sfx/day_break_1.ogg",
+   "kind": "sfx",
+   "seconds": 3.144,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/debuff_on_1": {
+   "file": "sfx/debuff_on_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.88,
+   "source": "48bd608bb31b1abc"
+  },
+  "sfx/deer_alert_1": {
+   "file": "sfx/deer_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.5502,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/deer_alert_2": {
+   "file": "sfx/deer_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.4377,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/deer_attack_1": {
+   "file": "sfx/deer_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.4139,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/deer_attack_2": {
+   "file": "sfx/deer_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.4298,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/deer_attack_3": {
+   "file": "sfx/deer_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.4239,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/deer_death_1": {
+   "file": "sfx/deer_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.2821,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/deer_hurt_1": {
+   "file": "sfx/deer_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.5171,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/deer_hurt_2": {
+   "file": "sfx/deer_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.5093,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/deer_hurt_3": {
+   "file": "sfx/deer_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.5083,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/dodge_1": {
+   "file": "sfx/dodge_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/dodge_2": {
+   "file": "sfx/dodge_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/dog_alert_1": {
+   "file": "sfx/dog_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.5336,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/dog_alert_2": {
+   "file": "sfx/dog_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.5099,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/dog_attack_1": {
+   "file": "sfx/dog_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.58,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/dog_attack_2": {
+   "file": "sfx/dog_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.58,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/dog_attack_3": {
+   "file": "sfx/dog_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.58,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/dog_death_1": {
+   "file": "sfx/dog_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.4261,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/dog_hurt_1": {
+   "file": "sfx/dog_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.63,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/dog_hurt_2": {
+   "file": "sfx/dog_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.63,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/dog_hurt_3": {
+   "file": "sfx/dog_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.63,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/door_close_1": {
+   "file": "sfx/door_close_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.6485,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/door_heavy_1": {
+   "file": "sfx/door_heavy_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.4437,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/door_locked_1": {
+   "file": "sfx/door_locked_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3564,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/door_open_1": {
+   "file": "sfx/door_open_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.7809,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/door_seal_1": {
+   "file": "sfx/door_seal_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.4352,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/dot_bleed_1": {
+   "file": "sfx/dot_bleed_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "source": "221096db1867ada0"
+  },
+  "sfx/dot_bleed_2": {
+   "file": "sfx/dot_bleed_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "source": "221096db1867ada0"
+  },
+  "sfx/dot_bleed_3": {
+   "file": "sfx/dot_bleed_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "source": "221096db1867ada0"
+  },
+  "sfx/dot_burn_1": {
+   "file": "sfx/dot_burn_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "source": "221096db1867ada0"
+  },
+  "sfx/dot_burn_2": {
+   "file": "sfx/dot_burn_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "source": "221096db1867ada0"
+  },
+  "sfx/dot_burn_3": {
+   "file": "sfx/dot_burn_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "source": "221096db1867ada0"
+  },
+  "sfx/dot_poison_1": {
+   "file": "sfx/dot_poison_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.33,
+   "source": "221096db1867ada0"
+  },
+  "sfx/dot_poison_2": {
+   "file": "sfx/dot_poison_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.33,
+   "source": "221096db1867ada0"
+  },
+  "sfx/dot_poison_3": {
+   "file": "sfx/dot_poison_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.33,
+   "source": "221096db1867ada0"
+  },
+  "sfx/draugr_alert_1": {
+   "file": "sfx/draugr_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.041,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/draugr_alert_2": {
+   "file": "sfx/draugr_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.0163,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/draugr_attack_1": {
+   "file": "sfx/draugr_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.4573,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/draugr_attack_2": {
+   "file": "sfx/draugr_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.4381,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/draugr_attack_3": {
+   "file": "sfx/draugr_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.4602,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/draugr_death_1": {
+   "file": "sfx/draugr_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.61,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/draugr_hurt_1": {
+   "file": "sfx/draugr_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/draugr_hurt_2": {
+   "file": "sfx/draugr_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/draugr_hurt_3": {
+   "file": "sfx/draugr_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/drink_1": {
+   "file": "sfx/drink_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.99,
+   "source": "939940a519ca7666"
+  },
+  "sfx/drink_potion_1": {
+   "file": "sfx/drink_potion_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.09,
+   "source": "f2ddf10d221a3560"
+  },
+  "sfx/druid_bear_1": {
+   "file": "sfx/druid_bear_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.2,
+   "source": "fd17841067830821"
+  },
+  "sfx/druid_bloom_1": {
+   "file": "sfx/druid_bloom_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.23,
+   "source": "89ffabf7dee1b4e0"
+  },
+  "sfx/druid_cyclone_1": {
+   "file": "sfx/druid_cyclone_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.43,
+   "source": "fd17841067830821"
+  },
+  "sfx/druid_moon_1": {
+   "file": "sfx/druid_moon_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.3541,
+   "source": "fd17841067830821"
+  },
+  "sfx/druid_roots_1": {
+   "file": "sfx/druid_roots_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.93,
+   "source": "fd17841067830821"
+  },
+  "sfx/druid_thorn_1": {
+   "file": "sfx/druid_thorn_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "source": "fd17841067830821"
+  },
+  "sfx/druid_wasps_1": {
+   "file": "sfx/druid_wasps_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.33,
+   "source": "fd17841067830821"
+  },
+  "sfx/duel_win_1": {
+   "file": "sfx/duel_win_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.3569,
+   "source": "82bbaeb14ffb36a1"
+  },
+  "sfx/dungeon_enter_1": {
+   "file": "sfx/dungeon_enter_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.4019,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/dungeon_exit_1": {
+   "file": "sfx/dungeon_exit_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.63,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/dwarf_f_attack_1": {
+   "file": "sfx/dwarf_f_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3319,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/dwarf_f_attack_2": {
+   "file": "sfx/dwarf_f_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3069,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/dwarf_f_attack_3": {
+   "file": "sfx/dwarf_f_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3168,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/dwarf_f_death_1": {
+   "file": "sfx/dwarf_f_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.9788,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/dwarf_f_hurt_1": {
+   "file": "sfx/dwarf_f_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.2518,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/dwarf_f_hurt_2": {
+   "file": "sfx/dwarf_f_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.2351,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/dwarf_f_hurt_3": {
+   "file": "sfx/dwarf_f_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.2413,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/dwarf_f_laugh_1": {
+   "file": "sfx/dwarf_f_laugh_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.8851,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/dwarf_f_laugh_2": {
+   "file": "sfx/dwarf_f_laugh_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.88,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/dwarf_m_attack_1": {
+   "file": "sfx/dwarf_m_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3058,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/dwarf_m_attack_2": {
+   "file": "sfx/dwarf_m_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.2799,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/dwarf_m_attack_3": {
+   "file": "sfx/dwarf_m_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.2904,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/dwarf_m_death_1": {
+   "file": "sfx/dwarf_m_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.8992,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/dwarf_m_hurt_1": {
+   "file": "sfx/dwarf_m_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.2576,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/dwarf_m_hurt_2": {
+   "file": "sfx/dwarf_m_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.2475,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/dwarf_m_hurt_3": {
+   "file": "sfx/dwarf_m_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.2557,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/dwarf_m_laugh_1": {
+   "file": "sfx/dwarf_m_laugh_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.0816,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/dwarf_m_laugh_2": {
+   "file": "sfx/dwarf_m_laugh_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.0061,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/eat_1": {
+   "file": "sfx/eat_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.94,
+   "source": "f2ddf10d221a3560"
+  },
+  "sfx/elf_f_attack_1": {
+   "file": "sfx/elf_f_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3249,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/elf_f_attack_2": {
+   "file": "sfx/elf_f_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3164,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/elf_f_attack_3": {
+   "file": "sfx/elf_f_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3274,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/elf_f_death_1": {
+   "file": "sfx/elf_f_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.9296,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/elf_f_hurt_1": {
+   "file": "sfx/elf_f_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3446,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/elf_f_hurt_2": {
+   "file": "sfx/elf_f_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3457,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/elf_f_hurt_3": {
+   "file": "sfx/elf_f_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3317,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/elf_f_laugh_1": {
+   "file": "sfx/elf_f_laugh_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.7159,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/elf_f_laugh_2": {
+   "file": "sfx/elf_f_laugh_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.6993,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/elf_m_attack_1": {
+   "file": "sfx/elf_m_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3241,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/elf_m_attack_2": {
+   "file": "sfx/elf_m_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3159,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/elf_m_attack_3": {
+   "file": "sfx/elf_m_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3295,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/elf_m_death_1": {
+   "file": "sfx/elf_m_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.9238,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/elf_m_hurt_1": {
+   "file": "sfx/elf_m_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.2722,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/elf_m_hurt_2": {
+   "file": "sfx/elf_m_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.2822,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/elf_m_hurt_3": {
+   "file": "sfx/elf_m_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.2837,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/elf_m_laugh_1": {
+   "file": "sfx/elf_m_laugh_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.6212,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/elf_m_laugh_2": {
+   "file": "sfx/elf_m_laugh_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.5711,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/enter_world_1": {
+   "file": "sfx/enter_world_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.9115,
+   "source": "c4c4c5b6cb3c400c"
+  },
+  "sfx/equip_cloth_1": {
+   "file": "sfx/equip_cloth_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "source": "f2ddf10d221a3560"
+  },
+  "sfx/equip_jewel_1": {
+   "file": "sfx/equip_jewel_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.43,
+   "source": "939940a519ca7666"
+  },
+  "sfx/equip_leather_1": {
+   "file": "sfx/equip_leather_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.34,
+   "source": "f2ddf10d221a3560"
+  },
+  "sfx/equip_mail_1": {
+   "file": "sfx/equip_mail_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.481,
+   "source": "939940a519ca7666"
+  },
+  "sfx/equip_plate_1": {
+   "file": "sfx/equip_plate_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "source": "9f469f40d55966a9"
+  },
+  "sfx/equip_weapon_1": {
+   "file": "sfx/equip_weapon_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "source": "939940a519ca7666"
+  },
+  "sfx/faction_seal_1": {
+   "file": "sfx/faction_seal_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.03,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/faction_veil_1": {
+   "file": "sfx/faction_veil_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.65,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/fear_1": {
+   "file": "sfx/fear_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.12,
+   "source": "221096db1867ada0"
+  },
+  "sfx/fire_cast_1": {
+   "file": "sfx/fire_cast_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.63,
+   "source": "221096db1867ada0"
+  },
+  "sfx/fire_go_1": {
+   "file": "sfx/fire_go_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.58,
+   "source": "221096db1867ada0"
+  },
+  "sfx/fire_go_2": {
+   "file": "sfx/fire_go_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.58,
+   "source": "221096db1867ada0"
+  },
+  "sfx/fire_hit_1": {
+   "file": "sfx/fire_hit_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.85,
+   "source": "221096db1867ada0"
+  },
+  "sfx/fire_hit_2": {
+   "file": "sfx/fire_hit_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.85,
+   "source": "221096db1867ada0"
+  },
+  "sfx/fire_hit_3": {
+   "file": "sfx/fire_hit_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.85,
+   "source": "221096db1867ada0"
+  },
+  "sfx/fish_bite_1": {
+   "file": "sfx/fish_bite_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.4531,
+   "source": "ee59ff06a1de5e7d"
+  },
+  "sfx/fish_cast_1": {
+   "file": "sfx/fish_cast_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.89,
+   "source": "f872078338a79c22"
+  },
+  "sfx/fish_catch_1": {
+   "file": "sfx/fish_catch_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.87,
+   "source": "ee59ff06a1de5e7d"
+  },
+  "sfx/fox_alert_1": {
+   "file": "sfx/fox_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.7736,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/fox_alert_2": {
+   "file": "sfx/fox_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.7923,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/fox_attack_1": {
+   "file": "sfx/fox_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3386,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/fox_attack_2": {
+   "file": "sfx/fox_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3517,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/fox_attack_3": {
+   "file": "sfx/fox_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3485,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/fox_death_1": {
+   "file": "sfx/fox_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.7835,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/fox_hurt_1": {
+   "file": "sfx/fox_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3375,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/fox_hurt_2": {
+   "file": "sfx/fox_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3166,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/fox_hurt_3": {
+   "file": "sfx/fox_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3237,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/frog_1": {
+   "file": "sfx/frog_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.7279,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/frog_2": {
+   "file": "sfx/frog_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.7636,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/frog_3": {
+   "file": "sfx/frog_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.7426,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/frost_cast_1": {
+   "file": "sfx/frost_cast_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.63,
+   "source": "221096db1867ada0"
+  },
+  "sfx/frost_go_1": {
+   "file": "sfx/frost_go_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "source": "221096db1867ada0"
+  },
+  "sfx/frost_go_2": {
+   "file": "sfx/frost_go_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "source": "221096db1867ada0"
+  },
+  "sfx/frost_hit_1": {
+   "file": "sfx/frost_hit_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.53,
+   "source": "221096db1867ada0"
+  },
+  "sfx/frost_hit_2": {
+   "file": "sfx/frost_hit_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.53,
+   "source": "221096db1867ada0"
+  },
+  "sfx/frost_hit_3": {
+   "file": "sfx/frost_hit_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.53,
+   "source": "221096db1867ada0"
+  },
+  "sfx/gallop_1": {
+   "file": "sfx/gallop_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.7456,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/gather_empty_1": {
+   "file": "sfx/gather_empty_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.58,
+   "source": "f872078338a79c22"
+  },
+  "sfx/gather_herb_1": {
+   "file": "sfx/gather_herb_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.41,
+   "source": "f872078338a79c22"
+  },
+  "sfx/gather_herb_2": {
+   "file": "sfx/gather_herb_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.41,
+   "source": "f872078338a79c22"
+  },
+  "sfx/gather_ore_1": {
+   "file": "sfx/gather_ore_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.1069,
+   "source": "f872078338a79c22"
+  },
+  "sfx/gather_ore_2": {
+   "file": "sfx/gather_ore_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.1364,
+   "source": "f872078338a79c22"
+  },
+  "sfx/gather_ore_done_1": {
+   "file": "sfx/gather_ore_done_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.5052,
+   "source": "f872078338a79c22"
+  },
+  "sfx/gather_skin_1": {
+   "file": "sfx/gather_skin_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.77,
+   "source": "ee59ff06a1de5e7d"
+  },
+  "sfx/giant_alert_1": {
+   "file": "sfx/giant_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.33,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/giant_alert_2": {
+   "file": "sfx/giant_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.33,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/giant_attack_1": {
+   "file": "sfx/giant_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.55,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/giant_attack_2": {
+   "file": "sfx/giant_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.55,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/giant_attack_3": {
+   "file": "sfx/giant_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.55,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/giant_death_1": {
+   "file": "sfx/giant_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.38,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/giant_hurt_1": {
+   "file": "sfx/giant_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3203,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/giant_hurt_2": {
+   "file": "sfx/giant_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3226,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/giant_hurt_3": {
+   "file": "sfx/giant_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3247,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/gnome_f_attack_1": {
+   "file": "sfx/gnome_f_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.1999,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/gnome_f_attack_2": {
+   "file": "sfx/gnome_f_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.1993,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/gnome_f_attack_3": {
+   "file": "sfx/gnome_f_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.184,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/gnome_f_death_1": {
+   "file": "sfx/gnome_f_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.889,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/gnome_f_hurt_1": {
+   "file": "sfx/gnome_f_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.2925,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/gnome_f_hurt_2": {
+   "file": "sfx/gnome_f_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.2727,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/gnome_f_hurt_3": {
+   "file": "sfx/gnome_f_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.2939,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/gnome_f_laugh_1": {
+   "file": "sfx/gnome_f_laugh_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.6864,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/gnome_f_laugh_2": {
+   "file": "sfx/gnome_f_laugh_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.7134,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/gnome_m_attack_1": {
+   "file": "sfx/gnome_m_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3276,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/gnome_m_attack_2": {
+   "file": "sfx/gnome_m_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3153,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/gnome_m_attack_3": {
+   "file": "sfx/gnome_m_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.312,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/gnome_m_death_1": {
+   "file": "sfx/gnome_m_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.9201,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/gnome_m_hurt_1": {
+   "file": "sfx/gnome_m_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.2059,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/gnome_m_hurt_2": {
+   "file": "sfx/gnome_m_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.2059,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/gnome_m_hurt_3": {
+   "file": "sfx/gnome_m_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.1981,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/gnome_m_laugh_1": {
+   "file": "sfx/gnome_m_laugh_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.81,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/gnome_m_laugh_2": {
+   "file": "sfx/gnome_m_laugh_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.8368,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/goat_alert_1": {
+   "file": "sfx/goat_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.8385,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/goat_alert_2": {
+   "file": "sfx/goat_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.8805,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/goat_attack_1": {
+   "file": "sfx/goat_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.4303,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/goat_attack_2": {
+   "file": "sfx/goat_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.4298,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/goat_attack_3": {
+   "file": "sfx/goat_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.4427,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/goat_death_1": {
+   "file": "sfx/goat_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.9303,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/goat_hurt_1": {
+   "file": "sfx/goat_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.4368,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/goat_hurt_2": {
+   "file": "sfx/goat_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.4525,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/goat_hurt_3": {
+   "file": "sfx/goat_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.4617,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/goblin_f_attack_1": {
+   "file": "sfx/goblin_f_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3375,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/goblin_f_attack_2": {
+   "file": "sfx/goblin_f_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3437,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/goblin_f_attack_3": {
+   "file": "sfx/goblin_f_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3134,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/goblin_f_death_1": {
+   "file": "sfx/goblin_f_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.8966,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/goblin_f_hurt_1": {
+   "file": "sfx/goblin_f_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3052,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/goblin_f_hurt_2": {
+   "file": "sfx/goblin_f_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3074,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/goblin_f_hurt_3": {
+   "file": "sfx/goblin_f_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3127,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/goblin_f_laugh_1": {
+   "file": "sfx/goblin_f_laugh_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.78,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/goblin_f_laugh_2": {
+   "file": "sfx/goblin_f_laugh_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.7377,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/goblin_m_attack_1": {
+   "file": "sfx/goblin_m_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.2271,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/goblin_m_attack_2": {
+   "file": "sfx/goblin_m_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.2196,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/goblin_m_attack_3": {
+   "file": "sfx/goblin_m_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.2081,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/goblin_m_death_1": {
+   "file": "sfx/goblin_m_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.9361,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/goblin_m_hurt_1": {
+   "file": "sfx/goblin_m_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3071,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/goblin_m_hurt_2": {
+   "file": "sfx/goblin_m_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3071,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/goblin_m_hurt_3": {
+   "file": "sfx/goblin_m_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3171,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/goblin_m_laugh_1": {
+   "file": "sfx/goblin_m_laugh_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.8175,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/goblin_m_laugh_2": {
+   "file": "sfx/goblin_m_laugh_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.8205,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/gravestone_1": {
+   "file": "sfx/gravestone_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.7,
+   "source": "f872078338a79c22"
+  },
+  "sfx/group_invite_1": {
+   "file": "sfx/group_invite_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.13,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/group_join_1": {
+   "file": "sfx/group_join_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.83,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/group_leave_1": {
+   "file": "sfx/group_leave_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.83,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/gull_1": {
+   "file": "sfx/gull_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.2841,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/gull_2": {
+   "file": "sfx/gull_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.3656,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/gull_3": {
+   "file": "sfx/gull_3.ogg",
+   "kind": "sfx",
+   "seconds": 1.2853,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/gust_1": {
+   "file": "sfx/gust_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.03,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/gust_2": {
+   "file": "sfx/gust_2.ogg",
+   "kind": "sfx",
+   "seconds": 2.03,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/hare_alert_1": {
+   "file": "sfx/hare_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.7116,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/hare_alert_2": {
+   "file": "sfx/hare_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.7094,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/hare_attack_1": {
+   "file": "sfx/hare_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3714,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/hare_attack_2": {
+   "file": "sfx/hare_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3368,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/hare_attack_3": {
+   "file": "sfx/hare_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3117,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/hare_death_1": {
+   "file": "sfx/hare_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.6373,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/hare_hurt_1": {
+   "file": "sfx/hare_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3343,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/hare_hurt_2": {
+   "file": "sfx/hare_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3249,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/hare_hurt_3": {
+   "file": "sfx/hare_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3286,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/heal_1": {
+   "file": "sfx/heal_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.9434,
+   "source": "221096db1867ada0"
+  },
+  "sfx/heal_2": {
+   "file": "sfx/heal_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.9503,
+   "source": "221096db1867ada0"
+  },
+  "sfx/heal_big_1": {
+   "file": "sfx/heal_big_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.9939,
+   "source": "221096db1867ada0"
+  },
+  "sfx/heal_tick_1": {
+   "file": "sfx/heal_tick_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "source": "48bd608bb31b1abc"
+  },
+  "sfx/heal_tick_2": {
+   "file": "sfx/heal_tick_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "source": "48bd608bb31b1abc"
+  },
+  "sfx/heal_tick_3": {
+   "file": "sfx/heal_tick_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "source": "48bd608bb31b1abc"
+  },
+  "sfx/heart_close_1": {
+   "file": "sfx/heart_close_1.ogg",
+   "kind": "sfx",
+   "seconds": 4.8113,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/heart_names_1": {
+   "file": "sfx/heart_names_1.ogg",
+   "kind": "sfx",
+   "seconds": 3.0724,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/heart_open_1": {
+   "file": "sfx/heart_open_1.ogg",
+   "kind": "sfx",
+   "seconds": 5.2972,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/heart_scratch_1": {
+   "file": "sfx/heart_scratch_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.1678,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/heart_tear_1": {
+   "file": "sfx/heart_tear_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.8024,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/hearth_cast_1": {
+   "file": "sfx/hearth_cast_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.53,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/highwayman_alert_1": {
+   "file": "sfx/highwayman_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.5051,
+   "source": "4eea2578fe3bc8c7"
+  },
+  "sfx/highwayman_alert_2": {
+   "file": "sfx/highwayman_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.5121,
+   "source": "4eea2578fe3bc8c7"
+  },
+  "sfx/highwayman_attack_1": {
+   "file": "sfx/highwayman_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3543,
+   "source": "4eea2578fe3bc8c7"
+  },
+  "sfx/highwayman_attack_2": {
+   "file": "sfx/highwayman_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3618,
+   "source": "4eea2578fe3bc8c7"
+  },
+  "sfx/highwayman_attack_3": {
+   "file": "sfx/highwayman_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3463,
+   "source": "4eea2578fe3bc8c7"
+  },
+  "sfx/highwayman_death_1": {
+   "file": "sfx/highwayman_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.11,
+   "source": "4eea2578fe3bc8c7"
+  },
+  "sfx/highwayman_hurt_1": {
+   "file": "sfx/highwayman_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3541,
+   "source": "4eea2578fe3bc8c7"
+  },
+  "sfx/highwayman_hurt_2": {
+   "file": "sfx/highwayman_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3457,
+   "source": "4eea2578fe3bc8c7"
+  },
+  "sfx/highwayman_hurt_3": {
+   "file": "sfx/highwayman_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3571,
+   "source": "4eea2578fe3bc8c7"
+  },
+  "sfx/hit_armor_1": {
+   "file": "sfx/hit_armor_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "source": "82bbaeb14ffb36a1"
+  },
+  "sfx/hit_armor_2": {
+   "file": "sfx/hit_armor_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "source": "82bbaeb14ffb36a1"
+  },
+  "sfx/hit_armor_3": {
+   "file": "sfx/hit_armor_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "source": "82bbaeb14ffb36a1"
+  },
+  "sfx/hit_armor_4": {
+   "file": "sfx/hit_armor_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "source": "82bbaeb14ffb36a1"
+  },
+  "sfx/hit_blunt_1": {
+   "file": "sfx/hit_blunt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_blunt_2": {
+   "file": "sfx/hit_blunt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_blunt_3": {
+   "file": "sfx/hit_blunt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_blunt_4": {
+   "file": "sfx/hit_blunt_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_bone_1": {
+   "file": "sfx/hit_bone_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.18,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_bone_2": {
+   "file": "sfx/hit_bone_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.18,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_bone_3": {
+   "file": "sfx/hit_bone_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.18,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_bone_4": {
+   "file": "sfx/hit_bone_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.18,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_claw_1": {
+   "file": "sfx/hit_claw_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_claw_2": {
+   "file": "sfx/hit_claw_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_claw_3": {
+   "file": "sfx/hit_claw_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_claw_4": {
+   "file": "sfx/hit_claw_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_crit_1": {
+   "file": "sfx/hit_crit_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.63,
+   "source": "82bbaeb14ffb36a1"
+  },
+  "sfx/hit_crit_2": {
+   "file": "sfx/hit_crit_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.63,
+   "source": "82bbaeb14ffb36a1"
+  },
+  "sfx/hit_crit_3": {
+   "file": "sfx/hit_crit_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.63,
+   "source": "82bbaeb14ffb36a1"
+  },
+  "sfx/hit_fist_1": {
+   "file": "sfx/hit_fist_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.192,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_fist_2": {
+   "file": "sfx/hit_fist_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.192,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_fist_3": {
+   "file": "sfx/hit_fist_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.192,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_fist_4": {
+   "file": "sfx/hit_fist_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.192,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_flesh_1": {
+   "file": "sfx/hit_flesh_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_flesh_2": {
+   "file": "sfx/hit_flesh_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_flesh_3": {
+   "file": "sfx/hit_flesh_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_flesh_4": {
+   "file": "sfx/hit_flesh_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.22,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_ghost_1": {
+   "file": "sfx/hit_ghost_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.48,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_ghost_2": {
+   "file": "sfx/hit_ghost_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.48,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_ghost_3": {
+   "file": "sfx/hit_ghost_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.48,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_slash_1": {
+   "file": "sfx/hit_slash_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_slash_2": {
+   "file": "sfx/hit_slash_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_slash_3": {
+   "file": "sfx/hit_slash_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_slash_4": {
+   "file": "sfx/hit_slash_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_stab_1": {
+   "file": "sfx/hit_stab_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.2,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_stab_2": {
+   "file": "sfx/hit_stab_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.2,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_stab_3": {
+   "file": "sfx/hit_stab_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.2,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_stab_4": {
+   "file": "sfx/hit_stab_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.2,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_stone_1": {
+   "file": "sfx/hit_stone_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.39,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_stone_2": {
+   "file": "sfx/hit_stone_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.39,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_stone_3": {
+   "file": "sfx/hit_stone_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.39,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_stone_4": {
+   "file": "sfx/hit_stone_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.39,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_wood_1": {
+   "file": "sfx/hit_wood_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.18,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_wood_2": {
+   "file": "sfx/hit_wood_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.18,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_wood_3": {
+   "file": "sfx/hit_wood_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.18,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/hit_wood_4": {
+   "file": "sfx/hit_wood_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.18,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/holy_cast_1": {
+   "file": "sfx/holy_cast_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.63,
+   "source": "221096db1867ada0"
+  },
+  "sfx/holy_go_1": {
+   "file": "sfx/holy_go_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.7081,
+   "source": "221096db1867ada0"
+  },
+  "sfx/holy_go_2": {
+   "file": "sfx/holy_go_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.6995,
+   "source": "221096db1867ada0"
+  },
+  "sfx/holy_hit_1": {
+   "file": "sfx/holy_hit_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.6714,
+   "source": "221096db1867ada0"
+  },
+  "sfx/holy_hit_2": {
+   "file": "sfx/holy_hit_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.6944,
+   "source": "221096db1867ada0"
+  },
+  "sfx/holy_hit_3": {
+   "file": "sfx/holy_hit_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.6195,
+   "source": "221096db1867ada0"
+  },
+  "sfx/hoof_step_1": {
+   "file": "sfx/hoof_step_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.138,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/hoof_step_2": {
+   "file": "sfx/hoof_step_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.138,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/hoof_step_3": {
+   "file": "sfx/hoof_step_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.138,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/hoof_step_4": {
+   "file": "sfx/hoof_step_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.138,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/horror_alert_1": {
+   "file": "sfx/horror_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.18,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/horror_alert_2": {
+   "file": "sfx/horror_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.18,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/horror_attack_1": {
+   "file": "sfx/horror_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.55,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/horror_attack_2": {
+   "file": "sfx/horror_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.55,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/horror_attack_3": {
+   "file": "sfx/horror_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.55,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/horror_death_1": {
+   "file": "sfx/horror_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.967,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/horror_hurt_1": {
+   "file": "sfx/horror_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.33,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/horror_hurt_2": {
+   "file": "sfx/horror_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.33,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/horror_hurt_3": {
+   "file": "sfx/horror_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.33,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/horse_alert_1": {
+   "file": "sfx/horse_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.3687,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/horse_alert_2": {
+   "file": "sfx/horse_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.371,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/horse_attack_1": {
+   "file": "sfx/horse_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.4982,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/horse_attack_2": {
+   "file": "sfx/horse_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.4915,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/horse_attack_3": {
+   "file": "sfx/horse_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.4987,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/horse_death_1": {
+   "file": "sfx/horse_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.3383,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/horse_hurt_1": {
+   "file": "sfx/horse_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.5029,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/horse_hurt_2": {
+   "file": "sfx/horse_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.4726,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/horse_hurt_3": {
+   "file": "sfx/horse_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.5161,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/human_f_attack_1": {
+   "file": "sfx/human_f_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3274,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/human_f_attack_2": {
+   "file": "sfx/human_f_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3292,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/human_f_attack_3": {
+   "file": "sfx/human_f_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3082,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/human_f_death_1": {
+   "file": "sfx/human_f_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.9391,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/human_f_hurt_1": {
+   "file": "sfx/human_f_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.2623,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/human_f_hurt_2": {
+   "file": "sfx/human_f_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.2646,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/human_f_hurt_3": {
+   "file": "sfx/human_f_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.265,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/human_f_laugh_1": {
+   "file": "sfx/human_f_laugh_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.8993,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/human_f_laugh_2": {
+   "file": "sfx/human_f_laugh_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.8895,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/human_m_attack_1": {
+   "file": "sfx/human_m_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3199,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/human_m_attack_2": {
+   "file": "sfx/human_m_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.335,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/human_m_attack_3": {
+   "file": "sfx/human_m_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3256,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/human_m_death_1": {
+   "file": "sfx/human_m_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.9202,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/human_m_hurt_1": {
+   "file": "sfx/human_m_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.2471,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/human_m_hurt_2": {
+   "file": "sfx/human_m_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.2622,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/human_m_hurt_3": {
+   "file": "sfx/human_m_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.2633,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/human_m_laugh_1": {
+   "file": "sfx/human_m_laugh_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.7926,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/human_m_laugh_2": {
+   "file": "sfx/human_m_laugh_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.7877,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/hunter_aim_1": {
+   "file": "sfx/hunter_aim_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.88,
+   "source": "415272e643ada87d"
+  },
+  "sfx/hunter_feign_1": {
+   "file": "sfx/hunter_feign_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.61,
+   "source": "415272e643ada87d"
+  },
+  "sfx/hunter_mark_1": {
+   "file": "sfx/hunter_mark_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.83,
+   "source": "415272e643ada87d"
+  },
+  "sfx/hunter_net_1": {
+   "file": "sfx/hunter_net_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.6776,
+   "source": "a5cac7c089197e2d"
+  },
+  "sfx/hunter_shot_1": {
+   "file": "sfx/hunter_shot_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.605,
+   "source": "415272e643ada87d"
+  },
+  "sfx/hunter_trap_1": {
+   "file": "sfx/hunter_trap_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.49,
+   "source": "415272e643ada87d"
+  },
+  "sfx/hunter_volley_1": {
+   "file": "sfx/hunter_volley_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.4534,
+   "source": "415272e643ada87d"
+  },
+  "sfx/imp_alert_1": {
+   "file": "sfx/imp_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.575,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/imp_alert_2": {
+   "file": "sfx/imp_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.575,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/imp_attack_1": {
+   "file": "sfx/imp_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.292,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/imp_attack_2": {
+   "file": "sfx/imp_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3077,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/imp_attack_3": {
+   "file": "sfx/imp_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.304,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/imp_death_1": {
+   "file": "sfx/imp_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.28,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/imp_hurt_1": {
+   "file": "sfx/imp_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/imp_hurt_2": {
+   "file": "sfx/imp_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/imp_hurt_3": {
+   "file": "sfx/imp_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.24,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/ink_alert_1": {
+   "file": "sfx/ink_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.03,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/ink_alert_2": {
+   "file": "sfx/ink_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.03,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/ink_attack_1": {
+   "file": "sfx/ink_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.43,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/ink_attack_2": {
+   "file": "sfx/ink_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.43,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/ink_attack_3": {
+   "file": "sfx/ink_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.43,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/ink_death_1": {
+   "file": "sfx/ink_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.58,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/ink_hurt_1": {
+   "file": "sfx/ink_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.25,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/ink_hurt_2": {
+   "file": "sfx/ink_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.25,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/ink_hurt_3": {
+   "file": "sfx/ink_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.25,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/item_broken_1": {
+   "file": "sfx/item_broken_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.61,
+   "source": "939940a519ca7666"
+  },
+  "sfx/item_destroy_1": {
+   "file": "sfx/item_destroy_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.58,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/item_drop_1": {
+   "file": "sfx/item_drop_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.14,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/item_pick_1": {
+   "file": "sfx/item_pick_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.13,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/knockdown_1": {
+   "file": "sfx/knockdown_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.48,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/kobold_alert_1": {
+   "file": "sfx/kobold_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.602,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/kobold_alert_2": {
+   "file": "sfx/kobold_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.5892,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/kobold_attack_1": {
+   "file": "sfx/kobold_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3345,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/kobold_attack_2": {
+   "file": "sfx/kobold_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3384,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/kobold_attack_3": {
+   "file": "sfx/kobold_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3367,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/kobold_death_1": {
+   "file": "sfx/kobold_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.858,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/kobold_hurt_1": {
+   "file": "sfx/kobold_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.2096,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/kobold_hurt_2": {
+   "file": "sfx/kobold_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.2044,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/kobold_hurt_3": {
+   "file": "sfx/kobold_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.2151,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/kraken_alert_1": {
+   "file": "sfx/kraken_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.7773,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/kraken_alert_2": {
+   "file": "sfx/kraken_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 2.5731,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/kraken_attack_1": {
+   "file": "sfx/kraken_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.1634,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/kraken_attack_2": {
+   "file": "sfx/kraken_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.1094,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/kraken_attack_3": {
+   "file": "sfx/kraken_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 1.0996,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/kraken_death_1": {
+   "file": "sfx/kraken_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.8337,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/kraken_hurt_1": {
+   "file": "sfx/kraken_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.9633,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/kraken_hurt_2": {
+   "file": "sfx/kraken_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.9294,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/kraken_hurt_3": {
+   "file": "sfx/kraken_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.9583,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/level_up_1": {
+   "file": "sfx/level_up_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.9721,
+   "source": "9f469f40d55966a9"
+  },
+  "sfx/lever_1": {
+   "file": "sfx/lever_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.6663,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/lindworm_alert_1": {
+   "file": "sfx/lindworm_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.8323,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/lindworm_alert_2": {
+   "file": "sfx/lindworm_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.8429,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/lindworm_attack_1": {
+   "file": "sfx/lindworm_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.5932,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/lindworm_attack_2": {
+   "file": "sfx/lindworm_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.6152,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/lindworm_attack_3": {
+   "file": "sfx/lindworm_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.6148,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/lindworm_death_1": {
+   "file": "sfx/lindworm_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.7526,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/lindworm_hurt_1": {
+   "file": "sfx/lindworm_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.4799,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/lindworm_hurt_2": {
+   "file": "sfx/lindworm_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.465,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/lindworm_hurt_3": {
+   "file": "sfx/lindworm_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.4738,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/lock_open_1": {
+   "file": "sfx/lock_open_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.51,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/login_ok_1": {
+   "file": "sfx/login_ok_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.85,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/loot_epic_1": {
+   "file": "sfx/loot_epic_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.8562,
+   "source": "939940a519ca7666"
+  },
+  "sfx/loot_item_1": {
+   "file": "sfx/loot_item_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.15,
+   "source": "f0fde025ac2edad6"
+  },
+  "sfx/loot_item_2": {
+   "file": "sfx/loot_item_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.15,
+   "source": "f0fde025ac2edad6"
+  },
+  "sfx/loot_open_1": {
+   "file": "sfx/loot_open_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.25,
+   "source": "f0fde025ac2edad6"
+  },
+  "sfx/loot_rare_1": {
+   "file": "sfx/loot_rare_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.11,
+   "source": "9f469f40d55966a9"
+  },
+  "sfx/loot_uncommon_1": {
+   "file": "sfx/loot_uncommon_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.82,
+   "source": "f2ddf10d221a3560"
+  },
+  "sfx/low_health_1": {
+   "file": "sfx/low_health_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/mage_blink_1": {
+   "file": "sfx/mage_blink_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.44,
+   "source": "fd17841067830821"
+  },
+  "sfx/mage_comet_1": {
+   "file": "sfx/mage_comet_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.56,
+   "source": "fd17841067830821"
+  },
+  "sfx/mage_counter_1": {
+   "file": "sfx/mage_counter_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.47,
+   "source": "fd17841067830821"
+  },
+  "sfx/mage_firebreath_1": {
+   "file": "sfx/mage_firebreath_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.14,
+   "source": "89ffabf7dee1b4e0"
+  },
+  "sfx/mage_hare_1": {
+   "file": "sfx/mage_hare_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.53,
+   "source": "fd17841067830821"
+  },
+  "sfx/mage_iceblock_1": {
+   "file": "sfx/mage_iceblock_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.84,
+   "source": "fd17841067830821"
+  },
+  "sfx/mage_ink_1": {
+   "file": "sfx/mage_ink_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.0522,
+   "source": "fd17841067830821"
+  },
+  "sfx/mage_nova_1": {
+   "file": "sfx/mage_nova_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.88,
+   "source": "fd17841067830821"
+  },
+  "sfx/mailbox_1": {
+   "file": "sfx/mailbox_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.56,
+   "source": "f872078338a79c22"
+  },
+  "sfx/map_close_1": {
+   "file": "sfx/map_close_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.47,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/map_open_1": {
+   "file": "sfx/map_open_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.71,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/mine_exhale_1": {
+   "file": "sfx/mine_exhale_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.0383,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/mine_gas_1": {
+   "file": "sfx/mine_gas_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.9696,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/mine_inhale_1": {
+   "file": "sfx/mine_inhale_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.3573,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/mine_queen_1": {
+   "file": "sfx/mine_queen_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.0916,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/miss_1": {
+   "file": "sfx/miss_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/miss_2": {
+   "file": "sfx/miss_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/money_1": {
+   "file": "sfx/money_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.335,
+   "source": "939940a519ca7666"
+  },
+  "sfx/money_2": {
+   "file": "sfx/money_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.335,
+   "source": "939940a519ca7666"
+  },
+  "sfx/money_3": {
+   "file": "sfx/money_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.335,
+   "source": "939940a519ca7666"
+  },
+  "sfx/money_spend_1": {
+   "file": "sfx/money_spend_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "source": "939940a519ca7666"
+  },
+  "sfx/monk_bell_1": {
+   "file": "sfx/monk_bell_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.93,
+   "source": "415272e643ada87d"
+  },
+  "sfx/monk_breath_1": {
+   "file": "sfx/monk_breath_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.58,
+   "source": "415272e643ada87d"
+  },
+  "sfx/monk_flurry_1": {
+   "file": "sfx/monk_flurry_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.13,
+   "source": "415272e643ada87d"
+  },
+  "sfx/monk_kick_1": {
+   "file": "sfx/monk_kick_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.57,
+   "source": "415272e643ada87d"
+  },
+  "sfx/monk_palm_1": {
+   "file": "sfx/monk_palm_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.4,
+   "source": "415272e643ada87d"
+  },
+  "sfx/monk_stone_1": {
+   "file": "sfx/monk_stone_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.83,
+   "source": "415272e643ada87d"
+  },
+  "sfx/moth_alert_1": {
+   "file": "sfx/moth_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.8907,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/moth_alert_2": {
+   "file": "sfx/moth_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.8982,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/moth_attack_1": {
+   "file": "sfx/moth_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.392,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/moth_attack_2": {
+   "file": "sfx/moth_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3945,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/moth_attack_3": {
+   "file": "sfx/moth_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3752,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/moth_death_1": {
+   "file": "sfx/moth_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.0047,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/moth_hurt_1": {
+   "file": "sfx/moth_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3132,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/moth_hurt_2": {
+   "file": "sfx/moth_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3523,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/moth_hurt_3": {
+   "file": "sfx/moth_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3949,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/mount_horse_1": {
+   "file": "sfx/mount_horse_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.21,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/mount_off_1": {
+   "file": "sfx/mount_off_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.6559,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/nature_cast_1": {
+   "file": "sfx/nature_cast_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.63,
+   "source": "48bd608bb31b1abc"
+  },
+  "sfx/nature_go_1": {
+   "file": "sfx/nature_go_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "source": "48bd608bb31b1abc"
+  },
+  "sfx/nature_go_2": {
+   "file": "sfx/nature_go_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "source": "48bd608bb31b1abc"
+  },
+  "sfx/nature_hit_1": {
+   "file": "sfx/nature_hit_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.46,
+   "source": "48bd608bb31b1abc"
+  },
+  "sfx/nature_hit_2": {
+   "file": "sfx/nature_hit_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.46,
+   "source": "48bd608bb31b1abc"
+  },
+  "sfx/nature_hit_3": {
+   "file": "sfx/nature_hit_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.46,
+   "source": "48bd608bb31b1abc"
+  },
+  "sfx/night_fall_1": {
+   "file": "sfx/night_fall_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.791,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/npc_bye_1": {
+   "file": "sfx/npc_bye_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.4866,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/npc_bye_2": {
+   "file": "sfx/npc_bye_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.491,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/npc_hello_1": {
+   "file": "sfx/npc_hello_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.5055,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/npc_hello_2": {
+   "file": "sfx/npc_hello_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.5127,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/npc_hello_3": {
+   "file": "sfx/npc_hello_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.5197,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/npc_mourner_1": {
+   "file": "sfx/npc_mourner_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.3304,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/npc_shop_1": {
+   "file": "sfx/npc_shop_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.6091,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/nuckelavee_alert_1": {
+   "file": "sfx/nuckelavee_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.3287,
+   "source": "4eea2578fe3bc8c7"
+  },
+  "sfx/nuckelavee_alert_2": {
+   "file": "sfx/nuckelavee_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.3389,
+   "source": "4eea2578fe3bc8c7"
+  },
+  "sfx/nuckelavee_attack_1": {
+   "file": "sfx/nuckelavee_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.5467,
+   "source": "4eea2578fe3bc8c7"
+  },
+  "sfx/nuckelavee_attack_2": {
+   "file": "sfx/nuckelavee_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.548,
+   "source": "4eea2578fe3bc8c7"
+  },
+  "sfx/nuckelavee_attack_3": {
+   "file": "sfx/nuckelavee_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.5149,
+   "source": "4eea2578fe3bc8c7"
+  },
+  "sfx/nuckelavee_death_1": {
+   "file": "sfx/nuckelavee_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.33,
+   "source": "4eea2578fe3bc8c7"
+  },
+  "sfx/nuckelavee_hurt_1": {
+   "file": "sfx/nuckelavee_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3332,
+   "source": "4eea2578fe3bc8c7"
+  },
+  "sfx/nuckelavee_hurt_2": {
+   "file": "sfx/nuckelavee_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3222,
+   "source": "4eea2578fe3bc8c7"
+  },
+  "sfx/nuckelavee_hurt_3": {
+   "file": "sfx/nuckelavee_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3305,
+   "source": "4eea2578fe3bc8c7"
+  },
+  "sfx/orc_f_attack_1": {
+   "file": "sfx/orc_f_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3302,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/orc_f_attack_2": {
+   "file": "sfx/orc_f_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.333,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/orc_f_attack_3": {
+   "file": "sfx/orc_f_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3339,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/orc_f_death_1": {
+   "file": "sfx/orc_f_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.7814,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/orc_f_hurt_1": {
+   "file": "sfx/orc_f_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.2536,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/orc_f_hurt_2": {
+   "file": "sfx/orc_f_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.2398,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/orc_f_hurt_3": {
+   "file": "sfx/orc_f_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.2712,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/orc_f_laugh_1": {
+   "file": "sfx/orc_f_laugh_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.8358,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/orc_f_laugh_2": {
+   "file": "sfx/orc_f_laugh_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.8605,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/orc_m_attack_1": {
+   "file": "sfx/orc_m_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3357,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/orc_m_attack_2": {
+   "file": "sfx/orc_m_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3302,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/orc_m_attack_3": {
+   "file": "sfx/orc_m_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3452,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/orc_m_death_1": {
+   "file": "sfx/orc_m_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.9291,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/orc_m_hurt_1": {
+   "file": "sfx/orc_m_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3299,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/orc_m_hurt_2": {
+   "file": "sfx/orc_m_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3272,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/orc_m_hurt_3": {
+   "file": "sfx/orc_m_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3187,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/orc_m_laugh_1": {
+   "file": "sfx/orc_m_laugh_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.9774,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/orc_m_laugh_2": {
+   "file": "sfx/orc_m_laugh_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.9167,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/owl_1": {
+   "file": "sfx/owl_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.0744,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/owl_2": {
+   "file": "sfx/owl_2.ogg",
+   "kind": "sfx",
+   "seconds": 2.1016,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/own_death_1": {
+   "file": "sfx/own_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 3.03,
+   "source": "221096db1867ada0"
+  },
+  "sfx/page_1": {
+   "file": "sfx/page_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.195,
+   "source": "c4c4c5b6cb3c400c"
+  },
+  "sfx/paladin_aura_1": {
+   "file": "sfx/paladin_aura_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.53,
+   "source": "415272e643ada87d"
+  },
+  "sfx/paladin_consecrate_1": {
+   "file": "sfx/paladin_consecrate_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.56,
+   "source": "415272e643ada87d"
+  },
+  "sfx/paladin_hammer_1": {
+   "file": "sfx/paladin_hammer_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.92,
+   "source": "415272e643ada87d"
+  },
+  "sfx/paladin_judgement_1": {
+   "file": "sfx/paladin_judgement_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.13,
+   "source": "415272e643ada87d"
+  },
+  "sfx/paladin_shield_1": {
+   "file": "sfx/paladin_shield_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.93,
+   "source": "415272e643ada87d"
+  },
+  "sfx/parry_1": {
+   "file": "sfx/parry_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/parry_2": {
+   "file": "sfx/parry_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/parry_3": {
+   "file": "sfx/parry_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/physical_cast_1": {
+   "file": "sfx/physical_cast_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.73,
+   "source": "221096db1867ada0"
+  },
+  "sfx/physical_go_1": {
+   "file": "sfx/physical_go_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "source": "221096db1867ada0"
+  },
+  "sfx/physical_go_2": {
+   "file": "sfx/physical_go_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.31,
+   "source": "221096db1867ada0"
+  },
+  "sfx/pooka_alert_1": {
+   "file": "sfx/pooka_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.0979,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/pooka_alert_2": {
+   "file": "sfx/pooka_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.0982,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/pooka_attack_1": {
+   "file": "sfx/pooka_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.49,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/pooka_attack_2": {
+   "file": "sfx/pooka_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.49,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/pooka_attack_3": {
+   "file": "sfx/pooka_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.49,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/pooka_death_1": {
+   "file": "sfx/pooka_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.5109,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/pooka_hurt_1": {
+   "file": "sfx/pooka_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.2232,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/pooka_hurt_2": {
+   "file": "sfx/pooka_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.2229,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/pooka_hurt_3": {
+   "file": "sfx/pooka_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.2322,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/priest_chains_1": {
+   "file": "sfx/priest_chains_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.8114,
+   "source": "fd17841067830821"
+  },
+  "sfx/priest_prayer_1": {
+   "file": "sfx/priest_prayer_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.3809,
+   "source": "fd17841067830821"
+  },
+  "sfx/priest_scream_1": {
+   "file": "sfx/priest_scream_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.01,
+   "source": "fd17841067830821"
+  },
+  "sfx/priest_torment_1": {
+   "file": "sfx/priest_torment_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.0262,
+   "source": "fd17841067830821"
+  },
+  "sfx/priest_ward_1": {
+   "file": "sfx/priest_ward_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.91,
+   "source": "fd17841067830821"
+  },
+  "sfx/priest_wrath_1": {
+   "file": "sfx/priest_wrath_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.89,
+   "source": "fd17841067830821"
+  },
+  "sfx/quest_accept_1": {
+   "file": "sfx/quest_accept_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.0675,
+   "source": "9f469f40d55966a9"
+  },
+  "sfx/quest_done_1": {
+   "file": "sfx/quest_done_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.7749,
+   "source": "9f469f40d55966a9"
+  },
+  "sfx/quest_fail_1": {
+   "file": "sfx/quest_fail_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.67,
+   "source": "f0fde025ac2edad6"
+  },
+  "sfx/quest_progress_1": {
+   "file": "sfx/quest_progress_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.01,
+   "source": "f0fde025ac2edad6"
+  },
+  "sfx/quest_ready_1": {
+   "file": "sfx/quest_ready_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.13,
+   "source": "f2ddf10d221a3560"
+  },
+  "sfx/rat_alert_1": {
+   "file": "sfx/rat_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.6241,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/rat_alert_2": {
+   "file": "sfx/rat_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.6178,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/rat_attack_1": {
+   "file": "sfx/rat_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3046,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/rat_attack_2": {
+   "file": "sfx/rat_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.2718,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/rat_attack_3": {
+   "file": "sfx/rat_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.2893,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/rat_death_1": {
+   "file": "sfx/rat_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.5206,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/rat_hurt_1": {
+   "file": "sfx/rat_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.271,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/rat_hurt_2": {
+   "file": "sfx/rat_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.2871,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/rat_hurt_3": {
+   "file": "sfx/rat_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.2901,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/ready_check_1": {
+   "file": "sfx/ready_check_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.13,
+   "source": "c4c4c5b6cb3c400c"
+  },
+  "sfx/repair_1": {
+   "file": "sfx/repair_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.13,
+   "source": "f2ddf10d221a3560"
+  },
+  "sfx/reputation_up_1": {
+   "file": "sfx/reputation_up_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.3712,
+   "source": "9f469f40d55966a9"
+  },
+  "sfx/resurrect_1": {
+   "file": "sfx/resurrect_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.88,
+   "source": "221096db1867ada0"
+  },
+  "sfx/rogue_backstab_1": {
+   "file": "sfx/rogue_backstab_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.41,
+   "source": "415272e643ada87d"
+  },
+  "sfx/rogue_blind_1": {
+   "file": "sfx/rogue_blind_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.5,
+   "source": "415272e643ada87d"
+  },
+  "sfx/rogue_knives_1": {
+   "file": "sfx/rogue_knives_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.68,
+   "source": "415272e643ada87d"
+  },
+  "sfx/rogue_poison_1": {
+   "file": "sfx/rogue_poison_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.9,
+   "source": "a5cac7c089197e2d"
+  },
+  "sfx/rogue_steal_1": {
+   "file": "sfx/rogue_steal_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.53,
+   "source": "415272e643ada87d"
+  },
+  "sfx/rogue_stealth_1": {
+   "file": "sfx/rogue_stealth_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.6514,
+   "source": "415272e643ada87d"
+  },
+  "sfx/rogue_unstealth_1": {
+   "file": "sfx/rogue_unstealth_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.41,
+   "source": "415272e643ada87d"
+  },
+  "sfx/root_1": {
+   "file": "sfx/root_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.73,
+   "source": "221096db1867ada0"
+  },
+  "sfx/scribe_draw_1": {
+   "file": "sfx/scribe_draw_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.2337,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/scribe_ink_1": {
+   "file": "sfx/scribe_ink_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.65,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/scribe_scrape_1": {
+   "file": "sfx/scribe_scrape_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.01,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/scroll_use_1": {
+   "file": "sfx/scroll_use_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.03,
+   "source": "f2ddf10d221a3560"
+  },
+  "sfx/selkie_alert_1": {
+   "file": "sfx/selkie_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.8491,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/selkie_alert_2": {
+   "file": "sfx/selkie_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.819,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/selkie_attack_1": {
+   "file": "sfx/selkie_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3813,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/selkie_attack_2": {
+   "file": "sfx/selkie_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3824,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/selkie_attack_3": {
+   "file": "sfx/selkie_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3777,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/selkie_death_1": {
+   "file": "sfx/selkie_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.4701,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/selkie_hurt_1": {
+   "file": "sfx/selkie_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.2477,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/selkie_hurt_2": {
+   "file": "sfx/selkie_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.2558,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/selkie_hurt_3": {
+   "file": "sfx/selkie_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.2585,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/shadow_cast_1": {
+   "file": "sfx/shadow_cast_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.63,
+   "source": "221096db1867ada0"
+  },
+  "sfx/shadow_go_1": {
+   "file": "sfx/shadow_go_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.63,
+   "source": "221096db1867ada0"
+  },
+  "sfx/shadow_go_2": {
+   "file": "sfx/shadow_go_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.63,
+   "source": "221096db1867ada0"
+  },
+  "sfx/shadow_hit_1": {
+   "file": "sfx/shadow_hit_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.8995,
+   "source": "221096db1867ada0"
+  },
+  "sfx/shadow_hit_2": {
+   "file": "sfx/shadow_hit_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.9132,
+   "source": "221096db1867ada0"
+  },
+  "sfx/shadow_hit_3": {
+   "file": "sfx/shadow_hit_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.9082,
+   "source": "221096db1867ada0"
+  },
+  "sfx/shaman_ancestors_1": {
+   "file": "sfx/shaman_ancestors_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.785,
+   "source": "89ffabf7dee1b4e0"
+  },
+  "sfx/shaman_lightning_1": {
+   "file": "sfx/shaman_lightning_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.78,
+   "source": "fd17841067830821"
+  },
+  "sfx/shaman_quake_1": {
+   "file": "sfx/shaman_quake_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.33,
+   "source": "fd17841067830821"
+  },
+  "sfx/shaman_spring_1": {
+   "file": "sfx/shaman_spring_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.1463,
+   "source": "89ffabf7dee1b4e0"
+  },
+  "sfx/shaman_totem_1": {
+   "file": "sfx/shaman_totem_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.91,
+   "source": "fd17841067830821"
+  },
+  "sfx/shaman_wind_1": {
+   "file": "sfx/shaman_wind_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.03,
+   "source": "fd17841067830821"
+  },
+  "sfx/shield_break_1": {
+   "file": "sfx/shield_break_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.63,
+   "source": "221096db1867ada0"
+  },
+  "sfx/shield_on_1": {
+   "file": "sfx/shield_on_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.9392,
+   "source": "221096db1867ada0"
+  },
+  "sfx/ship_bell_1": {
+   "file": "sfx/ship_bell_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.5026,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/ship_rats_1": {
+   "file": "sfx/ship_rats_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.1348,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/ship_vomit_1": {
+   "file": "sfx/ship_vomit_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.0,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/ship_wheel_1": {
+   "file": "sfx/ship_wheel_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.9884,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/shrine_touch_1": {
+   "file": "sfx/shrine_touch_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.7097,
+   "source": "f872078338a79c22"
+  },
+  "sfx/sign_read_1": {
+   "file": "sfx/sign_read_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.4,
+   "source": "f872078338a79c22"
+  },
+  "sfx/silence_1": {
+   "file": "sfx/silence_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.67,
+   "source": "48bd608bb31b1abc"
+  },
+  "sfx/skeleton_alert_1": {
+   "file": "sfx/skeleton_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.7156,
+   "source": "6a70216852c02a15"
+  },
+  "sfx/skeleton_alert_2": {
+   "file": "sfx/skeleton_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.7132,
+   "source": "6a70216852c02a15"
+  },
+  "sfx/skeleton_attack_1": {
+   "file": "sfx/skeleton_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "source": "6a70216852c02a15"
+  },
+  "sfx/skeleton_attack_2": {
+   "file": "sfx/skeleton_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "source": "6a70216852c02a15"
+  },
+  "sfx/skeleton_attack_3": {
+   "file": "sfx/skeleton_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "source": "6a70216852c02a15"
+  },
+  "sfx/skeleton_death_1": {
+   "file": "sfx/skeleton_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.3971,
+   "source": "6a70216852c02a15"
+  },
+  "sfx/skeleton_hurt_1": {
+   "file": "sfx/skeleton_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "source": "6a70216852c02a15"
+  },
+  "sfx/skeleton_hurt_2": {
+   "file": "sfx/skeleton_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "source": "6a70216852c02a15"
+  },
+  "sfx/skeleton_hurt_3": {
+   "file": "sfx/skeleton_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.29,
+   "source": "6a70216852c02a15"
+  },
+  "sfx/sleep_1": {
+   "file": "sfx/sleep_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.43,
+   "source": "221096db1867ada0"
+  },
+  "sfx/slow_1": {
+   "file": "sfx/slow_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.88,
+   "source": "48bd608bb31b1abc"
+  },
+  "sfx/smelt_1": {
+   "file": "sfx/smelt_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.63,
+   "source": "f872078338a79c22"
+  },
+  "sfx/snake_alert_1": {
+   "file": "sfx/snake_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.8787,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/snake_alert_2": {
+   "file": "sfx/snake_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.8839,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/snake_attack_1": {
+   "file": "sfx/snake_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3145,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/snake_attack_2": {
+   "file": "sfx/snake_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3267,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/snake_attack_3": {
+   "file": "sfx/snake_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3272,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/snake_death_1": {
+   "file": "sfx/snake_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.8982,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/snake_hurt_1": {
+   "file": "sfx/snake_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3447,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/snake_hurt_2": {
+   "file": "sfx/snake_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3634,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/snake_hurt_3": {
+   "file": "sfx/snake_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3762,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/songbird_1": {
+   "file": "sfx/songbird_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.29,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/songbird_2": {
+   "file": "sfx/songbird_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.2877,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/songbird_3": {
+   "file": "sfx/songbird_3.ogg",
+   "kind": "sfx",
+   "seconds": 1.3015,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/songbird_4": {
+   "file": "sfx/songbird_4.ogg",
+   "kind": "sfx",
+   "seconds": 1.2735,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/spell_learn_1": {
+   "file": "sfx/spell_learn_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.45,
+   "source": "f2ddf10d221a3560"
+  },
+  "sfx/spider_alert_1": {
+   "file": "sfx/spider_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.1236,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/spider_alert_2": {
+   "file": "sfx/spider_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.1245,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/spider_attack_1": {
+   "file": "sfx/spider_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.5621,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/spider_attack_2": {
+   "file": "sfx/spider_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.5544,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/spider_attack_3": {
+   "file": "sfx/spider_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.5637,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/spider_death_1": {
+   "file": "sfx/spider_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.1407,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/spider_hurt_1": {
+   "file": "sfx/spider_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.5578,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/spider_hurt_2": {
+   "file": "sfx/spider_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.5727,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/spider_hurt_3": {
+   "file": "sfx/spider_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.5518,
+   "source": "7b2657e2ad1592ee"
+  },
+  "sfx/spirit_release_1": {
+   "file": "sfx/spirit_release_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.8231,
+   "source": "221096db1867ada0"
+  },
+  "sfx/splash_1": {
+   "file": "sfx/splash_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.63,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/splash_2": {
+   "file": "sfx/splash_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.63,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/stairs_1": {
+   "file": "sfx/stairs_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.0916,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_bone_1": {
+   "file": "sfx/step_bone_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.1767,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/step_bone_2": {
+   "file": "sfx/step_bone_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.1731,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/step_bone_3": {
+   "file": "sfx/step_bone_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.1821,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/step_bone_4": {
+   "file": "sfx/step_bone_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.179,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/step_bone_5": {
+   "file": "sfx/step_bone_5.ogg",
+   "kind": "sfx",
+   "seconds": 0.1863,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/step_dirt_1": {
+   "file": "sfx/step_dirt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.1322,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_dirt_2": {
+   "file": "sfx/step_dirt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.1244,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_dirt_3": {
+   "file": "sfx/step_dirt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.1287,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_dirt_4": {
+   "file": "sfx/step_dirt_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.1316,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_dirt_5": {
+   "file": "sfx/step_dirt_5.ogg",
+   "kind": "sfx",
+   "seconds": 0.1259,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_flesh_1": {
+   "file": "sfx/step_flesh_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.1782,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_flesh_2": {
+   "file": "sfx/step_flesh_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.1766,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_flesh_3": {
+   "file": "sfx/step_flesh_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.171,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_flesh_4": {
+   "file": "sfx/step_flesh_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.1723,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_flesh_5": {
+   "file": "sfx/step_flesh_5.ogg",
+   "kind": "sfx",
+   "seconds": 0.1769,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_grass_1": {
+   "file": "sfx/step_grass_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.1292,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_grass_2": {
+   "file": "sfx/step_grass_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.1231,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_grass_3": {
+   "file": "sfx/step_grass_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.1298,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_grass_4": {
+   "file": "sfx/step_grass_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.13,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_grass_5": {
+   "file": "sfx/step_grass_5.ogg",
+   "kind": "sfx",
+   "seconds": 0.1256,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_ice_1": {
+   "file": "sfx/step_ice_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.1305,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_ice_2": {
+   "file": "sfx/step_ice_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.1233,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_ice_3": {
+   "file": "sfx/step_ice_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.1235,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_ice_4": {
+   "file": "sfx/step_ice_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.1224,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_ice_5": {
+   "file": "sfx/step_ice_5.ogg",
+   "kind": "sfx",
+   "seconds": 0.1305,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_leaves_1": {
+   "file": "sfx/step_leaves_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.1488,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_leaves_2": {
+   "file": "sfx/step_leaves_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.1504,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_leaves_3": {
+   "file": "sfx/step_leaves_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.1436,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_leaves_4": {
+   "file": "sfx/step_leaves_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.1477,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_leaves_5": {
+   "file": "sfx/step_leaves_5.ogg",
+   "kind": "sfx",
+   "seconds": 0.1505,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_metal_1": {
+   "file": "sfx/step_metal_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.231,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_metal_2": {
+   "file": "sfx/step_metal_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.2329,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_metal_3": {
+   "file": "sfx/step_metal_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.234,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_metal_4": {
+   "file": "sfx/step_metal_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.2363,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_metal_5": {
+   "file": "sfx/step_metal_5.ogg",
+   "kind": "sfx",
+   "seconds": 0.2293,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_mud_1": {
+   "file": "sfx/step_mud_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.1981,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_mud_2": {
+   "file": "sfx/step_mud_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.1869,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_mud_3": {
+   "file": "sfx/step_mud_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.1964,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_mud_4": {
+   "file": "sfx/step_mud_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.1947,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_mud_5": {
+   "file": "sfx/step_mud_5.ogg",
+   "kind": "sfx",
+   "seconds": 0.1785,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_parchment_1": {
+   "file": "sfx/step_parchment_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.1402,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_parchment_2": {
+   "file": "sfx/step_parchment_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.1401,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_parchment_3": {
+   "file": "sfx/step_parchment_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.1391,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_parchment_4": {
+   "file": "sfx/step_parchment_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.14,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_parchment_5": {
+   "file": "sfx/step_parchment_5.ogg",
+   "kind": "sfx",
+   "seconds": 0.1381,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_sand_1": {
+   "file": "sfx/step_sand_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.1431,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_sand_2": {
+   "file": "sfx/step_sand_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.1452,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_sand_3": {
+   "file": "sfx/step_sand_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.1426,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_sand_4": {
+   "file": "sfx/step_sand_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.1433,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_sand_5": {
+   "file": "sfx/step_sand_5.ogg",
+   "kind": "sfx",
+   "seconds": 0.1432,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_snow_1": {
+   "file": "sfx/step_snow_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.1551,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_snow_2": {
+   "file": "sfx/step_snow_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.1583,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_snow_3": {
+   "file": "sfx/step_snow_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.1583,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_snow_4": {
+   "file": "sfx/step_snow_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.1595,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_snow_5": {
+   "file": "sfx/step_snow_5.ogg",
+   "kind": "sfx",
+   "seconds": 0.1576,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_stone_1": {
+   "file": "sfx/step_stone_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.1329,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_stone_2": {
+   "file": "sfx/step_stone_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.1299,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_stone_3": {
+   "file": "sfx/step_stone_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.1335,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_stone_4": {
+   "file": "sfx/step_stone_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.1295,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_stone_5": {
+   "file": "sfx/step_stone_5.ogg",
+   "kind": "sfx",
+   "seconds": 0.1263,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_water_1": {
+   "file": "sfx/step_water_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.184,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_water_2": {
+   "file": "sfx/step_water_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.184,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_water_3": {
+   "file": "sfx/step_water_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.184,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_water_4": {
+   "file": "sfx/step_water_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.184,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_water_5": {
+   "file": "sfx/step_water_5.ogg",
+   "kind": "sfx",
+   "seconds": 0.184,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_wood_1": {
+   "file": "sfx/step_wood_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.2127,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_wood_2": {
+   "file": "sfx/step_wood_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.2106,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_wood_3": {
+   "file": "sfx/step_wood_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.2129,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_wood_4": {
+   "file": "sfx/step_wood_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.2078,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/step_wood_5": {
+   "file": "sfx/step_wood_5.ogg",
+   "kind": "sfx",
+   "seconds": 0.2139,
+   "source": "97ecaf3fe865fdb0"
+  },
+  "sfx/stone_drip_1": {
+   "file": "sfx/stone_drip_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.0032,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/stone_drip_2": {
+   "file": "sfx/stone_drip_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.952,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/stone_drip_3": {
+   "file": "sfx/stone_drip_3.ogg",
+   "kind": "sfx",
+   "seconds": 1.0411,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/stone_drip_4": {
+   "file": "sfx/stone_drip_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.9262,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/stun_1": {
+   "file": "sfx/stun_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.98,
+   "source": "221096db1867ada0"
+  },
+  "sfx/swim_1": {
+   "file": "sfx/swim_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.63,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/swim_2": {
+   "file": "sfx/swim_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.63,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/swim_3": {
+   "file": "sfx/swim_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.63,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/swim_out_1": {
+   "file": "sfx/swim_out_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.83,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/swing_1": {
+   "file": "sfx/swing_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/swing_2": {
+   "file": "sfx/swing_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/swing_3": {
+   "file": "sfx/swing_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.27,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/swing_dagger_1": {
+   "file": "sfx/swing_dagger_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/swing_dagger_2": {
+   "file": "sfx/swing_dagger_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/swing_dagger_3": {
+   "file": "sfx/swing_dagger_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/swing_fist_1": {
+   "file": "sfx/swing_fist_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/swing_fist_2": {
+   "file": "sfx/swing_fist_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/swing_fist_3": {
+   "file": "sfx/swing_fist_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/swing_heavy_1": {
+   "file": "sfx/swing_heavy_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/swing_heavy_2": {
+   "file": "sfx/swing_heavy_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/swing_heavy_3": {
+   "file": "sfx/swing_heavy_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.45,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/swing_staff_1": {
+   "file": "sfx/swing_staff_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.33,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/swing_staff_2": {
+   "file": "sfx/swing_staff_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.33,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/swing_staff_3": {
+   "file": "sfx/swing_staff_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.33,
+   "source": "a5c12213636a647f"
+  },
+  "sfx/talent_learn_1": {
+   "file": "sfx/talent_learn_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.15,
+   "source": "939940a519ca7666"
+  },
+  "sfx/teleport_1": {
+   "file": "sfx/teleport_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.9949,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/thunder_1": {
+   "file": "sfx/thunder_1.ogg",
+   "kind": "sfx",
+   "seconds": 4.618,
+   "source": "593e9ada99a2a7f6"
+  },
+  "sfx/thunder_2": {
+   "file": "sfx/thunder_2.ogg",
+   "kind": "sfx",
+   "seconds": 4.7334,
+   "source": "593e9ada99a2a7f6"
+  },
+  "sfx/thunder_3": {
+   "file": "sfx/thunder_3.ogg",
+   "kind": "sfx",
+   "seconds": 4.728,
+   "source": "593e9ada99a2a7f6"
+  },
+  "sfx/trade_done_1": {
+   "file": "sfx/trade_done_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.5818,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/trade_open_1": {
+   "file": "sfx/trade_open_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.6,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/training_dummy_1": {
+   "file": "sfx/training_dummy_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "source": "f872078338a79c22"
+  },
+  "sfx/training_dummy_2": {
+   "file": "sfx/training_dummy_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "source": "f872078338a79c22"
+  },
+  "sfx/training_dummy_3": {
+   "file": "sfx/training_dummy_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.23,
+   "source": "f872078338a79c22"
+  },
+  "sfx/trap_fire_1": {
+   "file": "sfx/trap_fire_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "source": "f872078338a79c22"
+  },
+  "sfx/trap_set_1": {
+   "file": "sfx/trap_set_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.39,
+   "source": "f872078338a79c22"
+  },
+  "sfx/troll_f_attack_1": {
+   "file": "sfx/troll_f_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.4643,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/troll_f_attack_2": {
+   "file": "sfx/troll_f_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.4514,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/troll_f_attack_3": {
+   "file": "sfx/troll_f_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.4876,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/troll_f_death_1": {
+   "file": "sfx/troll_f_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.1132,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/troll_f_hurt_1": {
+   "file": "sfx/troll_f_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.4163,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/troll_f_hurt_2": {
+   "file": "sfx/troll_f_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.4284,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/troll_f_hurt_3": {
+   "file": "sfx/troll_f_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.4361,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/troll_f_laugh_1": {
+   "file": "sfx/troll_f_laugh_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.0366,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/troll_f_laugh_2": {
+   "file": "sfx/troll_f_laugh_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.983,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/troll_m_attack_1": {
+   "file": "sfx/troll_m_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.4448,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/troll_m_attack_2": {
+   "file": "sfx/troll_m_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.4473,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/troll_m_attack_3": {
+   "file": "sfx/troll_m_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.4457,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/troll_m_death_1": {
+   "file": "sfx/troll_m_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.1461,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/troll_m_hurt_1": {
+   "file": "sfx/troll_m_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.4119,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/troll_m_hurt_2": {
+   "file": "sfx/troll_m_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.4098,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/troll_m_hurt_3": {
+   "file": "sfx/troll_m_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.403,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/troll_m_laugh_1": {
+   "file": "sfx/troll_m_laugh_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.2364,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/troll_m_laugh_2": {
+   "file": "sfx/troll_m_laugh_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.1783,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/ui_check_1": {
+   "file": "sfx/ui_check_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.175,
+   "source": "c4c4c5b6cb3c400c"
+  },
+  "sfx/ui_click_1": {
+   "file": "sfx/ui_click_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.075,
+   "source": "c4c4c5b6cb3c400c"
+  },
+  "sfx/ui_close_1": {
+   "file": "sfx/ui_close_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.251,
+   "source": "1527b209fca28837"
+  },
+  "sfx/ui_error_1": {
+   "file": "sfx/ui_error_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.32,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/ui_hover_1": {
+   "file": "sfx/ui_hover_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.1,
+   "source": "1527b209fca28837"
+  },
+  "sfx/ui_hover_2": {
+   "file": "sfx/ui_hover_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.1,
+   "source": "1527b209fca28837"
+  },
+  "sfx/ui_mail_1": {
+   "file": "sfx/ui_mail_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.07,
+   "source": "c4c4c5b6cb3c400c"
+  },
+  "sfx/ui_message_1": {
+   "file": "sfx/ui_message_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.78,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/ui_open_1": {
+   "file": "sfx/ui_open_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.28,
+   "source": "1527b209fca28837"
+  },
+  "sfx/ui_slider_1": {
+   "file": "sfx/ui_slider_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.06,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/ui_tab_1": {
+   "file": "sfx/ui_tab_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.16,
+   "source": "c4c4c5b6cb3c400c"
+  },
+  "sfx/ui_type_1": {
+   "file": "sfx/ui_type_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.0894,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/ui_type_2": {
+   "file": "sfx/ui_type_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.0771,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/ui_type_3": {
+   "file": "sfx/ui_type_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.0839,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/ui_type_4": {
+   "file": "sfx/ui_type_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.0832,
+   "source": "570e555a7dbd3a9f"
+  },
+  "sfx/undead_f_attack_1": {
+   "file": "sfx/undead_f_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.2239,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/undead_f_attack_2": {
+   "file": "sfx/undead_f_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.2006,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/undead_f_attack_3": {
+   "file": "sfx/undead_f_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.2073,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/undead_f_death_1": {
+   "file": "sfx/undead_f_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.0038,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/undead_f_hurt_1": {
+   "file": "sfx/undead_f_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.2993,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/undead_f_hurt_2": {
+   "file": "sfx/undead_f_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3058,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/undead_f_hurt_3": {
+   "file": "sfx/undead_f_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3283,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/undead_f_laugh_1": {
+   "file": "sfx/undead_f_laugh_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.9547,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/undead_f_laugh_2": {
+   "file": "sfx/undead_f_laugh_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.9573,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/undead_m_attack_1": {
+   "file": "sfx/undead_m_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3105,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/undead_m_attack_2": {
+   "file": "sfx/undead_m_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3115,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/undead_m_attack_3": {
+   "file": "sfx/undead_m_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3356,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/undead_m_death_1": {
+   "file": "sfx/undead_m_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.0568,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/undead_m_hurt_1": {
+   "file": "sfx/undead_m_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3193,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/undead_m_hurt_2": {
+   "file": "sfx/undead_m_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.326,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/undead_m_hurt_3": {
+   "file": "sfx/undead_m_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3133,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/undead_m_laugh_1": {
+   "file": "sfx/undead_m_laugh_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.9206,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/undead_m_laugh_2": {
+   "file": "sfx/undead_m_laugh_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.9332,
+   "source": "f9648e081cd79bbd"
+  },
+  "sfx/unequip_1": {
+   "file": "sfx/unequip_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.28,
+   "source": "939940a519ca7666"
+  },
+  "sfx/warlock_curse_1": {
+   "file": "sfx/warlock_curse_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.94,
+   "source": "fd17841067830821"
+  },
+  "sfx/warlock_drain_1": {
+   "file": "sfx/warlock_drain_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.58,
+   "source": "89ffabf7dee1b4e0"
+  },
+  "sfx/warlock_fear_1": {
+   "file": "sfx/warlock_fear_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.4996,
+   "source": "fd17841067830821"
+  },
+  "sfx/warlock_harvest_1": {
+   "file": "sfx/warlock_harvest_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.3463,
+   "source": "fd17841067830821"
+  },
+  "sfx/warlock_pact_1": {
+   "file": "sfx/warlock_pact_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.98,
+   "source": "fd17841067830821"
+  },
+  "sfx/warlock_plague_1": {
+   "file": "sfx/warlock_plague_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.43,
+   "source": "fd17841067830821"
+  },
+  "sfx/warlock_summon_1": {
+   "file": "sfx/warlock_summon_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.7,
+   "source": "fd17841067830821"
+  },
+  "sfx/warrior_banner_1": {
+   "file": "sfx/warrior_banner_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.1,
+   "source": "415272e643ada87d"
+  },
+  "sfx/warrior_charge_1": {
+   "file": "sfx/warrior_charge_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.86,
+   "source": "415272e643ada87d"
+  },
+  "sfx/warrior_execute_1": {
+   "file": "sfx/warrior_execute_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.67,
+   "source": "a5cac7c089197e2d"
+  },
+  "sfx/warrior_shout_1": {
+   "file": "sfx/warrior_shout_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.0085,
+   "source": "415272e643ada87d"
+  },
+  "sfx/warrior_slam_1": {
+   "file": "sfx/warrior_slam_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.93,
+   "source": "415272e643ada87d"
+  },
+  "sfx/warrior_whirl_1": {
+   "file": "sfx/warrior_whirl_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.84,
+   "source": "415272e643ada87d"
+  },
+  "sfx/weapon_draw_1": {
+   "file": "sfx/weapon_draw_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.41,
+   "source": "82bbaeb14ffb36a1"
+  },
+  "sfx/weapon_sheathe_1": {
+   "file": "sfx/weapon_sheathe_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.42,
+   "source": "82bbaeb14ffb36a1"
+  },
+  "sfx/well_1": {
+   "file": "sfx/well_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.55,
+   "source": "f872078338a79c22"
+  },
+  "sfx/whale_barnacle_1": {
+   "file": "sfx/whale_barnacle_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.0765,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/whale_beat_1": {
+   "file": "sfx/whale_beat_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.0402,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/whale_song_1": {
+   "file": "sfx/whale_song_1.ogg",
+   "kind": "sfx",
+   "seconds": 3.612,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/whale_tide_1": {
+   "file": "sfx/whale_tide_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.4617,
+   "source": "404ec65c077f9dde"
+  },
+  "sfx/whisper_1": {
+   "file": "sfx/whisper_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.63,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/whisper_2": {
+   "file": "sfx/whisper_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.63,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/whisper_3": {
+   "file": "sfx/whisper_3.ogg",
+   "kind": "sfx",
+   "seconds": 1.63,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/wisp_alert_1": {
+   "file": "sfx/wisp_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.9871,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/wisp_alert_2": {
+   "file": "sfx/wisp_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.9752,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/wisp_attack_1": {
+   "file": "sfx/wisp_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.43,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/wisp_attack_2": {
+   "file": "sfx/wisp_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.43,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/wisp_attack_3": {
+   "file": "sfx/wisp_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.43,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/wisp_death_1": {
+   "file": "sfx/wisp_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.4354,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/wisp_hurt_1": {
+   "file": "sfx/wisp_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.28,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/wisp_hurt_2": {
+   "file": "sfx/wisp_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.28,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/wisp_hurt_3": {
+   "file": "sfx/wisp_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.28,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/wolf_alert_1": {
+   "file": "sfx/wolf_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.2545,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/wolf_alert_2": {
+   "file": "sfx/wolf_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.2713,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/wolf_attack_1": {
+   "file": "sfx/wolf_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3564,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/wolf_attack_2": {
+   "file": "sfx/wolf_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3996,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/wolf_attack_3": {
+   "file": "sfx/wolf_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3875,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/wolf_death_1": {
+   "file": "sfx/wolf_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.1066,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/wolf_far_1": {
+   "file": "sfx/wolf_far_1.ogg",
+   "kind": "sfx",
+   "seconds": 3.4734,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/wolf_hurt_1": {
+   "file": "sfx/wolf_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3644,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/wolf_hurt_2": {
+   "file": "sfx/wolf_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3617,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/wolf_hurt_3": {
+   "file": "sfx/wolf_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3844,
+   "source": "6503dc74813b3896"
+  },
+  "sfx/wolf_mount_step_1": {
+   "file": "sfx/wolf_mount_step_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/wolf_mount_step_2": {
+   "file": "sfx/wolf_mount_step_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/wolf_mount_step_3": {
+   "file": "sfx/wolf_mount_step_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/wolf_mount_step_4": {
+   "file": "sfx/wolf_mount_step_4.ogg",
+   "kind": "sfx",
+   "seconds": 0.17,
+   "source": "c04988dcdda83c98"
+  },
+  "sfx/wood_creak_1": {
+   "file": "sfx/wood_creak_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.0382,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/wood_creak_2": {
+   "file": "sfx/wood_creak_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.0522,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/wood_creak_3": {
+   "file": "sfx/wood_creak_3.ogg",
+   "kind": "sfx",
+   "seconds": 1.0105,
+   "source": "9e21541ce4aa9718"
+  },
+  "sfx/wraith_alert_1": {
+   "file": "sfx/wraith_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.3946,
+   "source": "6a70216852c02a15"
+  },
+  "sfx/wraith_alert_2": {
+   "file": "sfx/wraith_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.4327,
+   "source": "6a70216852c02a15"
+  },
+  "sfx/wraith_attack_1": {
+   "file": "sfx/wraith_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.4886,
+   "source": "6a70216852c02a15"
+  },
+  "sfx/wraith_attack_2": {
+   "file": "sfx/wraith_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.4887,
+   "source": "6a70216852c02a15"
+  },
+  "sfx/wraith_attack_3": {
+   "file": "sfx/wraith_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.4943,
+   "source": "6a70216852c02a15"
+  },
+  "sfx/wraith_death_1": {
+   "file": "sfx/wraith_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.0271,
+   "source": "6a70216852c02a15"
+  },
+  "sfx/wraith_hurt_1": {
+   "file": "sfx/wraith_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3126,
+   "source": "6a70216852c02a15"
+  },
+  "sfx/wraith_hurt_2": {
+   "file": "sfx/wraith_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3051,
+   "source": "6a70216852c02a15"
+  },
+  "sfx/wraith_hurt_3": {
+   "file": "sfx/wraith_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3171,
+   "source": "6a70216852c02a15"
+  },
+  "sfx/wyvern_alert_1": {
+   "file": "sfx/wyvern_alert_1.ogg",
+   "kind": "sfx",
+   "seconds": 1.3581,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/wyvern_alert_2": {
+   "file": "sfx/wyvern_alert_2.ogg",
+   "kind": "sfx",
+   "seconds": 1.3267,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/wyvern_attack_1": {
+   "file": "sfx/wyvern_attack_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.3494,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/wyvern_attack_2": {
+   "file": "sfx/wyvern_attack_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.3452,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/wyvern_attack_3": {
+   "file": "sfx/wyvern_attack_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.3482,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/wyvern_death_1": {
+   "file": "sfx/wyvern_death_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.0625,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/wyvern_hurt_1": {
+   "file": "sfx/wyvern_hurt_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.2229,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/wyvern_hurt_2": {
+   "file": "sfx/wyvern_hurt_2.ogg",
+   "kind": "sfx",
+   "seconds": 0.2354,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/wyvern_hurt_3": {
+   "file": "sfx/wyvern_hurt_3.ogg",
+   "kind": "sfx",
+   "seconds": 0.2272,
+   "source": "27df7f81007d9bb6"
+  },
+  "sfx/xp_gain_1": {
+   "file": "sfx/xp_gain_1.ogg",
+   "kind": "sfx",
+   "seconds": 0.35,
+   "source": "939940a519ca7666"
+  },
+  "sfx/zone_discover_1": {
+   "file": "sfx/zone_discover_1.ogg",
+   "kind": "sfx",
+   "seconds": 2.8622,
+   "source": "939940a519ca7666"
+  }
+ }
+}

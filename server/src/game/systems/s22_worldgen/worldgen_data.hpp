@@ -96,7 +96,7 @@ struct GeneratorSettings {
     float seal_home_x = 0.18f, seal_home_y = 0.5f;  // fractions of the map
     float veil_home_x = 0.82f, veil_home_y = 0.5f;
 
-    std::array<PoiMark, 5> marks{};  // indexed by PoiKind
+    std::array<PoiMark, kPoiKindCount> marks{};  // indexed by PoiKind
 
     int map_tiles() const { return map_chunks * kChunkTiles; }
 };

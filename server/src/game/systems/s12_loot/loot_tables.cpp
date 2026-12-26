@@ -1,5 +1,6 @@
 #include "game/systems/s12_loot/loot_tables.hpp"
 
+#include <algorithm>
 #include <set>
 #include <sstream>
 
@@ -42,6 +43,24 @@ std::uint32_t u32_of(const nlohmann::json& object, const char* key, std::uint32_
     return object.at(key).get<std::uint32_t>();
 }
 
+// Reads one entry. Returns what is wrong with it, or nothing.
+std::string read_entry(const nlohmann::json& e, const std::string& where, LootEntry& entry) {
+    entry.item = u32_of(e, "item", 0);
+    entry.reference = u32_of(e, "reference", 0);
+    entry.chance = u32_of(e, "chance", 0);
+    entry.group = u32_of(e, "group", 0);
+    entry.min_count = u32_of(e, "min", 1);
+    entry.max_count = u32_of(e, "max", entry.min_count);
+    entry.quest = u32_of(e, "quest", 0);
+    entry.min_game_version = e.value("min_game_version", std::string("0.1"));
+    if ((entry.item == 0) == (entry.reference == 0)) return where + ": each entry needs an item or a reference (not both)";
+    if (entry.chance > kChanceAlways) return where + ": chance above 100000";
+    if (entry.group == 0 && entry.chance == 0) return where + ": chance 0 only makes sense inside a group";
+    if (entry.max_count == 0 || entry.min_count > entry.max_count) return where + ": bad min/max";
+    if (entry.reference != 0 && entry.quest != 0) return where + ": a reference cannot require a quest";
+    return {};
+}
+
 }  // namespace
 
 bool version_greater(const std::string& a, const std::string& b) {
@@ -57,7 +76,7 @@ bool version_greater(const std::string& a, const std::string& b) {
 
 std::string LootTables::add_file(const nlohmann::json& file, const std::string& file_name) {
     try {
-        for (const auto& table_json : file.at("tables")) {
+        for (const auto& table_json : file.value("tables", nlohmann::json::array())) {
             LootTable table;
             table.loot_id = table_json.at("loot_id").get<std::uint32_t>();
             table.source = table_json.value("source", std::string("CREATURE"));
@@ -74,27 +93,36 @@ std::string LootTables::add_file(const nlohmann::json& file, const std::string& 
 
             for (const auto& e : table_json.value("entries", nlohmann::json::array())) {
                 LootEntry entry;
-                entry.item = u32_of(e, "item", 0);
-                entry.reference = u32_of(e, "reference", 0);
-                entry.chance = u32_of(e, "chance", 0);
-                entry.group = u32_of(e, "group", 0);
-                entry.min_count = u32_of(e, "min", 1);
-                entry.max_count = u32_of(e, "max", entry.min_count);
-                entry.quest = u32_of(e, "quest", 0);
-                entry.min_game_version = e.value("min_game_version", std::string("0.1"));
-                if ((entry.item == 0) == (entry.reference == 0)) return where + ": each entry needs an item or a reference (not both)";
-                if (entry.chance > kChanceAlways) return where + ": chance above 100000";
-                if (entry.group == 0 && entry.chance == 0) return where + ": chance 0 only makes sense inside a group";
-                if (entry.max_count == 0 || entry.min_count > entry.max_count) return where + ": bad min/max";
-                if (entry.reference != 0 && entry.quest != 0) return where + ": a reference cannot require a quest";
+                if (auto error = read_entry(e, where, entry); !error.empty()) return error;
                 table.entries.push_back(entry);
             }
             tables_.emplace(table.loot_id, std::move(table));
+        }
+        // What a quest makes the creatures of others drop, without touching their file.
+        for (const auto& addition : file.value("additions", nlohmann::json::array())) {
+            const auto loot_id = addition.at("loot_id").get<std::uint32_t>();
+            const std::string where = file_name + ", addition to loot_id " + std::to_string(loot_id);
+            for (const auto& e : addition.at("entries")) {
+                LootEntry entry;
+                if (auto error = read_entry(e, where, entry); !error.empty()) return error;
+                if (entry.group != 0) return where + ": an addition cannot be in a group";
+                additions_.emplace_back(loot_id, entry);
+            }
         }
     } catch (const std::exception& e) {
         return file_name + ": " + e.what();
     }
     return {};
+}
+
+std::string LootTables::finish() {
+    for (const auto& [loot_id, entry] : additions_) {
+        const auto it = tables_.find(loot_id);
+        if (it == tables_.end()) return "addition to loot_id " + std::to_string(loot_id) + ", which does not exist";
+        it->second.entries.push_back(entry);
+    }
+    additions_.clear();
+    return validate();
 }
 
 std::string LootTables::validate() const {
@@ -140,6 +168,14 @@ std::string LootTables::validate() const {
     return {};
 }
 
+bool LootTables::contains(std::uint32_t loot_id, std::uint32_t item) const {
+    const LootTable* table = find(loot_id);
+    if (!table) return false;
+    return std::any_of(table->entries.begin(), table->entries.end(), [&](const LootEntry& e) {
+        return e.reference != 0 ? contains(e.reference, item) : e.item == item;
+    });
+}
+
 const LootTable* LootTables::find(std::uint32_t loot_id) const {
     auto it = tables_.find(loot_id);
     return it == tables_.end() ? nullptr : &it->second;
@@ -159,7 +195,7 @@ void LootTables::roll_entry(const LootEntry& entry, Rng& rng, const RollOptions&
         for (std::uint32_t i = 0; i < entry.max_count; ++i) roll_into(entry.reference, rng, options, out);  // R4
         return;
     }
-    out.push_back({entry.item, rng.between(entry.min_count, entry.max_count)});
+    out.push_back({entry.item, rng.between(entry.min_count, entry.max_count), entry.quest});
 }
 
 void LootTables::roll_into(std::uint32_t loot_id, Rng& rng, const RollOptions& options, std::vector<LootItem>& out) const {

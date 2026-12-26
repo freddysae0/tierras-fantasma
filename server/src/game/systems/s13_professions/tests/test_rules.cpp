@@ -70,7 +70,7 @@ TF_TEST(professions_content_loads_and_references_items_of_the_catalog) {
     TF_CHECK_EQ(catalog.rank(4)->max_skill, std::uint16_t{300});
 
     // Every item the content uses exists in 09's catalog.
-    auto items = f.tw.world().content().load("s09_items/items.json");
+    auto items = f.tw.world().content().load_merged("s09_items/items.json");
     TF_CHECK(items.has_value());
     std::set<std::uint32_t> known;
     if (items) {

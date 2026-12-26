@@ -50,13 +50,13 @@ Rangos por defecto al fundar: **Maestre** (todos), **Oficial** (0-12), **Veteran
 
 ## Implementación v0.1 (decisiones del 2026-12-08)
 Código en `server/src/game/systems/s15_social/`, opcodes en `shared/protocol/opcodes/15-social.json` (0x0F00-0x0FFF), tablas en `server/sql/characters/15_001_social.sql`, rangos por defecto en `server/data/s15_social/guild_ranks.json` y ajustes en `server/config/worldserver.d/s15_social.conf.dist`. Documento ODD: `odd/tasks/sistema-15-social.md`.
-- **Hecho:** amigos e ignorados (R1-R11 salvo el filtro de la nota), aparecer desconectado (R6), grupos de 5 (R12-R19 y el modo y umbral de botín de R20), hermandades (R29-R35, R38 solo el mensaje del día, R40) y los eventos y métricas de observabilidad.
+- **Hecho:** amigos e ignorados (R1-R11 salvo el filtro de la nota), aparecer desconectado (R6), grupos de 5 (R12-R19 y el modo y umbral de botín de R20), hermandades (R29-R35, R38 solo el mensaje del día, R40) y los eventos y métricas de observabilidad. La experiencia compartida (R21) la hace 04.
 - **Fundar sin carta:** en la v0.1 la hermandad se crea con `CMSG_GUILD_CREATE` pagando `Social.Guild.CreateCost` (1000 cobres) con nivel `Social.Guild.CreateLevel` (10). La carta con 4 firmas (R27-R28) llega después. Sin el sistema de moneda instalado no se puede fundar.
 - **Mensajes:** los errores de amigos, grupo y hermandad van todos en `SMSG_SOCIAL_RESULT` (orden, resultado, nombre) en vez de `SMSG_PARTY_COMMAND_RESULT` y `SMSG_GUILD_COMMAND_RESULT`; la lista de contactos se llama `SMSG_FRIEND_LIST` (amigos e ignorados). `CMSG_GUILD_RANKS` edita, añade o borra rangos; `CMSG_GUILD_MOTD` cambia el mensaje del día.
 - **La facción de un desconectado** sale de `characters.faction` (sistema 02).
 - **Contactos:** se escriben en cada cambio y en cada guardado del personaje. La amistad mutua con un desconectado se calcula al cargar.
 - **Liderazgo del grupo (R17):** pasa al miembro más antiguo que esté conectado; si no hay nadie conectado, espera.
-- **Fuera de la v0.1:** filtro del chat en notas y mensaje del día (el contrato de 14 aún no lo ofrece), `CMSG_SET_CONTACT_NOTE`, `CMSG_CONTACT_LIST`, `SMSG_PARTY_MEMBER_STATS` (R22), Brechas en grupo (R23), experiencia compartida (R21, la hace 04 con `group_members`), bandas, carta de fundación, información, notas y registro de la hermandad, Maestre inactivo, disolver con confirmación, nombres reservados y cambio de nombre por GM.
+- **Fuera de la v0.1:** filtro del chat en notas y mensaje del día (el contrato de 14 aún no lo ofrece), `CMSG_SET_CONTACT_NOTE`, `CMSG_CONTACT_LIST`, `SMSG_PARTY_MEMBER_STATS` (R22), Brechas en grupo (R23), bandas, carta de fundación, información, notas y registro de la hermandad, Maestre inactivo, disolver con confirmación, nombres reservados y cambio de nombre por GM.
 
 ## Requisitos
 
@@ -82,7 +82,7 @@ R16. El líder puede expulsar a un miembro, pasar el liderazgo a otro miembro y 
 R17. Si el líder sale o se desconecta más de 5 minutos, el liderazgo pasa al miembro que lleva más tiempo en el grupo.
 R18. Si queda un solo miembro, el grupo se disuelve.
 R19. El grupo se guarda en `characters`: sobrevive a la desconexión de sus miembros y a un reinicio del servidor.
-R20. **Modos de botín:** `free` (libre), `round_robin` (por turnos), `master` (el líder reparte) y `need_greed` (necesidad o codicia), con umbral de calidad (común, raro, épico). El reparto lo decide el servidor; las tiradas de necesidad o codicia las hace el servidor.
+R20. **Modos de botín:** `free` (libre), `round_robin` (por turnos), `master` (reparte el maestro que elige el líder) y `need_greed` (necesidad o codicia, el de un grupo nuevo), con umbral de calidad (poco común, raro o épico). Cómo se reparte está en `12-botin.md` (R17-R27b). El reparto lo decide el servidor; las tiradas de necesidad o codicia las hace el servidor.
 R21. **Experiencia compartida:** al matar una criatura, la experiencia se reparte entre los miembros vivos a 40 casillas o menos (configurable) del que la mata, en el mismo mapa, según la regla del sistema de experiencia.
 R22. Los miembros reciben del servidor, para cada compañero, vida, energía, nivel, zona y posición en el minimapa (si está en el mismo mapa) con `SMSG_PARTY_MEMBER_STATS`, como mucho una vez por segundo por miembro.
 R23. **Grupo y Brechas:** el líder puede proponer una Brecha y un lado; cada miembro confirma o no con su propia elección (ver `18-brechas-y-jcj.md`). La elección es individual: el líder nunca elige por otro.
@@ -206,6 +206,7 @@ Las invitaciones pendientes viven solo en memoria (caducan en 60 s).
 | `CMSG_ADD_IGNORE` | cliente → servidor | `in_world` | `name` | R1, R3, R4 |
 | `CMSG_DEL_IGNORE` | cliente → servidor | `in_world` | `char_guid` | Está en la lista |
 | `CMSG_SET_APPEAR_OFFLINE` | cliente → servidor | `in_world` | `enabled` bool | Ritmo 1 cada 10 s |
+| `SMSG_APPEAR_OFFLINE` | servidor → cliente | — | `enabled` bool | Cómo está la opción (R6): al entrar en el mundo y después de cada cambio |
 | `SMSG_FRIEND_STATUS` | servidor → cliente | — | `result` (`added`, `removed`, `online`, `offline`, `list_full`, `not_found`, `already`, `self`), `char_guid`, datos si es mutuo | — |
 | `CMSG_GROUP_INVITE` | cliente → servidor | `in_world` | `name` | R13-R15 |
 | `SMSG_GROUP_INVITE` | servidor → cliente | — | `inviter_name`, `expires_in_s` | — |

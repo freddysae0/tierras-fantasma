@@ -1,0 +1,180 @@
+{
+  "name": "El Pulmón de Plata",
+  "notes": "Está quieto. Inspira: atrae al centro, con un anillo de daño alrededor (pegado a él no quema). Espira: empuja hacia fuera y solo se salvan los alvéolos. No muere: se cura.",
+  "arena_radius": 26,
+  "on_start": [{"action": "say", "text": "Hhhhh..."}],
+  "on_death": "Ahhh... (La plata cae al suelo. El aire huele a lluvia.)",
+  "on_reset": "Hhh... duele...",
+  "timers": [{"at_ms": 360000, "actions": [{"action": "say", "text": "¡Saca... eso... de ahí!"}, {"action": "enrage", "damage_pct": 150, "haste_pct": 40}]}],
+  "phases": [
+    {
+      "id": "dormido",
+      "movement": "home",
+      "timers": [
+        {"at_ms": 5000, "actions": [{"action": "say", "text": "Coge aire... (Todo tira hacia dentro.)"}]},
+        {
+          "at_ms": 5000,
+          "every_ms": 26000,
+          "actions": [
+            {"action": "push", "direction": "toward", "speed": 2.4, "warn_ms": 2000, "duration_ms": 4000, "at": "home"},
+            {
+              "action": "zone",
+              "shape": "ring",
+              "at": "home",
+              "radius": 5,
+              "inner_radius": 2.4,
+              "warn_ms": 2000,
+              "active_ms": 4000,
+              "tick_ms": 1000,
+              "damage_pct": 12,
+              "school": "NATURE",
+              "style": "poison"
+            }
+          ]
+        },
+        {"at_ms": 15000, "actions": [{"action": "say", "text": "Suelta el aire... (Los canarios callan.)"}]},
+        {
+          "at_ms": 15000,
+          "every_ms": 26000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "radius": 3.2,
+              "safe": true,
+              "at": [{"mark": "alveolo_1"}, {"mark": "alveolo_2"}, {"mark": "alveolo_3"}, {"mark": "alveolo_4"}],
+              "warn_ms": 7000,
+              "damage_pct": 35,
+              "school": "NATURE",
+              "style": "safe"
+            },
+            {"action": "push", "direction": "away", "speed": 1.5, "warn_ms": 1000, "duration_ms": 3500, "at": "home"}
+          ]
+        },
+        {
+          "at_ms": 23000,
+          "every_ms": 26000,
+          "actions": [{"action": "summon", "entry": 3205, "group": "garrapatas", "at": {"from": "home", "distance": 6, "count": 2}, "max_alive": 4}]
+        }
+      ]
+    },
+    {
+      "id": "espina",
+      "health_below_pct": 60,
+      "movement": "home",
+      "on_enter": [{"action": "say", "text": "Ahí... está ahí... clavado."}],
+      "timers": [
+        {
+          "at_ms": 4000,
+          "every_ms": 26000,
+          "actions": [
+            {"action": "push", "direction": "toward", "speed": 2.4, "warn_ms": 2000, "duration_ms": 4000, "at": "home"},
+            {
+              "action": "zone",
+              "shape": "ring",
+              "at": "home",
+              "radius": 5,
+              "inner_radius": 2.4,
+              "warn_ms": 2000,
+              "active_ms": 4000,
+              "tick_ms": 1000,
+              "damage_pct": 12,
+              "school": "NATURE",
+              "style": "poison"
+            }
+          ]
+        },
+        {
+          "at_ms": 9000,
+          "every_ms": 26000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "radius": 2.2,
+              "at": "each_player",
+              "warn_ms": 1800,
+              "damage_pct": 20,
+              "school": "NATURE",
+              "style": "poison"
+            }
+          ]
+        },
+        {
+          "at_ms": 14000,
+          "every_ms": 26000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "radius": 3.2,
+              "safe": true,
+              "at": [{"mark": "alveolo_1"}, {"mark": "alveolo_2"}, {"mark": "alveolo_3"}, {"mark": "alveolo_4"}],
+              "warn_ms": 7000,
+              "damage_pct": 35,
+              "school": "NATURE",
+              "style": "safe"
+            },
+            {"action": "push", "direction": "away", "speed": 1.5, "warn_ms": 1000, "duration_ms": 3500, "at": "home"}
+          ]
+        },
+        {
+          "at_ms": 22000,
+          "every_ms": 26000,
+          "actions": [{"action": "summon", "entry": 3205, "group": "garrapatas", "at": {"from": "home", "distance": 6, "count": 2}, "max_alive": 4}]
+        }
+      ]
+    },
+    {
+      "id": "tos",
+      "health_below_pct": 25,
+      "movement": "home",
+      "on_enter": [{"action": "say", "text": "¡Cof! ¡Cof! ¡Cof!"}],
+      "timers": [
+        {
+          "at_ms": 3000,
+          "every_ms": 16000,
+          "actions": [
+            {"action": "push", "direction": "toward", "speed": 2.4, "warn_ms": 2000, "duration_ms": 2500, "at": "home"},
+            {
+              "action": "zone",
+              "shape": "ring",
+              "at": "home",
+              "radius": 5,
+              "inner_radius": 2.4,
+              "warn_ms": 2000,
+              "active_ms": 2500,
+              "tick_ms": 1000,
+              "damage_pct": 12,
+              "school": "NATURE",
+              "style": "poison"
+            }
+          ]
+        },
+        {
+          "at_ms": 10000,
+          "every_ms": 16000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "radius": 3.2,
+              "safe": true,
+              "at": [{"mark": "alveolo_1"}, {"mark": "alveolo_2"}, {"mark": "alveolo_3"}, {"mark": "alveolo_4"}],
+              "warn_ms": 6700,
+              "damage_pct": 30,
+              "school": "NATURE",
+              "style": "safe"
+            },
+            {"action": "push", "direction": "away", "speed": 1.5, "warn_ms": 1000, "duration_ms": 3000, "at": "home"}
+          ]
+        },
+        {
+          "at_ms": 1000,
+          "every_ms": 32000,
+          "actions": [{"action": "summon", "entry": 3205, "group": "garrapatas", "at": {"from": "home", "distance": 6, "count": 2}, "max_alive": 2}]
+        }
+      ]
+    }
+  ]
+}

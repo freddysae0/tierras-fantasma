@@ -118,6 +118,9 @@ public:
         world.characters().add_part(pvp_part());
 
         auto honor = honor_;
+        world.events().subscribe<PlayerEnteredWorld>([honor, &world](const PlayerEnteredWorld& e) {
+            if (const Player* player = world.find_player(e.player)) honor->send_chronicle_opt_in(*player);
+        });
         world.events().subscribe<PlayerDied>([honor](const PlayerDied& e) { honor->on_player_died(e.player, e.killer); });
         world.events().subscribe<PlayerResurrected>([honor](const PlayerResurrected& e) { honor->on_player_resurrected(e.player); });
         world.events().subscribe<CreatureKilled>(

@@ -8,7 +8,6 @@ const TransportMock := preload("res://dev/transport_mock.gd")
 const CASES := "../shared/protocol/movement_cases.json"
 
 var grass: int
-var dirt: int
 var water: int
 
 
@@ -16,54 +15,7 @@ func before_all() -> void:
 	for id in TerrainData.ids():
 		match TerrainData.code(id):
 			"grass": grass = id
-			"dirt": dirt = id
 			"water_deep": water = id
-
-
-# --- Terrain ------------------------------------------------------------------
-
-func test_four_equal_corners_use_the_texture() -> void:
-	assert_eq(TerrainData.resolve(grass, grass, grass, grass), {"terrain": grass})
-
-
-func test_two_terrains_with_a_pair_use_the_corner_mask() -> void:
-	# grass over dirt: TL and BR are grass -> 1 + 8 = 9.
-	var r := TerrainData.resolve(grass, dirt, dirt, grass)
-	assert_eq(r["mask"], 9)
-	assert_eq(TerrainData.pair(r["pair"])["art"], "grass_dirt")
-	# The same tile seen from the other terrain gives the complementary mask.
-	assert_eq(TerrainData.resolve(dirt, grass, grass, dirt)["mask"], 6)
-
-
-func test_pairs_without_art_are_blended_by_layers_not_a_whole_tile() -> void:
-	# grass next to deep water has no drawn transition: no stair steps.
-	assert_eq(TerrainData.resolve(grass, water, water, water), {"blend": [grass, water, water, water]})
-	var tiles := TerrainTileSet.new()
-	var a := tiles.source_for(TerrainData.resolve(grass, water, water, water))
-	assert_eq(a, tiles.source_for(TerrainData.resolve(grass, water, water, water)), "cached")
-	assert_ne(a, tiles.source_for({"terrain": water}))
-
-
-func test_blend_layers_go_from_water_up() -> void:
-	var tiles := TerrainTileSet.new()
-	assert_eq(tiles.layers_for([grass, water, dirt, water]), [water, dirt, grass])
-	# The mask of a layer covers its corners and those of every layer above it.
-	assert_eq(TerrainTileSet.layer_mask([grass, water, dirt, water], [water, dirt, grass], 1), 1 + 4)
-
-
-func test_atlas_cell_continues_the_texture_across_tiles() -> void:
-	assert_eq(TerrainTileSet.atlas_cell(5, 2), Vector2i(1, 2))
-	assert_eq(TerrainTileSet.atlas_cell(-1, -5), Vector2i(3, 3))
-
-
-func test_tileset_creates_sources_on_demand_and_reuses_them() -> void:
-	var tiles := TerrainTileSet.new()
-	var a := tiles.source_for({"terrain": grass})
-	var b := tiles.source_for({"terrain": grass})
-	var c := tiles.source_for(TerrainData.resolve(grass, dirt, dirt, dirt))
-	assert_eq(a, b)
-	assert_ne(a, c)
-	assert_eq(tiles.source_count(), 2)
 
 
 # --- Movement (shared cases) -------------------------------------------------

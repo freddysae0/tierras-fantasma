@@ -1,0 +1,177 @@
+{
+  "name": "El Contramaestre Hinchado",
+  "notes": "La escora: empuja hacia una banda, y en esa banda los barriles sueltos hacen daño. Las bandas son las marcas banda_norte y banda_sur.",
+  "arena_radius": 24,
+  "on_start": [{"action": "say", "text": "¿Más bocas? No queda agua. Me la he bebido yo."}],
+  "on_death": "Tenía... tanta sed.",
+  "on_reset": "¡Todos a la bodega! ¡Es una orden!",
+  "timers": [
+    {
+      "at_ms": 360000,
+      "actions": [{"action": "say", "text": "¡Se acabó el agua! ¡Se acabó el viaje!"}, {"action": "enrage", "damage_pct": 150, "haste_pct": 40}]
+    }
+  ],
+  "phases": [
+    {
+      "id": "lleno",
+      "timers": [
+        {"at_ms": 6000, "actions": [{"action": "say", "text": "¡Devolvedme el agua! Digo... ¡tomadla!"}]},
+        {
+          "at_ms": 6000,
+          "every_ms": 20000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "radius": 2.3,
+              "at": "each_player",
+              "warn_ms": 1800,
+              "damage_pct": 40,
+              "school": "FROST",
+              "style": "water"
+            }
+          ]
+        },
+        {
+          "at_ms": 12500,
+          "every_ms": 20000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "radius": 2.3,
+              "at": "each_player",
+              "warn_ms": 1800,
+              "damage_pct": 40,
+              "school": "FROST",
+              "style": "water"
+            }
+          ]
+        },
+        {
+          "at_ms": 18000,
+          "every_ms": 40000,
+          "actions": [
+            {"action": "say", "text": "¡Escora al norte! ¡Ojo a los barriles!"},
+            {"action": "push", "direction": 270, "speed": 2.4, "warn_ms": 2500, "duration_ms": 4000},
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": {"mark": "banda_norte"},
+              "angle": 0,
+              "length": 32,
+              "width": 4,
+              "warn_ms": 2500,
+              "active_ms": 4000,
+              "tick_ms": 1000,
+              "damage_pct": 12
+            }
+          ]
+        },
+        {
+          "at_ms": 38000,
+          "every_ms": 40000,
+          "actions": [
+            {"action": "say", "text": "¡Escora al sur! ¡Agarraos!"},
+            {"action": "push", "direction": 90, "speed": 2.4, "warn_ms": 2500, "duration_ms": 4000},
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": {"mark": "banda_sur"},
+              "angle": 0,
+              "length": 32,
+              "width": 4,
+              "warn_ms": 2500,
+              "active_ms": 4000,
+              "tick_ms": 1000,
+              "damage_pct": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "revienta",
+      "health_below_pct": 40,
+      "duration_ms": 5000,
+      "next": "flaco",
+      "movement": "stay",
+      "on_enter": [
+        {"action": "say", "text": "¡Que reviento! ¡Pegaos a mí o corred!"},
+        {
+          "action": "zone",
+          "shape": "ring",
+          "radius": 10,
+          "inner_radius": 3.2,
+          "warn_ms": 3800,
+          "damage_pct": 40,
+          "school": "FROST",
+          "style": "water",
+          "knockback": 3
+        }
+      ]
+    },
+    {
+      "id": "flaco",
+      "on_enter": [{"action": "say", "text": "Ah. Mucho mejor. Ahora sí que corro."}, {"action": "enrage", "haste_pct": 30}],
+      "timers": [
+        {
+          "at_ms": 4000,
+          "every_ms": 16000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "radius": 2.3,
+              "at": "each_player",
+              "warn_ms": 1800,
+              "damage_pct": 32,
+              "school": "FROST",
+              "style": "water"
+            }
+          ]
+        },
+        {
+          "at_ms": 12000,
+          "every_ms": 32000,
+          "actions": [
+            {"action": "say", "text": "¡Escora al sur! ¡Agarraos!"},
+            {"action": "push", "direction": 90, "speed": 2.4, "warn_ms": 2500, "duration_ms": 4000},
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": {"mark": "banda_sur"},
+              "angle": 0,
+              "length": 32,
+              "width": 4,
+              "warn_ms": 2500,
+              "active_ms": 4000,
+              "tick_ms": 1000,
+              "damage_pct": 12
+            }
+          ]
+        },
+        {
+          "at_ms": 28000,
+          "every_ms": 32000,
+          "actions": [
+            {"action": "say", "text": "¡Escora al norte! ¡Ojo a los barriles!"},
+            {"action": "push", "direction": 270, "speed": 2.4, "warn_ms": 2500, "duration_ms": 4000},
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": {"mark": "banda_norte"},
+              "angle": 0,
+              "length": 32,
+              "width": 4,
+              "warn_ms": 2500,
+              "active_ms": 4000,
+              "tick_ms": 1000,
+              "damage_pct": 12
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

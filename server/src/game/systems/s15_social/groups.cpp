@@ -168,7 +168,8 @@ void Social::handle_group_set_loot(Player& player, Packet& packet) {
     Group* group = group_of(player.guid());
     if (!group) return fail(SocialResult::SOCIAL_NOT_IN_GROUP);
     if (group->leader != player.guid()) return fail(SocialResult::SOCIAL_NOT_LEADER);
-    if (*method > static_cast<std::uint8_t>(LootMethod::LOOT_NEED_GREED) || *threshold > kMaxLootThreshold) {
+    if (*method > static_cast<std::uint8_t>(LootMethod::LOOT_NEED_GREED) ||
+        *threshold < kMinLootThreshold || *threshold > kMaxLootThreshold) {
         return fail(SocialResult::SOCIAL_INVALID);
     }
     const auto loot = static_cast<LootMethod>(*method);
@@ -189,7 +190,7 @@ void Social::remove_from_group(Group& group, ObjectGuid guid, const char* action
     send_empty_group_list(guid);
     if (group.members.size() < 2) return disband_group(group);  // R18
     if (group.master_looter == guid) {
-        group.loot_method = LootMethod::LOOT_FREE;
+        group.loot_method = LootMethod::LOOT_NEED_GREED;
         group.master_looter = {};
     }
     if (group.leader == guid) promote_senior_leader(group);  // R17

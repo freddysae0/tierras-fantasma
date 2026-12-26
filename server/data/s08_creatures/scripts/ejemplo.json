@@ -1,0 +1,69 @@
+{
+  "name": "Ejemplo: el capitán de la nao errante",
+  "notes": "Ninguna criatura lo usa. Tiene todas las acciones, para copiar de aquí; el formato está en README.md.",
+  "arena_radius": 20,
+  "on_start": [
+    { "action": "say", "text": "¡Nadie desembarca de esta nao!" }
+  ],
+  "on_death": "La mar... me reclama...",
+  "on_reset": "¡Al agua con ellos!",
+  "timers": [
+    { "at_ms": 360000, "actions": [
+      { "action": "say", "text": "¡Se acabó la paciencia!" },
+      { "action": "enrage", "damage_pct": 200, "haste_pct": 50 }
+    ] }
+  ],
+  "phases": [
+    {
+      "id": "abordaje",
+      "timers": [
+        { "at_ms": 8000, "every_ms": 15000, "actions": [
+          { "action": "say", "text": "¡La mar barre la cubierta!" },
+          { "action": "push", "direction": 0, "speed": 2.2, "warn_ms": 1500, "duration_ms": 4000 }
+        ] },
+        { "at_ms": 5000, "every_ms": 12000, "actions": [
+          { "action": "cast", "spell_id": 8001, "target": "random" }
+        ] },
+        { "at_ms": 11000, "every_ms": 15000, "actions": [
+          { "action": "zone", "shape": "cone", "length": 7, "opening": 80, "angle": "victim", "warn_ms": 1800, "damage": [60, 80], "knockback": 3 }
+        ] }
+      ]
+    },
+    {
+      "id": "remeros",
+      "health_below_pct": 60,
+      "movement": "home",
+      "on_enter": [
+        { "action": "say", "text": "¡A mí, remeros!" },
+        { "action": "summon", "entry": 1, "group": "remeros", "at": { "from": "home", "distance": 6, "count": 4 } },
+        { "action": "shield_until_dead", "group": "remeros", "damage_taken_pct": 0 }
+      ],
+      "timers": [
+        { "at_ms": 4000, "every_ms": 10000, "actions": [
+          { "action": "zone", "shape": "circle", "radius": 2.5, "safe": true, "at": [ { "from": "home", "dx": 7 }, { "from": "home", "dx": -7 } ], "warn_ms": 3000, "damage_pct": 60, "school": "FROST" }
+        ] },
+        { "at_ms": 45000, "actions": [
+          { "action": "set_phase", "phase": "naufragio" }
+        ] }
+      ]
+    },
+    {
+      "id": "naufragio",
+      "health_below_pct": 30,
+      "on_enter": [
+        { "action": "hazard_map", "at": "home", "style": "water", "mode": "ping_pong", "warn_ms": 1000, "active_ms": 1500, "tick_ms": 500, "step_ms": 2500, "damage": 25, "school": "FROST",
+          "frames": [
+            [ "#########", ".........", ".........", ".........", "........." ],
+            [ "#########", "#########", ".........", ".........", "........." ],
+            [ "#########", "#########", "#########", ".........", "........." ]
+          ] }
+      ],
+      "timers": [
+        { "at_ms": 3000, "every_ms": 16000, "actions": [
+          { "action": "zone", "shape": "line", "length": 12, "width": 1.6, "arms": 2, "angle": "random", "warn_ms": 700, "damage": 45, "school": "SHADOW", "style": "shadow",
+            "sweep": { "steps": 12, "step_ms": 500, "angle": 15 } }
+        ] }
+      ]
+    }
+  ]
+}

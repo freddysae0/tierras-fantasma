@@ -497,8 +497,15 @@ func click(button: BaseButton) -> bool:
 	var reached := [false]
 	var mark := func() -> void: reached[0] = true
 	button.pressed.connect(mark, CONNECT_ONE_SHOT)
+	var down := [false]
+	button.button_down.connect(func() -> void: down[0] = true, CONNECT_ONE_SHOT)
 	var label: String = button.name
 	var at := button.get_global_rect().get_center()
+	var motion := InputEventMouseMotion.new()
+	motion.position = at
+	motion.global_position = at
+	get_viewport().push_input(motion, true)
+	var under := get_viewport().gui_get_hovered_control()
 	for pressed in [true, false]:
 		var event := InputEventMouseButton.new()
 		event.button_index = MOUSE_BUTTON_LEFT
@@ -508,7 +515,8 @@ func click(button: BaseButton) -> bool:
 		get_viewport().push_input(event, true)
 		await get_tree().process_frame
 	if not reached[0]:
-		problem("click_did_not_reach", {"button": label})
+		problem("click_did_not_reach", {"button": label, "at": at, "under": str(under.get_path()) if under else "", "down": down[0], "frames": Engine.get_frames_per_second(),
+			"windows": get_viewport().get_embedded_subwindows().map(func(w: Window) -> String: return w.name if w.visible else "")})
 	return reached[0]
 
 

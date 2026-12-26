@@ -1,5 +1,6 @@
 // The opcodes of system 10 end to end with a FakeClient: accepted, rejected,
 // malformed, repeated request_id and the flood limit (S7, S8).
+#include "game/core/game_events.hpp"
 #include "game/systems/s10_inventory/tests/fakes.hpp"
 #include "tests/tf_test.hpp"
 
@@ -130,6 +131,30 @@ TF_TEST(inventory_opcode_repeated_request_is_applied_once) {
     if (packets.size() == 2) TF_CHECK(packets[0].payload.data() == packets[1].payload.data());  // same answer
     TF_CHECK_EQ(f.at(0, 21)->count, 7u);
     TF_CHECK_EQ(f.at(0, 30)->count, 3u);
+}
+
+// Cut in combat and back in the same body (02, R43): the new client numbers its
+// requests from 1 again, and they are not the old ones.
+TF_TEST(inventory_opcode_same_number_after_coming_back_is_a_new_request) {
+    Fixture f;
+    const auto ore = f.put(0, 21, kOre, 10);
+    auto split_to = [&](std::uint8_t slot) {
+        f.client.send(Opcode::CMSG_SPLIT_ITEM, [&](ByteBuffer& b) {
+            b.write_u32(1);
+            b.write_u8(0);
+            b.write_u8(21);
+            b.write_u64(ore);
+            b.write_u8(0);
+            b.write_u8(slot);
+            b.write_u32(3);
+        });
+        f.tw.tick();
+    };
+    split_to(30);
+    f.tw.world().events().publish(PlayerEnteredWorld{f.player->guid(), false, true});
+    split_to(31);
+    TF_CHECK_EQ(f.at(0, 21)->count, 4u);
+    TF_CHECK(f.at(0, 31) != nullptr);
 }
 
 TF_TEST(inventory_opcode_malformed_is_dropped) {

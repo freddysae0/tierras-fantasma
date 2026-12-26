@@ -1,0 +1,86 @@
+# The version of each sound that is in the game: name=letter (tools/audio/chosen.py).
+# Claude chose them (Freddy asked for it); what he marks in the page wins over this.
+# What sounds a thousand times: short, dark and of one material. What sounds
+# once in a while: the one that tells best what has happened.
+
+# interfaz: paper to the touch (what Freddy likes), leather for the windows
+ui_click=B ui_hover=C ui_tab=B ui_check=B ui_slider=A ui_open=C ui_close=C ui_error=A ui_message=A ui_mail=B ui_type=A
+login_ok=A enter_world=B char_select=A char_create=A faction_seal=A faction_veil=A map_open=A map_close=A page=B
+bag=C bag_full=C item_pick=A item_drop=A item_destroy=A countdown_tick=A countdown_go=A group_invite=A group_join=A group_leave=A
+ready_check=B trade_open=A trade_done=A
+
+# recompensas: lute and harp; bells and horns only for the big moments
+loot_open=A loot_item=A loot_uncommon=A loot_rare=A loot_epic=B money=A money_spend=A
+quest_accept=A quest_progress=A quest_ready=A quest_done=A quest_fail=A xp_gain=A level_up=A talent_learn=A spell_learn=B
+achievement=B reputation_up=B zone_discover=A
+equip_cloth=A equip_leather=A equip_mail=A equip_plate=A equip_weapon=A equip_jewel=A unequip=B item_broken=A repair=A
+drink_potion=A eat=A drink=A bandage=A scroll_use=A
+
+# movimiento: light shoes tire less than heavy boots
+step_grass=B step_dirt=B step_sand=B step_stone=B step_wood=B step_snow=B step_mud=B step_water=B step_metal=B step_flesh=B
+step_leaves=B step_bone=A step_ice=B step_parchment=B
+splash=A swim=A swim_out=A mount_horse=A mount_off=A hoof_step=A wolf_mount_step=A gallop=A teleport=A hearth_cast=A
+dungeon_enter=A dungeon_exit=A door_open=A door_close=A door_heavy=A door_seal=A door_locked=A lock_open=B lever=B stairs=B
+
+# oficios
+gather_ore=A gather_ore_done=A gather_herb=A gather_skin=B gather_empty=A fish_cast=A fish_bite=B fish_catch=B
+craft=A craft_smith=A craft_quench=A craft_alchemy=A craft_leather=A craft_tailor=A craft_jewel=A craft_scribe=A craft_engineer=A
+craft_cook=A craft_done=C craft_fail=A craft_skill_up=B smelt=A chest_open=A chest_close=A barrel_break=A well=A mailbox=A
+sign_read=A training_dummy=A shrine_touch=A gravestone=A trap_set=A trap_fire=A canary=A
+
+# armas
+swing=A hit_flesh=A hit_slash=A hit_stab=A hit_blunt=A hit_fist=A hit_claw=A hit_armor=B hit_stone=A hit_wood=A hit_bone=A
+hit_ghost=A hit_crit=B arrow_hit=A swing_dagger=A swing_heavy=A swing_staff=A swing_fist=A parry=A block=A dodge=A miss=A
+arrow_shot=A crossbow_shot=A arrow_miss=A weapon_draw=B weapon_sheathe=B combat_enter=A combat_leave=A low_health=A
+knockdown=A body_fall=A duel_win=B
+
+# clases_a
+warrior_shout=A warrior_charge=A warrior_whirl=A warrior_slam=A warrior_execute=B warrior_banner=A
+paladin_hammer=A paladin_judgement=A paladin_shield=A paladin_consecrate=A paladin_aura=A
+hunter_aim=A hunter_shot=A hunter_volley=A hunter_trap=A hunter_net=B hunter_mark=A hunter_feign=A
+rogue_stealth=A rogue_unstealth=A rogue_backstab=A rogue_poison=B rogue_blind=A rogue_knives=A rogue_steal=A
+monk_palm=A monk_flurry=A monk_kick=A monk_bell=A monk_stone=A monk_breath=A
+
+# magia: each school, the same letter from the cast to the blow
+physical_cast=A physical_go=A holy_cast=A holy_go=A holy_hit=A fire_cast=A fire_go=A fire_hit=A
+nature_cast=B nature_go=B nature_hit=B frost_cast=A frost_go=A frost_hit=A shadow_cast=A shadow_go=A shadow_hit=A
+arcane_cast=A arcane_go=A arcane_hit=A
+cast_fail=A cast_interrupt=C heal=A heal_big=A heal_tick=B buff_on=B debuff_on=B aura_off=B shield_on=A shield_break=A
+dot_bleed=A dot_poison=A dot_burn=A stun=A root=A slow=B silence=B fear=A sleep=A resurrect=A own_death=A spirit_release=A
+
+# clases_b
+priest_prayer=A priest_ward=A priest_scream=A priest_chains=A priest_torment=A priest_wrath=A
+shaman_totem=A shaman_lightning=A shaman_quake=A shaman_spring=B shaman_wind=A shaman_ancestors=B
+mage_firebreath=B mage_nova=A mage_hare=A mage_iceblock=A mage_counter=A mage_ink=A mage_blink=A mage_comet=A
+warlock_curse=A warlock_drain=B warlock_fear=A warlock_plague=A warlock_pact=A warlock_summon=A warlock_harvest=A
+druid_roots=A druid_thorn=A druid_moon=A druid_wasps=A druid_bear=A druid_cyclone=A druid_bloom=B
+
+# bestias: real animals; the strange versions are for the Otherworld
+wolf_*=A dog_*=B fox_*=A bear_*=B boar_*=B deer_*=A goat_*=A hare_*=A rat_*=A bat_*=A crow_*=A snake_*=A spider_*=B crab_*=A
+moth_*=A horse_*=A
+
+# monstruos
+highwayman_*=C cultist_*=A draugr_*=A skeleton_*=B wraith_*=B wisp_*=A kobold_*=A imp_*=A selkie_*=A pooka_*=A nuckelavee_*=C
+horror_*=A basilisk_*=A lindworm_*=A wyvern_*=A giant_*=A kraken_*=A automaton_*=A ink_*=A
+
+# jefes: danger and danger_safe are heard in all the fights, so they must not be alike
+boss_start=A boss_phase=A boss_death=A boss_enrage=A boss_reset=A danger=B danger_hit=A danger_safe=A
+ship_bell=A ship_vomit=A ship_rats=A ship_wheel=A mine_inhale=A mine_exhale=A mine_gas=A mine_queen=A
+scribe_scrape=A scribe_ink=A scribe_draw=A whale_beat=A whale_tide=A whale_song=A whale_barnacle=A
+dance_step=A dance_rebec=A dance_petard=A dance_tarasca=A dance_scythe=A
+clock_tick=A clock_strike=A clock_rooster=A clock_rewind=A clock_egg=A city_plate=A city_sermon=A city_forget=B
+heart_scratch=A heart_names=A heart_tear=A heart_close=A heart_open=A
+
+# brechas
+bell_big=A bell_small=A breach_warning=A breach_join=A breach_open=A breach_seal=A breach_siege=A battle_won=A battle_lost=A
+chronicle=A day_break=A night_fall=A thunder=B gust=A gull=A owl=A songbird=A frog=A cicada=A wolf_far=A whisper=A
+wood_creak=A stone_drip=A
+
+# voces
+human_*=A dwarf_*=A elf_*=A gnome_*=A orc_*=A troll_*=A goblin_*=A undead_*=A
+npc_hello=A npc_bye=A npc_shop=A npc_mourner=A crowd_cheer=A crowd_gasp=A
+
+# ambientes: the calm ones, which can be heard for hours
+field_day=A forest_day=A night=A sea=A marsh=A desert=A wind=A wind_cold=A rift=A rain=A storm=A city=A city_veil=A tavern=A cave=A
+ship=A scriptorium=A whale=A ossuary=A clockwork=B cathedral=A veil_heart=B ghost_world=A
+fire=A forge=A water=A veil=A river=B waterfall=A torch=A

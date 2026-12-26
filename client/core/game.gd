@@ -12,7 +12,8 @@ const MOCK_TRANSPORT_SCRIPT := "res://dev/transport_mock.gd"
 const MOCK_SERVER_SCRIPT := "res://dev/mock_server.gd"
 const MOCK_AUTH_SCRIPT := "res://dev/auth_api_mock.gd"
 const AUTO_PLAYER_SCRIPT := "res://dev/auto_player.gd"
-const GROUP_PLAYER_SCRIPT := "res://dev/group_player.gd"
+## The clients that play with others, by --play-mode.
+const COMPANY_PLAYER_SCRIPTS := {"group": "res://dev/group_player.gd", "social": "res://dev/social_player.gd", "loot": "res://dev/loot_player.gd"}
 
 var args: LaunchArgs
 ## The authserver (HTTPS + JSON): login, realm list, ticket.
@@ -73,8 +74,8 @@ func _ready() -> void:
 
 ## --play: the game plays alone and leaves captures and a report.
 func _start_auto_player() -> void:
-	var in_group := args.play_mode == "group"
-	var bot: Node = load(GROUP_PLAYER_SCRIPT if in_group else AUTO_PLAYER_SCRIPT).new()
+	var in_group := args.plays_with_others()
+	var bot: Node = load(COMPANY_PLAYER_SCRIPTS.get(args.play_mode, AUTO_PLAYER_SCRIPT)).new()
 	bot.name = "AutoPlayer"
 	bot.seconds = args.play_seconds
 	bot.out_directory = args.play_directory
@@ -256,8 +257,6 @@ func quit(exit_code: int = 0, reason: String = "") -> void:
 
 
 func _apply_window_options() -> void:
-	if args.mute:
-		AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), true)
 	if args.has_window_position and DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_position(args.window_position)
 
@@ -283,10 +282,4 @@ func apply_video_audio() -> void:
 		var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if Settings.get_value("video", "fullscreen") else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != mode:
 			DisplayServer.window_set_mode(mode)
-	for bus_name in ["Music", "SFX"]:
-		if AudioServer.get_bus_index(bus_name) == -1:
-			AudioServer.add_bus()
-			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus_name)
-	for pair in [["Master", "master"], ["Music", "music"], ["SFX", "sfx"]]:
-		var volume: float = Settings.get_value("audio", pair[1])
-		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(pair[0]), linear_to_db(maxf(volume, 0.0001)))
+	AudioBuses.apply_settings()

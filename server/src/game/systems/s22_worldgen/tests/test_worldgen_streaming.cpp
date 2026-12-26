@@ -139,6 +139,19 @@ TF_TEST(worldgen_stream_does_not_resend_a_chunk_still_in_radius) {
     TF_CHECK_EQ(s.client.count(Opcode::SMSG_CHUNK_DATA), 0u);
 }
 
+// Cut in combat and back in the same body (02, R43): the new client has no chunks.
+TF_TEST(worldgen_stream_sends_the_chunks_again_to_who_comes_back_to_its_body) {
+    Scene s;
+    request(s.client, 0, {{s.cx, s.cy}});
+    s.tw.tick();
+    s.client.take_received();
+    s.tw.world().events().publish(PlayerEnteredWorld{s.player->guid(), false, true});
+    TF_CHECK_EQ(s.client.count(Opcode::SMSG_CHUNK_AVAILABLE), 1u);
+    request(s.client, 0, {{s.cx, s.cy}});
+    s.tw.tick();
+    TF_CHECK_EQ(s.client.count(Opcode::SMSG_CHUNK_DATA), 1u);
+}
+
 TF_TEST(worldgen_stream_moving_to_another_chunk_resends_the_list) {
     Scene s;
     request(s.client, 0, {{s.cx - 1, s.cy}});

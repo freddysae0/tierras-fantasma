@@ -2,6 +2,7 @@
 // points to nothing is a service of the game that silently does nothing (S52:
 // the instructors with a trainer_id without list). Each system validates its
 // own files at startup; this looks across them.
+#include "game/core/content.hpp"
 #include "tests/tf_test.hpp"
 
 #include <nlohmann/json.hpp>
@@ -18,8 +19,8 @@ using nlohmann::json;
 namespace {
 
 json read(const std::string& path) {
-    std::ifstream in(std::filesystem::path(TF_DATA_DIR) / path);
-    return json::parse(in);
+    tf::ContentStore content(TF_DATA_DIR);
+    return content.load_merged(path).value();  // with the files of its folder
 }
 
 std::set<std::uint32_t> ids(const json& rows, const char* key) {

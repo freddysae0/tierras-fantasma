@@ -1,13 +1,18 @@
 class_name OptionsWindow
 extends GameWindow
-## Options (from the Esc menu): fullscreen, volumes and key bindings.
+## Options (from the Esc menu): fullscreen, weather, sound and key bindings.
 ## Saved in user://settings.cfg and applied at once.
 
 const ACTIONS: Array[String] = ["move_up", "move_down", "move_left", "move_right", "open_battle",
-	"open_bags", "open_character", "open_map", "open_spellbook", "open_quest_log", "target_next", "toggle_debug_overlay"]
+	"open_bags", "open_character", "open_map", "open_spellbook", "open_quest_log", "open_talents", "open_friends",
+	"open_professions", "open_achievements", "open_group", "open_guild", "open_fame", "target_next", "toggle_debug_overlay"]
 
 var _waiting_action := ""
 var _key_buttons := {}
+var _checks := {}  # key of the option -> its CheckBox
+
+## An option of yes or no has changed.
+signal toggled(option: String)
 
 
 func _init() -> void:
@@ -17,17 +22,18 @@ func _init() -> void:
 
 func _ready() -> void:
 	super()
-	var fullscreen := CheckBox.new()
-	fullscreen.text = "OPTIONS_FULLSCREEN"
-	fullscreen.button_pressed = Settings.get_value("video", "fullscreen")
-	fullscreen.toggled.connect(func(on: bool) -> void: _save_option("video", "fullscreen", on))
-	body.add_child(fullscreen)
-	for pair in [["OPTIONS_VOLUME_MASTER", "master"], ["OPTIONS_VOLUME_MUSIC", "music"], ["OPTIONS_VOLUME_SFX", "sfx"]]:
+	_add_switch("OPTIONS_FULLSCREEN", "video", "fullscreen")
+	_add_switch("OPTIONS_WEATHER", "video", "weather")
+	_add_switch("OPTIONS_SCREEN_SHAKE", "video", "screen_shake")
+	_add_switch("OPTIONS_HINTS", "ui", "hints")
+	_add_switch("OPTIONS_SOUND", "audio", "enabled")
+	for pair in [["OPTIONS_VOLUME_MASTER", "master"], ["OPTIONS_VOLUME_MUSIC", "music"], ["OPTIONS_VOLUME_SFX", "sfx"], ["OPTIONS_VOLUME_AMBIENCE", "ambience"]]:
 		var row := UiKit.hbox()
 		var l := UiKit.label(pair[0])
 		l.custom_minimum_size = Vector2(120, 0)
 		row.add_child(l)
 		var slider := HSlider.new()
+		slider.name = "Volume_" + pair[1]
 		slider.min_value = 0.0
 		slider.max_value = 1.0
 		slider.step = 0.05
@@ -37,13 +43,30 @@ func _ready() -> void:
 		row.add_child(slider)
 		body.add_child(row)
 	var keys := GridContainer.new()
-	keys.columns = 2
+	keys.columns = 4
 	for action in ACTIONS:
 		keys.add_child(UiKit.label("KEY_" + action.to_upper()))
 		var b := UiKit.dynamic_button(_key_name(action), _start_rebind.bind(action))
 		_key_buttons[action] = b
 		keys.add_child(b)
 	body.add_child(keys)
+
+
+func _add_switch(text_key: String, section: String, key: String) -> void:
+	var box := CheckBox.new()
+	box.name = "Switch_" + key
+	box.text = text_key
+	box.button_pressed = Settings.get_value(section, key)
+	box.toggled.connect(func(on: bool) -> void:
+		_save_option(section, key, on)
+		toggled.emit(key))
+	body.add_child(box)
+	_checks[key] = box
+
+
+## The hints can also be turned off from their own panel.
+func _on_open() -> void:
+	(_checks["hints"] as CheckBox).set_pressed_no_signal(Settings.get_value("ui", "hints"))
 
 
 func _start_rebind(action: String) -> void:

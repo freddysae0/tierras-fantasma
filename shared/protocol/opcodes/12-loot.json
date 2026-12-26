@@ -14,12 +14,14 @@
         "LOOT_NOT_OPEN",
         "LOOT_ALREADY_TAKEN",
         "LOOT_INV_FULL",
-        "LOOT_FAILED"
+        "LOOT_FAILED",
+        "LOOT_ROLLING",
+        "LOOT_BAD_TARGET"
       ]
     },
     "LootSlotState": {
       "type": "u8",
-      "doc": "Estado de una entrada del botín (12-botin.md, R11). ROLLING y ASSIGNED llegan con el reparto en grupo (v0.2).",
+      "doc": "Estado de una entrada del botín (12-botin.md, R11). ROLLING: se está sorteando. ASSIGNED: ganada y pendiente de entregar; solo la ve su ganador.",
       "values": [
         "LOOT_SLOT_AVAILABLE",
         "LOOT_SLOT_TAKING",
@@ -27,6 +29,11 @@
         "LOOT_SLOT_ROLLING",
         "LOOT_SLOT_ASSIGNED"
       ]
+    },
+    "LootRollChoice": {
+      "type": "u8",
+      "doc": "Lo que elige cada uno en una tirada (12-botin.md, R21).",
+      "values": ["LOOT_ROLL_PASS", "LOOT_ROLL_NEED", "LOOT_ROLL_GREED"]
     }
   },
   "opcodes": [
@@ -55,7 +62,7 @@
           {"name": "state", "type": "u8", "enum": "LootSlotState"}
         ]}
       ],
-      "doc": "La ventana de botín: moneda (en cornados) y entradas que este jugador puede ver. Si result no es LOOT_OK, loot_id es 0 y no hay entradas."
+      "doc": "La ventana de botín: moneda (en cornados) y entradas que este jugador puede ver. Llega otra vez, con la ventana abierta, si cambia lo que puede ver o recoger. Si result no es LOOT_OK, loot_id es 0 y no hay entradas."
     },
     {
       "opcode": "0x0C02",
@@ -124,7 +131,7 @@
         {"name": "amount", "type": "u32"},
         {"name": "shared", "type": "u8"}
       ],
-      "doc": "Moneda recibida del botín. shared = 1 si es una parte del reparto en grupo (v0.2)."
+      "doc": "Moneda recibida del botín. shared = 1 si es una parte del reparto en grupo (R16)."
     },
     {
       "opcode": "0x0C09",
@@ -168,6 +175,93 @@
         {"name": "money", "type": "u32"}
       ],
       "doc": "Recompensas entregadas con la bolsa llena que esperan sitio en el buzón pendiente del botín (sin correo del sistema 11)."
+    },
+    {
+      "opcode": "0x0C0D",
+      "name": "SMSG_LOOT_START_ROLL",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "roll_id", "type": "u32"},
+        {"name": "loot_id", "type": "u32"},
+        {"name": "loot_slot", "type": "u8"},
+        {"name": "entry", "type": "u32"},
+        {"name": "count", "type": "u32"},
+        {"name": "timeout_ms", "type": "u32"},
+        {"name": "can_need", "type": "u8"}
+      ],
+      "doc": "Se sortea una entrada (R20-R22): a cada miembro elegible, y otra vez al volver al mundo si aún no ha elegido. timeout_ms es lo que queda para elegir; can_need = 0 si no puede equipárselo."
+    },
+    {
+      "opcode": "0x0C0E",
+      "name": "CMSG_LOOT_ROLL",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "roll_id", "type": "u32"},
+        {"name": "choice", "type": "u8", "enum": "LootRollChoice"}
+      ],
+      "doc": "Necesidad, codicia o pasar. Una sola vez por tirada; el servidor no hace caso de quien no participa, de una tirada cerrada ni de necesidad sin can_need."
+    },
+    {
+      "opcode": "0x0C0F",
+      "name": "SMSG_LOOT_ROLL",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "roll_id", "type": "u32"},
+        {"name": "player_guid", "type": "u64"},
+        {"name": "choice", "type": "u8", "enum": "LootRollChoice"},
+        {"name": "number", "type": "u8"}
+      ],
+      "doc": "Lo que ha elegido alguien, a todos los que participan. number = 0 mientras se elige; al resolverse llega otra vez con su número (1-100), antes de SMSG_LOOT_ROLL_WON."
+    },
+    {
+      "opcode": "0x0C10",
+      "name": "SMSG_LOOT_ROLL_WON",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "roll_id", "type": "u32"},
+        {"name": "winner_guid", "type": "u64"},
+        {"name": "choice", "type": "u8", "enum": "LootRollChoice"},
+        {"name": "number", "type": "u8"},
+        {"name": "by_mail", "type": "u8"}
+      ],
+      "doc": "Quién gana la tirada (R23). by_mail = 1: no le cabía o no estaba, y le llega por correo (R25)."
+    },
+    {
+      "opcode": "0x0C11",
+      "name": "SMSG_LOOT_ALL_PASSED",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [{"name": "roll_id", "type": "u32"}],
+      "doc": "Nadie quiere el objeto: vuelve al cadáver (R24)."
+    },
+    {
+      "opcode": "0x0C12",
+      "name": "CMSG_LOOT_MASTER_GIVE",
+      "direction": "client_to_server",
+      "state": "in_world",
+      "fields": [
+        {"name": "request_id", "type": "u32"},
+        {"name": "loot_id", "type": "u32"},
+        {"name": "loot_slot", "type": "u8"},
+        {"name": "target_guid", "type": "u64"}
+      ],
+      "doc": "El maestro despojador da una entrada a un miembro (R26-R27), con la ventana abierta. Si no se puede, SMSG_LOOT_ACTION_FAILED y la entrada sigue donde estaba."
+    },
+    {
+      "opcode": "0x0C13",
+      "name": "SMSG_LOOT_MASTER_LIST",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {"name": "loot_id", "type": "u32"},
+        {"name": "threshold", "type": "u8"},
+        {"name": "candidates", "type": "array", "of": [{"name": "guid", "type": "u64"}]}
+      ],
+      "doc": "Al maestro despojador, justo antes de cada SMSG_LOOT_RESPONSE: a quién puede dar los objetos de calidad threshold o más."
     }
   ]
 }

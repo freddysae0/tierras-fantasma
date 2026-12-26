@@ -14,7 +14,11 @@
 
 namespace tf {
 
-struct LootItem { std::uint32_t item_id = 0; std::uint32_t count = 0; };
+struct LootItem {
+    std::uint32_t item_id = 0;
+    std::uint32_t count = 0;
+    std::uint32_t quest = 0;  // it only falls with this quest, and is for whoever has it
+};
 
 class ILoot {
 public:
@@ -26,8 +30,12 @@ public:
     // True if `corpse` has loot that `player` may open (21 uses it for the "lootable" sparkle).
     // Not pure, so fakes written by other systems keep compiling.
     virtual bool is_lootable_by(ObjectGuid /*corpse*/, const Player& /*player*/) const { return false; }
+    // The corpse has to stay: somebody is rolling for its loot, or has just done it (08 asks).
+    virtual bool holds_corpse(ObjectGuid /*corpse*/) const { return false; }
     // Rewards from grant() still waiting for bag space (items + 1 if there is money).
     virtual std::size_t pending_count(const Player& /*player*/) const { return 0; }
+    // Whether that table, or one it points to, may give the item (16: where to look for it).
+    virtual bool can_drop(std::uint32_t /*loot_table_id*/, std::uint32_t /*item_id*/) const { return false; }
 };
 
 }  // namespace tf

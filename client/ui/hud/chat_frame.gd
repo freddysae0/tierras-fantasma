@@ -8,7 +8,8 @@ const COLOR_TOKENS := {
 	Opcodes.ChatMsgType.CHAT_MSG_SAY: "chat_say", Opcodes.ChatMsgType.CHAT_MSG_YELL: "chat_yell",
 	Opcodes.ChatMsgType.CHAT_MSG_EMOTE: "chat_emote", Opcodes.ChatMsgType.CHAT_MSG_WHISPER: "chat_whisper",
 	Opcodes.ChatMsgType.CHAT_MSG_WHISPER_INFORM: "chat_whisper", Opcodes.ChatMsgType.CHAT_MSG_CHANNEL: "chat_channel",
-	Opcodes.ChatMsgType.CHAT_MSG_FACTION: "chat_faction", ChatController.SYSTEM: "chat_system",
+	Opcodes.ChatMsgType.CHAT_MSG_FACTION: "chat_faction", Opcodes.ChatMsgType.CHAT_MSG_PARTY: "chat_party",
+	Opcodes.ChatMsgType.CHAT_MSG_GUILD: "chat_guild", ChatController.SYSTEM: "chat_system",
 }
 const TABS: Array[String] = ["general", "faction", "system"]
 const MAX_LINES := 200
@@ -30,7 +31,7 @@ func setup(chat: ChatController) -> void:
 
 func _ready() -> void:
 	name = "Chat"
-	custom_minimum_size = Vector2(300, 130)
+	custom_minimum_size = Vector2(240, 132)
 	var box := UiKit.vbox(2)
 	add_child(box)
 	for key in ["CHAT_TAB_GENERAL", "CHAT_TAB_FACTION", "CHAT_TAB_SYSTEM"]:
@@ -53,7 +54,9 @@ func _ready() -> void:
 	input.max_length = ChatController.MAX_LENGTH
 	input.visible = false
 	input.placeholder_text = "CHAT_PLACEHOLDER"
+	input.tooltip_text = "CHAT_COMMANDS"
 	input.text_submitted.connect(_on_submit)
+	input.text_changed.connect(func(_text: String) -> void: Audio.play("ui_type"))
 	box.add_child(input)
 	_menu.add_item("CHAT_MENU_WHISPER", 0)
 	_menu.add_item("CHAT_MENU_REPORT", 1)

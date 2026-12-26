@@ -1,0 +1,23 @@
+{
+ "notes": "Nombres del botín de la mazmorra.",
+ "items": {
+  "7600": {"name": "Espolón de las seis", "description": "Pincha a la hora exacta. Aunque no sea la hora."},
+  "7601": {"name": "Cofia de madrugar", "description": "Quien la lleva se despierta un minuto antes del canto."},
+  "7602": {"name": "Cinto de plumas de bronce", "description": "Tintinea si corres. Corre igual."},
+  "7603": {"name": "Botas de pisar huevos", "description": "Ni un crujido. Pregúntale al gallo."},
+  "7604": {"name": "Avambrazos de veleta", "description": "Miran siempre hacia el golpe que viene."},
+  "7610": {"name": "Mazo de la una", "description": "Un solo golpe. No necesita los otros once."},
+  "7611": {"name": "Jacerina que resuena", "description": "Tararea la última campanada que oyó."},
+  "7612": {"name": "Celada del campanero sordo", "description": "Dentro no se oye nada. Es un descanso."},
+  "7613": {"name": "Guantes de tocar a vísperas", "description": "Las puntas están gastadas de contar hasta doce."},
+  "7614": {"name": "Media campana", "description": "La otra media sigue sonando en algún sitio."},
+  "7620": {"name": "Aguja de los minutos", "description": "Fina, larga y con prisa."},
+  "7621": {"name": "Volante de latón", "description": "Si se para, dale la vuelta. Y no mires quién envejece."},
+  "7622": {"name": "Cuera de tres tallas", "description": "Le quedaba grande, luego justa y al final otra vez grande."},
+  "7623": {"name": "Manto del niño que no quiso volver", "description": "Lleva bordado: «esta vez, no»."},
+  "7624": {"name": "Guardabrazos de contrapeso", "description": "Suben cuando todo lo demás baja."},
+  "7630": {"name": "La que llega antes", "description": "El virote sale cuando ya ha dado. No intentes entenderlo."},
+  "7631": {"name": "El martes entero", "description": "Alguien lo perdió. Llovía. Guárdalo para cuando haga falta."},
+  "7640": {"name": "Anillo de las cuatro y cuarto", "description": "Fuera de ese cuarto, siempre va retrasado."}
+ }
+}

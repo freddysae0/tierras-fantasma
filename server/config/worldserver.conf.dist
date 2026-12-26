@@ -16,6 +16,11 @@ World.TickMs = 50
 # (evento world.tick_summary).
 World.SummaryIntervalSeconds = 10
 
+# Archivo CSV con lo que tarda cada tick y cada una de sus partes, para la
+# prueba de carga (tools/carga.ps1). Vacío = no se escribe. Se sobrescribe en
+# cada arranque y crece unos 5 MB por hora.
+World.TickTraceFile =
+
 # Máximo de paquetes que se procesan por sesión en cada tick.
 Session.MaxPacketsPerUpdate = 100
 

@@ -1,6 +1,6 @@
 # Sistemas del juego
 
-Cada spec de [`docs/sistemas/`](../../../../docs/sistemas/) es un **sistema** con su propia carpeta. Las reglas de esta página permiten que 24 sistemas avancen en paralelo, en ramas distintas, y se unan sin pisarse.
+Cada spec de [`docs/sistemas/`](../../../../docs/sistemas/) es un **sistema** con su propia carpeta. Las reglas de esta página permiten que 25 sistemas avancen en paralelo, en ramas distintas, y se unan sin pisarse.
 
 ## Qué es de cada sistema
 
@@ -18,7 +18,7 @@ Para el sistema `NN` (número de la spec) con nombre corto `nombre`:
 | Contrato (lo que otros sistemas pueden llamar) | `server/src/game/core/contracts/sNN_*.hpp` | `s05_combat.hpp` → `ICombat` |
 | Documento ODD | `odd/tasks/sistema-NN-nombre.md` | |
 
-Nombres de carpeta: `s01_accounts`, `s02_characters`, `s03_stats`, `s04_experience`, `s05_combat`, `s06_spells`, `s07_death`, `s08_creatures`, `s09_items`, `s10_inventory`, `s11_economy`, `s12_loot`, `s13_professions`, `s14_chat`, `s15_social`, `s16_quests`, `s17_zones`, `s18_breaches`, `s19_moderation`, `s20_progression`, `s21_movement`, `s22_worldgen`, `s23_network` y `s24_persistence`.
+Nombres de carpeta: `s01_accounts`, `s02_characters`, `s03_stats`, `s04_experience`, `s05_combat`, `s06_spells`, `s07_death`, `s08_creatures`, `s09_items`, `s10_inventory`, `s11_economy`, `s12_loot`, `s13_professions`, `s14_chat`, `s15_social`, `s16_quests`, `s17_zones`, `s18_breaches`, `s19_moderation`, `s20_progression`, `s21_movement`, `s22_worldgen`, `s23_network`, `s24_persistence` y `s25_dungeons`.
 
 El sistema 01 vive sobre todo en `server/src/auth/` (el authserver HTTPS). Si necesita algo en el mundo, usa además `s01_accounts/`.
 

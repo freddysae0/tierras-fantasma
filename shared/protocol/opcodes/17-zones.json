@@ -124,6 +124,14 @@
         { "name": "name", "type": "string" }
       ],
       "doc": "Posta descubierta (R10, R22)."
+    },
+    {
+      "opcode": "0x110D", "name": "SMSG_MAP_PLACES", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        {"name": "more", "type": "u8"},
+        {"name": "places", "type": "array", "of": [{"name": "poi_id", "type": "u32"}, {"name": "kind", "type": "u8"}, {"name": "zone_id", "type": "u32"}, {"name": "name", "type": "string"}, {"name": "x", "type": "f32"}, {"name": "y", "type": "f32"}]}
+      ],
+      "doc": "Lugares con nombre que el personaje conoce del continente, para el mapa: todos al entrar (more = 1 si sigue otro mensaje) y los nuevos al descubrirlos. kind: 0-9, el PoiKind del servidor."
     }
   ]
 }

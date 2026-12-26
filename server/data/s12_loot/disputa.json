@@ -1,0 +1,29 @@
+{
+  "notes": "Botín de los enemigos con nombre de las zonas en disputa y lo que sueltan las criaturas de zona para sus misiones.",
+  "tables": [
+    {"loot_id": 5990, "source": "CREATURE", "comment": "Guzmán Dosbolsas", "entries": [{"item": 4841, "chance": 35000, "min": 1, "max": 2}, {"reference": 10123, "chance": 35000, "max": 1}, {"item": 4703, "chance": 6000, "min": 1, "max": 1}, {"item": 4723, "chance": 3000, "min": 1, "max": 1}, {"item": 4733, "chance": 3000, "min": 1, "max": 1}, {"reference": 10110, "chance": 20000, "max": 1}, {"reference": 10210, "chance": 25000, "max": 1}]},
+    {"loot_id": 5991, "source": "CREATURE", "comment": "Berta Tajamar", "entries": [{"item": 4841, "chance": 35000, "min": 1, "max": 2}, {"reference": 10123, "chance": 35000, "max": 1}, {"item": 4703, "chance": 6000, "min": 1, "max": 1}, {"item": 4723, "chance": 3000, "min": 1, "max": 1}, {"item": 4733, "chance": 3000, "min": 1, "max": 1}, {"reference": 10111, "chance": 20000, "max": 1}, {"reference": 10211, "chance": 25000, "max": 1}, {"reference": 10314, "chance": 2000, "max": 1}]},
+    {"loot_id": 5992, "source": "CREATURE", "comment": "Anselmo Cuerda", "entries": [{"item": 4842, "chance": 35000, "min": 1, "max": 2}, {"reference": 10124, "chance": 35000, "max": 1}, {"item": 4703, "chance": 6000, "min": 1, "max": 1}, {"item": 4723, "chance": 3000, "min": 1, "max": 1}, {"item": 4733, "chance": 3000, "min": 1, "max": 1}, {"reference": 10112, "chance": 20000, "max": 1}, {"reference": 10212, "chance": 25000, "max": 1}, {"reference": 10315, "chance": 2000, "max": 1}]},
+    {"loot_id": 5993, "source": "CREATURE", "comment": "Reina de Enero", "entries": [{"item": 4813, "chance": 35000, "min": 1, "max": 2}, {"item": 4851, "chance": 5000, "min": 1, "max": 1}, {"reference": 10123, "chance": 40000, "max": 1}, {"reference": 10111, "chance": 20000, "max": 1}, {"reference": 10211, "chance": 25000, "max": 1}]},
+    {"loot_id": 5994, "source": "CREATURE", "comment": "Baltasar Cisterna", "entries": [{"item": 4842, "chance": 35000, "min": 1, "max": 2}, {"reference": 10124, "chance": 35000, "max": 1}, {"item": 4704, "chance": 6000, "min": 1, "max": 1}, {"item": 4724, "chance": 3000, "min": 1, "max": 1}, {"item": 4734, "chance": 3000, "min": 1, "max": 1}, {"reference": 10113, "chance": 20000, "max": 1}, {"reference": 10213, "chance": 25000, "max": 1}, {"reference": 10316, "chance": 2000, "max": 1}, {"item": 6624, "chance": 100000, "quest": 23404}, {"item": 6624, "chance": 100000, "quest": 23454}]},
+    {"loot_id": 5995, "source": "CREATURE", "comment": "El Basilisco Tuerto", "entries": [{"item": 4831, "chance": 45000, "min": 1, "max": 2}, {"reference": 10124, "chance": 40000, "max": 1}, {"reference": 10112, "chance": 20000, "max": 1}, {"reference": 10212, "chance": 25000, "max": 1}]},
+    {"loot_id": 5996, "source": "CREATURE", "comment": "Juramentado Cero", "entries": [{"item": 4842, "chance": 35000, "min": 1, "max": 2}, {"reference": 10124, "chance": 35000, "max": 1}, {"item": 4704, "chance": 6000, "min": 1, "max": 1}, {"item": 4724, "chance": 3000, "min": 1, "max": 1}, {"item": 4734, "chance": 3000, "min": 1, "max": 1}, {"reference": 10114, "chance": 20000, "max": 1}, {"reference": 10214, "chance": 25000, "max": 1}]},
+    {"loot_id": 5997, "source": "CREATURE", "comment": "Madre de las Cornisas", "entries": [{"item": 4813, "chance": 35000, "min": 1, "max": 2}, {"item": 4852, "chance": 5000, "min": 1, "max": 1}, {"reference": 10124, "chance": 40000, "max": 1}, {"reference": 10113, "chance": 20000, "max": 1}, {"reference": 10213, "chance": 25000, "max": 1}]}
+  ],
+  "additions": [
+    {"loot_id": 2280, "entries": [{"item": 6600, "chance": 45000, "quest": 23001}, {"item": 6600, "chance": 45000, "quest": 23051}]},
+    {"loot_id": 2281, "entries": [{"item": 6601, "chance": 45000, "quest": 23002}, {"item": 6601, "chance": 45000, "quest": 23052}]},
+    {"loot_id": 2284, "entries": [{"item": 6603, "chance": 50000, "quest": 23042}]},
+    {"loot_id": 2300, "entries": [{"item": 6612, "chance": 55000, "quest": 23240}]},
+    {"loot_id": 2301, "entries": [{"item": 6610, "chance": 45000, "quest": 23200}, {"item": 6610, "chance": 45000, "quest": 23250}]},
+    {"loot_id": 2302, "entries": [{"item": 6611, "chance": 50000, "quest": 23202}, {"item": 6611, "chance": 50000, "quest": 23252}]},
+    {"loot_id": 2304, "entries": [{"item": 6615, "chance": 50000, "quest": 23255}]},
+    {"loot_id": 2321, "entries": [{"item": 6620, "chance": 45000, "quest": 23401}, {"item": 6620, "chance": 45000, "quest": 23451}]},
+    {"loot_id": 2322, "entries": [{"item": 6621, "chance": 50000, "quest": 23402}, {"item": 6622, "chance": 50000, "quest": 23452}]},
+    {"loot_id": 2323, "entries": [{"item": 6623, "chance": 50000, "quest": 23440}]},
+    {"loot_id": 2324, "entries": [{"item": 6626, "chance": 45000, "quest": 23407}, {"item": 6625, "chance": 45000, "quest": 23441}, {"item": 6626, "chance": 45000, "quest": 23457}]},
+    {"loot_id": 2340, "entries": [{"item": 6631, "chance": 45000, "quest": 23652}]},
+    {"loot_id": 2342, "entries": [{"item": 6630, "chance": 45000, "quest": 23601}, {"item": 6630, "chance": 45000, "quest": 23651}]},
+    {"loot_id": 2343, "entries": [{"item": 6632, "chance": 45000, "quest": 23640}]}
+  ]
+}

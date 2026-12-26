@@ -1,8 +1,9 @@
 // The creatures of the world (docs/sistemas/08-criaturas-y-pnj.md): the
-// ICreatures service, split in three files so each reads on its own:
+// ICreatures service, split in four files so each reads on its own:
 //
 //   creatures.cpp     spawning, spawn points (fixed and seeded), respawn
 //                     timers (persisted for rares and bosses), corpses
+//   creature_spells.cpp  which spell, at whom and when (R14)
 //   creature_ai.cpp   the state machine of every creature: idle/wander ->
 //                     combat (chase) -> flee -> evade (back home, healed)
 //   gossip.cpp        talking to NPCs (R18) and CMSG_CREATURE_QUERY
@@ -14,12 +15,19 @@
 #include "common/opcodes.hpp"
 #include "game/core/contracts/s08_creatures.hpp"
 #include "game/core/game_events.hpp"
+#include "game/systems/s08_creatures/boss_fights.hpp"
 #include "game/systems/s08_creatures/creature_data.hpp"
+#include "game/systems/s08_creatures/pathfinder.hpp"
 
 #include <chrono>
 #include <cstdint>
+#include <functional>
+#include <map>
+#include <memory>
 #include <optional>
+#include <queue>
 #include <random>
+#include <tuple>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -45,20 +53,39 @@ struct Settings {
     std::uint32_t flee_ms = 6'000;            // R13
     float evade_speed_mult = 1.5f;            // R11
     float guard_radius = 10.0f;               // R20
+    float stealth_front = 3.0f;               // stealth: tiles a creature sees them, facing it
+    float stealth_per_level = 0.5f;           //      more (or less) for each level it has over the player
+    float stealth_front_min = 1.0f, stealth_front_max = 6.0f;
+    float stealth_behind = 0.5f;              //      from behind: almost touching
     std::uint32_t respawn_retry_ms = 10'000;  // R8
     std::uint32_t respawn_max_delays = 3;     // R8
     float respawn_blocking_radius = 2.0f;     // R8
-    float graveyard_clearance = 10.0f;        // R3
+    float graveyard_clearance = 24.0f;        // R3 asks for 10; more, for the sight (up to 12) of a stronger one that wanders
     float npc_start_clearance = 3.0f;         // R3: fixed NPCs, from any start location
     float npc_spacing = 2.0f;                 // R3: fixed NPCs, from each other
+    float weaker_site_clearance = 45.0f;      // creatures of a province, from the sites of another one...
+    int weaker_site_levels = 5;               // ...this many levels below
+    float place_clearance = 6.0f;             // wild creatures, from the plan of any place (up to 8)
     std::uint32_t persist_on_shutdown_secs = 60;  // R7
     std::uint32_t gossip_per_second = 2;
     std::uint32_t query_per_second = 20;
+    std::uint32_t path_check_ms = 300;        // R10: how often a walker looks at its way again
+    std::uint32_t path_max_nodes = 1024;      // R10: per search
+    std::uint32_t path_nodes_per_tick = 6000;  // R24: all the searches of a tick together (the last one may go over)
+    std::uint32_t load_log_ms = 60'000;
     std::uint64_t seed = 1347;                // levels, wander, random respawn times
     std::uint32_t world_map = 0;              // map whose points of interest anchor spawns
 };
 
 enum class AiState : std::uint8_t { idle, combat, flee, evade, dead };
+
+// Who fights together: a pack of the generated ones (map 0) or of spawn_at (its map).
+struct PackKey {
+    bool requested = false;
+    std::uint32_t map_id = 0;
+    std::uint32_t pack_id = 0;  // 0 = alone
+    auto operator<=>(const PackKey&) const = default;
+};
 
 // One creature's runtime state (in memory only, never saved).
 struct CreatureState : Component {
@@ -67,7 +94,13 @@ struct CreatureState : Component {
     Position home;
     MovementType movement = MovementType::idle;
     float wander_radius = 0.0f;
-    std::uint32_t pack_id = 0;  // members of one pack enter combat together (R12)
+    PackKey pack;  // its members enter combat together (R12)
+    float health_mult = 1.0f, damage_mult = 1.0f;  // group size (SpawnRequest)
+    ObjectGuid summoner;  // the boss that called it
+    std::shared_ptr<const PatrolRoute> patrol;
+    std::size_t patrol_stop = 0;
+    bool patrol_back = false;
+    std::uint64_t patrol_wait_until_ms = 0;
 
     AiState state = AiState::idle;
     ObjectGuid target;          // current victim (also used when there is no ICombat)
@@ -79,11 +112,34 @@ struct CreatureState : Component {
     bool attacking = false;
     bool ranged_failed = false;
     std::uint64_t next_aggro_check_ms = 0;
-    std::uint64_t next_sleep_check_ms = 0;
+    std::uint64_t seen_ms = 0;  // the last time that a player was close (wake_near_players)
     bool asleep = false;
     std::uint64_t next_wander_ms = 0;
     std::optional<Position> wander_to;
+    std::optional<Position> flee_to;
+    std::uint64_t next_flee_plan_ms = 0;
     std::uint64_t corpse_until_ms = 0;
+
+    // The way it is walking (walk_to). No points = straight to the goal.
+    std::vector<PathPoint> path;
+    std::size_t path_next = 0;
+    PathPoint path_goal;
+    std::uint64_t next_path_check_ms = 0;
+    std::uint64_t blocked_since_ms = 0;  // no way to its target; 0 = there is
+
+    // Its own spells (creature_spells.cpp): when each one may be cast again.
+    std::vector<std::uint64_t> spell_ready;
+    std::uint64_t next_spell_check_ms = 0;
+
+    // Written by its boss script (boss_fights.cpp).
+    bool in_script = false;
+    const script::Phase* phase = nullptr;
+    float damage_taken = 1.0f, script_damage = 1.0f, script_haste = 1.0f;
+    void leave_script() {
+        in_script = false;
+        phase = nullptr;
+        damage_taken = script_damage = script_haste = 1.0f;
+    }
 };
 
 // A place where a creature (re)appears.
@@ -96,6 +152,7 @@ struct SpawnPoint {
     MovementType movement = MovementType::idle;
     float wander_radius = 0.0f;
     std::uint32_t pack_id = 0;
+    std::shared_ptr<const PatrolRoute> patrol;
 
     ObjectGuid alive;               // the creature standing there now (or its corpse)
     std::uint64_t respawn_at_ms = 0;  // when it may appear again (world clock)
@@ -123,12 +180,21 @@ public:
     bool can_interact(const Player& player, const Creature& npc, NpcFlag flag) const override;
     void corpse_looted(ObjectGuid creature) override;
     bool is_corpse(ObjectGuid creature) const override;
+    Creature* spawn_at(const SpawnRequest& request) override;
+    void despawn_map(std::uint32_t map_id) override;
+    bool in_combat(const Creature& creature) const override;
+    float spell_damage_multiplier(const Creature& creature) const override;
+    float damage_taken_multiplier(const Creature& creature) const override;
+    std::vector<Position> spawn_positions(std::uint32_t entry) const override;
+    std::vector<std::uint32_t> entries() const override;
+    std::uint32_t immune_mechanics(const Creature& creature) const override;
 
     // --- driven by the system ---
     void update(std::chrono::milliseconds elapsed);
     void shutdown();
     void on_killed(const CreatureKilled& event);
     void on_damage(const DamageDealt& event);
+    void wake(ObjectGuid creature) override;
 
     // Spawn points: generated once from the data and the terrain, on the first
     // update (other systems' services exist by then). Deterministic (R2).
@@ -143,6 +209,18 @@ public:
     void handle_creature_query(Session& session, Packet& packet);
     void forget_session(std::uint64_t session_id) { rate_windows_.erase(session_id); }
 
+    // --- for the boss scripts (boss_fights.cpp) ---
+    // A creature called by `boss`, fighting `prey` from the start (if any).
+    Creature* summon(const SpawnRequest& request, ObjectGuid boss, const Player* prey);
+    // False if it cannot be now: another cast, nobody in range, in sight...
+    bool cast_at(Creature& creature, CreatureState& state, std::uint32_t spell_id, SpellTarget who);
+    const BossFights& fights() const { return fights_; }
+    void on_entered_world(ObjectGuid player) { fights_.on_entered_world(player); }
+
+    void join_pack(Creature& creature, const PackKey& pack);
+    std::size_t awake_count() const { return awake_.size(); }
+    std::size_t creature_count() const { return managed_.size(); }
+
     const CreatureData& data() const { return data_; }
     const Settings& settings() const { return settings_; }
     CreatureState* state_of(const Creature& creature) const;
@@ -150,7 +228,12 @@ public:
 private:
     // creatures.cpp
     Creature* spawn_instance(const CreatureTemplate& tmpl, const Position& position, std::uint8_t level,
-                             SpawnPoint* point);
+                             SpawnPoint* point, float health_mult = 1.0f, float damage_mult = 1.0f);
+    void schedule(const SpawnPoint& point);
+    void wake_near_players();
+    void report_load(std::uint64_t took_us);
+    std::shared_ptr<const PatrolRoute> resolve_patrol(const FixedSpawn& fixed, std::uint32_t map_id, float x, float y,
+                                                      const std::string& place) const;
     void remove_creature(ObjectGuid guid, bool schedule_respawn);
     void start_populate();
     void finish_populate(const std::unordered_map<std::uint64_t, std::int64_t>& saved_respawns);
@@ -163,11 +246,17 @@ private:
 
     // creature_ai.cpp
     void update_ai(Creature& creature, CreatureState& state, float dt);
-    bool is_asleep(Creature& creature, CreatureState& state);
+    bool falls_asleep(Creature& creature, CreatureState& state);
+    void update_patrol(Creature& creature, CreatureState& state, float dt);
+    void fight_from_afar(Creature& creature, CreatureState& state, Entity& target, float dt);
+    void approach(Creature& creature, CreatureState& state, const Entity& target, float reach, float dt);
+    void stop_swinging(Creature& creature, CreatureState& state);
     bool is_displaced(const Creature& creature, const CreatureState& state) const;
     void check_threat(Creature& creature, CreatureState& state);
     void attacked_by(Creature& creature, CreatureState& state, Entity& attacker);
     void check_aggro(Creature& creature, CreatureState& state);
+    // How far it notices the candidate: no limit unless it hides (06: stealth, invisibility).
+    float sight_of_hidden(const Creature& creature, const Entity& candidate) const;
     void update_idle(Creature& creature, CreatureState& state, float dt);
     void update_combat(Creature& creature, CreatureState& state, float dt);
     void update_flee(Creature& creature, CreatureState& state, float dt);
@@ -176,12 +265,16 @@ private:
     void call_for_help(Creature& creature, CreatureState& state, Entity& target);
     void start_flee(Creature& creature, CreatureState& state, ObjectGuid from);
     void evade(Creature& creature, CreatureState& state, const char* reason);
-    // Moves in a straight line (spec: no A* in v0.1). Returns false if the
-    // next step is not walkable. `stop` = centre distance at which it arrives.
+    // One step in a straight line. `stop` = centre distance at which it arrives.
     enum class Step { moving, arrived, blocked };
     // `keep_dry`: a step from dry land into water counts as blocked.
     Step step_towards(Creature& creature, float x, float y, float speed, float dt, float stop, bool keep_dry = false);
-    Step step_home(Creature& creature, const CreatureState& state, float speed, float dt);
+    // The same, but round whatever is in the way (R10). blocked = there is no way.
+    // `keep_dry` as in step_towards.
+    Step walk_to(Creature& creature, CreatureState& state, float x, float y, float speed, float dt, float stop, bool keep_dry = false);
+    void plan_flee(Creature& creature, CreatureState& state);
+    bool leaves_wander_area(const CreatureState& state) const;
+    Step step_home(Creature& creature, CreatureState& state, float speed, float dt);
     bool line_of_sight(const Position& from, const Position& to) const;
     bool unit_alive(const Entity& unit) const;
     std::uint32_t control_flags(const Entity& unit) const;  // ISpells::ControlFlag bits (06)
@@ -189,6 +282,11 @@ private:
     float distance(const Entity& a, const Entity& b) const;
     bool is_gray_for(std::uint8_t creature_level, std::uint8_t player_level) const;
     void send_reaction(const Creature& creature, AiReaction reaction);
+
+    // creature_spells.cpp
+    Entity* spell_target(Creature& creature, const CreatureState& state, SpellTarget who, float range);
+    void ready_spells(CreatureState& state);
+    bool cast_own_spell(Creature& creature, CreatureState& state);
 
     // gossip.cpp
     std::optional<GossipFailure> check_interaction(const Player& player, const Creature& npc, NpcFlag flag) const;
@@ -203,6 +301,19 @@ private:
     std::vector<SpawnPoint> points_;
     std::unordered_map<std::uint64_t, std::size_t> point_index_;  // spawn_id -> points_
     std::unordered_set<ObjectGuid, ObjectGuidHash> managed_;      // every creature of this system
+    std::unordered_set<ObjectGuid, ObjectGuidHash> awake_;        // the ones update() walks (R25)
+    std::map<PackKey, std::vector<ObjectGuid>> packs_;
+    // Points waiting for their time, the soonest first. A point whose time has
+    // changed since is just skipped: it has another entry.
+    using Due = std::pair<std::uint64_t, std::uint64_t>;  // respawn_at_ms, spawn_id
+    std::priority_queue<Due, std::vector<Due>, std::greater<>> due_;
+    std::uint64_t next_wake_ms_ = 0;
+    Pathfinder paths_;
+    BossFights fights_;
+
+    struct Load {
+        std::uint64_t since_ms = 0, ticks = 0, awake = 0, total_us = 0, max_us = 0;
+    } load_;
     bool populate_started_ = false;
     bool populated_ = false;
     std::uint64_t next_gossip_check_ms_ = 0;

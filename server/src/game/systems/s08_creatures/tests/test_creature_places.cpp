@@ -8,12 +8,14 @@
 #include "game/systems/s22_worldgen/tests/worldgen_test_helpers.hpp"
 #include "tests/tf_test.hpp"
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <deque>
 #include <iostream>
 #include <map>
 #include <set>
+#include <string>
 #include <utility>
 
 using namespace tf;
@@ -59,12 +61,15 @@ void check_starting_zones(const std::string& config) {
         const auto start = terrain.start_location(race);
         TF_CHECK(start.has_value());
         if (!start) continue;
-        // A starting zone is the region of the start location (zones.json).
+        // A starting zone is the region of the start location (zones.json) and its
+        // whole settlement, which may reach the next region.
         std::set<Tile> goals;
         std::vector<const s08::SpawnPoint*> npcs;
         int wet_animals = 0;
         for (const auto& point : points) {
-            if (world.region_at(point.position.x, point.position.y) != start->region_id) continue;
+            const auto place = terrain.place_at(0, point.position.x, point.position.y);
+            const auto region = place ? place->region_id : world.region_at(point.position.x, point.position.y);
+            if (region != start->region_id) continue;
             const Tile tile = tile_of(point.position.x, point.position.y);
             if (creatures.info(point.entry)->npc_flags == 0) {
                 if (!world.tile_is_land(tile.first, tile.second)) {
@@ -143,6 +148,46 @@ TF_TEST(creatures_npcs_leave_room_around_the_start_and_each_other) {
             TF_CHECK_EQ(on_the_player, 0);
             TF_CHECK_EQ(together, 0);
         }
+    }
+}
+
+// The people of the starting settlements stand at the marks of their plan.
+TF_TEST(creatures_of_the_starting_settlements_stand_at_their_marks) {
+    TestWorld tw({"s08_creatures", "s22_worldgen"});
+    const auto& terrain = terrain_of(tw);
+    const auto& creatures = *static_cast<s08::CreaturesService*>(tw.world().services().get<ICreatures>());
+    const auto points = creatures.generate_spawn_points();
+    for (std::uint8_t race = 1; race <= 8; ++race) {
+        const auto start = *terrain.start_location(race);
+        const bool seal = race <= 4;
+        for (const auto& [entry, mark] : {std::pair<std::uint32_t, const char*>{seal ? 102u : 112u, "vendor_1"},
+                                          std::pair<std::uint32_t, const char*>{seal ? 104u : 114u, "class_1"},
+                                          std::pair<std::uint32_t, const char*>{130u, "flight"}}) {
+            const auto at = terrain.mark(start.key, mark);
+            TF_CHECK(at.has_value());
+            if (!at) continue;
+            const auto here = std::count_if(points.begin(), points.end(), [&, entry = entry](const s08::SpawnPoint& p) {
+                return p.entry == entry && p.position.x == at->x && p.position.y == at->y;
+            });
+            TF_CHECK_EQ(here, 1);
+        }
+        // And the wild creatures of the first quests are still close, outside.
+        std::map<std::string, int> wild;
+        for (const auto& p : points) {
+            const float d = std::hypot(p.position.x - start.x, p.position.y - start.y);
+            if (creatures.info(p.entry)->npc_flags != 0 || d > 120.0f) continue;
+            const auto inside = terrain.place_at(0, p.position.x, p.position.y);
+            const auto flags = creatures.info(p.entry)->flags_extra;
+            const bool harmless = (flags & (static_cast<std::uint32_t>(CreatureFlagExtra::civilian) |
+                                            static_cast<std::uint32_t>(CreatureFlagExtra::critter))) != 0;
+            // The places of the story have their enemies; the others, only neighbours and animals.
+            const bool fine = !inside || inside->kind == PoiKind::landmark || harmless;
+            if (!fine) std::cerr << "race " << int(race) << ": creature " << p.entry << " in " << inside->key << "\n";
+            TF_CHECK(fine);
+            if (d <= 80.0f) ++wild[p.entry <= 3 ? "to_kill" : "other"];
+        }
+        std::cout << "    race " << int(race) << ": " << wild["to_kill"] << " to kill, " << wild["other"] << " others\n";
+        TF_CHECK(wild["to_kill"] >= 8);
     }
 }
 

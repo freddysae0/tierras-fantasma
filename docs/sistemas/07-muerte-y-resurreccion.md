@@ -49,6 +49,7 @@ R15. Si el cadáver queda en un punto que deja de ser transitable o se descarga 
 R16. Al volver a la vida, el personaje recibe el aura Aliento del retorno (5 s sin daño ni control de jugadores; se rompe al actuar de forma hostil).
 R17. El servidor avisa a los jugadores que ven al personaje de su muerte (`SMSG_UNIT_DIED`) y de su resurrección (bloque de actualización).
 R18. Todas las constantes (6 min, ×1,25, 3 casillas, 50 %, 25 %, 10 %, 75 %, retrasos y ventana JcJ, 60 s) viven en `world.death_config`.
+R19. Dentro de una mazmorra no hay espíritu ni cementerio: al liberar, se vuelve con vida al punto que diga [`25-mazmorras.md`](25-mazmorras.md) (R13).
 
 ## Datos
 

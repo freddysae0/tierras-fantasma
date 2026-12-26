@@ -135,6 +135,13 @@ target_include_directories(tf_mockclient PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(tf_mockclient PRIVATE tf_common)
 tf_strict_warnings(tf_mockclient)
 
+# Load bots: many players without graphics (tools/carga.ps1,
+# docs/arquitectura/prueba-de-carga.md).
+add_executable(tf_loadbots tools/loadbots/main.cpp tools/loadbots/bot.cpp tests/support/mock_client.cpp)
+target_include_directories(tf_loadbots PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(tf_loadbots PRIVATE tf_common)
+tf_strict_warnings(tf_loadbots)
+
 # Self-signed certificate for the local HTTPS authserver (tools/dev-cert.ps1,
 # docs/sistemas/23-protocolo-de-red.md R5).
 add_executable(tf_devcert tools/devcert/main.cpp)
@@ -147,24 +154,57 @@ add_executable(tf_dbtool tools/dbtool/main.cpp)
 target_link_libraries(tf_dbtool PRIVATE tf_common)
 tf_strict_warnings(tf_dbtool)
 
+# Plays the game from level 1 to 60 by itself: every system, the real data and
+# the messages of the client (odd/tasks/juego-completo.md, S3 and S4).
+add_executable(tf_playthrough tools/playthrough/main.cpp tools/playthrough/playthrough.cpp tests/support/test_world.cpp)
+target_include_directories(tf_playthrough PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(tf_playthrough PRIVATE tf_game)
+tf_strict_warnings(tf_playthrough)
+
+# World map dump: regions, points of interest and an image of the continent,
+# to place content (docs/sistemas/22-generacion-del-mundo.md).
+add_executable(tf_worldmap tools/worldmap/main.cpp)
+target_link_libraries(tf_worldmap PRIVATE tf_game)
+tf_strict_warnings(tf_worldmap)
+
+# Plays the dungeons with 1 to 5 simulated players on the real server, to
+# balance the bosses (docs/diseno/mazmorras.md).
+add_executable(tf_dungeon_run tools/dungeon_run/main.cpp tests/support/dungeon_run.cpp tests/support/test_world.cpp)
+target_include_directories(tf_dungeon_run PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(tf_dungeon_run PRIVATE tf_auth tf_game)
+tf_strict_warnings(tf_dungeon_run)
+
 # ---------------------------------------------------------------------------
 # Tests: tests/*.cpp, tests/support/*.cpp and src/game/systems/*/tests/*.cpp
 # ---------------------------------------------------------------------------
 enable_testing()
 file(GLOB TF_TEST_SOURCES CONFIGURE_DEPENDS
   tests/*.cpp tests/support/*.cpp src/game/systems/*/tests/*.cpp src/auth/tests/*.cpp)
-add_executable(tf_tests ${TF_TEST_SOURCES})
+add_executable(tf_tests ${TF_TEST_SOURCES} tools/playthrough/playthrough.cpp)
 target_include_directories(tf_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} tests)
 target_link_libraries(tf_tests PRIVATE tf_auth tf_game)
 # shared/ holds the protocol reference bytes used by both server and client.
 target_compile_definitions(tf_tests PRIVATE TF_SHARED_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../shared")
 tf_strict_warnings(tf_tests)
-add_test(NAME unit COMMAND tf_tests)
+# Split in several processes (ctest -j): together they run every test once.
+set(TF_TEST_SHARDS 6)
+foreach(shard RANGE 1 ${TF_TEST_SHARDS})
+  add_test(NAME unit_${shard} COMMAND tf_tests --shard ${shard}/${TF_TEST_SHARDS})
+endforeach()
+# Walks the whole continent: every place and every mark is reached on foot.
+add_test(NAME worldmap_places_reachable COMMAND tf_worldmap --check 1)
+
+# The headers almost every file includes, compiled once per target.
+foreach(t tf_game tf_tests)
+  target_precompile_headers(${t} PRIVATE
+    <algorithm> <chrono> <cmath> <cstdint> <deque> <filesystem> <fstream> <functional> <map> <memory>
+    <optional> <random> <set> <sstream> <string> <string_view> <unordered_map> <vector> <nlohmann/json.hpp>)
+endforeach()
 
 # cpp-httplib's templates trigger C4702 (unreachable code) at code generation,
 # which /external:W0 cannot silence. Only for the targets that include it.
 if(MSVC)
-  foreach(t tf_auth tf_tests tf_mockclient)
+  foreach(t tf_auth tf_tests tf_mockclient tf_loadbots)
     target_compile_options(${t} PRIVATE /wd4702)
   endforeach()
 endif()
@@ -174,4 +214,7 @@ find_package(Python3 COMPONENTS Interpreter)
 if(Python3_Interpreter_FOUND)
   add_test(NAME protocol_generated_up_to_date
     COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/../tools/protocol/gen.py --check)
+  # References, ids, economy and balance of server/data (tools/content/check.py).
+  add_test(NAME content_checked
+    COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/../tools/content/tests/test_check.py)
 endif()

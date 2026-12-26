@@ -13,6 +13,24 @@
 
 namespace tf {
 
+namespace {
+
+// Microseconds since the last call.
+class Lap {
+public:
+    std::int64_t take() {
+        const auto now = SteadyClock::now();
+        const auto took = std::chrono::duration_cast<std::chrono::microseconds>(now - last_).count();
+        last_ = now;
+        return took;
+    }
+
+private:
+    SteadyClock::time_point last_ = SteadyClock::now();
+};
+
+}  // namespace
+
 World::World(WorldSettings settings, WorldDeps deps)
     : settings_(settings),
       deps_(deps),
@@ -30,6 +48,7 @@ bool World::install_systems(std::vector<std::unique_ptr<System>> systems) {
             log::error("world.system_install_failed", {{"system", std::string(system->name())}});
             return false;
         }
+        system_cost_.push_back("system." + std::string(system->name()) + ".update_us");
         log::debug("world.system_installed", {{"system", std::string(system->name())}});
     }
     if (deps_.content && !deps_.content->errors().empty()) {
@@ -44,18 +63,29 @@ bool World::install_systems(std::vector<std::unique_ptr<System>> systems) {
 
 void World::update(std::chrono::milliseconds elapsed) {
     now_ms_ += static_cast<std::uint64_t>(elapsed.count());
+    Lap lap;
     poll_network();
+    tick_parts_.poll = lap.take();
 
     // System 23 (if installed) sees every packet first: limits and encryption.
     INetworkGuard* guard = services_.get<INetworkGuard>();
     for (auto& [id, session] : sessions_) {
         session->update(opcodes_, settings_.max_packets_per_update, guard);
     }
-    for (auto& system : systems_) system->update(*this, elapsed);
+    tick_parts_.sessions = lap.take();
+    for (std::size_t i = 0; i < systems_.size(); ++i) {
+        const auto started = SteadyClock::now();
+        systems_[i]->update(*this, elapsed);
+        const auto took = std::chrono::duration_cast<std::chrono::microseconds>(SteadyClock::now() - started).count();
+        if (took > 0) metrics().increment(system_cost_[i], static_cast<std::uint64_t>(took));
+    }
 
+    tick_parts_.systems = lap.take();
     if (deps_.auth_db) deps_.auth_db->process_callbacks();
     if (deps_.characters_db) deps_.characters_db->process_callbacks();
+    tick_parts_.db = lap.take();
     flush_network();
+    tick_parts_.flush = lap.take();
 }
 
 void World::run(std::optional<std::chrono::seconds> run_for) {
@@ -64,9 +94,12 @@ void World::run(std::optional<std::chrono::seconds> run_for) {
     auto tick_start = loop_start;
     auto last_summary = loop_start;
     auto previous_tick = loop_start;
+    const auto trace_file = deps_.config ? deps_.config->get_string("World.TickTraceFile", "") : std::string{};
+    if (!trace_file.empty() && !tick_trace_.open(trace_file)) log::warn("world.tick_trace_failed", {{"path", trace_file}});
 
     while (!shutdown_requested()) {
         const auto now = SteadyClock::now();
+        const auto now_unix = system_clock::now().time_since_epoch();
         if (run_for && now - loop_start >= *run_for) break;
 
         update(duration_cast<milliseconds>(now - previous_tick));
@@ -77,6 +110,8 @@ void World::run(std::optional<std::chrono::seconds> run_for) {
         // Work is measured from when the loop actually woke up; how late it
         // woke up (OS timer granularity, ~15 ms on Windows) is tracked apart.
         tick_stats_.record(finished - now, plan.overrun);
+        tick_trace_.write(duration_cast<microseconds>(now_unix).count(), duration_cast<microseconds>(finished - now).count(),
+                          tick_parts_, players_.size());
         if (now - tick_start > max_wake_delay_) max_wake_delay_ = now - tick_start;
         if (plan.overrun) metrics().increment("world.tick_overruns");
 

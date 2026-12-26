@@ -197,6 +197,7 @@ R44. **Intercambio de muertes:** si dos cuentas se matan entre sí repetidamente
 | `SMSG_PVP_INFO` | servidor → cliente | — | Honor de temporada y total, muertes honorables de hoy y totales, rango actual y más alto | — |
 | `SMSG_PVP_CREDIT` | servidor → cliente | — | `victim_name`, `honor`, `dr_step` | — |
 | `CMSG_SET_CHRONICLE_OPT_IN` | cliente → servidor | `in_world` | `enabled` | Ritmo 1 cada 10 s |
+| `SMSG_CHRONICLE_OPT_IN` | servidor → cliente | — | `enabled` | Lo que hay guardado: al entrar en el mundo y como respuesta a cada petición, también a la que llega demasiado pronto |
 
 La bandera de JcJ (`CMSG_TOGGLE_PVP`, `SMSG_PVP_STATE`) está en `05-combate.md`.
 

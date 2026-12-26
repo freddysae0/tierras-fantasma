@@ -35,13 +35,14 @@ Todo lo que tiene que tener Tierras Fantasma (20 specs, 692 requisitos) para ser
 | 17 | Mundo, zonas y viaje: zonas iniciales, capitales, mapa, posadas, viaje rápido, monturas | [17-mundo-zonas-y-viaje.md](17-mundo-zonas-y-viaje.md) | v0.1 (zonas, mapa) · v0.2 (viaje, monturas) | 22 |
 | 18 | Brechas y JcJ: batallas cada 6 horas, honor | [18-brechas-y-jcj.md](18-brechas-y-jcj.md) | v0.1 | 02, 04, 05, 17 |
 | 19 | GM y moderación: comandos, tickets, auditoría | [19-gm-y-moderacion.md](19-gm-y-moderacion.md) | v0.1 | 01 |
-| 20 | Progresión extra: logros, títulos, clasificaciones, mazmorras, eventos | [20-progresion-extra.md](20-progresion-extra.md) | v0.3 y más adelante | varios |
+| 20 | Progresión extra: logros, títulos, clasificaciones, eventos (las mazmorras, en 25) | [20-progresion-extra.md](20-progresion-extra.md) | v0.3 y más adelante | varios |
 | **Base técnica** (specs pendientes) | | | | |
 | 21 | Movimiento y visibilidad en el servidor: simulación de entradas, colisiones, reconciliación, rejilla de celdas, radio de visión, envío por diferencias | [21-movimiento-y-visibilidad.md](21-movimiento-y-visibilidad.md) | v0.1 | esqueleto, 22 |
 | 22 | Generación del mundo por semilla: capas, trozos de 64 × 64, envío al cliente, regiones, puntos de interés, cambios de los jugadores | [22-generacion-del-mundo.md](22-generacion-del-mundo.md) | v0.1 (un continente) · v0.2 (cambios de los jugadores) | esqueleto |
 | 23 | Protocolo de red: transporte ENet, canales, cifrado, cabecera, catálogo de opcodes y versionado | pendiente (la parte compartida ya existe: [`shared/protocol/`](../../shared/)) | v0.1 | esqueleto |
 | 24 | Persistencia: bases de datos, migraciones, guardado periódico y transacciones | [24-persistencia.md](24-persistencia.md) | v0.1 | esqueleto |
-| 25 | Mascotas y ayudantes (cazador, brujo) | pendiente | v0.2 | 05, 06, 08 |
+| 25 | Mazmorras: copias por grupo, jefes, puertas y ajuste al tamaño del grupo | [25-mazmorras.md](25-mazmorras.md) | v0.1 | 05, 07, 08, 12, 15, 17, 22 |
+| 26 | Mascotas y ayudantes (cazador, brujo) | pendiente | v0.2 | 05, 06, 08 |
 
 ## Orden de implementación propuesto (v0.1)
 
@@ -58,4 +59,4 @@ Cada paso deja algo que se puede probar de punta a punta:
 9. **Brechas** (18): la primera batalla cada 6 horas.
 
 ## Fuera de la v0.1 (ya especificado para más adelante)
-Talentos, comercio entre jugadores, correo, hermandades, misiones y reputación, viaje rápido y monturas (v0.2); mercado, las profesiones restantes, logros, títulos y clasificaciones (v0.3); mazmorras, eventos de mundo y temporadas (más adelante).
+Talentos, comercio entre jugadores, correo, hermandades, misiones y reputación, viaje rápido y monturas (v0.2); mercado, las profesiones restantes, logros, títulos y clasificaciones (v0.3); eventos de mundo y temporadas (más adelante).

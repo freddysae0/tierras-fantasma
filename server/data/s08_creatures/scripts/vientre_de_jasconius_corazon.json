@@ -1,0 +1,250 @@
+{
+ "name": "El Corazón Cansado",
+ "notes": "Cada latido empuja desde el centro hacia la bilis del borde. Cuando se calla, el Blanco golpea toda la sala menos el círculo pegado al corazón.",
+ "arena_radius": 20,
+ "on_start": [
+  {
+   "action": "say",
+   "text": "(Tum. Tum. Tum. Va demasiado deprisa.)"
+  },
+  {
+   "action": "zone",
+   "shape": "ring",
+   "at": "home",
+   "radius": 20,
+   "inner_radius": 12.5,
+   "warn_ms": 3000,
+   "until_reset": true,
+   "tick_ms": 1000,
+   "damage_pct": 8,
+   "school": "NATURE",
+   "style": "poison"
+  }
+ ],
+ "on_death": "(La costra se parte. Tum. Una pausa larga, de las buenas. Tum.)",
+ "on_reset": "(Tum. Tum. Tum. Sigue solo.)",
+ "timers": [
+  {
+   "at_ms": 360000,
+   "actions": [
+    {
+     "action": "say",
+     "text": "(Tum-tum-tum-tum-tum-tum.)"
+    },
+    {
+     "action": "enrage",
+     "damage_pct": 150,
+     "haste_pct": 40
+    }
+   ]
+  },
+  {
+   "at_ms": 5000,
+   "actions": [
+    {
+     "action": "say",
+     "text": "(El latido empuja. La costra blanca cruje y busca a quien esté quieto.)"
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "id": "deprisa",
+   "movement": "stay",
+   "timers": [
+    {
+     "at_ms": 5000,
+     "every_ms": 6000,
+     "actions": [
+      {
+       "action": "push",
+       "direction": "away",
+       "at": "home",
+       "speed": 5.5,
+       "warn_ms": 1000,
+       "duration_ms": 800
+      }
+     ]
+    },
+    {
+     "at_ms": 8000,
+     "every_ms": 6000,
+     "actions": [
+      {
+       "action": "zone",
+       "shape": "circle",
+       "radius": 2.5,
+       "at": "random",
+       "warn_ms": 1800,
+       "damage_pct": 26,
+       "school": "VEIL",
+       "style": "shadow"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "despacio",
+   "health_below_pct": 60,
+   "movement": "stay",
+   "on_enter": [
+    {
+     "action": "say",
+     "text": "(Tum... Se ha saltado uno. El silencio viene de fuera. Junto al corazón aún hace calor.)"
+    },
+    {
+     "action": "zone",
+     "shape": "circle",
+     "at": "home",
+     "radius": 4,
+     "safe": true,
+     "warn_ms": 5000,
+     "damage_pct": 28,
+     "school": "VEIL"
+    }
+   ],
+   "timers": [
+    {
+     "at_ms": 8000,
+     "every_ms": 8000,
+     "actions": [
+      {
+       "action": "push",
+       "direction": "away",
+       "at": "home",
+       "speed": 6.5,
+       "warn_ms": 1000,
+       "duration_ms": 800
+      }
+     ]
+    },
+    {
+     "at_ms": 11500,
+     "every_ms": 8000,
+     "actions": [
+      {
+       "action": "zone",
+       "shape": "circle",
+       "radius": 2.5,
+       "at": "random",
+       "warn_ms": 1800,
+       "damage_pct": 26,
+       "school": "VEIL",
+       "style": "shadow"
+      }
+     ]
+    },
+    {
+     "at_ms": 10000,
+     "every_ms": 28000,
+     "actions": [
+      {
+       "action": "summon",
+       "entry": 3423,
+       "group": "costras",
+       "max_alive": 4,
+       "at": {
+        "from": "home",
+        "distance": 7,
+        "count": 2
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "silencio",
+   "health_below_pct": 20,
+   "movement": "stay",
+   "timers": [
+    {
+     "at_ms": 500,
+     "every_ms": 26000,
+     "actions": [
+      {
+       "action": "say",
+       "text": "(...)"
+      },
+      {
+       "action": "zone",
+       "shape": "circle",
+       "at": "home",
+       "radius": 4,
+       "safe": true,
+       "warn_ms": 5000,
+       "damage_pct": 42,
+       "school": "VEIL"
+      }
+     ]
+    },
+    {
+     "at_ms": 8500,
+     "every_ms": 26000,
+     "actions": [
+      {
+       "action": "say",
+       "text": "(Tum.)"
+      },
+      {
+       "action": "push",
+       "direction": "away",
+       "at": "home",
+       "speed": 7,
+       "warn_ms": 1000,
+       "duration_ms": 800
+      }
+     ]
+    },
+    {
+     "at_ms": 16500,
+     "every_ms": 26000,
+     "actions": [
+      {
+       "action": "push",
+       "direction": "away",
+       "at": "home",
+       "speed": 7,
+       "warn_ms": 1000,
+       "duration_ms": 800
+      }
+     ]
+    },
+    {
+     "at_ms": 12500,
+     "every_ms": 26000,
+     "actions": [
+      {
+       "action": "zone",
+       "shape": "circle",
+       "radius": 2.5,
+       "at": "random",
+       "warn_ms": 1800,
+       "damage_pct": 26,
+       "school": "VEIL",
+       "style": "shadow"
+      }
+     ]
+    },
+    {
+     "at_ms": 20500,
+     "every_ms": 26000,
+     "actions": [
+      {
+       "action": "zone",
+       "shape": "circle",
+       "radius": 2.5,
+       "at": "random",
+       "warn_ms": 1800,
+       "damage_pct": 26,
+       "school": "VEIL",
+       "style": "shadow"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

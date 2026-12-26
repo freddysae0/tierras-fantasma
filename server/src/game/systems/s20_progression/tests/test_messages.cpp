@@ -168,6 +168,28 @@ TF_TEST(s20_title_only_an_owned_title_can_be_chosen_and_others_see_it) {
     TF_CHECK_EQ(f.progression->active_title(*aldara.player), 0u);
 }
 
+// R12: the title is not in SMSG_OBJECT_CREATE, so it is sent when somebody comes into view.
+TF_TEST(s20_title_is_read_by_whoever_comes_near_later) {
+    Fixture f;
+    auto aldara = f.add("Aldara", Faction::seal, 0.0f);
+    auto late = f.add("Tarde", Faction::seal, 500.0f);
+    auto shown = [&] {
+        late.client.take_received();
+        f.tw.world().events().publish(EntityShown{late.player->guid(), aldara.player->guid()});
+        return late.client.expect(Opcode::SMSG_TITLE_CHANGED);
+    };
+    TF_CHECK(!shown().has_value());  // nothing to say without a title
+    TF_CHECK(f.progression->grant_title(*aldara.player, 2, "test"));
+    TF_CHECK(set_title(f, aldara, 2) == TitleResult::TITLE_OK);
+    auto told = shown();
+    TF_CHECK(told.has_value());
+    if (told) {
+        auto b = reader(*told);
+        TF_CHECK_EQ(b.read_u64().value_or(0), aldara.player->guid().raw);
+        TF_CHECK_EQ(b.read_u32().value_or(0), 2u);
+    }
+}
+
 TF_TEST(s20_title_gm_grants_and_revokes_with_a_reason) {
     Fixture f;
     auto commands = std::make_shared<FakeCommands>();

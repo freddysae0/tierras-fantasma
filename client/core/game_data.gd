@@ -54,6 +54,11 @@ static func faction_name(faction: int) -> String:
 	return ""
 
 
+## «del Sello»: in Spanish «de» and «el» are written as one word.
+static func of_faction(faction: int) -> String:
+	return ("de " + faction_name(faction)).replace("de El ", "del ")
+
+
 static func races_of_faction(faction: int) -> Array:
 	return races().filter(func(r: Dictionary) -> bool: return int(r["faction"]) == faction)
 

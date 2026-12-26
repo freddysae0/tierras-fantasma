@@ -7,6 +7,8 @@
 #include "game/core/contracts/s01_accounts.hpp"
 #include "game/core/contracts/s17_zones.hpp"
 #include "game/core/contracts/s21_visibility.hpp"
+#include "game/core/contracts/s22_terrain.hpp"
+#include "game/core/contracts/s25_dungeons.hpp"
 #include "game/systems/s19_moderation/text_utils.hpp"
 #include "game/world.hpp"
 
@@ -424,6 +426,11 @@ std::optional<std::string> Moderation::reason_from(CommandContext& context, std:
 
 bool Moderation::outranks(const CommandContext& context, const Player& target) const {
     return context.access_level > level_of(target);
+}
+
+bool Moderation::map_exists(std::uint32_t map_id) const {
+    const auto* terrain = world_.services().get<ITerrain>();
+    return !is_instance_map(map_id) || !terrain || terrain->static_map(map_id) != nullptr;
 }
 
 void Moderation::teleport(Player& player, const Position& to) {

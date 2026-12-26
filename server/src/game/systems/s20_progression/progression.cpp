@@ -10,6 +10,7 @@
 #include "game/core/contracts/s21_visibility.hpp"
 #include "game/core/contracts/s24_persistence.hpp"
 #include "game/core/game_events.hpp"
+#include "game/core/kill_credit.hpp"
 #include "game/world.hpp"
 
 #include <algorithm>
@@ -122,12 +123,11 @@ void Progression::subscribe(EventBus& events) {
     auto online = [this](ObjectGuid guid) -> Player* {
         return guid.type() == GuidType::player ? world_.find_player(guid) : nullptr;
     };
-    events.subscribe<CreatureKilled>([this, online](const CreatureKilled& e) {
-        Player* player = online(e.tapped_by);
-        if (!player) player = online(e.killer);
-        if (!player) return;
-        add_stat(*player, StatisticId::STAT_CREATURES_KILLED, 1);
-        count(*player, CriteriaType::kill_creature, e.entry, 1);
+    events.subscribe<CreatureKilled>([this](const CreatureKilled& e) {
+        for (Player* player : kill_sharers(world_, e)) {  // the same as its experience: the whole group
+            add_stat(*player, StatisticId::STAT_CREATURES_KILLED, 1);
+            count(*player, CriteriaType::kill_creature, e.entry, 1);
+        }
     });
     events.subscribe<PlayerDied>([this, online](const PlayerDied& e) {
         if (Player* player = online(e.player)) {
@@ -176,6 +176,13 @@ void Progression::subscribe(EventBus& events) {
             add_stat(*player, StatisticId::STAT_HONOR_EARNED, e.honor);
             count(*player, CriteriaType::honorable_kills, 0, 1);
         }
+    });
+    // R12: whoever comes near later also reads the title.
+    events.subscribe<EntityShown>([this, online](const EntityShown& e) {
+        const Player* shown = online(e.entity);
+        const Player* viewer = online(e.viewer);
+        const auto* st = shown && viewer && shown != viewer ? shown->get<ProgressionState>() : nullptr;
+        if (st && st->active_title != 0) world_.send_to(*viewer, title_packet(*shown, *st));
     });
     events.subscribe<BreachBattleResolved>([this](const BreachBattleResolved& e) { on_battle_resolved(e.battle_id); });
 }
@@ -560,12 +567,16 @@ void Progression::send_privacy(Player& player, const ProgressionState& st) {
     world_.send_to(player, {Opcode::SMSG_PRIVACY, std::move(b)});
 }
 
-void Progression::broadcast_title(const Player& player, const ProgressionState& st) {
+Packet Progression::title_packet(const Player& player, const ProgressionState& st) {
     ByteBuffer b;
     b.write_u64(player.guid().raw);
     b.write_u32(st.active_title);
     b.write_u8(st.show_in_chat ? 1 : 0);
-    const Packet packet{Opcode::SMSG_TITLE_CHANGED, std::move(b)};
+    return {Opcode::SMSG_TITLE_CHANGED, std::move(b)};
+}
+
+void Progression::broadcast_title(const Player& player, const ProgressionState& st) {
+    const Packet packet = title_packet(player, st);
     if (auto* visibility = world_.services().get<IVisibility>()) {
         visibility->send_to_nearby(player, packet, true);
     } else {

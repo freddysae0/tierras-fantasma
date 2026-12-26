@@ -2,12 +2,14 @@
 //
 //   install: loads and validates server/data/s09_items/*.json (no start if a
 //            template is wrong), reserves the first guid block, provides
-//            IItems, registers the "s09_items" CharacterPart and CMSG_ITEM_QUERY.
+//            IItems, registers the "s09_items" CharacterPart CMSG_ITEM_QUERY
+//            and CMSG_USE_ITEM (use_item.cpp).
 #include "common/log.hpp"
 #include "common/metrics.hpp"
 #include "game/core/game_events.hpp"
 #include "game/core/system.hpp"
 #include "game/systems/s09_items/items_service.hpp"
+#include "game/systems/s09_items/use_item.hpp"
 #include "game/world.hpp"
 
 #include <memory>
@@ -31,7 +33,7 @@ public:
             {"s09_items/proficiency.json", &files.proficiency},
             {"s09_items/durability.json", &files.durability}};
         for (const auto& [path, target] : sources) {
-            auto data = world.content().load(path);
+            auto data = world.content().load_merged(path);
             if (!data) {
                 log::error("items.content_missing", {{"file", path}});
                 return false;
@@ -57,6 +59,11 @@ public:
         }
         world.services().provide<IItems>(service_);
         query_limit_ = static_cast<std::uint32_t>(world.config().get_int("Items.QueryRateLimit", 20));
+
+        use_ = std::make_shared<s09::UseItem>(world, *service_, static_cast<std::uint32_t>(world.config().get_int("Items.UseRateLimit", 5)));
+        world.opcodes().add(Opcode::CMSG_USE_ITEM, SessionState::in_world,
+                            [use = use_](Session& session, Packet& packet) { use->handle(session, packet); });
+        world.events().subscribe<SessionClosed>([use = use_](const SessionClosed& e) { use->forget_session(e.session_id); });
 
         add_character_part(world);
         world.opcodes().add(Opcode::CMSG_ITEM_QUERY, SessionState::in_world,
@@ -101,9 +108,15 @@ private:
         part.name = "s09_items";
         part.load = [weak](db::Database& db, ObjectGuid guid) -> CharacterPart::Apply {
             std::vector<ItemInstance> rows;
+            // The bags are saved a while after an instance changes. If the server died in
+            // between, the saved bags rule: their count is the good one, and what was merged
+            // or handed over after that save is still there. Only what was used up stays gone
+            // (10 empties its slot).
             auto q = db.prepare(
-                "SELECT guid, entry, count, durability, bound, charges, creator_guid, blessing_bonus_pct"
-                " FROM item_instance WHERE owner_guid = ?1 AND location = 1");
+                "SELECT i.guid, i.entry, COALESCE(c.count, i.count), i.durability, i.bound, i.charges, i.creator_guid, i.blessing_bonus_pct"
+                " FROM item_instance i LEFT JOIN character_inventory c ON c.item_guid = i.guid AND c.owner_guid = i.owner_guid"
+                " WHERE i.owner_guid = ?1 AND (i.location = 1 OR (i.location = 9 AND c.item_guid IS NOT NULL AND NOT EXISTS"
+                " (SELECT 1 FROM item_ledger l WHERE l.item_guid = i.guid AND l.event = 'DESTROY' AND l.reason = 'USE')))");
             q.bind(1, static_cast<std::int64_t>(guid.counter()));
             while (q.step()) {
                 ItemInstance item;
@@ -173,6 +186,7 @@ private:
     }
 
     std::shared_ptr<ItemsService> service_;
+    std::shared_ptr<s09::UseItem> use_;
     std::uint32_t query_limit_ = 20;
     std::unordered_map<std::uint64_t, QueryWindow> query_windows_;
 };

@@ -114,6 +114,9 @@ public:
 
     // Ventaja (rogue) or Temple (monk): points kept on the character (R14).
     virtual SecondaryPower secondary_power_type(const Entity& /*unit*/) const { return SecondaryPower::none; }
+    // What the costs in % of the spells are a part of: the mana of the class and
+    // level, without Intellect or gear. The other powers, the maximum.
+    virtual std::uint32_t base_power(const Entity& unit) const { return max_power(unit); }
     virtual std::uint32_t secondary_power(const Entity& /*unit*/) const { return 0; }
     virtual std::int32_t modify_secondary_power(Entity& /*unit*/, std::int32_t /*delta*/) { return 0; }
 
@@ -128,10 +131,15 @@ public:
     virtual void init_creature(Creature& /*creature*/, std::uint8_t /*level*/, std::uint8_t /*rank*/,
                                const CreatureStatMods& /*mods*/ = {}) {}
 
+    // Health of a creature for the size of the group (25), on top of everything
+    // else. It keeps the percentage it had, in combat too.
+    virtual void set_health_scale(Creature& /*creature*/, float /*scale*/) {}
+
     // Sitting (R9, R10): out-of-combat regeneration x1.33. Any action of the
     // unit (moving, casting, attacking, being hit) should stand it up.
     virtual bool is_sitting(const Entity& /*unit*/) const { return false; }
     virtual void stand_up(Entity& /*unit*/) {}
+    virtual void sit_down(Entity& /*unit*/) {}  // 06: eating and drinking
 
     // --- Added by system 05 (default: the base values of UnitCombatChances) ---
     virtual UnitCombatChances combat_chances(const Entity& /*unit*/) const { return {}; }

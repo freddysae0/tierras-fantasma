@@ -1,5 +1,5 @@
 {
-  "notes": "Terrenos del mundo, compartidos por servidor y cliente. id = el número que viaja en las esquinas de cada trozo (SMSG_CHUNK_DATA); no se cambia el id de un terreno existente. code = el del catálogo de arte (terrain.<code>). walkable: si se puede andar por encima (el agua somera y la de pantano se vadean). color: minimapa y textura provisional. transitions: parejas de terrenos (top encima de bottom) con el nombre de su arte, terrain.t.<art>@<máscara> (16 formas de esquina con índice TL + 2·TR + 4·BL + 8·BR). frames: fotogramas de animación.",
+  "notes": "Terrenos del mundo, compartidos por servidor y cliente. id = el número que viaja en las esquinas de cada trozo (SMSG_CHUNK_DATA); no se cambia el id de un terreno existente. code = el del catálogo de arte (terrain.<code>). walkable: si se puede andar por encima (el agua somera y la de pantano se vadean). color: minimapa y textura provisional. transitions: parejas de terrenos (top encima de bottom) con el nombre de su arte, terrain.t.<art>@<máscara> (16 formas de esquina con índice TL + 2·TR + 4·BL + 8·BR). frames: fotogramas de animación. edge straight: su borde se dibuja recto (suelos hechos a mano). foundation se dibuja como el suelo de al lado; los wall_* se dibujan encima del suelo, con su cara y su remate: terrain.w.<code>@<máscara>.",
   "chunk_size": 64,
   "tile_pixels": 32,
   "terrains": [
@@ -186,6 +186,151 @@
       "walkable": true,
       "color": "3d2a5c",
       "frames": 1
+    },
+    {
+      "id": 26,
+      "code": "foundation",
+      "walkable": false,
+      "color": "6e675c",
+      "frames": 1
+    },
+    {
+      "id": 27,
+      "code": "wall_stone",
+      "walkable": false,
+      "color": "5f5b57",
+      "frames": 1
+    },
+    {
+      "id": 28,
+      "code": "wall_wood",
+      "walkable": false,
+      "color": "5b4028",
+      "frames": 1
+    },
+    {
+      "id": 29,
+      "code": "wall_cave",
+      "walkable": false,
+      "color": "2a2522",
+      "frames": 1
+    },
+    {
+      "id": 30,
+      "code": "wall_ship",
+      "walkable": false,
+      "color": "3f2c1c",
+      "frames": 1
+    },
+    {
+      "id": 31,
+      "code": "wall_flesh",
+      "walkable": false,
+      "color": "5c1f2a",
+      "frames": 1
+    },
+    {
+      "id": 32,
+      "code": "wall_brick",
+      "walkable": false,
+      "color": "5a3329",
+      "frames": 1
+    },
+    {
+      "id": 33,
+      "code": "wall_marble",
+      "walkable": false,
+      "color": "a9a59a",
+      "frames": 1
+    },
+    {
+      "id": 34,
+      "code": "wall_basalt",
+      "walkable": false,
+      "color": "221f20",
+      "frames": 1
+    },
+    {
+      "id": 35,
+      "code": "wall_brass",
+      "walkable": false,
+      "color": "7a5a24",
+      "frames": 1
+    },
+    {
+      "id": 36,
+      "code": "void",
+      "walkable": false,
+      "color": "08060a",
+      "frames": 1,
+      "edge": "straight"
+    },
+    {
+      "id": 37,
+      "code": "deck",
+      "walkable": true,
+      "color": "8a6238",
+      "frames": 1,
+      "edge": "straight"
+    },
+    {
+      "id": 38,
+      "code": "flesh",
+      "walkable": true,
+      "color": "8f3a44",
+      "frames": 1
+    },
+    {
+      "id": 39,
+      "code": "parchment",
+      "walkable": true,
+      "color": "d8c79a",
+      "frames": 1
+    },
+    {
+      "id": 40,
+      "code": "ink",
+      "walkable": true,
+      "color": "1c1a2a",
+      "frames": 4
+    },
+    {
+      "id": 41,
+      "code": "acid",
+      "walkable": true,
+      "color": "8fae2a",
+      "frames": 4
+    },
+    {
+      "id": 42,
+      "code": "bone",
+      "walkable": true,
+      "color": "cfc4a4",
+      "frames": 1
+    },
+    {
+      "id": 43,
+      "code": "brass",
+      "walkable": true,
+      "color": "b08a3e",
+      "frames": 1,
+      "edge": "straight"
+    },
+    {
+      "id": 44,
+      "code": "marble",
+      "walkable": true,
+      "color": "d9d5ca",
+      "frames": 1,
+      "edge": "straight"
+    },
+    {
+      "id": 45,
+      "code": "carpet",
+      "walkable": true,
+      "color": "7d2430",
+      "frames": 1,
+      "edge": "straight"
     }
   ],
   "transitions": [
@@ -333,6 +478,76 @@
       "top": "breach_ground",
       "bottom": "otherworld",
       "art": "breach_otherworld"
+    },
+    {
+      "top": "carpet",
+      "bottom": "marble",
+      "art": "carpet_marble"
+    },
+    {
+      "top": "carpet",
+      "bottom": "floor_stone",
+      "art": "carpet_floor_stone"
+    },
+    {
+      "top": "carpet",
+      "bottom": "floor_wood",
+      "art": "carpet_floor_wood"
+    },
+    {
+      "top": "carpet",
+      "bottom": "flagstone",
+      "art": "carpet_flagstone"
+    },
+    {
+      "top": "parchment",
+      "bottom": "ink",
+      "art": "parchment_ink"
+    },
+    {
+      "top": "parchment",
+      "bottom": "floor_wood",
+      "art": "parchment_floor_wood"
+    },
+    {
+      "top": "flesh",
+      "bottom": "acid",
+      "art": "flesh_acid"
+    },
+    {
+      "top": "bone",
+      "bottom": "cave",
+      "art": "bone_cave"
+    },
+    {
+      "top": "bone",
+      "bottom": "flesh",
+      "art": "bone_flesh"
+    },
+    {
+      "top": "brass",
+      "bottom": "basalt",
+      "art": "brass_basalt"
+    },
+    {
+      "top": "marble",
+      "bottom": "flagstone",
+      "art": "marble_flagstone"
+    },
+    {
+      "top": "marble",
+      "bottom": "water_shallow",
+      "art": "marble_water_shallow"
+    },
+    {
+      "top": "deck",
+      "bottom": "water_deep",
+      "art": "deck_water_deep"
+    },
+    {
+      "top": "grass",
+      "bottom": "marble",
+      "art": "grass_marble"
     }
   ]
 }

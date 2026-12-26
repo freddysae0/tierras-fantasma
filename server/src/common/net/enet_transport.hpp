@@ -105,6 +105,13 @@ public:
     // Packets that could not be read or decrypted.
     std::size_t rejected() const { return rejected_; }
 
+    // What went through the socket since connect(): UDP payload (packets, their
+    // ENet headers, acknowledgements and resends) and datagrams.
+    struct Traffic {
+        std::uint64_t received_bytes = 0, sent_bytes = 0, received_packets = 0, sent_packets = 0;
+    };
+    Traffic traffic() const;
+
     std::vector<Packet>& inbox() { return inbox_; }
 
 private:

@@ -181,7 +181,9 @@ AuthService::Reply AuthService::register_account(const json& request, const std:
         insert.run();
         db_->prepare("INSERT INTO account_registration (ip_hash, created_at) VALUES (?1, ?2)").bind(1, ip_hash).bind(2, t).run();
         tx.commit();
-    } catch (const db::DbError&) {
+    } catch (const db::DbError& e) {
+        constexpr int kConstraint = 19;  // SQLITE_CONSTRAINT, without its extended part
+        if ((e.code & 0xff) != kConstraint) throw;
         return register_result("REGISTER_USERNAME_TAKEN");  // lost a race for the same name
     }
     const auto account_id = db_->last_insert_id();
@@ -372,6 +374,9 @@ AuthService::Reply AuthService::realm_ticket(const std::string& bearer, const js
     if (!ticket_limit_.allow(std::to_string(*account_id), t)) return {200, {{"result", "TICKET_RATE_LIMITED"}}};
 
     std::lock_guard lock(mutex_);
+    // Reads and then writes: it takes the turn to write from the start. If the worldserver
+    // wrote in between, SQLite would refuse the insert at once, without waiting.
+    db::Transaction tx(*db_);
     auto realm = db_->prepare("SELECT address, port, online, allowed_access_level FROM realmlist WHERE id = ?1");
     realm.bind(1, realm_id);
     if (!realm.step() || realm.column_int(3) > store::access_level(*db_, *account_id, static_cast<std::int32_t>(realm_id))) {
@@ -392,6 +397,7 @@ AuthService::Reply AuthService::realm_ticket(const std::string& bearer, const js
         .bind(4, t)
         .bind(5, t + settings_.ticket_seconds)
         .run();
+    tx.commit();
     log::info("auth.realm_ticket", {{"result", "TICKET_OK"}, {"account_id", *account_id}, {"realm_id", realm_id}});
     return {200,
             {{"result", "TICKET_OK"},
@@ -415,6 +421,18 @@ void AuthService::register_routes(httplib::Server& server) {
         res.status = reply.status;
         res.set_content(reply.body.dump(), "application/json");
     };
+    // Whatever goes wrong inside a route is a 500, but never a silent one.
+    server.set_exception_handler([respond](const httplib::Request& req, httplib::Response& res, std::exception_ptr failure) {
+        std::string error = "unknown";
+        try {
+            std::rethrow_exception(failure);
+        } catch (const std::exception& e) {
+            error = e.what();
+        } catch (...) {
+        }
+        log::error("auth.route_failed", {{"path", req.path}, {"error", error}});
+        respond(res, {500, {{"error", "internal_error"}}});
+    });
     auto parse = [](const httplib::Request& req) -> std::optional<json> {
         auto body = json::parse(req.body, nullptr, false);
         if (body.is_discarded() || !body.is_object()) return std::nullopt;
@@ -424,7 +442,11 @@ void AuthService::register_routes(httplib::Server& server) {
     auto post = [&server, respond, parse](const char* path, std::function<Reply(const httplib::Request&, const json&)> handler) {
         server.Post(path, [respond, parse, handler](const httplib::Request& req, httplib::Response& res) {
             auto body = parse(req);
-            respond(res, body ? handler(req, *body) : bad_request("invalid JSON"));
+            try {
+                respond(res, body ? handler(req, *body) : bad_request("invalid JSON"));
+            } catch (const json::exception&) {  // a field of the wrong type is the client's fault
+                respond(res, bad_request("wrong type"));
+            }
         });
     };
 

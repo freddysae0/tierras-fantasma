@@ -127,6 +127,25 @@ void Chat::send_defense(std::uint32_t zone_id, Faction faction, std::string_view
     });
 }
 
+// Words of the game's content: no filter, no moderation log, no other tongue.
+void Chat::creature_say(const Creature& creature, std::string_view name, std::string_view text, bool yell) {
+    const float radius = yell ? settings_.yell_radius : settings_.say_radius;
+    Packet packet{Opcode::SMSG_MESSAGECHAT, {}};
+    packet.payload.write_u64(next_message_id_++);
+    packet.payload.write_u8(static_cast<std::uint8_t>(yell ? ChatMsgType::CHAT_MSG_YELL : ChatMsgType::CHAT_MSG_SAY));
+    packet.payload.write_u32(0);  // channel
+    packet.payload.write_u64(creature.guid().raw);
+    packet.payload.write_string(name);
+    packet.payload.write_u8(0);  // sender_flags
+    packet.payload.write_u8(0);  // language_garbled
+    packet.payload.write_string(text);
+    world_.for_each_player([&](Player& p) {
+        if (p.position.map_id == creature.position.map_id && squared_distance(p.position, creature.position) <= radius * radius) {
+            world_.send_to(p, packet);
+        }
+    });
+}
+
 // ----------------------------------------------------------- packets ---
 
 void Chat::send_server_message(const Player& player, ServerMessageKind kind, std::string_view text) {

@@ -6,6 +6,8 @@ extends RefCounted
 ## TextureQueue), a few per frame. An icon is read once per stay in the world.
 
 const PATH := "res://assets/icons/%s.png"
+## The ones already redrawn in the style of the world; they go first.
+const CARTOON_PATH := "res://assets/ui/skills/%s.svg"
 const BUDGET_USEC := 2000
 
 ## false: whoever asks for an icon gets it at once (tests).
@@ -17,10 +19,15 @@ static var _reading: Array = []
 static var _task := -1
 
 
+static func path_of(icon_key: String) -> String:
+	var cartoon := CARTOON_PATH % icon_key
+	return cartoon if icon_key != "" and ResourceLoader.exists(cartoon) else PATH % icon_key
+
+
 ## Calls [param use] with the icon (null if there is none): now if it is
 ## already here, or in a few frames.
 static func give(icon_key: String, use: Callable) -> void:
-	var path := PATH % icon_key
+	var path := path_of(icon_key)
 	if not in_background and not _icons.has(path):
 		_icons[path] = _load(path)
 	if _icons.has(path):

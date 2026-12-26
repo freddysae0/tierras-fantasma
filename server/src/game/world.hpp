@@ -18,6 +18,7 @@
 #include "game/core/guid_generator.hpp"
 #include "game/core/services.hpp"
 #include "game/core/system.hpp"
+#include "game/tick_trace.hpp"
 
 #include <chrono>
 #include <cstddef>
@@ -95,6 +96,7 @@ public:
     void for_each_player(const std::function<void(Player&)>& fn);
     void for_each_creature(const std::function<void(Creature&)>& fn);
     std::size_t player_count() const { return players_.size(); }
+    std::size_t creature_count() const { return creatures_.size(); }
 
     // Sends to the session that controls `player` (no-op if offline).
     void send_to(const Player& player, Packet packet);
@@ -112,6 +114,7 @@ private:
     CharacterStore character_store_;
     GuidGenerator guids_;
     std::vector<std::unique_ptr<System>> systems_;
+    std::vector<std::string> system_cost_;  // name of the counter of each one: "system.<name>.update_us"
 
     std::unordered_map<std::uint64_t, std::unique_ptr<Session>> sessions_;
     std::unordered_map<net::ConnectionId, std::uint64_t> session_by_connection_;
@@ -124,6 +127,8 @@ private:
 
     std::uint64_t now_ms_ = 0;
     TickStats tick_stats_;
+    TickTrace tick_trace_;
+    TickParts tick_parts_;  // of the last update()
     SteadyClock::duration max_wake_delay_{};
 };
 

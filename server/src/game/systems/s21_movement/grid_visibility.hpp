@@ -52,6 +52,7 @@ public:
     float speed(const Entity& entity) const override;
     void set_speed(Entity& entity, float tiles_per_second) override;
     bool is_moving(const Entity& entity) const override;
+    void carry(Player& player, float dx, float dy) override;
 
     // --- used by the system ---
     // PlayerEnteredWorld: its own SMSG_OBJECT_CREATE first, then everything around.
@@ -81,6 +82,8 @@ private:
         bool moving = false;
         bool sent_moving = false;    // what the watchers were told last
         bool server_driven = false;  // last move came from relocate()
+        bool queued = false;         // in moved_
+        std::chrono::milliseconds look_in{0};  // players only: until it looks around again
         std::unordered_set<ObjectGuid, ObjectGuidHash> watchers;  // players that know it
         std::unordered_set<ObjectGuid, ObjectGuidHash> known;     // players only: what it knows
     };
@@ -95,7 +98,10 @@ private:
     void refresh_around(Entity& entity);
     void create_for(Player& viewer, Tracked& viewer_state, Entity& target);
     void destroy_for(Player& viewer, Tracked& viewer_state, ObjectGuid target);
-    void run_batch();
+    // Entities that came or went without an event.
+    void find_lost();
+    void look_around(std::chrono::milliseconds elapsed);
+    void mark_moved(ObjectGuid guid, Tracked& tracked);
     void send_move_updates();
     Packet object_create(const Entity& entity) const;
     bool is_ghost(const Entity& entity) const;
@@ -104,6 +110,9 @@ private:
     VisibilitySettings settings_;
     CellGrid grid_;
     std::unordered_map<ObjectGuid, Tracked, ObjectGuidHash> tracked_;
+    std::vector<ObjectGuid> moved_;  // the ones send_move_updates() has to look at
+    std::size_t externals_ = 0;      // tracked ones that World does not store
+    std::uint32_t batches_ = 0;
     std::chrono::milliseconds since_batch_{0};
     std::uint32_t server_tick_ = 0;
 };

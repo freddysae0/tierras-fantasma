@@ -231,6 +231,8 @@ def client_spells(_data):
     uno de los 8 icon.skill.<clase>@* del arte en orden de nivel."""
     base = ROOT / "server" / "data" / "s06_spells"
     texts = json.loads((base / "texts_es.json").read_text(encoding="utf-8"))
+    for path in sorted((base / "texts_es").glob("*.json")):
+        texts.update(json.loads(path.read_text(encoding="utf-8")))
     icons_dir = ROOT / "client" / "assets" / "icons"
     out = {}
     for path in sorted((base / "spells").glob("*.json")):
@@ -252,10 +254,66 @@ def client_spells(_data):
                 "name": text.get("name", str(sp["spell_id"])), "description": text.get("description", ""),
                 "class_id": sp.get("class_id", 0), "level": sp.get("spell_level", 1), "target_type": sp.get("target_type", "SELF"),
                 "range": sp.get("range", 0), "cast_time_ms": sp.get("cast_time_ms", 0), "power_cost": sp.get("power_cost", 0),
-                "power_type": sp.get("power_type", ""), "passive": passive, "icon": icon,
+                "power_type": sp.get("power_type", ""), "passive": passive, "icon": icon, "school": sp.get("school", ""),
             }
     return json.dumps({"notes": "Generado por tools/protocol/gen.py desde server/data/s06_spells. No lo edites a mano.", "spells": out},
                       ensure_ascii=False, indent=1) + "\n"
+
+
+GENERATED = "Generado por tools/protocol/gen.py desde {}. No lo edites a mano."
+
+
+def server_json(name):
+    return json.loads((ROOT / "server" / "data" / name).read_text(encoding="utf-8"))
+
+
+def client_json(source, content):
+    return json.dumps({"notes": GENERATED.format("server/data/" + source), **content}, ensure_ascii=False, indent=1) + "\n"
+
+
+def client_zones(_data):
+    """client/data/zones.json: nombre y rango de nivel de cada zona, para el mapa grande."""
+    zones = {str(z["zone_id"]): {k: z.get(k, 0) for k in ("name", "min_level", "max_level", "owner", "map_id")}
+             for z in server_json("s17_zones/zones.json")["zones"]}
+    return client_json("s17_zones", {"zones": zones})
+
+
+def client_talents(_data):
+    """client/data/talents.json: clase -> filas (niveles 10 a 60) de 3 hechizos."""
+    classes = {}
+    for path in sorted((ROOT / "server" / "data" / "s06_spells" / "spells").glob("*.json")):
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        for t in sorted(raw.get("talents", []) if isinstance(raw, dict) else [], key=lambda t: (t["row"], t["column"])):
+            rows = classes.setdefault(str(t["class_id"]), [])
+            while len(rows) <= t["row"]:
+                rows.append([])
+            rows[t["row"]].append(t["spell_id"])
+    return client_json("s06_spells", {"classes": classes})
+
+
+def client_professions(_data):
+    """client/data/professions.json: profesiones que ya se pueden aprender (v0.1),
+    rangos, quién las enseña y recetas. El servidor no manda la lista de un
+    instructor de profesión: el cliente la saca de aquí y el servidor valida."""
+    raw = server_json("s13_professions/professions.json")
+    professions = [p for p in raw["professions"] if p.get("min_game_version", 1) <= 1]
+    known = {p["profession_id"] for p in professions}
+    recipes = [r for r in server_json("s13_professions/recipes.json")["recipes"] if r["profession_id"] in known]
+    trainers = [t for t in raw["trainers"] if t["profession_id"] in known]
+    return client_json("s13_professions", {
+        "professions": professions, "ranks": raw["ranks"], "trainers": trainers, "recipes": recipes})
+
+
+def client_achievements(_data):
+    """client/data/achievements.json: categorías, logros con sus criterios, títulos y nombres de las temporadas."""
+    raw = server_json("s20_progression/achievements.json")
+    titles = server_json("s20_progression/titles.json")["titles"]
+    seasons = server_json("s20_progression/seasons.json")["seasons"]
+    return client_json("s20_progression", {
+        "categories": raw["categories"], "achievements": raw["achievements"],
+        "titles": [{k: t[k] for k in ("id", "text_male", "text_female", "position")} for t in titles],
+        "seasons": [{k: s[k] for k in ("season_id", "name")} for s in seasons],
+    })
 
 
 # Destinos: ruta relativa a la raíz -> función que genera su contenido.
@@ -267,6 +325,10 @@ TARGETS = {
     "client/data/world_objects.json": shared_copy("world_objects.json"),
     "client/data/spells.json": client_spells,
     "client/data/reputation.json": shared_copy("reputation.json"),
+    "client/data/zones.json": client_zones,
+    "client/data/talents.json": client_talents,
+    "client/data/professions.json": client_professions,
+    "client/data/achievements.json": client_achievements,
 }
 
 

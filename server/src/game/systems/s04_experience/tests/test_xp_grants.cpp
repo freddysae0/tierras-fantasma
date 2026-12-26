@@ -1,9 +1,12 @@
 // grant_xp, levels, rest, sources, packets and persistence (S1-S8) through a
 // TestWorld with s04_experience installed and fakes of zones and creatures.
+#include "game/core/contracts/s07_death.hpp"
+#include "game/core/contracts/s15_social.hpp"
 #include "game/core/game_events.hpp"
 #include "game/systems/s04_experience/tests/s04_fakes.hpp"
 #include "tests/tf_test.hpp"
 
+#include <algorithm>
 #include <vector>
 
 using namespace tf;
@@ -138,6 +141,14 @@ TF_TEST(xp_rest_offline_accrual_on_login) {
     h.state().resting = true;
     h.tw.world().events().publish(PlayerEnteredWorld{h.player->guid(), false});
     TF_CHECK_EQ(h.xp->rest_xp(*h.player), 11400u);  // cap 1.5 levels
+}
+
+TF_TEST(xp_time_playing_is_not_rest_when_coming_back_to_the_same_body) {  // 02, R43
+    Fixture f(non_human(10));
+    f.tw.world().events().publish(PlayerEnteredWorld{f.player->guid(), false});
+    f.state().rest_updated_at = f.impl().now_s() - 8 * 3600;
+    f.tw.world().events().publish(PlayerEnteredWorld{f.player->guid(), false, true});
+    TF_CHECK_EQ(f.xp->rest_xp(*f.player), 0u);
 }
 
 TF_TEST(xp_rest_online_only_in_rest_areas) {
@@ -286,4 +297,108 @@ TF_TEST(xp_persist_round_trip) {
     auto rows = f.tw.characters_db().prepare("SELECT COUNT(*) FROM character_exploration");
     rows.step();
     TF_CHECK_EQ(rows.column_int(0), 0);
+}
+
+// --------------------------------------------------------------- group ---
+
+namespace {
+
+class FakeGroup final : public ISocial {
+public:
+    std::vector<ObjectGuid> members;
+    std::uint32_t group_id(const Player& p) const override {
+        return std::find(members.begin(), members.end(), p.guid()) == members.end() ? 0 : 1;
+    }
+    std::vector<ObjectGuid> group_members(std::uint32_t) const override { return members; }
+    std::uint32_t guild_id(const Player&) const override { return 0; }
+    bool is_ignoring(const Player&, const Player&) const override { return false; }
+    bool are_friends(const Player&, const Player&) const override { return false; }
+};
+
+class FakeDead final : public IDeath {
+public:
+    std::vector<ObjectGuid> dead;
+    bool is_dead(const Player& p) const override { return std::find(dead.begin(), dead.end(), p.guid()) != dead.end(); }
+    bool is_ghost(const Player&) const override { return false; }
+    void kill_player(Player&, ObjectGuid) override {}
+    void resurrect(Player&, float) override {}
+};
+
+struct GroupFixture : Fixture {
+    std::shared_ptr<FakeGroup> group = std::make_shared<FakeGroup>();
+    std::shared_ptr<FakeDead> death = std::make_shared<FakeDead>();
+    std::vector<tf::test::FakeClient> clients;
+
+    GroupFixture() : Fixture(non_human(10)) {
+        tw.world().services().provide<ISocial>(group);
+        tw.world().services().provide<IDeath>(death);
+        group->members.push_back(player->guid());
+    }
+    Player& add(std::uint8_t level, Position at = {}) {
+        clients.push_back(tw.connect());
+        auto spec = non_human(level);
+        spec.name = "Miembro" + std::string(1, static_cast<char>('a' + clients.size()));
+        spec.position = at;
+        Player& member = tw.spawn_player(clients.back(), spec);
+        group->members.push_back(member.guid());
+        return member;
+    }
+};
+
+}  // namespace
+
+TF_TEST(xp_group_splits_a_kill_by_level_with_its_bonus) {
+    GroupFixture f;  // case 17
+    Player& second = f.add(10);
+    Player& third = f.add(12);
+    kill(f, 1, 12, f.player->guid());
+    TF_CHECK_EQ(f.xp->xp(*f.player), 38u);
+    TF_CHECK_EQ(f.xp->xp(second), 38u);
+    TF_CHECK_EQ(f.xp->xp(third), 45u);
+    auto packet = f.client.expect(Opcode::SMSG_XP_GAINED);
+    TF_CHECK(packet.has_value());
+    if (packet) {
+        TF_CHECK_EQ(packet->payload.read_u32().value_or(0), 38u);
+        packet->payload.read_u8();
+        packet->payload.read_u64();
+        packet->payload.read_u32();
+        packet->payload.read_u32();
+        TF_CHECK_EQ(packet->payload.read_u32().value_or(0), 6u);  // 105 x 10/32 = 32 without the bonus
+    }
+}
+
+TF_TEST(xp_group_only_for_the_living_close_and_on_the_same_map) {
+    GroupFixture f;
+    Player& far = f.add(10, {0, 41.0f, 0.0f});
+    Player& elsewhere = f.add(10, {5000, 0.0f, 0.0f});
+    Player& dead = f.add(10);
+    f.death->dead.push_back(dead.guid());
+    kill(f, 1, 10, f.player->guid());
+    TF_CHECK_EQ(f.xp->xp(*f.player), 95u);  // all of it: they do not count for the split
+    for (const Player* p : {&far, &elsewhere, &dead}) TF_CHECK_EQ(f.xp->xp(*p), 0u);
+
+    // Who gave the first blow has died: the rest of the group still gets it.
+    Player& near = f.add(10, {0, 30.0f, 0.0f});
+    f.death->dead.push_back(f.player->guid());
+    kill(f, 1, 10, f.player->guid());
+    TF_CHECK_EQ(f.xp->xp(near), 95u);
+    TF_CHECK_EQ(f.xp->xp(*f.player), 95u);
+}
+
+TF_TEST(xp_group_nothing_from_a_creature_gray_for_the_highest_level) {
+    GroupFixture f;
+    f.add(60);
+    kill(f, 1, 10, f.player->guid());
+    TF_CHECK_EQ(f.xp->xp(*f.player), 0u);
+}
+
+TF_TEST(xp_group_who_goes_alone_has_to_be_alive_too) {
+    GroupFixture f;
+    f.group->members.clear();
+    f.death->dead.push_back(f.player->guid());
+    kill(f, 1, 10, f.player->guid());
+    TF_CHECK_EQ(f.xp->xp(*f.player), 0u);
+    f.death->dead.clear();
+    kill(f, 1, 10, f.player->guid());
+    TF_CHECK_EQ(f.xp->xp(*f.player), 95u);
 }

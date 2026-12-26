@@ -7,19 +7,26 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
 
 namespace tf {
 
 // --- Sessions and characters (core, 02) -----------------------------------
 struct SessionOpened { std::uint64_t session_id; };                    // core
 struct SessionClosed { std::uint64_t session_id; ObjectGuid player; }; // core (player may be empty)
-struct PlayerEnteredWorld { ObjectGuid player; bool first_login; };     // 02
+// same_body: it never left (its connection was cut in combat, 02 R43). The
+// client is new and knows nothing: send it everything, but nothing is loaded again.
+struct PlayerEnteredWorld { ObjectGuid player; bool first_login; bool same_body = false; };  // 02
 struct PlayerLeavingWorld { ObjectGuid player; };                       // 02, before it is removed
 
 // --- Movement and world (21, 17, 22) --------------------------------------
-struct EntityMoved { ObjectGuid entity; Position from; Position to; };  // 21
+struct EntityMoved { ObjectGuid entity; Position from; Position to;      // 21
+    bool carried = false;  // pushed by something (IMovement::carry), not walking
+};
 struct ZoneChanged { ObjectGuid player; std::uint32_t old_zone; std::uint32_t new_zone; };  // 17
 struct RegionDiscovered { ObjectGuid player; std::uint32_t region_id; std::uint8_t region_level; };  // 17/22
+// 17: a player walks into a named place ("town_20"); `first` the first time in its life.
+struct PlaceEntered { ObjectGuid player; std::string key; std::uint32_t poi_id; bool first; };
 
 // --- Combat, death (05, 06, 07) -------------------------------------------
 enum class DamageSchool : std::uint8_t { physical = 0, holy, fire, nature, frost, shadow, arcane };
@@ -34,7 +41,11 @@ struct LeftCombat { ObjectGuid entity; };                                // 05
 struct CreatureKilled {                                                  // 05/07
     ObjectGuid creature; std::uint32_t entry; std::uint8_t level;
     ObjectGuid killer;          // player or creature that dealt the killing blow
-    ObjectGuid tapped_by;       // player with loot/xp rights (group handled by 15)
+    ObjectGuid tapped_by;       // player with loot/xp rights
+    // The group that player was in when it claimed the creature (0 = none) and
+    // who was in it: see core/kill_credit.hpp.
+    std::uint32_t tapped_group = 0;
+    std::vector<ObjectGuid> tapped_members;
 };
 struct PlayerDied { ObjectGuid player; ObjectGuid killer; };            // 07
 struct PlayerResurrected { ObjectGuid player; };                        // 07
@@ -61,6 +72,7 @@ struct ReputationChanged { ObjectGuid player; std::uint32_t faction_id; std::int
 // --- Items and money (09, 10, 11, 12) -------------------------------------
 struct ItemAdded { ObjectGuid player; std::uint32_t item_id; std::uint32_t count; };     // 10
 struct ItemRemoved { ObjectGuid player; std::uint32_t item_id; std::uint32_t count; };   // 10
+struct ItemUsed { ObjectGuid player; std::uint32_t item_id; };                           // 09: a use was spent
 struct ItemEquipped { ObjectGuid player; std::uint8_t slot; std::uint32_t item_id; };    // 10
 struct ItemUnequipped { ObjectGuid player; std::uint8_t slot; std::uint32_t item_id; };  // 10
 struct MoneyChanged { ObjectGuid player; std::int64_t delta; std::uint64_t new_total; };  // 11

@@ -378,3 +378,46 @@ TF_TEST(visibility_counts_creates_destroys_and_batches) {
     TF_CHECK_EQ(metrics().counter("visibility.creates") - creates, 1u);
     TF_CHECK_EQ(metrics().counter("visibility.batches") - batches, 1u);
 }
+
+// Nobody walks: nothing to look at, however many there are.
+TF_TEST(visibility_still_entities_cost_nothing) {
+    test::TestWorld tw({"s21_movement"});
+    std::vector<Creature*> boars;
+    for (std::uint32_t i = 0; i < 300; ++i) {
+        boars.push_back(&add_creature(tw, 10 + i, 100.0f + 3.0f * static_cast<float>(i), 100.0f));
+        tw.world().events().publish(EntitySpawned{boars.back()->guid()});
+    }
+    tw.advance(std::chrono::milliseconds(300));
+    const auto before = metrics().counter("movement.entities_checked");
+    tw.advance(std::chrono::seconds(1));
+    TF_CHECK_EQ(metrics().counter("movement.entities_checked") - before, 0u);
+    tw.world().services().get<IVisibility>()->relocate(*boars[3], {0, 109.5f, 100.0f, Facing::east});
+    tw.advance(std::chrono::seconds(1));
+    TF_CHECK_EQ(metrics().counter("movement.entities_checked") - before, 2u);  // the step, and that it has stopped
+}
+
+// R16 without peaks: a crowd that came in together does not look around on the same tick.
+TF_TEST(visibility_players_take_turns_to_look_around) {
+    test::TestWorld tw({"s21_movement"});
+    std::vector<test::FakeClient> clients;
+    for (std::uint32_t i = 0; i < 50; ++i) {
+        clients.push_back(tw.connect());
+        test::PlayerSpec spec;
+        spec.name = "Jugador" + std::string(1, static_cast<char>('a' + i / 26)) + static_cast<char>('a' + i % 26);
+        spec.position.x = 100.0f + static_cast<float>(i);
+        spec.position.y = 100.0f;
+        spec.account_id = i + 1;
+        Player& player = tw.spawn_player(clients.back(), spec);
+        tw.world().events().publish(PlayerEnteredWorld{player.guid(), false});
+    }
+    std::uint64_t most = 0, all = 0;
+    for (int i = 0; i < 5; ++i) {  // one interval
+        const auto before = metrics().counter("visibility.player_updates");
+        tw.tick();
+        const auto now = metrics().counter("visibility.player_updates") - before;
+        most = std::max(most, now);
+        all += now;
+    }
+    TF_CHECK_EQ(all, 50u);
+    TF_CHECK(most <= 15u);
+}

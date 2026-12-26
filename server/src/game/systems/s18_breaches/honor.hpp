@@ -79,6 +79,7 @@ public:
     void on_player_resurrected(ObjectGuid player);
     void on_creature_killed(ObjectGuid creature, std::uint32_t entry, ObjectGuid killer);
     void set_chronicle_opt_in(Player& player, bool enabled);
+    void send_chronicle_opt_in(const Player& player);
     void load_recent_kills();  // once, after the clock is known
     void send_update(Player& player, std::int32_t delta, HonorReason reason, const std::string& victim_name,
                      std::uint32_t dr_percent);

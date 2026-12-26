@@ -27,7 +27,7 @@ Tres monedas reales de Castilla en torno a 1350:
 | **Cornado** | Cobre (vellón) | — | La moneda menuda de Castilla desde Sancho IV |
 
 - Se guarda como **un entero de 64 bits en cornados** (`characters.money`). Máximo: 999.999 doblas, 99 reales y 99 cornados (9.999.999.999 cornados).
-- La interfaz lo muestra como "3 d 45 r 12 c" con los iconos de cada moneda. Las dos facciones usan la misma moneda (las Siete Ciudades de los goblins la aceptan toda).
+- La interfaz lo muestra con la moneda dibujada detrás de cada número, nunca con letras: castillo en la dobla, corona en el real y cruz en el cornado, para distinguirlas también sin el color. Son caracteres de una fuente a color (`client/assets/font/Coins.ttf`, `tools/art/gen_font_coins.py`), así que van dentro de cualquier texto; el texto que las lleva se colorea con `UiKit.color_text`, no con `modulate`. Las dos facciones usan la misma moneda (las Siete Ciudades de los goblins la aceptan toda).
 
 ### Vendedores
 - Como WoW: lista por PNJ con existencias opcionales, compra, venta, **12 casillas de recompra** y reparación en armeros y herreros.
@@ -66,6 +66,11 @@ Tres monedas reales de Castilla en torno a 1350:
 
 - **Reconciliación horaria:** masa monetaria = Σ `characters.money` + Σ moneda en cartas + Σ pujas retenidas. Debe ser igual a la de la hora anterior + fuentes − sumideros del registro. Si no cuadra, alerta.
 - **Palancas en datos** (sin recompilar): moneda que sueltan las criaturas, precios de venta, coste de reparación, comisión, franqueo, coste de formación.
+
+### Precios del 1 al 60
+- Vender devuelve siempre la cuarta parte del precio de compra. Ningún objeto se compra o se fabrica por menos de lo que se vende: lo comprueba `tools/content/check.py`.
+- Cada zona de nivel tiene dos mercaderes: equipo común del tramo (y reparación) y provisiones (`server/data/s11_economy/vendors/`).
+- Entrenar cuesta como mucho el 40 % de lo que se gana cazando en ese tramo de diez niveles.
 
 ## Requisitos
 
@@ -145,6 +150,8 @@ R43. El servidor publica métricas de fuentes y sumideros por motivo y la masa m
 ## Mensajes cliente-servidor
 Los mensajes reales están en `shared/protocol/opcodes/11-economy.json` (0x0B00-0x0BFF). Cambios de la v0.1 respecto a la tabla: los objetos se identifican por `item_entry` + `count` (el contrato de inventario trabaja por plantilla), `SMSG_MONEY_UPDATE` lleva el delta en valor absoluto más `delta_negative` (el protocolo no tiene i64), hay un `SMSG_BUYBACK_LIST`, `CMSG_BUY_ITEM` lleva `expected_total` (0 = no comprobar) y la recompra no persiste: misma plantilla y cantidad, no el mismo guid. El buzón es un PNJ con la marca `mailbox` de `npc_flags`.
 
+**Los buzones del mundo:** la criatura 131 (`Buzón`), neutral, así que vale para los dos bandos. Está encima de cada objeto buzón (313) de las capitales, los pueblos y los poblados iniciales, en la marca `mailbox` de su planta. No se mueve, no se puede atacar y no da nada. El cliente no la dibuja (el dibujo es el objeto): enseña su nombre y, con clic derecho a 3 casillas o menos, abre el correo. Más lejos avisa con `MAIL_TOO_FAR`. Las aldeas y los campamentos no tienen buzón. El aviso «Cartas nuevas» sale bajo el minimapa con `SMSG_NEW_MAIL` y se quita al abrir el buzón, que da por leídas todas las cartas.
+
 | Opcode | Dirección | Estado de sesión | Contenido | Validación del servidor |
 |---|---|---|---|---|
 | `CMSG_LIST_INVENTORY` | cliente → servidor | `in_world` | `vendor_guid` | R6 |
@@ -154,7 +161,7 @@ Los mensajes reales están en `shared/protocol/opcodes/11-economy.json` (0x0B00-
 | `CMSG_BUYBACK_ITEM` | cliente → servidor | `in_world` | `request_id`, `vendor_guid`, `buyback_slot` | R6, R11 |
 | `CMSG_REPAIR_ITEM` | cliente → servidor | `in_world` | `request_id`, `vendor_guid`, `item_guid` (0 = todo) | R14 |
 | `SMSG_VENDOR_RESULT` | servidor → cliente | — | `request_id`, resultado, error (`NOT_ENOUGH_MONEY`, `OUT_OF_STOCK`, `INV_FULL`, `PRICE_CHANGED`, `MONEY_CAP`, `CANT_SELL`…) | — |
-| `SMSG_MONEY_UPDATE` | servidor → cliente | — | `money`, `delta`, `reason` | Solo tras confirmar |
+| `SMSG_MONEY_UPDATE` | servidor → cliente | — | `money`, `delta`, `reason` | Solo tras confirmar, y al entrar en el mundo con `delta` 0 |
 | `CMSG_INITIATE_TRADE` | cliente → servidor | `in_world` | `target_guid` | R15; máximo 1 propuesta cada 3 segundos |
 | `CMSG_BEGIN_TRADE` | cliente → servidor | `in_world` | `trade_id` | Es el destinatario de esa propuesta y sigue cumpliendo R15 |
 | `CMSG_SET_TRADE_ITEM` | cliente → servidor | `in_world` | `trade_id`, `trade_slot` (0-6), `container`, `slot`, `item_guid` | R16-R17; la casilla 6 solo en v0.3 |

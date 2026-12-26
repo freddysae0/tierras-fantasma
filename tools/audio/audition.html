@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sonidos de Tierras Fantasma</title>
+<style>
+:root{color-scheme:dark;--bg:#17141c;--panel:#221d2a;--line:#3a3245;--text:#efe6d6;--dim:#a99fb0;--gold:#e0b45c;--veil:#a98be0;--ok:#8fc27a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 Georgia,"Times New Roman",serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+h1{font-size:20px;margin:0}#state{color:var(--dim);margin-left:auto}
+.tab,.small{background:none;border:1px solid var(--line);border-radius:4px;padding:5px 12px}.tab[aria-pressed=true]{background:var(--gold);color:#201808;border-color:var(--gold)}
+main{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1300px;margin:auto}
+nav{padding:16px;border-right:1px solid var(--line);position:sticky;top:58px;align-self:start;max-height:calc(100vh - 58px);overflow:auto}
+nav button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:0;border-radius:4px;padding:7px 10px}
+nav button[aria-current=true]{background:var(--panel);color:var(--gold)}nav span:last-child{color:var(--dim);white-space:nowrap}nav .full span:last-child{color:var(--ok)}
+section{padding:18px 24px 80px;min-width:0}h2{margin:0 0 4px}.help{color:var(--dim);margin:0 0 18px}
+.sound{border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:12px;background:var(--panel)}.sound.here{border-color:var(--gold)}
+.sound h3{margin:0;font-size:17px}.sound p{margin:0 0 10px;color:var(--dim);font-size:14px}code{font:13px Consolas,monospace;color:var(--veil)}
+.options{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
+.option{border:1px solid var(--line);border-radius:5px;overflow:hidden;display:flex;flex-direction:column}.option.chosen{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}
+.play{background:none;border:0;padding:8px 10px;text-align:left;flex:1}.play:hover{background:#2c2536}.play.on{background:#3a2f4c}
+.play small{color:var(--dim);display:block}.play svg{display:block;width:100%;height:30px;margin-top:4px;fill:var(--veil)}
+.keep{border:0;border-top:1px solid var(--line);background:none;padding:6px}.chosen .keep{background:var(--ok);color:#10200a}
+.note{width:100%;margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px 10px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px;margin:6px 0 10px;font:13px/1.5 Consolas,monospace}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.round{margin:26px 0 12px;color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}nav{position:static;max-height:none;border:0;display:flex;overflow-x:auto;padding:10px}nav button{width:auto;white-space:nowrap}section{padding:12px}}
+</style></head><body>
+<header><h1>Sonidos de Tierras Fantasma</h1>
+<button class="tab" id="tab-sfx">Efectos</button><button class="tab" id="tab-music">Música (Suno)</button>
+<label><input type="checkbox" id="pending"> Solo lo que falta por elegir</label><span id="state" role="status"></span></header>
+<main><nav id="nav"></nav><section id="list"></section></main>
+<script>
+const $=id=>document.getElementById(id),el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+let data,tab='sfx',family,here=null,player=new Audio(),playing=null
+const choice=id=>data.choices[id]||{}
+const done=s=>!!(choice(s.id).letter||choice(s.id).note)
+async function save(){try{const r=await fetch('/choices',{method:'POST',body:JSON.stringify(data.choices)});if(!r.ok)throw 0;count()}catch{$('state').textContent='No se ha guardado: ¿sigue abierto el servidor?'}}
+function count(){const all=data.families.flatMap(f=>f.sounds);$('state').textContent=`${all.filter(done).length} de ${all.length} decididos · guardado`}
+function set(id,change){const c={...choice(id),...change};for(const k in c)if(!c[k])delete c[k];if(Object.keys(c).length)data.choices[id]=c;else delete data.choices[id];save();nav()}
+function play(option,button,loop){const same=playing===button&&!player.paused;player.pause();playing?.classList.remove('on');if(same)return
+ player.src=option.file;player.loop=loop;player.play();playing=button;button.classList.add('on')}
+player.onended=()=>playing?.classList.remove('on')
+function shape(v){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox',`0 0 ${v.length} 20`);s.setAttribute('preserveAspectRatio','none')
+ s.innerHTML=v.map((h,i)=>`<rect x="${i}" y="${10-h*10}" width=".7" height="${Math.max(.4,h*20)}"/>`).join('');return s}
+function card(s){const box=el('article',{className:'sound'});box.sound=s
+ const options=el('div',{className:'options'}),paint=()=>[...options.children].forEach(o=>{const yes=choice(s.id).letter===o.letter;o.classList.toggle('chosen',yes);o.lastChild.textContent=yes?'✓ Me quedo con esta':s.pick===o.letter&&!choice(s.id).letter?'● En el juego · confirmar':'Elegir';o.lastChild.setAttribute('aria-pressed',yes)})
+ s.options.forEach((o,i)=>{const name=o.letter==='0'?o.label:`${o.letter} · ${o.label}`
+  const b=el('button',{className:'play',title:`Tecla ${i+1}`},name,el('small',{textContent:`${o.seconds.toLocaleString('es')} s`}),shape(o.shape));b.onclick=()=>{go(box,false);play(o,b,s.loop)}
+  const k=el('button',{className:'keep'});k.onclick=()=>{set(s.id,{letter:choice(s.id).letter===o.letter?'':o.letter});paint()}
+  const w=el('div',{className:'option'},b,k);w.letter=o.letter;options.append(w)})
+ const note=el('input',{className:'note',placeholder:'¿Ninguna? Dime qué cambiarías: más grave, más corta, la B con el final de la A…',value:choice(s.id).note||''});note.setAttribute('aria-label',`Nota sobre ${s.when}`);note.onchange=()=>set(s.id,{note:note.value.trim()})
+ box.append(el('h3',{textContent:s.when}),el('p',{},s.character+' · ',el('code',{textContent:s.id})),s.options.length?options:el('p',{textContent:'Todavía no está hecho.'}),note);box.paint=paint;paint();return box}
+function go(box,scroll=true){here?.classList.remove('here');here=box;if(box){box.classList.add('here');if(scroll)box.scrollIntoView({block:'center'})}}
+function nav(){$('nav').replaceChildren(...(tab==='sfx'?data.families.map(f=>{const n=f.sounds.filter(done).length
+  const b=el('button',{className:n===f.sounds.length?'full':''},el('span',{textContent:f.title}),el('span',{textContent:`${n}/${f.sounds.length}`}));b.setAttribute('aria-current',f.id===family);b.onclick=()=>{family=f.id;draw()};return b})
+  :[...new Set(data.music.map(m=>m.round_title))].map((t,i)=>{const b=el('button',{textContent:t});b.onclick=()=>$('round'+i).scrollIntoView();return b})))}
+function copy(title,text){const b=el('button',{className:'small',textContent:'Copiar'});b.onclick=async()=>{await navigator.clipboard.writeText(text);b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar',1200)};return[el('div',{className:'row'},el('strong',{textContent:title}),b),el('pre',{textContent:text})]}
+function draw(){player.pause();here=null;$('tab-sfx').setAttribute('aria-pressed',tab==='sfx');$('tab-music').setAttribute('aria-pressed',tab==='music');nav();scrollTo(0,0)
+ if(tab==='music'){let last,i=-1;$('list').replaceChildren(el('h2',{textContent:`${data.music.length} temas`}),el('p',{className:'help',textContent:'En Suno: modo personalizado, instrumental. Estos estilos excluidos valen para todos.'}),...copy('Exclude styles',data.music[0].exclude),
+   ...data.music.flatMap(m=>{const head=m.round_title!==last?[el('h2',{className:'round',id:'round'+(++i),textContent:last=m.round_title})]:[];return[...head,el('article',{className:'sound'},el('h3',{textContent:m.title}),el('p',{},m.where+' · ',el('code',{textContent:m.file})),...copy('Style',m.style),...copy('Structure (en la letra)',m.structure))]}));return}
+ const f=data.families.find(f=>f.id===family),sounds=f.sounds.filter(s=>!$('pending').checked||!done(s))
+ $('list').replaceChildren(el('h2',{textContent:f.title}),el('p',{className:'help',textContent:'Pulsa para escuchar y elige una. Teclas: 1 a 4 escuchar, Intro elegir la última escuchada, flechas arriba y abajo para moverte.'}),...sounds.map(card));if(!sounds.length)$('list').append(el('p',{textContent:'Aquí ya está todo decidido.'}));go($('list').querySelector('.sound'),false)}
+addEventListener('keydown',e=>{if(e.target.matches('input')||tab!=='sfx'||!here||e.ctrlKey||e.altKey||e.metaKey)return
+ const cards=[...document.querySelectorAll('.sound')],at=cards.indexOf(here),plays=here.querySelectorAll('.play')
+ if(plays[e.key-1]){plays[e.key-1].click()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();go(cards[Math.max(0,Math.min(cards.length-1,at+(e.key==='ArrowDown'?1:-1)))])}
+ else if(e.key==='Enter'&&playing&&here.contains(playing)){e.preventDefault();playing.parentNode.lastChild.click()}})
+$('tab-sfx').onclick=()=>{tab='sfx';draw()};$('tab-music').onclick=()=>{tab='music';draw()};$('pending').onchange=draw
+fetch('/data').then(r=>r.json()).then(d=>{data=d;family=d.families[0].id;draw();count()})
+</script></body></html>

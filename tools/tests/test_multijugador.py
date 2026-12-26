@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
 import multijugador as multi  # noqa: E402
+import partida_botin  # noqa: E402
 
 
 class Mosaic(unittest.TestCase):
@@ -73,7 +74,7 @@ class Preparation(unittest.TestCase):
         self.path = Path(self.folder.name) / "characters.db"
         sql = ROOT / "server/sql/characters"
         self.db = sqlite3.connect(self.path)
-        for name in ["00_001_core", "02_001_characters", "03_001_stats"]:
+        for name in ["00_001_core", "02_001_characters", "03_001_stats", "11_001_economy", "20_001_progression"]:
             self.db.executescript((sql / f"{name}.sql").read_text(encoding="utf-8"))
         for guid, name in enumerate(["Ana", "Blas", "Ciro"], 1):
             self.db.execute("INSERT INTO characters (guid, account_id, name, race_id, class_id, position_x, position_y, created_at)"
@@ -109,6 +110,12 @@ class Preparation(unittest.TestCase):
         self.assertEqual(self.row("Blas"), (9,) + before[1][1:])
         self.assertEqual((self.row("Ana"), self.row("Ciro")), (before[0], before[2]))
 
+    def test_social_gives_money_to_both_and_titles_to_a(self):
+        multi.prepare(self.path, self.names, "social")
+        self.assertEqual(self.db.execute("SELECT character_guid, money FROM character_money").fetchall(), [(1, multi.MONEY), (2, multi.MONEY)])
+        self.assertEqual(self.db.execute("SELECT character_guid, title_id FROM character_title").fetchall(), [(1, 1), (1, 2)])
+        self.assertEqual([self.row(n)[0] for n in self.names.values()], [multi.LEVEL, multi.LEVEL, 1])
+
     def test_they_start_with_full_health(self):
         multi.prepare(self.path, self.names, "contested")
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM character_stats").fetchone()[0], 0)
@@ -121,6 +128,30 @@ class Preparation(unittest.TestCase):
         self.assertEqual(self.row("Ana")[0], 1)
         multi.prepare(self.path, self.names, "contested", who=["A", "C"], patience=0.2)
         self.assertEqual((self.row("Ana")[0], self.row("Blas")[0]), (multi.LEVEL, 1))
+
+
+class Loot(unittest.TestCase):
+    def test_every_creature_drops_both_and_the_data_of_the_game_does_not_change(self):
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder) / "data"
+            partida_botin.write_data(data)
+            added = json.loads((data / "s12_loot/partida.json").read_text(encoding="utf-8"))["additions"]
+            self.assertGreater(len(added), 50)
+            self.assertEqual([e["item"] for e in added[0]["entries"]], [partida_botin.GOOD, partida_botin.COMMON])
+            self.assertFalse((ROOT / "server/data/s12_loot/partida.json").exists())
+
+    def test_what_dropped_is_counted_in_bags_and_mail(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path, log = Path(folder) / "characters.db", Path(folder) / "worldserver.log"
+            db = sqlite3.connect(path)
+            db.execute("CREATE TABLE item_instance (entry INTEGER, location INTEGER)")
+            db.executemany("INSERT INTO item_instance VALUES (?, ?)", [(partida_botin.GOOD, 1), (partida_botin.COMMON, 1)])
+            db.execute("CREATE TABLE mail_items (item_entry INTEGER, count INTEGER)")
+            db.executemany("INSERT INTO mail_items VALUES (?, ?)", [(partida_botin.GOOD, 1), (partida_botin.COMMON, 1)])
+            db.commit()
+            db.close()
+            log.write_text('{"event":"loot.generated","entries":2}\n{"event":"loot.generated","entries":3}\n{"event":"loot.taken"}\n', encoding="utf-8")
+            self.assertEqual(partida_botin.count(path, log), {"dropped": 2, "in_bags": 1, "in_mail": 1, "all": 2})
 
 
 class Posts(unittest.TestCase):

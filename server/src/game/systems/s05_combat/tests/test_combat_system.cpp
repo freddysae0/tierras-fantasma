@@ -1,6 +1,8 @@
 // System 05 inside a TestWorld: opcodes, auto attack, range, damage, threat,
 // tap, combat state, death and PvP (docs/sistemas/05-combate.md).
 #include "game/systems/s05_combat/tests/fakes.hpp"
+
+#include "game/core/contracts/s06_spells.hpp"
 #include "tests/tf_test.hpp"
 
 using namespace tf;
@@ -72,6 +74,19 @@ TF_TEST(combat_selection_valid_unknown_and_rate_limited) {
     select(client, wolf.guid());
     f.tw.tick();
     TF_CHECK(f.combat().selection(player) == wolf.guid());
+}
+
+TF_TEST(combat_resistances_only_stop_their_school) {
+    CombatFixture f;
+    auto client = f.tw.connect();
+    Player& player = f.spawn_player(client, "Aldara");
+    player.level = 10;
+    Creature& wolf = f.spawn_creature(1, 0);
+    f.stats->of(wolf).derived.resistances[static_cast<std::size_t>(DamageSchool::fire) - 1] = 25;
+    TF_CHECK_EQ(f.combat().deal_damage(player, wolf, 100, DamageSchool::fire, 77), 62u);  // 37.5 % less
+    TF_CHECK_EQ(f.combat().deal_damage(player, wolf, 100, DamageSchool::frost, 77), 100u);
+    TF_CHECK_EQ(f.combat().deal_damage(player, wolf, 100, DamageSchool::physical, 77), 100u);
+    TF_CHECK_EQ(f.combat().deal_damage(player, wolf, 1, DamageSchool::fire, 77), 1u);  // R9: never less than 1
 }
 
 TF_TEST(combat_auto_attack_swings_by_weapon_speed) {
@@ -303,6 +318,21 @@ TF_TEST(combat_state_enters_and_leaves_after_5_seconds) {
     TF_CHECK(out && read_u8(*out) == 0);
 }
 
+// A blow that kills and also adds threat (the ones of warriors and paladins):
+// the corpse hates nobody, or its killer would stay in combat until it is gone.
+TF_TEST(combat_a_corpse_keeps_nobody_in_combat) {
+    CombatFixture f;
+    auto client = f.tw.connect();
+    Player& player = f.spawn_player(client, "Guerrera", 9.3f);
+    Creature& boar = f.spawn_creature(10.0f, 0);
+    f.combat().deal_damage(player, boar, 1'000'000, DamageSchool::physical, 0, false, true);
+    TF_CHECK(!f.tw.world().services().get<IUnitStats>()->is_alive(boar));
+    f.combat().add_threat(boar, player, 50);
+    TF_CHECK(f.combat().top_threat(boar).empty());
+    f.tw.advance(std::chrono::milliseconds(6000));
+    TF_CHECK(!f.combat().in_combat(player));
+}
+
 // Case 17: tank 1000; a mage 8 tiles away needs > 1300, a melee rogue > 1100.
 TF_TEST(combat_threat_switch_needs_110_or_130_percent) {
     CombatFixture f;
@@ -328,6 +358,36 @@ TF_TEST(combat_threat_switch_needs_110_or_130_percent) {
     f.combat().add_threat(other, rogue, 1);  // 1101
     TF_CHECK(f.combat().top_threat(other) == rogue.guid());
     TF_CHECK(f.combat().threat(other, rogue.guid()) == 1101.0f);
+}
+
+// MOD_THREAT_PCT (the defensive stances): +50 % on the threat its owner makes.
+TF_TEST(combat_threat_auras_change_what_the_owner_makes) {
+    struct Stance final : ISpells {
+        ObjectGuid owner;
+        bool cast(Entity&, std::uint32_t, ObjectGuid) override { return false; }
+        bool apply_aura(Entity&, std::uint32_t, ObjectGuid, std::uint32_t) override { return false; }
+        void remove_aura(Entity&, std::uint32_t) override {}
+        bool has_aura(const Entity&, std::uint32_t) const override { return false; }
+        bool knows_spell(const Player&, std::uint32_t) const override { return false; }
+        void learn_spell(Player&, std::uint32_t) override {}
+        std::int32_t aura_stat_modifier(const Entity&, std::uint8_t) const override { return 0; }
+        std::int32_t aura_modifier(const Entity& unit, AuraModifier kind) const override {
+            return kind == AuraModifier::threat_pct && unit.guid() == owner ? 50 : 0;
+        }
+    };
+    CombatFixture f;
+    auto c1 = f.tw.connect();
+    auto c2 = f.tw.connect();
+    Player& tank = f.spawn_player(c1, "Tanque", 9.3f);
+    Player& rogue = f.spawn_player(c2, "Picaro", 9.3f);
+    Creature& boar = f.spawn_creature(10.0f, 0);
+    auto stance = std::make_shared<Stance>();
+    stance->owner = tank.guid();
+    f.tw.world().services().provide<ISpells>(stance);
+    f.combat().add_threat(boar, tank, 100);
+    f.combat().add_threat(boar, rogue, 100);
+    TF_CHECK_EQ(f.combat().threat(boar, tank.guid()), 150.0f);
+    TF_CHECK_EQ(f.combat().threat(boar, rogue.guid()), 100.0f);
 }
 
 // Case 18: healing 1000 with two creatures fighting the healed: +250 on each.

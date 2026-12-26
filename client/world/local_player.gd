@@ -51,7 +51,7 @@ var send: Callable = func(_opcode: int, _fields: Dictionary, _channel: int) -> v
 
 var _last_direction := 0
 var _last_acknowledged := 0
-var _ignore_until_sequence := 0
+var _ignore_until_sequence := -1  # none: before the first step the server says 0
 var _tick_time := 0.0
 var _waiting_time := 0.0
 var _clock := 0.0
@@ -152,8 +152,13 @@ func _forget_pending(count: int) -> void:
 
 func acknowledge(ack_sequence: int, server_position: Vector2, server_speed: float) -> void:
 	# An ACK older than the last one applied (it can come by the unreliable
-	# channel, 21) or from before a teleport: ignore it.
-	if ack_sequence <= _last_acknowledged or ack_sequence <= _ignore_until_sequence:
+	# channel, 21) or from before a teleport: ignore it. The same sequence again
+	# is something carrying us (the push of a boss) while we send no inputs.
+	if ack_sequence < _last_acknowledged:
+		return
+	# After a teleport and before the first step, a push has an old sequence
+	# too: it is told apart because it is next to us, not where we came from.
+	if ack_sequence <= _ignore_until_sequence and position.distance_to(server_position) > SMOOTH_CORRECTION_LIMIT:
 		return
 	_last_acknowledged = ack_sequence
 	# The ACK carries the effective speed of that input (base × run or swim
@@ -163,7 +168,7 @@ func acknowledge(ack_sequence: int, server_position: Vector2, server_speed: floa
 		if pending[0][0] == ack_sequence:
 			factor = pending[0][3]
 		_forget_pending(1)
-	if server_speed > 0.0 and factor > 0.0:
+	if server_speed >= 0.0 and factor > 0.0:  # 0: rooted
 		speed = server_speed / factor
 	_start_from(server_position)
 

@@ -1,0 +1,7 @@
+{
+ "notes": "Hechizos de criatura de la mazmorra 2 (61200-61299). Crecen con el nivel de quien los usa.",
+ "spells": [
+  {"spell_id": 61200, "icon_key": "icon.gear@gunpowder", "school": "FIRE", "spell_level": 1, "target_type": "SELF", "cast_time_ms": 2500, "gcd_ms": 0, "interrupt_flags": ["ON_INTERRUPT"], "attributes": ["NEGATIVE"], "effects": [{"type": "SCHOOL_DAMAGE", "base_points": 6, "die_sides": 6, "points_per_level": 4.5, "target": "AREA_AROUND_CASTER", "radius": 3}]},
+  {"spell_id": 61201, "icon_key": "icon.bar@silver", "school": "NATURE", "spell_level": 1, "target_type": "ENEMY", "range": 30, "cast_time_ms": 2000, "gcd_ms": 0, "interrupt_flags": ["ON_INTERRUPT"], "attributes": ["NEGATIVE"], "effects": [{"type": "SCHOOL_DAMAGE", "base_points": 4, "die_sides": 4, "points_per_level": 3.0}]}
+ ]
+}

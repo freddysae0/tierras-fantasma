@@ -32,7 +32,7 @@ Esta parte concreta las reglas, no las amplía. Si choca con la tabla de arriba,
 ### Q3 · Arte
 - **Cómo:** ver en el juego cada criatura, PNJ, objeto e icono que el jugador puede encontrarse, y cruzarlo con el [catálogo de assets](../arte/catalogo-de-assets.md).
 - **Falla si:** sale un hueco, una textura vacía o una figura provisional.
-- **No vale como prueba:** que no haya errores. Si falta el arte, el cliente dibuja una figura provisional (`mob_sprite.gd`, `lpc_character.gd`) y sigue como si nada.
+- **No vale como prueba:** que no haya errores. Si falta el arte, el cliente dibuja una figura provisional (`world_object_view.gd`, `creature_puppet.gd`) y sigue como si nada.
 
 #### Estándar de arte por pieza
 

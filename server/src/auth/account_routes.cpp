@@ -258,6 +258,7 @@ AuthService::Reply AuthService::recovery_request(const json& request) {
 
     std::lock_guard lock(mutex_);
     const auto t = now();
+    db::Transaction tx(*db_);  // before reading, as in realm_ticket
     auto acc = db_->prepare("SELECT id FROM account WHERE email = ?1");
     acc.bind(1, *email);
     if (!acc.step()) return same_answer;
@@ -272,7 +273,6 @@ AuthService::Reply AuthService::recovery_request(const json& request) {
     }
 
     const auto code = new_recovery_code();
-    db::Transaction tx(*db_);
     // Only the newest code is valid.
     db_->prepare("UPDATE account_recovery SET used_at = ?2 WHERE account_id = ?1 AND used_at IS NULL").bind(1, account_id).bind(2, t).run();
     db_->prepare("INSERT INTO account_recovery (account_id, code_hash, created_at, expires_at) VALUES (?1, ?2, ?3, ?4)")
@@ -303,6 +303,7 @@ AuthService::Reply AuthService::recovery_confirm(const json& request) {
     {
         std::lock_guard lock(mutex_);
         const auto t = now();
+        db::Transaction tx(*db_);  // before reading: a wrong attempt has to be counted
         auto row = db_->prepare(
             "SELECT r.id, r.code_hash, a.id, a.username FROM account a JOIN account_recovery r ON r.account_id = a.id"
             " WHERE a.email = ?1 AND r.used_at IS NULL AND r.expires_at > ?2 AND r.attempts < ?3"
@@ -317,6 +318,7 @@ AuthService::Reply AuthService::recovery_confirm(const json& request) {
         if (!crypto::equal_constant_time(expected, given)) {
             // R43: 5 wrong attempts void the code.
             db_->prepare("UPDATE account_recovery SET attempts = attempts + 1 WHERE id = ?1").bind(1, recovery_id).run();
+            tx.commit();
             return account_result(op, "ACCOUNT_INVALID_CODE");
         }
     }

@@ -9,11 +9,12 @@
 #include "game/core/contracts/s10_inventory.hpp"
 #include "game/core/contracts/s11_money.hpp"
 #include "game/core/contracts/s12_loot.hpp"
-#include "game/core/contracts/s15_social.hpp"
 #include "game/core/contracts/s18_breaches.hpp"
 #include "game/core/contracts/s21_visibility.hpp"
+#include "game/core/contracts/s22_terrain.hpp"
 #include "game/core/game_events.hpp"
 #include "game/systems/s16_quests/reputation.hpp"
+#include "game/core/kill_credit.hpp"
 #include "game/world.hpp"
 
 #include <algorithm>
@@ -261,6 +262,12 @@ QuestResult QuestService::accept(Player& player, const Creature& npc, std::uint3
         }
         refresh_status(player, *added);
     }
+    // Accepted in the very place it asks for: nobody has to leave and come back.
+    if (const auto* terrain = world_.services().get<ITerrain>()) {
+        const auto here = terrain->place_at(player.position.map_id, player.position.x, player.position.y);
+        if (here && !here->key.empty()) credit_place(player, here->key);
+    }
+    send_areas(player, *quest);
     metrics().increment("quest.accepted");
     log::info("quest.accepted", {{"quest_id", quest->id}, {"char_level", static_cast<int>(player.level)},
                                  {"quest_level", static_cast<int>(quest->level_for(player.level))}, {"log_count", state.log.size()}});
@@ -494,23 +501,8 @@ void QuestService::credit_kill(Player& player, std::uint32_t entry_id) {
 }
 
 void QuestService::on_creature_killed(const CreatureKilled& event) {
-    // R12: the player with the tag, plus the members of its group within 40 tiles.
-    const ObjectGuid credited = event.tapped_by.empty() ? event.killer : event.tapped_by;
-    Player* tapper = world_.find_player(credited);
-    if (!tapper) return;
-    std::vector<Player*> players{tapper};
-    if (auto* social = world_.services().get<ISocial>()) {
-        const Creature* corpse = world_.find_creature(event.creature);
-        const Position where = corpse ? corpse->position : tapper->position;
-        if (const auto group = social->group_id(*tapper); group != 0) {
-            for (const auto member_guid : social->group_members(group)) {
-                Player* member = world_.find_player(member_guid);
-                if (!member || member == tapper || member->position.map_id != where.map_id) continue;
-                if (centre_distance(member->position, where) <= settings_.group_kill_distance) players.push_back(member);
-            }
-        }
-    }
-    for (Player* player : players) credit_kill(*player, event.entry);
+    // R12: the same players who share its experience (04).
+    for (Player* player : kill_sharers(world_, event, settings_.group_kill_distance)) credit_kill(*player, event.entry);
 }
 
 void QuestService::on_region_discovered(const RegionDiscovered& event) {
@@ -523,7 +515,25 @@ void QuestService::on_region_discovered(const RegionDiscovered& event) {
         if (!quest) continue;
         for (std::size_t i = 0; i < quest->objectives.size(); ++i) {
             const auto& o = quest->objectives[i];
-            if (o.type == ObjectiveType::explore && o.target == event.region_id) set_progress(*player, entry, i, o.count);
+            if (o.type == ObjectiveType::explore && o.place.empty() && o.target == event.region_id) set_progress(*player, entry, i, o.count);
+        }
+    }
+}
+
+// Unlike a region, a place counts every time you walk in: the quest may come later.
+void QuestService::on_place_entered(const PlaceEntered& event) {
+    if (Player* player = world_.find_player(event.player)) credit_place(*player, event.key);
+}
+
+void QuestService::credit_place(Player& player, const std::string& key) {
+    auto* state = player.get<QuestProgress>();
+    if (!state) return;
+    for (auto& entry : state->log) {
+        const auto* quest = catalog_.find(entry.quest_id);
+        if (!quest) continue;
+        for (std::size_t i = 0; i < quest->objectives.size(); ++i) {
+            const auto& o = quest->objectives[i];
+            if (o.type == ObjectiveType::explore && o.place == key) set_progress(player, entry, i, o.count);
         }
     }
 }
@@ -581,7 +591,8 @@ void QuestService::check_expiry(Player& player) {
 void QuestService::update(std::chrono::milliseconds elapsed) {
     if (!validated_against_others_) {  // first tick: every system is installed now (R5)
         validated_against_others_ = true;
-        catalog_.validate_against(world_.services().get<ICreatures>(), world_.services().get<IItems>());
+        catalog_.validate_against(world_.services().get<ICreatures>(), world_.services().get<IItems>(),
+                                  world_.services().get<ITerrain>());
     }
     since_check_ms_ += elapsed.count();
     if (since_check_ms_ < 1000) return;
@@ -778,6 +789,7 @@ void QuestService::subscribe_events() {
     auto& events = world_.events();
     events.subscribe<CreatureKilled>([this](const CreatureKilled& e) { on_creature_killed(e); });
     events.subscribe<RegionDiscovered>([this](const RegionDiscovered& e) { on_region_discovered(e); });
+    events.subscribe<PlaceEntered>([this](const PlaceEntered& e) { on_place_entered(e); });
     auto items_changed = [this](ObjectGuid guid) {
         if (Player* player = world_.find_player(guid); player && player->get<QuestProgress>()) refresh_collect(*player);
     };
@@ -797,6 +809,9 @@ void QuestService::subscribe_events() {
         refresh_collect(*player);
         check_expiry(*player);
         send_log(*player);
+        for (const auto& entry : progress(*player).log) {
+            if (const auto* quest = catalog_.find(entry.quest_id)) send_areas(*player, *quest);
+        }
         reputation_.send_list(*player);
     });
 }

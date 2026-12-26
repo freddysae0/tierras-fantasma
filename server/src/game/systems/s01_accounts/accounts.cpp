@@ -213,6 +213,7 @@ void AccountService::sanction(const SanctionRequest& request, SanctionCallback d
     world_.auth_db().post(
         [request, permission, actor_level, realm, result, expires](db::Database& db) {
             const auto now = db::unix_now();
+            db::Transaction tx(db);  // before reading: the authserver writes in this file too
             auto exists = db.prepare("SELECT last_ip_hash FROM account WHERE id = ?1");
             exists.bind(1, request.target_account_id);
             if (!exists.step()) {
@@ -226,10 +227,10 @@ void AccountService::sanction(const SanctionRequest& request, SanctionCallback d
                 *result = SanctionResult::denied;
                 audit.detail = "target level";
                 store::log_gm_action(db, audit, now);
+                tx.commit();
                 return;
             }
             *expires = request.duration_seconds == 0 ? 0 : now + request.duration_seconds;
-            db::Transaction tx(db);
             switch (request.kind) {
                 case SanctionKind::mute:
                     store::add_mute(db, request.target_account_id, *expires, request.actor_account_id, request.player_reason, now);
@@ -351,6 +352,7 @@ void AccountService::set_access_level(std::uint32_t actor, std::uint32_t target,
     world_.auth_db().post(
         [actor, target, realm_id, level, actor_level, realm, result](db::Database& db) {
             const auto now = db::unix_now();
+            db::Transaction tx(db);  // before reading: the authserver writes in this file too
             auto exists = db.prepare("SELECT 1 FROM account WHERE id = ?1");
             exists.bind(1, target);
             if (!exists.step()) {
@@ -361,11 +363,13 @@ void AccountService::set_access_level(std::uint32_t actor, std::uint32_t target,
             if (store::access_level(db, target, realm_id) >= actor_level) {  // no demoting a peer
                 *result = SanctionResult::denied;
                 store::log_gm_action(db, audit, now);
+                tx.commit();
                 return;
             }
             store::set_access_level(db, target, realm_id, level, actor, now);
             audit.allowed = true;
             store::log_gm_action(db, audit, now);
+            tx.commit();
             *result = SanctionResult::ok;
         },
         [this, target, realm_id, level, result, done] {

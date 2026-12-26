@@ -63,9 +63,12 @@ Cómo funciona:
 - Los clics son eventos de ratón que pasan por la interfaz. No mueven el puntero de quien usa el ordenador.
 - El color se lee de lo que se dibuja: el texto del nombre y los puntos de la captura.
 - Si falta memoria para tres ventanas, B juega sin ella y no deja capturas: lo que se mira en la imagen queda "sin comprobar".
+- `-Social` (en vez de `-Multijugador`) abre solo dos clientes, A y B, y prueba con los botones de las ventanas la hermandad, la fama, la privacidad, los canales y la facción vigilada (`client/dev/social_player.gd`).
 - `-AtaquePorProtocolo` es para ensayar: si el clic no ataca, se lo pide al servidor. El informe apunta igual que el clic falló.
 
 Deja una carpeta por cliente (`A/`, `B/`, `C/`) con sus capturas y su `report.json`, y un `report.json` común con `checks`: paso, spec, quién lo mira, qué, y si se cumple (`true`, `false` o `null` si no se pudo comprobar). Una comprobación que falla no para la partida ni cambia el código de salida: hay que leerlas.
+
+Con `-Botin` en vez de `-Multijugador`, los tres son del Sello, hacen grupo y se reparten el botín de ocho criaturas: los cuatro modos, nadie contesta, irse, volver a tiempo y salir del grupo (`client/dev/loot_player.gd`). Las criaturas usan una copia de los datos en la que siempre sueltan algo que sortear (`tools/partida_botin.py`). Al final se cuentan los objetos en la base de datos, y si falta o sobra uno la partida falla. Dura unos 6 minutos.
 
 Tests: `py -m unittest discover -s tools/tests` y los del cliente.
 

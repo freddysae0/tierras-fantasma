@@ -1,14 +1,19 @@
 class_name UnitPortrait
 extends Control
-## The round picture of a creature or an NPC in its frame: its own drawing,
-## facing us and close to the face. Children are cut to the circle.
+## The round picture of a unit in its frame: the portrait of a player, or the
+## drawing of anybody else, facing us and close to the face. The body is cut to the circle, but the head comes out of
+## it at the top.
 
-const DIAMETER := 36.0
-## Where the hair starts in the LPC cell, per race; the dwarf's body is shorter.
-const HEAD_TOP := {2: 21}
-const HEAD_TOP_USUAL := 15
-const MAX_ZOOM := 3
-static var _used := {}  # texture path -> Rect2i of the standing front cell
+const DIAMETER := 52.0
+## How far over the circle the head can go.
+const OUT := 27.0
+const MAX_ZOOM := 3.0
+## Size of the face and its height, in parts of the diameter.
+const FACE := 0.86
+const CREATURE_FACE := 0.68  # they have ears and horns
+const FACE_UP := 0.16
+const PLAYER_TALL := 2.25  # its whole portrait
+const PLAYER_DOWN := 0.05  # so that what it wears on its head fits
 
 ## Who it shows, its drawing (null while its art has not arrived) and whether
 ## it has no art and the frame has to draw the provisional figure.
@@ -16,29 +21,41 @@ var entity: EntityView
 var drawing: Node2D
 var provisional := false
 var _version := -1
+var _asleep := false
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(DIAMETER, DIAMETER)
+	custom_minimum_size = Vector2(DIAMETER, DIAMETER + OUT)
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_children = CanvasItem.CLIP_CHILDREN_ONLY
 
 
 func _draw() -> void:
-	draw_circle(size / 2, DIAMETER / 2, Color.WHITE)  # the shape of the cut
+	# The shape of the cut: the circle, open at the top.
+	draw_circle(middle(), DIAMETER / 2, Color.WHITE)
+	draw_rect(Rect2(0, 0, DIAMETER, OUT + DIAMETER / 2), Color.WHITE)
+
+
+## The centre of the circle.
+func middle() -> Vector2:
+	return Vector2(DIAMETER / 2, OUT + DIAMETER / 2)
 
 
 ## Shows [param e] (null: nobody). Returns whether something has changed.
 func follow(e: EntityView) -> bool:
 	var version := e.art_version if e != null else 0
-	if e == entity and version == _version:
+	var asleep := e != null and e.is_player() and (e.dead or e.ghost)
+	if e == entity and version == _version and asleep == _asleep:
 		return false
 	entity = e
 	_version = version
+	_asleep = asleep
 	if drawing != null:
 		drawing.queue_free()
-	drawing = e.portrait() if version > 0 else null
+	drawing = null
+	if version > 0:
+		drawing = e.player_portrait(DIAMETER * PLAYER_TALL) if e.is_player() else e.portrait()
 	provisional = version > 0 and drawing == null
 	visible = drawing != null
 	if drawing != null:
@@ -48,29 +65,14 @@ func follow(e: EntityView) -> bool:
 	return true
 
 
-## Places the drawing so the face is in the middle, at a whole scale.
+## Places the drawing so the face is in the middle.
 func _frame_face() -> void:
-	var face := Rect2()  # in the drawing's pixels
-	if drawing is LpcCharacter:
-		var top: int = HEAD_TOP.get((drawing as LpcCharacter).race_id, HEAD_TOP_USUAL)
-		face = Rect2(-DIAMETER / 2, 4 - LpcCharacter.CELL + top - 4, DIAMETER, DIAMETER)
-	else:
-		if drawing is MobSprite:
-			drawing._process(0.0)  # standing, facing us
-		var sprite: Sprite2D = drawing.get_child(0)
-		var used := _used_rect(sprite)
-		face = Rect2(Vector2(used.position) + sprite.position, used.size)
-		# Something big: from the top of the head down.
-		face = Rect2(face.get_center().x - DIAMETER / 2, face.position.y - 3, DIAMETER, DIAMETER) if used.size.y > DIAMETER - 6 else face
-	var zoom := clampi(floori((DIAMETER - 4) / maxf(face.size.x, face.size.y)), 1, MAX_ZOOM)
+	if entity.is_player():
+		drawing.position = middle() + Vector2(0, DIAMETER * PLAYER_DOWN)
+		return
+	var puppet := (drawing.puppet if drawing is NodeSprite else drawing) as Puppet
+	puppet.show_pose()  # standing, facing us
+	var face := puppet.face_area()
+	var zoom := minf(DIAMETER * (CREATURE_FACE if puppet is CreaturePuppet else FACE) / maxf(face.size.x, face.size.y), MAX_ZOOM)
 	drawing.scale = Vector2(zoom, zoom)
-	drawing.position = (size / 2 - face.get_center() * zoom).round()
-
-
-## The drawn part of the cell a sprite shows; read once per sheet.
-static func _used_rect(sprite: Sprite2D) -> Rect2i:
-	var path := sprite.texture.resource_path
-	if not _used.has(path):
-		var cell := Vector2i(sprite.texture.get_size()) / Vector2i(sprite.hframes, sprite.vframes)
-		_used[path] = sprite.texture.get_image().get_region(Rect2i(sprite.frame_coords * cell, cell)).get_used_rect()
-	return _used[path]
+	drawing.position = middle() - Vector2(0, DIAMETER * FACE_UP) - face.get_center() * zoom

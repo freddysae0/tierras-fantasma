@@ -1,0 +1,182 @@
+{
+ "100": {
+  "name": "Comiendo",
+  "description": "Recuperas 96 de salud en 24 s mientras sigas sentado. Se corta si te mueves o recibes daño."
+ },
+ "101": {
+  "name": "Comiendo",
+  "description": "Recuperas 304 de salud en 24 s mientras sigas sentado. Se corta si te mueves o recibes daño."
+ },
+ "102": {
+  "name": "Comiendo",
+  "description": "Recuperas 640 de salud en 24 s mientras sigas sentado. Se corta si te mueves o recibes daño."
+ },
+ "103": {
+  "name": "Comiendo",
+  "description": "Recuperas 1.120 de salud en 24 s mientras sigas sentado. Se corta si te mueves o recibes daño."
+ },
+ "104": {
+  "name": "Comiendo",
+  "description": "Recuperas 1.520 de salud en 24 s mientras sigas sentado. Se corta si te mueves o recibes daño."
+ },
+ "105": {
+  "name": "Comiendo",
+  "description": "Recuperas 1.960 de salud en 24 s mientras sigas sentado. Se corta si te mueves o recibes daño."
+ },
+ "106": {
+  "name": "Comiendo",
+  "description": "Recuperas 2.400 de salud en 24 s mientras sigas sentado. Se corta si te mueves o recibes daño."
+ },
+ "110": {
+  "name": "Bebiendo",
+  "description": "Recuperas 208 de maná en 24 s mientras sigas sentado. Se corta si te mueves o recibes daño."
+ },
+ "111": {
+  "name": "Bebiendo",
+  "description": "Recuperas 576 de maná en 24 s mientras sigas sentado. Se corta si te mueves o recibes daño."
+ },
+ "112": {
+  "name": "Bebiendo",
+  "description": "Recuperas 1.360 de maná en 24 s mientras sigas sentado. Se corta si te mueves o recibes daño."
+ },
+ "113": {
+  "name": "Bebiendo",
+  "description": "Recuperas 2.000 de maná en 24 s mientras sigas sentado. Se corta si te mueves o recibes daño."
+ },
+ "114": {
+  "name": "Bebiendo",
+  "description": "Recuperas 2.640 de maná en 24 s mientras sigas sentado. Se corta si te mueves o recibes daño."
+ },
+ "115": {
+  "name": "Bebiendo",
+  "description": "Recuperas 3.360 de maná en 24 s mientras sigas sentado. Se corta si te mueves o recibes daño."
+ },
+ "116": {
+  "name": "Bebiendo",
+  "description": "Recuperas 4.000 de maná en 24 s mientras sigas sentado. Se corta si te mueves o recibes daño."
+ },
+ "120": {
+  "name": "Sangría",
+  "description": "Recuperas de 40 a 60 de salud. Las pociones comparten 2 min de espera."
+ },
+ "160": {
+  "name": "Sangría",
+  "description": "Recuperas de 240 a 300 de salud. Las pociones comparten 2 min de espera."
+ },
+ "161": {
+  "name": "Sangría",
+  "description": "Recuperas de 420 a 510 de salud. Las pociones comparten 2 min de espera."
+ },
+ "162": {
+  "name": "Sangría",
+  "description": "Recuperas de 580 a 700 de salud. Las pociones comparten 2 min de espera."
+ },
+ "163": {
+  "name": "Sangría",
+  "description": "Recuperas de 750 a 900 de salud. Las pociones comparten 2 min de espera."
+ },
+ "164": {
+  "name": "Sangría",
+  "description": "Recuperas de 900 a 1.080 de salud. Las pociones comparten 2 min de espera."
+ },
+ "121": {
+  "name": "Vigor",
+  "description": "Recuperas 80 de maná, o 40 de ira, energía o foco. Las pociones comparten 2 min de espera."
+ },
+ "170": {
+  "name": "Vigor",
+  "description": "Recuperas 380 de maná, o 40 de ira, energía o foco. Las pociones comparten 2 min de espera."
+ },
+ "171": {
+  "name": "Vigor",
+  "description": "Recuperas 540 de maná, o 40 de ira, energía o foco. Las pociones comparten 2 min de espera."
+ },
+ "172": {
+  "name": "Vigor",
+  "description": "Recuperas 700 de maná, o 40 de ira, energía o foco. Las pociones comparten 2 min de espera."
+ },
+ "173": {
+  "name": "Vigor",
+  "description": "Recuperas 900 de maná, o 40 de ira, energía o foco. Las pociones comparten 2 min de espera."
+ },
+ "174": {
+  "name": "Vigor",
+  "description": "Recuperas 1.100 de maná, o 40 de ira, energía o foco. Las pociones comparten 2 min de espera."
+ },
+ "140": {
+  "name": "Vendaje",
+  "description": "Cura 64 de salud en 8 s, a ti o a un aliado que tengas al lado. Se corta si el herido se mueve o recibe daño. Una venda por minuto."
+ },
+ "141": {
+  "name": "Calmar la herida",
+  "description": "Cura 200 de salud en 8 s, a ti o a un aliado que tengas al lado. Se corta si el herido se mueve o recibe daño. Una venda por minuto."
+ },
+ "142": {
+  "name": "Vendaje",
+  "description": "Cura 360 de salud en 8 s, a ti o a un aliado que tengas al lado. Se corta si el herido se mueve o recibe daño. Una venda por minuto."
+ },
+ "143": {
+  "name": "Vendaje",
+  "description": "Cura 640 de salud en 8 s, a ti o a un aliado que tengas al lado. Se corta si el herido se mueve o recibe daño. Una venda por minuto."
+ },
+ "144": {
+  "name": "Vendaje",
+  "description": "Cura 880 de salud en 8 s, a ti o a un aliado que tengas al lado. Se corta si el herido se mueve o recibe daño. Una venda por minuto."
+ },
+ "145": {
+  "name": "Vendaje",
+  "description": "Cura 1.120 de salud en 8 s, a ti o a un aliado que tengas al lado. Se corta si el herido se mueve o recibe daño. Una venda por minuto."
+ },
+ "146": {
+  "name": "Vendaje",
+  "description": "Cura 1.360 de salud en 8 s, a ti o a un aliado que tengas al lado. Se corta si el herido se mueve o recibe daño. Una venda por minuto."
+ },
+ "130": {
+  "name": "Corteza de roble",
+  "description": "Ganas 60 de armadura durante 30 min. Solo actúa un elixir a la vez: el último."
+ },
+ "131": {
+  "name": "Corteza doble",
+  "description": "Ganas 150 de armadura durante 30 min. Solo actúa un elixir a la vez: el último."
+ },
+ "132": {
+  "name": "Pies ligeros",
+  "description": "Ganas 10 de agilidad durante 30 min. Solo actúa un elixir a la vez: el último."
+ },
+ "133": {
+  "name": "Raíz de mandrágora",
+  "description": "Ganas 14 de intelecto durante 30 min. Solo actúa un elixir a la vez: el último."
+ },
+ "134": {
+  "name": "Guardia larga",
+  "description": "Ganas 18 de aguante durante 30 min. Solo actúa un elixir a la vez: el último."
+ },
+ "135": {
+  "name": "Calma",
+  "description": "Nada te da miedo durante 2 min, y se te pasa el que tuvieras. Solo actúa un elixir a la vez: el último."
+ },
+ "150": {
+  "name": "Filo aceitado",
+  "description": "Ganas 4 de poder de ataque y 2 de poder con hechizos durante 30 min. Solo actúa un aceite a la vez: el último."
+ },
+ "151": {
+  "name": "Filo aceitado",
+  "description": "Ganas 12 de poder de ataque y 7 de poder con hechizos durante 30 min. Solo actúa un aceite a la vez: el último."
+ },
+ "152": {
+  "name": "Filo aceitado",
+  "description": "Ganas 20 de poder de ataque y 11 de poder con hechizos durante 30 min. Solo actúa un aceite a la vez: el último."
+ },
+ "153": {
+  "name": "Filo aceitado",
+  "description": "Ganas 30 de poder de ataque y 16 de poder con hechizos durante 30 min. Solo actúa un aceite a la vez: el último."
+ },
+ "154": {
+  "name": "Filo aceitado",
+  "description": "Ganas 42 de poder de ataque y 23 de poder con hechizos durante 30 min. Solo actúa un aceite a la vez: el último."
+ },
+ "155": {
+  "name": "Filo aceitado",
+  "description": "Ganas 56 de poder de ataque y 31 de poder con hechizos durante 30 min. Solo actúa un aceite a la vez: el último."
+ }
+}

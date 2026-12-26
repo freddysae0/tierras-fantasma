@@ -152,6 +152,7 @@ private:
     void try_complete(Player& player, ProgressionState& state, const Achievement& achievement, const EventContext& context);
     void earn(Player& player, ProgressionState& state, const Achievement& achievement, const EventContext& context);
     void announce(const Player& player, const Achievement& achievement, std::int64_t earned_at);
+    static Packet title_packet(const Player& player, const ProgressionState& state);
     void broadcast_title(const Player& player, const ProgressionState& state);
     void send_all_achievements(Player& to, const Player& about, const ProgressionState& state);
     void send_criteria(Player& to, const ProgressionState& state, const std::set<std::uint32_t>& ids);

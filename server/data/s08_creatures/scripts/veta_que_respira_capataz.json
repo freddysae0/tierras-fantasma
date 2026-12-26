@@ -1,0 +1,152 @@
+{
+  "name": "El Capataz Grisú",
+  "notes": "Exhala: solo se salvan los nichos (marcas nicho_1 a nicho_4). Desde el 50 %, dos de ellos, en diagonal, y cambian cada vez.",
+  "arena_radius": 25,
+  "on_start": [{"action": "say", "text": "¡Llegas tarde! ¡Y sin casco!"}],
+  "on_death": "Fin... del turno.",
+  "on_reset": "¡A picar! ¡Que la montaña no se paga sola!",
+  "timers": [{"at_ms": 360000, "actions": [{"action": "say", "text": "¡Horas extra! ¡Para todos!"}, {"action": "enrage", "damage_pct": 150, "haste_pct": 40}]}],
+  "phases": [
+    {
+      "id": "turno",
+      "timers": [
+        {"at_ms": 6000, "actions": [{"action": "say", "text": "¿Quién ha encendido eso?"}]},
+        {
+          "at_ms": 6000,
+          "every_ms": 22000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": "boss",
+              "angle": "random_player",
+              "length": 16,
+              "width": 2,
+              "arms": 1,
+              "warn_ms": 1700,
+              "damage_pct": 22,
+              "school": "FIRE",
+              "style": "fire"
+            }
+          ]
+        },
+        {
+          "at_ms": 20000,
+          "every_ms": 22000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": "boss",
+              "angle": "random_player",
+              "length": 16,
+              "width": 2,
+              "arms": 1,
+              "warn_ms": 1700,
+              "damage_pct": 22,
+              "school": "FIRE",
+              "style": "fire"
+            }
+          ]
+        },
+        {"at_ms": 11000, "actions": [{"action": "say", "text": "¡Respiro hondo...! ¡A los nichos, inútiles!"}]},
+        {
+          "at_ms": 11000,
+          "every_ms": 22000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "radius": 2.7,
+              "safe": true,
+              "at": [{"mark": "nicho_1"}, {"mark": "nicho_2"}, {"mark": "nicho_3"}, {"mark": "nicho_4"}],
+              "warn_ms": 6000,
+              "damage_pct": 40,
+              "school": "NATURE",
+              "style": "safe"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "derrumbe",
+      "health_below_pct": 50,
+      "on_enter": [{"action": "say", "text": "Dos nichos se han hundido. ¡Repartíos como podáis!"}],
+      "timers": [
+        {
+          "at_ms": 5000,
+          "every_ms": 44000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "radius": 2.7,
+              "safe": true,
+              "at": [{"mark": "nicho_1"}, {"mark": "nicho_4"}],
+              "warn_ms": 7500,
+              "damage_pct": 40,
+              "school": "NATURE",
+              "style": "safe"
+            }
+          ]
+        },
+        {
+          "at_ms": 27000,
+          "every_ms": 44000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "radius": 2.7,
+              "safe": true,
+              "at": [{"mark": "nicho_2"}, {"mark": "nicho_3"}],
+              "warn_ms": 7500,
+              "damage_pct": 40,
+              "school": "NATURE",
+              "style": "safe"
+            }
+          ]
+        },
+        {
+          "at_ms": 15000,
+          "every_ms": 22000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": "boss",
+              "angle": "random_player",
+              "length": 16,
+              "width": 2,
+              "arms": 2,
+              "warn_ms": 1700,
+              "damage_pct": 22,
+              "school": "FIRE",
+              "style": "fire"
+            }
+          ]
+        },
+        {
+          "at_ms": 20000,
+          "every_ms": 22000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": "boss",
+              "angle": "random_player",
+              "length": 16,
+              "width": 2,
+              "arms": 1,
+              "warn_ms": 1700,
+              "damage_pct": 22,
+              "school": "FIRE",
+              "style": "fire"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

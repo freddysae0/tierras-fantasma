@@ -18,6 +18,7 @@
 #include <cstdint>
 #include <optional>
 #include <string_view>
+#include <vector>
 
 namespace tf {
 class World;
@@ -53,6 +54,7 @@ struct StatsState : Component {
     std::uint32_t secondary_max = 0;
     float power_regen_mult = 1.0f;  // energy/focus speed of the class (monk 1.1)
     std::optional<CreatureBase> creature;  // set for creatures
+    float health_scale = 1.0f;             // set_health_scale
 
     // --- current values ---
     std::uint32_t health = 0;
@@ -71,6 +73,8 @@ struct StatsState : Component {
 
     // --- persistence ---
     std::optional<SavedVitals> restore;
+
+    bool listed = false;  // update() visits this creature (UnitStatsService::active_)
 
     // --- network: what the clients last saw ---
     bool send_now = false;  // spend or damage: send in this tick
@@ -97,6 +101,7 @@ public:
     PowerType power_type(const Entity& unit) const override;
     std::uint32_t power(const Entity& unit) const override;
     std::uint32_t max_power(const Entity& unit) const override;
+    std::uint32_t base_power(const Entity& unit) const override;
     std::int32_t modify_power(Entity& unit, std::int32_t delta) override;
     std::uint32_t stat(const Entity& unit, Stat stat) const override;
     std::uint32_t armor(const Entity& unit) const override;
@@ -108,11 +113,14 @@ public:
     UnitCombatChances combat_chances(const Entity& unit) const override;
     float rating_to_percent(const Entity& unit, CombatRating rating, std::int32_t points) const override;
     void init_creature(Creature& creature, std::uint8_t level, std::uint8_t rank, const CreatureStatMods& mods = {}) override;
+    void set_health_scale(Creature& creature, float scale) override;
     bool is_sitting(const Entity& unit) const override;
     void stand_up(Entity& unit) override;
+    void sit_down(Entity& unit) override;
 
     // --- used by the system (events, handlers, update) ---
-    // The state, created and initialised if needed, and brought up to date.
+    // The state to change it: created and initialised if needed, brought up to
+    // date, and in the list of what update() visits.
     StatsState& state(Entity& unit);
     // Recalculates totals; trigger is for metrics (login, equip, level_up, aura, api).
     void recalculate(Entity& unit, std::string_view trigger);
@@ -125,7 +133,8 @@ public:
     // CMSG_STAND_STATE_CHANGE: false = rejected (combat, dead, rate limit).
     bool request_stand_state(Player& player, StandState wanted);
     bool allow_stats_request(Player& player);
-    // Syncs every unit and sends SMSG_UNIT_HEALTH where needed.
+    // Syncs the players and the creatures that are not at rest, and sends
+    // SMSG_UNIT_HEALTH where needed.
     void update();
 
     Packet unit_stats_packet(Entity& unit);
@@ -137,6 +146,10 @@ private:
     // contract go through here (bringing a value up to date is not a change
     // the caller can observe beyond "time passed").
     StatsState& mutable_state(const Entity& unit) const;
+    StatsState& synced(Entity& unit);
+    void list(const Entity& unit, StatsState& s);
+    // Nothing of it changes with time: full (or dead) and out of combat.
+    bool at_rest(const StatsState& s) const;
     void initialize(Entity& unit, StatsState& s, std::string_view trigger);
     void compute(Entity& unit, StatsState& s);
     void sync(Entity& unit, StatsState& s);
@@ -154,6 +167,9 @@ private:
     World& world_;
     const StatsData& data_;
     std::uint64_t recalc_count_ = 0;
+    // Creatures that may have something to regenerate or to tell. The rest, by
+    // the thousands, are brought up to date when somebody asks for them.
+    std::vector<ObjectGuid> active_;
 };
 
 }  // namespace tf::s03

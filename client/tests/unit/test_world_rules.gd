@@ -32,11 +32,11 @@ class SilentServer extends Transport:
 		pass
 
 
-func _see_creature(template_id: int) -> MobSprite:
+func _see_creature(template_id: int) -> EntityView:
 	screen.creatures.world = SilentServer.new()
 	session.receive(Opcodes.SMSG_OBJECT_CREATE, WorldSession.creature(900, template_id, 33.0, 33.0))
 	await _frames()
-	return screen.view.views[900]._preview
+	return screen.view.views[900]
 
 
 func _answer(template_id: int, found: int, sprite_key: String) -> void:
@@ -47,24 +47,22 @@ func _answer(template_id: int, found: int, sprite_key: String) -> void:
 
 
 func test_nothing_is_drawn_until_the_template_arrives() -> void:
-	var mob: MobSprite = await _see_creature(DEER)
-	assert_null(mob._fallback, "no provisional figure while waiting")
-	assert_null(mob._sprite)
+	var mob: EntityView = await _see_creature(DEER)
+	assert_null((mob._preview as Puppet)._mesh, "nothing, not even a provisional figure")
 	await _answer(DEER, 1, "creature/wolf_grey")
-	assert_not_null(mob._sprite, "its art")
-	assert_null(mob._fallback)
+	assert_true(mob.has_art(), "its art")
 
 
 func test_the_provisional_figure_is_for_creatures_without_art() -> void:
-	var mob: MobSprite = await _see_creature(DEER)
+	var mob: EntityView = await _see_creature(DEER)
 	await _answer(DEER, 1, "creature/no_such_art")
-	assert_not_null(mob._fallback)
+	assert_true((mob._preview as Puppet).provisional)
 
 
 func test_the_provisional_figure_is_also_for_unknown_templates() -> void:
-	var mob: MobSprite = await _see_creature(DEER)
+	var mob: EntityView = await _see_creature(DEER)
 	await _answer(DEER, 0, "")
-	assert_not_null(mob._fallback)
+	assert_true((mob._preview as Puppet).provisional)
 
 
 func test_a_creature_seen_before_is_drawn_at_once() -> void:
@@ -72,7 +70,7 @@ func test_a_creature_seen_before_is_drawn_at_once() -> void:
 	await _answer(DEER, 1, "creature/wolf_grey")
 	session.receive(Opcodes.SMSG_OBJECT_CREATE, WorldSession.creature(901, DEER, 34.0, 33.0))
 	await _frames()
-	assert_not_null(screen.view.views[901]._preview._sprite)
+	assert_true(screen.view.views[901].has_art())
 
 
 # --- S16: ghost ---------------------------------------------------------------------------
@@ -85,7 +83,8 @@ func test_releasing_the_spirit_takes_us_to_the_graveyard() -> void:
 	assert_eq(screen.player_view.tile_position(), Vector2(40, 20))
 	assert_eq(screen.player.pending.size(), 0)
 	assert_eq(screen.death.state, DeathController.State.GHOST)
-	assert_lt(screen.player_view._preview.modulate.a, 1.0, "translucent")
+	screen.player_view._process(0.5)
+	assert_lt(screen.player_view._clip.self_modulate.a, 1.0, "translucent")
 
 
 func test_entering_as_a_ghost_shows_the_ghost_window() -> void:
@@ -103,7 +102,8 @@ func test_entering_as_a_ghost_shows_the_ghost_window() -> void:
 	assert_true(panel.visible)
 	assert_eq(screen.hud._death_text.text, tr("DEATH_GHOST"))
 	assert_false(screen.hud._release.visible)
-	assert_lt(screen.player_view._preview.modulate.a, 1.0, "our character is drawn as a ghost")
+	screen.player_view._process(0.5)
+	assert_lt(screen.player_view._clip.self_modulate.a, 1.0, "our character is drawn as a ghost")
 
 
 func test_dead_is_darker_and_alive_has_its_colours() -> void:
@@ -180,11 +180,12 @@ func test_leaving_before_our_character_arrives_frees_the_camera() -> void:
 
 
 ## Reading pictures in a task of WorkerThreadPool leaves an object of the
-## engine behind for each one (Godot 4.7.2).
+## engine behind for each one (Godot 4.7.2). The world goes on meanwhile and has
+## things of its own that come and go: what is left behind grows every time.
 func test_preparing_the_terrain_leaves_nothing_in_memory() -> void:
 	var chunk := {"cx": 0, "cy": 0, "corners": screen.view.chunks.values()[0].corners, "objects": [], "decal_seed": 5}
 	var alive: Array[float] = []
-	for i in 3:
+	for i in 6:
 		var art := TerrainArt.new()
 		art.in_background = true
 		var plan := art.plan_chunk(chunk)
@@ -195,7 +196,8 @@ func test_preparing_the_terrain_leaves_nothing_in_memory() -> void:
 		art = null
 		await _frames()
 		alive.append(Performance.get_monitor(Performance.OBJECT_COUNT))
-	assert_eq(alive[2], alive[1])
+	var grown := range(2, alive.size()).map(func(i: int) -> float: return alive[i] - alive[i - 1])
+	assert_lte(grown.min(), 0.0, "objects more each time: %s" % [grown])
 
 
 ## Closing the connection (leaving the game, a session closed by the server)

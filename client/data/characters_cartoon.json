@@ -1,0 +1,46 @@
+{
+ "notes": "Cómo se dibuja cada raza, clase y oficio (client/cartoon/character_puppet.gd). Solo aspecto: nada de aquí llega al servidor. Tamaños en veces el humano; colores en hexadecimal. skin y hair van por la opción elegida al crear el personaje.",
+ "hair": ["2b2b38", "4a2413", "9a4a16", "f0bd45", "e8651b", "e9ecf2"],
+ "races": {
+  "1": {"skin": ["f7c7a0", "eeb06a", "b9764a", "94674a", "6f4630"]},
+  "2": {"skin": ["f7c7a0", "eeb06a", "b9764a", "94674a", "6f4630"], "tall": 0.8, "wide": 1.18, "nose": 1.5, "beard": 1.35},
+  "3": {"skin": ["fbe0cb"], "tall": 1.07, "wide": 0.92, "ears": "long"},
+  "4": {"skin": ["f9cdb2"], "tall": 0.72, "wide": 0.95, "head": 1.12, "ears": "round", "nose": 1.9},
+  "5": {"skin": ["76b852"], "tall": 1.06, "wide": 1.2, "tusks": true, "ears": "short"},
+  "6": {"skin": ["7fa3c9"], "tall": 1.14, "wide": 1.0, "tusks": true, "ears": "long", "nose": 1.7},
+  "7": {"skin": ["b5cf3f"], "tall": 0.78, "wide": 0.95, "head": 1.12, "ears": "wing", "nose": 1.7},
+  "8": {"skin": ["b9c4b4"], "tall": 1.0, "wide": 0.92, "hollow": true}
+ },
+ "classes": {
+  "0": {"torso": "8f7a5e", "trim": "5f4a36", "legs": "5a4a48", "feet": "3f3036"},
+  "1": {"torso": "c8413b", "trim": "d9dde6", "legs": "5b5f73", "feet": "3d4052", "weapon": "sword", "offhand": "shield", "shoulders": "aab2c5"},
+  "2": {"torso": "f2f0e6", "trim": "f3b93b", "legs": "7d86a3", "feet": "c99a35", "weapon": "hammer", "shoulders": "f3b93b", "cape": "3f6fd1"},
+  "3": {"torso": "4f9a4a", "trim": "7a4e2a", "legs": "7a5a3c", "feet": "4d3526", "weapon": "bow", "hat": "feather", "hat_color": "3c7a3e"},
+  "4": {"torso": "3f3a55", "trim": "f0c541", "legs": "2f2b40", "feet": "26222f", "weapon": "dagger", "offhand": "dagger", "hat": "bandana", "hat_color": "d8433f"},
+  "5": {"torso": "fbf7ee", "trim": "f2c14e", "legs": "e6dcc8", "feet": "b98d4a", "weapon": "staff", "gem": "ffe27a", "robe": true},
+  "6": {"torso": "2f7fc0", "trim": "f08a3c", "legs": "6d4c34", "feet": "4c3527", "weapon": "mace", "hat": "feather", "hat_color": "8a5a34", "shoulders": "8a5a34"},
+  "7": {"torso": "4a63d8", "trim": "f5d25a", "legs": "38489f", "feet": "2e3566", "weapon": "staff", "gem": "6fe3ff", "robe": true, "hat": "pointy", "hat_color": "4a63d8"},
+  "8": {"torso": "6b3fa0", "trim": "7de35a", "legs": "3c2459", "feet": "2b1b3d", "weapon": "staff", "gem": "8dff5e", "robe": true, "hat": "hood", "hat_color": "57318a"},
+  "9": {"torso": "8a5c34", "trim": "7cc24a", "legs": "5f7a3a", "feet": "4a3626", "weapon": "staff", "gem": "a6ea5a", "hat": "antlers", "hat_color": "d9c08a"},
+  "10": {"torso": "f08a34", "trim": "8f2f2a", "legs": "f3e3c2", "feet": "3a2a2a", "hat": "headband", "hat_color": "c93a34"}
+ },
+ "outfits": {
+  "guard": {"torso": "5a77b8", "trim": "e4e8f0", "legs": "4c5168", "feet": "373b4d", "weapon": "spear", "shoulders": "b4bccd", "hat": "helmet", "hat_color": "b4bccd"},
+  "vendor": {"torso": "d9803a", "trim": "f6ead0", "legs": "6b4a34", "feet": "46302a", "apron": "f6ead0"},
+  "banker": {"torso": "39414f", "trim": "f0c14b", "legs": "2d3340", "feet": "20242e", "hat": "cap", "hat_color": "39414f"},
+  "innkeeper": {"torso": "a8443c", "trim": "f3e6cd", "legs": "59423a", "feet": "3d2c28", "apron": "f3e6cd"},
+  "trainer": {"torso": "4b8f8a", "trim": "f1d27a", "legs": "3f5560", "feet": "2e3b44", "cape": "2f5f66"},
+  "profession_trainer": {"torso": "9a6a3c", "trim": "e6c48c", "legs": "54473e", "feet": "3a302c", "apron": "6d4627", "weapon": "hammer"},
+  "flight_master": {"torso": "5fa0c9", "trim": "f5efe0", "legs": "6b5a49", "feet": "4a3b30", "hat": "feather", "hat_color": "3f7da6"},
+  "spirit_healer": {"torso": "e6f4ff", "trim": "a9d8ff", "legs": "d3e9fb", "feet": "bcdcf5", "robe": true, "hat": "halo", "hat_color": "fff2a8"},
+  "highwayman": {"torso": "7a4b33", "trim": "c9a064", "legs": "4a3a36", "feet": "2f2628", "weapon": "dagger", "hat": "bandana", "hat_color": "8f2f2f"},
+  "cultist": {"torso": "5a2a4a", "trim": "d8b04a", "legs": "3b1c33", "feet": "281424", "robe": true, "weapon": "staff", "gem": "ff5a7a", "hat": "hood", "hat_color": "471f3b"},
+  "highwayman_grey": {"torso": "5b6472", "trim": "aeb6c2", "legs": "3c4350", "feet": "282d38", "weapon": "sword", "hat": "hood", "hat_color": "4a5260"},
+  "highwayman_red": {"torso": "a8372f", "trim": "e6b45a", "legs": "4a2a2a", "feet": "2f1c20", "weapon": "bow", "hat": "feather", "hat_color": "7f2620"},
+  "cultist_bile": {"torso": "5f7a2a", "trim": "d8e05a", "legs": "3d4f1c", "feet": "283514", "robe": true, "weapon": "staff", "gem": "d4ff4a", "hat": "hood", "hat_color": "4a6120"},
+  "giant": {"torso": "7a6a52", "trim": "5a4632", "legs": "6b5a48", "feet": "4a3c32", "weapon": "mace"},
+  "kobold": {"torso": "6b4a34", "trim": "d9b45a", "legs": "5a3c2c", "feet": "c9793c", "weapon": "dagger"},
+  "imp": {"torso": "c93a34", "trim": "ffb03a", "legs": "b02f2c", "feet": "5a1c24", "hat": "antlers", "hat_color": "4a2030"},
+  "draugr": {"torso": "5f7f86", "trim": "b98d4a", "legs": "3f4f58", "feet": "2c363d", "weapon": "sword", "hat": "helmet", "hat_color": "8d8a72"}
+ }
+}

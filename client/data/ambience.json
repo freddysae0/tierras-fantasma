@@ -1,0 +1,90 @@
+{
+ "notes": "Qué suena y qué luz y qué tiempo hace en cada sitio (docs/arte/audio.md, docs/arquitectura/cliente.md). zones: id de zona -> familia, o {family, climate...} para cambiar algo de ella. music: piezas de assets/audio/music que se turnan. day y night: fondos y su volumen (0-1). near_water: el mar suena según el agua que haya cerca. life: luciérnagas de noche y pájaros de día. stray: sonidos sueltos de cada sitio y en qué proporción salen; every, cada cuántos segundos; tiles, a cuántas casillas; rain_up_to, con cuánta lluvia callan. climates: reparto del tiempo, en partes. weather: cada tiempo; count, partículas en pantalla; speed, píxeles por segundo; length, píxeles de cada una; sway, vaivén; fog, niebla de 0 a 1; tint, cómo tiñe la luz; sound, fondos que añade.",
+ "default_family": "moor",
+ "menu": {"music": ["menu"], "ambience": {"sea": 0.35, "wind": 0.3}},
+ "ghost": {"music": [], "ambience": {"ghost_world": 0.9}},
+ "inn": {"music": ["inn"], "ambience": {"tavern": 0.9}, "range": 7},
+ "families": {
+  "coast": {"music": ["coast", "moor"], "day": {"field_day": 0.6}, "night": {"night": 0.6}, "near_water": 1.0, "climate": "sea", "birds": "gull", "stray": {"day": {"gull": 4, "gust": 1}, "night": {"gust": 1}}},
+  "forest": {"music": ["forest"], "day": {"forest_day": 0.9}, "night": {"night": 0.9}, "near_water": 0.6, "climate": "forest", "fireflies": 1.0, "birds": "crow", "stray": {"day": {"songbird": 4, "wood_creak": 2, "gust": 1}, "night": {"owl": 4, "wood_creak": 2}}},
+  "mountain": {"music": ["mountain"], "day": {"wind_cold": 0.6, "field_day": 0.3}, "night": {"wind_cold": 0.7}, "near_water": 0.6, "climate": "mountain", "birds": "crow", "stray": {"day": {"gust": 3, "songbird": 1}, "night": {"wolf_far": 2, "gust": 2}}},
+  "moor": {"music": ["moor", "forest"], "day": {"wind": 0.5, "field_day": 0.6}, "night": {"wind": 0.4, "night": 0.6}, "near_water": 0.7, "climate": "moor", "fireflies": 0.4, "birds": "crow", "stray": {"day": {"songbird": 2, "gust": 2}, "night": {"owl": 2, "gust": 1, "wolf_far": 1}}},
+  "marsh": {"music": ["marsh"], "day": {"marsh": 0.8}, "night": {"marsh": 0.7, "night": 0.5}, "near_water": 0.3, "climate": "marsh", "fireflies": 1.0, "birds": "crow", "stray": {"day": {"frog": 4, "gust": 1}, "night": {"frog": 4, "owl": 1}}},
+  "desert": {"music": ["desert"], "day": {"desert": 0.8}, "night": {"desert": 0.5, "night": 0.3}, "near_water": 0.8, "climate": "desert", "birds": "crow", "stray": {"day": {"cicada": 3, "gust": 2}, "night": {"gust": 2, "wolf_far": 1}}},
+  "rift": {"music": ["rift"], "day": {"rift": 0.8, "wind": 0.3}, "night": {"rift": 0.9, "wind_cold": 0.4}, "near_water": 0.5, "climate": "rift", "stray": {"day": {"whisper": 2, "gust": 2}, "night": {"whisper": 3, "gust": 1}}},
+  "city_seal": {"music": ["city_seal"], "day": {"city": 0.9}, "night": {"city": 0.35, "night": 0.4}, "near_water": 0.6, "climate": "mild", "birds": "gull", "bells": true, "stray": {"day": {"gull": 2, "songbird": 1}, "night": {"owl": 1}}},
+  "city_veil": {"music": ["city_veil"], "day": {"city_veil": 0.8, "wind": 0.2}, "night": {"city_veil": 0.35, "night": 0.4}, "near_water": 0.6, "climate": "mild", "birds": "crow", "bells": true, "stray": {"day": {"songbird": 1, "gust": 1}, "night": {"owl": 1}}}
+ },
+ "zones": {
+  "1": "coast", "2": "mountain", "3": {"family": "forest", "climate": "mist"}, "4": {"family": "moor", "climate": "mild"},
+  "5": {"family": "mountain", "climate": "ash"}, "6": {"family": "forest", "climate": "snow"}, "7": "coast", "8": {"family": "moor", "climate": "mist"},
+  "11": "city_seal", "12": {"family": "city_seal", "climate": "mountain"}, "13": {"family": "city_seal", "climate": "mist"}, "14": {"family": "city_seal", "day": {"city": 0.8, "clockwork": 0.35}},
+  "15": {"family": "city_veil", "climate": "ash"}, "16": {"family": "city_veil", "climate": "snow"}, "17": {"family": "city_veil", "climate": "sea"}, "18": {"family": "city_veil", "climate": "mist"},
+  "20": "moor", "21": "coast", "22": "mountain", "23": "marsh", "24": "coast", "25": {"family": "moor", "climate": "mild", "stray": {"day": {"cicada": 3, "gust": 1}, "night": {"owl": 2, "gust": 1}}}, "26": "forest",
+  "27": {"family": "forest", "music": ["forest", "mountain"], "climate": "mild"}, "28": "moor",
+  "29": {"family": "moor", "music": ["moor", "dungeon_dance"], "day": {"wind": 0.5, "clockwork": 0.3}, "night": {"night": 0.5, "clockwork": 0.35}},
+  "30": "rift", "31": "coast", "32": {"family": "rift", "music": ["rift", "forest"], "climate": "mist"}, "33": {"family": "mountain", "climate": "snow"},
+  "34": "desert", "36": {"family": "rift", "climate": "storm"}, "40": {"family": "coast", "music": ["moor", "coast"], "climate": "mist"}, "41": "desert"
+ },
+ "dungeon_default": {"music": ["dungeon_deep"], "ambience": {"cave": 0.9}, "light": "9a9ab4", "stray": {"stone_drip": 1}},
+ "dungeons": {
+  "1": {"music": ["dungeon_deep"], "ambience": {"ship": 1.0, "sea": 0.5}, "light": "8f9db8", "stray": {"wood_creak": 1}},
+  "2": {"music": ["dungeon_deep"], "ambience": {"cave": 1.0}, "light": "9c93a0", "stray": {"stone_drip": 1}},
+  "3": {"music": ["dungeon_dance", "dungeon_deep"], "ambience": {"scriptorium": 1.0}, "light": "8fa6b4", "stray": {"stone_drip": 2, "wood_creak": 1}},
+  "4": {"music": ["dungeon_deep"], "ambience": {"whale": 1.0}, "light": "b08c98", "stray": {"stone_drip": 1}},
+  "5": {"music": ["dungeon_dance"], "ambience": {"ossuary": 0.95}, "light": "9a92b0", "stray": {"stone_drip": 2, "gust": 1}},
+  "6": {"music": ["dungeon_dance"], "ambience": {"clockwork": 1.0}, "light": "b8a88c"},
+  "7": {"music": ["dungeon_deep", "city_veil"], "ambience": {"cathedral": 0.95}, "light": "a8a2bc", "stray": {"stone_drip": 2, "whisper": 1}},
+  "8": {"music": ["rift", "dungeon_deep"], "ambience": {"veil_heart": 1.0}, "light": "a08cc0", "stray": {"whisper": 1}}
+ },
+ "object_sounds": {"torch": "torch", "campfire": "fire", "cooking_pot": "fire", "smelter": "fire", "forge": "forge", "fountain": "water", "rift": "veil"},
+ "boss": {"music": ["boss"]},
+ "victory": {"music": ["victory"]},
+ "pieces": {
+  "default": {"plays": 2, "gap": [45, 110], "fade": 3.0, "volume_db": 0},
+  "menu": {"plays": 3, "gap": [6, 12]},
+  "inn": {"plays": 3, "gap": [10, 25], "fade": 2.0, "volume_db": -2},
+  "boss": {"plays": 0, "gap": [0, 0], "fade": 0.8, "volume_db": 1},
+  "victory": {"plays": 1, "gap": [15, 25], "fade": 1.0}
+ },
+ "stray": {"every": [18, 40], "tiles": [7, 14], "rain_up_to": 0.5},
+ "settle_seconds": 4.0,
+ "ambience_fade": 2.5,
+ "ambience_db": 0,
+ "day": {
+  "hours_per_day": 24,
+  "keys": [
+   {"hour": 0, "light": "8c9cd2"}, {"hour": 4.5, "light": "8c9cd2"}, {"hour": 6, "light": "a898c4"}, {"hour": 7, "light": "eab49c"},
+   {"hour": 8.5, "light": "fff0dc"}, {"hour": 11, "light": "ffffff"}, {"hour": 16.5, "light": "ffffff"}, {"hour": 18.5, "light": "ffe0b0"},
+   {"hour": 20, "light": "f4b094"}, {"hour": 21, "light": "b294b8"}, {"hour": 22.5, "light": "8c9cd2"}, {"hour": 24, "light": "8c9cd2"}
+  ],
+  "night_from": 20.75,
+  "night_to": 6.5
+ },
+ "weather_slot_minutes": 20,
+ "weather_fade_seconds": 45,
+ "climates": {
+  "mild": {"clear": 12, "rain": 3, "leaves": 2, "fog": 1},
+  "sea": {"clear": 10, "rain": 4, "storm": 2, "fog": 2},
+  "forest": {"clear": 9, "leaves": 5, "rain": 4, "fog": 1},
+  "mountain": {"clear": 9, "snow": 4, "rain": 2, "fog": 2},
+  "snow": {"clear": 6, "snow": 9, "fog": 1},
+  "moor": {"clear": 8, "fog": 4, "rain": 4, "storm": 1},
+  "mist": {"fog": 8, "clear": 6, "rain": 3},
+  "marsh": {"clear": 6, "fog": 6, "rain": 5},
+  "desert": {"clear": 14, "sand": 4},
+  "ash": {"clear": 6, "ash": 8, "storm": 1},
+  "rift": {"clear": 5, "ash": 5, "storm": 3, "fog": 3},
+  "storm": {"storm": 8, "ash": 4, "clear": 2}
+ },
+ "weather": {
+  "clear": {},
+  "rain": {"count": 130, "speed": [-70, 520], "length": 9, "width": 1, "color": "b8cce480", "splash": true, "tint": "c4ccdc", "sound": {"rain": 0.8}},
+  "storm": {"count": 210, "speed": [-190, 640], "length": 12, "width": 1, "color": "b8cce490", "splash": true, "tint": "a0a8c0", "sound": {"storm": 1.0}, "thunder": true},
+  "snow": {"count": 130, "speed": [-14, 42], "length": 1.5, "width": 2, "sway": 10, "color": "f4f8ffd8", "tint": "e6ecf8", "sound": {"wind_cold": 0.4}},
+  "ash": {"count": 80, "speed": [18, 24], "length": 1.5, "width": 2, "sway": 14, "color": "8c8480c0", "tint": "d8ccc8", "sound": {"wind": 0.4}},
+  "leaves": {"count": 22, "speed": [62, 34], "length": 3, "width": 2, "sway": 26, "color": "c88a3cff", "tint": "fff8ec", "sound": {"wind": 0.5}},
+  "sand": {"count": 120, "speed": [330, 26], "length": 7, "width": 1, "sway": 5, "color": "e8cc9070", "fog": 0.35, "fog_color": "dcb878", "tint": "f8e4bc", "sound": {"desert": 0.8}},
+  "fog": {"fog": 0.62, "fog_color": "c8d0da", "tint": "dce0e8", "sound": {"wind": 0.2}}
+ }
+}

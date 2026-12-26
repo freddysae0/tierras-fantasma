@@ -1,5 +1,46 @@
 # Arte del juego
 
+## Decisión (2026-12-25): cartoon vectorial
+
+La persona ha redefinido la dirección de arte. **Todo lo del mundo es cartoon vectorial dibujado por código** (`client/cartoon/`), en la línea de Among Us: siluetas de judía, contorno grueso y movimiento de goma. El pixel art LPC deja de usarse en el mundo. La interfaz del juego (HUD) sigue el mismo estilo, con dibujos vectoriales en `client/assets/ui/hud/`; los iconos se van redibujando en `client/assets/ui/skills/` y, mientras no lo estén, se ve el antiguo.
+
+| Regla | Valor |
+|---|---|
+| **Cámara** | Ortográfica e inclinada: ni cenital ni plana. El suelo se ve al 80 % de su alto y lo que está en pie, entero |
+| **Parallax** | Lo alto se inclina alejándose del centro de la cámara, más cuanto más alto |
+| **Forma** | Bolas, judías y brazos de goma. Pocas piezas y grandes: se reconoce por la silueta |
+| **Contorno** | Un solo tono muy oscuro y algo violeta, de unos 1,7 píxeles del mundo, alrededor de cada grupo de piezas y no de cada pieza |
+| **Color** | Plano y saturado, con una sola sombra dura abajo a la derecha. Sin degradados ni textura en los cuerpos |
+| **Luz** | Arriba a la izquierda. Las sombras caen abajo a la derecha |
+| **Sombras** | Una proyectada (la silueta tumbada en el suelo) y una de contacto, difusa, bajo la base. Las que se cruzan no se suman |
+| **Movimiento** | Anticipación, estirón y rebote. Los brazos cambian de largo; el volumen se conserva al aplastarse |
+| **Ojos** | Grandes y blancos con pupila: dicen hacia dónde mira |
+| **Suelo** | Manchas planas de bordes redondeados con un reborde más oscuro. Detalle suelto y escaso |
+| **Lo que brilla** | La lava y el ácido tienen luz propia: de noche conservan su color (`glows` en `client/data/terrain_cartoon.json`) |
+| **Jefes** | Cada uno tiene su propio dibujo; un test comprueba que no hay dos fichas iguales. Si la pelea cambia de fase, el dibujo puede cambiar con ella (`client/data/bosses_cartoon.json`) |
+
+**Las piezas no se pintan: se describen.** Un personaje sale de su raza, su clase y su aspecto; una criatura, de su ficha en `client/data/creatures_cartoon.json`. Los colores y tamaños van en datos; el código solo sabe dibujar y mover.
+
+Para verlas (todas abren ventana, pide permiso antes): las marionetas en `res://dev/cartoon_review.tscn`, los jefes en `res://dev/boss_review.tscn` y las ciudades enteras en `res://dev/town_review.tscn`.
+
+---
+
+## Retratos y escenas de los menús (2026-12-25)
+
+El estilo es kawaii **para adultos**: caras con carácter y proporciones creíbles, no muñecos con ojos redondos.
+
+- **Cada raza se reconoce sin leer su nombre**, y su retrato cuenta algo de `docs/lore/razas.md`: el orco lleva el collar roto de cuando remaba como esclavo; el trol, la parte de la cara que tocó el sol, de piedra; el goblin, la lupa y la cadena de monedas.
+- **Ojos con párpado, iris y brillo pequeño**, a la medida de la raza. Nunca dos círculos blancos.
+- **Luz de un lado**: base, una sombra y un brillo planos, con la línea de tinta de siempre. Sin desenfoques: Godot no los dibuja en un SVG.
+- **Por capas** (`tools/art/gen_portraits.py` → `client/data/portraits.json`): piel, cara, peinado, color de pelo, barba y cuerpo cambian de verdad. Para verlos todos: `python tools/art/gen_portraits.py <carpeta>`.
+- El puerto de la entrada sale de `tools/art/gen_harbour.py`.
+
+**Dónde va cada uno** (decisión de la persona, 2026-12-25): el retrato, en cualquier sitio donde se vea en grande la cara de un jugador: crear y elegir personaje, el marco de vida y maná (el nuestro y el de un jugador objetivo), la ficha y las caras del libro de Brechas. En el mundo se mueve el muñeco simplificado de `client/cartoon/`, que se queda como está, igual que las criaturas y los edificios. Los PNJ conservan su muñeco en el marco: su ropa dice su oficio.
+
+# Histórico: pixel art LPC (hasta el 2026-12-25)
+
+Lo que sigue ya no manda sobre el mundo. Se conserva porque la interfaz y los iconos salen de ese proceso, y por las licencias de las hojas LPC mientras estén en el repositorio.
+
 ## Decisión (2026-12-08)
 
 - **Personajes:** el **generador LPC** ([Universal LPC Spritesheet Character Generator](https://liberatedpixelcup.github.io/Universal-LPC-Spritesheet-Character-Generator/)), siempre con el filtro de licencias en **CC0 + CC-BY + OGA-BY**. Ya vienen animados (andar, atacar, lanzar, disparar, morir) en 4 direcciones.
@@ -47,6 +88,7 @@ El pixel art no se dibuja con una herramienta: se **escribe**.
 | Pieza | `art/sprites/<grupo>/<id>.sprite` | Cabecera (id, tamaño, tipo, etiquetas, leyenda, variantes de paleta, colisión) y la cuadrícula de caracteres; los fotogramas se separan con `~~~` |
 | Generadores | `tools/art/gen_*.py` | Escriben los `.sprite` de lo repetitivo con semilla fija (mismo resultado siempre) |
 | Render y control | `python tools/art/build.py` | PNG en `art/build/png/` (no se versiona) y control de calidad de cada pieza; falla si una pieza incumple una regla |
+| Lugares | `python tools/art/paint_blueprint.py <planta.json>` | Pinta la planta de una ciudad o una mazmorra con el arte real, sin abrir el juego (ver abajo) |
 | Revisión | `python tools/art/review.py <grupo>` | Hoja con las piezas a escala, repetidas como en el mundo, junto a referencias LPC y un personaje LPC |
 | Progreso | `python tools/art/catalog.py` | Cuánto del catálogo está pintado y aprobado |
 
@@ -55,6 +97,18 @@ El pixel art no se dibuja con una herramienta: se **escribe**.
 **Que no se note la repetición:** cada terreno es una textura de 128 × 128 (4 × 4 tiles) y el mundo usa el trozo `(x mod 4, y mod 4)`, con sus transiciones recortadas igual. Los detalles pequeños (flores, piedras, grietas) son calcomanías que el generador del mundo esparce con la semilla, fuera de la rejilla. Las líneas continuas en una textura se leen como tablas o vetas de madera: el campo arado se dibuja con montoncitos de tierra sueltos, no con franjas. Las reglas están en el [catálogo](catalogo-de-assets.md#reglas-de-los-conjuntos-de-terreno).
 
 **Colisiones:** el movimiento es libre y las colisiones las calcula el servidor. Todo objeto que bloquea el paso lleva la etiqueta `blocks` y una forma en la cabecera de su sprite, en píxeles desde la esquina superior izquierda: `collision: rect x,y,w,h` o `collision: circle cx,cy,r`. Cubre solo la base (el tronco, no la copa), para que los personajes puedan pasar por detrás de la copa.
+
+**Lugares y mazmorras.** Antes de dar por buena una planta de `server/data/s22_worldgen/structures/` o `server/data/s25_dungeons/`, píntala y mírala:
+
+```powershell
+python tools/art/export.py                                          # si has cambiado algún sprite
+python tools/art/paint_blueprint.py <planta.json> --marks           # con las marcas y lo que no se pisa en rojo
+python tools/art/paint_blueprint.py <planta.json> --night           # a oscuras, para ver las luces
+```
+
+Sale en `art/build/blueprints/`. Avisa de los objetos sin dibujo y de las marcas donde no se puede estar de pie. Usa las mismas reglas que el cliente (`TerrainWalls`, `TerrainArt` y `WorldObjectView`): si cambias unas, cambia las otras. Hay una ciudad y una mazmorra de ejemplo en `tools/art/tests/data/`.
+
+**Objetos fijos en el cliente.** Se dibujan por código, con las fichas de `client/data/*_cartoon.json`. Los datos de cada objeto están en `shared/data/world_objects.json`: `art` (qué ficha usa), `footprint` (las casillas que ocupa), `frames` (su animación) y `light` (su luz, con radio en casillas y color). Con `footprint`, la posición del objeto es el borde de abajo de su base. Los edificios y árboles que tapan al jugador se vuelven semitransparentes. Las luces solo se encienden si hay un `CanvasModulate` que oscurezca el mundo, y como mucho 12 a la vez.
 
 **Para que el volumen sea viable:**
 - **Variantes por paleta:** una armadura, una roca o un árbol se dibujan una vez y salen en varios colores intercambiando la paleta (hierro, acero, bronce; árbol de verano, otoño, nevado).
@@ -71,11 +125,16 @@ Las dos escenas de desarrollo abren ventana. Pedir permiso antes. Usar la ruta d
 powershell -ExecutionPolicy Bypass -File tools/client.ps1 check
 $out = Join-Path $PWD 'art/build/audit'
 New-Item -ItemType Directory -Force $out | Out-Null
-& $godot --path client --resolution 960x540 --fixed-fps 48 res://dev/art_review.tscn -- --mute "--shots=$out"
+& $godot --path client --resolution 1920x1080 res://dev/cartoon_review.tscn -- --mute "--shots=$out"
 & $godot --path client --resolution 960x540 res://dev/catalog_review.tscn -- --mute "--shots=$out"
 ```
 
-- **Actores.** Cada nombre lleva dirección (0 abajo, 1 izquierda, 2 derecha, 3 arriba), acción e índice. Revisar la marcha de las criaturas a 6 fotogramas por segundo y la de los personajes a 8. En `travel` se desplaza el fondo a 1,5 y 4 casillas por segundo respectivamente. Comparar apoyo y cierre. Comprobar ataque, daño y muerte hasta el último cuadro. La última pose de la muerte (filas 12-15) se lee como un cuerpo caído y apoyado en su sombra. Los fuegos fatuos dejan una brasa en el suelo. Solo el kraken no deja nada, porque se hunde.
+- **Marionetas.** Una hoja por tema: `cartoon_races`, `classes`, `blow`, `cast`, `walk`, `fall`, `creatures` y `creature_moves`. Para sacar solo algunas: `$env:TF_PAGES='races,blow'`. En cada personaje, de frente, de lado y de espaldas:
+  - Las dos manos se ven de frente y de espaldas. De perfil, el brazo lejano queda detrás del cuerpo.
+  - En reposo, ningún brazo cruza el pecho. En el golpe sí.
+  - Hombros y hombreras van por debajo de la barbilla: a su altura parecen mofletes.
+  - El arma no tapa la cara en reposo.
+  - De un fotograma al siguiente, ningún brazo salta de detrás del cuerpo a delante de la cara.
 - **Criaturas pequeñas.** En una celda de 32 × 32, la marioneta vista de frente se queda en un borrón. La rata, el cuervo, la víbora y el cangrejo tienen esas vistas dibujadas a mano en `tools/art/gen_mobs_drawn.py`.
 - **Sierpes grandes.** Un cuerpo largo visto de punta es un ovillo. El Cuélebre (`mob.lindworm`) tiene su propia marioneta en `tools/art/gen_mobs_lindworm.py`: de frente y de espaldas, los anillos se extienden a lo ancho y la cabeza va en alto. De espaldas mira a un lado para que se vea el hocico.
 - **Catálogo.** Las páginas agrupan piezas por familia y número de cuadros. Las secuencias se muestran dos veces a 6 fotogramas por segundo y vuelven al inicio. Comparar ambas vueltas y mirar las transiciones. Es una velocidad de revisión para piezas que pueden tener ritmos distintos en el juego.

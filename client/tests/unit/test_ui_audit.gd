@@ -77,6 +77,24 @@ func _overlaps() -> Array:
 		.filter(func(t: String) -> bool: return t.begins_with("12 <> ") or t.ends_with(" <> 12"))  # not those of GUT
 
 
+func test_what_a_list_has_scrolled_away_covers_nothing() -> void:
+	var scroll := ScrollContainer.new()
+	scroll.size = Vector2(200, 60)
+	var rows := VBoxContainer.new()
+	scroll.add_child(rows)
+	for i in 12:
+		rows.add_child(_label("Fila %d" % i))
+	add_child_autofree(scroll)
+	var under := _label("Debajo")
+	under.position = Vector2(0, 64)
+	add_child_autofree(under)
+	await wait_process_frames(2)
+	var covers := func() -> bool: return UiAuditScript.audit(get_tree().root).any(func(f: Dictionary) -> bool: return f["kind"] == "overlap" and f["text"].ends_with(" <> Debajo"))
+	assert_false(covers.call(), "the rows under the edge are not seen")
+	under.position = Vector2(0, 5)
+	assert_true(covers.call(), "those in sight do count")
+
+
 ## S66: the box of a floating text is taller than its letters.
 func test_floating_texts_overlap_only_if_their_letters_do() -> void:
 	var world := Node2D.new()
@@ -85,10 +103,10 @@ func test_floating_texts_overlap_only_if_their_letters_do() -> void:
 	var upper := FloatingText.spawn(world, Vector2(300, 300), "7", Color.WHITE)
 	for text: FloatingText in [lower, upper]:
 		text.set_process(false)
-	upper.position.y = lower.position.y - 16.5
-	assert_gt(lower.size.y, 17.0, "its box does touch the other")
+	upper.position.y = lower.position.y - 16.5 * lower.scale.y  # they stand up (WorldTilt)
+	assert_gt(lower.size.y, 16.5, "its box does touch the other")
 	assert_eq(_overlaps(), [])
-	upper.position.y = lower.position.y - 9.0
+	upper.position.y = lower.position.y - 9.0 * lower.scale.y
 	assert_eq(_overlaps(), ["12 <> 7"])
 
 

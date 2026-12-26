@@ -2,6 +2,9 @@
   "system": "08 · Criaturas y PNJ (docs/sistemas/08-criaturas-y-pnj.md)",
   "range": ["0x0800", "0x08FF"],
   "enums": {
+    "GroundShape": {"type": "u8", "doc": "Forma de un área avisada.", "values": ["GROUND_CIRCLE", "GROUND_RING", "GROUND_LINE", "GROUND_CONE", "GROUND_TILES"]},
+    "GroundStyle": {"type": "u8", "doc": "Aspecto de un área avisada. GROUND_SAFE marca un sitio seguro, no un peligro.", "values": ["GROUND_DANGER", "GROUND_SAFE", "GROUND_FIRE", "GROUND_POISON", "GROUND_WATER", "GROUND_SHADOW", "GROUND_HOLY", "GROUND_INK"]},
+    "EncounterState": {"type": "u8", "doc": "Estado del combate contra un jefe.", "values": ["ENCOUNTER_START", "ENCOUNTER_PHASE", "ENCOUNTER_WON", "ENCOUNTER_RESET"]},
     "GossipAction": {
       "type": "u8",
       "doc": "Qué abre cada opción del menú de un PNJ (gossip_menu.action). La ventana la abre el sistema dueño (11, 06, 10, 17, 07, 16, 13) al recibir el evento GossipOptionSelected.",
@@ -152,6 +155,43 @@
         { "name": "reason", "type": "u8", "enum": "GossipFailure" }
       ],
       "doc": "El servidor rechaza CMSG_GOSSIP_HELLO o CMSG_GOSSIP_SELECT_OPTION y dice por qué (para el aviso en pantalla)."
+    },
+    {
+      "opcode": "0x0815", "name": "SMSG_GROUND_ZONE", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        {"name": "zone_id", "type": "u32"},
+        {"name": "caster_guid", "type": "u64"},
+        {"name": "spell_id", "type": "u32"},
+        {"name": "shape", "type": "u8", "enum": "GroundShape"},
+        {"name": "style", "type": "u8", "enum": "GroundStyle"},
+        {"name": "x", "type": "f32"},
+        {"name": "y", "type": "f32"},
+        {"name": "size_a", "type": "f32"},
+        {"name": "size_b", "type": "f32"},
+        {"name": "angle", "type": "f32"},
+        {"name": "warn_ms", "type": "u32"},
+        {"name": "active_ms", "type": "u32"},
+        {"name": "tiles", "type": "array", "of": [{"name": "x", "type": "i32"}, {"name": "y", "type": "i32"}]}
+      ],
+      "doc": "Área avisada en el suelo (a los que la tienen cerca). Se dibuja desde que llega: warn_ms de aviso, que se va llenando, y active_ms haciendo daño (0 = un solo golpe). El daño lo decide el servidor. size_a y size_b: circle radio; ring radio exterior e interior; line largo y ancho; cone largo y apertura en radianes; tiles no los usa. angle en radianes, 0 = este, crece hacia el sur. tiles: casillas del mapa, solo con GROUND_TILES (más de 255: varias áreas)."
+    },
+    {
+      "opcode": "0x0816", "name": "SMSG_GROUND_ZONE_REMOVED", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        {"name": "zone_id", "type": "u32"}
+      ],
+      "doc": "El área desaparece antes de tiempo (jefe muerto, combate reiniciado)."
+    },
+    {
+      "opcode": "0x0817", "name": "SMSG_ENCOUNTER", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        {"name": "boss_guid", "type": "u64"},
+        {"name": "template_id", "type": "u32"},
+        {"name": "state", "type": "u8", "enum": "EncounterState"},
+        {"name": "phase", "type": "u8"},
+        {"name": "elapsed_ms", "type": "u32"}
+      ],
+      "doc": "Combate contra un jefe con guion, a los que participan: empieza, cambia de fase, se gana o se reinicia. El cliente enseña el marco del jefe."
     }
   ]
 }

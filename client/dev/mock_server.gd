@@ -14,6 +14,8 @@ extends RefCounted
 
 const NameRules := preload("res://dev/name_rules.gd")
 const MockWorld := preload("res://dev/mock_world.gd")
+const MockExtra := preload("res://dev/mock_extra.gd")
+const MockFame := preload("res://dev/mock_fame.gd")
 
 const MAX_FAILED_LOGONS := 5
 const RATE_LIMIT_SECONDS := 300
@@ -47,6 +49,8 @@ var next_guid := 1
 var tickets := {}  # ticket hex -> {account, realm_id}
 ## Extra responders for tests: opcode -> func(fields, conn) -> Array of [opcode, fields].
 var overrides := {}
+var extra := MockExtra.new()  # the messages of the complete game
+var fame := MockFame.new()  # guild, titles, privacy, channels
 var world := MockWorld.new(1347, [Vector2(32.5, 32.5)])
 const PLAYER_SPEED := 4.0  # tiles per second
 const VIEW_CHUNKS := 1  # chunks around the player's chunk that the client gets
@@ -170,6 +174,10 @@ func handle(opcode: int, fields: Dictionary, conn: Dictionary) -> Array:
 			return _attack_start(fields, conn)
 		Opcodes.CMSG_ATTACK_STOP:
 			return _attack_stop(conn)
+		Opcodes.CMSG_MESSAGECHAT when fields["text"] == MockExtra.BOSS_CHAT and conn.has("character"):
+			return extra.boss_fight(self, conn["character"])
+		Opcodes.CMSG_MESSAGECHAT when fields["text"] == MockExtra.ROLL_CHAT and conn.has("character"):
+			return extra.rolls_to_answer()
 		Opcodes.CMSG_MESSAGECHAT:
 			return _chat(fields, conn)
 		Opcodes.CMSG_REPORT_PLAYER:
@@ -193,7 +201,7 @@ func handle(opcode: int, fields: Dictionary, conn: Dictionary) -> Array:
 			conn["state"] = Opcodes.STATE_AUTHENTICATED
 			return [[Opcodes.SMSG_LOGOUT_RESPONSE, {"result": Opcodes.LogoutResult.LOGOUT_OK, "instant": 1, "wait_seconds": 0}],
 				[Opcodes.SMSG_LOGOUT_COMPLETE, {}]]
-	return []
+	return extra.handle(self, opcode, fields, conn) + fame.handle(opcode, fields, conn)
 
 
 # --- Authserver over HTTP + JSON (01-cuentas-y-acceso.md) ----------------------
@@ -376,6 +384,8 @@ func _player_login(fields: Dictionary, conn: Dictionary) -> Array:
 	if npcs.is_empty():
 		_spawn_npcs(c["map_id"], Vector2(c["x"], c["y"]))
 	replies.append_array(_world_updates(conn))
+	replies.append_array(extra.login(c))
+	replies.append_array(fame.login(c))
 	return replies
 
 
@@ -416,6 +426,7 @@ func _tick(conn: Dictionary) -> Array:
 		if not npc.get("dead", false) and npc.get("fighting", 0) == 0 and not npc.get("fixed", false):
 			_move_npc(npc, conn["tick"])
 	replies.append_array(_combat_tick(conn))
+	replies.append_array(extra.tick(c))
 	replies.append_array(_world_updates(conn))
 	for npc in npcs:
 		if conn["visible"].has(npc["guid"]):
@@ -575,7 +586,8 @@ func _give_xp(c: Dictionary, amount: int, source: int) -> Array:
 		c["level"] += 1
 		c.erase("health")
 		replies.append([Opcodes.SMSG_LEVELUP_INFO, {"new_level": c["level"], "health_delta": 18, "power_delta": 20,
-			"stat_deltas": [{"delta": 2}, {"delta": 2}, {"delta": 2}, {"delta": 1}, {"delta": 1}], "new_spells_available": 1, "talent_points": 1}])
+			"stat_deltas": [{"delta": 2}, {"delta": 2}, {"delta": 2}, {"delta": 1}, {"delta": 1}], "new_spells_available": 1, "talent_points": int(c["level"] % 10 == 0)}])
+		replies.append([Opcodes.SMSG_LEVELUP_VISUAL, {"guid": c["guid"], "new_level": c["level"]}])
 		replies.append_array(_unit_status(c))
 		replies.append([Opcodes.SMSG_UNIT_STATS, _stats(c)])
 	replies.append([Opcodes.SMSG_XP_STATE, _xp_state(c)])
@@ -1183,7 +1195,7 @@ func _quest_accept(f: Dictionary, conn: Dictionary) -> Array:
 	c["quest"] = {"kills": 0}
 	return [[Opcodes.SMSG_QUEST_RESULT, {"quest_id": QUEST_ID, "result": Opcodes.QuestResult.QUEST_RESULT_ACCEPTED, "slot": 0}],
 		[Opcodes.SMSG_QUEST_LOG, _quest_log(c)],
-		[Opcodes.SMSG_QUESTGIVER_STATUS, {"npc_guid": f["npc_guid"], "status": _giver_status(f["npc_guid"], conn)}]]
+		[Opcodes.SMSG_QUESTGIVER_STATUS, {"npc_guid": f["npc_guid"], "status": _giver_status(f["npc_guid"], conn)}]] + extra.quest_areas(c)
 
 
 func _quest_kill(c: Dictionary, npc: Dictionary) -> Array:

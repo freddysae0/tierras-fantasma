@@ -1,8 +1,8 @@
 class_name WorldView
 extends Node2D
-## Everything drawn in the world: terrain chunks, then one y-sorted layer with
-## fixed objects and entities (so characters pass behind trees), and the
-## camera following the local player.
+## Everything drawn in the world: terrain chunks, the shadows on them, then one
+## y-sorted layer with fixed objects and entities (so characters pass behind
+## trees), and the camera following the local player.
 
 ## Milliseconds per frame we allow for building chunks and entities. The heavy
 ## work (composing tiles, reading textures) is done in other threads.
@@ -11,13 +11,20 @@ const BUILD_BUDGET_MS := 2.0
 const ENTRY_BUDGET_MS := 6.0
 ## The local time of a server tick is learnt from when its positions arrive:
 ## how much each new one corrects it, and from how far off it starts again.
+const SHADOW_OPACITY := 0.3
 const CLOCK_SMOOTHING := 0.05
 const CLOCK_RESET_MS := 500.0
+## Units looked after in each frame, more or less (names, water).
+const UNITS_PER_TURN := 40
 
 var terrain_art := TerrainArt.new()
 var terrain_root := Node2D.new()
 var entities := Node2D.new()
-var camera := Camera2D.new()
+## All the shadows as one drawing: where two cross it does not get darker.
+var shadows := CanvasGroup.new()
+var lights := UnitLights.new()
+var director := WorldObjectDirector.new()
+var camera := MouseCamera.new()
 var _entered := false
 var chunks := {}  # "cx:cy" -> ChunkView
 var views := {}  # guid -> EntityView
@@ -32,7 +39,9 @@ var notices := Rect2()
 var usual_notices := Rect2()
 
 var _build_queue: Array[ChunkView] = []
-var _textures := TextureQueue.new()
+## What the camera looks at. The camera itself does not know until later in
+## the frame that we have moved.
+var _eye := Vector2.ZERO
 var _clock_offset := INF  # local msec of server tick 0
 
 
@@ -41,25 +50,31 @@ func _ready() -> void:
 	TerrainData.data()
 	WorldObjectView.object_data(0)
 	WorldObjectView.assets_manifest()
-	LpcCharacter.manifest()
+	CharacterPuppet.data()
+	CreaturePuppet.cards()
 	terrain_root.name = "Terrain"
 	add_child(terrain_root)
+	shadows.name = "Shadows"
+	shadows.self_modulate = Color(PuppetPen.INK, SHADOW_OPACITY)
+	add_child(shadows)
 	entities.name = "Entities"
 	entities.y_sort_enabled = true
 	add_child(entities)
-	camera.name = "Camera"
-	camera.position_smoothing_enabled = false
+	director.name = "ObjectDirector"
+	director.player = func() -> Node2D: return camera.get_parent() as Node2D
+	director.screen = _seen
+	add_child(director)
+	add_child(lights)
+	add_child(SunVeil.new())
 
 
 ## Whether the heavy work is done in other threads (see TerrainArt).
 func set_in_background(on: bool) -> void:
 	terrain_art.in_background = on
-	_textures.in_background = on
 
 
 func _exit_tree() -> void:
 	terrain_art.finish()
-	_textures.finish()
 	if camera.get_parent() == null:
 		camera.free()  # we leave before our character arrived
 
@@ -75,7 +90,7 @@ func add_chunk(fields: Dictionary) -> void:
 		_build_queue.erase(chunks[key])
 		chunks[key].free_with_objects()
 	var view := ChunkView.new()
-	view.setup(fields, terrain_art, entities)
+	view.setup(fields, terrain_art, entities, shadows)
 	terrain_root.add_child(view)
 	chunks[key] = view
 	_build_queue.append(view)
@@ -156,6 +171,7 @@ func create_entity(fields: Dictionary, local: bool) -> EntityView:
 	var view := EntityView.new()
 	view.setup(fields, local, not local)
 	view.water_at = water_at
+	view.cast_shadow_in(shadows)
 	entities.add_child(view)
 	views[fields["guid"]] = view
 	if local:
@@ -204,13 +220,15 @@ func pending_entities() -> int:
 	return views.values().filter(func(e: EntityView) -> bool: return e.needs_art()).size()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_eye = camera.advance(delta)
+	WorldTilt.look_from(_eye)
 	_put_in_water()
 	_place_names()
 	var start := Time.get_ticks_usec()
 	var budget := start + int((BUILD_BUDGET_MS if _entered else ENTRY_BUDGET_MS) * 1000)
+	terrain_art.ground.set_light(director.world_light())
 	terrain_art.collect(budget)
-	_textures.collect()
 	_put_art_on(budget)
 	# The first chunk that is ready: one still being prepared does not block the rest.
 	var i := 0
@@ -223,9 +241,20 @@ func _process(_delta: float) -> void:
 	last_build_ms = (Time.get_ticks_usec() - start) / 1000.0
 
 
+## In a crowd, what is not noticed a few frames later is done by turns: this
+## is how many frames a whole round takes (1 when there are few units).
+func _turns() -> int:
+	return 1 + views.size() / UNITS_PER_TURN
+
+
 ## Only the look: whoever has drawn water under the feet is in it.
 func _put_in_water() -> void:
+	var turns := _turns()
+	var i := Engine.get_process_frames() % turns
 	for guid in views:
+		i += 1
+		if i % turns != 0:
+			continue
 		var e: EntityView = views[guid]
 		if e.fields["type"] != Opcodes.ObjectType.OBJECT_GAMEOBJECT:
 			e.set_water(water_at(e.tile_position()))
@@ -236,20 +265,25 @@ func _put_art_on(budget: int) -> void:
 	for guid in views:
 		var e: EntityView = views[guid]
 		if e.needs_art():
-			if Time.get_ticks_usec() >= budget or not _textures.prepare(e.art_paths()):
+			if Time.get_ticks_usec() >= budget:
 				return
 			e.put_art_on()
-	_textures.release()
 
 
-## Names over the heads and numbers of the fight, each in a free place.
+## Lights of the units, names over the heads and numbers of the fight, each in a free place.
 func _place_names() -> void:
-	var seen := get_viewport_rect().size / camera.zoom
-	# The camera itself does not know until later in the frame that we have moved.
-	var eye := camera.get_parent() as Node2D
-	var screen := Rect2((eye.position if eye != null else Vector2.ZERO) - seen / 2.0, seen)
+	var screen := _seen()
+	lights.shine(views, screen, director.darkness())
+	if Engine.get_process_frames() % _turns() != 0:
+		return  # they go with their owners meanwhile
 	NamePlacer.place(views, hovered_guid, target_guid, screen, get_tree().get_nodes_in_group(FloatingText.GROUP),
 		_in_world(notices, screen), _in_world(usual_notices, screen))
+
+
+## What the screen shows, in pixels of the world.
+func _seen() -> Rect2:
+	var seen := get_viewport_rect().size / camera.zoom
+	return Rect2(_eye - seen / 2.0, seen)
 
 
 ## Something on screen, in pixels of the world; a bit bigger, because whoever

@@ -70,6 +70,7 @@ struct Aura {
     std::uint64_t expires_at = 0;   // 0 = never
     std::array<std::int32_t, kMaxEffects> amounts{};     // computed when applied (decision 9)
     std::array<std::uint64_t, kMaxEffects> next_tick{};  // periodic effects
+    std::array<std::uint64_t, kMaxEffects> proc_ready{};  // PROC_TRIGGER_SPELL: not again before
     std::uint32_t absorb_left = 0;
     std::uint8_t charges = 0;
     std::uint32_t damage_taken = 0;  // fear and root break at 10 % of max health
@@ -116,7 +117,9 @@ public:
     bool has_aura(const Entity& target, std::uint32_t spell_id) const override;
     bool knows_spell(const Player& player, std::uint32_t spell_id) const override;
     void learn_spell(Player& player, std::uint32_t spell_id) override;
+    std::optional<SpellFailReason> try_cast(Entity& caster, std::uint32_t spell_id, ObjectGuid target) override;
     std::int32_t aura_stat_modifier(const Entity& unit, std::uint8_t stat) const override;
+    std::int32_t aura_stat_pct(const Entity& unit, std::uint8_t stat) const override;
     std::uint32_t control_flags(const Entity& unit) const override;
     std::int32_t aura_modifier(const Entity& unit, AuraModifier kind) const override;
     std::uint32_t absorb_damage(Entity& victim, std::uint32_t amount, DamageSchool school) override;
@@ -165,9 +168,18 @@ private:
     bool hostile(const Entity& a, const Entity& b) const;
     bool alive(const Entity& unit) const;
     bool is_evading(const Entity& unit) const;  // immune to everything harmful (08, R11)
+    // The controls that cannot touch `unit`: bits 1 << Mechanic. The one place
+    // that decides it; add_aura and the validation of a cast ask here.
+    std::uint32_t immune_mechanics(const Entity& unit) const;
+    // The whole aura is refused: it carries a control that the unit is immune to,
+    // or it is nothing but a slow.
+    bool resists_aura(const Entity& unit, const SpellTemplate& spell, ObjectGuid caster) const;
     float distance(const Entity& a, const Entity& b) const;
     std::uint8_t level_of(const Entity& unit) const;
-    std::uint32_t deal_damage(Entity& attacker, Entity& victim, std::uint32_t amount, DamageSchool school, std::uint32_t spell_id);
+    std::uint32_t deal_damage(Entity& attacker, Entity& victim, std::uint32_t amount, DamageSchool school, std::uint32_t spell_id,
+                              bool critical = false);
+    // Rolls the crit of a player's direct damage or heal: x1 or its multiplier (05, R7).
+    double crit_multiplier(const Entity& caster, const SpellTemplate& spell, bool physical);
     std::uint32_t heal(Entity& healer, Entity& target, std::uint32_t amount, std::uint32_t spell_id);
     void send_to_viewers(const Entity& source, const Packet& packet, bool include_self);
     void send_to_player(const Entity& unit, Packet packet);
@@ -187,6 +199,9 @@ private:
     void send_aura_cleared(const Entity& unit, std::uint8_t slot);
     std::size_t dispel(Entity& caster, Entity& target, std::int32_t dispel_mask, std::int32_t count);
     void on_damage(const DamageDealt& event);
+    // Runs the procs of `owner` that this event sets off; `other` is the enemy of the event.
+    void run_procs(Entity& owner, ProcEvent event, std::uint32_t spell_id, Entity* other);
+    bool cheat_death(Entity& victim);
     void on_death(Entity& unit);
     Packet aura_packet(const Entity& unit, const Aura& aura) const;
 
@@ -194,6 +209,8 @@ private:
     SpellBook book_;
     SpellsSettings settings_;
     std::mt19937 rng_;
+    bool in_proc_ = false;  // what a proc does never sets off another one
+    bool ticking_ = false;  // the damage being dealt is a tick
     std::unordered_set<ObjectGuid, ObjectGuidHash> active_;  // entities with auras or a cast in progress
 };
 

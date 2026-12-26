@@ -1,0 +1,50 @@
+{
+  "name": "El Barrenero Tosigoso",
+  "notes": "La lección del nicho, casi sin peligro: donde hay jaulas, hay aire.",
+  "arena_radius": 15,
+  "on_start": [{"action": "say", "text": "Los canarios... han dejado... de cantar."}],
+  "on_death": "Qué bien... se respira... aquí abajo.",
+  "phases": [
+    {
+      "id": "tos",
+      "timers": [
+        {"at_ms": 6000, "actions": [{"action": "say", "text": "¡Que sopla! ¡A las jaulas, donde hay aire!"}]},
+        {
+          "at_ms": 6000,
+          "every_ms": 20000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "circle",
+              "radius": 2.7,
+              "safe": true,
+              "at": [{"mark": "jaula_1"}, {"mark": "jaula_2"}],
+              "warn_ms": 7000,
+              "damage_pct": 15,
+              "school": "NATURE",
+              "style": "safe"
+            }
+          ]
+        },
+        {
+          "at_ms": 15000,
+          "every_ms": 20000,
+          "actions": [
+            {
+              "action": "zone",
+              "shape": "line",
+              "at": "boss",
+              "angle": "victim",
+              "length": 9,
+              "width": 2,
+              "warn_ms": 1700,
+              "damage_pct": 12,
+              "school": "FIRE",
+              "style": "fire"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
