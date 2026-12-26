@@ -19,7 +19,10 @@ func before_each() -> void:
 	sfx.wait_for_files = true
 	_time += 1000.0
 	sfx.now = func() -> float: return _time
+	sfx._last_time.clear()  # the clock of each file of tests is another one
+	ambience.sounds.chance = func() -> float: return 1.0  # nobody shouts
 	ambience.sounds.set_ready()
+	ambience.events.set_ready()
 	sfx.stop_all()
 
 
@@ -27,6 +30,7 @@ func after_each() -> void:
 	session.stop()
 	sfx.wait_for_files = false
 	sfx.now = func() -> float: return Time.get_ticks_msec() / 1000.0
+	sfx._last_time.clear()
 
 
 ## A creature next to us, that we have seen alive.
@@ -57,14 +61,14 @@ func test_the_blows_sound_like_what_they_are() -> void:
 	_wolf()
 	_hit(1, 900)
 	assert_eq(sfx.playing("swing"), 1)
-	assert_eq(sfx.playing("hit_flesh"), 1)
+	assert_eq(sfx.playing("hit_slash"), 1, "a warrior has a sword")
 	_hit(900, 1)
 	assert_eq(sfx.playing("hit_armor"), 1, "we wear clothes")
 	_hit(1, 900, {"critical": 1})
 	assert_eq(sfx.playing("hit_crit"), 1)
 	sfx.stop_all()
 	_hit(1, 900, {"hit_result": Opcodes.AttackHitResult.HIT_MISS, "amount": 0})
-	assert_eq(sfx.playing("swing"), 1)
+	assert_eq(sfx.playing("miss"), 1)
 	assert_eq(sfx.playing(), 1, "a miss is only the air")
 	_hit(1, 900, {"hit_result": Opcodes.AttackHitResult.HIT_PARRY, "amount": 0})
 	assert_eq(sfx.playing("parry"), 1)
@@ -76,12 +80,12 @@ func test_the_blows_sound_like_what_they_are() -> void:
 func test_a_creature_warns_and_falls_only_once() -> void:
 	_wolf()
 	session.receive(Opcodes.SMSG_AI_REACTION, {"guid": 900, "reaction": Opcodes.AiReaction.AI_REACTION_AGGRO})
-	assert_eq(sfx.playing("canine_alert"), 1)
+	assert_eq(sfx.playing("wolf_alert"), 1)
 	_receive(Opcodes.SMSG_UNIT_HEALTH, {"guid": 900, "health": 0, "max_health": 40})
-	assert_eq(sfx.playing("canine_death"), 1)
+	assert_eq(sfx.playing("wolf_death"), 1)
 	_time += 0.5
 	_receive(Opcodes.SMSG_UNIT_HEALTH, {"guid": 900, "health": 0, "max_health": 40})
-	assert_eq(sfx.playing("canine_death"), 1)
+	assert_eq(sfx.playing("wolf_death"), 1)
 	sfx.stop_all()
 	_receive(Opcodes.SMSG_UNIT_HEALTH, {"guid": 901, "health": 0, "max_health": 40})
 	assert_eq(sfx.playing(), 0, "a corpse that was already there makes no sound")
@@ -122,6 +126,11 @@ func test_each_place_has_its_music_and_its_background() -> void:
 	assert_eq(_choice({"near_inn": true})["music"], ["inn"])
 	assert_almost_eq(_choice({"weather": {"kind": "rain", "strength": 0.5}})["ambience"]["rain"], 0.4, 0.01)
 	assert_eq(_choice({"indoors": true, "dungeon_id": 4})["ambience"].keys(), ["whale"], "no rain inside")
+	for place in [[3, "scriptorium"], [5, "ossuary"], [7, "cathedral"], [8, "veil_heart"]]:
+		assert_eq(_choice({"indoors": true, "dungeon_id": place[0]})["ambience"].keys(), [place[1]])
+	assert_true(_choice({"zone_id": 15})["ambience"].has("city_veil"))
+	assert_eq(_choice({"ghost": true})["ambience"].keys(), ["ghost_world"])
+	assert_eq(WorldAmbience.object_sound(308), "torch")
 	assert_eq(_choice({"ghost": true})["music"], [])
 	var boss := _choice({"indoors": true, "dungeon_id": 4, "boss": true})
 	assert_eq(boss["music"], ["boss"])

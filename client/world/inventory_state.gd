@@ -30,6 +30,8 @@ var containers := {}
 var instances := {}
 ## entry -> SMSG_ITEM_QUERY_RESPONSE fields (found = 0 kept too: never asked again)
 var templates := {}
+## What we asked for, for who only gets the number back: request_id -> {what, item_id}
+var _asked := {}
 var _queries := QueryQueue.new(_ask_server)
 var _next_request := 1
 var _dispatcher := PacketDispatcher.new()
@@ -132,6 +134,7 @@ func use_slot(at: Vector2i) -> void:
 	elif int(template(item["item_id"]).get("inventory_type", 0)) > 0:
 		world.send_fields(Opcodes.CMSG_EQUIP_ITEM, fields)
 	elif not template(item["item_id"]).is_empty():
+		_asked[fields["request_id"]] = {"what": "use", "item_id": item["item_id"]}
 		world.send_fields(Opcodes.CMSG_USE_ITEM, {"request_id": fields["request_id"], "container": at.x, "slot": at.y,
 			"item_guid": item["item_guid"], "target_guid": 0, "confirm_bind": 0})
 
@@ -140,8 +143,18 @@ func destroy(at: Vector2i, confirm: bool) -> void:
 	var item := item_at(at.x, at.y)
 	if item.is_empty():
 		return
-	world.send_fields(Opcodes.CMSG_DESTROY_ITEM, {"request_id": _request_id(), "container": at.x, "slot": at.y,
+	var request_id := _request_id()
+	_asked[request_id] = {"what": "destroy", "item_id": item["item_id"]}
+	world.send_fields(Opcodes.CMSG_DESTROY_ITEM, {"request_id": request_id, "container": at.x, "slot": at.y,
 		"item_guid": item["item_guid"], "count": item["count"], "confirm": int(confirm)})
+
+
+## What a request was about ({what: "use" or "destroy", item_id}), only once;
+## {} for the others.
+func take_asked(request_id: int) -> Dictionary:
+	var asked: Dictionary = _asked.get(request_id, {})
+	_asked.erase(request_id)
+	return asked
 
 
 ## Whether destroying it needs a confirmation (uncommon or better, R15).

@@ -1,0 +1,110 @@
+{
+ "achievement": {
+  "letter": "A"
+ },
+ "bandage": {
+  "letter": "A"
+ },
+ "drink": {
+  "letter": "B"
+ },
+ "drink_potion": {
+  "letter": "A"
+ },
+ "eat": {
+  "letter": "A"
+ },
+ "equip_cloth": {
+  "letter": "A"
+ },
+ "equip_jewel": {
+  "letter": "B"
+ },
+ "equip_leather": {
+  "letter": "A"
+ },
+ "equip_mail": {
+  "letter": "B"
+ },
+ "equip_plate": {
+  "letter": "C"
+ },
+ "equip_weapon": {
+  "letter": "B"
+ },
+ "item_broken": {
+  "letter": "B"
+ },
+ "level_up": {
+  "letter": "C"
+ },
+ "loot_epic": {
+  "letter": "B"
+ },
+ "loot_item": {
+  "letter": "0"
+ },
+ "loot_open": {
+  "letter": "0"
+ },
+ "loot_rare": {
+  "letter": "C"
+ },
+ "loot_uncommon": {
+  "letter": "A"
+ },
+ "money": {
+  "letter": "B"
+ },
+ "money_spend": {
+  "letter": "B"
+ },
+ "quest_accept": {
+  "letter": "C"
+ },
+ "quest_done": {
+  "letter": "C"
+ },
+ "quest_fail": {
+  "letter": "0"
+ },
+ "quest_progress": {
+  "letter": "0"
+ },
+ "quest_ready": {
+  "letter": "A"
+ },
+ "repair": {
+  "letter": "A"
+ },
+ "reputation_up": {
+  "letter": "C"
+ },
+ "scroll_use": {
+  "letter": "A"
+ },
+ "spell_learn": {
+  "letter": "A"
+ },
+ "talent_learn": {
+  "letter": "B"
+ },
+ "ui_click": {
+  "letter": "B"
+ },
+ "ui_hover": {
+  "letter": "C"
+ },
+ "ui_tab": {
+  "letter": "B"
+ },
+ "unequip": {
+  "letter": "B"
+ },
+ "xp_gain": {
+  "letter": "B"
+ },
+ "zone_discover": {
+  "letter": "B"
+ }
+}

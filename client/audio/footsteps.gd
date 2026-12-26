@@ -5,6 +5,7 @@ extends Node
 
 const DUST_FROM := 5.0  # tiles per second: faster than this is running
 const HEARD_TILES := 9.0
+const SWIM_STROKE := 2.0  # steps that a stroke lasts
 const JUMP_PIXELS := 64.0  # more than this in a frame is not walking
 
 var view: WorldView
@@ -61,13 +62,15 @@ func _walk(e: EntityView, delta: float) -> void:
 	known[0] = e.position
 	if e.swimming != known[2]:
 		known[2] = e.swimming
-		if e.swimming and moved < JUMP_PIXELS and not e.dead:
-			sfx.play("splash", e.position)
+		if moved < JUMP_PIXELS and not e.dead:
+			sfx.play("splash" if e.swimming else "swim_out", e.position)
 	if moved == 0.0 or moved > JUMP_PIXELS or e.dead or e.ghost or e.fields["type"] == Opcodes.ObjectType.OBJECT_GAMEOBJECT:
 		return
 	known[1] += moved
 	var art := UnitVoice.art_of(e.fields, creatures.templates.get(e.fields["template_id"], {}))
 	var cycle := CharacterPuppet.STRIDE if art == "" else maxf(CreaturePuppet.stride_of(art), 24.0)
+	if e.swimming:
+		cycle *= SWIM_STROKE
 	if known[1] < cycle:
 		return
 	known[1] = fmod(known[1], cycle)
@@ -75,6 +78,7 @@ func _walk(e: EntityView, delta: float) -> void:
 		return
 	var ground := ground_at(view, e.tile_position())
 	var under := "water" if e.swimming else surface(ground)
-	sfx.play("step_" + under, e.position, 0.0 if e.is_local else float(SoundBank.rules()["others_db"]), 1.0, 1 if e.is_local else 0)
+	var sound: String = "swim" if e.swimming else SoundBank.rules()["steps_by_art"].get(art, "step_" + under)
+	sfx.play(sound, e.position, 0.0 if e.is_local else float(SoundBank.rules()["others_db"]), 1.0, 1 if e.is_local else 0)
 	if life != null and moved / maxf(delta, 0.001) > DUST_FROM * TerrainData.TILE_PIXELS and SoundBank.rules()["dusty"].has(under):
 		life.raise_dust(e.position, TerrainData.color(ground).lightened(0.25))

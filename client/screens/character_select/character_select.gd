@@ -74,7 +74,7 @@ func _on_characters(characters: Array, last_guid: int) -> void:
 	_select({})
 	var preselect := {}
 	for c in characters:
-		var b := CharacterCard.new(c, _select.bind(c))
+		var b := CharacterCard.new(c, _pick.bind(c))
 		b.gui_input.connect(func(e: InputEvent) -> void:
 			if e is InputEventMouseButton and e.double_click:
 				controller.enter(c))
@@ -114,6 +114,12 @@ func _auto_create(spec: Dictionary) -> void:
 	set_meta("auto_creator", creator)  # keep it alive until the answer arrives
 
 
+func _pick(c: Dictionary) -> void:
+	if c != _selected:
+		Audio.play("char_select")
+	_select(c)
+
+
 func _select(c: Dictionary) -> void:
 	_selected = c
 	for b in _list.get_children():
@@ -141,6 +147,7 @@ func _select(c: Dictionary) -> void:
 
 
 func _on_entered_world(character: Dictionary, position: Dictionary) -> void:
+	Audio.play("enter_world")
 	Game.start_world_backlog()
 	Game.session["character"] = character
 	Game.session["position"] = position

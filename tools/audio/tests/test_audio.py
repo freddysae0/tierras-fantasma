@@ -109,7 +109,7 @@ class Files(unittest.TestCase):
     def test_they_are_those_of_this_code(self):
         wanted = build.catalog()
         self.assertEqual(sorted(self.sounds), sorted(wanted))
-        old = [i for i, s in self.sounds.items() if s["source"] != build.source_hash(s["kind"])]
+        old = [i for i, s in self.sounds.items() if s["source"] != build.source_hash(*wanted[i][:2])]
         self.assertEqual(old, [], "py tools/audio/build.py")
         on_disk = {str(p.relative_to(build.OUT)).replace("\\", "/") for p in build.OUT.rglob("*") if p.suffix in (".ogg", ".wav")}
         self.assertEqual(on_disk, {s["file"] for s in self.sounds.values()})

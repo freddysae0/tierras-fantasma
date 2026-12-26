@@ -56,6 +56,7 @@ func _ready() -> void:
 	input.placeholder_text = "CHAT_PLACEHOLDER"
 	input.tooltip_text = "CHAT_COMMANDS"
 	input.text_submitted.connect(_on_submit)
+	input.text_changed.connect(func(_text: String) -> void: Audio.play("ui_type"))
 	box.add_child(input)
 	_menu.add_item("CHAT_MENU_WHISPER", 0)
 	_menu.add_item("CHAT_MENU_REPORT", 1)

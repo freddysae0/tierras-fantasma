@@ -8,6 +8,7 @@ Ogg Vorbis with ffmpeg; without it, mono WAV at 22 kHz (much bigger). Nothing
 is ever downloaded or played. How it works and how to add a sound: docs/arte/audio.md.
 """
 import argparse
+import functools
 import hashlib
 import json
 import os
@@ -18,6 +19,7 @@ from pathlib import Path
 
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 import ambiences
+import chosen
 import effects
 import master
 import pieces
@@ -26,6 +28,9 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "client" / "assets" / "audio"
 MANIFEST = OUT / "manifest.json"
 HERE = Path(__file__).resolve().parent
+# The voices of the first batch: now each creature, and each sex of a race, has its own.
+RETIRED = tuple(v + "_" for v in ("canine", "hoofed", "small", "bird", "reptile", "dragon", "ghost", "insect", "aquatic", "human", "undead", "goblin"))
+PLACE_SECONDS = 12  # the loops that sound at a point of the world are shorter
 
 
 def catalog():
@@ -37,8 +42,15 @@ def catalog():
         all_of["ambience/" + name] = ("ambience", name, 0)
     for name in ambiences.PLACES:
         all_of["place/" + name] = ("place", name, 0)
-    for name, (_function, takes, _peak) in effects.effects().items():
-        for take in range(takes):
+    new = chosen.in_game()
+    for name in [n for n in new if new[n].loop]:
+        kind = "place" if new[name].seconds <= PLACE_SECONDS else "ambience"
+        all_of["%s/%s" % (kind, name)] = (kind, name, 0)
+    takes = {name: takes for name, (_function, takes, _peak) in effects.effects().items()
+             if not name.startswith(RETIRED)}
+    takes.update((n, chosen.takes(e)) for n, e in new.items() if not e.loop)
+    for name in takes:
+        for take in range(takes[name]):
             all_of["sfx/%s_%d" % (name, take + 1)] = ("sfx", name, take)
     return all_of
 
@@ -48,7 +60,11 @@ SOURCES = {"music": ("synth", "score", "pieces"), "ambience": ("synth", "ambienc
            "sfx": ("synth", "ambiences", "effects")}
 
 
-def source_hash(kind):
+@functools.lru_cache(None)
+def source_hash(kind, name):
+    """Changes when the sound would. The new versions have their own."""
+    if kind != "music" and name in chosen.in_game():
+        return chosen.source(chosen.in_game()[name])
     digest = hashlib.sha256()
     for name in SOURCES[kind] + ("measure", "master"):
         digest.update((HERE / (name + ".py")).read_bytes().replace(b"\r\n", b"\n"))
@@ -57,12 +73,17 @@ def source_hash(kind):
 
 def build_one(job):
     identifier, (kind, name, take), ffmpeg = job
-    x = master.make(kind, name, take)
+    if kind == "music" or name not in chosen.in_game():
+        x = master.make(kind, name, take)
+    elif kind == "sfx":
+        x = chosen.make(name, take)
+    else:
+        x = chosen.make_loop(name, master.PLACE_LEVEL if kind == "place" else master.AMBIENCE_LEVEL)
     file = identifier + (".ogg" if ffmpeg else ".wav")
     path = OUT / file
     path.parent.mkdir(parents=True, exist_ok=True)
     master.write(path, x, master.QUALITY[kind], ffmpeg)
-    return identifier, {"file": file, "kind": kind, "seconds": round(x.shape[1] / master.synth.SR, 4), "source": source_hash(kind)}
+    return identifier, {"file": file, "kind": kind, "seconds": round(x.shape[1] / master.synth.SR, 4), "source": source_hash(kind, name)}
 
 
 def save(known):
@@ -79,8 +100,8 @@ def main():
     options = parser.parse_args()
     known = json.loads(MANIFEST.read_text(encoding="utf-8"))["sounds"] if MANIFEST.exists() else {}
     wanted = catalog()
-    old = [i for i, (kind, _name, _take) in wanted.items()
-           if i not in known or known[i]["source"] != source_hash(kind) or not (OUT / known[i]["file"]).exists()]
+    old = [i for i, (kind, name, _take) in wanted.items()
+           if i not in known or known[i]["source"] != source_hash(kind, name) or not (OUT / known[i]["file"]).exists()]
     gone = [i for i in known if i not in wanted]
     if options.check:
         for identifier in old + gone:
@@ -90,10 +111,13 @@ def main():
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
         print("No hay ffmpeg: salen WAV mono de 22 kHz, mucho más grandes.")
+    done = 0
     with ProcessPoolExecutor(options.jobs) as pool:
-        for identifier, entry in pool.map(build_one, [(i, wanted[i], ffmpeg) for i in todo]):
+        for identifier, entry in pool.map(build_one, [(i, wanted[i], ffmpeg) for i in todo], chunksize=4):
             known[identifier] = entry
-            save(known)  # if the build is stopped, what is done stays done
+            done += 1
+            if done % 20 == 0:
+                save(known)  # if the build is stopped, almost all that is done stays done
             print("%-28s %6.1f s" % (identifier, entry["seconds"]), flush=True)
     for identifier in gone:
         file = OUT / known.pop(identifier)["file"]

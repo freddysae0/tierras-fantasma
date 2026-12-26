@@ -100,6 +100,7 @@ func _on_status_changed(text_key: String, is_error: bool) -> void:
 
 
 func _on_logged_in() -> void:
+	Audio.play("login_ok")
 	Settings.set_value("account", "remember", _remember.button_pressed)
 	Settings.set_value("account", "name", _account.text.strip_edges() if _remember.button_pressed else "")
 	Settings.save()

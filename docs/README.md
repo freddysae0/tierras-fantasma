@@ -8,6 +8,7 @@
 | `diseno/` | [mazmorras.md](diseno/mazmorras.md) | Las ocho mazmorras: idea, recorrido, jefes y mecánicas de cada una |
 | `arte/` | [guia-de-arte.md](arte/guia-de-arte.md) | Qué arte se usa, guía de estilo LPC, cómo se genera el pixel art y licencias |
 | `arte/` | [audio.md](arte/audio.md) | La música, los ambientes y los efectos: cómo se generan, cómo se eligen y cómo se añade un sonido o una zona |
+| `arte/` | [musica-suno.md](arte/musica-suno.md) | Los temas de música del juego y el prompt de cada uno para Suno (generado por `tools/audio/suno.py`) |
 | `arquitectura/` | [multijugador.md](arquitectura/multijugador.md) | authserver y worldserver, cuentas y personajes, bases de datos, protocolo, movimiento, batallas, stack del servidor |
 | `arquitectura/` | [cliente.md](arquitectura/cliente.md) | El cliente Godot: flujos de pantallas, interfaz, red, mundo, tests, observabilidad y fases |
 | `arquitectura/` | [prueba-de-carga.md](arquitectura/prueba-de-carga.md) | Cuántos jugadores aguanta el worldserver: los bots, cómo se mide, el límite medido y qué lo frena |
