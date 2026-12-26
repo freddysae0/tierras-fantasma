@@ -29,6 +29,13 @@ ZONES = {
     32: _zone(15, "Bosque Partido", DISPUTED, 46, 54),
     34: _zone(16, "Desierto de la Sed", DISPUTED, 50, 58),
     36: _zone(17, "Cima del Velo", DISPUTED, 56, 60),
+    42: _zone(27, "Prados de Frislanda", SEAL, 9, 18),
+    44: _zone(28, "Cumbres de la Escarcha", SEAL, 18, 27),
+    43: _zone(29, "Tundra de los Libres", VEIL, 9, 18),
+    45: _zone(30, "Fiordos de Buss", VEIL, 18, 27),
+    46: _zone(31, "Costa Franca", DISPUTED, 22, 31),
+    47: _zone(32, "Collados del Peregrino", DISPUTED, 29, 38),
+    48: _zone(33, "Selva de los Mapas", DISPUTED, 35, 44),
 }
 
 # Starting zone of each race: its zone id is the race id.

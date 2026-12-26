@@ -4,11 +4,10 @@
     python tools/content/spawns.py --check    fails if that file is out of date
     python tools/content/spawns.py --regions world.json   refreshes tools/content/regions.json from tf_worldmap
 
-- Starting zones: rings around the start, the weakest creatures closest to it. Some starts are
-  close (humans and elves, 93 tiles): each keeps to the ground where its start is the closest.
+- Starting zones: rings around the start, the weakest creatures closest to it, and out of them the
+  ones of the level of each province.
 - Region of the capital of a race: the strongest creatures of its starting zone.
-- Every other region: only the creatures whose levels fit the level of the region, and out of the
-  rings: the next province to a start can be 15 levels above it.
+- Every other region: only the creatures whose levels fit the level of the region.
 - Named sites (poi_*): a lair of one kind of creature. sites/*.json chooses which; if it says
   nothing, the ones that fit the level of the region. The elite and the rare of the zone live there.
   Around an NPC there is a clearing.
@@ -24,13 +23,8 @@ OUT = DATA / "s08_creatures/creature_spawns/zones.json"
 
 NORMAL, ELITE, RARE = 0, 1, 4
 FIRST_RULE = 1000  # below: rules written by hand in creature_spawns.json
-DENSITY = 24  # creatures per 10,000 tiles, one by one: packs are only for the lairs
+DENSITY = 20  # creatures per 10,000 tiles, one by one: packs are only for the lairs
 RINGS = [(16, 60, 50), (48, 95, 66), (80, 135, 78), (115, 175, 84)]  # min, max distance, creatures
-# On a small headland between the sea and other starts, the rings are closer and the first ones fuller.
-RINGS_OF_ZONE = {
-    1: [(14, 75, 110), (48, 95, 80), (80, 135, 78), (115, 175, 84)],
-    3: [(16, 60, 60), (40, 85, 70), (60, 110, 80), (80, 140, 110)],
-}
 ALONE_TRIES = 60  # an elite or a rare is never lost in the sea
 CLEARING = 14  # tiles around whoever gives quests in a site: farther than any creature of its level sees
 RACE_OF_CAPITAL_ZONE = 10  # zone 11 is the capital of race 1, whose starting zone is 1
@@ -73,16 +67,14 @@ def build(zone_spawns, creatures, regions, places, chosen, hosts=()):
         return sorted(found, key=lambda e: (creatures[e]["level_min"], e))
 
     for zone, start in sorted(starts.items()):
-        for entry, (near, far, many) in zip(of_rank(zone, NORMAL), RINGS_OF_ZONE.get(zone, RINGS)):
+        for entry, (near, far, many) in zip(of_rank(zone, NORMAL), RINGS):
             rules.add({"place": start}, [entry], min_distance=near, radius=far, count_min=many, count_max=many, own_ground=True)
-        far_ring = RINGS_OF_ZONE.get(zone, RINGS)[-1]
+        far_ring = RINGS[-1]
         rules.add({"place": start}, of_rank(zone, ELITE), min_distance=far_ring[0], radius=far_ring[1], count_min=2, count_max=2, own_ground=True, attempts=ALONE_TRIES)
         rules.add({"place": start}, of_rank(zone, RARE), min_distance=far_ring[0], radius=far_ring[1], own_ground=True, attempts=ALONE_TRIES)
 
     for region in sorted(regions, key=lambda r: r["id"]):
         zone, level = region["zone"], region["level"]
-        if zone in starts:
-            continue
         near, far, _ = RINGS[-1]
         clearance = far
         if zone - RACE_OF_CAPITAL_ZONE in starts:
@@ -105,7 +97,7 @@ def build(zone_spawns, creatures, regions, places, chosen, hosts=()):
     region_at = {r["id"]: r for r in regions}
     sites = {}
     for p in places:
-        if p["key"].startswith("poi_") and p["zone"] not in starts and p["zone"] in by_zone and p["zone"] not in cities:
+        if p["key"].startswith("poi_") and p["zone"] in by_zone and p["zone"] not in cities:
             sites.setdefault(p["zone"], []).append(p)
     for zone, rows in sorted(sites.items()):
         rows.sort(key=lambda p: (-region_at[p["region"]]["level"], p["key"]))
@@ -164,6 +156,9 @@ def main(args):
         regions_file.write_text(json.dumps(read_regions(load(Path(args[1]))), indent=0) + "\n", encoding="utf-8", newline="\n")
     world = load(regions_file)
     zone_spawns = load(DATA / "s08_creatures/zone_spawns.json")
+    for extra in sorted((DATA / "s08_creatures/zone_spawns").glob("*.json")):
+        for key in ("spawns", "npcs"):
+            zone_spawns[key] = zone_spawns[key] + load(extra).get(key, [])
     creatures = {t["entry"]: t for f in sorted((DATA / "s08_creatures/creature_templates").glob("*.json")) for t in load(f)["templates"]}
     chosen = {}
     for f in sorted((HERE / "sites").glob("*.json")):

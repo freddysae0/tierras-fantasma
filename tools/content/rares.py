@@ -4,6 +4,9 @@ them) and an uncommon one for the rare creature of each starting zone.
 Row: (kind, profile, name, description). Kinds are those of items.named_item().
 """
 
+import json
+from pathlib import Path
+
 RARES = {
     20: [  # Marcas del Concilio: rival fences, borders drawn on a rainy day
         ("sword", "phys", "Mojonera", "Se clavaba en la linde. El vecino la movía de noche."),
@@ -197,3 +200,9 @@ START_UNCOMMON = {
     7: ("dagger", "phys", "Abrecartas ajenas", "Entra por el lacre sin romperlo."),
     8: ("mace", "caster", "Cirio de cera negra", "Alumbra a los que ya no necesitan ver."),
 }
+
+# The zones written in relatos/ bring theirs.
+for _path in sorted((Path(__file__).resolve().parent / "relatos").glob("zona_*.json")):
+    _story = json.loads(_path.read_text(encoding="utf-8"))
+    if _story.get("rares"):
+        RARES[_story["zone"]] = [tuple(row) for row in _story["rares"]]
