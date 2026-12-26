@@ -107,8 +107,6 @@ const NAME_BOTTOM := -54
 const NAME_GAP := 4  # between a head and its name
 ## The box that cuts the body at the water line: bigger than any body.
 const CLIP := Vector2(420, 360)
-## How fast the direction a unit walks to is followed, per second.
-const TURN_RATE := 14.0
 const LABEL_SIZE := Vector2(200, 32)
 ## How far the name is now from its usual place (NamePlacer).
 var label_shift := 0.0
@@ -371,9 +369,7 @@ func _place(new_position: Vector2) -> void:
 	if _preview is Puppet:
 		var step := new_position - position
 		_preview.walked += step.length()
-		if step.length_squared() > 0.0001:  # little by little, or each correction would shake it
-			var smooth := 1.0 - exp(-TURN_RATE * get_process_delta_time())
-			_preview.travel = _preview.travel.lerp(step.normalized(), smooth)
+		_preview.head_for(step, get_process_delta_time())
 	if new_position != position:
 		_last_moved_msec = now
 	position = new_position

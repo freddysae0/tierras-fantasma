@@ -107,6 +107,7 @@ void vertex() {
 		float front = (b.z * cos(yaw) - b.x * sin(yaw)) / max(length(b.xyz), 0.01);
 		vec2 radii = vec2(a.w * min(1.0, front * 0.5 + 0.55), b.w);
 		vec2 local = circle * max(radii + grow, vec2(0.05));
+		local.x *= smoothstep(0.12, 0.42, front); // down to nothing at the edge: it does not vanish at once
 		float turn = c.x;
 		at = project(a.xyz + b.xyz) + vec2(local.x * cos(turn) - local.y * sin(turn), local.x * sin(turn) + local.y * cos(turn));
 		if (front < 0.12) at = vec2(0.0);

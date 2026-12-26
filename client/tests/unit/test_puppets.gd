@@ -205,3 +205,136 @@ func test_every_creature_asks_to_be_drawn_once_it_is_known() -> void:
 		assert_false(puppet._in_sight(), "%s: nobody yet" % key)
 		puppet.setup_creature(0, key)
 		assert_true(puppet._in_sight(), key)
+
+
+# --- Turning: nothing comes or goes at once ---------------------------------------------
+
+## What is drawn of a colour over the body, from 0 (nothing) to 1.
+func _seen_over(pen: PuppetPen, color: Color, body: Color) -> float:
+	var over := 0.0
+	var past_body := false
+	for i in range(0, pen.parts.size(), PuppetPen.NUMBERS):
+		var painted := pen.parts[i + 2].w
+		if painted == PuppetPen._packed(body):
+			past_body = true
+			over = 0.0
+		elif past_body and painted == PuppetPen._packed(color):
+			over = maxf(over, absf(pen.parts[i + 3].z))
+	return over
+
+
+func test_what_passes_over_the_body_comes_out_little_by_little() -> void:
+	var pen := PuppetPen.new()
+	var last := 0.0
+	var steps := 0
+	for i in 40:
+		pen.clear()
+		pen.elapsed = INF if i == 0 else 1.0 / 60.0
+		pen.group(Vector3.ZERO)
+		pen.is_the_body()
+		pen.ball(Vector3.ZERO, Vector3.ONE * 10.0, Color.RED)
+		pen.group(Vector3.ZERO, -5.0 if i < 10 else 5.0)
+		pen.ball(Vector3(5, 0, 0), Vector3.ONE * 4.0, Color.BLUE)
+		pen.finish()
+		var now := _seen_over(pen, Color.BLUE, Color.RED)
+		assert_lt(now - last, 0.5, "pose %d" % i)
+		if now > 0.0 and now < 1.0:
+			steps += 1
+			assert_eq(pen.part_count(), 6, "it is also whole behind the body")
+		last = now
+	assert_gt(steps, 1)
+	assert_eq(last, 1.0)
+	assert_eq(pen.part_count(), 4, "once it is over, it is only there")
+	assert_false(pen.is_sliding())
+
+
+## The part of the arm that goes over the body slides from the hand to the shoulder.
+func test_an_arm_comes_out_from_the_hand_to_the_shoulder() -> void:
+	var pen := PuppetPen.new()
+	var last := 0.0
+	for degrees in 91:
+		pen.yaw = deg_to_rad(-degrees)
+		pen.clear()
+		pen.group(Vector3.ZERO)
+		pen.limb_over(Vector3(9, 20, 0), Vector3(14, 17, -1), Vector3(14, 11, 1), 3.0, 3.0, Color.RED, 4.0)
+		var length := 0.0
+		if pen._group.fills.size() > 0:
+			length = absf(pen._group.fills[0].y - pen._group.fills[2].y) / 9.0
+		assert_between(length - last, -0.001, 0.25, "%d degrees" % degrees)
+		last = length
+	assert_almost_eq(last, 1.0, 0.001)
+
+
+## Still, looking at any of the four sides, everybody is whole.
+func test_nothing_is_half_way_when_it_stands() -> void:
+	var everybody: Array[Puppet] = []
+	for class_id in range(1, 11):
+		everybody.append(_person(1, class_id))
+	for key: String in CreaturePuppet.cards():
+		everybody.append(_creature(key))
+	for puppet in everybody:
+		for facing in 4:
+			puppet.facing = facing
+			puppet.settle()
+			puppet.pose()
+			assert_false(puppet._pen.is_sliding())
+
+
+func test_it_turns_little_by_little_and_showing_its_face() -> void:
+	var puppet := _person()
+	for pair: Array in [[1, 2], [2, 1], [0, 3], [3, 0], [0, 1]]:
+		puppet.facing = pair[0]
+		puppet.settle()
+		puppet.facing = pair[1]
+		var shows_face := false
+		for i in 60:
+			var before := puppet._yaw
+			puppet._process(1.0 / 60.0)
+			assert_lt(absf(angle_difference(before, puppet._yaw)), Puppet.MOST_TURN / 60.0 + 0.001)
+			shows_face = shows_face or cos(puppet._yaw) > 0.9
+		assert_almost_eq(angle_difference(puppet._yaw, Puppet.yaw_of(pair[1])), 0.0, 0.02, str(pair))
+		assert_true(shows_face, "by the front %s" % [pair])
+
+
+func test_a_real_turn_is_followed_at_once_and_a_correction_is_not() -> void:
+	var puppet := _person()
+	puppet.head_for(Vector2(2, 0), 1.0 / 60.0)
+	puppet.head_for(Vector2(0, 2), 1.0 / 60.0)
+	assert_eq(puppet.travel, Vector2.DOWN)
+	puppet.head_for(Vector2(0.5, 2), 1.0 / 60.0)
+	assert_lt(puppet.travel.x, 0.1)
+	puppet.head_for(Vector2(-0.1, -0.1), 1.0 / 60.0)
+	assert_gt(puppet.travel.y, 0.5, "a tiny step back does not turn it round")
+
+
+## From the side to the back, the hand of the shield comes out from behind it once
+## and stays: it used to come, go and come again.
+func test_the_hand_of_the_shield_does_not_come_and_go() -> void:
+	var puppet := _person()
+	assert_eq(puppet._wear.get("offhand", ""), "shield")
+	var skin := PuppetPen._packed(puppet._skin)
+	var rim := PuppetPen._packed(puppet._wear["trim"])
+	puppet.facing = 2
+	puppet.settle()
+	puppet.pose()
+	puppet.facing = 3
+	var changes := 0
+	var was_out := false
+	for i in 40:
+		puppet._process(1.0 / 60.0)
+		var pen := puppet.pose()
+		var shield := -1
+		var hand := -1
+		for n in range(0, pen.parts.size(), PuppetPen.NUMBERS):
+			if absf(pen.parts[n + 3].z) < 1.0 or int(pen.parts[n + 3].x) != PuppetPen.Kind.BALL:
+				continue
+			if pen.parts[n + 2].w == rim and is_equal_approx(pen.parts[n + 1].x, 8.2):
+				shield = n
+			elif pen.parts[n + 2].w == skin and is_equal_approx(pen.parts[n + 1].x, CharacterPuppet.HAND) and pen.parts[n].x < 0.0:
+				hand = n
+		assert_gt(shield, -1)
+		assert_gt(hand, -1)
+		changes += int((hand > shield) != was_out)
+		was_out = hand > shield
+	assert_eq(changes, 1)
+	assert_true(was_out)
