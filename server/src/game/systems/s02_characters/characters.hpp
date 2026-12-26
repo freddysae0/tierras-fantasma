@@ -24,6 +24,7 @@
 #include <vector>
 
 namespace tf {
+class ITerrain;
 class World;
 }
 
@@ -95,6 +96,7 @@ private:
     void enter(Session& session, Player& player, bool first_login, bool same_body);
     bool stays_in_fight(const Player& player) const;
     bool fix_position(Player& player);
+    void send_home(Player& player, const ITerrain* terrain);
     void handle_logout_request(Session& session, Packet& packet);
     void handle_logout_cancel(Session& session, Packet& packet);
     void complete_logout(Player& player, const char* kind);
