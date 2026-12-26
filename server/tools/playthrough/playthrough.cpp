@@ -18,6 +18,7 @@
 #include "game/systems/s06_spells/spells.hpp"
 #include "game/systems/s10_inventory/inventory.hpp"
 #include "game/systems/s16_quests/quests.hpp"
+#include "game/systems/s17_zones/ship_lines.hpp"
 #include "game/world.hpp"
 #include "tests/support/test_world.hpp"
 
@@ -30,6 +31,7 @@
 #include <map>
 #include <optional>
 #include <set>
+#include <tuple>
 #include <unordered_map>
 
 namespace tf::playthrough {
@@ -126,6 +128,7 @@ public:
         report_.levels.back().level = options.from_level;
         world().events().publish(PlayerEnteredWorld{guid_, true});
         step(500);
+        find_ports();
         find_npcs();
         find_story();
         if (options_.from_level > 1) prepare();
@@ -382,13 +385,76 @@ private:
         return gap(me().position, target) <= range + 1.0f;
     }
 
+    // On foot and by post, and by ship if the sea is in the way.
     double way_seconds(const Position& from, const Position& to) {
         if (from.map_id != to.map_id) return 600.0;
+        const auto here = continent(from), there = continent(to);
+        if (here == there || here == 0 || there == 0) return land_seconds(from, to);
+        double best = 1e6;
+        for (std::size_t a = 0; a < ports_.size(); ++a) {
+            if (ports_[a].continent != here) continue;
+            const double to_port = land_seconds(from, ports_[a].at);
+            for (std::size_t b = 0; b < ports_.size(); ++b) {
+                if (ports_[b].continent == there) best = std::min(best, to_port + sea_[a][b] + land_seconds(ports_[b].at, to));
+            }
+        }
+        return best;
+    }
+
+    // 0 at sea and in the dungeons.
+    std::uint8_t continent(const Position& at) {
+        if (at.map_id != 0) return 0;
+        const auto [it, fresh] = continent_of_.try_emplace(std::pair{static_cast<int>(at.x) / 16, static_cast<int>(at.y) / 16}, std::uint8_t{0});
+        if (fresh) {
+            if (const auto region = terrain().region(0, terrain().at(0, at.x, at.y).region_id)) it->second = region->continent_id;
+        }
+        return it->second;
+    }
+
+    // The time between every two ports, changing ships where it has to.
+    void find_ports() {
+        std::string error;
+        const auto file = world().content().load("s17_zones/ships.json");
+        const auto lines = file ? zones::parse_ship_lines(*file, error) : std::nullopt;
+        if (!lines) throw std::runtime_error("no ships: " + error);
+        const auto port = [&](const std::string& key) {
+            for (std::size_t i = 0; i < ports_.size(); ++i) {
+                if (ports_[i].key == key) return i;
+            }
+            const auto place = terrain().place(key);
+            if (!place) throw std::runtime_error("no port " + key);
+            ports_.push_back({key, {place->map_id, place->x, place->y, Facing::south}, place->continent_id});
+            return ports_.size() - 1;
+        };
+        std::vector<std::tuple<std::size_t, std::size_t, double>> crossings;
+        for (const auto& route : lines->routes) {
+            const double wait = static_cast<double>(lines->every_ms) / 2000.0;
+            const auto a = port(route.ends[0].port), b = port(route.ends[1].port);
+            crossings.emplace_back(a, b, wait + static_cast<double>(zones::crossing_ms(*lines, route)) / 1000.0);
+        }
+        const auto n = ports_.size();
+        sea_.assign(n, std::vector<double>(n, 1e6));
+        for (std::size_t a = 0; a < n; ++a) {
+            for (std::size_t b = 0; b < n; ++b) {
+                if (ports_[a].continent == ports_[b].continent) sea_[a][b] = gap(ports_[a].at, ports_[b].at) * kDetour / kRunSpeed;
+            }
+        }
+        for (const auto& [a, b, seconds] : crossings) sea_[a][b] = sea_[b][a] = std::min(sea_[a][b], seconds);
+        for (std::size_t k = 0; k < n; ++k) {
+            for (std::size_t a = 0; a < n; ++a) {
+                for (std::size_t b = 0; b < n; ++b) sea_[a][b] = std::min(sea_[a][b], sea_[a][k] + sea_[k][b]);
+            }
+        }
+    }
+
+    double land_seconds(const Position& from, const Position& to) {
         const double on_foot = gap(from, to) * kDetour / kRunSpeed;
         if (gap(from, to) < 250.0f) return on_foot;
         const Position* leave = nullptr;
         const Position* arrive = nullptr;
+        const auto land = continent(from);
         for (const auto& post : known_posts_) {
+            if (continent(post) != land) continue;
             if (!leave || gap(from, post) < gap(from, *leave)) leave = &post;
             if (!arrive || gap(to, post) < gap(to, *arrive)) arrive = &post;
         }
@@ -408,6 +474,7 @@ private:
         const Position from = me().position;
         service<IVisibility>().relocate(me(), away_);
         row().travel_minutes += seconds / 60.0;
+        if (const auto sea = continent(from), land = continent(to); sea != 0 && land != 0 && sea != land) ++report_.voyages;
         pass(seconds);
         Reach reach;
         Position land = to;
@@ -1299,7 +1366,7 @@ private:
         const auto& places = positions(entry);
         if (places.empty()) return nullptr;
         const auto at = *std::min_element(places.begin(), places.end(), [&](const Position& a, const Position& b) {
-            return gap(a, me().position) < gap(b, me().position);
+            return way_seconds(me().position, a) < way_seconds(me().position, b);
         });
         for (int tries = 0; tries < 12 && !dead(); ++tries) {
             Creature* npc = find_near(entry, 50.0f);
@@ -2189,6 +2256,14 @@ private:
 
     Position away_;
     std::vector<Position> posts_, known_posts_;
+    struct Port {
+        std::string key;
+        Position at;
+        std::uint8_t continent = 0;
+    };
+    std::vector<Port> ports_;
+    std::vector<std::vector<double>> sea_;  // seconds between ports, by index in ports_
+    std::map<std::pair<int, int>, std::uint8_t> continent_of_;  // every 16 tiles
     std::map<std::uint32_t, std::pair<int, std::uint64_t>> dealt_;  // spell -> blows and damage in this fight
     std::vector<std::uint32_t> vendors_, smiths_, grocers_, trainers_;
     std::unordered_map<std::uint32_t, std::vector<Position>> positions_;
@@ -2250,7 +2325,7 @@ void print(std::ostream& out, const Options& options, const Report& report) {
         << ": nivel " << static_cast<int>(report.level) << " en " << report.hours << " h, " << report.quests << " misiones ("
         << report.quest_xp_pct() << " % de la experiencia), " << report.deaths << " muertes (una cada "
         << (report.deaths ? report.hours * 60.0 / report.deaths : 0.0) << " min; " << report.chained_deaths << " encadenadas), atasco mayor " << report.longest_stall_minutes << " min (nivel "
-        << static_cast<int>(report.stall_level) << "), historia " << report.story_done << "/" << report.story_total << "\n";
+        << static_cast<int>(report.stall_level) << "), " << report.voyages << " viajes en barco, historia " << report.story_done << "/" << report.story_total << "\n";
     for (const auto& problem : report.problems) {
         out << "  " << (problem.story ? "HISTORIA " : "misión ") << problem.quest_id << ": " << problem.reason << "\n";
     }

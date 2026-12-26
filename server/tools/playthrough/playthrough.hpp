@@ -58,6 +58,7 @@ struct Report {
     int deaths = 0;
     int chained_deaths = 0;  // less than 6 minutes after another one
     int quests = 0;
+    int voyages = 0;  // ships taken
     int story_done = 0, story_total = 0;
     std::vector<std::uint32_t> story_missing;
     double longest_stall_minutes = 0;  // without anything to do but killing
