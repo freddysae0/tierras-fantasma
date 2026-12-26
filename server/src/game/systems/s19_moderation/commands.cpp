@@ -11,6 +11,7 @@
 #include "game/core/contracts/s11_mail.hpp"
 #include "game/core/contracts/s11_money.hpp"
 #include "game/core/contracts/s18_breaches.hpp"
+#include "game/core/contracts/s22_terrain.hpp"
 #include "game/core/game_events.hpp"
 #include "game/systems/s19_moderation/moderation.hpp"
 #include "game/systems/s19_moderation/text_utils.hpp"
@@ -120,6 +121,23 @@ void Moderation::register_builtin_commands() {
         return text(visible ? "gm.visible" : "gm.invisible");
     });
 
+    // ----------------------------------------------------- to test the game
+    register_command("inmortal", "gm.mode", 1, "", [this, usage, fail](CommandContext& c) -> std::string {
+        if (!c.player) return fail(c, text("cmd.needs_character"));
+        if (c.args.size() != 1 || (c.args[0] != "on" && c.args[0] != "off")) return usage(c);
+        const bool on = c.args[0] == "on";
+        c.player->get_or_add<GmState>().immortal = on;
+        return text(on ? "inmortal.on" : "inmortal.off");
+    });
+
+    register_command("velocidad", "gm.mode", 1, "", [this, usage, fail](CommandContext& c) -> std::string {
+        if (!c.player) return fail(c, text("cmd.needs_character"));
+        const auto times = c.args.size() == 1 ? parse_number(c.args[0], 1, 10) : std::nullopt;
+        if (!times) return usage(c);
+        c.player->get_or_add<GmState>().speed = static_cast<float>(*times);
+        return text("velocidad.ok", {std::to_string(*times)});
+    });
+
     // ------------------------------------------------------------- teleports
     register_command("ir", "character.teleport", 1, "", [this, usage, fail](CommandContext& c) -> std::string {
         if (!c.player) return fail(c, text("cmd.needs_character"));
@@ -159,6 +177,31 @@ void Moderation::register_builtin_commands() {
 
     register_command("tele", "character.teleport", 1, "", [this, usage, fail](CommandContext& c) -> std::string {
         if (!c.player) return fail(c, text("cmd.needs_character"));
+        if (c.args.size() == 1) {  // a place by its key: its square, or the ground next to it
+            const auto* terrain = world_.services().get<ITerrain>();
+            const auto place = terrain ? terrain->place(c.args[0]) : std::nullopt;
+            if (!place) return fail(c, text("tele.no_place", {c.args[0]}));
+            Position to = c.player->position;
+            to.map_id = place->map_id;
+            to.x = place->x;
+            to.y = place->y;
+            for (const char* name : {"plaza", "inn"}) {
+                if (const auto at = terrain->mark(c.args[0], name)) {
+                    to.x = at->x;
+                    to.y = at->y;
+                    break;
+                }
+            }
+            if (!terrain->is_dry_land(to.map_id, to.x, to.y)) {
+                if (const auto near = terrain->find_walkable_near(to.map_id, to.x, to.y, 32.0f)) {
+                    to.x = near->x;
+                    to.y = near->y;
+                }
+            }
+            c.player->get_or_add<GmState>().return_to = c.player->position;
+            teleport(*c.player, to);
+            return text("tele.ok", {place->name});
+        }
         if (c.args.size() != 3) return usage(c);
         auto map = parse_number(c.args[0], 0, 0xFFFF);
         auto x = parse_float(c.args[1]);

@@ -94,7 +94,7 @@
     },
     "22003": {
       "title": "Un correo entre dos banderas",
-      "details": "Velas recogidas. Ya. Pues lo de las teas también tiene miga: el correo que pagaba a los bandoleros murió hace una semana en el Campo de las Banderas, lejos, al sur, en medio de una riña que no era suya. Llevaba un zurrón. Los perros de linde andan sueltos por allí y se lo llevan todo. Encuéntralo y enséñaselo a fray Tello, que los enterró.",
+      "details": "Velas recogidas. Ya. Pues lo de las teas también tiene miga: el correo que pagaba a los bandoleros murió hace una semana en el Campo de las Banderas, aquí al noreste, en medio de una riña que no era suya. Llevaba un zurrón. Los perros de linde andan sueltos por allí y se lo llevan todo. Encuéntralo y enséñaselo a fray Tello, que los enterró.",
       "objectives": "Ve al Campo de las Banderas, recupera el zurrón que se llevaron los perros de linde y enséñaselo a fray Tello.",
       "completion": "Pobre muchacho. Le puse una cruz sin nombre. Mira: dos pagas iguales, una en moneda de Castilla y otra en portuguesa. Y el mismo lacre en las dos: una cuchilla en media luna. Los copistas la usan para raspar el pergamino. ¿Qué se le ha perdido a un copista en una valla?",
       "objective_texts": [
@@ -104,7 +104,7 @@
     },
     "22004": {
       "title": "Los que cobran dos veces",
-      "details": "El que recogía ese dinero se llama Alonso Tizón y duerme en la guarida de los Sinbandera, más allá de Las Lindes. Cobra por valla quemada y no pregunta de quién es la valla. Yo ya he enterrado a nueve por culpa de su oficio. No te pido que lo odies. Te pido que no haya un décimo.",
+      "details": "El que recogía ese dinero se llama Alonso Tizón y duerme en la guarida de los Sinbandera, poco antes de Las Lindes. Cobra por valla quemada y no pregunta de quién es la valla. Yo ya he enterrado a nueve por culpa de su oficio. No te pido que lo odies. Te pido que no haya un décimo.",
       "objectives": "Derrota a Alonso Tizón en la Guarida de los Sinbandera y habla con el cocinero.",
       "completion": "¿Tizón ya no…? Ay. Ay, qué alivio, digo, qué pena. Toma, esto lo guardaba en el bote de la harina porque sabía que no cocinaba nadie más. Es el contrato. Yo no sé leer, pero hasta yo veo que esa letra es muy fina para esta gente.",
       "objective_texts": [
@@ -122,8 +122,8 @@
     },
     "22006": {
       "title": "La Nao sin Tripulación",
-      "details": "Alguien paga para que esta tierra no salga en los papeles. Y en esa misma tierra encalla un barco vacío. No creo en las casualidades desde Burgos. Los pescadores dicen que está al norte de aquí, tumbado en la arena, y que por las noches cruje como si navegara. Míralo de cerca. No subas sin compañía.",
-      "objectives": "Encuentra la Nao sin Tripulación, al norte de Villamencía, y cuéntale a Teresa Lobera lo que has visto.",
+      "details": "Alguien paga para que esta tierra no salga en los papeles. Y en esa misma tierra encalla un barco vacío. No creo en las casualidades desde Burgos. Los pescadores dicen que está al este de aquí, tumbado en la arena, y que por las noches cruje como si navegara. Míralo de cerca. No subas sin compañía.",
+      "objectives": "Encuentra la Nao sin Tripulación, al este de Villamencía, y cuéntale a Teresa Lobera lo que has visto.",
       "completion": "¿El timón se movía? ¿En la arena? Quien suba hallará el cuaderno de a bordo, y ojalá algo más que ratas. Si reúnes a gente de fiar, adelante. Yo bajé una vez a un sitio así con treinta y uno detrás. Subí primera. Subí última.",
       "objective_texts": [
         "Encuentra el barco encallado"
@@ -311,7 +311,7 @@
     },
     "22206": {
       "title": "Por donde respira",
-      "details": "Yo cavo, así que también lo sé: aquí la tierra sube y baja. Un dedo. Hay una boca al oeste del cementerio por donde entra el aire y al rato sale con olor a grisú. Mis hijas la llaman la Veta que Respira. Ponte delante un momento y baja a decírselo a Hado, que lleva años esperando compañía.",
+      "details": "Yo cavo, así que también lo sé: aquí la tierra sube y baja. Un dedo. Hay una boca lejos, al noroeste del cementerio, por donde entra el aire y al rato sale con olor a grisú. Mis hijas la llaman la Veta que Respira. Ponte delante un momento y baja a decírselo a Hado, que lleva años esperando compañía.",
       "objectives": "Acércate a la boca de la Veta que Respira y cuéntaselo a Hado Barreno, en Platanegra.",
       "completion": "¡El pelo! ¡Mírate el pelo! Primero hacia dentro y luego hacia fuera, ¿a que sí? Eso es una exhalación de libro. Ronca, vaya si ronca. Llevo seis años queriendo tener razón y ahora no me gusta nada. Si vas a entrar, que alguien vigile las llamas.",
       "objective_texts": [
@@ -320,7 +320,7 @@
     },
     "22207": {
       "title": "Trompetilla",
-      "details": "No he dormido. Si la montaña respira, ¿qué le hace un sello de plata clavado encima? Hay uno al sur de la Cuesta del Mercurio, de los primeros que puse. Lo guarda un tal hermano Cuño. Llévale esta trompetilla y que escuche. Los coblynaus golpean la roca y no dejan oír: hazlos callar primero.",
+      "details": "No he dormido. Si la montaña respira, ¿qué le hace un sello de plata clavado encima? Hay uno al este de aquí, de los primeros que puse. Lo guarda un tal hermano Cuño. Llévale esta trompetilla y que escuche. Los coblynaus golpean la roca y no dejan oír: hazlos callar primero.",
       "objectives": "Haz callar a 6 coblynaus golpeadores y lleva la trompetilla al hermano Cuño, en el Sello de Plata.",
       "completion": "Escucho. (Pasa un rato largo.) Me dijeron que el zumbido era el viento. Pero dentro de la piedra no hay viento. Esto es alguien que aprieta los dientes. Llevo un año aquí de pie, sobre la herida, creyendo que la estaba cuidando.",
       "objective_texts": [
@@ -458,8 +458,8 @@
     },
     "22403": {
       "title": "El barco que quiso ser bosque",
-      "details": "Uno de los once no se hundió. Se fue solo, una noche, y encalló al este de la costa. Ahora dicen que tiene hojas. Sabela, una comadre de aquí, se marchó detrás con dos cubos y no ha vuelto. Pregúntale qué le ha dicho el barco. Y llévale un saludo, que me debe un baile.",
-      "objectives": "Encuentra el Barco que Quiso ser Bosque, al este de Calafate, y habla con la comadre Sabela.",
+      "details": "Uno de los once no se hundió. Se fue solo, una noche, y encalló al sur de aquí. Ahora dicen que tiene hojas. Sabela, una comadre de aquí, se marchó detrás con dos cubos y no ha vuelto. Pregúntale qué le ha dicho el barco. Y llévale un saludo, que me debe un baile.",
+      "objectives": "Encuentra el Barco que Quiso ser Bosque, al sur de Calafate, y habla con la comadre Sabela.",
       "completion": "Brotó en marzo. Yo le echo agua dulce, que la salada no le sienta. ¿Decir? No dice. Pero de noche cruje hacia el oeste, todas las cuadernas a la vez, como cuando oyes que te llaman. No lo talaron de aquí. Lo talaron de un sitio que ya no está.",
       "objective_texts": [
         "Encuentra el Barco que Quiso ser Bosque"
@@ -467,7 +467,7 @@
     },
     "22404": {
       "title": "De pie, en el fondo",
-      "details": "La madera la trajeron los buzos. Barata, y sin decir de dónde. Tomé Pulmones acampa al norte, cerca de Quilla Seca. Enséñale esta rama. Es de una viga suya, la cortaron hace dos años y mira cómo está. Si le queda vergüenza, hablará.",
+      "details": "La madera la trajeron los buzos. Barata, y sin decir de dónde. Tomé Pulmones acampa al noreste, cerca de Quilla Seca. Enséñale esta rama. Es de una viga suya, la cortaron hace dos años y mira cómo está. Si le queda vergüenza, hablará.",
       "objectives": "Lleva la rama brotada a Tomé Pulmones, en el Campamento de los Buzos.",
       "completion": "Ya veo la rama, ya. Está bien: la sacamos nosotros. Ahí abajo hay un bosque. De pie. Con sus caminos, sus linderos y una fuente. No es un bosque hundido, ¿entiendes? A los hundidos se les nota. Este está esperando. Y en medio hay una casa grande, llena de estantes.",
       "objective_texts": [
@@ -485,7 +485,7 @@
     },
     "22406": {
       "title": "La biblioteca bajo la marea",
-      "details": "Con marea baja asoma una puerta, al norte del faro. Tiene una cuchilla tallada en el dintel. Yo he entrado hasta donde me llega el aire y he visto luz al fondo. Alguien sigue trabajando ahí abajo. Míralo, pregunta a la farera y lleva los cuadernos a Inés Pocasal, en Calafate. Sabe de mapas y de meterse en líos.",
+      "details": "Con marea baja asoma una puerta, al sureste del faro. Tiene una cuchilla tallada en el dintel. Yo he entrado hasta donde me llega el aire y he visto luz al fondo. Alguien sigue trabajando ahí abajo. Míralo, pregunta a la farera y lleva los cuadernos a Inés Pocasal, en Calafate. Sabe de mapas y de meterse en líos.",
       "objectives": "Encuentra la entrada del Scriptorium Sumergido, habla con Olalla en el Faro Ciego y lleva los cuadernos a Inés Pocasal, en Calafate.",
       "completion": "Trae los cuadernos. (Lee en voz baja, cada vez más despacio.) Son islas. Nombre, fecha, firma. «Raspada». Y el número… son vecinos. Tres mil doscientos vecinos. A las islas no se las tragó el mar. Las borraron. Sabían cuántos había dentro. Los contaron antes.",
       "objective_texts": [
@@ -516,7 +516,7 @@
     },
     "22409": {
       "title": "Una hoja que no se seca",
-      "details": "El primer barco que flota ya tiene pasaje. Una elfa, Eithne, me ha pagado con esto: una hoja de un bosque donde no llega el otoño. Luego ha cambiado de idea y se ha ido a pie, a Mag Mell, que estaba más cerca que el mar. Se la ha dejado. Devuélvesela. No me gusta cobrar por nada.",
+      "details": "El primer barco que flota ya tiene pasaje. Una elfa, Eithne, me ha pagado con esto: una hoja de un bosque donde no llega el otoño. Luego ha cambiado de idea y se ha ido a Mag Mell en el barco de las Lindes a Frislanda, que flota y es gratis. Se la ha dejado. Devuélvesela. No me gusta cobrar por nada.",
       "objectives": "Lleva la hoja a Eithne, en la Fuente de Mag Mell.",
       "completion": "No me la he dejado. Quería saber quién vendría a devolverla. Has leído los cuadernos de la costa. Se te nota: miras las cosas como si fueran a faltar. Bien. Me haces falta así. Quédate, y no aceptes nada de comer.",
       "objective_texts": [
@@ -636,19 +636,19 @@
     "22603": {
       "title": "La Mesa Puesta",
       "details": "Está bien. Es un elfo alto, cuenta cosas cuando se pone nervioso y lleva dentro desde el primer día. En La Mesa Puesta hay una invitada, doña Beltrana, que habla con todo el mundo. Pregúntale por él. Va a insistir en que pruebes algo. No lo pruebes. Ni una aceituna.",
-      "objectives": "Ve a La Mesa Puesta, al norte, y habla con doña Beltrana. No comas nada.",
-      "completion": "¿Un elfo que cuenta piedras? ¡Encantador! Bailamos esta tarde. Me contó que cada vez que salía a respirar dejaba una piedra, allá al sur, para saber volver. Y que cada vez tardaba más en acordarse de para qué eran. ¿De verdad no quieres una aceituna?",
+      "objectives": "Ve a La Mesa Puesta, al oeste, y habla con doña Beltrana. No comas nada.",
+      "completion": "¿Un elfo que cuenta piedras? ¡Encantador! Bailamos esta tarde. Me contó que cada vez que salía a respirar dejaba una piedra, allá al este, para saber volver. Y que cada vez tardaba más en acordarse de para qué eran. ¿De verdad no quieres una aceituna?",
       "objective_texts": [
         "Llega a La Mesa Puesta"
       ]
     },
     "22604": {
       "title": "Piedras para volver",
-      "details": "Las piedras están al sur, pasada la costa de los barcos, en un claro donde tejen las arañas de los manteles. Lo sé porque me hizo prometer que se lo recordaría y se me ha olvidado cada vez. ¡Mira, esta vez no! Ve tú, que yo me voy enseguida.",
-      "objectives": "Viaja a Las Piedras del Hermano, en el bosque del sur, despeja el claro de 6 arañas tejedoras y habla con Nessa.",
+      "details": "Las piedras están al este, pasada la Fuente de la Juventud Ajena, en un claro donde tejen las arañas de los manteles. Lo sé porque me hizo prometer que se lo recordaría y se me ha olvidado cada vez. ¡Mira, esta vez no! Ve tú, que yo me voy enseguida.",
+      "objectives": "Viaja a Las Piedras del Hermano, en el bosque del este, despeja el claro de 6 arañas tejedoras y habla con Nessa.",
       "completion": "Venía cada noche. Luego cada mes. Dejaba una piedra y me decía: «Nessa, si no vuelvo, díselo a mi hermana». Hay cuatrocientas dos. La última la trajo un púca, sin él. Le pregunté qué hermana. Ya no lo sabía.",
       "objective_texts": [
-        "Encuentra las piedras, al sur",
+        "Encuentra las piedras, al este",
         "Arañas tejedoras derrotadas"
       ]
     },
@@ -691,7 +691,7 @@
     },
     "22609": {
       "title": "Un vigía cada noche",
-      "details": "La capitana Lobera ha escrito desde los Páramos: cada noche le falta un vigía y por la mañana nadie lo echa en falta. Ella lo cuenta como una rareza. A mí se me ha helado la sangre. Ve a Vigilia y dile que voy detrás, despacio, con uno que está aprendiendo a andar. Pídele pan a Diarmaid. Del de fuera.",
+      "details": "La capitana Lobera ha escrito desde los Páramos: cada noche le falta un vigía y por la mañana nadie lo echa en falta. Ella lo cuenta como una rareza. A mí se me ha helado la sangre. Ve en barco a Vigilia y dile que voy detrás, despacio, con uno que está aprendiendo a andar. Pídele pan a Diarmaid. Del de fuera.",
       "objectives": "Recoge pan de Diarmaid y preséntate a Teresa Lobera en Vigilia, en los Páramos.",
       "completion": "¿Con pan? Eres lo mejor que ha entrado por esa puerta en un mes. (Parte un trozo y lo guarda.) O eso creo. Si entró algo mejor, no me acuerdo. Y no lo digo de broma.",
       "objective_texts": [
@@ -820,8 +820,8 @@
     },
     "22803": {
       "title": "Lo que había enfrente",
-      "details": "Tengo un hombre en una garita del sur, Perico Madroño. Lleva allí tanto tiempo que igual se acuerda de lo que vigilaba. Ve con ojo, que los perros negros de los brezales te acompañan un trecho y solo muerden si los miras. Pregúntale qué hay enfrente. Y dile que lo del relevo se está tramitando.",
-      "objectives": "Ve a la Garita Vacía, al sur, derrota a 6 perros negros de los brezales por el camino y habla con Perico Madroño.",
+      "details": "Tengo un hombre en una garita del suroeste, Perico Madroño. Lleva allí tanto tiempo que igual se acuerda de lo que vigilaba. Ve con ojo, que los perros negros de los brezales te acompañan un trecho y solo muerden si los miras. Pregúntale qué hay enfrente. Y dile que lo del relevo se está tramitando.",
+      "objectives": "Ve a la Garita Vacía, al suroeste, derrota a 6 perros negros de los brezales por el camino y habla con Perico Madroño.",
       "completion": "¿Enfrente? Un pueblo. Con su torre, que me quitaba el sol de la tarde. (Señala. No hay pueblo. Tampoco hay campo: hay una claridad.) ¿No me crees? ¡Mira este brazo! ¡Moreno solo por un lado! ¿Qué me tapaba a mí el sol por este?",
       "objective_texts": [
         "Llega a la Garita Vacía",
@@ -830,8 +830,8 @@
     },
     "22804": {
       "title": "Donde Falta el Suelo",
-      "details": "Hace una semana pasó una monja con una mesa a cuestas. Una mesa. Le di el alto y me dijo que iba al sur, a escribir una cosa mientras durase. Desde donde está ella viene la claridad. Yo iría, pero estoy de guardia. ¿Seguro que no eres el relevo?",
-      "objectives": "Acércate a Donde Falta el Suelo, al sur, y habla con la hermana Clara Noval.",
+      "details": "Hace una semana pasó una monja con una mesa a cuestas. Una mesa. Le di el alto y me dijo que iba al este, a escribir una cosa mientras durase. Desde donde está ella viene la claridad. Yo iría, pero estoy de guardia. ¿Seguro que no eres el relevo?",
+      "objectives": "Acércate a Donde Falta el Suelo, al este, y habla con la hermana Clara Noval.",
       "completion": "Ya consta que has llegado. Hola. Ponte aquí, detrás de la raya de tiza. ¿Lo ves? No está oscuro, no es niebla y no es un agujero. Yo lo llamo el Blanco. Primero se lleva los nombres. Luego los colores. Las cosas, al final. Ayer la raya de tiza estaba un paso más allá.",
       "objective_texts": [
         "Acércate a Donde Falta el Suelo"
@@ -867,7 +867,7 @@
     },
     "22808": {
       "title": "Los que se van bailando",
-      "details": "Blas entierra los nombres que recupera la monja, arriba, en las Tumbas de los Vigías. Dice que de noche se oye música y que los vigías que faltan se van hacia ella, cogidos de la mano. Encuentra de dónde sale y habla con él. Si te entran ganas de seguir el paso, muérdete la lengua. Es una orden.",
+      "details": "Blas entierra los nombres que recupera la monja, al sur, en las Tumbas de los Vigías. Dice que de noche se oye música y que los vigías que faltan se van hacia ella, cogidos de la mano. Encuentra de dónde sale y habla con él. Si te entran ganas de seguir el paso, muérdete la lengua. Es una orden.",
       "objectives": "Ve a las Tumbas de los Vigías, encuentra la entrada de la Danza Macabra y habla con Blas Hoyos.",
       "completion": "¿Has visto quién lleva el compás? Yo sí. Es la Muerte, con su lista en la mano. Pero no viene a por ellos: los recoge. Los pone a bailar para que no se los lleve lo otro. Le temblaba la mano, te lo juro. Cincuenta años en este oficio y nunca había visto a la Muerte con miedo.",
       "objective_texts": [
@@ -996,7 +996,7 @@
     },
     "22902": {
       "title": "Plumas de las doce",
-      "details": "Los cuervos de las doce pierden una pluma a cada mediodía. Con eso ponía yo en hora la campana. Pero ahora se les caen antes, y cada día un poco más. No se lo he dicho a nadie, porque ¿a quién le dices que el mediodía encoge? Llévale unas pocas al gnomo del taller, al este. Ese no se ríe de mí.",
+      "details": "Los cuervos de las doce pierden una pluma a cada mediodía. Con eso ponía yo en hora la campana. Pero ahora se les caen antes, y cada día un poco más. No se lo he dicho a nadie, porque ¿a quién le dices que el mediodía encoge? Llévale unas pocas al gnomo del taller, al noreste. Ese no se ríe de mí.",
       "objectives": "Consigue 6 plumas de los cuervos de las doce y llévaselas a Quincio Retorta, en su taller.",
       "completion": "Seis plumas. Eloy cree que las horas se desordenan. No. Se encogen. Alguien está gastando tiempo y no lo repone. ¿De dónde sale el tiempo? No contestes. Yo ya sé de dónde sale. Solo me falta demostrarlo.",
       "objective_texts": [
@@ -1033,8 +1033,8 @@
     },
     "22906": {
       "title": "El Reloj de Mayda",
-      "details": "Bajo la colina del este hay un reloj más grande que un pueblo. No da la hora: da la cuenta. Yo solo he llegado a la puerta. Escucha cuántas campanadas hay entre un silencio y el siguiente, cuéntalas con los dedos y díselo a Quincio. Él sabrá qué quieren decir. No las cuentes en voz alta. Contesta.",
-      "objectives": "Acércate al Reloj de Mayda, al este, y cuenta a Quincio Retorta lo que has oído.",
+      "details": "Bajo la colina del sur hay un reloj más grande que un pueblo. No da la hora: da la cuenta. Yo solo he llegado a la puerta. Escucha cuántas campanadas hay entre un silencio y el siguiente, cuéntalas con los dedos y díselo a Quincio. Él sabrá qué quieren decir. No las cuentes en voz alta. Contesta.",
+      "objectives": "Acércate al Reloj de Mayda, al sur, y cuenta a Quincio Retorta lo que has oído.",
       "completion": "¿Tres? ¿Seguro? (Escribe tres rayas. Tacha dos.) Con mis sellos solos, tres inviernos. Con los que ensanchan, solos, tres inviernos. Con los dos a la vez, como vamos… uno. Dicen que dentro del reloj hay un relojero que sabe retrasarlo. Si te atreves, ve con gente que lleve bien el paso.",
       "objective_texts": [
         "Escucha el Reloj de Mayda"
@@ -1183,7 +1183,7 @@
     },
     "24003": {
       "title": "Treinta y una cruces",
-      "details": "Al norte, un capellán clavó una noche treinta y una cruces sin saber por qué. No duerme desde entonces. Yo le llevaría la lista, pero lloro con facilidad y se corre la tinta. Dásela tú y pregúntale si le falta alguna cruz.",
+      "details": "Al sur, un capellán clavó una noche treinta y una cruces sin saber por qué. No duerme desde entonces. Yo le llevaría la lista, pero lloro con facilidad y se corre la tinta. Dásela tú y pregúntale si le falta alguna cruz.",
       "objectives": "Lleva la lista al capellán Ordoño, en las Tumbas de la Compañía.",
       "completion": "Así que eran estos. (Va cruz por cruz. Dice cada nombre y le da una palmada a la madera, como a un caballo.) Treinta y uno. No, no me falta ninguna cruz. Al revés. Esa noche soñé con treinta y dos, y al amanecer una estaba arrancada. Como si alguien hubiera cambiado de idea.",
       "objective_texts": [
@@ -1203,8 +1203,8 @@
     },
     "24005": {
       "title": "La red del borde",
-      "details": "Las redes que echamos al este suben blancas. No vacías: blancas. Y pesan. Allí vive un viejo, Paio, que dice que se cartea con alguien del otro lado. Las rezadoras de la marea lo rondan, que rezan para que el borde avance. Quítaselas de encima y mira si el viejo está loco. Ojalá esté loco.",
-      "objectives": "Ve al Borde del Pergamino, al este, derrota a 7 rezadoras de la marea y habla con Paio.",
+      "details": "Las redes que echamos al suroeste suben blancas. No vacías: blancas. Y pesan. Allí vive un viejo, Paio, que dice que se cartea con alguien del otro lado. Las rezadoras de la marea lo rondan, que rezan para que el borde avance. Quítaselas de encima y mira si el viejo está loco. Ojalá esté loco.",
+      "objectives": "Ve al Borde del Pergamino, al suroeste, derrota a 7 rezadoras de la marea y habla con Paio.",
       "completion": "Asómate, asómate. (Donde acaba la arena no hay mar. No hay nada, y es de color claro.) ¿Loco? Puede. Pero ella escribe. Es una mujer. Empezó con cartas de navegación, con notas al margen. «Para Blanca». Yo no soy Blanca, así que contesté para avisarla. Me pareció de buena educación.",
       "objective_texts": [
         "Acércate al Borde del Pergamino",
@@ -1306,7 +1306,7 @@
     },
     "24016": {
       "title": "Rezan hacia el lado que no es",
-      "details": "Las rezadoras fueron vecinas nuestras. Perdieron a alguien y les dijeron que lo blanco no duele. Ahora le piden que venga. Rezan de cara al este y cada noche descosen lo que yo coso. No les guardo rencor: a mí también me ofrecieron no acordarme. Dije que lo pensaría. Aún lo pienso, algunos lunes.",
+      "details": "Las rezadoras fueron vecinas nuestras. Perdieron a alguien y les dijeron que lo blanco no duele. Ahora le piden que venga. Rezan de cara al borde y cada noche descosen lo que yo coso. No les guardo rencor: a mí también me ofrecieron no acordarme. Dije que lo pensaría. Aún lo pienso, algunos lunes.",
       "objectives": "Derrota a 8 rezadoras de la marea y vuelve con tía Mariña, en Redes Blancas.",
       "completion": "Esta noche no se ha descosido ni un punto. A la más joven le hice yo el vestido de la boda. He puesto su nombre en la red, por si algún día lo busca. Cabe todo el mundo. Es una red muy grande.",
       "objective_texts": [

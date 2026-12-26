@@ -1,0 +1,11 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_3.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 10300, "anchor": {"place": "start_elf", "mark": "quest_5"}},
+    {"entry": 10301, "anchor": {"place": "poi_3_fuente_velada", "mark": "quest_1"}},
+    {"entry": 10302, "anchor": {"place": "poi_3_columpio", "mark": "quest_1"}},
+    {"entry": 10303, "anchor": {"place": "poi_3_piedra_cantora", "mark": "quest_1"}},
+    {"entry": 10360, "anchor": {"place": "poi_3_fuente_velada", "mark": "spawn_2"}},
+    {"entry": 10361, "anchor": {"place": "poi_3_columpio", "mark": "spawn_3"}}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_22.json: no lo edites a mano.",
+  "items": [
+    {"entry": 12200, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.ore@coal"},
+    {"entry": 12201, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.junk@broken_pot"},
+    {"entry": 12202, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.cloth"},
+    {"entry": 12203, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.cloth@wool"},
+    {"entry": 12204, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.quest_item@sealed_letter"},
+    {"entry": 12205, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.stone@cut"},
+    {"entry": 12206, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.bag@cloth"},
+    {"entry": 12207, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.trap@padlock"},
+    {"entry": 12208, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.relic@bronze"},
+    {"entry": 12209, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.skill.priest@candle"},
+    {"entry": 12210, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.stone@rough"},
+    {"entry": 12211, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.gear@gunpowder"},
+    {"entry": 12212, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.field@horseshoe"},
+    {"entry": 12213, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.field@satchel"}
+  ]
+}

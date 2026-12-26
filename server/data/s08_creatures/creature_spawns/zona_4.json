@@ -1,0 +1,11 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_4.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 10400, "anchor": {"place": "start_gnome", "mark": "quest_4"}},
+    {"entry": 10401, "anchor": {"place": "poi_4_fuente_hirviente", "mark": "quest_1"}},
+    {"entry": 10402, "anchor": {"place": "poi_4_chatarral", "mark": "quest_1"}},
+    {"entry": 10403, "anchor": {"place": "poi_4_molino_viento", "mark": "quest_1"}},
+    {"entry": 10460, "anchor": {"place": "poi_4_fuente_hirviente", "mark": "spawn_2"}},
+    {"entry": 10461, "anchor": {"place": "poi_4_molino_viento", "mark": "spawn_3"}}
+  ]
+}

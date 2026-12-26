@@ -1,0 +1,16 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_25.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 12500, "anchor": {"place": "outpost_25", "mark": "quest_1"}},
+    {"entry": 12501, "anchor": {"place": "outpost_25", "mark": "quest_2"}},
+    {"entry": 12502, "anchor": {"place": "outpost_25", "mark": "quest_3"}},
+    {"entry": 12503, "anchor": {"place": "hamlet_25", "mark": "quest_3"}},
+    {"entry": 12504, "anchor": {"place": "poi_25_duna_contratos", "mark": "quest_1"}},
+    {"entry": 12505, "anchor": {"place": "poi_25_posta_quemada", "mark": "quest_1"}},
+    {"entry": 12506, "anchor": {"place": "poi_25_oraculo", "mark": "quest_1"}},
+    {"entry": 12560, "anchor": {"place": "poi_25_torre_peaje", "mark": "spawn_2"}},
+    {"entry": 12561, "anchor": {"place": "poi_25_duna_contratos", "mark": "spawn_1"}},
+    {"entry": 12562, "anchor": {"place": "poi_25_posta_quemada", "mark": "spawn_3"}},
+    {"entry": 12563, "anchor": {"place": "poi_25_oraculo", "mark": "spawn_2"}}
+  ]
+}

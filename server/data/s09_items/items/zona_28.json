@@ -1,0 +1,17 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_28.json: no lo edites a mano.",
+  "items": [
+    {"entry": 12800, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.stone@cut"},
+    {"entry": 12801, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.bag@cloth"},
+    {"entry": 12802, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.food@pottage"},
+    {"entry": 12803, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.field@linen_bag"},
+    {"entry": 12804, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.bar@bronze"},
+    {"entry": 12805, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.thread"},
+    {"entry": 12806, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.ore@coal"},
+    {"entry": 12807, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.jewel@brooch_gold"},
+    {"entry": 12808, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.field@boiled_bracer"},
+    {"entry": 12809, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.quest_item@sealed_letter"},
+    {"entry": 12810, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.vial"},
+    {"entry": 12811, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.relic@silver"}
+  ]
+}

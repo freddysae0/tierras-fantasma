@@ -1,0 +1,19 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_24.json: no lo edites a mano.",
+  "items": {
+    "12400": {"name": "Vara de cubicar", "description": "Mide de todo menos lo importante."},
+    "12401": {"name": "Virutas tibias", "description": "Se enroscan al dedo como un gato."},
+    "12402": {"name": "Pliego de tasación", "description": "«Bosque: ciento doce carretas»."},
+    "12403": {"name": "Trozo de timón", "description": "Cobre del tamaño de una uña. Es de un barco muy serio."},
+    "12404": {"name": "Trapo para vela", "description": "Lo llevaba una selkie de pañuelo."},
+    "12405": {"name": "Botella de Uxía", "description": "Dentro hay un dibujo, y no moja."},
+    "12406": {"name": "Barrilete de agua dulce", "description": "Está lleno. Lleva lleno desde mayo."},
+    "12407": {"name": "Cabo deshilachado", "description": "Alguien lo ha mordido con ganas."},
+    "12408": {"name": "Maroma de cien brazas", "description": "La hizo una sola persona, andando hacia atrás."},
+    "12409": {"name": "Terrón de sal gris", "description": "Sabe a despedida."},
+    "12410": {"name": "Lágrima de salmuera", "description": "Seca. Cruje si la aprietas."},
+    "12411": {"name": "Saquito de sal rosa", "description": "De la buena, de la que se nota."},
+    "12412": {"name": "Farol de barco hundido", "description": "Aún queda aceite, y eso ya es tener suerte."},
+    "12413": {"name": "Cuaderno de a bordo de Eloísa", "description": "Tres últimas páginas, una por naufragio."}
+  }
+}

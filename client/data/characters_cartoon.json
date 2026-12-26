@@ -32,6 +32,7 @@
   "trainer": {"torso": "4b8f8a", "trim": "f1d27a", "legs": "3f5560", "feet": "2e3b44", "cape": "2f5f66"},
   "profession_trainer": {"torso": "9a6a3c", "trim": "e6c48c", "legs": "54473e", "feet": "3a302c", "apron": "6d4627", "weapon": "hammer"},
   "flight_master": {"torso": "5fa0c9", "trim": "f5efe0", "legs": "6b5a49", "feet": "4a3b30", "hat": "feather", "hat_color": "3f7da6"},
+  "ship_captain": {"torso": "2f4a6e", "trim": "f0c14b", "legs": "3a3a48", "feet": "2a2228", "cape": "8f2f2f", "hat": "feather", "hat_color": "2a2a3a"},
   "spirit_healer": {"torso": "e6f4ff", "trim": "a9d8ff", "legs": "d3e9fb", "feet": "bcdcf5", "robe": true, "hat": "halo", "hat_color": "fff2a8"},
   "highwayman": {"torso": "7a4b33", "trim": "c9a064", "legs": "4a3a36", "feet": "2f2628", "weapon": "dagger", "hat": "bandana", "hat_color": "8f2f2f"},
   "cultist": {"torso": "5a2a4a", "trim": "d8b04a", "legs": "3b1c33", "feet": "281424", "robe": true, "weapon": "staff", "gem": "ff5a7a", "hat": "hood", "hat_color": "471f3b"},

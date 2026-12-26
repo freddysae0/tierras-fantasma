@@ -6,6 +6,7 @@
 //   teleport  server-side relocation through IVisibility::relocate + SMSG_TELEPORT.
 //   taxi      casas de postas: routes between known post houses, paid with
 //             IMoney, travelled by the server segment by segment.
+//   ships     between continents, by timetable (ships.hpp).
 //
 // Like WoW's AreaTable + Player::UpdateZone/CheckAreaExploreAndOutdoor +
 // the hearthstone spell + the flight master (TaxiNodes, TaxiPath).
@@ -14,6 +15,7 @@
 #include "game/core/contracts/s17_zones.hpp"
 #include "game/core/entity.hpp"
 #include "game/core/game_events.hpp"
+#include "game/systems/s17_zones/ships.hpp"
 #include "game/systems/s17_zones/taxi_network.hpp"
 #include "game/systems/s17_zones/zone_data.hpp"
 
@@ -60,6 +62,7 @@ struct ZoneState : Component {
         float length = 0.0f;
     };
     std::optional<Trip> trip;
+    std::optional<Passage> passage;            // of a ship: waiting for it, or on board
 };
 
 class Zones final : public IZones {
@@ -105,6 +108,11 @@ public:
 
     void update(std::chrono::milliseconds elapsed);
 
+    Ships& ships() { return ships_; }
+    // Moves the entity through IVisibility::relocate and makes sure EntityMoved is published once.
+    void move_server_side(Player& player, const Position& to);
+    bool can_act(const Player& player) const;  // alive and not in combat
+
 private:
     void refresh_location(Player& player, bool force_send);
     void discover_region(Player& player, ZoneState& state, std::uint32_t region_id, const ZoneInfo* zone);
@@ -118,17 +126,15 @@ private:
     void finish_hearth(Player& player, ZoneState& state);
     void advance_trip(Player& player, ZoneState& state, float budget);
     void end_trip(Player& player, ZoneState& state);
-    // Moves the entity through IVisibility::relocate and makes sure EntityMoved is published once.
-    void move_server_side(Player& player, const Position& to);
     void send_taxi_nodes(Player& player, const TaxiNode& current);
     void send_hearth_result(const Player& player, HearthstoneResult result, std::uint32_t seconds);
     void send_taxi_result(const Player& player, TaxiResult result, std::uint32_t dest, std::uint32_t duration_s);
     const ZoneInfo* zone_of_region(std::uint32_t map_id, std::uint32_t region_id) const;
     bool node_usable(const Player& player, const ZoneState& state, const TaxiNode& node) const;
-    bool can_act(const Player& player) const;  // alive and not in combat
 
     World& world_;
     ZoneData data_;
+    Ships ships_;
     std::int64_t start_unix_ = 0;
     std::unordered_map<std::uint32_t, std::uint32_t> region_overrides_;           // map_region_to_zone
     std::unordered_map<std::uint32_t, ZoneInfo> static_zones_;                    // of the dungeon copies (25)

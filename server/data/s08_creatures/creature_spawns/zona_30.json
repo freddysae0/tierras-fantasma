@@ -1,0 +1,17 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_30.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 13000, "anchor": {"place": "outpost_30", "mark": "quest_1"}},
+    {"entry": 13001, "anchor": {"place": "outpost_30", "mark": "quest_2"}},
+    {"entry": 13002, "anchor": {"place": "outpost_30", "mark": "quest_3"}},
+    {"entry": 13003, "anchor": {"place": "poi_30_trinchera", "mark": "quest_1"}},
+    {"entry": 13004, "anchor": {"place": "poi_30_grieta_madre", "mark": "quest_1"}},
+    {"entry": 13005, "anchor": {"place": "poi_30_puente_medio", "mark": "quest_1"}},
+    {"entry": 13006, "anchor": {"place": "poi_30_mercado_treguas", "mark": "quest_1"}},
+    {"entry": 13007, "anchor": {"place": "poi_30_pueblo_nadie", "mark": "spawn_3"}},
+    {"entry": 13060, "anchor": {"place": "poi_30_trinchera", "mark": "spawn_4"}},
+    {"entry": 13061, "anchor": {"place": "poi_30_grieta_madre", "mark": "spawn_4"}},
+    {"entry": 13062, "anchor": {"place": "poi_30_mercado_treguas", "mark": "spawn_3"}},
+    {"entry": 13063, "anchor": {"place": "poi_30_ermita_paz", "mark": "spawn_4"}}
+  ]
+}

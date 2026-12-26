@@ -1,0 +1,17 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_28.json: no lo edites a mano.",
+  "tables": [
+    {"loot_id": 12860, "source": "CREATURE", "comment": "El Hombre de la Casa Catorce", "entries": [{"item": 4841, "chance": 35000, "min": 1, "max": 2}, {"reference": 10123, "chance": 35000, "max": 1}, {"item": 4703, "chance": 6000, "min": 1, "max": 1}, {"item": 4723, "chance": 3000, "min": 1, "max": 1}, {"item": 4733, "chance": 3000, "min": 1, "max": 1}, {"reference": 10110, "chance": 20000, "max": 1}, {"reference": 10210, "chance": 30000, "max": 1}, {"reference": 10304, "chance": 6000, "max": 1}]},
+    {"loot_id": 12861, "source": "CREATURE", "comment": "El Badajo", "entries": [{"item": 4812, "chance": 35000, "min": 1, "max": 2}, {"item": 4850, "chance": 5000, "min": 1, "max": 1}, {"reference": 10121, "chance": 40000, "max": 1}, {"reference": 10105, "chance": 20000, "max": 1}, {"reference": 10205, "chance": 30000, "max": 1}, {"reference": 10304, "chance": 6000, "max": 1}]},
+    {"loot_id": 12862, "source": "CREATURE", "comment": "El Hombre de la Turba", "entries": [{"item": 417, "chance": 15000, "min": 1, "max": 1}, {"item": 4841, "chance": 18000, "min": 1, "max": 1}, {"reference": 10122, "chance": 40000, "max": 1}, {"reference": 10109, "chance": 4000, "max": 1}, {"reference": 10209, "chance": 1800, "max": 1}, {"item": 12807, "chance": 100000, "quest": 42817}]},
+    {"loot_id": 12863, "source": "CREATURE", "comment": "Capitán Apagavelas", "entries": [{"item": 4841, "chance": 35000, "min": 1, "max": 2}, {"reference": 10123, "chance": 35000, "max": 1}, {"item": 4703, "chance": 6000, "min": 1, "max": 1}, {"item": 4723, "chance": 3000, "min": 1, "max": 1}, {"item": 4733, "chance": 3000, "min": 1, "max": 1}, {"reference": 10110, "chance": 20000, "max": 1}, {"reference": 10210, "chance": 30000, "max": 1}, {"reference": 10304, "chance": 6000, "max": 1}]},
+    {"loot_id": 12864, "source": "CREATURE", "comment": "La Loba Gris del Muro", "entries": [{"item": 4830, "chance": 45000, "min": 1, "max": 2}, {"item": 4832, "chance": 20000, "min": 1, "max": 1}, {"item": 4871, "chance": 35000, "min": 1, "max": 1}, {"reference": 10122, "chance": 40000, "max": 1}, {"reference": 10109, "chance": 4000, "max": 1}, {"reference": 10209, "chance": 1800, "max": 1}]}
+  ],
+  "additions": [
+    {"loot_id": 2082, "entries": [{"item": 12800, "chance": 50000, "quest": 42802}, {"item": 12809, "chance": 50000, "quest": 42811}]},
+    {"loot_id": 2083, "entries": [{"item": 12801, "chance": 50000, "quest": 42804}]},
+    {"loot_id": 2080, "entries": [{"item": 12803, "chance": 35000, "quest": 42807}]},
+    {"loot_id": 2081, "entries": [{"item": 12804, "chance": 50000, "quest": 42813}]},
+    {"loot_id": 2084, "entries": [{"item": 12806, "chance": 45000, "quest": 42816}, {"item": 12811, "chance": 50000, "quest": 42820}]}
+  ]
+}

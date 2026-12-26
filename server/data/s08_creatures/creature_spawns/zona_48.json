@@ -1,0 +1,25 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_48.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 14800, "anchor": {"place": "camp_48_seal", "mark": "quest_1"}},
+    {"entry": 14801, "anchor": {"place": "camp_48_seal", "mark": "quest_2"}},
+    {"entry": 14802, "anchor": {"place": "camp_48_seal", "mark": "quest_3"}},
+    {"entry": 14803, "anchor": {"place": "camp_48_veil", "mark": "quest_1"}},
+    {"entry": 14804, "anchor": {"place": "camp_48_veil", "mark": "quest_2"}},
+    {"entry": 14805, "anchor": {"place": "camp_48_veil", "mark": "quest_3"}},
+    {"entry": 14806, "anchor": {"place": "outpost_48", "mark": "quest_1"}},
+    {"entry": 14807, "anchor": {"place": "outpost_48", "mark": "quest_2"}},
+    {"entry": 14808, "anchor": {"place": "outpost_48", "mark": "quest_3"}},
+    {"entry": 14809, "anchor": {"place": "poi_48_arbol_atlas", "mark": "quest_1"}},
+    {"entry": 14810, "anchor": {"place": "poi_48_templo_brujula", "mark": "quest_1"}},
+    {"entry": 14811, "anchor": {"place": "poi_48_margen_monstruos", "mark": "center"}},
+    {"entry": 14812, "anchor": {"place": "poi_48_grieta_tinta", "mark": "quest_1"}},
+    {"entry": 14860, "anchor": {"place": "poi_48_arbol_atlas", "mark": "spawn_4"}},
+    {"entry": 14861, "anchor": {"place": "poi_48_imprenta_perdida", "mark": "spawn_3"}},
+    {"entry": 14862, "anchor": {"place": "poi_48_exploradores", "mark": "spawn_3"}},
+    {"entry": 14863, "anchor": {"place": "poi_48_tinteros", "mark": "spawn_2"}},
+    {"entry": 14864, "anchor": {"place": "poi_48_templo_brujula", "mark": "spawn_4"}},
+    {"entry": 14865, "anchor": {"place": "poi_48_margen_monstruos", "mark": "spawn_3"}},
+    {"entry": 14866, "anchor": {"place": "poi_48_grieta_tinta", "mark": "spawn_4"}}
+  ]
+}

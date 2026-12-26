@@ -10,6 +10,14 @@ extends Node2D
 const WALK_FPS := 30.0
 const IDLE_FPS := 12.0
 const TURN_SPEED := 14.0
+## Never faster than this (radians a second), or half a turn is over in three
+## frames and the eye sees a jump and not a turn.
+const MOST_TURN := 11.0
+## How fast it follows the small changes of the way it goes, per second.
+const TRAVEL_RATE := 14.0
+const REAL_TURN := 0.8  # cosine: from 37 degrees on it is not a correction
+## Less than this left to turn (radians) does not show.
+const TURNED := 0.01
 const SPIN_SECONDS := 6.0
 ## Where the shadow of something [height] tall falls: to the right and down.
 const SHADOW_CAST := Vector2(0.62, 0.26)
@@ -48,6 +56,7 @@ var _until_draw := 0.0
 var _seed := randf() * 10.0  # so they do not all breathe and blink together
 var _speed := 0.0  # pixels per second, smoothed
 var _last_walked := 0.0
+var _posed_at := -INF  # the time of its last pose
 
 
 func _init() -> void:
@@ -77,6 +86,7 @@ static func painted(card: Dictionary) -> Dictionary:
 ## Straight to its direction and pose, without turning little by little.
 func settle() -> void:
 	_yaw = _wanted_yaw()
+	_pen.forget()
 	_until_draw = 0.0
 
 
@@ -85,8 +95,35 @@ func _wanted_yaw() -> float:
 	if travel == Vector2.ZERO:
 		return straight
 	var going := atan2(travel.x, travel.y)
-	# The server has the last word: a direction that it does not share is old.
-	return going if absf(angle_difference(going, straight)) < 0.9 else straight
+	# The server has the last word: a direction that it does not share is old. Its
+	# four directions can be up to 67.5 degrees (1.18) away from the real one.
+	return going if absf(angle_difference(going, straight)) < 1.3 else straight
+
+
+## It has gone [param step] pixels in [param delta] seconds. Small changes of way
+## come little by little, or each correction would shake it; a real turn at once,
+## because the body already takes its time to turn.
+func head_for(step: Vector2, delta: float) -> void:
+	if step.length_squared() < 0.0001:
+		return
+	var way := step.normalized()
+	if step.length_squared() > 0.06 and travel.dot(way) < REAL_TURN:
+		travel = way
+	else:
+		travel = travel.lerp(way, 1.0 - exp(-TRAVEL_RATE * delta))
+
+
+## Turns towards where it looks, little by little. Returns whether it is turning.
+func _turn(delta: float) -> bool:
+	var left := angle_difference(_yaw, _wanted_yaw())
+	if absf(left) < TURNED:
+		return false
+	# From one side to the other, both ways are as long: the one that shows its face.
+	if absf(left) > PI - 0.2 and absf(sin(_yaw)) > 0.7:
+		left = -absf(left) * signf(sin(_yaw))
+	var step := left * (1.0 - exp(-TURN_SPEED * delta))
+	_yaw = wrapf(_yaw + clampf(step, -MOST_TURN * delta, MOST_TURN * delta), -PI, PI)
+	return true
 
 
 func _process(delta: float) -> void:
@@ -97,12 +134,13 @@ func _process(delta: float) -> void:
 	var pace := maxf(0.0, walked - _last_walked) / maxf(delta, 0.0001)
 	_last_walked = walked
 	_speed = lerpf(_speed, pace if moving else 0.0, minf(1.0, delta * 10.0))
+	var turning := false
 	if spin:
 		_yaw = fmod(_time / SPIN_SECONDS, 1.0) * TAU
 	elif action.kind != UnitAction.Kind.DEATH:
-		_yaw = lerp_angle(_yaw, _wanted_yaw(), 1.0 - exp(-TURN_SPEED * delta))
+		turning = _turn(delta)
 	_until_draw -= delta
-	var lively := every_frame or spin or action.is_busy()
+	var lively := every_frame or spin or turning or action.is_busy() or _pen.is_sliding()
 	if (_until_draw <= 0.0 or lively) and _in_sight():
 		PuppetStage.ask(self)
 
@@ -189,6 +227,8 @@ func _draw() -> void:
 func pose() -> PuppetPen:
 	_pen.clear()
 	_pen.yaw = _yaw
+	_pen.elapsed = _time - _posed_at
+	_posed_at = _time
 	_pen.tint = action.tint()
 	_pen.line = PuppetPen.OUTLINE / sqrt(size)
 	_pen.fade = PuppetPen.FADE / size

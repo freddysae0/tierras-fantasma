@@ -1,0 +1,17 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_22.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 12200, "anchor": {"place": "outpost_22", "mark": "quest_1"}},
+    {"entry": 12201, "anchor": {"place": "outpost_22", "mark": "quest_2"}},
+    {"entry": 12202, "anchor": {"place": "outpost_22", "mark": "quest_3"}},
+    {"entry": 12203, "anchor": {"place": "hamlet_22", "mark": "quest_3"}},
+    {"entry": 12204, "anchor": {"place": "poi_22_capilla_grisu", "mark": "quest_1"}},
+    {"entry": 12205, "anchor": {"place": "poi_22_hornos_viejos", "mark": "quest_1"}},
+    {"entry": 12206, "anchor": {"place": "poi_22_mula", "mark": "quest_1"}},
+    {"entry": 12260, "anchor": {"place": "poi_22_casa_udo", "mark": "spawn_1"}},
+    {"entry": 12261, "anchor": {"place": "poi_22_capilla_grisu", "mark": "spawn_1"}},
+    {"entry": 12262, "anchor": {"place": "poi_22_hornos_viejos", "mark": "spawn_1"}},
+    {"entry": 12263, "anchor": {"place": "poi_22_mula", "mark": "spawn_2"}},
+    {"entry": 12264, "anchor": {"place": "poi_22_mina_mercurio", "mark": "spawn_1"}}
+  ]
+}

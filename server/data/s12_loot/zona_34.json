@@ -1,0 +1,17 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_34.json: no lo edites a mano.",
+  "tables": [
+    {"loot_id": 13460, "source": "CREATURE", "comment": "El Escanciador", "entries": [{"item": 4842, "chance": 35000, "min": 1, "max": 2}, {"reference": 10124, "chance": 35000, "max": 1}, {"item": 4703, "chance": 6000, "min": 1, "max": 1}, {"item": 4723, "chance": 3000, "min": 1, "max": 1}, {"item": 4733, "chance": 3000, "min": 1, "max": 1}, {"reference": 10112, "chance": 4000, "max": 1}, {"reference": 10212, "chance": 1800, "max": 1}]},
+    {"loot_id": 13461, "source": "CREATURE", "comment": "El Anfitrión", "entries": [{"item": 4860, "chance": 15000, "min": 1, "max": 1}, {"item": 4842, "chance": 18000, "min": 1, "max": 1}, {"reference": 10124, "chance": 40000, "max": 1}, {"reference": 10113, "chance": 4000, "max": 1}, {"reference": 10213, "chance": 1800, "max": 1}]},
+    {"loot_id": 13462, "source": "CREATURE", "comment": "El Maestro de Obras", "entries": [{"item": 4860, "chance": 15000, "min": 1, "max": 1}, {"item": 4842, "chance": 18000, "min": 1, "max": 1}, {"reference": 10124, "chance": 40000, "max": 1}, {"reference": 10113, "chance": 4000, "max": 1}, {"reference": 10213, "chance": 1800, "max": 1}]},
+    {"loot_id": 13463, "source": "CREATURE", "comment": "El Hermano Sequía", "entries": [{"item": 4842, "chance": 35000, "min": 1, "max": 2}, {"reference": 10124, "chance": 35000, "max": 1}, {"item": 4703, "chance": 6000, "min": 1, "max": 1}, {"item": 4723, "chance": 3000, "min": 1, "max": 1}, {"item": 4733, "chance": 3000, "min": 1, "max": 1}, {"reference": 10112, "chance": 4000, "max": 1}, {"reference": 10212, "chance": 1800, "max": 1}, {"item": 13410, "chance": 100000, "quest": 43407}, {"item": 13410, "chance": 100000, "quest": 43415}]},
+    {"loot_id": 13464, "source": "CREATURE", "comment": "El Tercer Deseo", "entries": [{"item": 417, "chance": 30000, "min": 1, "max": 1}, {"item": 4860, "chance": 10000, "min": 1, "max": 1}, {"reference": 10124, "chance": 25000, "max": 1}, {"reference": 10113, "chance": 4000, "max": 1}, {"reference": 10213, "chance": 1800, "max": 1}]}
+  ],
+  "additions": [
+    {"loot_id": 2321, "entries": [{"item": 13401, "chance": 45000, "quest": 43401}, {"item": 13402, "chance": 45000, "quest": 43403}, {"item": 13401, "chance": 45000, "quest": 43409}, {"item": 13402, "chance": 45000, "quest": 43412}]},
+    {"loot_id": 2324, "entries": [{"item": 13409, "chance": 45000, "quest": 43408}, {"item": 13409, "chance": 45000, "quest": 43416}]},
+    {"loot_id": 2322, "entries": [{"item": 13405, "chance": 45000, "quest": 43411}, {"item": 13406, "chance": 45000, "quest": 43419}]},
+    {"loot_id": 2320, "entries": [{"item": 13400, "chance": 45000, "quest": 43417}]},
+    {"loot_id": 2323, "entries": [{"item": 13408, "chance": 45000, "quest": 43422}]}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_26.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 12600, "anchor": {"place": "outpost_26", "mark": "quest_1"}},
+    {"entry": 12601, "anchor": {"place": "outpost_26", "mark": "quest_2"}},
+    {"entry": 12602, "anchor": {"place": "outpost_26", "mark": "quest_3"}},
+    {"entry": 12603, "anchor": {"place": "poi_26_roble_musicos", "mark": "quest_1"}},
+    {"entry": 12604, "anchor": {"place": "poi_26_puerta_monticulo", "mark": "quest_1"}},
+    {"entry": 12605, "anchor": {"place": "poi_26_zapatos", "mark": "quest_1"}},
+    {"entry": 12606, "anchor": {"place": "hamlet_26", "mark": "quest_3"}},
+    {"entry": 12660, "anchor": {"place": "poi_26_hermano_eithne", "mark": "spawn_1"}},
+    {"entry": 12661, "anchor": {"place": "poi_26_roble_musicos", "mark": "spawn_1"}},
+    {"entry": 12662, "anchor": {"place": "poi_26_puerta_monticulo", "mark": "spawn_2"}},
+    {"entry": 12663, "anchor": {"place": "poi_26_zapatos", "mark": "spawn_1"}}
+  ]
+}

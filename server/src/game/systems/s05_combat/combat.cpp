@@ -354,6 +354,10 @@ std::uint32_t Combat::apply_damage(Entity& attacker, Entity& victim, std::uint32
     }
     if (!stats->is_alive(victim)) return 0;
     if (is_evading(victim)) return 0;  // immune: no damage, no threat, no tap, nobody enters combat
+    if (is_player(victim)) {  // who tests the game (19): the blow lands and takes nothing
+        const auto* moderation = world_.services().get<IModeration>();
+        if (moderation && moderation->is_immortal(static_cast<const Player&>(victim))) amount = 0;
+    }
 
     // Aura modifiers (06) and the Debilidad del retorno (07), then shields.
     if (amount > 0) {

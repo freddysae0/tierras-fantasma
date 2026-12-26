@@ -135,7 +135,8 @@ public:
     bool install(World& world) override {
         auto zones_json = world.content().load("s17_zones/zones.json");
         auto travel_json = world.content().load("s17_zones/travel.json");
-        if (!zones_json || !travel_json) {
+        auto ships_json = world.content().load("s17_zones/ships.json");
+        if (!zones_json || !travel_json || !ships_json) {
             log::error("zones.data_missing", {});
             return false;
         }
@@ -145,6 +146,12 @@ public:
             log::error("zones.data_invalid", {{"error", error}});
             return false;
         }
+        auto ships = zones::parse_ship_lines(*ships_json, error);
+        if (!ships) {
+            log::error("zones.data_invalid", {{"error", error}});
+            return false;
+        }
+        data->ships = std::move(*ships);
         zones_ = std::make_shared<zones::Zones>(world, std::move(*data));
         world.services().provide<IZones>(zones_);
         world.characters().add_part(zones_part());
@@ -166,6 +173,8 @@ public:
         opcodes.add(Opcode::CMSG_TAXI_NODES, SessionState::in_world, [z](Session& s, Packet& p) { z->handle_taxi_nodes(s, p); });
         opcodes.add(Opcode::CMSG_ACTIVATE_TAXI, SessionState::in_world,
                     [z](Session& s, Packet& p) { z->handle_activate_taxi(s, p); });
+        opcodes.add(Opcode::CMSG_SHIP_ROUTES, SessionState::in_world, [z](Session& s, Packet& p) { z->ships().handle_routes(s, p); });
+        opcodes.add(Opcode::CMSG_SHIP_BOARD, SessionState::in_world, [z](Session& s, Packet& p) { z->ships().handle_board(s, p); });
         log::info("zones.loaded", {{"zones", zones_->data().zones.size()}});
         return true;
     }

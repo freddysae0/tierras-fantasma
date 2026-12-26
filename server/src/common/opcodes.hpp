@@ -307,6 +307,7 @@ enum class GossipAction : std::uint8_t {
     GOSSIP_ACTION_OPEN_BATTLEMASTER = 9,
     GOSSIP_ACTION_OPEN_FLIGHT_MASTER = 10,
     GOSSIP_ACTION_TEXT = 11,
+    GOSSIP_ACTION_OPEN_SHIPS = 12,
 };
 
 // Por qué el servidor no abre la conversación con un PNJ (R18).
@@ -763,6 +764,19 @@ enum class TeleportCause : std::uint8_t {
     TELEPORT_HEARTHSTONE = 0,
     TELEPORT_TAXI_ARRIVAL = 1,
     TELEPORT_SERVER = 2,
+    TELEPORT_SHIP_CROSSING = 3,
+    TELEPORT_SHIP_ARRIVAL = 4,
+};
+
+// Resultado de CMSG_SHIP_BOARD y de lo que pasa después con el pasaje (17, R26-R27). seconds: lo que falta para zarpar (SHIP_PASSAGE) o para llegar (SHIP_DEPARTED).
+enum class ShipResult : std::uint8_t {
+    SHIP_PASSAGE = 0,
+    SHIP_DEPARTED = 1,
+    SHIP_MISSED = 2,
+    SHIP_NOT_A_CAPTAIN = 3,
+    SHIP_TOO_FAR = 4,
+    SHIP_UNKNOWN_ROUTE = 5,
+    SHIP_NOT_ALLOWED = 6,
 };
 
 // Resultado de CMSG_ACTIVATE_TAXI (17, casas de postas). Ningún rechazo cobra.
@@ -1188,6 +1202,10 @@ enum class Opcode : std::uint16_t {
     SMSG_TAXI_RESULT = 0x110B,  // worldserver · result:TaxiResult, dest_node:u32, duration_s:u32
     SMSG_TAXI_NODE_DISCOVERED = 0x110C,  // worldserver · node_id:u32, name:string
     SMSG_MAP_PLACES = 0x110D,  // worldserver · more:u8, places:[poi_id:u32, kind:u8, zone_id:u32, name:string, x:f32, y:f32]
+    CMSG_SHIP_ROUTES = 0x110E,  // worldserver · npc_guid:u64
+    SMSG_SHIP_ROUTES = 0x110F,  // worldserver · routes:[route_id:u32, name:string, zone:string, min_level:u8, max_level:u8, departs_in_s:u32, duration_s:u32]
+    CMSG_SHIP_BOARD = 0x1110,  // worldserver · npc_guid:u64, route_id:u32
+    SMSG_SHIP_RESULT = 0x1111,  // worldserver · result:ShipResult, route_id:u32, seconds:u32
     CMSG_BATTLE_STATE_QUERY = 0x1201,  // worldserver · sin campos
     SMSG_BATTLE_STATE = 0x1202,  // worldserver · battle_id:u32, status:BattleStatus, bell_at_utc:u64, seconds_left:u32, brechas:[brecha_id:u32, region_id:u32, owner:u8, category_id:u16, in_grace:u8, can_attack:u8, can_defend:u8, own_estimate:BattleEstimate], choice_brecha_id:u32, choice_side:BattleSide, choice_mode:BattleDruidMode, choice_supplies:[item_id:u32]
     CMSG_BATTLE_CHOOSE = 0x1203,  // worldserver · brecha_id:u32, side:BattleSide, druid_mode:BattleDruidMode, supplies:[item_id:u32]
@@ -1479,6 +1497,10 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::SMSG_TAXI_RESULT: return 2;
         case Opcode::SMSG_TAXI_NODE_DISCOVERED: return 2;
         case Opcode::SMSG_MAP_PLACES: return 2;
+        case Opcode::CMSG_SHIP_ROUTES: return 2;
+        case Opcode::SMSG_SHIP_ROUTES: return 2;
+        case Opcode::CMSG_SHIP_BOARD: return 2;
+        case Opcode::SMSG_SHIP_RESULT: return 2;
         case Opcode::CMSG_BATTLE_STATE_QUERY: return 2;
         case Opcode::SMSG_BATTLE_STATE: return 2;
         case Opcode::CMSG_BATTLE_CHOOSE: return 2;
@@ -1770,6 +1792,10 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::SMSG_TAXI_RESULT: return "SMSG_TAXI_RESULT";
         case Opcode::SMSG_TAXI_NODE_DISCOVERED: return "SMSG_TAXI_NODE_DISCOVERED";
         case Opcode::SMSG_MAP_PLACES: return "SMSG_MAP_PLACES";
+        case Opcode::CMSG_SHIP_ROUTES: return "CMSG_SHIP_ROUTES";
+        case Opcode::SMSG_SHIP_ROUTES: return "SMSG_SHIP_ROUTES";
+        case Opcode::CMSG_SHIP_BOARD: return "CMSG_SHIP_BOARD";
+        case Opcode::SMSG_SHIP_RESULT: return "SMSG_SHIP_RESULT";
         case Opcode::CMSG_BATTLE_STATE_QUERY: return "CMSG_BATTLE_STATE_QUERY";
         case Opcode::SMSG_BATTLE_STATE: return "SMSG_BATTLE_STATE";
         case Opcode::CMSG_BATTLE_CHOOSE: return "CMSG_BATTLE_CHOOSE";

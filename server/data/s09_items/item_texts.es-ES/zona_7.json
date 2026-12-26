@@ -1,0 +1,13 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_7.json: no lo edites a mano.",
+  "items": {
+    "10700": {"name": "Plomo de buzo", "description": "Sirve para no subir."},
+    "10701": {"name": "Cubertería con algas", "description": "Tres tenedores, un cucharón y una S grabada en el mango."},
+    "10702": {"name": "Bulto sin nombre", "description": "Suena a cosa que no debería sonar."},
+    "10703": {"name": "Cerrojo con pinza", "description": "La pinza no viene de serie."},
+    "10704": {"name": "Lote número doce", "description": "Está envuelto. Nadie recuerda qué es, y por eso vale tanto."},
+    "10705": {"name": "Mazo de subastas", "description": "Uno de seis. Pura los rompe de la emoción."},
+    "10706": {"name": "Talonario de multas", "description": "«Por estar». «Por haber estado». «Por si acaso»."},
+    "10707": {"name": "El último recibo", "description": "Un cornado. Concepto: el mar."}
+  }
+}

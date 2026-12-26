@@ -1,0 +1,15 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_25.json: no lo edites a mano.",
+  "tables": [
+    {"loot_id": 12560, "source": "CREATURE", "comment": "El Embargador", "entries": [{"item": 4840, "chance": 35000, "min": 1, "max": 2}, {"reference": 10121, "chance": 35000, "max": 1}, {"item": 4701, "chance": 6000, "min": 1, "max": 1}, {"item": 4721, "chance": 3000, "min": 1, "max": 1}, {"item": 4731, "chance": 3000, "min": 1, "max": 1}, {"reference": 10107, "chance": 4000, "max": 1}, {"reference": 10207, "chance": 1800, "max": 1}]},
+    {"loot_id": 12561, "source": "CREATURE", "comment": "La Cláusula", "entries": [{"item": 4830, "chance": 45000, "min": 1, "max": 2}, {"reference": 10121, "chance": 40000, "max": 1}, {"reference": 10107, "chance": 4000, "max": 1}, {"reference": 10207, "chance": 1800, "max": 1}]},
+    {"loot_id": 12562, "source": "CREATURE", "comment": "Chisco Yesca", "entries": [{"item": 4840, "chance": 35000, "min": 1, "max": 2}, {"reference": 10121, "chance": 35000, "max": 1}, {"item": 4701, "chance": 6000, "min": 1, "max": 1}, {"item": 4721, "chance": 3000, "min": 1, "max": 1}, {"item": 4731, "chance": 3000, "min": 1, "max": 1}, {"reference": 10106, "chance": 4000, "max": 1}, {"reference": 10206, "chance": 1800, "max": 1}]},
+    {"loot_id": 12563, "source": "CREATURE", "comment": "El Otro Oráculo", "entries": [{"item": 417, "chance": 30000, "min": 1, "max": 1}, {"reference": 10121, "chance": 25000, "max": 1}, {"reference": 10106, "chance": 4000, "max": 1}, {"reference": 10206, "chance": 1800, "max": 1}]}
+  ],
+  "additions": [
+    {"loot_id": 2181, "entries": [{"item": 12503, "chance": 55000, "quest": 42504}, {"item": 12505, "chance": 50000, "quest": 42510}, {"item": 12512, "chance": 50000, "quest": 42518}]},
+    {"loot_id": 2180, "entries": [{"item": 12502, "chance": 55000, "quest": 42507}]},
+    {"loot_id": 2184, "entries": [{"item": 12505, "chance": 50000, "quest": 42510}, {"item": 12509, "chance": 50000, "quest": 42514}, {"item": 12512, "chance": 50000, "quest": 42518}]},
+    {"loot_id": 2183, "entries": [{"item": 12507, "chance": 55000, "quest": 42512}, {"item": 12509, "chance": 50000, "quest": 42514}]}
+  ]
+}

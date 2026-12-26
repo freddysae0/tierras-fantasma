@@ -1,9 +1,9 @@
 # Generación del mundo por semilla
 
-> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 (un continente, trozos, regiones, puntos de interés) / v0.2 (cambios de los jugadores sobre el terreno, más continentes) / v0.3 (nombres por cadenas de Markov, recursos por bioma) · **Depende de:** esqueleto del servidor, protocolo (`shared/protocol/opcodes.json`), terrenos compartidos (`shared/data/terrain.json`)
+> **Estado:** implementado (v0.1). · **Versión del juego:** v0.1 (seis continentes, trozos, regiones, puntos de interés) / v0.2 (cambios de los jugadores sobre el terreno) / v0.3 (nombres por cadenas de Markov, recursos por bioma) · **Depende de:** esqueleto del servidor, protocolo (`shared/protocol/opcodes.json`), terrenos compartidos (`shared/data/terrain.json`)
 
 ## Qué es
-El mundo no se dibuja a mano: sale de una **semilla**. El servidor genera el terreno de cada continente por **trozos de 64 × 64 casillas** cuando alguien se acerca y se los envía al cliente, que los guarda en caché. Del mismo generador salen los **biomas**, las **costas**, los **ríos**, las **regiones** (provincias de Voronoi, la unidad que usa `17-mundo-zonas-y-viaje.md`), los **objetos fijos** (árboles, rocas) y los **puntos de interés** que otros sistemas piden: zonas iniciales por raza, capitales, cementerios y Brechas. El jugador ve un continente enorme, siempre igual para la misma semilla, que se va cargando a su alrededor.
+El mundo se **reparte** a mano y se **genera** por semilla: un atlas dice qué hay en cada provincia (qué zona, qué continente o mar) y el ruido pone la costa, los bosques y los ríos. El servidor genera el terreno de cada continente por **trozos de 64 × 64 casillas** cuando alguien se acerca y se los envía al cliente, que los guarda en caché. Del mismo generador salen los **biomas**, las **costas**, los **ríos**, las **regiones** (provincias de Voronoi, la unidad que usa `17-mundo-zonas-y-viaje.md`), los **objetos fijos** (árboles, rocas) y los **puntos de interés** que otros sistemas piden: zonas iniciales por raza, capitales, cementerios y Brechas. El jugador ve un continente enorme, siempre igual para la misma semilla, que se va cargando a su alrededor.
 
 ## Cómo lo hace WoW (y sus emuladores)
 - **El mundo está hecho a mano** y viaja con el cliente (archivos ADT/WDT). El servidor no envía terreno: tiene su propia copia extraída del cliente.
@@ -19,12 +19,12 @@ El mundo no se dibuja a mano: sale de una **semilla**. El servidor genera el ter
 5. **Ruido propio, sin librerías**: *value noise* 2D con un hash entero y suma fractal (fBm). El simplex de `idea.md` queda como mejora: el *value noise* es más simple de explicar en el curso y da el mismo tipo de resultado con *domain warping*.
 6. **Capas** (`idea.md`): continente (ruido con *domain warping* menos una caída elíptica hacia el borde, para que el mapa acabe en océano), relieve, temperatura (más frío al norte y en altura) y humedad. Los **biomas** salen de una tabla en datos con rangos de esas capas; el primero que encaja gana. Los **ríos** son baratos: una franja donde otro ruido pasa por 0,5, en tierra baja, de agua somera (vadeable, para no partir el continente en islas).
 7. **Regiones de Voronoi** sobre una rejilla con semillas desplazadas (*jittered grid*): la región de una casilla es la semilla más cercana entre las 9 celdas de alrededor, así la consulta cuesta lo mismo en cualquier mundo. `region_id = fila × columnas + columna + 1`, estable para (semilla, tamaño, versión del generador).
-8. **Facciones en los extremos** (`idea.md`): el Sello empieza al oeste y el Velo al este. El nivel de una región crece con la distancia a la casa de su facción; las regiones de la franja central son **en disputa** (sin facción) y tienen una **Brecha**. Los nombres, tipos de región y el resto de reglas de zona son de `17-mundo-zonas-y-viaje.md`.
+8. **El atlas manda** (`server/data/s22_worldgen/atlas.json`, lo escribe `tools/world/atlas.py`): una rejilla de 64 × 64 letras, una por provincia de 256 casillas. Cada letra es una zona del 17, con su continente, su clima y su entrada. Los niveles de la zona se reparten desde la entrada hacia el fondo. Entre dos zonas que se tocan pero cuyas franjas no se encuentran (más de 2 niveles entre el final de una y el principio de la otra) corre un **río profundo**: se pasa por la zona de en medio, nunca de golpe. Las zonas en disputa tienen dos **Brechas** cada una. En un mundo de otro tamaño que el del atlas no hay dibujo: el Sello empieza al oeste, el Velo al este, el nivel crece con la distancia y la franja central queda en disputa.
 9. **Puntos de interés generados** al arrancar (son pocos y baratos de calcular): por raza, una **zona inicial** y una **capital** en las regiones de tierra más cercanas a la casa de su facción; un **cementerio** por región de tierra; una **Brecha** por región en disputa. Se marcan en el terreno (empedrado en las capitales, suelo de Brecha, tierra en los cementerios) sin cambiar nunca si una casilla se puede andar, y alrededor no se ponen objetos.
 10. **Objetos fijos** con catálogo propio en datos compartidos (`shared/data/world_objects.json`): el cliente necesita los mismos ids. Como mucho un objeto por bloque de 4 × 4 casillas, lo que da 256 por trozo y cabe en el `array` del protocolo (contador u8, máximo 255).
 11. **Versión del trozo** = un hash de (semilla, versión del generador, lugares y sus plantas). Cambia si cambia cualquiera, y el cliente vuelve a pedir el trozo: si no, vería una calle donde ahora hay un muro. El cliente la compara **por igualdad**, nunca por orden. En la v0.2 se le suma el número de cambios de los jugadores en el trozo.
-12. **Un continente en la v0.1** (`map_id` 0, San Borondón), de `Worldgen.MapChunks` × `Worldgen.MapChunks` trozos (64 × 64 = 4096 × 4096 casillas por defecto). Fuera del mapa no hay trozos y nada se puede andar.
-13. **Fuera de la v0.1:** cambios de los jugadores en el terreno (v0.2), varios continentes (v0.2), nombres de Markov y recursos por bioma (v0.3), árboles y rocas que bloquean el paso (v0.2, el catálogo ya trae `blocks`).
+12. **Seis continentes en un solo mapa** (`map_id` 0), con mar entre ellos: 256 × 256 trozos, 16384 × 16384 casillas (16 veces el primer mundo). Un mapa por continente obligaba a partir todo lo que ya sabía vivir en el 0 sin ganar nada. Fuera del mapa no hay trozos y nada se puede andar.
+13. **Fuera de la v0.1:** cambios de los jugadores en el terreno (v0.2), nombres de Markov y recursos por bioma (v0.3), árboles y rocas que bloquean el paso (v0.2, el catálogo ya trae `blocks`).
 14. **Los lugares se diseñan a mano** y se estampan sobre lo generado (ver «Lugares»). Como en WoW, una ciudad es una ciudad y no ruido.
 
 ## Requisitos
@@ -33,7 +33,7 @@ R1. Misma semilla, mismo tamaño y misma versión del generador producen exactam
 R2. Semillas distintas producen mundos distintos.
 R3. Las esquinas del borde compartido por dos trozos vecinos son iguales en los dos.
 R4. Todos los ids de `corners` existen en `shared/data/terrain.json`; los objetos usan ids de `shared/data/world_objects.json`.
-R5. Los bordes del mapa son agua profunda (el continente es una isla).
+R5. Los bordes del mapa son agua profunda (los continentes son islas).
 R6. Generar un trozo cuesta pocos milisegundos (medido en un test y en la métrica `worldgen.chunk_generate_us`).
 
 **Terreno (contrato `ITerrain`)**
@@ -65,16 +65,18 @@ No hay tablas en la v0.1: todo sale de la semilla. En la v0.2, los cambios de lo
 | `shared/data/world_objects.json` | Objetos fijos (id, code, blocks, color). Nuevo: lo necesita también el cliente. |
 | `shared/data/characters.json` | Razas y su facción (de 02), para las zonas iniciales. |
 | `server/data/s22_worldgen/worldgen.json` | Versión del generador, escalas del ruido, umbrales, biomas con su suelo y sus objetos, ríos, regiones, casas de las facciones y marcas de los puntos de interés. |
-| `server/data/s22_worldgen/places.json` | Los lugares del continente: clave, nombre, tipo, facción, planta y casilla. Lo escribe `tools/world/places.py`. |
+| `server/data/s22_worldgen/atlas.json` | Qué zona es cada provincia, y el clima y la entrada de cada zona. Lo escribe `tools/world/atlas.py` (`--check` lo revisa). |
+| `server/data/s22_worldgen/roads.json` | Los caminos entre lugares, con sus puentes. Lo escribe `tools/world/places.py`. |
+| `server/data/s22_worldgen/places.json` | Los lugares del mundo: clave, nombre, tipo, facción, planta y casilla. Lo escribe `tools/world/places.py`. |
 | `server/data/s22_worldgen/structures/*.json` | Las plantas (formato en su `README.md`). |
-| `server/data/s17_zones/zones.json` | Qué regiones forman cada zona y su rango de nivel (de 17). |
+| `server/data/s17_zones/zones.json` | El nombre, el dueño y el rango de nivel de cada zona (de 17). |
 
 Configuración (`server/config/worldserver.d/s22_worldgen.conf.dist`):
 
 | Clave | Por defecto | Qué es |
 |---|---|---|
 | `Worldgen.Seed` | 1347 | Semilla del mundo (u64) |
-| `Worldgen.MapChunks` | 64 | Lado del continente en trozos |
+| `Worldgen.MapChunks` | 256 | Lado del mundo en trozos (el del atlas; con otro no hay lugares ni zonas dibujadas) |
 | `Worldgen.ChunkRadius` | 1 | Radio de trozos alrededor del jugador (1 = 3 × 3) |
 | `Worldgen.UnloadDelaySeconds` | 60 | Histéresis de la caché |
 | `Worldgen.SharedDataDir` | `TF_SHARED_DATA_DIR` (compilación) | Carpeta con `terrain.json`, `world_objects.json` y `characters.json` |
@@ -104,7 +106,7 @@ Además de `at`, `is_walkable` y `seed`:
 | `mark(key, name)` | La posición de una marca de su planta (`bank`, `guard_1`…) | 08, 13, 17 |
 | `place_at(map, x, y, margin)` | El lugar en cuya planta cae la posición, si cae en alguna | 08, 13, 16, 17 |
 
-`RegionInfo.zone_id` dice a qué zona del 17 pertenece cada región (0 si no hay reparto).
+`RegionInfo.zone_id` dice a qué zona del 17 pertenece cada región (0 si no hay reparto) y `continent_id`, a qué continente.
 
 Los métodos nuevos tienen cuerpo por defecto (vacío) para que los falsos de `ITerrain` de otros tests sigan compilando.
 
@@ -116,25 +118,27 @@ Ciudades, pueblos, aldeas, campamentos, entradas de mazmorra y sitios de la hist
 | `start_<raza>` | Poblado inicial, una planta propia por raza con el tema de su prólogo (`docs/lore/historia.md`) | `plaza` (donde aparece quien juega, sin objetos a menos de 3 casillas), `inn`, `flight`, `class_1`, `vendor_1..2`, `guard_1..2`, `quest_1..5`, `gate_1..2`, `graveyard` |
 | `city_<raza>` | Capital, una planta propia por raza | `plaza`, `inn`, `bank`, `flight`, `graveyard`, `forge`, `anvil`, `alembic`, `vendor_1..4`, `guard_1..6`, `class_1..10`, `prof_1..6`, `quest_1..6`, `gate_1..` |
 | `town_<zona>` | Pueblo con posada y posta | `plaza`, `inn`, `flight`, `vendor_1..2`, `guard_1..2`, `quest_1..4` |
-| `hamlet_<zona>` | Aldea | `plaza`, `vendor_1`, `guard_1..2`, `quest_1..3` |
+| `port_<nombre>` | Puerto neutral con sus barcos (17) | `plaza`, `inn`, `flight`, `captain_1`, `pier_1` |
+| `hamlet_<zona>`, `outpost_<zona>` | Aldea y puesto avanzado | `plaza`, `vendor_1`, `guard_1..2`, `quest_1..3` |
 | `camp_<zona>_seal`, `camp_<zona>_veil` | Campamento de una facción en una zona en disputa | Las de la aldea |
 | `dungeon_<n>_seal`, `dungeon_<n>_veil` | Entrada de una mazmorra | `entrance` |
-| `poi_<zona>_<nombre>` | Sitio de la historia, de 3 a 5 por zona | `center`, `quest_1`, `spawn_1..4` |
+| `poi_<zona>_<nombre>` | Sitio de la historia, de 3 a 7 por zona | `center`, `quest_1`, `spawn_1..4` |
 
 - **El suelo manda.** La planta se aplica en `WorldGenerator::sample_corner`, la función de la que salen los trozos y también `is_walkable` cuando el trozo no está en caché. Así un muro es un muro en los dos casos.
-- **Coste.** Un índice por trozo guarda qué plantas lo tocan: una esquina mira como mucho esas, no las 162.
+- **Coste.** Un índice por trozo guarda qué plantas lo tocan: una esquina mira como mucho esas, no las más de 300.
 - **Objetos.** Los de la planta entran en el trozo donde cae su base, los primeros; la naturaleza no crece dentro de una planta. Siguen siendo 255 como mucho; los generadores de `tools/world/` no pasan de 200 por trozo.
 - **`poi_id`.** Los lugares nuevos van detrás de los puntos generados, porque los `poi_id` se guardan con los personajes. Por eso, en `places.json`, lo nuevo se añade **al final**.
-- **Otra semilla.** Las coordenadas valen para la semilla 1347 y 64 × 64 trozos. En otro mundo solo se colocan las 8 capitales, cada una en el mejor sitio de su región; los puntos de inicio se quedan sin poblado, y las regiones conservan su nivel por distancia.
+- **Otra semilla.** Las coordenadas valen para la semilla 1347 y 256 × 256 trozos. En otro mundo solo se colocan las 8 capitales, cada una en el mejor sitio de su región; los puntos de inicio se quedan sin poblado, y las regiones conservan su nivel por distancia.
 - **Inicios y cementerios.** El generador decide dónde empieza cada raza y la `plaza` de su poblado cae ahí: ese punto no se elige ni se mueve. El cementerio de la región de una capital o de un inicio es la marca `graveyard` de su planta.
 - **Región propia.** Algunas provincias son casi todo mar. Su capital se levanta en la tierra más cercana y lleva `region` en los datos para seguir siendo de su provincia.
 - **Lo que no cuadra no arranca.** Dos plantas que se pisan, una marca que falta o un código de terreno que no existe son un error al arrancar, con el nombre del lugar.
 
 **Cambiar o añadir un lugar**
 1. Las ciudades se dibujan en `tools/world/cities.py`, los poblados iniciales en `tools/world/starts.py` y el resto en `tools/world/small.py`. Los nombres y las zonas están en `tools/world/places.py`.
-2. `tf_worldmap --natural 1 --step 1 --ppm land.ppm > land.json` vuelca la tierra sin lugares y `py tools/world/places.py land.json land.ppm` elige los sitios y escribe los datos. Recolocar lugares cambia los que ya existen: con jugadores dentro, mejor añadir a mano al final.
+2. `tf_worldmap --natural 1 --terrain land.bin > land.json` vuelca la tierra sin lugares. `py tools/world/places.py land.json land.bin` elige los sitios, traza los caminos y escribe los datos; después, `py tools/world/lanes.py land.json land.bin` busca el paso de los barcos. Si cambia la tierra pero no los lugares, `places.py --roads land.json land.bin` vuelve a trazar solo los caminos. Recolocar lugares cambia los que ya existen y sus `poi_id`: con jugadores dentro hace falta una migración como `90_001_new_world.sql`.
+   Para la carta del mundo del cliente: `tf_worldmap --terrain painted.bin > painted.json` y `py tools/world/chart.py painted.json painted.bin`.
 3. Si solo cambia el dibujo, `py tools/world/places.py --plans` reescribe las plantas sin mover nada. `py tools/world/places.py --show town_20 town_20.json` vuelca la planta de un lugar con su estilo ya puesto, para pintarla con `tools/art/paint_blueprint.py`.
-4. `tf_worldmap --check 1` recorre el continente a pie desde un punto de inicio de cada facción y falla si no llega a alguna marca.
+4. `tf_worldmap --check 1` recorre cada continente a pie desde sus puertos e inicios y falla si no llega a alguna marca.
 
 ## Reglas de autoridad y anti-trampas
 - El cliente nunca manda terreno ni dice qué se puede andar: el movimiento (21) consulta `ITerrain`.
@@ -154,12 +158,12 @@ Ciudades, pueblos, aldeas, campamentos, entradas de mazmorra y sitios de la hist
 - Ids válidos, bordes del mapa de agua profunda, objetos ≤ 255 por trozo y sobre casillas andables.
 - `is_walkable` con esquinas de agua profunda (no) y de tierra (sí); igual con el trozo en caché que sin él; fuera del mapa (no).
 - Regiones: misma región para la misma casilla, `region_id` distinto de 0 en el mapa.
-- Puntos de interés: 8 zonas iniciales y 8 capitales andables en el lado de su facción, un cementerio por región de tierra, Brechas solo en regiones en disputa.
+- Puntos de interés: 8 zonas iniciales y 8 capitales andables en el lado de su facción, un cementerio por región de tierra, dos Brechas por zona en disputa.
+- Atlas: ninguna tierra sin zona, zonas con sitio, sin saltos de nivel entre provincias vecinas, tierra para cada facción en todos los niveles, continentes unidos por barco y las batallas del 18 donde hay una Brecha.
 - Flujo con `FakeClient`: entrada al mundo → 9 trozos; petición en el radio → datos con 4225 esquinas; fuera del radio o de otro mapa → nada; moverse dentro del trozo → nada; cambiar de trozo → nueva lista; petición repetida → nada; paquete mal formado → nada.
 - Caché: el trozo se descarga tras el retardo si no queda nadie cerca y no antes.
 - Rendimiento: media de generación por trozo medida en un test (unos 7,5 ms en la compilación Debug de los tests; varias veces menos en Release).
-- Lugares: existen todos los de la tabla con sus marcas; de la plaza se llega a pie a cada marca y al campo; los `poi_id` antiguos no cambian; un muro lo es con y sin el trozo en caché; la versión cambia si cambia una planta; dos lugares que se pisan no cargan.
+- Lugares: existen todos los de la tabla con sus marcas; de la plaza se llega a pie a cada marca y al campo; los `poi_id` empiezan siempre por inicios y capitales; un muro lo es con y sin el trozo en caché; la versión cambia si cambia una planta; dos lugares que se pisan no cargan.
 
 ## Preguntas abiertas
-- Tamaño definitivo del continente de la v0.1 (por defecto 4096 × 4096 casillas) y semilla del reino de la comunidad.
-- Nombres de los continentes en orden de aparición (San Borondón primero, según `idea.md`).
+- Semilla del reino de la comunidad.

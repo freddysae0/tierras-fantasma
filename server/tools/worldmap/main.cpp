@@ -1,13 +1,14 @@
 // Dumps the generated continent, to design content on it (cities, zones,
-// dungeons) without walking 4096 tiles: regions and points of interest as JSON
+// dungeons) without walking 16384 tiles: regions and points of interest as JSON
 // and, optionally, a map as a PPM image (one pixel per `step` tiles).
 //
-//   tf_worldmap [--seed 1347] [--chunks 64] [--ppm map.ppm] [--step 4] [--natural 1] [--check 1]
+//   tf_worldmap [--seed 1347] [--chunks 256] [--ppm map.ppm] [--step 4] [--natural 1] [--terrain land.bin] [--check 1]
 //
+// --terrain writes the id of the terrain of every tile, a byte each, row by row.
 // --natural 1 leaves the designed places out: the bare land that
-// tools/world/places.py needs to choose where they go. --check 1 walks the
-// whole continent from the first start location of each faction and fails if a
-// place, or a mark of it, cannot be reached on foot.
+// tools/world/places.py needs to choose where they go. --check 1 walks
+// every continent from its port and fails if a place, or a mark of it, cannot be
+// reached on foot.
 #include "game/systems/s22_worldgen/generator.hpp"
 #include "game/systems/s22_worldgen/places.hpp"
 
@@ -16,6 +17,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -40,13 +42,24 @@ int unreachable(const wg::WorldGenerator& world) {
         return corner[row] && corner[row + 1] && corner[next] && corner[next + 1];
     };
     int bad = 0;
-    for (const auto faction : {tf::Faction::seal, tf::Faction::veil}) {
-        std::vector<char> seen(static_cast<std::size_t>(side) * static_cast<std::size_t>(side));
+    // One walk per continent, from its first port or start: the ships do the rest.
+    std::vector<char> seen(static_cast<std::size_t>(side) * static_cast<std::size_t>(side));
+    std::set<int> continents;
+    for (const auto& region : world.regions()) {
+        if (region.land) continents.insert(region.continent_id);
+    }
+    for (const int continent : continents) {
         std::vector<std::pair<int, int>> open;
         for (const auto& poi : world.points_of_interest()) {
-            if (poi.kind != tf::PoiKind::start_location || poi.faction != faction || !open.empty()) continue;
-            open.emplace_back(static_cast<int>(poi.x), static_cast<int>(poi.y));
+            if (poi.continent_id != continent || poi.kind != (continent == 0 ? tf::PoiKind::start_location : tf::PoiKind::port)) continue;
+            const auto at_quay = world.mark(poi.key, "plaza");
+            open.emplace_back(static_cast<int>(at_quay ? at_quay->x : poi.x), static_cast<int>(at_quay ? at_quay->y : poi.y));
             seen[at(open[0].first, open[0].second)] = 1;
+            break;
+        }
+        if (open.empty()) {
+            std::cerr << "continent " << continent << " has no port\n";
+            ++bad;
         }
         while (!open.empty()) {
             const auto [x, y] = open.back();
@@ -57,20 +70,19 @@ int unreachable(const wg::WorldGenerator& world) {
                 open.emplace_back(nx, ny);
             }
         }
-        const auto check = [&](const std::string& what, float x, float y) {
-            if (seen[at(static_cast<int>(x), static_cast<int>(y))]) return;
-            std::cerr << "cannot walk to " << what << " (" << x << ", " << y << ") from the start of faction "
-                      << static_cast<int>(faction) << "\n";
-            ++bad;
-        };
-        for (const auto& poi : world.points_of_interest()) {
-            // The origin of a plan can be anything (a fountain); its marks cannot.
-            const auto marks = world.marks_of(poi.key);
-            if (marks.empty()) check("point " + std::to_string(poi.poi_id) + " " + poi.key, poi.x, poi.y);
-            for (const auto& name : marks) {
-                const auto mark = world.mark(poi.key, name);
-                check(poi.key + "/" + name, mark->x, mark->y);
-            }
+    }
+    const auto check = [&](const std::string& what, float x, float y) {
+        if (seen[at(static_cast<int>(x), static_cast<int>(y))]) return;
+        std::cerr << "cannot walk to " << what << " (" << x << ", " << y << ") from the port of its continent\n";
+        ++bad;
+    };
+    for (const auto& poi : world.points_of_interest()) {
+        // The origin of a plan can be anything (a fountain); its marks cannot.
+        const auto marks = world.marks_of(poi.key);
+        if (marks.empty()) check("point " + std::to_string(poi.poi_id) + " " + poi.key, poi.x, poi.y);
+        for (const auto& name : marks) {
+            const auto mark = world.mark(poi.key, name);
+            check(poi.key + "/" + name, mark->x, mark->y);
         }
     }
     return bad;
@@ -80,9 +92,9 @@ int unreachable(const wg::WorldGenerator& world) {
 
 int main(int argc, char** argv) {
     std::uint64_t seed = 1347;
-    int chunks = 64;
+    int chunks = 256;
     int step = 4;
-    std::string ppm;
+    std::string ppm, terrain_file;
     bool natural = false, check = false;
     for (int i = 1; i + 1 < argc; i += 2) {
         const std::string key = argv[i];
@@ -90,6 +102,7 @@ int main(int argc, char** argv) {
         if (key == "--seed") seed = std::strtoull(value.c_str(), nullptr, 10);
         else if (key == "--chunks") chunks = std::atoi(value.c_str());
         else if (key == "--ppm") ppm = value;
+        else if (key == "--terrain") terrain_file = value;
         else if (key == "--step") step = std::max(1, std::atoi(value.c_str()));
         else if (key == "--natural") natural = value == "1";
         else if (key == "--check") check = value == "1";
@@ -127,13 +140,22 @@ int main(int argc, char** argv) {
             if (b.id == biome) biome_code = b.code;
         }
         out["regions"].push_back({{"id", r.region_id}, {"x", r.center_x}, {"y", r.center_y}, {"level", r.level},
-                                  {"faction", static_cast<int>(r.faction)}, {"zone", r.zone_id}, {"biome", biome_code}});
+                                  {"faction", static_cast<int>(r.faction)}, {"zone", r.zone_id}, {"continent", r.continent_id}, {"biome", biome_code}});
     }
     for (const auto& p : generator.points_of_interest()) {
         out["pois"].push_back({{"id", p.poi_id}, {"kind", static_cast<int>(p.kind)}, {"x", p.x}, {"y", p.y},
-                               {"region", p.region_id}, {"faction", static_cast<int>(p.faction)}, {"race", p.race_id}, {"key", p.key}, {"name", p.name}});
+                               {"region", p.region_id}, {"continent", p.continent_id}, {"faction", static_cast<int>(p.faction)}, {"race", p.race_id}, {"key", p.key}, {"name", p.name}});
     }
     std::cout << out.dump(1) << "\n";
+
+    if (!terrain_file.empty()) {
+        std::ofstream file(terrain_file, std::ios::binary);
+        std::vector<char> row(static_cast<std::size_t>(generator.map_tiles()));
+        for (int y = 0; y < generator.map_tiles(); ++y) {
+            for (int x = 0; x < generator.map_tiles(); ++x) row[static_cast<std::size_t>(x)] = static_cast<char>(generator.sample_corner(x, y).terrain);
+            file.write(row.data(), static_cast<std::streamsize>(row.size()));
+        }
+    }
 
     if (!ppm.empty()) {
         std::array<std::array<unsigned char, 3>, 256> colors{};

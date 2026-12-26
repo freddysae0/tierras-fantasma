@@ -21,6 +21,9 @@
   botin de todas las formas (client/dev/loot_player.gd). Dura unos 6 minutos. Al
   final cuenta los objetos en la base de datos: ni perdidos ni repetidos.
 
+  -Viaje crea un personaje, lo deja en un muelle y toma el primer barco: habla
+  con el capitan, embarca, cruza el mar y desembarca. Unos 3 minutos.
+
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File tools/jugar.ps1
   powershell -ExecutionPolicy Bypass -File tools/jugar.ps1 -Minutos 3
@@ -38,6 +41,7 @@ param(
   [double]$Minutos = 10,
   [string]$Personaje = 'Aldara:1:1',   # Nombre:raza:clase
   [switch]$Zonas,                      # mirada corta a las 8 zonas iniciales
+  [switch]$Viaje,                      # un viaje en barco a otro continente
   [switch]$Multijugador,               # tres clientes a la vez
   [switch]$Botin,                      # tres clientes en grupo que se reparten el botin
   [switch]$Social,                     # dos clientes: hermandad, fama y privacidad
@@ -49,7 +53,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if (@($Zonas, $Multijugador, $Social, $Botin | Where-Object { $_ }).Count -gt 1) { throw 'Elige -Zonas, -Multijugador, -Social o -Botin.' }
+if (@($Zonas, $Viaje, $Multijugador, $Social, $Botin | Where-Object { $_ }).Count -gt 1) { throw 'Elige -Zonas, -Viaje, -Multijugador, -Social o -Botin.' }
 if ($Botin) { $Multijugador = $true }
 if ($AtaquePorProtocolo -and -not $Multijugador) { throw '-AtaquePorProtocolo solo sirve con -Multijugador.' }
 $Root = Split-Path -Parent $PSScriptRoot
@@ -180,13 +184,20 @@ try {
       $class = ($data.race_class_allowed | Where-Object { $_.race_id -eq $race.race_id } | Select-Object -First 1).class_id
       $runs += , @("zona-$($race.race_id)", "$($names[$race.race_id - 1]):$($race.race_id):$class", 'zone', 45)
     }
+  } elseif ($Viaje) {
+    $runs += , @('antes', $Personaje, 'zone', 5)
+    $runs += , @('viaje', $Personaje, 'voyage', 240)
   } else {
     $runs += , @('', $Personaje, 'full', [int]($Minutos * 60))
   }
 
   $i = 0
   foreach ($run in $runs) {
-    $i++
+    if ($run[2] -eq 'voyage') {
+      Start-Sleep -Seconds 30  # el personaje sigue 20 s en el mundo y entonces se guarda
+      & $python (Join-Path $PSScriptRoot 'al_muelle.py') (Join-Path $Root 'server\data\s17_zones\ships.json') (Join-Path $Server 'characters.db')
+      if ($LASTEXITCODE -ne 0) { throw 'No se ha podido llevar el personaje al muelle.' }
+    } else { $i++ }
     $out = if ($run[0]) { Join-Path $Salida $run[0] } else { $Salida }
     New-Item -ItemType Directory -Force $out | Out-Null
     $gameArgs = $common + @('--', "--auth=http://127.0.0.1:$AuthPort", '--mute', "--play=$($run[3])", "--play-out=$out",

@@ -25,6 +25,7 @@ namespace tf::characters {
 
 namespace {
 
+constexpr std::uint8_t kLastStarterLevel = 10;  // R32b: up to here you go back to the settlement of your race
 constexpr int kSearchRadius = 16;  // tiles around an unwalkable saved position (R32)
 
 std::uint64_t first_save_offset(ObjectGuid guid, std::uint64_t interval_ms) {
@@ -218,6 +219,12 @@ void Characters::fail_login(Session& session, CharLoginFailure reason) {
 bool Characters::fix_position(Player& player) {
     ITerrain* terrain = world_.services().get<ITerrain>();
     auto& p = player.position;
+    // The world was made again (90_001_new_world.sql): its old coordinates mean nothing.
+    if (auto* info = player.get<CharacterInfo>(); info && (info->at_login & kAtLoginNewWorld) != 0) {
+        info->at_login &= ~kAtLoginNewWorld;
+        send_home(player, terrain);
+        return true;
+    }
     // Saved inside a dungeon copy (25) that is no longer there, or no longer
     // theirs: out to its entrance. Never to a map that does not exist.
     bool left_dungeon = false;
@@ -255,8 +262,27 @@ bool Characters::fix_position(Player& player) {
             return true;
         }
     }
-    if (const StartPosition* start = data_.start(player.race_id)) p = start->position;
+    send_home(player, terrain);
     return true;
+}
+
+// The square of the capital of its race or, for the youngest, where the race begins.
+void Characters::send_home(Player& player, const ITerrain* terrain) {
+    std::optional<PointOfInterest> home;
+    if (terrain) {
+        home = terrain->start_location(player.race_id);
+        if (player.level > kLastStarterLevel) {
+            for (const auto& city : terrain->points_of_interest(0, PoiKind::capital)) {
+                if (city.race_id == player.race_id) home = city;
+            }
+        }
+    }
+    if (home) {
+        const auto plaza = terrain->mark(home->key, "plaza");
+        player.position = plaza.value_or(Position{home->map_id, home->x, home->y, Facing::south});
+    } else if (const StartPosition* start = data_.start(player.race_id)) {
+        player.position = start->position;
+    }
 }
 
 // ------------------------------------------------- CMSG_LOGOUT_REQUEST ---

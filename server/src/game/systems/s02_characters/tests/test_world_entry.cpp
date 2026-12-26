@@ -9,6 +9,9 @@
 #include "game/world.hpp"
 
 #include <cmath>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 
 using namespace tf;
 using namespace tf::test::s02;
@@ -170,6 +173,52 @@ TF_TEST(s02_login_moves_off_unwalkable_position) {
     Player* player = tw.world().find_player(ObjectGuid{reply.guid});
     TF_CHECK(player != nullptr);
     if (player) TF_CHECK_EQ(player->position.x, 40.5f);  // nearest walkable, 3 tiles east
+}
+
+// R32b: the world was made again. The young wake up where their race begins and
+// the rest in their capital, once; what they own is still theirs.
+TF_TEST(s02_new_world_brings_everyone_home_once) {
+    test::TestWorld tw({"s02_characters", "s22_worldgen"}, kConfig);
+    const auto& terrain = *tw.world().services().get<ITerrain>();
+    auto client = authenticated(tw);
+    const auto young = create(tw, client, "Aldara", 1);
+    const auto old = create(tw, client, "Brunilda", 2);
+    auto& db = tw.characters_db();
+    db.exec("UPDATE characters SET position_x = 584.5, position_y = 2088.5");
+    db.exec("INSERT OR REPLACE INTO character_money (character_guid, money) VALUES (" + counter_of(old.guid) + ", 77)");
+    db.exec("UPDATE characters SET level = 30 WHERE guid = " + counter_of(old.guid));
+    db.exec("INSERT INTO character_homebind (guid, bound, position_x) VALUES (" + counter_of(old.guid) + ", 1, 9)");
+    db.exec("INSERT INTO character_place (guid, poi_id, discovered_at) VALUES (" + counter_of(old.guid) + ", 3, 1)");
+    db.exec("INSERT INTO character_death (guid, death_state, corpse_x) VALUES (" + counter_of(old.guid) + ", 2, 9)");
+
+    std::ifstream file(std::filesystem::path(TF_SQL_DIR) / "characters" / "90_001_new_world.sql");
+    db.exec(std::string(std::istreambuf_iterator<char>(file), {}));
+    TF_CHECK_EQ(db_int(tw, "SELECT COUNT(*) FROM character_homebind"), 0);
+    TF_CHECK_EQ(db_int(tw, "SELECT COUNT(*) FROM character_place"), 0);
+    TF_CHECK_EQ(db_int(tw, "SELECT death_state FROM character_death"), 0);
+    TF_CHECK_EQ(db_int(tw, "SELECT MAX(money) FROM character_money"), 77);
+
+    auto lands_on = [&](std::uint64_t guid, const char* place) {
+        login(tw, client, guid);
+        const Player* player = tw.world().find_player(ObjectGuid{guid});
+        const auto plaza = terrain.mark(place, "plaza");
+        TF_CHECK(player && plaza);
+        if (!player || !plaza) return;
+        TF_CHECK(player->position.x == plaza->x && player->position.y == plaza->y);
+        TF_CHECK(terrain.is_walkable(0, player->position.x, player->position.y));
+    };
+    lands_on(young.guid, "start_human");
+    // Next time it stays where it was left.
+    tw.world().find_player(ObjectGuid{young.guid})->position.x += 1.0f;
+    const float x = tw.world().find_player(ObjectGuid{young.guid})->position.x;
+    client.send(Opcode::CMSG_LOGOUT_REQUEST);
+    tw.advance(std::chrono::seconds(21));
+    lands_on(old.guid, "city_dwarf");
+    client.send(Opcode::CMSG_LOGOUT_REQUEST);
+    tw.advance(std::chrono::seconds(21));
+    login(tw, client, young.guid);
+    const Player* again = tw.world().find_player(ObjectGuid{young.guid});
+    TF_CHECK(again && again->position.x == x);
 }
 
 TF_TEST(s02_logout_timed_returns_to_character_screen) {

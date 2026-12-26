@@ -42,9 +42,11 @@ var _world: Transport
 var _route: Array[Vector2] = []
 var _ready_logged := false
 var _autowalk_left := 0.0
-## Travelling by post house (between TAXI_OK and the arrival teleport) or
+## Travelling by post house or ship (until the arrival teleport) or
 ## frozen by a GM: no movement inputs at all.
 var _travelling := false
+## Farther than this (tiles), a teleport needs the loading screen.
+const FAR_AWAY := 200.0
 var _frozen := false
 var _was_corpse := false
 
@@ -134,6 +136,7 @@ func _ready() -> void:
 			hud.errors.show_message("WORLD_TAXI_TRAVELLING", "gold")
 		else:
 			hud.errors.show_message(Opcodes.TaxiResult.find_key(f["result"])))
+	_dispatcher.register(Opcodes.SMSG_SHIP_RESULT, _on_ship)
 	_dispatcher.register(Opcodes.SMSG_FROZEN_STATE, func(f: Dictionary) -> void:
 		_frozen = f["frozen"] == 1
 		hud.errors.show_message("WORLD_FROZEN" if _frozen else "WORLD_UNFROZEN", "gold"))
@@ -255,7 +258,7 @@ func _on_object_destroyed(guid: int) -> void:
 ## character, forget the inputs it will never acknowledge and start the
 ## prediction again from there.
 func _on_teleport(f: Dictionary) -> void:
-	_travelling = false
+	_travelling = f["cause"] == Opcodes.TeleportCause.TELEPORT_SHIP_CROSSING  # still on board
 	_route.clear()
 	if player == null:
 		return
@@ -263,9 +266,23 @@ func _on_teleport(f: Dictionary) -> void:
 		view.keep_only(f["map_id"], [])  # another map: its chunks will be announced
 		systems.changed_map()
 		hud.loading.begin(systems.dungeon.state.get("name", ""))
+	elif player.position.distance_to(Vector2(f["x"], f["y"])) > FAR_AWAY:
+		hud.loading.begin("")  # the other side of the sea: nothing of it is here yet
 	player.teleport(Vector2(f["x"], f["y"]), f["facing"])
 	player_view.set_local_position(player.position, player.facing)
 	Log.info("world.teleported", {"cause": Opcodes.TeleportCause.find_key(f["cause"]), "map_id": f["map_id"]})
+
+
+## What became of our passage (17).
+func _on_ship(f: Dictionary) -> void:
+	var text := tr(Opcodes.ShipResult.find_key(f["result"])).format({"s": f["seconds"]})
+	match f["result"]:
+		Opcodes.ShipResult.SHIP_PASSAGE: hud.errors.show_message(text, "gold")
+		Opcodes.ShipResult.SHIP_DEPARTED:
+			_travelling = true
+			_route.clear()
+			hud.errors.show_message(text, "gold")
+		_: hud.errors.show_message(text)
 
 
 ## To the graveyard as a ghost, or to another map.
@@ -426,6 +443,7 @@ func _on_gossip_option(npc_guid: int, action: int) -> void:
 				hud.extras.profession_trainer_window.show_trainer(npc_guid, view.views[npc_guid].fields["template_id"])
 		Opcodes.GossipAction.GOSSIP_ACTION_BIND_HOME: support.bind_at(npc_guid)
 		Opcodes.GossipAction.GOSSIP_ACTION_OPEN_FLIGHT_MASTER: support.ask_taxi(npc_guid)
+		Opcodes.GossipAction.GOSSIP_ACTION_OPEN_SHIPS: support.ask_ships(npc_guid)
 		Opcodes.GossipAction.GOSSIP_ACTION_SPIRIT_HEAL: death.spirit_healer(npc_guid)
 		Opcodes.GossipAction.GOSSIP_ACTION_QUEST_LIST: quests.hello(npc_guid)
 

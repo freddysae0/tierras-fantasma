@@ -256,11 +256,11 @@ def check_id_ranges(c):
             yield from json.loads(file.read_text(encoding="utf-8")).get(key, [])
 
     for r in rows("s08_creatures/creature_templates", "templates"):
-        if not 2000 <= r["entry"] <= 6999:
-            out.append(f"criatura {r['entry']}: fuera de 2000-6999")
+        if not (2000 <= r["entry"] <= 6999 or 10100 <= r["entry"] < 15000):
+            out.append(f"criatura {r['entry']}: fuera de 2000-6999 y de 10100-14999 (relatos)")
     for r in rows("s09_items/items", "items"):
-        if not 2000 <= r["entry"] <= 7999:
-            out.append(f"objeto {r['entry']}: fuera de 2000-7999")
+        if not (2000 <= r["entry"] <= 7999 or 10100 <= r["entry"] < 15000):
+            out.append(f"objeto {r['entry']}: fuera de 2000-7999 y de 10100-14999 (relatos)")
     for s in c.spell_rows:
         i, class_id = s["spell_id"], s.get("class_id", 0)
         if class_id and i // 1000 != class_id:
@@ -272,7 +272,7 @@ def check_id_ranges(c):
         if zone and 2000 <= s["entry"] <= 2999 and not base_entry(zone) <= s["entry"] < base_entry(zone) + 20:
             out.append(f"aparición de {s['entry']}: no es del rango de la zona {s['zone']}")
     for q in c.quests:
-        if q["id"] >= 10000 and not (10100 <= q["id"] < 10900 or 11100 <= q["id"] < 11900 or 20000 <= q["id"] < 25000 or 30100 <= q["id"] < 30900):
+        if q["id"] >= 10000 and not (10100 <= q["id"] < 10900 or 11100 <= q["id"] < 11900 or 20000 <= q["id"] < 25000 or 30100 <= q["id"] < 30900 or 40100 <= q["id"] < 45000):
             out.append(f"misión {q['id']}: fuera de los rangos del contrato")
     return out
 
@@ -720,8 +720,18 @@ def quest_gaps(c):
             if have < need:
                 numbers = f"{have:,.0f} de los {need:,.0f}".replace(",", ".")
                 out.append(f"{name}, niveles {low}-{high}: las misiones y sus muertes dan {numbers} de experiencia que hacen falta")
-    given = {zone for zone in ZONES if any(20000 + 100 * zone <= q["id"] < 20100 + 100 * zone for q in c.quests)}
+    given = {zone for zone in ZONES if any(q["id"] // 100 in (200 + zone, 400 + zone) for q in c.quests)}
     out += [f"zona {i} ({z['name']}): sin misiones" for i, z in ZONES.items() if i not in given]
+    # A zone has to last: enough quests for whoever is of its side.
+    for zones, first, least in ((ZONES, 200, 40), (START_ZONES, 100, 25)):
+        for i, z in zones.items():
+            for side in SIDES:
+                if z["side"] not in (side, "DISPUTED"):
+                    continue
+                many = sum(q["id"] // 100 in (first + i, 400 + i) and q.get("faction_side", "none").upper() in (side, "NONE", "BOTH", "ANY") for q in c.quests)
+                wanted = 20 if z["side"] == "DISPUTED" else least
+                if many < wanted:
+                    out.append(f"zona {i} ({z['name']}), {side}: {many} misiones de {wanted}")
     return out
 
 

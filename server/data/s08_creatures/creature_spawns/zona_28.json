@@ -1,0 +1,17 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_28.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 12800, "anchor": {"place": "outpost_28", "mark": "quest_1"}},
+    {"entry": 12801, "anchor": {"place": "outpost_28", "mark": "quest_2"}},
+    {"entry": 12802, "anchor": {"place": "outpost_28", "mark": "quest_3"}},
+    {"entry": 12803, "anchor": {"place": "poi_28_campana_muda", "mark": "quest_1"}},
+    {"entry": 12804, "anchor": {"place": "poi_28_turba", "mark": "quest_1"}},
+    {"entry": 12805, "anchor": {"place": "poi_28_ultimo_fuego", "mark": "quest_1"}},
+    {"entry": 12806, "anchor": {"place": "hamlet_28", "mark": "quest_3"}},
+    {"entry": 12860, "anchor": {"place": "poi_28_primer_blanco", "mark": "spawn_1"}},
+    {"entry": 12861, "anchor": {"place": "poi_28_campana_muda", "mark": "spawn_1"}},
+    {"entry": 12862, "anchor": {"place": "poi_28_turba", "mark": "spawn_1"}},
+    {"entry": 12863, "anchor": {"place": "poi_28_ultimo_fuego", "mark": "spawn_1"}},
+    {"entry": 12864, "anchor": {"place": "poi_28_muro", "mark": "spawn_1"}}
+  ]
+}

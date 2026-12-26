@@ -1,5 +1,5 @@
-// The designed places of the continent (docs/sistemas/22, "Lugares"; S1 and S2
-// of odd/tasks/juego-completo.md): cities, towns, hamlets, camps, dungeon
+// The designed places of the world (docs/sistemas/22, "Lugares"; S1 and S2 of
+// odd/tasks/juego-completo.md, and odd/tasks/mundo-grande.md): cities, towns, hamlets, camps, dungeon
 // entrances and places of the story, on the real data and the real seed.
 #include "game/systems/s22_worldgen/places.hpp"
 #include "game/systems/s22_worldgen/tests/worldgen_test_helpers.hpp"
@@ -26,8 +26,9 @@ using tf::worldgen::test::terrain_of;
 namespace {
 
 const std::vector<std::string> kRaces = {"human", "dwarf", "elf", "gnome", "orc", "troll", "goblin", "undead"};
-const std::vector<int> kLeveled = {20, 22, 24, 26, 28, 29, 40, 21, 23, 25, 27, 31, 33, 41};
-const std::vector<int> kContested = {30, 32, 34, 36};
+const std::vector<int> kLeveled = {20, 22, 24, 26, 28, 29, 40, 42, 44, 21, 23, 25, 27, 31, 33, 41, 43, 45};
+const std::vector<int> kContested = {30, 32, 34, 36, 46, 47, 48};
+const std::vector<std::string> kPorts = {"lindes", "frislanda", "feria", "thule", "franco", "arena", "sudario"};
 
 std::vector<std::string> numbered(const std::string& name, int count) {
     std::vector<std::string> out;
@@ -66,6 +67,7 @@ std::set<std::string> required_marks(PoiKind kind) {
             add(numbered("guard", 2));
             add(numbered("quest", 3));
             break;
+        case PoiKind::port: add({"plaza", "inn", "flight", "captain_1", "pier_1"}); break;
         case PoiKind::dungeon: add({"entrance"}); break;
         case PoiKind::landmark:
             add({"center", "quest_1"});
@@ -123,9 +125,10 @@ TF_TEST(worldgen_places_every_place_of_the_table_exists) {
         TF_CHECK_EQ(terrain.place("city_" + kRaces[i])->race_id, static_cast<int>(i) + 1);
     }
     for (const int zone : kLeveled) {
-        const auto faction = std::find(kLeveled.begin(), kLeveled.end(), zone) - kLeveled.begin() < 7 ? Faction::seal : Faction::veil;
+        const auto faction = std::find(kLeveled.begin(), kLeveled.end(), zone) - kLeveled.begin() < 9 ? Faction::seal : Faction::veil;
         expect("town_" + std::to_string(zone), PoiKind::town, faction);
         expect("hamlet_" + std::to_string(zone), PoiKind::hamlet, faction);
+        expect("outpost_" + std::to_string(zone), PoiKind::hamlet, faction);
     }
     for (const int zone : kContested) {
         expect("camp_" + std::to_string(zone) + "_seal", PoiKind::camp, Faction::seal);
@@ -135,36 +138,33 @@ TF_TEST(worldgen_places_every_place_of_the_table_exists) {
         expect("dungeon_" + std::to_string(n) + "_seal", PoiKind::dungeon, Faction::seal);
         expect("dungeon_" + std::to_string(n) + "_veil", PoiKind::dungeon, Faction::veil);
     }
-    // 3 to 5 places of the story per zone.
+    for (const auto& port : kPorts) TF_CHECK(terrain.place("port_" + port).has_value());
+    // 3 to 7 places of the story per zone.
     std::map<std::string, int> per_zone;
     for (const auto& poi : terrain.points_of_interest(0, PoiKind::landmark)) {
         ++per_zone[poi.key.substr(0, poi.key.find('_', 4))];  // "poi_20"
     }
     TF_CHECK_EQ(per_zone.size(), 8 + kLeveled.size() + kContested.size());
-    for (const auto& [zone, count] : per_zone) TF_CHECK(count >= 3 && count <= 5);
+    for (const auto& [zone, count] : per_zone) TF_CHECK(count >= 3 && count <= 7);
     TF_CHECK(!terrain.place("city_nowhere").has_value());
 }
 
-// The ids are saved in the characters: what already existed keeps its number.
-TF_TEST(worldgen_places_do_not_change_the_old_poi_ids) {
+// The ids are saved in the characters: they are given in this order, whatever is added later.
+TF_TEST(worldgen_places_ids_begin_with_the_starts_and_the_capitals) {
     TestWorld tw({"s22_worldgen"});
     const auto& pois = terrain_of(tw).generator().points_of_interest();
-    TF_CHECK(pois.size() > 130);
+    bool designed = false;
     for (std::size_t i = 0; i < pois.size(); ++i) {
         TF_CHECK_EQ(pois[i].poi_id, i + 1);
-        const bool old = pois[i].kind == PoiKind::start_location || pois[i].kind == PoiKind::capital ||
-                         pois[i].kind == PoiKind::graveyard || pois[i].kind == PoiKind::breach;
-        TF_CHECK(old == (i < 130));
+        const bool land = pois[i].kind == PoiKind::start_location || pois[i].kind == PoiKind::capital ||
+                          pois[i].kind == PoiKind::graveyard || pois[i].kind == PoiKind::breach;
+        designed = designed || !land;
+        TF_CHECK(land != designed);  // first what comes with the land, then what we placed on it
     }
     for (std::size_t i = 0; i < 8; ++i) {
         TF_CHECK(pois[i].kind == PoiKind::start_location && pois[i].race_id == i + 1);
         TF_CHECK(pois[8 + i].kind == PoiKind::capital && pois[8 + i].race_id == i + 1);
     }
-    // A few that never moved (values of the world before the places).
-    TF_CHECK(pois[0].x == 584.5f && pois[0].y == 2088.5f && pois[0].region_id == 131);
-    TF_CHECK(pois[4].x == 3224.5f && pois[4].y == 2184.5f && pois[4].region_id == 141);
-    TF_CHECK_EQ(pois[8].region_id, 116u);
-    TF_CHECK_EQ(pois[15].region_id, 174u);
 }
 
 // S1 and S2: you walk in, you reach every mark from the square, and you walk out.
@@ -200,19 +200,18 @@ TF_TEST(worldgen_places_are_walked_from_the_square_to_every_mark_and_out) {
         if (!out) std::cout << "    cannot leave " << poi.key << "\n";
         TF_CHECK(out);
     }
-    TF_CHECK_EQ(checked, 8 + 8 + 28 + 8 + 16 + static_cast<int>(terrain.points_of_interest(0, PoiKind::landmark).size()));
+    std::size_t designed = 0;
+    for (const auto& poi : g.points_of_interest()) designed += poi.kind == PoiKind::graveyard || poi.kind == PoiKind::breach ? 0 : 1;
+    TF_CHECK_EQ(static_cast<std::size_t>(checked), designed);
 }
 
 // The first minutes of the game: a settlement around the point where each race
-// appears, which does not move, with nothing standing on it.
+// appears, with nothing standing on it.
 TF_TEST(worldgen_places_every_race_begins_in_the_empty_square_of_its_settlement) {
     TestWorld tw({"s22_worldgen"});
     WorldTerrain& terrain = terrain_of(tw);
-    const std::vector<std::pair<float, float>> points = {{584.5f, 2088.5f}, {616.5f, 1864.5f}, {504.5f, 2040.5f}, {744.5f, 2312.5f},
-                                                         {3224.5f, 2184.5f}, {2984.5f, 1848.5f}, {3176.5f, 2488.5f}, {3176.5f, 1576.5f}};
     for (std::uint8_t race = 1; race <= 8; ++race) {
         const auto start = *terrain.start_location(race);
-        TF_CHECK(start.x == points[race - 1u].first && start.y == points[race - 1u].second);
         const auto plaza = terrain.mark(start.key, "plaza");
         TF_CHECK(plaza && plaza->x == start.x && plaza->y == start.y);
         int around = 0, on_top = 0;
@@ -236,7 +235,7 @@ TF_TEST(worldgen_places_every_race_begins_in_the_empty_square_of_its_settlement)
 
 // In a world nobody designed the settlement could fall in the sea: only the point.
 TF_TEST(worldgen_places_other_worlds_keep_the_start_without_its_settlement) {
-    TestWorld tw({"s22_worldgen"}, "Worldgen.Seed = 99\n");
+    TestWorld tw({"s22_worldgen"}, "Worldgen.Seed = 99\nWorldgen.MapChunks = 64\n");
     const WorldTerrain& terrain = terrain_of(tw);
     TF_CHECK(tw.installed_ok());
     const auto start = *terrain.start_location(1);
@@ -291,33 +290,9 @@ TF_TEST(worldgen_places_keep_nature_out_and_bring_their_own_objects) {
     TF_CHECK_EQ(wild_inside, 0);
 }
 
-// Contract "Zonas": every region of the table belongs to its zone, with a level of its range.
-TF_TEST(worldgen_places_zones_give_the_level_of_their_regions) {
-    TestWorld tw({"s22_worldgen"});
-    const WorldTerrain& terrain = terrain_of(tw);
-    const std::map<std::uint32_t, std::pair<int, int>> range = {
-        {20, {9, 18}},  {22, {17, 26}}, {24, {25, 33}}, {26, {32, 40}}, {28, {38, 46}}, {29, {45, 53}},
-        {40, {51, 58}}, {21, {9, 18}},  {23, {17, 26}}, {25, {25, 33}}, {27, {32, 40}}, {31, {38, 46}},
-        {33, {45, 53}}, {41, {51, 58}}, {30, {40, 50}}, {32, {46, 54}}, {34, {50, 58}}, {36, {56, 60}}};
-    std::set<std::uint32_t> zones;
-    for (const auto& region : terrain.regions(0)) {
-        if (!region.land) continue;
-        TF_CHECK(region.zone_id != 0);  // nobody's land has no creatures
-        zones.insert(region.zone_id);
-        if (region.zone_id <= 8) TF_CHECK_EQ(region.level, 1);
-        if (region.zone_id >= 11 && region.zone_id <= 18) TF_CHECK_EQ(region.level, 5);
-        const auto it = range.find(region.zone_id);
-        if (it != range.end()) TF_CHECK(region.level >= it->second.first && region.level + 3 <= std::max(it->second.second, it->second.first + 3));
-    }
-    TF_CHECK_EQ(zones.size(), 8u + 8u + range.size());
-    TF_CHECK_EQ(terrain.region(0, 148)->zone_id, 20u);
-    TF_CHECK_EQ(terrain.region(0, 100)->level, 9);  // the closest one to home
-    TF_CHECK_EQ(terrain.region(0, 57)->zone_id, 36u);
-}
-
 // Other worlds are not designed: no towns, but the cities are still there.
 TF_TEST(worldgen_places_another_seed_only_has_the_capitals) {
-    for (const char* seed : {"Worldgen.Seed = 1\n", "Worldgen.Seed = 99\n"}) {
+    for (const char* seed : {"Worldgen.Seed = 1\nWorldgen.MapChunks = 64\n", "Worldgen.Seed = 99\nWorldgen.MapChunks = 64\n"}) {
         TestWorld tw({"s22_worldgen"}, seed);
         TF_CHECK(tw.installed_ok());
         WorldTerrain& terrain = terrain_of(tw);

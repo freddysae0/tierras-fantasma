@@ -29,10 +29,10 @@ std::optional<PoiKind> parse_poi_kind(const std::string& text) {
 bool parse_zone(const json& z, ZoneDef& out, std::string& error) {
     const auto kind = parse_kind(z.value("kind", std::string()));
     const auto& rect = z.value("rect", json::array());
-    // A zone is a list of regions (22) or, without regions, a rectangle.
+    // Its land is in the atlas (22); the rectangle is for worlds without one.
     const bool has_rect = rect.is_array() && rect.size() == 4;
-    if (!kind || !z.contains("zone_id") || !z.contains("name") || (!has_rect && !z.contains("regions"))) {
-        error = "zona sin zone_id, name, kind válido, o sin regions ni rect de 4 números";
+    if (!kind || !z.contains("zone_id") || !z.contains("name") || (!has_rect && z.contains("rect"))) {
+        error = "zona sin zone_id, name, kind válido, o con un rect que no son 4 números";
         return false;
     }
     out.info.zone_id = z["zone_id"].get<std::uint32_t>();

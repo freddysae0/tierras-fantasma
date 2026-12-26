@@ -1,0 +1,18 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_26.json: no lo edites a mano.",
+  "items": {
+    "12600": {"name": "Polvo de baile", "description": "Se mueve solo si tarareas."},
+    "12601": {"name": "Botón de casaca antigua", "description": "Lo perdió alguien que giraba deprisa."},
+    "12602": {"name": "Invitación en blanco", "description": "«Se ruega puntualidad». No dice a qué."},
+    "12603": {"name": "Hilo de araña mantelera", "description": "No se mancha. Se come la mancha."},
+    "12604": {"name": "Arena de reloj parado", "description": "Está cansada de no caer."},
+    "12605": {"name": "Cuerda de arpa", "description": "La ponían las arañas y sonaba mejor."},
+    "12606": {"name": "Tarro con un bostezo", "description": "Se nota que era de los buenos."},
+    "12607": {"name": "Aldaba de bronce", "description": "Tiene forma de mano, y está cansada."},
+    "12608": {"name": "Hogaza de tierra afuera", "description": "Dura, morena y de este año."},
+    "12609": {"name": "Zapato de baile gastado", "description": "Más agujero que zapato."},
+    "12610": {"name": "Betún de lumbre", "description": "Da brillo y un poco de vértigo."},
+    "12611": {"name": "Un par de zapatos cómodos", "description": "Feos a conciencia."},
+    "12612": {"name": "Tomo de «ya nos vamos»", "description": "Todos firmados. Todos siguen dentro."}
+  }
+}

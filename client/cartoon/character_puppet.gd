@@ -18,6 +18,9 @@ const NECK := 11.5  # from the shoulders to the middle of the head
 const HEAD := SHOULDER + NECK
 const HEAD_SIZE := Vector3(11.5, 10.5, 10.5)
 const HAND := 3.4
+const HAIR_AT := Vector3(0, 2.0, -3.4)  # from the middle of the head
+## How near us a part of an arm has to be to go over the body.
+const NEARER := 4.0
 const BLADE := {"sword": 19.0, "dagger": 10.0, "hammer": 17.0, "mace": 15.0, "staff": 20.0, "spear": 24.0, "bow": 13.0, "": 0.0}
 const WOOD := Color("8a5a34")
 const STEEL := Color("e3e9f4")
@@ -154,6 +157,12 @@ static func _blow_push(t: float) -> float:
 
 # --- The parts --------------------------------------------------------------------
 
+## How a band round the body bends: 1 seen from the front, -1 from behind, and
+## in between on its way.
+func _round_the_front() -> float:
+	return clampf((cos(_yaw) + 0.25) * 2.5, -1.0, 1.0)
+
+
 func _draw_legs(pen: PuppetPen, step: float, going: float, up: Callable) -> void:
 	var trousers: Color = _wear["legs"]
 	var boots: Color = _wear["feet"]
@@ -172,7 +181,8 @@ func _draw_legs(pen: PuppetPen, step: float, going: float, up: Callable) -> void
 func _draw_cape(pen: PuppetPen, swing: float, going: float, up: Callable) -> void:
 	if not _wear.has("cape"):
 		return
-	pen.group(Vector3(0, 0, -7), -1.0)
+	# From behind it is over everything; if not, even the legs are over it.
+	pen.group(Vector3.ZERO, 6.0 if cos(_yaw) < -0.15 else -9.0)
 	var fly := 3.0 + going * 9.0 + breath() * 0.8
 	var top: Vector3 = up.call(Vector3(0, SHOULDER + 2.0, -5))
 	var end: Vector3 = up.call(Vector3(swing * 2.0, 13.5 + going * 4.0, -5.0 - fly))
@@ -183,6 +193,7 @@ func _draw_body(pen: PuppetPen, up: Callable) -> void:
 	var cloth: Color = _wear["torso"]
 	var trim: Color = _wear["trim"]
 	pen.group(Vector3.ZERO)
+	pen.is_the_body()
 	if _wear.get("robe", false):
 		pen.limb(up.call(Vector3(0, CHEST + 2, 0)), up.call(Vector3(0, 13, 0)), Vector3(0, 9.6, 0), 8.6 * _wide, 10.2 * _wide, cloth)
 	var belly: Vector3 = up.call(Vector3(0, CHEST - 1.5, 0))
@@ -194,7 +205,7 @@ func _draw_body(pen: PuppetPen, up: Callable) -> void:
 		var left: Vector3 = up.call(Vector3(0, CHEST - 5.5, 0))
 		var half := pen.flat_radii(Vector3(8.7 * _wide, 1, 7.4 * _wide)).x
 		var at := pen.project(left)
-		pen.flat_limb(at + Vector2(-half, -0.5), at + Vector2(0, 4.4 * signf(cos(_yaw) + 0.3)), at + Vector2(half, -0.5), 1.3, 1.3, trim, false, false)
+		pen.flat_limb(at + Vector2(-half, -0.5), at + Vector2(0, 4.4 * _round_the_front()), at + Vector2(half, -0.5), 1.3, 1.3, trim, false, false)
 		pen.on_surface(left, Vector3(0, -1.2, 8.4 * _wide), Vector2(2.2, 2.0), trim.lightened(0.35), 0.0, true)
 	if _wear.has("shoulders"):
 		var plates: Color = _wear["shoulders"]
@@ -212,11 +223,13 @@ func _draw_head(pen: PuppetPen, up: Callable, blow: float, lift: float) -> void:
 	# Heads are all about the same size: on a short body it still goes over the shoulders.
 	var center: Vector3 = up.call(Vector3(0, SHOULDER, 1.0)) + Vector3(0, NECK * big, 0) + late
 	var size := HEAD_SIZE * big
-	var behind := cos(_yaw) < -0.35
 	var hat: String = _wear.get("hat", "")
 	pen.group(Vector3(0, 0, 0.5), 0.5)
-	if not behind:
-		_draw_hair_back(pen, center, size, hat)
+	# Hair and beard are drawn twice, under the head and over it: the one over it
+	# grows as that side turns towards us, so nothing comes or goes at once.
+	_draw_hair_back(pen, center, size, hat)
+	if cos(_yaw) < 0.05:
+		_draw_beard(pen, center, size)
 	_draw_ears(pen, center, size)
 	if hat in ["hood", "helmet"]:
 		# The shell goes over the head and leaves the face in the open.
@@ -224,13 +237,13 @@ func _draw_head(pen: PuppetPen, up: Callable, blow: float, lift: float) -> void:
 		pen.on_surface(center, Vector3(0, -1.2, size.z * 0.84), Vector2(size.x * 0.86, size.y * 0.8), _skin, 0.0, true)
 	else:
 		pen.ball(center, size, _skin)
-		var sideways := smoothstep(0.55, 0.95, absf(sin(_yaw)))
+		# The hair on the side of the head, which from behind covers it all.
+		var sideways := smoothstep(0.55, 0.95, absf(sin(_yaw))) if cos(_yaw) > 0.0 else 1.0
 		if sideways > 0.0 and int(appearance.get("hair_style", 0)) != 1:
-			pen.ball(center + Vector3(0, 3.4, -5.0), Vector3(size.x, size.y * 0.86, size.z * 0.72) * sideways, _hair, false, false)
-	if behind:
-		_draw_hair_back(pen, center, size, hat)
-	else:
-		_draw_fringe(pen, center, size, hat)
+			var back := smoothstep(0.0, 0.5, -cos(_yaw))
+			pen.ball(center + Vector3(0, 3.4, -5.0).lerp(HAIR_AT, back), (Vector3(size.x, size.y * 0.86, size.z * 0.72) * sideways).lerp(_hair_size(size), back), _hair, back > 0.5, false)
+	_draw_hair_back(pen, center, size, hat, smoothstep(0.0, 0.6, -cos(_yaw)))
+	_draw_fringe(pen, center, size, hat)
 	_draw_face(pen, center, size, blow, lift)
 	_draw_hat(pen, center, size, hat)
 
@@ -250,7 +263,7 @@ func _draw_ears(pen: PuppetPen, center: Vector3, size: Vector3) -> void:
 func _draw_face(pen: PuppetPen, center: Vector3, size: Vector3, blow: float, lift: float) -> void:
 	var hollow: bool = _race.get("hollow", false)
 	var white := Color("fff3a0") if hollow else Color.WHITE
-	_draw_beard(pen, center, size)
+	_draw_beard(pen, center, size, smoothstep(-0.35, 0.05, cos(_yaw)))
 	for side: float in [-1.0, 1.0]:
 		var at := Vector3(side * size.x * 0.4, 0.4, size.z * 0.86)
 		if hollow:
@@ -258,13 +271,15 @@ func _draw_face(pen: PuppetPen, center: Vector3, size: Vector3, blow: float, lif
 		eye(pen, center, at, Vector2(2.9, 3.9) * (0.8 if hollow else 1.0), white)
 		if blow >= 0.0 and blow < 0.7:  # frowning
 			var brow := pen.project(center + at + Vector3(0, 4.6, 0.6))
-			if pen.depth_of(at) > 1.0:
-				pen.flat_limb(brow + Vector2(-side * 3.2, 2.0), brow, brow + Vector2(side * 3.2, -1.0), 1.0, 1.0, PuppetPen.INK, false, false)
+			var seen := pen.shows(at, 1.0, 5.0)
+			if seen > 0.0:
+				pen.flat_limb(brow + Vector2(-side * 3.2, 2.0) * seen, brow, brow + Vector2(side * 3.2, -1.0) * seen, seen, seen, PuppetPen.INK, false, false)
 	var nose: float = _race.get("nose", 0.0)
 	if nose > 0.0:
 		pen.on_surface(center, Vector3(0, -2.4, size.z * 1.02), Vector2(1.9, 1.6) * nose, _skin.lerp(Color("e05a4a"), 0.28), 0.0, true)
 	var mouth := Vector3(0, -5.6, size.z * 0.8)
-	if pen.depth_of(mouth) > 2.0:
+	var mouth_seen := pen.shows(mouth, 1.0, 4.5)
+	if mouth_seen > 0.0:
 		var open := 0.0
 		if blow >= 0.25 and blow < 0.75:
 			open = 1.0
@@ -276,47 +291,61 @@ func _draw_face(pen: PuppetPen, center: Vector3, size: Vector3, blow: float, lif
 			pen.on_surface(center, mouth, Vector2(2.6, 2.4 * open), Color("6a1f2c"), 0.0, true)
 		elif int(appearance.get("beard", 0)) == 0:
 			var at := pen.project(center + mouth)
-			pen.flat_limb(at + Vector2(-2.0, -0.4), at + Vector2(0, 1.4), at + Vector2(2.0, -0.4), 0.55, 0.55, PuppetPen.INK, false, false)
+			pen.flat_limb(at + Vector2(-2.0, -0.4) * mouth_seen, at + Vector2(0, 1.4), at + Vector2(2.0, -0.4) * mouth_seen, 0.55 * mouth_seen, 0.55 * mouth_seen, PuppetPen.INK, false, false)
 	if _race.get("tusks", false):
 		for side: float in [-1.0, 1.0]:
 			var root := Vector3(side * 4.2, -7.6, size.z * 0.8)
-			if pen.depth_of(root) > 1.0:
+			var seen := pen.shows(root, 0.0, 4.0)
+			if seen > 0.0:
 				var at := center + root
-				pen.limb(at, at + Vector3(side * 0.8, 1.5, 1), at + Vector3(side * 0.6, 3.0, 1), 1.9, 1.3, PuppetPen.INK, false, false)
-				pen.limb(at, at + Vector3(side * 0.8, 1.5, 1), at + Vector3(side * 0.6, 3.0, 1), 1.1, 0.5, Color("fff6dc"), false, false)
+				pen.limb(at, at + Vector3(side * 0.8, 1.5, 1), at + Vector3(side * 0.6, 3.0, 1), 1.9 * seen, 1.3 * seen, PuppetPen.INK, false, false)
+				pen.limb(at, at + Vector3(side * 0.8, 1.5, 1), at + Vector3(side * 0.6, 3.0, 1), 1.1 * seen, 0.5 * seen, Color("fff6dc"), false, false)
 
 
-func _draw_beard(pen: PuppetPen, center: Vector3, size: Vector3) -> void:
+## [param over]: under the head if it is negative; if not, how much of it is over it.
+func _draw_beard(pen: PuppetPen, center: Vector3, size: Vector3, over := -1.0) -> void:
 	var style := int(appearance.get("beard", 0))
-	if style == 0 or cos(_yaw) < -0.35:
+	if style == 0 or over == 0.0:
 		return
+	var share := absf(over)
 	var long: float = _race.get("beard", 1.0) * [0.0, 0.6, 1.0, 1.5][mini(style, 3)]
 	var chin := center + Vector3(0, -7.6, size.z * 0.55)
-	pen.limb(chin, chin + Vector3(0, -3.0 * long, 1.5), chin + Vector3(0, -7.0 * long, 1.0), 6.2, 2.2, _hair, true, true)
+	pen.limb(chin, chin + Vector3(0, -3.0 * long, 1.5), chin + Vector3(0, -7.0 * long, 1.0), 6.2 * share, 2.2 * share, _hair, true, over < 0.0 or over == 1.0)
+	if over < 0.0:
+		return
 	for side: float in [-1.0, 1.0]:  # moustache
 		var at := center + Vector3(side * 0.6, -4.2, size.z * 0.98)
-		if pen.depth_of(at - center) > 1.0:
-			pen.limb(at, at + Vector3(side * 2.4, 0.3, 0), at + Vector3(side * 5.0, -1.6, -1.6), 1.8, 0.8, _hair, false, false)
+		var seen := pen.shows(at - center, 0.0, 4.0)
+		if seen > 0.0:
+			pen.limb(at, at + Vector3(side * 2.4, 0.3, 0), at + Vector3(side * 5.0, -1.6, -1.6), 1.8 * seen, 0.8 * seen, _hair, false, false)
+
+
+func _hair_size(head: Vector3) -> Vector3:
+	return Vector3(head.x + 1.5, head.y + 0.6, head.z * 0.84)
 
 
 ## Hair styles: 0 short, 1 bald on top, 2 long, 3 bun, 4 tufts, 5 plait.
-func _draw_hair_back(pen: PuppetPen, center: Vector3, size: Vector3, hat: String) -> void:
+## [param over]: under the head if it is negative; if not, how much of it is over it.
+func _draw_hair_back(pen: PuppetPen, center: Vector3, size: Vector3, hat: String, over := -1.0) -> void:
 	var style := int(appearance.get("hair_style", 0))
-	if hat in ["hood", "helmet"]:
+	if hat in ["hood", "helmet"] or over == 0.0:
 		return
+	var share := absf(over)
+	var line := over < 0.0  # the one under the head gives the outline of both
 	if style == 1:
-		pen.ball(center + Vector3(0, -1.0, -3.0), Vector3(size.x + 0.8, size.y * 0.62, size.z * 0.8), _hair)
+		pen.ball(center + Vector3(0, -1.0, -3.0), Vector3(size.x + 0.8, size.y * 0.62, size.z * 0.8) * share, _hair, true, line)
 		return
-	pen.ball(center + Vector3(0, 2.0, -3.4), Vector3(size.x + 1.5, size.y + 0.6, size.z * 0.84), _hair)
+	if line:  # the one over the head is in _draw_head
+		pen.ball(center + HAIR_AT, _hair_size(size), _hair)
 	match style:
-		2: pen.limb(center + Vector3(0, 0, -4), center + Vector3(0, -8, -8), center + Vector3(0, -14, -7), 11.0, 7.5, _hair)
-		3: pen.ball(center + Vector3(0, size.y + 3.5, -3), Vector3(4.8, 4.4, 4.8), _hair)
+		2: pen.limb(center + Vector3(0, 0, -4), center + Vector3(0, -8, -8), center + Vector3(0, -14, -7), 11.0 * share, 7.5 * share, _hair, true, line)
+		3: pen.ball(center + Vector3(0, size.y + 3.5, -3), Vector3(4.8, 4.4, 4.8) * share, _hair, true, line)
 		4:
 			for i in 5:
 				var a := lerpf(-1.1, 1.1, i / 4.0)
 				var root := center + Vector3(sin(a) * size.x * 0.8, cos(a) * size.y * 0.8 + 1.0, -1.5)
-				pen.limb(root, root + Vector3(sin(a) * 3, cos(a) * 3, -1), root + Vector3(sin(a) * 7, cos(a) * 6 + 1.0, -3), 3.4, 0.6, _hair)
-		5: pen.limb(center + Vector3(0, -2, -10), center + Vector3(3, -10, -13), center + Vector3(1, -19, -10), 4.0, 2.2, _hair)
+				pen.limb(root, root + Vector3(sin(a) * 3, cos(a) * 3, -1), root + Vector3(sin(a) * 7, cos(a) * 6 + 1.0, -3), 3.4 * share, 0.6 * share, _hair, true, line)
+		5: pen.limb(center + Vector3(0, -2, -10), center + Vector3(3, -10, -13), center + Vector3(1, -19, -10), 4.0 * share, 2.2 * share, _hair, true, line)
 
 
 func _draw_fringe(pen: PuppetPen, center: Vector3, size: Vector3, hat: String) -> void:
@@ -327,8 +356,9 @@ func _draw_fringe(pen: PuppetPen, center: Vector3, size: Vector3, hat: String) -
 	pen.ball(center + Vector3(0, 7.4, 0.2), Vector3(size.x * 0.9, 3.4, size.z * 0.86), _hair, false, false)
 	for lock: Vector2 in ([Vector2(-5.6, 4.4), Vector2(0.6, 5.0), Vector2(6.0, 4.0)] if style != 2 else [Vector2(-6.4, 5.0), Vector2(6.4, 5.0)]):
 		var from := Vector3(lock.x, 5.6, size.z * 0.66)
-		if pen.depth_of(from) > 2.0:
-			pen.ball(center + from, Vector3(lock.y, 3.0, 2.6), _hair, false, false)
+		var seen := pen.shows(from, 0.0, 5.0)
+		if seen > 0.0:
+			pen.ball(center + from, Vector3(lock.y, 3.0, 2.6) * seen, _hair, false, false)
 
 
 func _draw_hat(pen: PuppetPen, center: Vector3, size: Vector3, hat: String) -> void:
@@ -359,13 +389,13 @@ func _draw_hat(pen: PuppetPen, center: Vector3, size: Vector3, hat: String) -> v
 		"headband":
 			var at := pen.project(center + Vector3(0, 4.2, 0))
 			var half := size.x * 0.97
-			pen.flat_limb(at + Vector2(-half, 0), at + Vector2(0, 4.0 * signf(cos(_yaw) + 0.2)), at + Vector2(half, 0), 1.6, 1.6, color, false, false)
+			pen.flat_limb(at + Vector2(-half, 0), at + Vector2(0, 4.0 * _round_the_front()), at + Vector2(half, 0), 1.6, 1.6, color, false, false)
 			var knot := center + Vector3(0, 3.5, -size.z)
 			pen.limb(knot, knot + Vector3(2, -1, -4), knot + Vector3(3, -5 + breath(), -7 - effort() * 5), 1.4, 1.0, color)
 		"feather":
 			var at := pen.project(center + Vector3(0, 5.0, 0))
 			var half := size.x * 0.98
-			pen.flat_limb(at + Vector2(-half, 0), at + Vector2(0, 4.0 * signf(cos(_yaw) + 0.2)), at + Vector2(half, 0), 1.5, 1.5, color, false, false)
+			pen.flat_limb(at + Vector2(-half, 0), at + Vector2(0, 4.0 * _round_the_front()), at + Vector2(half, 0), 1.5, 1.5, color, false, false)
 			var root := center + Vector3(8.5, 4.5, -5)
 			var blade: Color = _wear["trim"].lightened(0.25)
 			var middle := root + Vector3(3.0, 5.5, -4.5 - effort())
@@ -481,24 +511,39 @@ func _draw_arm(pen: PuppetPen, side: float, arm: Arm, up: Callable, holds: Strin
 	# What it wins in length it loses in thickness.
 	arm.longer = from.distance_to(hand) / arm_rest()
 	var thick := clampf(ARM_WIDTH / sqrt(maxf(arm.longer, 0.6)), 1.9, 3.3)
-	# Resting, they hang at both sides with the shoulder behind the body; seen from
-	# one side, the near one goes over it. A hand that goes far ahead does too.
-	var ahead := 0.0 if blow > 0.3 and blow < 0.85 else 9.0
-	var over := pen.depth_of(from) > 4.0 or (pen.depth_of(hand) > ahead and action.kind != UnitAction.Kind.CAST)
-	pen.group(from, 8.0 if over else -8.0)
-	if holds != "" and holds != "shield":
-		_draw_weapon(pen, holds, hand, arm.points_to.normalized(), 1.25 if blow > 0.3 and blow < 0.55 else 1.0, blow)
-	pen.limb(from, elbow, hand, thick + 0.3, thick, _wear["torso"])
-	pen.ball(hand, Vector3.ONE * HAND, _skin)
+	# The whole arm goes behind the body, and what is nearer than it, over it
+	# again: turning or swinging, the arm comes out little by little from the hand
+	# to the shoulder. With both hands up for a spell only the side counts.
+	var plane := NEARER + pen.depth_of(Vector3(0, 0, (from.z + hand.z) / 2.0 * action.cast_lift()))
+	var hand_over := smoothstep(plane - 2.0, plane + 2.0, pen.depth_of(hand))
+	var stretch := 1.25 if blow > 0.3 and blow < 0.55 else 1.0
+	var out := pen.nearer(from, elbow, hand, plane)
+	for over: bool in [false, true]:
+		if (out == 0.0 and hand_over == 0.0) if over else (out == 1.0 and hand_over == 1.0):
+			continue  # nothing of it is there, or the other hides it all
+		pen.group(from, 8.0 if over else -8.0, true)
+		if not over or hand_over > 0.0:
+			if holds != "" and holds != "shield":
+				_draw_weapon(pen, holds, hand, arm.points_to.normalized(), stretch, blow, not over)
+			if over:
+				pen.fade_group(hand_over)
+		if over:
+			pen.limb_over(from, elbow, hand, thick + 0.3, thick, _wear["torso"], plane)
+		else:
+			pen.limb(from, elbow, hand, thick + 0.3, thick, _wear["torso"])
+		if not over or hand_over > 0.0:
+			pen.ball(hand, Vector3.ONE * HAND, _skin, true, true, hand_over if over else 1.0)
 	if holds == "shield":
 		var at := hand + Vector3(side * 1.0, 1.5, 3.0)
-		pen.group(at, 9.0 if pen.depth_of(at) > 0.0 else -9.0)
+		# Over the body it hides its arm, and behind it the arm hides it: always, or
+		# the hand would come and go while they turn.
+		pen.group(Vector3.ZERO, 20.0 if pen.depth_of(at) > 0.0 else -20.0)
 		pen.ball(at, Vector3(8.2, 9.2, 3.2), _wear["trim"])
 		pen.on_surface(at, Vector3(0, 0, 2.6), Vector2(5.6, 6.6), _wear["torso"])
 		pen.on_surface(at, Vector3(0, 0, 3.0), Vector2(2.0, 2.2), _wear["trim"].lightened(0.3))
 
 
-func _draw_weapon(pen: PuppetPen, kind: String, hand: Vector3, dir: Vector3, stretch: float, blow: float) -> void:
+func _draw_weapon(pen: PuppetPen, kind: String, hand: Vector3, dir: Vector3, stretch: float, blow: float, shines := true) -> void:
 	var long: float = BLADE[kind] * stretch
 	var tip := hand + dir * long
 	var across := dir.cross(Vector3(0, 0.3, 1)).normalized()
@@ -518,7 +563,8 @@ func _draw_weapon(pen: PuppetPen, kind: String, hand: Vector3, dir: Vector3, str
 			pen.limb(hand - dir * 13.0, hand, tip, 1.6, 1.8, WOOD)
 			var gem: Color = _wear.get("gem", Color("6fe3ff"))
 			pen.ball(tip, Vector3.ONE * 3.6, gem)
-			pen.glow(pen.project(tip), Vector2.ONE * (11.0 + breath()), Color(gem, 0.38))
+			if shines:
+				pen.glow(pen.project(tip), Vector2.ONE * (11.0 + breath()), Color(gem, 0.38))
 		"spear":
 			pen.limb(hand - dir * 14.0, hand, tip, 1.4, 1.4, WOOD)
 			pen.limb(tip, tip + dir * 4.0, tip + dir * 9.0, 2.8, 0.5, STEEL)

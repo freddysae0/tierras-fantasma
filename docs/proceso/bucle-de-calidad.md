@@ -68,6 +68,8 @@ Cómo funciona:
 
 Deja una carpeta por cliente (`A/`, `B/`, `C/`) con sus capturas y su `report.json`, y un `report.json` común con `checks`: paso, spec, quién lo mira, qué, y si se cumple (`true`, `false` o `null` si no se pudo comprobar). Una comprobación que falla no para la partida ni cambia el código de salida: hay que leerlas.
 
+Con `-Viaje`, un solo cliente crea un personaje, lo dejamos en un muelle (`tools/al_muelle.py`) y toma el primer barco: habla con el capitán, embarca, cruza a otro continente, desembarca y echa a andar. El informe dice por dónde pasa y si hay tirones. Dura unos 3 minutos.
+
 Con `-Botin` en vez de `-Multijugador`, los tres son del Sello, hacen grupo y se reparten el botín de ocho criaturas: los cuatro modos, nadie contesta, irse, volver a tiempo y salir del grupo (`client/dev/loot_player.gd`). Las criaturas usan una copia de los datos en la que siempre sueltan algo que sortear (`tools/partida_botin.py`). Al final se cuentan los objetos en la base de datos, y si falta o sobra uno la partida falla. Dura unos 6 minutos.
 
 Tests: `py -m unittest discover -s tools/tests` y los del cliente.

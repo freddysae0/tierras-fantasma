@@ -1,0 +1,22 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_21.json: no lo edites a mano.",
+  "items": {
+    "12100": {"name": "Pluma de novia", "description": "Negra, larga y robada a su dueña."},
+    "12101": {"name": "Anillo de raíz", "description": "Trenzado a mano. Da de sí."},
+    "12102": {"name": "Un dedo anular", "description": "Está bien conservado. Señala."},
+    "12103": {"name": "Tablón del muelle", "description": "Medio palmo más largo que los otros."},
+    "12104": {"name": "Radio de rueda", "description": "Uno de los que faltan."},
+    "12105": {"name": "Cuerda con dos nudos", "description": "De nudo a nudo, una rueda."},
+    "12106": {"name": "Llanta de hierro viejo", "description": "Antes eran eslabones."},
+    "12107": {"name": "Cubo de Grum", "description": "Dice que es una antigüedad. Tiene un agujero."},
+    "12108": {"name": "Moneda con algas", "description": "Cuesta leer de qué rey era."},
+    "12109": {"name": "Caja de caudales del Cambista", "description": "Cuatro cerraduras y ninguna es buena."},
+    "12110": {"name": "Dos mitades de un plano", "description": "Dibujadas en días distintos, por gente enfadada."},
+    "12111": {"name": "Clavo de barco", "description": "Largo, torcido y muy terco."},
+    "12112": {"name": "Esqueje de tomatera", "description": "Envuelto en un trapo húmedo. Confía en ti."},
+    "12113": {"name": "Costra de sal", "description": "Blanca, dura y donde no debe."},
+    "12114": {"name": "El primer tomate", "description": "Uno. Pequeño. Rojo."},
+    "12115": {"name": "Dobladillo bordado", "description": "Unas iniciales y muchas puntadas de más."},
+    "12116": {"name": "Manta de siete colores", "description": "Seis los puso Nonia. El séptimo venía con el agua."}
+  }
+}

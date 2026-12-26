@@ -264,6 +264,7 @@ func _quadruped(pen: PuppetPen) -> void:
 	_draw_paws(pen, step, going, hip, chest, leg, fat)
 	_draw_tail(pen, hip + Vector3(0, fat * 0.35, -fat * 0.8), step)
 	pen.group(Vector3.ZERO)
+	pen.is_the_body()
 	pen.ball(hip, Vector3(fat * 0.94 * thin, fat * 0.95 * thin, fat * 1.02), _color, false)
 	pen.limb(hip, (hip + chest) / 2 + Vector3(0, 0.8, 0), chest, fat * 0.92 * thin, fat * thin, _color)
 	pen.ball(chest, Vector3(fat * 1.02 * thin, fat * 1.02 * thin, fat * 0.95), _color, pen.depth_of(Vector3.BACK) > -0.4)
@@ -351,29 +352,38 @@ func _draw_beast_head(pen: PuppetPen, chest: Vector3, fat: float, bob: float) ->
 			var at := center.lerp(chest + Vector3(0, fat * 0.8, -fat * 0.3), i / 3.6) + Vector3(0, big * 0.75, -big * 0.55)
 			pen.limb(at, at + Vector3(0, 2, -2), at + Vector3(0, 1.0, -5.5 - effort() * 3), big * 0.42, 1.0, mane)
 	_draw_beast_ears(pen, center, big)
-	pen.ball(center, Vector3(big, big * 0.94, big * 0.98), face)
 	var nose_at := center + Vector3(0, -big * 0.28, big * 0.7 + snout)
+	if cos(_yaw) < 0.0:
+		_draw_snout(pen, center, nose_at, big, 1.0)  # what shows behind the head; over it, below
+	pen.ball(center, Vector3(big, big * 0.94, big * 0.98), face)
 	if bite > 0.05:
 		var jaw := center + Vector3(0, -big * 0.4 - bite * big * 0.5, big * 0.55 + snout * 0.6)
 		pen.limb(center + Vector3(0, -big * 0.35, big * 0.2), (center + jaw) / 2, jaw, big * 0.42, big * 0.3, _belly)
 		if pen.depth_of(Vector3.BACK) > -0.4:
 			pen.on_surface(center, Vector3(0, -big * 0.55 - bite * 1.5, big * 0.75 + snout * 0.5), Vector2(big * 0.34, big * 0.34 * bite), Color("7a1f30"))
-	if cos(_yaw) > -0.4:
-		pen.limb(center + Vector3(0, -big * 0.2, big * 0.35), center + Vector3(0, -big * 0.2, big * 0.7), nose_at, big * 0.52, big * 0.38, _belly if not _card.has("face") else face)
+	var ahead := smoothstep(-0.45, 0.0, cos(_yaw))
+	if ahead > 0.0:
+		_draw_snout(pen, center, nose_at, big, ahead)
 		pen.on_surface(nose_at, Vector3(0, big * 0.12, big * 0.3), Vector2(big * 0.24, big * 0.18), _card.get("nose", PuppetPen.INK), 0.0, _card.has("nose"))
 	for side: float in [-1.0, 1.0]:
 		eye(pen, center, Vector3(side * big * 0.5, big * 0.28, big * 0.72), Vector2(big * 0.24, big * 0.32), _eyes)
 	if _card.get("tusks", false):
 		for side: float in [-1.0, 1.0]:
 			var root := center + Vector3(side * big * 0.4, -big * 0.42, big * 0.6 + snout * 0.6)
-			if pen.depth_of(root - center) > -1.0:
-				pen.limb(root, root + Vector3(side * 2.4, 0.4, 1), root + Vector3(side * 2.6, 4.4, 1), 2.0, 1.3, PuppetPen.INK, false, false)
-				pen.limb(root, root + Vector3(side * 2.4, 0.4, 1), root + Vector3(side * 2.6, 4.4, 1), 1.2, 0.5, Color("fff4d6"), false, false)
+			var seen := pen.shows(root - center, -4.0, 0.0)
+			if seen > 0.0:
+				pen.limb(root, root + Vector3(side * 2.4, 0.4, 1), root + Vector3(side * 2.6, 4.4, 1), 2.0 * seen, 1.3 * seen, PuppetPen.INK, false, false)
+				pen.limb(root, root + Vector3(side * 2.4, 0.4, 1), root + Vector3(side * 2.6, 4.4, 1), 1.2 * seen, 0.5 * seen, Color("fff4d6"), false, false)
 	if _card.has("goatee"):
 		var chin := nose_at + Vector3(0, -big * 0.3, -2)
 		pen.limb(chin, chin + Vector3(0, -3, 0), chin + Vector3(0, -6, -1), 1.8, 0.5, _card["goatee"])
 	if _card.has("horns"):
 		_draw_horns(pen, center, big, String(_card["horns"]), _card["horn_color"])
+
+
+## [param share]: how thick, from 0 to 1.
+func _draw_snout(pen: PuppetPen, center: Vector3, nose_at: Vector3, big: float, share: float) -> void:
+	pen.limb(center + Vector3(0, -big * 0.2, big * 0.35), center + Vector3(0, -big * 0.2, big * 0.7), nose_at, big * 0.52 * share, big * 0.38 * share, _card["face"] if _card.has("face") else _belly)
 
 
 func _draw_beast_ears(pen: PuppetPen, center: Vector3, big: float) -> void:
@@ -421,6 +431,7 @@ func _bird(pen: PuppetPen) -> void:
 			var end := root.lerp(tip, 1.0 - i * 0.3) + Vector3(0, -wing * 0.18 * i, -wing * 0.18 * i)
 			pen.limb(from, from.lerp(end, 0.5) + Vector3(0, wing * 0.13, 0), end, fat * 0.52, fat * 0.16, wing_color)
 	pen.group(center)
+	pen.is_the_body()
 	if _card.get("tail", false):
 		pen.limb(center, center + Vector3(0, -4, -fat * 2.0), center + Vector3(sin(beat * 0.5) * 6, 2, -fat * 3.4), fat * 0.7, 1.0, _color)
 	else:
@@ -434,18 +445,26 @@ func _bird(pen: PuppetPen) -> void:
 		match _card.get("ears", ""):
 			"pointy": pen.limb(root, root + Vector3(side, big * 0.5, 0), root + Vector3(side * 2, big * 1.3, 0), big * 0.42, 0.5, _color)
 			"horns": pen.limb(root, root + Vector3(side * 2, 6, -3), root + Vector3(side * 3, 8, -10), 2.6, 0.6, Color("f3e2b8"))
+	if cos(_yaw) < 0.0:
+		_draw_beak(pen, head, big, 1.0)  # what shows behind the head; over it, below
 	pen.ball(head, Vector3(big, big * 0.95, big), _color)
-	if _card.has("beak") and cos(_yaw) > -0.5:
-		var beak: Color = _card["beak"]
-		var bite := _bite()
-		var root := head + Vector3(0, -big * 0.15, big * 0.7)
-		pen.limb(root + Vector3(0, -bite * 1.5, 0), root + Vector3(0, -1 - bite * 2, big * 0.5), root + Vector3(0, -1.5 - bite * big * 0.6, big * 0.9), big * 0.3, 0.6, beak.darkened(0.2))
-		pen.limb(root, root + Vector3(0, 0.6, big * 0.6), root + Vector3(0, -big * 0.2 + bite * 2.0, big * 1.25), big * 0.4, 0.7, beak)
+	_draw_beak(pen, head, big, smoothstep(-0.45, 0.0, cos(_yaw)))
 	if _card.get("fangs", false):
 		for side: float in [-1.0, 1.0]:
 			pen.on_surface(head, Vector3(side * big * 0.26, -big * 0.55, big * 0.8), Vector2(0.8, 1.7), Color.WHITE)
 	for side: float in [-1.0, 1.0]:
 		eye(pen, head, Vector3(side * big * 0.46, big * 0.2, big * 0.75), Vector2(big * 0.3, big * 0.36), _eyes)
+
+
+## [param share]: how thick, from 0 to 1.
+func _draw_beak(pen: PuppetPen, head: Vector3, big: float, share: float) -> void:
+	if share <= 0.0 or not _card.has("beak"):
+		return
+	var beak: Color = _card["beak"]
+	var bite := _bite()
+	var root := head + Vector3(0, -big * 0.15, big * 0.7)
+	pen.limb(root + Vector3(0, -bite * 1.5, 0), root + Vector3(0, -1 - bite * 2, big * 0.5), root + Vector3(0, -1.5 - bite * big * 0.6, big * 0.9), big * 0.3 * share, 0.6 * share, beak.darkened(0.2))
+	pen.limb(root, root + Vector3(0, 0.6, big * 0.6), root + Vector3(0, -big * 0.2 + bite * 2.0, big * 1.25), big * 0.4 * share, 0.7 * share, beak)
 
 
 # --- Without legs ---------------------------------------------------------------------------
@@ -485,9 +504,11 @@ func _serpent(pen: PuppetPen) -> void:
 			for j in 3:
 				pen.limb(root, root + Vector3(side * 12, 12 - j * 7, -4), root + Vector3(side * (26 - j * 5), 17 + breath() * 2 - j * 13, -8), 3.6, 1.0, _card["wings"])
 	pen.group(chest + Vector3(0, 0, 2), 2.0)
+	pen.is_the_body()
 	pen.limb(chest, chest + Vector3(0, rear * 0.35, fat * 1.5 - push * 5.0), head, fat, fat * 0.72, _color)
-	if cos(_yaw) > 0.3:
-		pen.limb(chest + Vector3(0, 0, fat * 0.7), chest + Vector3(0, rear * 0.35, fat * 2.1 - push * 5.0), head + Vector3(0, 0, fat * 0.4), fat * 0.5, fat * 0.36, _belly, false, false)
+	var belly_seen := smoothstep(0.1, 0.6, cos(_yaw))
+	if belly_seen > 0.0:
+		pen.limb(chest + Vector3(0, 0, fat * 0.7), chest + Vector3(0, rear * 0.35, fat * 2.1 - push * 5.0), head + Vector3(0, 0, fat * 0.4), fat * 0.5 * belly_seen, fat * 0.36 * belly_seen, _belly, false, false)
 	pen.group(head, 4.0)
 	var bite := _bite()
 	if _card.get("horns", false):
@@ -535,6 +556,7 @@ func _crawler(pen: PuppetPen) -> void:
 		pen.ball(belly, Vector3(fat * 1.15, fat * 1.1, fat * 1.2), _color)
 		pen.on_surface(belly, Vector3(0, fat * 0.8, -fat * 0.6), Vector2(fat * 0.4, fat * 0.4), _card["mark"])
 		pen.group(center, fat * 1.5 * signf(cos(_yaw)))
+	pen.is_the_body()
 	pen.ball(center, Vector3(fat * (1.25 if _card.get("claws", false) else 0.82), fat * 0.82, fat * 0.85), _color)
 	if _card.get("stalks", false):
 		for side: float in [-1.0, 1.0]:
@@ -560,6 +582,7 @@ func _wisp(pen: PuppetPen) -> void:
 	var core: Color = _card["core"]
 	pen.contact(Vector2(0, 0.5), Vector2(fat * 1.3, fat * 0.55), 0.25)
 	pen.group(center)
+	pen.is_the_body()
 	if not plain:
 		for i in 3:
 			var a := (i - 1) * 0.6
@@ -580,6 +603,7 @@ func _ghost(pen: PuppetPen) -> void:
 	var center := Vector3(0, _n("high") + fat * 2.1 + drift, push * 8.0)
 	pen.contact(Vector2(0, 0.5), Vector2(fat * 1.3, fat * 0.5), 0.28)
 	pen.group(Vector3.ZERO)
+	pen.is_the_body()
 	for i in 4:  # rags
 		var a := (i - 1.5) / 1.5
 		var sway := sin(_time * 3.0 + i * 1.4) * 2.5
@@ -622,6 +646,7 @@ func _horror(pen: PuppetPen) -> void:
 		pen.group(out * reach * 0.6, -1.0)
 		pen.limb(root, bend, tip, fat * 0.3, 1.4, _color)
 	pen.group(center)
+	pen.is_the_body()
 	pen.ball(center, Vector3(fat * pulse, fat * tall / pulse, fat * 0.95 * pulse), _color)
 	pen.on_surface(center, Vector3(0, -fat * tall * 0.4, fat * 0.8), Vector2(fat * 0.62, fat * tall * 0.42), _belly)
 	var bite := maxf(_bite(), 0.12)

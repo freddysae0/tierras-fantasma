@@ -112,10 +112,10 @@ func _parse_one(arg: String) -> void:
 		"--play-character":
 			play_character = _character(name, value)
 		"--play-mode":
-			if value in ["full", "zone", "group", "loot", "social"]:
+			if value in ["full", "zone", "voyage", "group", "loot", "social"]:
 				play_mode = value
 			else:
-				errors.append("--play-mode needs full, zone, group, loot or social")
+				errors.append("--play-mode needs full, zone, voyage, group, loot or social")
 		"--play-role":
 			if value in ["A", "B", "C"]:
 				play_role = value

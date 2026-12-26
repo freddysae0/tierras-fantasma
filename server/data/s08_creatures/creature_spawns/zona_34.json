@@ -1,0 +1,18 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_34.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 13400, "anchor": {"place": "port_arena", "mark": "quest_1"}},
+    {"entry": 13401, "anchor": {"place": "outpost_34", "mark": "quest_1"}},
+    {"entry": 13402, "anchor": {"place": "outpost_34", "mark": "quest_2"}},
+    {"entry": 13403, "anchor": {"place": "outpost_34", "mark": "quest_3"}},
+    {"entry": 13404, "anchor": {"place": "poi_34_agua_olvido", "mark": "quest_1"}},
+    {"entry": 13405, "anchor": {"place": "poi_34_caravana_muerta", "mark": "quest_1"}},
+    {"entry": 13406, "anchor": {"place": "poi_34_ciudad_adobe", "mark": "quest_1"}},
+    {"entry": 13407, "anchor": {"place": "poi_34_cantera_sal", "mark": "quest_1"}},
+    {"entry": 13460, "anchor": {"place": "poi_34_agua_olvido", "mark": "spawn_2"}},
+    {"entry": 13461, "anchor": {"place": "poi_34_caravana_muerta", "mark": "spawn_3"}},
+    {"entry": 13462, "anchor": {"place": "poi_34_ciudad_adobe", "mark": "spawn_4"}},
+    {"entry": 13463, "anchor": {"place": "poi_34_puerta_septima", "mark": "spawn_4"}},
+    {"entry": 13464, "anchor": {"place": "poi_34_cantera_sal", "mark": "spawn_3"}}
+  ]
+}

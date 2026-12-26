@@ -1,6 +1,6 @@
 {
   "notes": "Parámetros del generador del mundo (docs/sistemas/22-generacion-del-mundo.md). Sube generator_version si cambias algo que altere el terreno: invalida la caché de trozos de los clientes. Escalas en ciclos por casilla; elevación, temperatura y humedad van de 0 a 1. Biomas: el primero cuyos rangos encajan gana; ground/secondary son códigos de shared/data/terrain.json y objects códigos de shared/data/world_objects.json; object_density = probabilidad de un objeto por bloque de 4 x 4 casillas.",
-  "generator_version": 1,
+  "generator_version": 2,
   "continent": {
     "scale": 0.0016,
     "octaves": 5,
@@ -10,6 +10,11 @@
     "falloff_radius_x": 0.92,
     "falloff_radius_y": 0.78,
     "falloff_strength": 0.62
+  },
+  "atlas": {
+    "coast_scale": 0.009, "coast_noise": 0.9, "relief_scale": 0.0045,
+    "temperature_noise": 0.16, "moisture_noise": 0.35,
+    "road": "dirt", "bridge": "deck", "road_half_width": 1.6, "breaches_per_zone": 2
   },
   "climate": {
     "temperature_scale": 0.002,
@@ -34,6 +39,20 @@
       "objects": [ { "kind": "rock_large", "weight": 1 } ] },
     { "id": 4, "code": "mountain", "elevation_min": 0.72, "ground": "rock", "secondary": "moss", "secondary_threshold": 0.66, "object_density": 0.2,
       "objects": [ { "kind": "rock_large", "weight": 3 }, { "kind": "rock_small", "weight": 3 }, { "kind": "tree_pine", "weight": 1 } ] },
+    { "id": 12, "code": "volcanic", "zones": [33], "elevation_min": 0.475, "ground": "ash", "secondary": "basalt", "secondary_threshold": 0.58, "object_density": 0.12,
+      "objects": [ { "kind": "tree_dead", "weight": 2 }, { "kind": "rock_large", "weight": 1 }, { "kind": "rock_small", "weight": 3 } ] },
+    { "id": 13, "code": "heath", "zones": [28], "elevation_min": 0.475, "ground": "grass_dry", "secondary": "ash", "secondary_threshold": 0.56, "object_density": 0.14,
+      "objects": [ { "kind": "tree_dead", "weight": 2 }, { "kind": "bush", "weight": 2 }, { "kind": "rock_small", "weight": 2 } ] },
+    { "id": 14, "code": "mist_forest", "zones": [3, 26], "elevation_min": 0.475, "ground": "grass", "secondary": "moss", "secondary_threshold": 0.5, "object_density": 0.7,
+      "objects": [ { "kind": "tree_birch", "weight": 6 }, { "kind": "tree_oak", "weight": 2 }, { "kind": "bush", "weight": 2 } ] },
+    { "id": 15, "code": "jungle", "zones": [48], "elevation_min": 0.475, "ground": "moss", "secondary": "mud", "secondary_threshold": 0.57, "object_density": 0.78,
+      "objects": [ { "kind": "tree_oak", "weight": 5 }, { "kind": "bush", "weight": 5 }, { "kind": "reeds", "weight": 2 } ] },
+    { "id": 16, "code": "stone_forest", "zones": [27], "elevation_min": 0.475, "ground": "moss", "secondary": "rock", "secondary_threshold": 0.55, "object_density": 0.6,
+      "objects": [ { "kind": "tree_pine", "weight": 5 }, { "kind": "rock_large", "weight": 3 }, { "kind": "rock_small", "weight": 2 } ] },
+    { "id": 17, "code": "torn_land", "zones": [30], "elevation_min": 0.475, "ground": "dirt", "secondary": "otherworld", "secondary_threshold": 0.62, "object_density": 0.16,
+      "objects": [ { "kind": "tree_dead", "weight": 3 }, { "kind": "rock_small", "weight": 2 }, { "kind": "bush", "weight": 1 } ] },
+    { "id": 18, "code": "shroud", "zones": [40], "elevation_min": 0.475, "ground": "grass_dry", "secondary": "sand", "secondary_threshold": 0.5, "object_density": 0.12,
+      "objects": [ { "kind": "reeds", "weight": 3 }, { "kind": "rock_small", "weight": 2 }, { "kind": "tree_dead", "weight": 1 } ] },
     { "id": 5, "code": "tundra", "temperature_max": 0.18, "ground": "snow", "secondary": "moss", "secondary_threshold": 0.6, "object_density": 0.12,
       "objects": [ { "kind": "rock_small", "weight": 2 }, { "kind": "tree_dead", "weight": 1 } ] },
     { "id": 6, "code": "taiga", "temperature_max": 0.32, "ground": "moss", "secondary": "grass", "secondary_threshold": 0.55, "object_density": 0.6,

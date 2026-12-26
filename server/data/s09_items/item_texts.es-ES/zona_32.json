@@ -1,0 +1,20 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_32.json: no lo edites a mano.",
+  "items": {
+    "13200": {"name": "Astilla de asta nevada", "description": "No se derrite. Ni en la mano ni en agosto."},
+    "13201": {"name": "Varilla de asta", "description": "Ligera, flexible y fría. Un abanico que abanica solo."},
+    "13202": {"name": "Carta sin remite", "description": "El sobre dice «A casa». Con eso tendría que bastar."},
+    "13203": {"name": "Saca de cartas", "description": "Pesa poco. Son casi todo disculpas."},
+    "13204": {"name": "Carta para quien cuenta", "description": "El nudo del cordel está bien hecho. Es la primera vez."},
+    "13205": {"name": "Aviso de desalojo", "description": "«Por su seguridad». Lo pone cuatro veces."},
+    "13206": {"name": "Escritura de propiedad", "description": "«Suyo para siempre». Lo pone cuatro veces."},
+    "13207": {"name": "Raíz andariega", "description": "Si la sueltas, vuelve."},
+    "13208": {"name": "Indulto con condiciones", "description": "Las condiciones ocupan más que el indulto."},
+    "13209": {"name": "Hogaza partida", "description": "Falta media. Quien la manda se ha comido la otra a tu salud."},
+    "13210": {"name": "Corneta abollada", "description": "Solo da la orden de avanzar."},
+    "13211": {"name": "Aguja de escarcha", "description": "Cose sin hilo. Lo que cose es el frío."},
+    "13212": {"name": "Carta para una lápida", "description": "«A quien corresponda, debajo de la nieve»."},
+    "13213": {"name": "Letra de bronce helada", "description": "Una R. O una P con frío."},
+    "13214": {"name": "Descosedor de media luna", "description": "Todo lo que toca se suelta un poco."}
+  }
+}

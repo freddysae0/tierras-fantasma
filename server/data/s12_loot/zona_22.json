@@ -1,0 +1,16 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_22.json: no lo edites a mano.",
+  "tables": [
+    {"loot_id": 12260, "source": "CREATURE", "comment": "Gluck el Rebañaescorias", "entries": [{"item": 4840, "chance": 35000, "min": 1, "max": 2}, {"reference": 10120, "chance": 35000, "max": 1}, {"item": 4700, "chance": 6000, "min": 1, "max": 1}, {"item": 4720, "chance": 3000, "min": 1, "max": 1}, {"item": 4730, "chance": 3000, "min": 1, "max": 1}, {"reference": 10104, "chance": 4000, "max": 1}, {"reference": 10204, "chance": 1800, "max": 1}, {"item": 12201, "chance": 100000, "quest": 42203}]},
+    {"loot_id": 12261, "source": "CREATURE", "comment": "Siete Luces", "entries": [{"item": 4812, "chance": 35000, "min": 1, "max": 2}, {"item": 4850, "chance": 5000, "min": 1, "max": 1}, {"reference": 10121, "chance": 40000, "max": 1}, {"reference": 10105, "chance": 20000, "max": 1}, {"reference": 10205, "chance": 30000, "max": 1}, {"reference": 10301, "chance": 6000, "max": 1}]},
+    {"loot_id": 12262, "source": "CREATURE", "comment": "El Fogonero Tibio", "entries": [{"item": 417, "chance": 30000, "min": 1, "max": 1}, {"reference": 10121, "chance": 25000, "max": 1}, {"reference": 10105, "chance": 4000, "max": 1}, {"reference": 10205, "chance": 1800, "max": 1}]},
+    {"loot_id": 12263, "source": "CREATURE", "comment": "Tresgolpes", "entries": [{"item": 417, "chance": 30000, "min": 1, "max": 1}, {"reference": 10121, "chance": 25000, "max": 1}, {"reference": 10105, "chance": 4000, "max": 1}, {"reference": 10205, "chance": 1800, "max": 1}, {"item": 12213, "chance": 100000, "quest": 42220}]},
+    {"loot_id": 12264, "source": "CREATURE", "comment": "Come Candelas", "entries": [{"item": 4830, "chance": 45000, "min": 1, "max": 2}, {"reference": 10120, "chance": 40000, "max": 1}, {"reference": 10104, "chance": 4000, "max": 1}, {"reference": 10204, "chance": 1800, "max": 1}]}
+  ],
+  "additions": [
+    {"loot_id": 2021, "entries": [{"item": 12200, "chance": 50000, "quest": 42202}, {"item": 12205, "chance": 50000, "quest": 42206}]},
+    {"loot_id": 2023, "entries": [{"item": 12203, "chance": 50000, "quest": 42205}]},
+    {"loot_id": 2022, "entries": [{"item": 12207, "chance": 45000, "quest": 42211}, {"item": 12208, "chance": 45000, "quest": 42213}]},
+    {"loot_id": 2024, "entries": [{"item": 12210, "chance": 50000, "quest": 42216}, {"item": 12212, "chance": 45000, "quest": 42219}]}
+  ]
+}

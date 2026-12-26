@@ -302,6 +302,8 @@ def build():
         tables.append(equal_parts(10100 + tier, f"Equipo común de nivel {level}: uno de estos", commons[-1]))
         tables.append(equal_parts(10200 + tier, f"Equipo poco común de nivel {level}: uno de estos", [i["entry"] for i in rows["uncommon"]]))
     for zone_id, zone in ZONES.items():
+        if zone_id not in RARES:
+            continue
         entries = []
         for n, (kind, profile, name, description) in enumerate(RARES[zone_id]):
             entry = FIRST_RARE_ID + zone["order"] * 20 + n

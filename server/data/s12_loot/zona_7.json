@@ -1,0 +1,12 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_7.json: no lo edites a mano.",
+  "tables": [
+    {"loot_id": 10760, "source": "CREATURE", "comment": "El Secante", "entries": [{"item": 409, "chance": 35000, "min": 1, "max": 2}, {"reference": 10001, "chance": 35000, "max": 1}, {"item": 300, "chance": 6000, "min": 1, "max": 1}, {"item": 304, "chance": 3000, "min": 1, "max": 1}, {"item": 305, "chance": 3000, "min": 1, "max": 1}, {"reference": 10100, "chance": 4000, "max": 1}, {"reference": 10200, "chance": 1800, "max": 1}, {"item": 10701, "chance": 100000, "quest": 40703}]},
+    {"loot_id": 10761, "source": "CREATURE", "comment": "El Director General de Casi Todo", "entries": [{"item": 409, "chance": 35000, "min": 1, "max": 2}, {"reference": 10001, "chance": 35000, "max": 1}, {"item": 300, "chance": 6000, "min": 1, "max": 1}, {"item": 304, "chance": 3000, "min": 1, "max": 1}, {"item": 305, "chance": 3000, "min": 1, "max": 1}, {"reference": 10101, "chance": 4000, "max": 1}, {"reference": 10201, "chance": 1800, "max": 1}]}
+  ],
+  "additions": [
+    {"loot_id": 2481, "entries": [{"item": 10700, "chance": 50000, "quest": 40702}, {"item": 10703, "chance": 50000, "quest": 40706}]},
+    {"loot_id": 2482, "entries": [{"item": 10705, "chance": 45000, "quest": 40708}]},
+    {"loot_id": 2483, "entries": [{"item": 10706, "chance": 45000, "quest": 40710}]}
+  ]
+}

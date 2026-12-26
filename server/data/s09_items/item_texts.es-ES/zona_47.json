@@ -1,0 +1,26 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_47.json: no lo edites a mano.",
+  "items": {
+    "14700": {"name": "Manta con nombre", "description": "Bordado por alguien que esperaba que volviera."},
+    "14701": {"name": "Concha de peregrino robada", "description": "Tiene un agujero para el cordel y otro de la vida."},
+    "14702": {"name": "Cuña de mojón", "description": "Sujetaba una piedra que ahora anda suelta."},
+    "14703": {"name": "Registro de salidas", "description": "La columna de regresos está casi nueva."},
+    "14704": {"name": "Precinto de plata", "description": "Tres palmos de cadena y un sello que no parpadea."},
+    "14705": {"name": "Aval del Hospital", "description": "«Vista la reliquia, parece un dedo»."},
+    "14706": {"name": "Certificado repetido", "description": "El mismo santo, el mismo dedo, otra firma."},
+    "14707": {"name": "Libro del Camino", "description": "Todos los que pasaron, desde el primero."},
+    "14708": {"name": "Sandalia de domingo mordida", "description": "Está sin estrenar. Bueno, estaba."},
+    "14709": {"name": "Puchero del Hospital", "description": "Caliente, abundante y para quien no toca."},
+    "14710": {"name": "Grapa de plata", "description": "Sujetaba una piedra al suelo. La piedra no quería."},
+    "14711": {"name": "Musgo de Buss", "description": "Reconoce a la familia."},
+    "14712": {"name": "Dedo de san Nadie", "description": "Mide dos palmos. Está templado."},
+    "14713": {"name": "Cantimplora de los Descalzos", "description": "Ha pasado por cuarenta manos y sigue medio llena."},
+    "14714": {"name": "Recibo de peaje", "description": "«Por dos pies, ida». La vuelta se cobra aparte."},
+    "14715": {"name": "Correa de arrastre", "description": "Huella de piedra en el cuero."},
+    "14716": {"name": "Esquirla de mojón", "description": "Queda media letra. Podría ser cualquiera."},
+    "14717": {"name": "Bordón sin dueño", "description": "La punta está gastada. El puño, más."},
+    "14718": {"name": "Cuero de disciplina", "description": "Será mejor suela que látigo."},
+    "14719": {"name": "Colmillo de oso", "description": "A la venta como otra cosa."},
+    "14720": {"name": "Lápida del ciento uno", "description": "Arriba hay un nombre entero. Abajo hay sitio."}
+  }
+}

@@ -36,8 +36,9 @@ enum class PoiKind : std::uint8_t {
     camp = 7,      // camp_<zone>_<seal|veil>
     dungeon = 8,   // dungeon_<n>_<seal|veil>: an entrance
     landmark = 9,  // poi_<zone>_<name>: places of the story
+    port = 10,     // port_<name>: a quay, with the captains of its ships (17)
 };
-constexpr std::size_t kPoiKindCount = 10;  // to index arrays by PoiKind
+constexpr std::size_t kPoiKindCount = 11;  // to index arrays by PoiKind
 
 struct PointOfInterest {
     std::uint32_t poi_id = 0;  // stable for (seed, map size, generator version)
@@ -51,6 +52,7 @@ struct PointOfInterest {
     // odd/tasks/juego-completo.md. Empty for graveyards and breaches.
     std::string key;
     std::string name;                 // shown to the player ("Puerto Borondón"); may be empty
+    std::uint8_t continent_id = 0;    // two points of different continents: only by ship. 0 = a world without atlas
 };
 
 // A Voronoi province of the generator (17 adds names and region kinds on top).
@@ -62,6 +64,7 @@ struct RegionInfo {
     Faction faction = Faction::none;         // none = contested (frontier, has a breach)
     bool land = false;                       // false = open sea
     std::uint32_t zone_id = 0;               // zone (17) of the designed world; 0 = 17 works it out
+    std::uint8_t continent_id = 0;           // of the atlas; 0 = open sea, or a world without atlas
 };
 
 // A map that is not generated: a dungeon copy. Its floor is a blueprint, the same

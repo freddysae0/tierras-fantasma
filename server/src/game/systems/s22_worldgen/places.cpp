@@ -15,7 +15,7 @@ std::optional<PoiKind> place_kind(const std::string& code) {
         {"start_location", PoiKind::start_location}, {"capital", PoiKind::capital},
         {"town", PoiKind::town},                     {"hamlet", PoiKind::hamlet},
         {"camp", PoiKind::camp},                     {"dungeon", PoiKind::dungeon},
-        {"landmark", PoiKind::landmark}};
+        {"landmark", PoiKind::landmark},             {"port", PoiKind::port}};
     const auto it = kinds.find(code);
     return it == kinds.end() ? std::nullopt : std::optional(it->second);
 }
@@ -156,6 +156,12 @@ std::optional<WorldSources> load_world_sources(const std::filesystem::path& shar
 
     auto data = load_worldgen_data(*terrain, *objects, *characters, *settings, error);
     if (!data) return std::nullopt;
+    const auto atlas = read_json_file(folder / "atlas.json", error);
+    if (!atlas) return std::nullopt;
+    data->atlas = load_atlas(*atlas, *zones, error);
+    if (!data->atlas) return std::nullopt;
+    const auto roads = read_json_file(folder / "roads.json", error);
+    if (!roads) return std::nullopt;
     WorldSources out;
     out.data = std::move(*data);
     ObjectTypes types;
@@ -165,6 +171,12 @@ std::optional<WorldSources> load_world_sources(const std::filesystem::path& shar
         PlanShelf shelf(folder / "structures", out.data.terrain, types, styles, error);
         if (!parse_places(*places, shelf, out.places, error)) return std::nullopt;
         parse_zones(*zones, out.places);
+        for (const auto& row : roads->at("roads")) {
+            Road road;
+            const auto numbers = row.at("points").get<std::vector<float>>();
+            for (std::size_t i = 0; i + 1 < numbers.size(); i += 2) road.points.emplace_back(numbers[i], numbers[i + 1]);
+            out.places.roads.push_back(std::move(road));
+        }
     } catch (const json::exception& e) {
         error = std::string("places: ") + e.what();
         return std::nullopt;

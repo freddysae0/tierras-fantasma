@@ -71,13 +71,14 @@ std::optional<PoiKind> parse_poi(const std::string& code) {
         {"GRAVEYARD", PoiKind::graveyard},           {"BREACH", PoiKind::breach},
         {"TOWN", PoiKind::town},                     {"HAMLET", PoiKind::hamlet},
         {"CAMP", PoiKind::camp},                     {"DUNGEON", PoiKind::dungeon},
-        {"LANDMARK", PoiKind::landmark}};
+        {"LANDMARK", PoiKind::landmark},             {"PORT", PoiKind::port}};
     return lookup(table, code);
 }
 
 std::optional<Faction> parse_player_faction(const std::string& code) {
     if (code == "SEAL") return Faction::seal;
     if (code == "VEIL") return Faction::veil;
+    if (code == "NONE") return Faction::none;  // a place of nobody
     return std::nullopt;
 }
 
@@ -99,7 +100,8 @@ std::optional<NpcFlag> parse_npc_flag(const std::string& code) {
         {"REPAIR", NpcFlag::repair},
         {"PROFESSION_TRAINER", NpcFlag::profession_trainer},
         {"BATTLEMASTER", NpcFlag::battlemaster},
-        {"MAILBOX", NpcFlag::mailbox}};
+        {"MAILBOX", NpcFlag::mailbox},
+        {"SHIP_CAPTAIN", NpcFlag::ship_captain}};
     return lookup(table, code);
 }
 
@@ -116,7 +118,8 @@ std::optional<std::uint8_t> parse_gossip_action(const std::string& code) {
         {"OPEN_AUCTION", GossipAction::GOSSIP_ACTION_OPEN_AUCTION},
         {"OPEN_BATTLEMASTER", GossipAction::GOSSIP_ACTION_OPEN_BATTLEMASTER},
         {"OPEN_FLIGHT_MASTER", GossipAction::GOSSIP_ACTION_OPEN_FLIGHT_MASTER},
-        {"TEXT", GossipAction::GOSSIP_ACTION_TEXT}};
+        {"TEXT", GossipAction::GOSSIP_ACTION_TEXT},
+        {"OPEN_SHIPS", GossipAction::GOSSIP_ACTION_OPEN_SHIPS}};
     auto action = lookup(table, code);
     return action ? std::optional<std::uint8_t>(static_cast<std::uint8_t>(*action)) : std::nullopt;
 }

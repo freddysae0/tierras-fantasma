@@ -1,0 +1,16 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_33.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 13300, "anchor": {"place": "poi_33_volcan_apagado", "mark": "quest_1"}},
+    {"entry": 13301, "anchor": {"place": "outpost_33", "mark": "quest_1"}},
+    {"entry": 13302, "anchor": {"place": "outpost_33", "mark": "quest_2"}},
+    {"entry": 13303, "anchor": {"place": "outpost_33", "mark": "quest_3"}},
+    {"entry": 13304, "anchor": {"place": "poi_33_forja_reyes", "mark": "quest_1"}},
+    {"entry": 13305, "anchor": {"place": "poi_33_aguas_termales", "mark": "quest_1"}},
+    {"entry": 13306, "anchor": {"place": "poi_33_puente_ceniza", "mark": "quest_1"}},
+    {"entry": 13360, "anchor": {"place": "poi_33_volcan_apagado", "mark": "spawn_2"}},
+    {"entry": 13361, "anchor": {"place": "poi_33_forja_reyes", "mark": "spawn_1"}},
+    {"entry": 13362, "anchor": {"place": "poi_33_aguas_termales", "mark": "spawn_2"}},
+    {"entry": 13363, "anchor": {"place": "poi_33_puente_ceniza", "mark": "spawn_3"}}
+  ]
+}

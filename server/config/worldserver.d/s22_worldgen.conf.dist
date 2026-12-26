@@ -7,8 +7,8 @@
 # Cambiarla en un reino con personajes los deja en otro mundo: no lo hagas.
 Worldgen.Seed = 1347
 
-# Lado del continente en trozos de 64 x 64 casillas (64 = 4096 casillas).
-Worldgen.MapChunks = 64
+# Lado del continente en trozos de 64 x 64 casillas (256 = 16384 casillas, el tamaño del atlas).
+Worldgen.MapChunks = 256
 
 # Radio de trozos que se ofrecen alrededor del jugador (1 = 3 x 3).
 Worldgen.ChunkRadius = 1

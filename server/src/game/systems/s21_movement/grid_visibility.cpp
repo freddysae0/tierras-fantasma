@@ -103,7 +103,10 @@ void GridVisibility::send_to_nearby(const Entity& source, const Packet& packet, 
 float GridVisibility::speed(const Entity& entity) const {
     const bool player = entity.guid().type() == GuidType::player;
     const auto* custom = entity.get<MoveSpeed>();
-    const float base = custom ? custom->tiles_per_second : player ? settings_.player_speed : settings_.creature_speed;
+    float base = custom ? custom->tiles_per_second : player ? settings_.player_speed : settings_.creature_speed;
+    if (const auto* moderation = player ? world_.services().get<IModeration>() : nullptr) {
+        base *= moderation->speed_factor(static_cast<const Player&>(entity));
+    }
     const auto* spells = player ? world_.services().get<ISpells>() : nullptr;  // 08 moves the creatures with their own rules
     if (!spells) return base;
     constexpr std::uint32_t held = ISpells::control_stunned | ISpells::control_rooted | ISpells::control_feared | ISpells::control_asleep |

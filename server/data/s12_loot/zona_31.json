@@ -1,0 +1,16 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_31.json: no lo edites a mano.",
+  "tables": [
+    {"loot_id": 13160, "source": "CREATURE", "comment": "El Monaguillo Hueco", "entries": [{"item": 4841, "chance": 35000, "min": 1, "max": 2}, {"reference": 10122, "chance": 35000, "max": 1}, {"item": 4702, "chance": 6000, "min": 1, "max": 1}, {"item": 4722, "chance": 3000, "min": 1, "max": 1}, {"item": 4732, "chance": 3000, "min": 1, "max": 1}, {"reference": 10109, "chance": 4000, "max": 1}, {"reference": 10209, "chance": 1800, "max": 1}]},
+    {"loot_id": 13161, "source": "CREATURE", "comment": "El Medidor de Umbrales", "entries": [{"item": 4841, "chance": 35000, "min": 1, "max": 2}, {"reference": 10122, "chance": 35000, "max": 1}, {"item": 4702, "chance": 6000, "min": 1, "max": 1}, {"item": 4722, "chance": 3000, "min": 1, "max": 1}, {"item": 4732, "chance": 3000, "min": 1, "max": 1}, {"reference": 10109, "chance": 4000, "max": 1}, {"reference": 10209, "chance": 1800, "max": 1}]},
+    {"loot_id": 13162, "source": "CREATURE", "comment": "El Lagarto Muelero", "entries": [{"item": 4831, "chance": 45000, "min": 1, "max": 2}, {"reference": 10123, "chance": 40000, "max": 1}, {"reference": 10110, "chance": 4000, "max": 1}, {"reference": 10210, "chance": 1800, "max": 1}]},
+    {"loot_id": 13163, "source": "CREATURE", "comment": "El Escribano de la Pila", "entries": [{"item": 4841, "chance": 35000, "min": 1, "max": 2}, {"reference": 10123, "chance": 35000, "max": 1}, {"item": 4703, "chance": 6000, "min": 1, "max": 1}, {"item": 4723, "chance": 3000, "min": 1, "max": 1}, {"item": 4733, "chance": 3000, "min": 1, "max": 1}, {"reference": 10110, "chance": 4000, "max": 1}, {"reference": 10210, "chance": 1800, "max": 1}]}
+  ],
+  "additions": [
+    {"loot_id": 2220, "entries": [{"item": 13100, "chance": 50000, "quest": 43101}, {"item": 13102, "chance": 50000, "quest": 43106}]},
+    {"loot_id": 2221, "entries": [{"item": 13100, "chance": 50000, "quest": 43101}, {"item": 13105, "chance": 50000, "quest": 43110}]},
+    {"loot_id": 2222, "entries": [{"item": 13104, "chance": 55000, "quest": 43109}, {"item": 13105, "chance": 50000, "quest": 43110}]},
+    {"loot_id": 2223, "entries": [{"item": 13107, "chance": 55000, "quest": 43112}]},
+    {"loot_id": 2224, "entries": [{"item": 13110, "chance": 50000, "quest": 43120}]}
+  ]
+}

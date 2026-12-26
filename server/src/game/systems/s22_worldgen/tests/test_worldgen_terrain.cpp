@@ -5,6 +5,7 @@
 
 #include <cmath>
 #include <limits>
+#include <set>
 
 using namespace tf;
 using namespace tf::worldgen;
@@ -12,7 +13,7 @@ using tf::test::TestWorld;
 using tf::worldgen::test::terrain_of;
 
 TF_TEST(worldgen_terrain_replaces_the_flat_terrain) {
-    TestWorld tw({"s22_worldgen"}, "Worldgen.Seed = 99\n");
+    TestWorld tw({"s22_worldgen"}, "Worldgen.Seed = 99\nWorldgen.MapChunks = 64\n");
     TF_CHECK(tw.installed_ok());
     ITerrain* terrain = tw.world().services().get<ITerrain>();
     TF_CHECK(terrain != nullptr && dynamic_cast<WorldTerrain*>(terrain) != nullptr);
@@ -93,7 +94,7 @@ TF_TEST(worldgen_layout_regions_are_voronoi_provinces) {
     TestWorld tw({"s22_worldgen"});
     WorldTerrain& terrain = terrain_of(tw);
     const auto regions = terrain.regions(0);
-    TF_CHECK_EQ(regions.size(), 256u);  // 16 x 16 cells of 256 tiles
+    TF_CHECK_EQ(regions.size(), 4096u);  // 64 x 64 cells of 256 tiles
     std::size_t land = 0;
     bool centres_ok = true;
     bool levels_ok = true;
@@ -104,19 +105,19 @@ TF_TEST(worldgen_layout_regions_are_voronoi_provinces) {
         centres_ok = centres_ok && terrain.is_walkable(0, region.center_x, region.center_y) &&
                      terrain.at(0, region.center_x, region.center_y).region_id == region.region_id;
     }
-    TF_CHECK(land >= 40);
+    TF_CHECK(land >= 800);
     TF_CHECK(centres_ok);
     TF_CHECK(levels_ok);
     TF_CHECK_EQ(terrain.region(0, 17)->region_id, 17u);
     TF_CHECK(!terrain.region(0, 0).has_value());
-    TF_CHECK(!terrain.region(0, 257).has_value());
+    TF_CHECK(!terrain.region(0, 4097).has_value());
 
     // Levels grow away from home: the farthest land region is harder than a start region.
     std::uint8_t max_level = 0;
     for (const auto& region : regions) {
         if (region.land && region.level > max_level) max_level = region.level;
     }
-    TF_CHECK(max_level >= 20);
+    TF_CHECK(max_level >= 56);
 }
 
 TF_TEST(worldgen_layout_start_locations_and_capitals_per_race) {
@@ -143,21 +144,24 @@ TF_TEST(worldgen_layout_start_locations_and_capitals_per_race) {
 TF_TEST(worldgen_layout_graveyards_and_breaches) {
     TestWorld tw({"s22_worldgen"});
     WorldTerrain& terrain = terrain_of(tw);
-    std::size_t land = 0, contested_land = 0;
+    std::size_t land = 0;
+    std::set<std::uint32_t> disputed, open;
     for (const auto& region : terrain.regions(0)) {
         land += region.land ? 1 : 0;
-        contested_land += region.land && region.faction == Faction::none ? 1 : 0;
+        if (region.land && region.faction == Faction::none) disputed.insert(region.zone_id);
     }
     const auto graveyards = terrain.points_of_interest(0, PoiKind::graveyard);
     const auto breaches = terrain.points_of_interest(0, PoiKind::breach);
     TF_CHECK_EQ(graveyards.size(), land);
-    TF_CHECK_EQ(breaches.size(), contested_land);
+    TF_CHECK_EQ(breaches.size(), 2 * disputed.size());
     TF_CHECK(!breaches.empty());
     for (const auto& g : graveyards) TF_CHECK(terrain.is_walkable(0, g.x, g.y));
     for (const auto& b : breaches) {
-        TF_CHECK(terrain.region(0, b.region_id)->faction == Faction::none);
+        open.insert(terrain.region(0, b.region_id)->zone_id);
         TF_CHECK_EQ(terrain.generator().terrain().by_id[terrain.at(0, b.x, b.y).tile].code, std::string("breach_ground"));
     }
+
+    TF_CHECK(open == disputed);  // no disputed zone without one
 
     // The graveyard for a Seal corpse is never a Veil one.
     const auto veil_start = *terrain.start_location(5);

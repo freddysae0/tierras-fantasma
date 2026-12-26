@@ -24,7 +24,8 @@ var account := ""
 var password := ""
 var character := {}  # {name, race_id, class_id}
 ## "full" plays everything; "zone" only enters and walks around (a quick look
-## at the creatures of another race's starting zone).
+## at the creatures of another race's starting zone); "voyage" logs in with a
+## character that waits at a pier and takes the first ship (tools/jugar.ps1 -Viaje).
 var mode := "full"
 
 var report := {"shots": [], "ui_problems": [], "entities": {}, "steps": [], "problems": [], "motion": {}}
@@ -43,6 +44,9 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	if mode == "voyage":
+		await _voyage()
+		return
 	if not await _register_and_log_in():
 		await _finish("login_failed")
 		return
@@ -172,6 +176,96 @@ func _leave_and_come_back() -> void:
 		await shot("world_again")
 	else:
 		problem("could_not_enter_again", {})
+
+
+# --- A trip by ship (17) -------------------------------------------------------
+
+const CAPTAIN := 133
+
+
+func _voyage() -> void:
+	if not await _enter_again():
+		await _finish("enter_failed")
+		return
+	_world_since = Time.get_ticks_msec()
+	await _wait(2.0)
+	await shot("port")
+	await _finish("done" if await _take_the_first_ship() else "voyage_failed")
+
+
+func _enter_again() -> bool:
+	if not await _wait_screen("login"):
+		return false
+	await _wait(0.5)
+	_type("Account", account)
+	_type("Password", password)
+	await press("Submit")
+	if not await _wait_screen("realms"):
+		return false
+	await _wait(1.0)
+	if _is_screen("realms"):
+		await press("Realm1")
+	if not await _wait_screen("select"):
+		return false
+	await _wait(1.0)
+	await press("Enter")
+	if not await _wait_screen("world"):
+		return false
+	return await _wait_for(func() -> bool: return _in_world() and _world()._ready_logged)
+
+
+func _take_the_first_ship() -> bool:
+	var captain := _nearest(func(e: Node) -> bool: return e.fields.get("template_id", 0) == CAPTAIN)
+	if captain == 0 or not await _go_to(func() -> Vector2: return _tile_of(captain), TALK_RANGE, 25.0):
+		problem("captain_not_reachable", {})
+		return false
+	_right_click(captain)
+	await _wait(1.0)
+	await shot("captain")
+	var hud: Node = _world().hud
+	var window := hud.find_child("ShipWindow", true, false) as ShipWindow
+	if not window.visible and hud.gossip_window.visible:
+		await click(hud.gossip_window._options.get_child(0))
+		await _wait(1.0)
+	if not window.visible or window._rows.is_empty():
+		problem("no_ships", {})
+		return false
+	await shot("ship_window")
+	step("ship_chosen", {"ship": window._rows[0]["button"].text})
+	await click(window._rows[0]["button"])
+	if not await _wait_for(func() -> bool: return _world()._travelling, 75.0):
+		problem("ship_did_not_leave", {})
+		return false
+	var from: Vector2 = _world().player.position
+	step("on_board", {"at_tile": from, "deck": _world().view.views[_world().my_guid].on_board})
+	var next := 0
+	var until := Time.get_ticks_msec() + 120_000
+	while _in_world() and _world()._travelling and Time.get_ticks_msec() < until:
+		if Time.get_ticks_msec() >= next:
+			next = Time.get_ticks_msec() + 4000
+			step("sailing", {"at_tile": _world().player.position, "deck": _world().view.views[_world().my_guid].on_board})
+			await shot("sailing")
+		await get_tree().process_frame
+	if not _in_world() or _world()._travelling:
+		problem("ship_did_not_arrive", {})
+		return false
+	await _wait(3.0)
+	await shot("arrived")
+	var to: Vector2 = _world().player.position
+	step("arrived", {"at_tile": to, "tiles_from_home": roundi(to.distance_to(from))})
+	# On its own feet again: the server and the client agree about where it is.
+	var moved := to
+	for key_code in [KEY_S, KEY_A, KEY_D, KEY_W]:
+		hold(key_code, true)
+		await _wait(0.7)
+		hold(key_code, false)
+		moved = _world().player.position
+		if moved.distance_to(to) > 1.0:
+			break
+	if moved.distance_to(to) <= 1.0:
+		problem("cannot_walk_after_landing", {"at_tile": moved})
+		return false
+	return true
 
 
 # --- In the world --------------------------------------------------------------

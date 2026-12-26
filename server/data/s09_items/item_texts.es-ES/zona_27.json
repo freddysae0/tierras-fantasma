@@ -1,0 +1,21 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_27.json: no lo edites a mano.",
+  "items": {
+    "12700": {"name": "Panal de bosque", "description": "Con marcas de zarpa. Y alguna abeja con dudas."},
+    "12701": {"name": "Lista de la noche", "description": "Cuarenta rayas y un sitio en blanco."},
+    "12702": {"name": "Tira de corteza curtida", "description": "Dobla sin partirse. Huele a otoño."},
+    "12703": {"name": "Pellejo de oso de las raíces", "description": "Tiene más barro que oso."},
+    "12704": {"name": "Nana escrita en corteza", "description": "Cuatro versos. El cuarto se repite hasta que haga falta."},
+    "12705": {"name": "Liquen de cien años", "description": "Ocupa lo que una moneda. No lo pierdas."},
+    "12706": {"name": "Cincel de los furtivos", "description": "La punta va envuelta en trapo."},
+    "12707": {"name": "Dedo gordo de piedra", "description": "Pesa como una oveja."},
+    "12708": {"name": "Diente de sierra", "description": "Falta el ruido."},
+    "12709": {"name": "Ruido de serrería", "description": "Va dentro de una caja. No la abras de noche."},
+    "12710": {"name": "Silbato de aserrador", "description": "Suena. Vuelve a sonar."},
+    "12711": {"name": "Hueso con número", "description": "Alguien lo contó mal, y con prisa."},
+    "12712": {"name": "Seda de coser huesos", "description": "Fuerte, fina y un poco triste."},
+    "12713": {"name": "Musgo para verde", "description": "El verde bueno no se compra."},
+    "12714": {"name": "El cuadro de Pompilio", "description": "Un valle, un pájaro y mucha paciencia."},
+    "12715": {"name": "Piedrecita con recado", "description": "Tiene una raya. Quiere decir «sigo aquí»."}
+  }
+}

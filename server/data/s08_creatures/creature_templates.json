@@ -657,6 +657,29 @@
       ],
       "sprite_key": "npc/mailbox",
       "appearance": {"body_type": 0, "skin_tone": 0, "head": 0, "hair_style": 0, "hair_color": 0, "beard": 0}
-    }
+    },
+    {"entry": 132, "name": "La Paciencia", "subname": "Barco de línea", "level_min": 60, "level_max": 60, "faction": "NEUTRAL_PASSIVE",
+      "type": "HUMANOID", "ai_type": "PASSIVE", "stationary": true, "flags_extra": ["CIVILIAN", "NO_XP", "NO_LOOT", "NO_CORPSE"],
+      "sprite_key": "vehicle/ship"},
+    {"entry": 133, "name": "Bruna Marea", "subname": "Capitana de barco", "level_min": 45, "level_max": 45, "faction": "NEUTRAL_PASSIVE",
+      "type": "HUMANOID", "ai_type": "DEFENSIVE", "npc_flags": ["SHIP_CAPTAIN"], "flags_extra": ["CIVILIAN", "NO_XP", "NO_LOOT"],
+      "sprite_key": "npc/ship_captain",
+      "appearance": {"body_type": 1, "skin_tone": 2, "head": 1, "hair_style": 4, "hair_color": 1, "beard": 0}},
+    {"entry": 134, "name": "Tomé Sotavento", "subname": "Capitán de barco", "level_min": 45, "level_max": 45, "faction": "NEUTRAL_PASSIVE",
+      "type": "HUMANOID", "ai_type": "DEFENSIVE", "npc_flags": ["SHIP_CAPTAIN"], "flags_extra": ["CIVILIAN", "NO_XP", "NO_LOOT"],
+      "sprite_key": "npc/ship_captain",
+      "appearance": {"body_type": 0, "skin_tone": 1, "head": 2, "hair_style": 2, "hair_color": 3, "beard": 3}},
+    {"entry": 135, "name": "Guardia del puerto", "subname": "De nadie", "level_min": 60, "level_max": 60, "faction": "NEUTRAL_PASSIVE",
+      "type": "HUMANOID", "ai_type": "DEFENSIVE", "npc_flags": ["GUARD"], "flags_extra": ["CIVILIAN", "NO_XP", "NO_LOOT"],
+      "sprite_key": "npc/guard_neutral",
+      "appearance": {"body_type": 0, "skin_tone": 1, "head": 1, "hair_style": 1, "hair_color": 1, "beard": 1}},
+    {"entry": 136, "name": "Jacinta la de la Jarcia", "subname": "Posadera", "level_min": 40, "level_max": 40, "faction": "NEUTRAL_PASSIVE",
+      "type": "HUMANOID", "ai_type": "DEFENSIVE", "npc_flags": ["INNKEEPER", "VENDOR"], "vendor_entry": 103, "gossip_menu_id": 2, "flags_extra": ["CIVILIAN", "NO_XP", "NO_LOOT"],
+      "sprite_key": "npc/innkeeper_neutral",
+      "appearance": {"body_type": 1, "skin_tone": 1, "head": 0, "hair_style": 4, "hair_color": 3, "beard": 0}},
+    {"entry": 137, "name": "Zacarías el de los Cabos", "subname": "Suministros", "level_min": 40, "level_max": 40, "faction": "NEUTRAL_PASSIVE",
+      "type": "HUMANOID", "ai_type": "DEFENSIVE", "npc_flags": ["VENDOR", "REPAIR"], "vendor_entry": 102, "flags_extra": ["CIVILIAN", "NO_XP", "NO_LOOT"],
+      "sprite_key": "npc/vendor_neutral",
+      "appearance": {"body_type": 0, "skin_tone": 2, "head": 1, "hair_style": 3, "hair_color": 2, "beard": 2}}
   ]
 }

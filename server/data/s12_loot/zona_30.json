@@ -1,0 +1,16 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_30.json: no lo edites a mano.",
+  "tables": [
+    {"loot_id": 13060, "source": "CREATURE", "comment": "Remigio Botín", "entries": [{"item": 4841, "chance": 35000, "min": 1, "max": 2}, {"reference": 10123, "chance": 35000, "max": 1}, {"item": 4703, "chance": 6000, "min": 1, "max": 1}, {"item": 4723, "chance": 3000, "min": 1, "max": 1}, {"item": 4733, "chance": 3000, "min": 1, "max": 1}, {"reference": 10110, "chance": 4000, "max": 1}, {"reference": 10210, "chance": 1800, "max": 1}, {"item": 13002, "chance": 100000, "quest": 43020}]},
+    {"loot_id": 13061, "source": "CREATURE", "comment": "La que Bosteza", "entries": [{"item": 417, "chance": 30000, "min": 1, "max": 1}, {"item": 4860, "chance": 10000, "min": 1, "max": 1}, {"reference": 10123, "chance": 25000, "max": 1}, {"reference": 10111, "chance": 4000, "max": 1}, {"reference": 10211, "chance": 1800, "max": 1}]},
+    {"loot_id": 13062, "source": "CREATURE", "comment": "Gonzalo Rompetreguas", "entries": [{"item": 4841, "chance": 35000, "min": 1, "max": 2}, {"reference": 10123, "chance": 35000, "max": 1}, {"item": 4703, "chance": 6000, "min": 1, "max": 1}, {"item": 4723, "chance": 3000, "min": 1, "max": 1}, {"item": 4733, "chance": 3000, "min": 1, "max": 1}, {"reference": 10110, "chance": 4000, "max": 1}, {"reference": 10210, "chance": 1800, "max": 1}]},
+    {"loot_id": 13063, "source": "CREATURE", "comment": "El Hermano Escoplo", "entries": [{"item": 4841, "chance": 35000, "min": 1, "max": 2}, {"reference": 10123, "chance": 35000, "max": 1}, {"item": 4703, "chance": 6000, "min": 1, "max": 1}, {"item": 4723, "chance": 3000, "min": 1, "max": 1}, {"item": 4733, "chance": 3000, "min": 1, "max": 1}, {"reference": 10110, "chance": 4000, "max": 1}, {"reference": 10210, "chance": 1800, "max": 1}, {"item": 13004, "chance": 100000, "quest": 43021}]}
+  ],
+  "additions": [
+    {"loot_id": 2280, "entries": [{"item": 13014, "chance": 45000, "quest": 43003}, {"item": 13015, "chance": 45000, "quest": 43011}]},
+    {"loot_id": 2283, "entries": [{"item": 13013, "chance": 45000, "quest": 43008}, {"item": 13013, "chance": 45000, "quest": 43016}]},
+    {"loot_id": 2281, "entries": [{"item": 13000, "chance": 45000, "quest": 43017}]},
+    {"loot_id": 2282, "entries": [{"item": 13001, "chance": 45000, "quest": 43018}]},
+    {"loot_id": 2284, "entries": [{"item": 13003, "chance": 45000, "quest": 43022}]}
+  ]
+}

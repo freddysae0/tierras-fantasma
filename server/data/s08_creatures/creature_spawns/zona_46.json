@@ -1,0 +1,28 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_46.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 14600, "anchor": {"place": "camp_46_seal", "mark": "quest_1"}},
+    {"entry": 14601, "anchor": {"place": "camp_46_seal", "mark": "quest_2"}},
+    {"entry": 14602, "anchor": {"place": "camp_46_seal", "mark": "quest_3"}},
+    {"entry": 14603, "anchor": {"place": "camp_46_veil", "mark": "quest_1"}},
+    {"entry": 14604, "anchor": {"place": "camp_46_veil", "mark": "quest_2"}},
+    {"entry": 14605, "anchor": {"place": "camp_46_veil", "mark": "quest_3"}},
+    {"entry": 14606, "anchor": {"place": "port_franco", "mark": "quest_1"}},
+    {"entry": 14607, "anchor": {"place": "port_franco", "mark": "quest_2"}},
+    {"entry": 14608, "anchor": {"place": "port_franco", "mark": "quest_3"}},
+    {"entry": 14609, "anchor": {"place": "poi_46_lazareto", "mark": "quest_1"}},
+    {"entry": 14610, "anchor": {"place": "poi_46_lazareto", "mark": "center"}},
+    {"entry": 14611, "anchor": {"place": "outpost_46", "mark": "quest_1"}},
+    {"entry": 14612, "anchor": {"place": "outpost_46", "mark": "quest_2"}},
+    {"entry": 14613, "anchor": {"place": "poi_46_tasacion", "mark": "quest_1"}},
+    {"entry": 14614, "anchor": {"place": "poi_46_horca", "mark": "quest_1"}},
+    {"entry": 14615, "anchor": {"place": "poi_46_faro_franco", "mark": "quest_1"}},
+    {"entry": 14660, "anchor": {"place": "poi_46_lazareto", "mark": "spawn_4"}},
+    {"entry": 14661, "anchor": {"place": "poi_46_contrabandistas", "mark": "spawn_1"}},
+    {"entry": 14662, "anchor": {"place": "poi_46_galeon", "mark": "spawn_4"}},
+    {"entry": 14663, "anchor": {"place": "poi_46_almadraba", "mark": "spawn_4"}},
+    {"entry": 14664, "anchor": {"place": "poi_46_horca", "mark": "spawn_4"}},
+    {"entry": 14665, "anchor": {"place": "poi_46_tasacion", "mark": "spawn_3"}},
+    {"entry": 14666, "anchor": {"place": "poi_46_faro_franco", "mark": "spawn_3"}}
+  ]
+}

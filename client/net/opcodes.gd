@@ -97,7 +97,7 @@ enum GroundStyle { GROUND_DANGER = 0, GROUND_SAFE = 1, GROUND_FIRE = 2, GROUND_P
 enum EncounterState { ENCOUNTER_START = 0, ENCOUNTER_PHASE = 1, ENCOUNTER_WON = 2, ENCOUNTER_RESET = 3 }
 
 ## Qué abre cada opción del menú de un PNJ (gossip_menu.action). La ventana la abre el sistema dueño (11, 06, 10, 17, 07, 16, 13) al recibir el evento GossipOptionSelected.
-enum GossipAction { GOSSIP_ACTION_CLOSE = 0, GOSSIP_ACTION_OPEN_VENDOR = 1, GOSSIP_ACTION_OPEN_TRAINER = 2, GOSSIP_ACTION_OPEN_BANK = 3, GOSSIP_ACTION_BIND_HOME = 4, GOSSIP_ACTION_SPIRIT_HEAL = 5, GOSSIP_ACTION_QUEST_LIST = 6, GOSSIP_ACTION_OPEN_PROFESSION_TRAINER = 7, GOSSIP_ACTION_OPEN_AUCTION = 8, GOSSIP_ACTION_OPEN_BATTLEMASTER = 9, GOSSIP_ACTION_OPEN_FLIGHT_MASTER = 10, GOSSIP_ACTION_TEXT = 11 }
+enum GossipAction { GOSSIP_ACTION_CLOSE = 0, GOSSIP_ACTION_OPEN_VENDOR = 1, GOSSIP_ACTION_OPEN_TRAINER = 2, GOSSIP_ACTION_OPEN_BANK = 3, GOSSIP_ACTION_BIND_HOME = 4, GOSSIP_ACTION_SPIRIT_HEAL = 5, GOSSIP_ACTION_QUEST_LIST = 6, GOSSIP_ACTION_OPEN_PROFESSION_TRAINER = 7, GOSSIP_ACTION_OPEN_AUCTION = 8, GOSSIP_ACTION_OPEN_BATTLEMASTER = 9, GOSSIP_ACTION_OPEN_FLIGHT_MASTER = 10, GOSSIP_ACTION_TEXT = 11, GOSSIP_ACTION_OPEN_SHIPS = 12 }
 
 ## Por qué el servidor no abre la conversación con un PNJ (R18).
 enum GossipFailure { GOSSIP_FAILED_NOT_FOUND = 0, GOSSIP_FAILED_TOO_FAR = 1, GOSSIP_FAILED_WRONG_FACTION = 2, GOSSIP_FAILED_DEAD = 3, GOSSIP_FAILED_NPC_BUSY = 4, GOSSIP_FAILED_NO_SERVICE = 5, GOSSIP_FAILED_INVALID_OPTION = 6 }
@@ -205,7 +205,10 @@ enum QuestObjectiveType { OBJECTIVE_KILL = 0, OBJECTIVE_COLLECT = 1, OBJECTIVE_E
 enum HearthstoneResult { HEARTH_CASTING = 0, HEARTH_INTERRUPTED = 1, HEARTH_COOLDOWN = 2, HEARTH_NOT_ALLOWED = 3, HEARTH_DONE = 4 }
 
 ## Por qué el servidor recoloca al personaje en SMSG_TELEPORT.
-enum TeleportCause { TELEPORT_HEARTHSTONE = 0, TELEPORT_TAXI_ARRIVAL = 1, TELEPORT_SERVER = 2 }
+enum TeleportCause { TELEPORT_HEARTHSTONE = 0, TELEPORT_TAXI_ARRIVAL = 1, TELEPORT_SERVER = 2, TELEPORT_SHIP_CROSSING = 3, TELEPORT_SHIP_ARRIVAL = 4 }
+
+## Resultado de CMSG_SHIP_BOARD y de lo que pasa después con el pasaje (17, R26-R27). seconds: lo que falta para zarpar (SHIP_PASSAGE) o para llegar (SHIP_DEPARTED).
+enum ShipResult { SHIP_PASSAGE = 0, SHIP_DEPARTED = 1, SHIP_MISSED = 2, SHIP_NOT_A_CAPTAIN = 3, SHIP_TOO_FAR = 4, SHIP_UNKNOWN_ROUTE = 5, SHIP_NOT_ALLOWED = 6 }
 
 ## Resultado de CMSG_ACTIVATE_TAXI (17, casas de postas). Ningún rechazo cobra.
 enum TaxiResult { TAXI_OK = 0, TAXI_TOO_FAR = 1, TAXI_NOT_A_MASTER = 2, TAXI_UNKNOWN_NODE = 3, TAXI_NO_ROUTE = 4, TAXI_NOT_ENOUGH_MONEY = 5, TAXI_NOT_ALLOWED = 6 }
@@ -500,6 +503,10 @@ const CMSG_ACTIVATE_TAXI := 0x110A  # worldserver
 const SMSG_TAXI_RESULT := 0x110B  # worldserver
 const SMSG_TAXI_NODE_DISCOVERED := 0x110C  # worldserver
 const SMSG_MAP_PLACES := 0x110D  # worldserver
+const CMSG_SHIP_ROUTES := 0x110E  # worldserver
+const SMSG_SHIP_ROUTES := 0x110F  # worldserver
+const CMSG_SHIP_BOARD := 0x1110  # worldserver
+const SMSG_SHIP_RESULT := 0x1111  # worldserver
 const CMSG_BATTLE_STATE_QUERY := 0x1201  # worldserver
 const SMSG_BATTLE_STATE := 0x1202  # worldserver
 const CMSG_BATTLE_CHOOSE := 0x1203  # worldserver
@@ -788,6 +795,10 @@ const NAMES := {
 	SMSG_TAXI_RESULT: "SMSG_TAXI_RESULT",
 	SMSG_TAXI_NODE_DISCOVERED: "SMSG_TAXI_NODE_DISCOVERED",
 	SMSG_MAP_PLACES: "SMSG_MAP_PLACES",
+	CMSG_SHIP_ROUTES: "CMSG_SHIP_ROUTES",
+	SMSG_SHIP_ROUTES: "SMSG_SHIP_ROUTES",
+	CMSG_SHIP_BOARD: "CMSG_SHIP_BOARD",
+	SMSG_SHIP_RESULT: "SMSG_SHIP_RESULT",
 	CMSG_BATTLE_STATE_QUERY: "CMSG_BATTLE_STATE_QUERY",
 	SMSG_BATTLE_STATE: "SMSG_BATTLE_STATE",
 	CMSG_BATTLE_CHOOSE: "CMSG_BATTLE_CHOOSE",
@@ -1077,6 +1088,10 @@ const MIN_STATE := {
 	SMSG_TAXI_RESULT: STATE_IN_WORLD,
 	SMSG_TAXI_NODE_DISCOVERED: STATE_IN_WORLD,
 	SMSG_MAP_PLACES: STATE_IN_WORLD,
+	CMSG_SHIP_ROUTES: STATE_IN_WORLD,
+	SMSG_SHIP_ROUTES: STATE_IN_WORLD,
+	CMSG_SHIP_BOARD: STATE_IN_WORLD,
+	SMSG_SHIP_RESULT: STATE_IN_WORLD,
 	CMSG_BATTLE_STATE_QUERY: STATE_IN_WORLD,
 	SMSG_BATTLE_STATE: STATE_IN_WORLD,
 	CMSG_BATTLE_CHOOSE: STATE_IN_WORLD,
@@ -1366,6 +1381,10 @@ const SERVICE := {
 	SMSG_TAXI_RESULT: "worldserver",
 	SMSG_TAXI_NODE_DISCOVERED: "worldserver",
 	SMSG_MAP_PLACES: "worldserver",
+	CMSG_SHIP_ROUTES: "worldserver",
+	SMSG_SHIP_ROUTES: "worldserver",
+	CMSG_SHIP_BOARD: "worldserver",
+	SMSG_SHIP_RESULT: "worldserver",
 	CMSG_BATTLE_STATE_QUERY: "worldserver",
 	SMSG_BATTLE_STATE: "worldserver",
 	CMSG_BATTLE_CHOOSE: "worldserver",
@@ -1655,6 +1674,10 @@ const FIELDS := {
 	SMSG_TAXI_RESULT: [["result", "u8"], ["dest_node", "u32"], ["duration_s", "u32"]],
 	SMSG_TAXI_NODE_DISCOVERED: [["node_id", "u32"], ["name", "string"]],
 	SMSG_MAP_PLACES: [["more", "u8"], ["places", "array", [["poi_id", "u32"], ["kind", "u8"], ["zone_id", "u32"], ["name", "string"], ["x", "f32"], ["y", "f32"]]]],
+	CMSG_SHIP_ROUTES: [["npc_guid", "u64"]],
+	SMSG_SHIP_ROUTES: [["routes", "array", [["route_id", "u32"], ["name", "string"], ["zone", "string"], ["min_level", "u8"], ["max_level", "u8"], ["departs_in_s", "u32"], ["duration_s", "u32"]]]],
+	CMSG_SHIP_BOARD: [["npc_guid", "u64"], ["route_id", "u32"]],
+	SMSG_SHIP_RESULT: [["result", "u8"], ["route_id", "u32"], ["seconds", "u32"]],
 	CMSG_BATTLE_STATE_QUERY: [],
 	SMSG_BATTLE_STATE: [["battle_id", "u32"], ["status", "u8"], ["bell_at_utc", "u64"], ["seconds_left", "u32"], ["brechas", "array", [["brecha_id", "u32"], ["region_id", "u32"], ["owner", "u8"], ["category_id", "u16"], ["in_grace", "u8"], ["can_attack", "u8"], ["can_defend", "u8"], ["own_estimate", "u8"]]], ["choice_brecha_id", "u32"], ["choice_side", "u8"], ["choice_mode", "u8"], ["choice_supplies", "array", [["item_id", "u32"]]]],
 	CMSG_BATTLE_CHOOSE: [["brecha_id", "u32"], ["side", "u8"], ["druid_mode", "u8"], ["supplies", "array", [["item_id", "u32"]]]],

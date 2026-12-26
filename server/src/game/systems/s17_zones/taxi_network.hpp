@@ -1,14 +1,17 @@
 // The network of casas de postas (WoW: TaxiNodes + TaxiPath).
 //
 // The nodes are not hand placed: the world comes from a seed, so they are the
-// points of interest of system 22 (capitals, start locations, breaches). The
+// points of interest of system 22 (capitals, start locations, breaches,
+// towns, camps and ports). The
 // routes are built from them with fixed rules, so the same seed always gives
 // the same network:
 //   - every start location <-> the closest capital of its faction;
 //   - the capitals of each faction joined in a tree, closest first (Prim);
-//   - every breach <-> the closest capital of each faction;
-//   - every town <-> the closest capital of its faction, and the towns of each
-//     faction joined in a tree too, so the next town is not a trip by the capital.
+//   - every breach <-> the closest capital of each faction (or camp, if the
+//     continent has no capitals);
+//   - every town, camp and port <-> the closest capital of its faction, and all
+//     of them joined in a tree too, so the next town is not a trip by the capital.
+// No route crosses the sea: that is what the ships (ships.hpp) are for.
 #pragma once
 
 #include "game/core/contracts/s22_terrain.hpp"

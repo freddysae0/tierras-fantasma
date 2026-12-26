@@ -1,0 +1,15 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_33.json: no lo edites a mano.",
+  "tables": [
+    {"loot_id": 13360, "source": "CREATURE", "comment": "La Osa Sonámbula", "entries": [{"item": 4831, "chance": 45000, "min": 1, "max": 2}, {"item": 4832, "chance": 20000, "min": 1, "max": 1}, {"reference": 10123, "chance": 40000, "max": 1}, {"reference": 10111, "chance": 4000, "max": 1}, {"reference": 10211, "chance": 1800, "max": 1}]},
+    {"loot_id": 13361, "source": "CREATURE", "comment": "El Herrero sin Rey", "entries": [{"item": 4860, "chance": 15000, "min": 1, "max": 1}, {"item": 4841, "chance": 18000, "min": 1, "max": 1}, {"reference": 10123, "chance": 40000, "max": 1}, {"reference": 10111, "chance": 4000, "max": 1}, {"reference": 10211, "chance": 1800, "max": 1}]},
+    {"loot_id": 13362, "source": "CREATURE", "comment": "La Señora del Baño", "entries": [{"item": 4860, "chance": 15000, "min": 1, "max": 1}, {"item": 4841, "chance": 18000, "min": 1, "max": 1}, {"reference": 10123, "chance": 40000, "max": 1}, {"reference": 10111, "chance": 4000, "max": 1}, {"reference": 10211, "chance": 1800, "max": 1}]},
+    {"loot_id": 13363, "source": "CREATURE", "comment": "El Mayoral Tresnudos", "entries": [{"item": 4842, "chance": 35000, "min": 1, "max": 2}, {"reference": 10124, "chance": 35000, "max": 1}, {"item": 4703, "chance": 6000, "min": 1, "max": 1}, {"item": 4723, "chance": 3000, "min": 1, "max": 1}, {"item": 4733, "chance": 3000, "min": 1, "max": 1}, {"reference": 10112, "chance": 4000, "max": 1}, {"reference": 10212, "chance": 1800, "max": 1}]}
+  ],
+  "additions": [
+    {"loot_id": 2242, "entries": [{"item": 13300, "chance": 50000, "quest": 43302}, {"item": 13305, "chance": 50000, "quest": 43307}, {"item": 13308, "chance": 55000, "quest": 43316}]},
+    {"loot_id": 2240, "entries": [{"item": 13300, "chance": 50000, "quest": 43302}, {"item": 13301, "chance": 55000, "quest": 43305}]},
+    {"loot_id": 2241, "entries": [{"item": 13303, "chance": 55000, "quest": 43309}, {"item": 13306, "chance": 50000, "quest": 43312}]},
+    {"loot_id": 2244, "entries": [{"item": 13306, "chance": 50000, "quest": 43312}, {"item": 13309, "chance": 55000, "quest": 43320}]}
+  ]
+}

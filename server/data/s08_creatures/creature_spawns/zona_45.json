@@ -1,0 +1,25 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_45.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 14500, "anchor": {"place": "town_45", "mark": "quest_1"}},
+    {"entry": 14501, "anchor": {"place": "town_45", "mark": "quest_2"}},
+    {"entry": 14502, "anchor": {"place": "town_45", "mark": "quest_3"}},
+    {"entry": 14503, "anchor": {"place": "poi_45_ballenero", "mark": "quest_1"}},
+    {"entry": 14504, "anchor": {"place": "poi_45_secadero_redes", "mark": "quest_1"}},
+    {"entry": 14505, "anchor": {"place": "outpost_45", "mark": "quest_1"}},
+    {"entry": 14506, "anchor": {"place": "outpost_45", "mark": "quest_2"}},
+    {"entry": 14507, "anchor": {"place": "poi_45_runa_marea", "mark": "quest_1"}},
+    {"entry": 14508, "anchor": {"place": "poi_45_casa_larga", "mark": "quest_1"}},
+    {"entry": 14509, "anchor": {"place": "hamlet_45", "mark": "quest_1"}},
+    {"entry": 14510, "anchor": {"place": "hamlet_45", "mark": "quest_2"}},
+    {"entry": 14511, "anchor": {"place": "poi_45_cala_focas", "mark": "quest_1"}},
+    {"entry": 14512, "anchor": {"place": "poi_45_cuevas_sal", "mark": "quest_1"}},
+    {"entry": 14560, "anchor": {"place": "poi_45_ballenero", "mark": "spawn_4"}},
+    {"entry": 14561, "anchor": {"place": "poi_45_secadero_redes", "mark": "spawn_4"}},
+    {"entry": 14562, "anchor": {"place": "poi_45_runa_marea", "mark": "spawn_4"}},
+    {"entry": 14563, "anchor": {"place": "poi_45_casa_larga", "mark": "spawn_3"}},
+    {"entry": 14564, "anchor": {"place": "poi_45_cala_focas", "mark": "spawn_4"}},
+    {"entry": 14565, "anchor": {"place": "poi_45_tumba_patron", "mark": "spawn_3"}},
+    {"entry": 14566, "anchor": {"place": "poi_45_cuevas_sal", "mark": "spawn_4"}}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_5.json: no lo edites a mano.",
+  "items": {
+    "10500": {"name": "Suela mordida", "description": "Le falta el dedo gordo."},
+    "10501": {"name": "Colmillo para punzón", "description": "Hace buenos agujeros. Hasta ahora, en la gente."},
+    "10502": {"name": "Botas de siete remiendos", "description": "Una es más grande que la otra. Los pies de Hroar, también."},
+    "10503": {"name": "Lista de turnos", "description": "Nombres a la izquierda. A la derecha, cuánto aguantó cada uno."},
+    "10504": {"name": "Piedra de la última fila", "description": "La última que se arrancó por obligación."},
+    "10505": {"name": "Baqueta de aprendiz", "description": "Tiene marcados los golpes. Y no son para el tambor."},
+    "10506": {"name": "Compás nuevo", "description": "Una tira de cuero con rayas. Entre raya y raya hay sitio de sobra."}
+  }
+}

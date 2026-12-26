@@ -19,6 +19,7 @@ enum class NpcFlag : std::uint32_t {
     flight_master = 1 << 4, banker = 1 << 5, auctioneer = 1 << 6, guard = 1 << 7, spirit_healer = 1 << 8,
     repair = 1 << 9, profession_trainer = 1 << 10, battlemaster = 1 << 11,
     mailbox = 1 << 12,  // added by 11: mailboxes are NPCs with this flag (docs/sistemas/11)
+    ship_captain = 1 << 13,  // added by 17: sells passages at a port
 };
 
 struct CreatureInfo {  // read-only view of creature_template

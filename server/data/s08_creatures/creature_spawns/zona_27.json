@@ -1,0 +1,16 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_27.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 12700, "anchor": {"place": "outpost_27", "mark": "quest_1"}},
+    {"entry": 12701, "anchor": {"place": "outpost_27", "mark": "quest_2"}},
+    {"entry": 12702, "anchor": {"place": "outpost_27", "mark": "quest_3"}},
+    {"entry": 12703, "anchor": {"place": "poi_27_serreria", "mark": "quest_1"}},
+    {"entry": 12704, "anchor": {"place": "poi_27_osario_musgo", "mark": "quest_1"}},
+    {"entry": 12705, "anchor": {"place": "poi_27_mirador_raices", "mark": "quest_1"}},
+    {"entry": 12706, "anchor": {"place": "hamlet_27", "mark": "quest_3"}},
+    {"entry": 12760, "anchor": {"place": "poi_27_serreria", "mark": "spawn_2"}},
+    {"entry": 12761, "anchor": {"place": "poi_27_osario_musgo", "mark": "spawn_3"}},
+    {"entry": 12762, "anchor": {"place": "poi_27_mirador_raices", "mark": "spawn_2"}},
+    {"entry": 12763, "anchor": {"place": "poi_27_cantera", "mark": "spawn_1"}}
+  ]
+}

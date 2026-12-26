@@ -17,6 +17,7 @@ namespace tf::characters {
 // at_login mask (same values as WoW where they apply).
 inline constexpr std::uint32_t kAtLoginRename = 1;
 inline constexpr std::uint32_t kAtLoginFirstLogin = 32;
+inline constexpr std::uint32_t kAtLoginNewWorld = 256;  // ours: the land under its saved position is gone
 
 // State of 02 that only 02 uses (Appearance is public, in the contract).
 struct CharacterInfo : Component {

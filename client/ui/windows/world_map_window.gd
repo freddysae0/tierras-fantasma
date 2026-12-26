@@ -5,11 +5,17 @@ extends GameWindow
 ## server for unseen land, so the fog of war is real (17-mundo-zonas-y-viaje.md,
 ## R11). One pixel per tile at first; the wheel shows more land and dragging
 ## moves it. On it: the zones we know with their levels, the places, where to
-## go for our quests and us.
+## go for our quests and us. From afar it is the chart of the whole world
+## (tools/world/chart.py): the coast of every continent, in colour only where
+## we have been, with the zones, their levels and the routes of the ships.
 
 const MAP_SIZE := Vector2(620, 380)
 ## Tiles per pixel of each step of the wheel.
-const STEPS: Array[int] = [1, 2, 4, 8]
+const STEPS: Array[int] = [1, 2, 4, 8, 16, 32]
+## From this step on, the land comes from the chart and not chunk by chunk.
+const CHART_STEP := 8
+## Kinds of places that are marked on the chart.
+const ON_THE_CHART: Array[int] = [PlacesState.Kind.CAPITAL, PlacesState.Kind.PORT, PlacesState.Kind.TOWN]
 ## Pictures of chunks turned into textures per frame.
 const TEXTURES_PER_FRAME := 8
 const EVERYWHERE := Rect2i(-(1 << 20), -(1 << 20), 1 << 21, 1 << 21)
@@ -36,6 +42,7 @@ var _painted := {}  # Vector2i -> Image, waiting to be a texture
 var _painting := {}  # the same, while the thread works on it
 var _painting_step := 1
 var _colors := PackedInt32Array()  # terrain id -> pixel
+var _chart := WorldChart.new()
 
 
 func _init() -> void:
@@ -61,6 +68,7 @@ func _ready() -> void:
 func _on_open() -> void:
 	pan = Vector2.ZERO
 	_area = Rect2i()  # ask again: there may be new land
+	_chart.forget()
 	_update_tiles()
 	_canvas.queue_redraw()
 
@@ -113,6 +121,11 @@ func has_tile(chunk: Vector2i) -> bool:
 	return _tiles.has(chunk)
 
 
+## Seen from this far, and on the continent: the dungeons have no chart.
+func uses_chart() -> bool:
+	return step >= CHART_STEP and view != null and view.map_id == WorldChart.map_id()
+
+
 ## Known chunks of the window that are not drawn yet.
 func missing_tiles() -> int:
 	return known_chunks(visible_area()).keys().filter(func(at: Vector2i) -> bool: return not has_tile(at)).size()
@@ -140,6 +153,20 @@ func known_chunks(area: Rect2i = EVERYWHERE, loaded: Dictionary = _loaded_chunks
 	return result
 
 
+## Where the chunks we know of are, without reading them.
+func known_places() -> Array[Vector2i]:
+	var list: Array[Vector2i] = []
+	list.assign(_loaded_chunks().keys())
+	if cache != null:
+		var dir := cache.root.path_join(str(view.map_id))
+		if DirAccess.dir_exists_absolute(dir):
+			for file in DirAccess.get_files_at(dir):
+				var parts := file.get_basename().split("_")
+				if parts.size() == 2:
+					list.append(Vector2i(int(parts[0]), int(parts[1])))
+	return list
+
+
 func _loaded_chunks() -> Dictionary:
 	var result := {}
 	if view != null:
@@ -151,6 +178,9 @@ func _loaded_chunks() -> Dictionary:
 
 func _update_tiles() -> void:
 	if view == null:
+		return
+	if uses_chart():
+		_chart.reveal(known_places)
 		return
 	if _task != -1 and WorkerThreadPool.is_task_completed(_task):
 		WorkerThreadPool.wait_for_task_completion(_task)
@@ -207,7 +237,7 @@ func zone_labels() -> Array[Dictionary]:
 	var list: Array[Dictionary] = []
 	if places == null or view == null:
 		return list
-	for z in places.known_zones(view.map_id):
+	for z in (WorldChart.zones() if uses_chart() else places.known_zones(view.map_id)):
 		list.append({"at": to_map(z["at"]), "text": "%s (%s)" % [z["name"], PlacesState.level_range(z["min_level"], z["max_level"])],
 			"color": UiTheme.color(PlacesState.level_token(level.call(), z["min_level"], z["max_level"]))})
 	return list
@@ -221,6 +251,8 @@ func place_marks() -> Array[Dictionary]:
 	for poi_id in places.places:
 		var p: Dictionary = places.places[poi_id]
 		var at := to_map(Vector2(p["x"], p["y"]))
+		if uses_chart() and not p["kind"] in ON_THE_CHART:
+			continue
 		if PlacesState.is_on_map(p, view.map_id) and Rect2(Vector2.ZERO, MAP_SIZE).has_point(at):
 			list.append({"at": at, "kind": p["kind"], "name": p["name"]})
 	return list
@@ -230,14 +262,27 @@ func _place_name_at(at: Vector2) -> String:
 	for p in place_marks():
 		if at.distance_to(p["at"]) <= MapMarks.ICON_SIZE / 2.0:
 			return p["name"]
-	return ""
+	return zone_under(at)
+
+
+## On the chart, the zone closest to a point: its name does not always fit.
+func zone_under(at: Vector2) -> String:
+	var best := ""
+	var closest := 700.0 / step
+	for z in (zone_labels() if uses_chart() else ([] as Array[Dictionary])):
+		if at.distance_to(z["at"]) < closest:
+			closest = at.distance_to(z["at"])
+			best = z["text"]
+	return best
 
 
 func _draw_map() -> void:
 	_canvas.draw_rect(Rect2(Vector2.ZERO, MAP_SIZE), UiTheme.color("vellum_dark"))
 	var offset := to_map(Vector2.ZERO)
 	var side := Vector2.ONE * TerrainData.CHUNK_SIZE / step
-	for at: Vector2i in _tiles:
+	if uses_chart():
+		_chart.draw(_canvas, offset, float(step))
+	for at: Vector2i in ({} if uses_chart() else _tiles):
 		_canvas.draw_texture_rect(_tiles[at], Rect2(offset + Vector2(at) * side, side), false)
 	_labels.clear()
 	if marks != null:
@@ -247,8 +292,14 @@ func _draw_map() -> void:
 	for p in on_map:
 		MapMarks.draw_place(_canvas, p["at"], p["kind"])
 		_labels.append([Rect2(p["at"] - Vector2.ONE * 7.0, Vector2.ONE * 14.0), ""])
-	for z in zone_labels():
-		_draw_name(z["at"], z["text"], z["color"], UiTheme.title_font(), UiTheme.size("font_title"), true)
+	if uses_chart():
+		for c in WorldChart.continents():
+			_draw_name(to_map(c["at"]) - Vector2(0, 14), c["name"].to_upper(), UiTheme.color("gold"), UiTheme.title_font(), UiTheme.size("font_title"), false)
+		for z in zone_labels():
+			_draw_name(z["at"], z["text"], z["color"], null, UiTheme.size("font_small"), false)
+	else:
+		for z in zone_labels():
+			_draw_name(z["at"], z["text"], z["color"], UiTheme.title_font(), UiTheme.size("font_title"), true)
 	for p in on_map:  # those with no room show it under the mouse
 		_draw_name(p["at"] + Vector2(0, 15), p["name"], UiTheme.color("text"), null, UiTheme.size("font_small"), false)
 	for dot in dots():

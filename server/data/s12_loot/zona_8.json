@@ -1,0 +1,13 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_8.json: no lo edites a mano.",
+  "tables": [
+    {"loot_id": 10860, "source": "CREATURE", "comment": "El Matacandelas", "entries": [{"item": 417, "chance": 15000, "min": 1, "max": 1}, {"item": 410, "chance": 18000, "min": 1, "max": 1}, {"reference": 10001, "chance": 40000, "max": 1}, {"reference": 10100, "chance": 4000, "max": 1}, {"reference": 10200, "chance": 1800, "max": 1}]},
+    {"loot_id": 10861, "source": "CREATURE", "comment": "Maese Alicates", "entries": [{"item": 409, "chance": 35000, "min": 1, "max": 2}, {"reference": 10001, "chance": 35000, "max": 1}, {"item": 300, "chance": 6000, "min": 1, "max": 1}, {"item": 304, "chance": 3000, "min": 1, "max": 1}, {"item": 305, "chance": 3000, "min": 1, "max": 1}, {"reference": 10101, "chance": 4000, "max": 1}, {"reference": 10201, "chance": 1800, "max": 1}]}
+  ],
+  "additions": [
+    {"loot_id": 2500, "entries": [{"item": 10800, "chance": 60000, "quest": 40801}]},
+    {"loot_id": 2501, "entries": [{"item": 10802, "chance": 50000, "quest": 40804}]},
+    {"loot_id": 2502, "entries": [{"item": 10804, "chance": 45000, "quest": 40807}]},
+    {"loot_id": 2503, "entries": [{"item": 10806, "chance": 45000, "quest": 40810}]}
+  ]
+}

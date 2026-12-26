@@ -87,6 +87,9 @@ var _clip := Control.new()
 var _shadow_layer: Node
 ## Its drawing is an object of the map (a mailbox): here, only its name.
 var is_object := false
+var ship: ShipView  # null for everything that is not a ship
+## On the deck of one: it is the ship that moves, and there is no water under the feet.
+var on_board := false
 ## Middle of the body over the feet, in tiles: where a click looks for it.
 var click_height := 0.5
 ## Under the mouse or targeted: the name shows its title (<Banquera>) and a
@@ -104,8 +107,6 @@ const NAME_BOTTOM := -54
 const NAME_GAP := 4  # between a head and its name
 ## The box that cuts the body at the water line: bigger than any body.
 const CLIP := Vector2(420, 360)
-## How fast the direction a unit walks to is followed, per second.
-const TURN_RATE := 14.0
 const LABEL_SIZE := Vector2(200, 32)
 ## How far the name is now from its usual place (NamePlacer).
 var label_shift := 0.0
@@ -368,13 +369,14 @@ func _place(new_position: Vector2) -> void:
 	if _preview is Puppet:
 		var step := new_position - position
 		_preview.walked += step.length()
-		if step.length_squared() > 0.0001:  # little by little, or each correction would shake it
-			var smooth := 1.0 - exp(-TURN_RATE * get_process_delta_time())
-			_preview.travel = _preview.travel.lerp(step.normalized(), smooth)
+		_preview.head_for(step, get_process_delta_time())
 	if new_position != position:
 		_last_moved_msec = now
 	position = new_position
-	_preview.moving = now - _last_moved_msec < MOVING_HOLD_MS
+	_preview.moving = now - _last_moved_msec < MOVING_HOLD_MS and not on_board
+	if ship != null:
+		ship.facing = _preview.facing
+		ship.moving = _preview.moving
 
 
 ## A character without a race (NPCs): human for the Seal and neutral, orc for the Veil.
@@ -386,7 +388,7 @@ static func _race_for(f: Dictionary) -> int:
 
 ## Hair of each trade; its clothes are in data/characters_cartoon.json.
 const NPC_HAIR := {"guard": [0, 0], "vendor": [3, 2], "banker": [1, 0], "innkeeper": [4, 3],
-	"trainer": [5, 1], "profession_trainer": [2, 2], "flight_master": [3, 3], "spirit_healer": [2, 3]}
+	"trainer": [5, 1], "profession_trainer": [2, 2], "flight_master": [3, 3], "ship_captain": [4, 1], "spirit_healer": [2, 3]}
 
 
 ## Creature template info (08): the real name, subname and art (creatures)
@@ -396,9 +398,15 @@ func apply_creature_template(t: Dictionary) -> void:
 		_request_art()
 		return
 	var sprite_key: String = t.get("sprite_key", "")
-	is_object = MailController.is_mailbox(t)
+	var is_ship := sprite_key == ShipView.SPRITE_KEY
+	if is_ship and ship == null:
+		ship = ShipView.new()
+		add_child(ship)
+	is_object = is_ship or MailController.is_mailbox(t)
 	_clip.visible = not is_object
-	if is_object:
+	if is_ship:
+		_request_art()
+	elif is_object:
 		click_height = 0.85  # the box is on top of its post
 	elif is_character() and sprite_key.begins_with("npc/"):
 		var trade := sprite_key.get_file()

@@ -1,0 +1,18 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_40.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 14000, "anchor": {"place": "outpost_40", "mark": "quest_1"}},
+    {"entry": 14001, "anchor": {"place": "outpost_40", "mark": "quest_2"}},
+    {"entry": 14002, "anchor": {"place": "outpost_40", "mark": "quest_3"}},
+    {"entry": 14003, "anchor": {"place": "port_sudario", "mark": "quest_1"}},
+    {"entry": 14004, "anchor": {"place": "port_sudario", "mark": "quest_2"}},
+    {"entry": 14005, "anchor": {"place": "poi_40_ermita_ahogados", "mark": "quest_1"}},
+    {"entry": 14006, "anchor": {"place": "poi_40_faro_sudario", "mark": "quest_1"}},
+    {"entry": 14007, "anchor": {"place": "poi_40_salazon", "mark": "quest_1"}},
+    {"entry": 14060, "anchor": {"place": "poi_40_barca_volcada", "mark": "spawn_1"}},
+    {"entry": 14061, "anchor": {"place": "poi_40_redes_nombres", "mark": "spawn_1"}},
+    {"entry": 14062, "anchor": {"place": "poi_40_ermita_ahogados", "mark": "spawn_1"}},
+    {"entry": 14063, "anchor": {"place": "poi_40_faro_sudario", "mark": "spawn_1"}},
+    {"entry": 14064, "anchor": {"place": "poi_40_salazon", "mark": "spawn_1"}}
+  ]
+}

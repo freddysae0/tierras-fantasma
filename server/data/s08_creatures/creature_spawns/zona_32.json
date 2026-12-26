@@ -1,0 +1,17 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_32.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 13200, "anchor": {"place": "outpost_32", "mark": "quest_1"}},
+    {"entry": 13201, "anchor": {"place": "outpost_32", "mark": "quest_2"}},
+    {"entry": 13202, "anchor": {"place": "outpost_32", "mark": "quest_3"}},
+    {"entry": 13203, "anchor": {"place": "poi_32_desertores", "mark": "quest_1"}},
+    {"entry": 13204, "anchor": {"place": "poi_32_nieve_otono", "mark": "quest_1"}},
+    {"entry": 13205, "anchor": {"place": "poi_32_cabana_costurera", "mark": "quest_1"}},
+    {"entry": 13206, "anchor": {"place": "poi_32_manantial_doble", "mark": "quest_1"}},
+    {"entry": 13260, "anchor": {"place": "poi_32_desertores", "mark": "spawn_3"}},
+    {"entry": 13261, "anchor": {"place": "poi_32_nieve_otono", "mark": "spawn_3"}},
+    {"entry": 13262, "anchor": {"place": "poi_32_cabana_costurera", "mark": "spawn_3"}},
+    {"entry": 13263, "anchor": {"place": "poi_32_costura", "mark": "spawn_4"}},
+    {"entry": 13264, "anchor": {"place": "poi_32_manantial_doble", "mark": "spawn_2"}}
+  ]
+}

@@ -9,6 +9,7 @@ signal ticket_answered(text: String)
 signal notice(text: String, color_token: String)
 signal summoned(gm_name: String, expires_in_s: int)
 signal taxi_nodes(fields: Dictionary)
+signal ship_routes(fields: Dictionary)
 
 var world: Transport
 var ticket := {}
@@ -41,6 +42,7 @@ func _init(world_connection: Transport) -> void:
 	_dispatcher.register(Opcodes.SMSG_BIND_POINT, func(f: Dictionary) -> void:
 		notice.emit(TranslationServer.translate("HEARTH_BOUND").format({"place": f["name"]}), "gold"))
 	_dispatcher.register(Opcodes.SMSG_TAXI_NODES, func(f: Dictionary) -> void: taxi_nodes.emit(f))
+	_dispatcher.register(Opcodes.SMSG_SHIP_ROUTES, func(f: Dictionary) -> void: ship_routes.emit(f))
 	_dispatcher.register(Opcodes.SMSG_TAXI_NODE_DISCOVERED, func(f: Dictionary) -> void:
 		notice.emit(TranslationServer.translate("TAXI_DISCOVERED").format({"name": f["name"]}), "gold"))
 	_dispatcher.listen(world)
@@ -85,3 +87,11 @@ func ask_taxi(npc_guid: int) -> void:
 
 func take_taxi(npc_guid: int, node_id: int) -> void:
 	world.send_fields(Opcodes.CMSG_ACTIVATE_TAXI, {"npc_guid": npc_guid, "dest_node": node_id})
+
+
+func ask_ships(npc_guid: int) -> void:
+	world.send_fields(Opcodes.CMSG_SHIP_ROUTES, {"npc_guid": npc_guid})
+
+
+func board_ship(npc_guid: int, route_id: int) -> void:
+	world.send_fields(Opcodes.CMSG_SHIP_BOARD, {"npc_guid": npc_guid, "route_id": route_id})

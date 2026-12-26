@@ -1,5 +1,5 @@
 {
-  "notes": "Apariciones de docs/sistemas/08-criaturas-y-pnj.md. fixed = creature_spawn_fixed (sitios diseñados): una criatura por ancla, a (dx, dy) casillas de ella (0 si no se dice). rules = creature_spawn_rule: puntos sembrados alrededor del ancla, entre min_distance y radius casillas, con count_min-count_max grupos de pack_min-pack_max criaturas separadas hasta pack_spread casillas. Ancla, una de: {\"place\": \"city_human\", \"mark\": \"bank\"} (lugar con clave de s22_worldgen/places.json y marca de su planta; sin mark, el centro); {\"poi\": START_LOCATION | CAPITAL | TOWN | HAMLET | CAMP | DUNGEON | LANDMARK | GRAVEYARD | BREACH, \"faction\": SEAL | VEIL, \"mark\": \"inn\", \"max_anchors\": n} (todos los de ese tipo; lo demás es opcional); {\"zone\": 20, \"regions\": [148]} (solo rules: todas las regiones de la zona, o esas; con density = grupos por cada 10 000 casillas en vez de count, y radius desde el centro de cada región, 200 si no se dice); {\"map\": 0, \"x\": .., \"y\": ..}. Las rules no caen en el agua, ni junto a un cementerio, ni dentro de un lugar (salvo las ancladas a él). Un ancla que no existe sale en el log como creature.anchor_missing. respawn_secs 0 = por rango. Los índices de fixed entran en el spawn_id: lo nuevo, al final.",
+  "notes": "Apariciones de docs/sistemas/08-criaturas-y-pnj.md. fixed = creature_spawn_fixed (sitios diseñados): una criatura por ancla, a (dx, dy) casillas de ella (0 si no se dice). rules = creature_spawn_rule: puntos sembrados alrededor del ancla, entre min_distance y radius casillas, con count_min-count_max grupos de pack_min-pack_max criaturas separadas hasta pack_spread casillas. Ancla, una de: {\"place\": \"city_human\", \"mark\": \"bank\"} (lugar con clave de s22_worldgen/places.json y marca de su planta; sin mark, el centro); {\"poi\": START_LOCATION | CAPITAL | TOWN | HAMLET | CAMP | DUNGEON | LANDMARK | PORT | GRAVEYARD | BREACH, \"faction\": SEAL | VEIL, \"mark\": \"inn\", \"max_anchors\": n} (todos los de ese tipo; lo demás es opcional); {\"zone\": 20, \"regions\": [148]} (solo rules: todas las regiones de la zona, o esas; con density = grupos por cada 10 000 casillas en vez de count, y radius desde el centro de cada región, 200 si no se dice); {\"map\": 0, \"x\": .., \"y\": ..}. Las rules no caen en el agua, ni junto a un cementerio, ni dentro de un lugar (salvo las ancladas a él). Un ancla que no existe sale en el log como creature.anchor_missing. respawn_secs 0 = por rango. Los índices de fixed entran en el spawn_id: lo nuevo, al final.",
   "fixed": [
     {
       "entry": 102,
@@ -250,7 +250,22 @@
         "poi": "TOWN",
         "mark": "mailbox"
       }
-    }
+    },
+    {"entry": 103, "anchor": {"poi": "CAMP", "faction": "SEAL", "mark": "inn"}},
+    {"entry": 113, "anchor": {"poi": "CAMP", "faction": "VEIL", "mark": "inn"}},
+    {"entry": 130, "anchor": {"poi": "CAMP", "mark": "flight"}},
+    {"entry": 131, "anchor": {"poi": "CAMP", "mark": "mailbox"}},
+    {"entry": 136, "anchor": {"poi": "PORT", "mark": "inn"}},
+    {"entry": 137, "anchor": {"poi": "PORT", "mark": "vendor_1"}},
+    {"entry": 130, "anchor": {"poi": "PORT", "mark": "flight"}},
+    {"entry": 131, "anchor": {"poi": "PORT", "mark": "mailbox"}},
+    {"entry": 135, "anchor": {"poi": "PORT", "mark": "guard_1"}},
+    {"entry": 135, "anchor": {"poi": "PORT", "mark": "guard_2"}},
+    {"entry": 133, "anchor": {"poi": "PORT", "mark": "captain_1"}},
+    {"entry": 134, "anchor": {"poi": "PORT", "mark": "captain_3"}},
+    {"entry": 137, "anchor": {"poi": "HAMLET", "faction": "NONE", "mark": "vendor_1"}},
+    {"entry": 135, "anchor": {"poi": "HAMLET", "faction": "NONE", "mark": "guard_1"}},
+    {"entry": 135, "anchor": {"poi": "HAMLET", "faction": "NONE", "mark": "guard_2"}}
   ],
   "rules": [
     {

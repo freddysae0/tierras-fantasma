@@ -48,6 +48,8 @@ struct GmState : Component {
     bool gm_mode = false;
     bool visible = true;
     bool frozen = false;
+    bool immortal = false;
+    float speed = 1.0f;
     std::optional<Position> return_to;  // before the last .ir / .tele
 };
 
@@ -144,6 +146,8 @@ public:
     bool is_gm_mode(const Player& player) const override;
     bool can_see(const Player& viewer, const Player& target) const override;
     bool is_frozen(const Player& player) const override;
+    bool is_immortal(const Player& player) const override;
+    float speed_factor(const Player& player) const override;
     std::uint32_t open_system_ticket(std::string_view category, std::uint32_t account_id, std::uint64_t character_guid,
                                      std::string_view text) override;
 

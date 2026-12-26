@@ -1,0 +1,15 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_26.json: no lo edites a mano.",
+  "tables": [
+    {"loot_id": 12660, "source": "CREATURE", "comment": "La Tejedora de Baile", "entries": [{"item": 4841, "chance": 35000, "min": 1, "max": 2}, {"reference": 10122, "chance": 40000, "max": 1}, {"reference": 10108, "chance": 4000, "max": 1}, {"reference": 10208, "chance": 1800, "max": 1}]},
+    {"loot_id": 12661, "source": "CREATURE", "comment": "Otra, Otra", "entries": [{"item": 4841, "chance": 35000, "min": 1, "max": 2}, {"reference": 10122, "chance": 35000, "max": 1}, {"item": 4702, "chance": 6000, "min": 1, "max": 1}, {"item": 4722, "chance": 3000, "min": 1, "max": 1}, {"item": 4732, "chance": 3000, "min": 1, "max": 1}, {"reference": 10109, "chance": 20000, "max": 1}, {"reference": 10209, "chance": 30000, "max": 1}, {"reference": 10303, "chance": 6000, "max": 1}]},
+    {"loot_id": 12662, "source": "CREATURE", "comment": "El Ujier del Montículo", "entries": [{"item": 4841, "chance": 35000, "min": 1, "max": 2}, {"reference": 10122, "chance": 35000, "max": 1}, {"item": 4702, "chance": 6000, "min": 1, "max": 1}, {"item": 4722, "chance": 3000, "min": 1, "max": 1}, {"item": 4732, "chance": 3000, "min": 1, "max": 1}, {"reference": 10109, "chance": 20000, "max": 1}, {"reference": 10209, "chance": 30000, "max": 1}, {"reference": 10303, "chance": 6000, "max": 1}, {"item": 12607, "chance": 100000, "quest": 42614}]},
+    {"loot_id": 12663, "source": "CREATURE", "comment": "La Descalza", "entries": [{"item": 4841, "chance": 35000, "min": 1, "max": 2}, {"reference": 10122, "chance": 35000, "max": 1}, {"item": 4702, "chance": 6000, "min": 1, "max": 1}, {"item": 4722, "chance": 3000, "min": 1, "max": 1}, {"item": 4732, "chance": 3000, "min": 1, "max": 1}, {"reference": 10109, "chance": 20000, "max": 1}, {"reference": 10209, "chance": 30000, "max": 1}, {"reference": 10303, "chance": 6000, "max": 1}]}
+  ],
+  "additions": [
+    {"loot_id": 2061, "entries": [{"item": 12600, "chance": 50000, "quest": 42602}, {"item": 12602, "chance": 50000, "quest": 42620}]},
+    {"loot_id": 2062, "entries": [{"item": 12601, "chance": 50000, "quest": 42604}, {"item": 12604, "chance": 50000, "quest": 42608}]},
+    {"loot_id": 2063, "entries": [{"item": 12603, "chance": 50000, "quest": 42605}, {"item": 12605, "chance": 50000, "quest": 42610}]},
+    {"loot_id": 2064, "entries": [{"item": 12609, "chance": 50000, "quest": 42616}, {"item": 12610, "chance": 50000, "quest": 42617}]}
+  ]
+}

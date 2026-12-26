@@ -216,6 +216,9 @@ func _listen_journeys() -> void:
 			_ours("door_locked"))
 	_dispatcher.register(Opcodes.SMSG_TAXI_RESULT, func(f: Dictionary) -> void:
 		_ours("gallop" if f["result"] == Opcodes.TaxiResult.TAXI_OK else "ui_error"))
+	_dispatcher.register(Opcodes.SMSG_SHIP_RESULT, func(f: Dictionary) -> void:
+		if f["result"] >= Opcodes.ShipResult.SHIP_MISSED:
+			_ours("ui_error"))
 	_dispatcher.register(Opcodes.SMSG_HEARTHSTONE_RESULT, _on_hearthstone)
 
 
@@ -334,6 +337,8 @@ func _tell_loot(_arrived: int = 0) -> void:
 func _arrival(f: Dictionary) -> String:
 	if f["cause"] == Opcodes.TeleportCause.TELEPORT_TAXI_ARRIVAL:
 		return "mount_off"
+	if f["cause"] in [Opcodes.TeleportCause.TELEPORT_SHIP_CROSSING, Opcodes.TeleportCause.TELEPORT_SHIP_ARRIVAL]:
+		return ""
 	if f["map_id"] != view.map_id and f["cause"] == Opcodes.TeleportCause.TELEPORT_SERVER:
 		if f["map_id"] >= WorldAmbience.DUNGEON_MAPS:
 			return "dungeon_enter"

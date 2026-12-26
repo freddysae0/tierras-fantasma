@@ -1,0 +1,18 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_20.json: no lo edites a mano.",
+  "items": {
+    "12000": {"name": "Huevo moreno", "description": "Entero. Nadie se explica cómo."},
+    "12001": {"name": "Cesta de media docena", "description": "Dentro van seis huevos y una advertencia."},
+    "12002": {"name": "Muestra de paño pardo", "description": "Pica, pero abriga."},
+    "12003": {"name": "Cencerro de guía", "description": "Sin él, el rebaño sigue al primero que pasa."},
+    "12004": {"name": "Hierro de marcar", "description": "Lleva tres marcas soldadas en una."},
+    "12005": {"name": "Cerdas de jabalí", "description": "Duermen fatal los que duermen encima."},
+    "12006": {"name": "Albarán de una sardina", "description": "Dos sellos, cuatro firmas y una escama."},
+    "12007": {"name": "Cuño de aduana", "description": "Si aprietas flojo pone «paga». Si aprietas fuerte, «pagado»."},
+    "12008": {"name": "Libro de entradas y salidas", "description": "Todo lo que entró salió. Todo pagó dos veces."},
+    "12009": {"name": "Saco de harina sin dueño", "description": "Molida un domingo, cuando no miraba nadie."},
+    "12010": {"name": "Mano de san Tirso", "description": "De nogal. Le falta desde Pentecostés."},
+    "12011": {"name": "Moneda de peaje", "description": "Está fría y no se calienta en el bolsillo."},
+    "12012": {"name": "Hucha del vado", "description": "Pesa como un niño pequeño."}
+  }
+}

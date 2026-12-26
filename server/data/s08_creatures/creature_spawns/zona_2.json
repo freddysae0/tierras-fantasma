@@ -1,0 +1,11 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_2.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 10200, "anchor": {"place": "start_dwarf", "mark": "quest_5"}},
+    {"entry": 10201, "anchor": {"place": "poi_2_horno_frio", "mark": "quest_1"}},
+    {"entry": 10202, "anchor": {"place": "poi_2_fundicion_sorda", "mark": "quest_1"}},
+    {"entry": 10203, "anchor": {"place": "poi_2_puente_pesas", "mark": "quest_1"}},
+    {"entry": 10260, "anchor": {"place": "poi_2_fundicion_sorda", "mark": "spawn_3"}},
+    {"entry": 10261, "anchor": {"place": "poi_2_puente_pesas", "mark": "spawn_3"}}
+  ]
+}

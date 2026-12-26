@@ -12,6 +12,8 @@ STYLES = {
     "troll": {"race": "troll", "side": "veil", "road": "dirt", "plaza": "sand", "wall": "wall_cave", "tree": "tree_pine"},
     "goblin": {"race": "goblin", "side": "veil", "road": "deck", "plaza": "cobble", "wall": "wall_wood", "tree": "tree_oak"},
     "undead": {"race": "undead", "side": "veil", "road": "mud", "plaza": "flagstone", "wall": "wall_ship", "tree": "tree_dead"},
+    # Towns of nobody: the disputed lands and the ports.
+    "free": {"race": "human", "side": "free", "road": "dirt", "plaza": "cobble", "wall": "wall_wood", "tree": "tree_oak"},
     # Ground of the places of the story and of the dungeon entrances.
     "green": {"ground": "dirt", "floor": "flagstone", "tree": "tree_oak", "wall": "wall_stone", "side": "seal"},
     "north": {"ground": "rock", "floor": "floor_stone", "tree": "tree_pine", "wall": "wall_stone", "side": "seal"},
@@ -165,12 +167,13 @@ def camp():
     p.polygon("dirt", walls), p.wall("wall_wood", walls, 1.5)
     p.gate("dirt", 17, 30, 22, 34, (19, 31)), p.gate("dirt", 17, 1, 22, 5, (19, 3))
     p.build("keep_{side}", 19, 13, "quest_1"), p.build("tent_{side}", 9, 12, "vendor_1"), p.build("tent_{side}", 30, 12, "quest_2")
-    p.build("tent_{side}", 9, 20), p.build("tent_{side}", 30, 20), p.build("tent_{side}", 9, 27), p.build("tent_{side}", 30, 27, "quest_3")
+    p.build("tent_{side}", 9, 20, "inn"), p.build("tent_{side}", 30, 20), p.build("tent_{side}", 9, 27), p.build("tent_{side}", 30, 27, "quest_3")
     p.object("watchtower", 12, 7), p.object("watchtower", 28, 7), p.object("weapon_rack", 14, 20), p.object("cart", 25, 26)
     p.object("campfire", 19.5, 20.5), p.object("shrine_{side}", 25, 19), p.object("training_dummy", 14.5, 24.5), p.object("training_dummy", 16.5, 25.5)
     p.object("banner_{side}", 16.5, 29.5), p.object("banner_{side}", 23.5, 29.5), p.object("banner_{side}", 15.5, 14.5), p.object("banner_{side}", 24.5, 14.5)
     p.object("crate_a", 12.5, 13.5), p.object("barrel", 6.5, 13.5), p.object("torch", 13.5, 28.5), p.object("torch", 26.5, 29.5)
-    for name, x, y in (("plaza", 19, 23), ("guard_1", 17, 28), ("guard_2", 22, 28)):
+    p.object("mailbox", 12.5, 21.5)
+    for name, x, y in (("plaza", 19, 23), ("guard_1", 17, 28), ("guard_2", 22, 28), ("flight", 24, 23)):
         p.mark(name, x, y)
     p.fill(["tent_{side}"], 5, {"dirt"}, side=0, behind=1)
     p.spread(["weapon_rack", "table", "stall_red", "cart"], 4, {"dirt"}, 2)
@@ -316,12 +319,56 @@ def rift():
     return spots(p, (13, 18), (9, 9), (17, 13), (8, 14), (17, 8), center=(13, 14))
 
 
+def port(sea):
+    """A quay with room for three ships. `sea`: which side the water is on, 'n' or 's'."""
+    p = Plan("Puerto del " + ("norte" if sea == "n" else "sur"), 48, 40, STYLES["free"])
+    at = (lambda y: y) if sea == "n" else (lambda y: 39 - y)      # drawn with the sea to the north
+    box = lambda terrain, x0, y0, x1, y1: p.rect(terrain, x0, min(at(y0), at(y1)), x1, max(at(y0), at(y1)))
+    box("water_deep", 0, 0, 47, 14), box("sand", 0, 15, 47, 17), box("deck", 2, 14, 45, 18)
+    for x in (9, 24, 39):                                            # the jetties: a ship moors on the left of each, five tiles away (17)
+        box("deck", x - 1, 5, x + 1, 14)
+    p.path("{road}", [(24, at(18)), (24, at(39))], 5), p.path("{road}", [(5, at(27)), (43, at(27))], 4)
+    p.disc("{plaza}", 24, at(25), 8, 5.5)
+    houses = 24 if sea == "n" else 11
+    for x, y in ((12, houses), (36, houses), (12, houses + 12), (36, houses + 12)):  # a port may be built on a corner of the beach
+        p.disc("sand", x, y, 8, 5.5, over={None})
+    p.build("build_{race}_inn", 12, houses, "inn"), p.build("build_{race}_shop", 36, houses, "vendor_1")
+    p.build("build_{race}_workshop", 12, houses + 12, "vendor_2"), p.build("build_{race}_house_large", 36, houses + 12, "quest_2")
+    p.object("mailbox", 17.5, at(26) + .5), p.object("notice_board", 30.5, at(23) + .5)
+    for x in (4, 14, 29, 44):
+        p.object("lamp_post", x + .5, at(17) + .5)
+    for x, y in ((6, 16), (18, 16), (32, 16), (42, 16)):
+        p.object("crate_a", x + .5, at(y) + .5), p.object("barrel", x + 1.6, at(y) + .5)
+    p.object("rope_coil", 20.5, at(16) + .5), p.object("cart", 40, at(26))
+    for i, x in enumerate((9, 24, 39)):
+        p.mark(f"captain_{i + 1}", x, at(15))
+        p.mark(f"pier_{i + 1}", x, at(7))
+    for name, x, y in (("plaza", 24, 26), ("flight", 6, 27), ("guard_1", 20, 22), ("guard_2", 28, 22), ("quest_1", 21, 24), ("quest_3", 28, 25),
+                       ("gate_1", 24, 37)):
+        p.mark(name, x, at(y))
+    return live_in(p, 4, "lamp_post", 26, 10, 1, 0)
+
+
+def port_north():
+    """A port with the sea to the north."""
+    return port("n")
+
+
+def port_south():
+    """A port with the sea to the south."""
+    return port("s")
+
+
 TOWN = ["plaza", "inn", "mailbox", "flight", "vendor_1", "vendor_2", "guard_1", "guard_2", "quest_1", "quest_2", "quest_3", "quest_4"]
 HAMLET = ["plaza", "vendor_1", "guard_1", "guard_2", "quest_1", "quest_2", "quest_3"]
+CAMP = HAMLET + ["inn", "flight", "mailbox"]
 SITE = ["center", "quest_1", "spawn_1", "spawn_2", "spawn_3", "spawn_4"]
+PORT = ["plaza", "inn", "mailbox", "flight", "vendor_1", "vendor_2", "guard_1", "guard_2", "quest_1", "quest_2", "quest_3"] + [
+    f"{k}_{i}" for k in ("captain", "pier") for i in (1, 2, 3)]
 PLANS = {
+    "port_north": (port_north, PORT), "port_south": (port_south, PORT),
     "town_cross": (town_cross, TOWN), "town_street": (town_street, TOWN), "town_ring": (town_ring, TOWN),
-    "hamlet_well": (hamlet_well, HAMLET), "hamlet_yard": (hamlet_yard, HAMLET), "camp": (camp, HAMLET), "entrance": (entrance, ["entrance"]),
+    "hamlet_well": (hamlet_well, HAMLET), "hamlet_yard": (hamlet_yard, HAMLET), "camp": (camp, CAMP), "entrance": (entrance, ["entrance"]),
 }
 PLANS.update({f"site_{f.__name__}": (f, SITE) for f in
               (farm, shipwreck, mine, circle, spring, graves, campsite, tower, battlefield, dock, chapel, rift)})

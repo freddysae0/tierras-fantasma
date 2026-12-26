@@ -1,0 +1,26 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_44.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 14400, "anchor": {"place": "town_44", "mark": "quest_1"}},
+    {"entry": 14401, "anchor": {"place": "town_44", "mark": "quest_2"}},
+    {"entry": 14402, "anchor": {"place": "town_44", "mark": "quest_3"}},
+    {"entry": 14403, "anchor": {"place": "town_44", "mark": "quest_4"}},
+    {"entry": 14404, "anchor": {"place": "poi_44_campana_nieve", "mark": "quest_1"}},
+    {"entry": 14405, "anchor": {"place": "outpost_44", "mark": "quest_1"}},
+    {"entry": 14406, "anchor": {"place": "outpost_44", "mark": "quest_2"}},
+    {"entry": 14407, "anchor": {"place": "outpost_44", "mark": "quest_3"}},
+    {"entry": 14408, "anchor": {"place": "hamlet_44", "mark": "quest_1"}},
+    {"entry": 14409, "anchor": {"place": "hamlet_44", "mark": "quest_2"}},
+    {"entry": 14410, "anchor": {"place": "hamlet_44", "mark": "quest_3"}},
+    {"entry": 14411, "anchor": {"place": "poi_44_faro_montana", "mark": "quest_1"}},
+    {"entry": 14412, "anchor": {"place": "poi_44_lago_helado", "mark": "quest_1"}},
+    {"entry": 14413, "anchor": {"place": "poi_44_ventisquero", "mark": "quest_1"}},
+    {"entry": 14460, "anchor": {"place": "poi_44_puerto_nieve", "mark": "spawn_2"}},
+    {"entry": 14461, "anchor": {"place": "poi_44_campana_nieve", "mark": "spawn_4"}},
+    {"entry": 14462, "anchor": {"place": "poi_44_cueva_oso", "mark": "spawn_2"}},
+    {"entry": 14463, "anchor": {"place": "poi_44_trineos", "mark": "spawn_2"}},
+    {"entry": 14464, "anchor": {"place": "poi_44_lago_helado", "mark": "spawn_2"}},
+    {"entry": 14465, "anchor": {"place": "poi_44_ventisquero", "mark": "spawn_1"}},
+    {"entry": 14466, "anchor": {"place": "poi_44_ventisquero", "mark": "spawn_4"}}
+  ]
+}

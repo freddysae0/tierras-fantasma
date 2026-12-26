@@ -148,7 +148,7 @@ R44. **Intercambio de muertes:** si dos cuentas se matan entre sí repetidamente
 | Campo | Tipo | Notas |
 |---|---|---|
 | `brecha_id` | u32 PK | Estable para (semilla, versión) |
-| `region_id` | u32 | |
+| `region_id` | u32 | la provincia del mapa donde está la Brecha; sale siempre del contenido (`brechas.json`), no de la base de datos |
 | `category_id` | u16 | |
 | `owner_side` | enum | `seal`, `veil` |
 | `owned_since_battle` | u32 | |

@@ -1,0 +1,13 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_2.json: no lo edites a mano.",
+  "tables": [
+    {"loot_id": 10260, "source": "CREATURE", "comment": "Mazacalla", "entries": [{"item": 409, "chance": 35000, "min": 1, "max": 2}, {"reference": 10001, "chance": 35000, "max": 1}, {"item": 300, "chance": 6000, "min": 1, "max": 1}, {"item": 304, "chance": 3000, "min": 1, "max": 1}, {"item": 305, "chance": 3000, "min": 1, "max": 1}, {"reference": 10101, "chance": 4000, "max": 1}, {"reference": 10201, "chance": 1800, "max": 1}]},
+    {"loot_id": 10261, "source": "CREATURE", "comment": "Limaduras", "entries": [{"item": 409, "chance": 35000, "min": 1, "max": 2}, {"reference": 10001, "chance": 35000, "max": 1}, {"item": 300, "chance": 6000, "min": 1, "max": 1}, {"item": 304, "chance": 3000, "min": 1, "max": 1}, {"item": 305, "chance": 3000, "min": 1, "max": 1}, {"reference": 10100, "chance": 4000, "max": 1}, {"reference": 10200, "chance": 1800, "max": 1}]}
+  ],
+  "additions": [
+    {"loot_id": 2380, "entries": [{"item": 10200, "chance": 60000, "quest": 40201}]},
+    {"loot_id": 2381, "entries": [{"item": 10202, "chance": 50000, "quest": 40203}]},
+    {"loot_id": 2382, "entries": [{"item": 10203, "chance": 45000, "quest": 40205}]},
+    {"loot_id": 2383, "entries": [{"item": 10205, "chance": 45000, "quest": 40207}, {"item": 10207, "chance": 45000, "quest": 40210}]}
+  ]
+}

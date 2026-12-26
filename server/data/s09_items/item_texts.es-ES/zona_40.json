@@ -1,0 +1,22 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_40.json: no lo edites a mano.",
+  "items": {
+    "14000": {"name": "Madeja de lino gris", "description": "Ha estado en el mar más que tú."},
+    "14001": {"name": "Sudario con una punta abierta", "description": "Por si alguien cambia de idea."},
+    "14002": {"name": "Nudo en un pañuelo", "description": "Es para acordarse de algo."},
+    "14003": {"name": "Llave de la casa de al lado", "description": "Abre, y ese es el problema."},
+    "14004": {"name": "Pizarra de la escuela del Cabo", "description": "Doce nombres. Uno con mayúscula de más."},
+    "14005": {"name": "Etiqueta de equipaje", "description": "«Frágil. A nombre de…»."},
+    "14006": {"name": "Bulto a nombre de nadie", "description": "Pesa poco y huele a membrillo."},
+    "14007": {"name": "Corcho de boya", "description": "Alguien le ha pintado una cara."},
+    "14008": {"name": "Carta de rocas de Anxo", "description": "Las rocas en negro. Las dudas en gris."},
+    "14009": {"name": "Barquito de exvoto", "description": "Un palmo de eslora y una promesa."},
+    "14010": {"name": "Cabo de vela rezada al revés", "description": "La cera ha caído hacia arriba."},
+    "14011": {"name": "Promesa clavada en una tabla", "description": "«Si vuelve, dejo de gritarle»."},
+    "14012": {"name": "Cristal del faro", "description": "Por un lado se ve el mar. Por el otro, también."},
+    "14013": {"name": "Aceite de fondo", "description": "Arde sin prisa y huele a algas."},
+    "14014": {"name": "Arenque con nombre", "description": "Lleva una etiqueta atada a la cola: «Marcial»."},
+    "14015": {"name": "Sal de sirena", "description": "Pica en los ojos antes de abrir el saco."},
+    "14016": {"name": "Tarro de nombres en sal", "description": "Se oye un murmullo, muy bien conservado."}
+  }
+}

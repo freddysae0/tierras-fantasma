@@ -1,0 +1,16 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_34.json: no lo edites a mano.",
+  "items": {
+    "13400": {"name": "Cabo de amarre", "description": "Un nudo por cada barco que dijo que volvía."},
+    "13401": {"name": "Estaca de la orilla", "description": "Pone «No». Por el otro lado también."},
+    "13402": {"name": "Taza con nombre", "description": "Dentro queda un cerco. Fuera, un nombre que alguien escogió."},
+    "13403": {"name": "Candado de pozo", "description": "Pesa más que el cubo."},
+    "13404": {"name": "Cubo con cuerda larga", "description": "La cuerda llega para cualquiera."},
+    "13405": {"name": "Tapón masticado", "description": "Era de un cántaro. Ahora es de un basilisco."},
+    "13406": {"name": "Cuerda guía", "description": "Va de un sitio donde alguien sabía el camino a otro donde ya no."},
+    "13407": {"name": "Ladrillo con fecha", "description": "La fecha es de mañana. El barro aún está blando."},
+    "13408": {"name": "Esquila de camello", "description": "Suena a catorce, aunque solo quede una."},
+    "13409": {"name": "Cristal de sal clara", "description": "Si lo miras a contraluz, te acuerdas de algo pequeño."},
+    "13410": {"name": "Esponja de raspador", "description": "Está seca. Lo que ha borrado pesa más que el agua."}
+  }
+}

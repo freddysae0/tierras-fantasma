@@ -1,0 +1,31 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_44.json: no lo edites a mano.",
+  "items": {
+    "14400": {"name": "Cuarto mordido", "description": "Tiene marcas de dientes. El zorro comprobaba si era bueno."},
+    "14401": {"name": "Termómetro optimista", "description": "Marca siempre «fresquito»."},
+    "14402": {"name": "Fardo de Saturio", "description": "Mantas, clavos y una carta para una mula."},
+    "14403": {"name": "Lente robada", "description": "Un zorro la usaba para mirarse."},
+    "14404": {"name": "Jalón rojo", "description": "Señala el camino cuando la nieve lo tapa."},
+    "14405": {"name": "Talonario de Segismundo", "description": "Recibos por respirar, por mirar y por volver la cabeza."},
+    "14406": {"name": "Campanada suelta", "description": "Si te la acercas al oído, falta el principio."},
+    "14407": {"name": "Limaduras de plata negra", "description": "Salieron de la campana. Están más frías que la nieve."},
+    "14408": {"name": "Bolsita de limaduras", "description": "Ludek la ha atado con tres nudos y no quiere ni tocarla."},
+    "14409": {"name": "Pértiga mordida", "description": "Mide cuatro varas. Medía cinco."},
+    "14410": {"name": "Barrilete vacío", "description": "Lo llevaba un perro al cuello. El perro está bien. El licor, no."},
+    "14411": {"name": "Arnés cortado", "description": "El corte es limpio, de cuchillo. Alguien los soltó a tiempo."},
+    "14412": {"name": "Olla de caldo de Bohuslava", "description": "Pesa como una campana y ha salvado a más gente."},
+    "14413": {"name": "Llave con número", "description": "Del Último Mesón. Huele a chimenea."},
+    "14414": {"name": "Astilla de plata negra", "description": "Se la sacaste de la zarpa. No es de ninguna herramienta."},
+    "14415": {"name": "Grasa de oso", "description": "Arde despacio y con mucha dignidad."},
+    "14416": {"name": "Hoja de ruta del trineo", "description": "Nueve nombres. Al lado de cada uno pone «cama pagada»."},
+    "14417": {"name": "Carta de V. O.", "description": "Letra pequeña, inclinada, con un farol dibujado al margen."},
+    "14418": {"name": "Cristal con aire dentro", "description": "Una burbuja atrapada en el hielo. Se mueve cuando nadie empuja."},
+    "14419": {"name": "Manta de cuadros", "description": "Está doblada en cuatro, con las puntas hacia dentro."},
+    "14420": {"name": "Recado de Vojtech", "description": "Lo dictó él y lo escribió el farero. Se nota dónde discutieron."},
+    "14421": {"name": "Calcetín desparejado", "description": "El otro lo lleva un permoník en la cabeza."},
+    "14422": {"name": "Martillo del Concilio", "description": "Lleva grabado «Propiedad de L. Dilatación. Devolver»."},
+    "14423": {"name": "Sello número doce", "description": "Un clavo de plata tan largo como un brazo. Todavía tirita."},
+    "14424": {"name": "Sello envuelto en un calcetín", "description": "Lo han envuelto los permoníky, para que no pase frío."},
+    "14425": {"name": "Cuaderno de Kvido", "description": "Lo que dice la montaña, en rayas largas y cortas. Al final solo hay largas."}
+  }
+}

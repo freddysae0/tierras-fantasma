@@ -1,0 +1,16 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_41.json: no lo edites a mano.",
+  "tables": [
+    {"loot_id": 14160, "source": "CREATURE", "comment": "El Que Sirve Agua", "entries": [{"item": 417, "chance": 30000, "min": 1, "max": 1}, {"item": 4860, "chance": 10000, "min": 1, "max": 1}, {"reference": 10124, "chance": 25000, "max": 1}, {"reference": 10113, "chance": 4000, "max": 1}, {"reference": 10213, "chance": 1800, "max": 1}]},
+    {"loot_id": 14161, "source": "CREATURE", "comment": "El Doblez", "entries": [{"item": 417, "chance": 30000, "min": 1, "max": 1}, {"item": 4860, "chance": 10000, "min": 1, "max": 1}, {"reference": 10124, "chance": 25000, "max": 1}, {"reference": 10113, "chance": 4000, "max": 1}, {"reference": 10213, "chance": 1800, "max": 1}]},
+    {"loot_id": 14162, "source": "CREATURE", "comment": "El Bandido Cartílago", "entries": [{"item": 4842, "chance": 35000, "min": 1, "max": 2}, {"reference": 10124, "chance": 35000, "max": 1}, {"item": 4704, "chance": 6000, "min": 1, "max": 1}, {"item": 4724, "chance": 3000, "min": 1, "max": 1}, {"item": 4734, "chance": 3000, "min": 1, "max": 1}, {"reference": 10112, "chance": 4000, "max": 1}, {"reference": 10212, "chance": 1800, "max": 1}]},
+    {"loot_id": 14163, "source": "CREATURE", "comment": "El Relamido", "entries": [{"item": 417, "chance": 30000, "min": 1, "max": 1}, {"item": 4860, "chance": 10000, "min": 1, "max": 1}, {"reference": 10124, "chance": 25000, "max": 1}, {"reference": 10113, "chance": 4000, "max": 1}, {"reference": 10213, "chance": 1800, "max": 1}]}
+  ],
+  "additions": [
+    {"loot_id": 2261, "entries": [{"item": 14101, "chance": 50000, "quest": 44102}, {"item": 14102, "chance": 45000, "quest": 44104}, {"item": 14111, "chance": 50000, "quest": 44118}]},
+    {"loot_id": 2260, "entries": [{"item": 14102, "chance": 45000, "quest": 44104}, {"item": 14105, "chance": 50000, "quest": 44107}, {"item": 14106, "chance": 50000, "quest": 44110}]},
+    {"loot_id": 2262, "entries": [{"item": 14105, "chance": 50000, "quest": 44107}]},
+    {"loot_id": 2263, "entries": [{"item": 14108, "chance": 50000, "quest": 44114}]},
+    {"loot_id": 2264, "entries": [{"item": 14112, "chance": 50000, "quest": 44119}, {"item": 14109, "chance": 50000, "quest": 44122}]}
+  ]
+}

@@ -28,6 +28,8 @@ const MESH_STEP := 32
 const TILT := 0.5
 const OUTLINE := 1.7
 const FADE := 0.32  # half the width of the smooth edge
+## How long something takes to go over the body or behind it, in seconds.
+const SWAP_SECONDS := 0.12
 const INK := Color("2a1c36")
 const INK_PACKED := float(0x2a1c36)
 
@@ -47,37 +49,54 @@ var fade := FADE
 ## The whole list, once finished, and what happens to the body as a whole.
 var parts := PackedVector4Array()
 var body := Transform2D.IDENTITY
+## Seconds since the last pose. With INF nothing is on its way: it is as it is.
+var elapsed := INF
 
 var _cos := 1.0
 var _sin := 0.0
 var _groups: Array[Group] = []
 var _group: Group
+var _trunk: Group
+var _last_trunk := -1
 var _under := PackedVector4Array()
 var _over := PackedVector4Array()
+var _sides := {}  # name of a group -> Place
 
 
 ## Shapes that share one outline: what is inside has no lines between its parts.
 class Group:
 	var depth := 0.0
 	var order := 0
+	var steady := false
+	var id := -1
 	var lines := PackedVector4Array()
 	var fills := PackedVector4Array()
+
+
+## On which side of the body a group is, and where it was on each of them.
+class Place:
+	var over := 0.0  # 0 behind the body, 1 over it, or on its way
+	var depth_behind := -0.01
+	var depth_over := 0.01
 
 
 func clear() -> void:
 	parts.clear()
 	_groups.clear()
 	_group = null
+	_trunk = null
 	_under.clear()
 	_over.clear()
 
 
 ## Starts a group of shapes. [param at] decides what is in front of what, with
-## [param bias] to have the last word.
-func group(at: Vector3, bias: float = 0.0) -> void:
+## [param bias] to have the last word. One that is [param steady] never
+## slides from one side of the body to the other: it takes care of that itself.
+func group(at: Vector3, bias: float = 0.0, steady := false) -> void:
 	_group = Group.new()
 	_group.depth = depth_of(at) + bias
 	_group.order = _groups.size()
+	_group.steady = steady
 	_groups.append(_group)
 
 
@@ -88,6 +107,18 @@ func depth_of(v: Vector3) -> float:
 
 func project(v: Vector3) -> Vector2:
 	return Vector2(v.x * _cos + v.z * _sin, -v.y + depth_of(v) * TILT)
+
+
+## The group that is open is the body: the others are behind it or over it.
+## Without this, it is the one with the biggest shape.
+func is_the_body() -> void:
+	_trunk = _group
+
+
+## 0 to 1 as something at [param from] turns towards us, between two depths. What
+## is only on one side grows and narrows with it, instead of coming and going.
+func shows(from: Vector3, nothing: float, all: float) -> float:
+	return smoothstep(nothing, all, depth_of(from))
 
 
 ## The ellipse an ellipsoid looks like from here.
@@ -113,9 +144,22 @@ func _add(kind: Kind, a: Vector4, b: Vector4, c: Vector3, color: Color, shaded: 
 	_group.fills.append(Vector4(kind, 0.0, color.a, 1.0 if shaded else 0.0))
 
 
-## An ellipsoid.
-func ball(at: Vector3, radii: Vector3, color: Color, shaded := true, outlined := true) -> void:
+## An ellipsoid. [param over]: from 0 to 1, how much of it has come out over
+## the same one drawn behind (see _faded).
+func ball(at: Vector3, radii: Vector3, color: Color, shaded := true, outlined := true, over := 1.0) -> void:
 	_add(Kind.BALL, Vector4(at.x, at.y, at.z, 0.0), Vector4(radii.x, radii.y, radii.z, 0.0), Vector3.ZERO, color, shaded, outlined)
+	if over < 1.0:
+		if outlined:
+			_group.lines[-1].z *= smoothstep(0.5, 1.0, over)
+		_group.fills[-1].z *= smoothstep(0.0, 0.5, over)
+
+
+## All there is in the group that is open has only come out so much, from 0 to
+## 1, over the same shapes drawn behind.
+func fade_group(over: float) -> void:
+	if over < 1.0:
+		_group.lines = _faded(_group.lines, over)
+		_group.fills = _faded(_group.fills, over)
 
 
 ## Something stuck on the surface of a ball ([param from] its centre): it
@@ -138,6 +182,54 @@ func ellipse(at: Vector2, radii: Vector2, color: Color, turn := 0.0, shaded := f
 ## A rubber arm: a curve from a to c that bends towards b, with round ends.
 func limb(a: Vector3, b: Vector3, c: Vector3, start: float, end: float, color: Color, shaded := true, outlined := true) -> void:
 	_add(Kind.LIMB, Vector4(a.x, a.y, a.z, start), Vector4(b.x, b.y, b.z, end), c, color, shaded, outlined)
+
+
+## The part of a limb that is nearer than [param plane], over what is already
+## drawn whole behind the body. As the limb turns, the cut slides along it.
+func limb_over(a: Vector3, b: Vector3, c: Vector3, start: float, end: float, color: Color, plane: float) -> void:
+	var cut := _nearer(depth_of(a) - plane, depth_of(b) - plane, depth_of(c) - plane)
+	if cut.y - cut.x < 0.001:
+		return
+	var from := a.lerp(b, cut.x).lerp(b.lerp(c, cut.x), cut.x)
+	var to := a.lerp(b, cut.y).lerp(b.lerp(c, cut.y), cut.y)
+	var bend := a.lerp(b, cut.x).lerp(b.lerp(c, cut.x), cut.y)
+	var first := lerpf(start, end, cut.x)
+	var last := lerpf(start, end, cut.y)
+	limb(from, bend, to, first, last, color)
+	# No line across the limb where it is cut: there the outline goes thin.
+	var n := _group.lines.size() - NUMBERS
+	_group.lines[n].w -= line * smoothstep(0.0, 0.25, cut.x)
+	_group.lines[n + 1].w -= line * smoothstep(0.0, 0.25, 1.0 - cut.y)
+
+
+## How much of a limb is nearer than [param plane]: 0 nothing, 1 all of it, and
+## in between when it goes through it.
+func nearer(a: Vector3, b: Vector3, c: Vector3, plane: float) -> float:
+	var cut := _nearer(depth_of(a) - plane, depth_of(b) - plane, depth_of(c) - plane)
+	return cut.y - cut.x
+
+
+## From where to where along a curve its depth is over 0, given at its three points.
+static func _nearer(a: float, b: float, c: float) -> Vector2:
+	var bow := a - 2.0 * b + c
+	if a > 0.0 and c > 0.0:
+		return Vector2(0, 1)
+	if a <= 0.0 and b <= 0.0 and c <= 0.0:
+		return Vector2.ZERO
+	var roots: Array[float] = []
+	if absf(bow) < 0.0001:
+		if absf(a - c) > 0.0001:
+			roots.append(a / (a - c))
+	else:
+		var inside := b * b - a * c
+		if inside > 0.0:
+			roots.append((a - b - sqrt(inside)) / bow)
+			roots.append((a - b + sqrt(inside)) / bow)
+			roots.sort()
+	roots = roots.filter(func(t: float) -> bool: return t > 0.0 and t < 1.0)
+	if roots.is_empty():
+		return Vector2.ZERO
+	return Vector2(0.0 if a > 0.0 else roots[0], 1.0 if c > 0.0 else roots[-1])
 
 
 func flat_limb(a: Vector2, b: Vector2, c: Vector2, start: float, end: float, color: Color, shaded := false, outlined := true) -> void:
@@ -172,6 +264,7 @@ func contact(at: Vector2, radii: Vector2, strength := 0.42) -> void:
 ## Puts all the groups in [member parts], from the farthest to the nearest.
 ## [param xf]: what happens to the whole body.
 func finish(xf := Transform2D.IDENTITY) -> void:
+	_slide_past_the_body()
 	_groups.sort_custom(func(a: Group, b: Group) -> bool:
 		return a.depth < b.depth if a.depth != b.depth else a.order < b.order)
 	body = xf
@@ -184,6 +277,109 @@ func finish(xf := Transform2D.IDENTITY) -> void:
 		parts.append_array(g.fills)
 	parts.append_array(_over)
 	assert(part_count() <= MAX_PARTS, "a puppet with too many pieces")
+
+
+## What goes from behind the body to the front, or back, does not jump: it stays
+## whole behind while it comes out, or fades, over the body.
+func _slide_past_the_body() -> void:
+	var alike := {}
+	for g in _groups:
+		if g.fills.is_empty():
+			continue
+		# Some groups are not there in every pose, so their order does not name
+		# them: their colour does, and which one of that colour it is.
+		g.id = int(g.fills[2].w) * MAX_PARTS
+		while alike.has(g.id):
+			g.id += 1
+		alike[g.id] = true
+	var trunk := _trunk if _trunk != null else _biggest()
+	if trunk == null:
+		return
+	_last_trunk = trunk.id
+	for i in _groups.size():
+		var g := _groups[i]
+		if g == trunk or g.steady or g.fills.is_empty():
+			continue
+		var depth := g.depth - trunk.depth
+		var is_over := depth > 0.0 or (depth == 0.0 and g.order > trunk.order)
+		var side: Place = _sides.get(g.id)
+		if side == null:
+			side = Place.new()
+			side.over = 1.0 if is_over else 0.0
+			_sides[g.id] = side
+		if is_over:
+			side.depth_over = maxf(depth, 0.01)
+		else:
+			side.depth_behind = minf(depth, -0.01)
+		var goal := 1.0 if is_over else 0.0
+		if side.over == goal:
+			continue
+		side.over = move_toward(side.over, goal, absf(elapsed) / SWAP_SECONDS)
+		if side.over == goal or _written() + g.lines.size() + g.fills.size() > MAX_PARTS * NUMBERS:
+			continue
+		var copy := Group.new()
+		copy.order = g.order
+		copy.depth = trunk.depth + side.depth_over
+		copy.lines = _faded(g.lines, side.over)
+		copy.fills = _faded(g.fills, side.over)
+		g.depth = trunk.depth + side.depth_behind
+		_groups.append(copy)
+
+
+## How many numbers all the groups have now.
+func _written() -> int:
+	var total := _under.size() + _over.size()
+	for g in _groups:
+		total += g.lines.size() + g.fills.size()
+	return total
+
+
+## The group with the biggest shape; the same as in the last pose if it is there.
+func _biggest() -> Group:
+	var found: Group = null
+	var most := 0.0
+	for g in _groups:
+		if g.fills.is_empty():
+			continue
+		if g.id == _last_trunk:
+			return g
+		var bulk := _bulk(g)
+		if bulk > most:
+			most = bulk
+			found = g
+	return found
+
+
+static func _bulk(g: Group) -> float:
+	var most := 0.0
+	for i in range(0, g.fills.size(), NUMBERS):
+		var a := g.fills[i]
+		var b := g.fills[i + 1]
+		match int(g.fills[i + 3].x):
+			Kind.BALL: most = maxf(most, b.y * maxf(b.x, b.z))
+			Kind.LIMB: most = maxf(most, maxf(a.w, b.w) * (maxf(a.w, b.w) + Vector3(a.x, a.y, a.z).distance_to(Vector3(b.x, b.y, b.z))))
+	return most
+
+
+## The same pieces, less opaque. First come the fills, which change nothing where
+## the same shape already shows, and once they hide what is under them, the
+## outlines: so there is never a line inside the shape.
+static func _faded(pieces: PackedVector4Array, over: float) -> PackedVector4Array:
+	var out := pieces.duplicate()
+	for i in range(3, out.size(), NUMBERS):
+		out[i].z *= smoothstep(0.0, 0.5, over) if out[i].y == 0.0 else smoothstep(0.5, 1.0, over)
+	return out
+
+
+## Forgets where everything was: the next pose has nothing on its way.
+func forget() -> void:
+	_sides.clear()
+	_last_trunk = -1
+
+
+## Whether something is still going from one side of the body to the other.
+func is_sliding() -> bool:
+	return _sides.values().any(func(side: Place) -> bool: return side.over > 0.0 and side.over < 1.0)
 
 
 func part_count() -> int:
