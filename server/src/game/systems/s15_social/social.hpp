@@ -78,7 +78,8 @@ constexpr std::size_t kMaxGuildRanks = 10;
 constexpr std::size_t kMaxNoteLength = 48;      // friend note (R8)
 constexpr std::size_t kMaxMotdLength = 128;     // R38
 constexpr std::size_t kMaxRankNameLength = 20;  // guild_rank.name
-constexpr std::uint8_t kMaxLootThreshold = 6;   // item qualities 0-6 (09)
+constexpr std::uint8_t kMinLootThreshold = 2;   // uncommon (12, R17)
+constexpr std::uint8_t kMaxLootThreshold = 4;   // epic
 
 // "chat_listen" -> bit; nullopt if unknown. "all" is handled by the caller.
 std::optional<std::uint32_t> guild_right_from_name(const std::string& name);
@@ -131,7 +132,7 @@ struct GroupMember {
 struct Group {
     std::uint32_t id = 0;
     ObjectGuid leader;
-    LootMethod loot_method = LootMethod::LOOT_FREE;
+    LootMethod loot_method = LootMethod::LOOT_NEED_GREED;  // like in WoW
     std::uint8_t loot_threshold = 2;
     ObjectGuid master_looter;
     std::int64_t created_at = 0;

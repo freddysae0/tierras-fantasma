@@ -110,6 +110,7 @@ func _ready() -> void:
 	var ambience := WorldAmbience.new(Game.world, view, controller, creatures, inventory, battle, death, my_guid)
 	add_child(ambience)
 	hud.gossip_window.left.connect(ambience.events.say_goodbye)
+	loot.opened.connect(ambience.events.loot_opened)
 	hud.logout_requested.connect(func() -> void: Game.world.send_fields(Opcodes.CMSG_LOGOUT_REQUEST, {}))
 	hud.quit_requested.connect(func() -> void: Game.quit(0, "menu_quit"))
 	controller.chunks_announced.connect(view.keep_only)

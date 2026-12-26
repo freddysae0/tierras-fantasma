@@ -6,6 +6,7 @@
 #include "common/metrics.hpp"
 #include "game/core/contracts/s03_stats.hpp"
 #include "game/core/contracts/s05_combat.hpp"
+#include "game/core/contracts/s12_loot.hpp"
 #include "game/core/contracts/s21_visibility.hpp"
 #include "game/core/contracts/s22_terrain.hpp"
 #include "game/world.hpp"
@@ -753,7 +754,9 @@ void CreaturesService::update(std::chrono::milliseconds elapsed) {
         }
         auto* state = state_of(*creature);
         if (state->state == AiState::dead) {
-            if (now >= state->corpse_until_ms) remove_creature(guid, true);
+            if (now < state->corpse_until_ms) continue;
+            const auto* loot = world_.services().get<ILoot>();
+            if (!loot || !loot->holds_corpse(guid)) remove_creature(guid, true);  // 12, R10
             continue;
         }
         update_ai(*creature, *state, dt);

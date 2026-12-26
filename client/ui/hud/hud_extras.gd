@@ -21,6 +21,7 @@ var tracker := QuestTracker.new()
 var announcer := Announcer.new()
 var boss_frame := BossFrame.new()
 var party_frames := PartyFrames.new()
+var roll_panel := RollPanel.new()
 var hint_panel := HintPanel.new()
 var target_cast := UnitCastBar.new(118.0)
 var talents_window := TalentsWindow.new()
@@ -53,6 +54,7 @@ func build_frames(owner: Hud) -> void:
 	hud.add_child(tracker)
 	party_frames.position = Vector2(8, 102)
 	hud.add_child(party_frames)
+	hud.add_child(roll_panel)
 	boss_frame.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	boss_frame.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	boss_frame.offset_right = -158  # by the minimap
@@ -103,6 +105,8 @@ func setup(world_systems: WorldSystems, screen_view: WorldView) -> void:
 	boss_frame.setup(systems.encounter, hud.state, hud.spells, systems.creatures)
 	party_frames.setup(systems.social, hud.state)
 	party_frames.window_requested.connect(func() -> void: group_window.open())
+	roll_panel.setup(systems.rolls, hud.inventory, party_frames)
+	hud.loot_window.name_of = _player_name
 	hint_panel.setup(systems.hints)
 	talents_window.setup(hud.spells)
 	group_window.setup(systems.social)
@@ -154,6 +158,7 @@ func _connect_news() -> void:
 	systems.social.message.connect(_say)
 	systems.social.invited.connect(func(who: String, seconds: int) -> void:
 		_ask("GROUP_TITLE", hud.tr("GROUP_INVITE_PROMPT").format({"name": who}), systems.social.answer_invite, seconds))
+	systems.rolls.told.connect(_tell_roll)
 	systems.guild.message.connect(_say)
 	systems.guild.news.connect(hud.system_line)
 	systems.guild.invited.connect(func(who: String, guild: String, seconds: int) -> void:
@@ -192,6 +197,31 @@ func _say(text: String, token: String) -> void:
 func _got(item_id: int, count: int) -> void:
 	var item: String = hud.inventory.template(item_id).get("name", hud.tr("BAGS_LOADING_ITEM"))
 	hud.system_line(hud.tr("PROF_GOT").format({"item": item, "n": count}))
+
+
+## A line of the chat for each thing that happens in a roll.
+func _tell_roll(what: String, f: Dictionary) -> void:
+	var who: int = f.get("winner_guid", f.get("player_guid", 0))
+	var item: String = hud.inventory.template(f["entry"]).get("name", "") if f["entry"] != 0 else ""
+	if item == "":
+		item = hud.tr("LOOT_ROLL_SOMETHING")
+	elif f["count"] > 1:
+		item += " ×%d" % f["count"]
+	var choice: String = Opcodes.LootRollChoice.find_key(f.get("choice", 0))
+	var key: String = {"choice": choice.replace("LOOT_ROLL", "LOOT_CHOSE"), "number": "LOOT_ROLLED", "won": "LOOT_WON", "passed": "LOOT_ALL_PASSED"}[what]
+	if f.get("by_mail", 0) == 1:
+		key += "_BY_MAIL"
+	if who == systems.social.my_guid:
+		key += "_YOU"
+	hud.system_line(hud.tr(key).format({"name": _player_name(who), "item": item, "choice": hud.tr(choice).to_lower(), "number": f.get("number", 0)}))
+
+
+## Somebody of the group or in sight; otherwise, just "somebody".
+func _player_name(guid: int) -> String:
+	for m in systems.social.group.get("members", []):
+		if m["guid"] == guid:
+			return m["name"]
+	return hud.state.unit(guid).get("name", hud.tr("LOOT_ROLL_SOMEONE"))
 
 
 ## A question from another player that expires.
@@ -275,6 +305,7 @@ func update() -> void:
 		announcer.modulate.a = 0.0  # its panel is there
 	target_cast.position = Vector2(hud.target_frame.position.x + 4, 46)
 	target_cast.refresh()
+	roll_panel.refresh()
 	hud.target_frame.hide_mood(target_cast.visible)
 
 

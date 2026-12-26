@@ -139,10 +139,13 @@ enum MailAction { MAIL_ACTION_TAKE_ITEM = 0, MAIL_ACTION_TAKE_MONEY = 1, MAIL_AC
 enum MailResult { MAIL_OK = 0, MAIL_NOT_FOUND = 1, MAIL_INV_FULL = 2, MAIL_MONEY_CAP = 3, MAIL_NOT_EMPTY = 4, MAIL_TOO_FAR = 5, MAIL_BUSY = 6 }
 
 ## Resultado de abrir un botín o de recoger una entrada (docs/sistemas/12-botin.md, R9-R13).
-enum LootResult { LOOT_OK = 0, LOOT_NOT_FOUND = 1, LOOT_TOO_FAR = 2, LOOT_NO_RIGHTS = 3, LOOT_DEAD = 4, LOOT_NOT_OPEN = 5, LOOT_ALREADY_TAKEN = 6, LOOT_INV_FULL = 7, LOOT_FAILED = 8 }
+enum LootResult { LOOT_OK = 0, LOOT_NOT_FOUND = 1, LOOT_TOO_FAR = 2, LOOT_NO_RIGHTS = 3, LOOT_DEAD = 4, LOOT_NOT_OPEN = 5, LOOT_ALREADY_TAKEN = 6, LOOT_INV_FULL = 7, LOOT_FAILED = 8, LOOT_ROLLING = 9, LOOT_BAD_TARGET = 10 }
 
-## Estado de una entrada del botín (12-botin.md, R11). ROLLING y ASSIGNED llegan con el reparto en grupo (v0.2).
+## Estado de una entrada del botín (12-botin.md, R11). ROLLING: se está sorteando. ASSIGNED: ganada y pendiente de entregar; solo la ve su ganador.
 enum LootSlotState { LOOT_SLOT_AVAILABLE = 0, LOOT_SLOT_TAKING = 1, LOOT_SLOT_TAKEN = 2, LOOT_SLOT_ROLLING = 3, LOOT_SLOT_ASSIGNED = 4 }
+
+## Lo que elige cada uno en una tirada (12-botin.md, R21).
+enum LootRollChoice { LOOT_ROLL_PASS = 0, LOOT_ROLL_NEED = 1, LOOT_ROLL_GREED = 2 }
 
 ## Resultado de aprender u olvidar una profesión, un rango o una receta (docs/sistemas/13-profesiones-y-fabricacion.md, R1-R7).
 enum ProfessionResult { PROF_OK = 0, PROF_UNKNOWN = 1, PROF_NOT_AVAILABLE = 2, PROF_TOO_MANY = 3, PROF_NO_TRAINER = 4, PROF_LEVEL_TOO_LOW = 5, PROF_SKILL_TOO_LOW = 6, PROF_NOT_ENOUGH_MONEY = 7, PROF_MAX_RANK = 8, PROF_NOT_LEARNED = 9, PROF_CANNOT_UNLEARN = 10, PROF_ALREADY_KNOWN = 11, PROF_NOT_CONFIRMED = 12, PROF_UNAVAILABLE = 13 }
@@ -401,6 +404,13 @@ const SMSG_LOOT_ACTION_FAILED := 0x0C09  # worldserver
 const CMSG_AUTOLOOT_ALL := 0x0C0A  # worldserver
 const SMSG_LOOT_AVAILABLE := 0x0C0B  # worldserver
 const SMSG_LOOT_PENDING := 0x0C0C  # worldserver
+const SMSG_LOOT_START_ROLL := 0x0C0D  # worldserver
+const CMSG_LOOT_ROLL := 0x0C0E  # worldserver
+const SMSG_LOOT_ROLL := 0x0C0F  # worldserver
+const SMSG_LOOT_ROLL_WON := 0x0C10  # worldserver
+const SMSG_LOOT_ALL_PASSED := 0x0C11  # worldserver
+const CMSG_LOOT_MASTER_GIVE := 0x0C12  # worldserver
+const SMSG_LOOT_MASTER_LIST := 0x0C13  # worldserver
 const CMSG_LEARN_PROFESSION := 0x0D01  # worldserver
 const SMSG_LEARN_PROFESSION_RESULT := 0x0D02  # worldserver
 const CMSG_UNLEARN_PROFESSION := 0x0D03  # worldserver
@@ -682,6 +692,13 @@ const NAMES := {
 	CMSG_AUTOLOOT_ALL: "CMSG_AUTOLOOT_ALL",
 	SMSG_LOOT_AVAILABLE: "SMSG_LOOT_AVAILABLE",
 	SMSG_LOOT_PENDING: "SMSG_LOOT_PENDING",
+	SMSG_LOOT_START_ROLL: "SMSG_LOOT_START_ROLL",
+	CMSG_LOOT_ROLL: "CMSG_LOOT_ROLL",
+	SMSG_LOOT_ROLL: "SMSG_LOOT_ROLL",
+	SMSG_LOOT_ROLL_WON: "SMSG_LOOT_ROLL_WON",
+	SMSG_LOOT_ALL_PASSED: "SMSG_LOOT_ALL_PASSED",
+	CMSG_LOOT_MASTER_GIVE: "CMSG_LOOT_MASTER_GIVE",
+	SMSG_LOOT_MASTER_LIST: "SMSG_LOOT_MASTER_LIST",
 	CMSG_LEARN_PROFESSION: "CMSG_LEARN_PROFESSION",
 	SMSG_LEARN_PROFESSION_RESULT: "SMSG_LEARN_PROFESSION_RESULT",
 	CMSG_UNLEARN_PROFESSION: "CMSG_UNLEARN_PROFESSION",
@@ -964,6 +981,13 @@ const MIN_STATE := {
 	CMSG_AUTOLOOT_ALL: STATE_IN_WORLD,
 	SMSG_LOOT_AVAILABLE: STATE_IN_WORLD,
 	SMSG_LOOT_PENDING: STATE_IN_WORLD,
+	SMSG_LOOT_START_ROLL: STATE_IN_WORLD,
+	CMSG_LOOT_ROLL: STATE_IN_WORLD,
+	SMSG_LOOT_ROLL: STATE_IN_WORLD,
+	SMSG_LOOT_ROLL_WON: STATE_IN_WORLD,
+	SMSG_LOOT_ALL_PASSED: STATE_IN_WORLD,
+	CMSG_LOOT_MASTER_GIVE: STATE_IN_WORLD,
+	SMSG_LOOT_MASTER_LIST: STATE_IN_WORLD,
 	CMSG_LEARN_PROFESSION: STATE_IN_WORLD,
 	SMSG_LEARN_PROFESSION_RESULT: STATE_IN_WORLD,
 	CMSG_UNLEARN_PROFESSION: STATE_IN_WORLD,
@@ -1246,6 +1270,13 @@ const SERVICE := {
 	CMSG_AUTOLOOT_ALL: "worldserver",
 	SMSG_LOOT_AVAILABLE: "worldserver",
 	SMSG_LOOT_PENDING: "worldserver",
+	SMSG_LOOT_START_ROLL: "worldserver",
+	CMSG_LOOT_ROLL: "worldserver",
+	SMSG_LOOT_ROLL: "worldserver",
+	SMSG_LOOT_ROLL_WON: "worldserver",
+	SMSG_LOOT_ALL_PASSED: "worldserver",
+	CMSG_LOOT_MASTER_GIVE: "worldserver",
+	SMSG_LOOT_MASTER_LIST: "worldserver",
 	CMSG_LEARN_PROFESSION: "worldserver",
 	SMSG_LEARN_PROFESSION_RESULT: "worldserver",
 	CMSG_UNLEARN_PROFESSION: "worldserver",
@@ -1528,6 +1559,13 @@ const FIELDS := {
 	CMSG_AUTOLOOT_ALL: [["loot_id", "u32"]],
 	SMSG_LOOT_AVAILABLE: [["target_guid", "u64"], ["lootable", "u8"]],
 	SMSG_LOOT_PENDING: [["items", "u32"], ["money", "u32"]],
+	SMSG_LOOT_START_ROLL: [["roll_id", "u32"], ["loot_id", "u32"], ["loot_slot", "u8"], ["entry", "u32"], ["count", "u32"], ["timeout_ms", "u32"], ["can_need", "u8"]],
+	CMSG_LOOT_ROLL: [["roll_id", "u32"], ["choice", "u8"]],
+	SMSG_LOOT_ROLL: [["roll_id", "u32"], ["player_guid", "u64"], ["choice", "u8"], ["number", "u8"]],
+	SMSG_LOOT_ROLL_WON: [["roll_id", "u32"], ["winner_guid", "u64"], ["choice", "u8"], ["number", "u8"], ["by_mail", "u8"]],
+	SMSG_LOOT_ALL_PASSED: [["roll_id", "u32"]],
+	CMSG_LOOT_MASTER_GIVE: [["request_id", "u32"], ["loot_id", "u32"], ["loot_slot", "u8"], ["target_guid", "u64"]],
+	SMSG_LOOT_MASTER_LIST: [["loot_id", "u32"], ["threshold", "u8"], ["candidates", "array", [["guid", "u64"]]]],
 	CMSG_LEARN_PROFESSION: [["trainer_guid", "u64"], ["profession_id", "u32"]],
 	SMSG_LEARN_PROFESSION_RESULT: [["result", "u8"], ["profession_id", "u32"], ["rank", "u8"], ["recipes", "array", [["recipe_id", "u32"]]]],
 	CMSG_UNLEARN_PROFESSION: [["profession_id", "u32"], ["confirm", "u8"]],

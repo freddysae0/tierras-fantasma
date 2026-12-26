@@ -486,15 +486,24 @@ enum class LootResult : std::uint8_t {
     LOOT_ALREADY_TAKEN = 6,
     LOOT_INV_FULL = 7,
     LOOT_FAILED = 8,
+    LOOT_ROLLING = 9,
+    LOOT_BAD_TARGET = 10,
 };
 
-// Estado de una entrada del botín (12-botin.md, R11). ROLLING y ASSIGNED llegan con el reparto en grupo (v0.2).
+// Estado de una entrada del botín (12-botin.md, R11). ROLLING: se está sorteando. ASSIGNED: ganada y pendiente de entregar; solo la ve su ganador.
 enum class LootSlotState : std::uint8_t {
     LOOT_SLOT_AVAILABLE = 0,
     LOOT_SLOT_TAKING = 1,
     LOOT_SLOT_TAKEN = 2,
     LOOT_SLOT_ROLLING = 3,
     LOOT_SLOT_ASSIGNED = 4,
+};
+
+// Lo que elige cada uno en una tirada (12-botin.md, R21).
+enum class LootRollChoice : std::uint8_t {
+    LOOT_ROLL_PASS = 0,
+    LOOT_ROLL_NEED = 1,
+    LOOT_ROLL_GREED = 2,
 };
 
 // Resultado de aprender u olvidar una profesión, un rango o una receta (docs/sistemas/13-profesiones-y-fabricacion.md, R1-R7).
@@ -1083,6 +1092,13 @@ enum class Opcode : std::uint16_t {
     CMSG_AUTOLOOT_ALL = 0x0C0A,  // worldserver · loot_id:u32
     SMSG_LOOT_AVAILABLE = 0x0C0B,  // worldserver · target_guid:u64, lootable:u8
     SMSG_LOOT_PENDING = 0x0C0C,  // worldserver · items:u32, money:u32
+    SMSG_LOOT_START_ROLL = 0x0C0D,  // worldserver · roll_id:u32, loot_id:u32, loot_slot:u8, entry:u32, count:u32, timeout_ms:u32, can_need:u8
+    CMSG_LOOT_ROLL = 0x0C0E,  // worldserver · roll_id:u32, choice:LootRollChoice
+    SMSG_LOOT_ROLL = 0x0C0F,  // worldserver · roll_id:u32, player_guid:u64, choice:LootRollChoice, number:u8
+    SMSG_LOOT_ROLL_WON = 0x0C10,  // worldserver · roll_id:u32, winner_guid:u64, choice:LootRollChoice, number:u8, by_mail:u8
+    SMSG_LOOT_ALL_PASSED = 0x0C11,  // worldserver · roll_id:u32
+    CMSG_LOOT_MASTER_GIVE = 0x0C12,  // worldserver · request_id:u32, loot_id:u32, loot_slot:u8, target_guid:u64
+    SMSG_LOOT_MASTER_LIST = 0x0C13,  // worldserver · loot_id:u32, threshold:u8, candidates:[guid:u64]
     CMSG_LEARN_PROFESSION = 0x0D01,  // worldserver · trainer_guid:u64, profession_id:u32
     SMSG_LEARN_PROFESSION_RESULT = 0x0D02,  // worldserver · result:ProfessionResult, profession_id:u32, rank:u8, recipes:[recipe_id:u32]
     CMSG_UNLEARN_PROFESSION = 0x0D03,  // worldserver · profession_id:u32, confirm:u8
@@ -1367,6 +1383,13 @@ inline constexpr std::uint8_t opcode_min_state(Opcode opcode) {
         case Opcode::CMSG_AUTOLOOT_ALL: return 2;
         case Opcode::SMSG_LOOT_AVAILABLE: return 2;
         case Opcode::SMSG_LOOT_PENDING: return 2;
+        case Opcode::SMSG_LOOT_START_ROLL: return 2;
+        case Opcode::CMSG_LOOT_ROLL: return 2;
+        case Opcode::SMSG_LOOT_ROLL: return 2;
+        case Opcode::SMSG_LOOT_ROLL_WON: return 2;
+        case Opcode::SMSG_LOOT_ALL_PASSED: return 2;
+        case Opcode::CMSG_LOOT_MASTER_GIVE: return 2;
+        case Opcode::SMSG_LOOT_MASTER_LIST: return 2;
         case Opcode::CMSG_LEARN_PROFESSION: return 2;
         case Opcode::SMSG_LEARN_PROFESSION_RESULT: return 2;
         case Opcode::CMSG_UNLEARN_PROFESSION: return 2;
@@ -1651,6 +1674,13 @@ inline constexpr const char* opcode_name(Opcode opcode) {
         case Opcode::CMSG_AUTOLOOT_ALL: return "CMSG_AUTOLOOT_ALL";
         case Opcode::SMSG_LOOT_AVAILABLE: return "SMSG_LOOT_AVAILABLE";
         case Opcode::SMSG_LOOT_PENDING: return "SMSG_LOOT_PENDING";
+        case Opcode::SMSG_LOOT_START_ROLL: return "SMSG_LOOT_START_ROLL";
+        case Opcode::CMSG_LOOT_ROLL: return "CMSG_LOOT_ROLL";
+        case Opcode::SMSG_LOOT_ROLL: return "SMSG_LOOT_ROLL";
+        case Opcode::SMSG_LOOT_ROLL_WON: return "SMSG_LOOT_ROLL_WON";
+        case Opcode::SMSG_LOOT_ALL_PASSED: return "SMSG_LOOT_ALL_PASSED";
+        case Opcode::CMSG_LOOT_MASTER_GIVE: return "CMSG_LOOT_MASTER_GIVE";
+        case Opcode::SMSG_LOOT_MASTER_LIST: return "SMSG_LOOT_MASTER_LIST";
         case Opcode::CMSG_LEARN_PROFESSION: return "CMSG_LEARN_PROFESSION";
         case Opcode::SMSG_LEARN_PROFESSION_RESULT: return "SMSG_LEARN_PROFESSION_RESULT";
         case Opcode::CMSG_UNLEARN_PROFESSION: return "CMSG_UNLEARN_PROFESSION";

@@ -95,12 +95,7 @@ func _listen_things() -> void:
 func _listen_rewards() -> void:
 	_dispatcher.register(Opcodes.SMSG_LOOT_RESPONSE, func(f: Dictionary) -> void:
 		if f["result"] != Opcodes.LootResult.LOOT_OK:
-			_refused(Opcodes.LootResult.find_key(f["result"]))
-			return
-		_loot = f["items"].filter(func(i: Dictionary) -> bool: return i["state"] != Opcodes.LootSlotState.LOOT_SLOT_TAKEN) \
-			.map(func(i: Dictionary) -> int: return i["entry"])
-		_loot_waits = true
-		_tell_loot())
+			_refused(Opcodes.LootResult.find_key(f["result"])))
 	_dispatcher.register(Opcodes.SMSG_LOOT_REMOVED, func(_f: Dictionary) -> void: _ours("loot_item"))
 	_dispatcher.register(Opcodes.SMSG_MONEY_UPDATE, func(f: Dictionary) -> void:
 		if f["delta"] > 0 and f["reason"] not in MONEY_TOLD_ELSEWHERE:
@@ -317,6 +312,14 @@ func _wear_out(items: Array) -> void:
 
 ## The best thing there is gives the sound. Of a thing seen for the first time
 ## we do not know how good it is until its template arrives.
+## The loot of a corpse opens (LootController): not each time it is refreshed.
+func loot_opened(loot: Dictionary) -> void:
+	_loot = loot["items"].filter(func(i: Dictionary) -> bool: return i["state"] != Opcodes.LootSlotState.LOOT_SLOT_TAKEN) \
+		.map(func(i: Dictionary) -> int: return i["entry"])
+	_loot_waits = true
+	_tell_loot()
+
+
 func _tell_loot(_arrived: int = 0) -> void:
 	if not _loot_waits:
 		return

@@ -4,6 +4,7 @@
 
 #include "game/core/contracts/s07_death.hpp"
 #include "game/core/contracts/s08_creatures.hpp"
+#include "game/core/contracts/s09_items.hpp"
 #include "game/core/contracts/s10_inventory.hpp"
 #include "game/core/contracts/s11_mail.hpp"
 #include "game/core/contracts/s11_money.hpp"
@@ -88,7 +89,9 @@ public:
 class FakeMail final : public IMail {
 public:
     std::vector<SystemMail> letters;
+    bool works = true;
     bool send_system_mail(const SystemMail& mail) override {
+        if (!works) return false;
         letters.push_back(mail);
         return true;
     }
@@ -106,6 +109,12 @@ public:
 class FakeSocial final : public ISocial {
 public:
     std::map<std::uint64_t, std::uint32_t> group_of;
+    LootMethod method = LootMethod::LOOT_FREE;
+    std::uint8_t threshold = 2;
+    ObjectGuid master;
+    std::uint8_t group_loot_method(std::uint32_t) const override { return static_cast<std::uint8_t>(method); }
+    std::uint8_t group_loot_threshold(std::uint32_t) const override { return threshold; }
+    ObjectGuid group_master_looter(std::uint32_t) const override { return master; }
     std::uint32_t group_id(const Player& p) const override {
         auto it = group_of.find(p.guid().raw);
         return it == group_of.end() ? 0 : it->second;
@@ -120,6 +129,26 @@ public:
     std::uint32_t guild_id(const Player&) const override { return 0; }
     bool is_ignoring(const Player&, const Player&) const override { return false; }
     bool are_friends(const Player&, const Player&) const override { return false; }
+};
+
+// Qualities by item (common if not listed); who cannot wear what.
+class FakeItems final : public IItems {
+public:
+    std::map<std::uint32_t, ItemInfo> infos;
+    std::set<std::pair<std::uint64_t, std::uint32_t>> cannot_use;
+    void add(std::uint32_t id, ItemQuality quality, std::uint8_t inventory_type) {
+        ItemInfo item;
+        item.id = id;
+        item.quality = quality;
+        item.inventory_type = inventory_type;
+        infos[id] = item;
+    }
+    const ItemInfo* info(std::uint32_t id) const override {
+        auto it = infos.find(id);
+        return it == infos.end() ? nullptr : &it->second;
+    }
+    bool can_use(const Player& p, std::uint32_t item) const override { return !cannot_use.contains({p.guid().raw, item}); }
+    std::uint64_t next_item_guid() override { return 1; }
 };
 
 class FakeQuests final : public IQuests {

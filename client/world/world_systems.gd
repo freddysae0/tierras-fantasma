@@ -13,6 +13,7 @@ var ground := GroundZones.new()
 var encounter: EncounterController
 var dungeon: DungeonController
 var social: SocialController
+var rolls: LootRolls
 var trade: TradeController
 var mail: MailController
 var professions: ProfessionController
@@ -30,6 +31,7 @@ func _init(world: Transport, view: WorldView, units: UnitState, quests: QuestCon
 	encounter = EncounterController.new(world)
 	dungeon = DungeonController.new(world)
 	social = SocialController.new(world, my_guid)
+	rolls = LootRolls.new(world)
 	trade = TradeController.new(world)
 	mail = MailController.new(world)
 	professions = ProfessionController.new(world)
@@ -47,7 +49,7 @@ func _init(world: Transport, view: WorldView, units: UnitState, quests: QuestCon
 	ground.setup(world)
 	view.add_child(ground)
 	view.move_child(ground, view.entities.get_index())  # on the terrain, under everybody
-	_all = [places, encounter, dungeon, social, trade, mail, professions, achievements, guild, fame, privacy, fx, ground]
+	_all = [places, encounter, dungeon, social, rolls, trade, mail, professions, achievements, guild, fame, privacy, fx, ground]
 	guild.ask_roster()  # the server does not send it when entering
 
 

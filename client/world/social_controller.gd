@@ -83,8 +83,9 @@ func set_leader(guid: int) -> void:
 	world.send_fields(Opcodes.CMSG_GROUP_SET_LEADER, {"guid": guid})
 
 
-func set_loot(method: int, threshold: int) -> void:
-	world.send_fields(Opcodes.CMSG_GROUP_SET_LOOT, {"method": method, "threshold": threshold, "master_guid": 0})
+## [param master_guid]: who shares it out, only with a master looter.
+func set_loot(method: int, threshold: int, master_guid: int = 0) -> void:
+	world.send_fields(Opcodes.CMSG_GROUP_SET_LOOT, {"method": method, "threshold": threshold, "master_guid": master_guid})
 
 
 func in_group() -> bool:

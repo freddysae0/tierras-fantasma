@@ -175,8 +175,10 @@ func test_a_piece_breaks_only_once() -> void:
 func test_the_best_thing_of_the_loot_is_what_sounds() -> void:
 	for quality in 5:
 		_template(900010 + quality, {"quality": quality})
+	var loot_id := 7  # each corpse has its own: the same one again is only a refresh
 	for case in [[[], "loot_open"], [[0, 1], "loot_open"], [[1, 2], "loot_uncommon"], [[3, 2], "loot_rare"], [[1, 4, 3], "loot_epic"]]:
-		_hears(Opcodes.SMSG_LOOT_RESPONSE, {"loot_id": 7, "items": _loot(case[0])}, case[1])
+		loot_id += 1
+		_hears(Opcodes.SMSG_LOOT_RESPONSE, {"loot_id": loot_id, "items": _loot(case[0])}, case[1])
 
 
 func test_a_thing_never_seen_sounds_when_the_server_says_what_it_is() -> void:

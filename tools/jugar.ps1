@@ -17,6 +17,10 @@
   unos 3 minutos. Si falta memoria, B juega sin ventana. El guion esta en
   client/dev/group_player.gd y lo demas en tools/multijugador.py.
 
+  -Botin abre tres clientes del Sello que hacen grupo, cazan y se reparten el
+  botin de todas las formas (client/dev/loot_player.gd). Dura unos 6 minutos. Al
+  final cuenta los objetos en la base de datos: ni perdidos ni repetidos.
+
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File tools/jugar.ps1
   powershell -ExecutionPolicy Bypass -File tools/jugar.ps1 -Minutos 3
@@ -35,6 +39,7 @@ param(
   [string]$Personaje = 'Aldara:1:1',   # Nombre:raza:clase
   [switch]$Zonas,                      # mirada corta a las 8 zonas iniciales
   [switch]$Multijugador,               # tres clientes a la vez
+  [switch]$Botin,                      # tres clientes en grupo que se reparten el botin
   [switch]$Social,                     # dos clientes: hermandad, fama y privacidad
   [int]$Puerto = 7500,                 # el del login; el del mundo es el siguiente
   [switch]$AtaquePorProtocolo,         # ensayo: si el clic no ataca, se lo pide al servidor
@@ -44,7 +49,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if (@($Zonas, $Multijugador, $Social | Where-Object { $_ }).Count -gt 1) { throw 'Elige -Zonas, -Multijugador o -Social.' }
+if (@($Zonas, $Multijugador, $Social, $Botin | Where-Object { $_ }).Count -gt 1) { throw 'Elige -Zonas, -Multijugador, -Social o -Botin.' }
+if ($Botin) { $Multijugador = $true }
 if ($AtaquePorProtocolo -and -not $Multijugador) { throw '-AtaquePorProtocolo solo sirve con -Multijugador.' }
 $Root = Split-Path -Parent $PSScriptRoot
 $Project = Join-Path $Root 'client'
@@ -94,8 +100,15 @@ function Write-ServerConfig([string]$service, [hashtable]$values) {
 $db = ($Server -replace '\\', '/')
 Write-ServerConfig 'authserver' @{ 'Auth.Port' = $AuthPort; 'Database.Auth' = "$db/auth.db"; 'Auth.RegistrationsPerIpPerDay' = 50;
   'Auth.HashKey' = -join ((1..64) | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) }) }
-Write-ServerConfig 'worldserver' @{ 'World.Port' = $WorldPort; 'Database.Auth' = "$db/auth.db";
+$world = @{ 'World.Port' = $WorldPort; 'Database.Auth' = "$db/auth.db";
   'Database.Characters' = "$db/characters.db"; 'Persistence.BackupDir' = "$db/backups"; 'Console.Enabled' = 0 }
+$python = if (Get-Command py -ErrorAction SilentlyContinue) { 'py' } else { 'python' }
+if ($Botin) {  # las criaturas siempre sueltan algo que sortear
+  & $python (Join-Path $PSScriptRoot 'partida_botin.py') (Join-Path $Server 'data')
+  if ($LASTEXITCODE -ne 0) { throw 'No se han podido preparar los datos de la partida.' }
+  $world['World.DataDir'] = "$db/data"
+}
+Write-ServerConfig 'worldserver' $world
 if ($Social) {
   # Quien sale de una hermandad espera un dia para entrar en otra: aqui, 20 s.
   $rules = Join-Path $Server 'worldserver.d\s15_social.conf.dist'
@@ -154,7 +167,7 @@ try {
     if ($Social) { $multi += @('--guion', 'social') }
     if ($AtaquePorProtocolo) { $multi += @('--ataque', 'protocol') }
     if ($SinVentana) { $multi += '--sin-ventana' }
-    $python = if (Get-Command py -ErrorAction SilentlyContinue) { 'py' } else { 'python' }
+    if ($Botin) { $multi += @('--guion', 'loot') }
     $ErrorActionPreference = 'Continue'
     & $python @multi
     if ($LASTEXITCODE -ne 0) { $failed = $true }
