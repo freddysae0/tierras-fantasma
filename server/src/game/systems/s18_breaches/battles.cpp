@@ -50,7 +50,11 @@ BreachBattles::BreachBattles(World& world, std::shared_ptr<const BreachContent> 
 // ------------------------------------------------------------- startup ---
 
 void BreachBattles::load(db::Database& db) {
-    for (const auto& s : load_brecha_states(db)) brechas_[s.brecha_id] = s;
+    for (auto s : load_brecha_states(db)) {
+        // Where it stands is content, not something that happened: the map can change.
+        if (const auto it = content_->brechas.find(s.brecha_id); it != content_->brechas.end()) s.region_id = it->second.region_id;
+        brechas_[s.brecha_id] = s;
+    }
     for (const auto& [id, data] : content_->brechas) {
         if (brechas_.contains(id)) continue;
         BrechaState s;

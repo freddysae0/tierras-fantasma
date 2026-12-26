@@ -34,7 +34,7 @@ TF_TEST(s18_choose_rejects_invalid_choices) {
     TF_CHECK_EQ(f.choose(hero, kSealHome, Side::attack), Fixture::code(R::BATTLE_CHOICE_INVALID_BRECHA));    // ours
     TF_CHECK_EQ(f.choose(hero, 999, Side::defense), Fixture::code(R::BATTLE_CHOICE_INVALID_BRECHA));
 
-    f.zones->hidden_regions.insert(302);  // region of kVeilFront
+    f.zones->hidden_regions.insert(1697);  // region of kVeilFront
     TF_CHECK_EQ(f.choose(hero, kVeilFront, Side::attack), Fixture::code(R::BATTLE_CHOICE_NOT_DISCOVERED));
     TF_CHECK(f.battles().choice_of(hero.player->guid()) == nullptr);
     TF_CHECK_EQ(f.db_int("SELECT COUNT(*) FROM battle_choice"), 0);
