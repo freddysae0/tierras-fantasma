@@ -181,7 +181,9 @@ AuthService::Reply AuthService::register_account(const json& request, const std:
         insert.run();
         db_->prepare("INSERT INTO account_registration (ip_hash, created_at) VALUES (?1, ?2)").bind(1, ip_hash).bind(2, t).run();
         tx.commit();
-    } catch (const db::DbError&) {
+    } catch (const db::DbError& e) {
+        constexpr int kConstraint = 19;  // SQLITE_CONSTRAINT, without its extended part
+        if ((e.code & 0xff) != kConstraint) throw;
         return register_result("REGISTER_USERNAME_TAKEN");  // lost a race for the same name
     }
     const auto account_id = db_->last_insert_id();
@@ -440,7 +442,11 @@ void AuthService::register_routes(httplib::Server& server) {
     auto post = [&server, respond, parse](const char* path, std::function<Reply(const httplib::Request&, const json&)> handler) {
         server.Post(path, [respond, parse, handler](const httplib::Request& req, httplib::Response& res) {
             auto body = parse(req);
-            respond(res, body ? handler(req, *body) : bad_request("invalid JSON"));
+            try {
+                respond(res, body ? handler(req, *body) : bad_request("invalid JSON"));
+            } catch (const json::exception&) {  // a field of the wrong type is the client's fault
+                respond(res, bad_request("wrong type"));
+            }
         });
     };
 

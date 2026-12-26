@@ -307,15 +307,16 @@ TF_TEST(auth_realm_ticket_rate_limit_three_per_minute) {
     TF_CHECK_EQ(result_of(f.service->realm_ticket(token, {{"realm_id", 1}}).body), std::string("TICKET_OK"));
 }
 
-// The worldserver writes in the same file (used tickets, characters of each realm).
-TF_TEST(auth_realm_ticket_is_given_while_another_process_writes) {
+namespace {
+
+// The worldserver writes in the same file (used tickets, characters of each realm):
+// `work` runs while another connection writes without rest.
+void while_another_process_writes(const std::function<void(Fixture&)>& work) {
     const auto dir = std::filesystem::temp_directory_path() / ("tf_auth_busy_" + crypto::to_hex(crypto::random_bytes(8)));
     std::filesystem::create_directories(dir);
     {
         const std::string path = (dir / "auth.db").string();
         Fixture f({}, path);
-        f.register_account("aldara");
-        const auto token = f.token("aldara");
         std::atomic<bool> stop = false;
         std::thread writer([&] {
             auto other = db::Database::open(path);
@@ -326,22 +327,54 @@ TF_TEST(auth_realm_ticket_is_given_while_another_process_writes) {
                 }
             }
         });
-        int given = 0, errors = 0;
-        for (int i = 0; i < 400; ++i) {
-            f.advance(60);
-            try {
-                given += result_of(f.service->realm_ticket(token, {{"realm_id", 1}}).body) == "TICKET_OK";
-            } catch (const std::exception&) {
-                ++errors;
-            }
-        }
+        work(f);
         stop = true;
         writer.join();
-        TF_CHECK_EQ(errors, 0);
-        TF_CHECK_EQ(given, 400);
     }
     std::error_code ignored;
     std::filesystem::remove_all(dir, ignored);
+}
+
+// How many of `times` go wrong.
+int failures(int times, const std::function<void()>& one) {
+    int failed = 0;
+    for (int i = 0; i < times; ++i) {
+        try {
+            one();
+        } catch (const std::exception&) {
+            ++failed;
+        }
+    }
+    return failed;
+}
+
+}  // namespace
+
+TF_TEST(auth_realm_ticket_is_given_while_another_process_writes) {
+    while_another_process_writes([](Fixture& f) {
+        f.register_account("aldara");
+        const auto token = f.token("aldara");
+        int given = 0;
+        TF_CHECK_EQ(failures(400, [&] {
+            f.advance(60);
+            given += result_of(f.service->realm_ticket(token, {{"realm_id", 1}}).body) == "TICKET_OK";
+        }), 0);
+        TF_CHECK_EQ(given, 400);
+    });
+}
+
+// An error would tell which emails exist (R43), and a wrong code has to be counted.
+TF_TEST(auth_recovery_works_while_another_process_writes) {
+    while_another_process_writes([](Fixture& f) {
+        f.register_account("aldara", kPassword, "aldara@example.org");
+        TF_CHECK_EQ(failures(300, [&] {
+            f.advance(3601);
+            f.service->recovery_request({{"email", "aldara@example.org"}});
+            f.service->recovery_confirm({{"email", "aldara@example.org"}, {"code", "MALO1234"}, {"new_password", "nueva-clave-1"}});
+        }), 0);
+        TF_CHECK_EQ(f.count("SELECT COUNT(*) FROM account_recovery"), 300);
+        TF_CHECK_EQ(f.count("SELECT SUM(attempts) FROM account_recovery"), 300);
+    });
 }
 
 // ------------------------------------------------------ password change ---
@@ -553,6 +586,11 @@ TF_TEST(auth_e2e_account_routes_over_http) {
     auto terms = raw.Get("/v1/terms");
     TF_CHECK(terms && terms->status == 200);
     if (terms) TF_CHECK_EQ(json::parse(terms->body)["minimum_age"], 14);
+
+    auto odd = Fixture::reg("aldara");
+    odd["privacy_version"] = 1;  // a number where a text goes
+    auto refused = raw.Post("/v1/register", odd.dump(), "application/json");
+    TF_CHECK(refused && refused->status == 400);
 
     test::MockClient client(base);
     TF_CHECK_EQ(result_of(client.register_account("aldara", kPassword)), std::string("REGISTER_OK"));

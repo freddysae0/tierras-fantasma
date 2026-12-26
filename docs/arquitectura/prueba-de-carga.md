@@ -86,13 +86,13 @@ Sin hacer. Por orden; cada uno con la prueba que diría si ha funcionado.
 | 4 | **Contar paquetes sin crear textos:** `count_packet` monta cuatro cadenas por paquete; usar una tabla por opcode | Los mismos contadores y menos `flush` con `--sin-cifrar` |
 | 5 | **Avisar menos de quien está lejos** (por ejemplo, 10 veces por segundo en vez de 20) | Paquetes por segundo en `juntos`, y mirar en el cliente que no va a saltos |
 
-### Un fallo encontrado de paso: el authserver a veces no da el pase
+### Un fallo encontrado de paso: el authserver a veces no daba el pase (arreglado)
 
 Con mucha gente entrando, `POST /v1/realm-ticket` responde a veces **500 sin escribir nada en el log**: 3 y 1 de 400 en dos preparaciones; en una prueba aparte, 7 de 480 con otro proceso escribiendo en `auth.db` y 0 de 100 sin él.
 
 Causa más probable (el mecanismo está reproducido en SQLite; la excepción no se ha visto en el servidor): `AuthService::realm_ticket` tiene abierta la lectura de `realmlist` cuando inserta el pase. Si otro proceso escribe entre medias, SQLite devuelve `SQLITE_BUSY_SNAPSHOT` al momento, sin esperar el `busy_timeout`.
 
-- **Arreglo:** cerrar la lectura antes de insertar, o hacerlo todo en un `BEGIN IMMEDIATE`. Y apuntar en el log cualquier excepción de una ruta.
+- **Arreglo, hecho:** la transacción se abre antes de leer, también al recuperar la cuenta, sancionar y cambiar el nivel de acceso. Cualquier excepción de una ruta queda en el log (`auth.route_failed`).
 - **Prueba:** 480 pases con otro proceso escribiendo en `auth.db`: ni un 500. Al ser código de login, pasa por el verificador.
 
 ## Lo que no mide

@@ -272,6 +272,8 @@ Los logs usan el formato del esqueleto (JSON, un objeto por línea, con `ts`, `l
 | `auth.password_changed` | authserver | `account_id`, `via` (`change` o `recovery`), `sessions_closed` |
 | `auth.recovery_requested` | authserver | `result` (sin decir si la cuenta existe en el log de nivel info) |
 | `auth.account_delete` | authserver | `account_id`, `stage` (`requested`, `cancelled`, `executed`), `characters_deleted` |
+| `auth.route_failed` | authserver | `path`, `error`. Una ruta ha fallado por dentro; quien llama recibe un 500 sin detalles |
+| `auth.maintenance_failed` | authserver | `error`. Se reintenta en la siguiente pasada |
 | `world.auth_session` | worldserver | `result`, `account_id`, `realm_id`, `reconnect`, `duration_ms` |
 | `world.session_closed` | worldserver | `account_id`, `reason`, `session_s` |
 | `world.duplicate_login` | worldserver | `account_id`, `old_session_save_ms` |

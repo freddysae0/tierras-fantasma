@@ -48,7 +48,11 @@ int main(int argc, char** argv) {
         if (options->run_seconds && now - start >= std::chrono::seconds(*options->run_seconds)) break;
         // Expired suspensions (01 R33), deletions after the grace period (R40)...
         if (now - last_maintenance >= maintenance_every) {
-            service.run_maintenance();
+            try {
+                service.run_maintenance();
+            } catch (const std::exception& e) {  // it is tried again next time
+                tf::log::error("auth.maintenance_failed", {{"error", e.what()}});
+            }
             last_maintenance = now;
         }
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
