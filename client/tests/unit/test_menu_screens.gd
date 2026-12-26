@@ -153,5 +153,7 @@ func test_no_text_is_broken() -> void:
 		if path.begins_with("character"):
 			_screen._on_characters([_character(1, 1)], 1)
 			await wait_process_frames(2)
-		var broken := Audit.audit(get_tree().root).filter(func(p: Dictionary) -> bool: return p["kind"] in ["raw_key", "placeholder", "english", "no_glyph", "cut"])
+		var broken := Audit.audit(get_tree().root).filter(func(p: Dictionary) -> bool:
+			# Only our screen: the window of the test runner is in English.
+			return p["where"].contains(str(_screen.name)) and p["kind"] in ["raw_key", "placeholder", "english", "no_glyph", "cut"])
 		assert_eq(broken, [], path)
