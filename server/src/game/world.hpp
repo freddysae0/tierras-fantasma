@@ -18,6 +18,7 @@
 #include "game/core/guid_generator.hpp"
 #include "game/core/services.hpp"
 #include "game/core/system.hpp"
+#include "game/tick_trace.hpp"
 
 #include <chrono>
 #include <cstddef>
@@ -126,6 +127,8 @@ private:
 
     std::uint64_t now_ms_ = 0;
     TickStats tick_stats_;
+    TickTrace tick_trace_;
+    TickParts tick_parts_;  // of the last update()
     SteadyClock::duration max_wake_delay_{};
 };
 
