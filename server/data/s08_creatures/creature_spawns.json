@@ -262,7 +262,10 @@
     {"entry": 135, "anchor": {"poi": "PORT", "mark": "guard_1"}},
     {"entry": 135, "anchor": {"poi": "PORT", "mark": "guard_2"}},
     {"entry": 133, "anchor": {"poi": "PORT", "mark": "captain_1"}},
-    {"entry": 134, "anchor": {"poi": "PORT", "mark": "captain_3"}}
+    {"entry": 134, "anchor": {"poi": "PORT", "mark": "captain_3"}},
+    {"entry": 137, "anchor": {"poi": "HAMLET", "faction": "NONE", "mark": "vendor_1"}},
+    {"entry": 135, "anchor": {"poi": "HAMLET", "faction": "NONE", "mark": "guard_1"}},
+    {"entry": 135, "anchor": {"poi": "HAMLET", "faction": "NONE", "mark": "guard_2"}}
   ],
   "rules": [
     {

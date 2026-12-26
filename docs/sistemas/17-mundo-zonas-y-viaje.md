@@ -60,14 +60,14 @@ R18. Usar la insignia inicia una canalización de 10 s; se interrumpe al moverse
 R19. La insignia tiene 30 minutos de reutilización, guardados en el servidor y que corren también desconectado.
 R20. No se puede usar la insignia en combate, muerto, como espíritu, durante un viaje de postas o barco, ni en los últimos 2 minutos antes de la campana si el personaje está dentro de una región en disputa (por decidir; ver preguntas abiertas).
 
-**Casas de postas y barcos (v0.2)**
+**Casas de postas y barcos **
 R21. El generador coloca casas de postas en las capitales y en algunas aldeas de cada continente, unidas por caminos, y calcula las rutas entre postas conectadas (grafo determinista con la semilla).
 R22. Un personaje descubre una posta hablando con su maestro de postas. Solo puede viajar entre postas descubiertas por él y de su facción (o neutrales).
 R23. El precio lo calcula el servidor según la distancia de la ruta (tabla en datos) y se cobra al empezar, en la misma operación que inicia el viaje.
 R24. Durante el viaje, el servidor mueve al personaje por la ruta a velocidad fija (por defecto, 3 veces la velocidad a pie). El personaje no puede actuar, no puede ser atacado y no recibe experiencia por descubrir regiones (sí marca trozos vistos). Al llegar, aparece junto a la posta de destino.
 R25. Si el personaje se desconecta durante el viaje, al volver aparece en la posta de destino.
-R26. **Barcos:** cada puerto tiene rutas a puertos de otros continentes con horario fijo (por ejemplo, cada 10 minutos). El personaje embarca hablando con el capitán antes de la salida; el viaje dura un tiempo fijo y llega al puerto de destino. Precio en datos.
-R27. Viajar a otro continente cambia de mapa (y, si los continentes están en procesos distintos en el futuro, de servidor: traspaso de la sesión).
+R26. **Barcos:** cada puerto tiene rutas a puertos de otros continentes con horario fijo: cada 60 segundos sale uno de cada punta. El personaje habla con el capitán, elige ruta y espera en el muelle; quien no está cerca cuando zarpa, se queda en tierra. Son **gratis** y llevan a las dos facciones, como en WoW.
+R27. Todos los continentes están en el mapa 0, con mar en medio. El barco navega hasta mar abierto, el servidor lo pasa a las aguas del otro puerto y entra navegando: se ve zarpar y se ve llegar, sin cruzar miles de casillas de agua.
 
 **Monturas (v0.2)**
 R28. Las monturas son una colección por personaje (`character_mount`): se aprenden con un objeto o un entrenador y no ocupan inventario.
@@ -124,16 +124,17 @@ Cadáveres y espíritus: datos en `07-muerte-y-resurreccion.md`.
 
 ## Implementación v0.1
 Lo que hace el servidor hoy (`server/src/game/systems/s17_zones/`, datos en `server/data/s17_zones/`):
-- **Un solo continente (decisión C5):** las 8 zonas iniciales, una por raza, están en el mapa 0: el Sello al oeste y el Velo al este, con sus 8 capitales, 7 zonas de nivel por facción y 4 en disputa en el centro (tabla abajo). Las islas natales llegan en la v0.2.
-- **Zona y región:** una **zona** (nombre, niveles, dueño, santuario, descanso) agrupa **regiones** del sistema 22. La región con la capital de una raza es la zona capital de esa raza; la que tiene su punto de inicio, su zona inicial; las demás están en la lista `regions` de su zona, en `zones.json`. El generador reparte los niveles de la zona entre sus regiones, de la más cercana al hogar de la facción a la más lejana. En un mundo con otra semilla, el resto de regiones va a la primera zona de nivel de la facción dueña o a la primera en disputa. La tabla `region_zones` de los datos (o `IZones::map_region_to_zone`) fuerza una región. Sin regiones del 22 se usan rectángulos en datos. La región es la unidad de exploración (si no hay regiones, la zona). Una ciudad es entera de su zona, aunque su planta pise la región vecina.
+- **Seis continentes en un mapa** (`odd/tasks/mundo-grande.md`): **San Borondón** e **Hy-Brasil** (Sello), **Antilia** y **Thule** (Velo), las **Tierras Rasgadas** (en disputa) y las **Islas del Sudario**. 8 zonas iniciales, 8 capitales, 9 zonas de nivel por facción y 7 en disputa (tabla abajo). Cada zona es de una pieza y su nivel crece desde la entrada: entre dos provincias seguidas de una zona hay 4 niveles como mucho, y dos zonas que se tocan tienen franjas que se encuentran.
+- **Barcos:** 7 rutas en `server/data/s17_zones/ships.json` (lo escribe `tools/world/lanes.py`): las Lindes–Frislanda, la Feria–Thule, las Lindes–Puerto Franco, la Feria–Puerto Franco, Puerto Franco–las Arenas, las Arenas–el Sudario y Frislanda–Thule. Desde cualquier continente se llega a todos. El horario es una cuenta pura (`ship_lines.cpp`): sale del reloj del mundo, así que no se guarda nada. Embarcado no se puede actuar ni pelear. Quien se desconecta a bordo aparece en el puerto de destino.
+- **Zona y región:** una **zona** (nombre, niveles, dueño, santuario, descanso) agrupa **regiones** del sistema 22. Qué provincias son de cada zona lo dice el atlas (`server/data/s22_worldgen/atlas.json`), y `RegionInfo.zone_id` manda sobre cualquier otra cuenta. En un mundo sin atlas (los de los tests), la región con la capital o el inicio de una raza es su zona, y el resto va a la primera zona de nivel de la facción dueña o a la primera en disputa. La tabla `region_zones` (o `IZones::map_region_to_zone`) fuerza una región. Sin regiones se usan rectángulos en datos. La región es la unidad de exploración. Una ciudad es entera de su zona, aunque su planta pise la región vecina.
 - **JcJ (decisión B7):** solo entre facciones distintas, con los dos personajes en una zona en disputa (no santuario) y con nivel ≥ 10. En el territorio de una facción no hay JcJ para nadie, salvo el daño periódico que ya se llevaba al cruzar, que sigue hasta acabarse (05, R20).
 - **Descanso:** dentro de la planta de una capital, a 8 casillas o menos de la marca `inn` de un pueblo o de un poblado inicial, y a 8 de cada punto de inicio. En una capital sin planta, 24 casillas alrededor.
 - **Insignia de hogar:** se liga en un posadero (`CMSG_BINDER_ACTIVATE` o la opción del menú del 08) a la posición del posadero; sin ligar, al punto de inicio de la raza. 10 s de canalización (se interrumpe al moverse, al recibir daño o al entrar en combate; no se gasta la reutilización) y **30 minutos** de reutilización, en datos (la petición hablaba de 1 hora; manda la decisión 5).
-- **Casas de postas (adelantadas a la v0.1, sin barcos ni monturas):** una posta en cada capital, pueblo, punto de inicio y Brecha, en la marca `flight` si el lugar tiene planta; rutas generadas (cada punto de inicio con la capital más cercana de su facción, las capitales de cada facción en árbol, los pueblos de cada facción en árbol con su capital más cercana, y cada Brecha con la capital más cercana de cada facción). Se descubre una posta hablando con su maestro; se viaja por la ruta más corta entre postas conocidas y de tu facción o neutrales, pagando `max(10, 2 × casillas)` cornados con `IMoney`. El servidor mueve al personaje tramo a tramo a 12 casillas/s (`IVisibility::relocate`) y al llegar envía `SMSG_TELEPORT`. Si sale del mundo a mitad de viaje, aparece en el destino.
+- **Casas de postas (adelantadas a la v0.1, sin monturas):** una posta en cada capital, pueblo, campamento, puerto, punto de inicio y Brecha, en la marca `flight` si el lugar tiene planta; rutas generadas (cada punto de inicio con la capital más cercana de su facción, las capitales de cada facción en árbol, los pueblos de cada facción en árbol con su capital más cercana, y cada Brecha con la parada más cercana de cada facción). La red es **de cada continente**: ninguna ruta cruza el mar, para eso están los barcos. Las postas de los puertos son neutrales. Se descubre una posta hablando con su maestro; se viaja por la ruta más corta entre postas conocidas y de tu facción o neutrales, pagando `max(10, 2 × casillas)` cornados con `IMoney`. El servidor mueve al personaje tramo a tramo a 12 casillas/s (`IVisibility::relocate`) y al llegar envía `SMSG_TELEPORT`. Si sale del mundo a mitad de viaje, aparece en el destino.
 - **Lugares con nombre:** al entrar en la planta de un lugar (o a 24 casillas de un punto de inicio sin planta, en un mundo con otra semilla) se publica `PlaceEntered` (`key`, `poi_id`, `first`), que usan las misiones de explorar. La primera vez, el lugar se guarda y se manda en `SMSG_MAP_PLACES`; al entrar al mundo se mandan todos los que conoce el personaje, de 100 en 100 (`more` = 1 si falta otro mensaje). El cliente no recibe nunca un lugar que el personaje no ha visto.
 - **Insignia en un muro:** si la posada ligada cae ahora en un sitio que no se pisa, se aparece en la casilla andable más cercana.
 - **Persistencia:** `character_zone`, `character_homebind`, `character_taxi_node`, `character_place` (lugares que conoce) y las filas de `character_exploration` (tabla del 04).
-- **Fuera de la v0.1 de este sistema:** mapa grande y niebla del mapa (R11-R14), cementerios (los coloca el 22 y los usa el 07), barcos, monturas y `/atascado`.
+- **Fuera de la v0.1 de este sistema:** mapa grande y niebla del mapa (R11-R14), cementerios (los coloca el 22 y los usa el 07), monturas y `/atascado`.
 
 Zonas de nivel y en disputa (las iniciales son 1-10 y las capitales, 5-10):
 
@@ -141,6 +142,8 @@ Zonas de nivel y en disputa (las iniciales son 1-10 y las capitales, 5-10):
 |---|---|---|---|
 | 20 | Marcas del Concilio | Sello | 9-18 |
 | 22 | Sierra de la Plata Negra | Sello | 17-26 |
+| 42 | Prados de Frislanda | Sello | 9-18 |
+| 44 | Cumbres de la Escarcha | Sello | 18-27 |
 | 24 | Costa de los Calafates | Sello | 25-33 |
 | 26 | Bosque de Mag Mell | Sello | 32-40 |
 | 28 | Páramos de la Vigilia | Sello | 38-46 |
@@ -148,17 +151,22 @@ Zonas de nivel y en disputa (las iniciales son 1-10 y las capitales, 5-10):
 | 40 | Islas del Sudario | Sello | 51-58 |
 | 21 | Costas del Juramento | Velo | 9-18 |
 | 23 | Marismas de los Remeros | Velo | 17-26 |
+| 43 | Tundra de los Libres | Velo | 9-18 |
+| 45 | Fiordos de Buss | Velo | 18-27 |
 | 25 | Estepa de los Tratos | Velo | 25-33 |
 | 27 | Bosques de Piedra | Velo | 32-40 |
 | 31 | Riberas de Antilia | Velo | 38-46 |
 | 33 | Colmillos de Thule | Velo | 45-53 |
 | 41 | Arenas del Fin del Mapa | Velo | 51-58 |
+| 46 | Costa Franca | En disputa | 22-31 |
+| 47 | Collados del Peregrino | En disputa | 29-38 |
+| 48 | Selva de los Mapas | En disputa | 35-44 |
 | 30 | Tierras Rasgadas | En disputa | 40-50 |
 | 32 | Bosque Partido | En disputa | 46-54 |
 | 34 | Desierto de la Sed | En disputa | 50-58 |
 | 36 | Cima del Velo | En disputa | 56-60 |
 
-Opcodes reales (`shared/protocol/opcodes/17-zones.json`, 0x1101-0x110D): `SMSG_ZONE_CHANGED`, `SMSG_EXPLORATION`, `CMSG_BINDER_ACTIVATE`, `SMSG_BIND_POINT`, `CMSG_USE_HEARTHSTONE`, `SMSG_HEARTHSTONE_RESULT`, `SMSG_TELEPORT` (el cliente se coloca y reinicia la predicción), `CMSG_TAXI_NODES`, `SMSG_TAXI_NODES`, `CMSG_ACTIVATE_TAXI`, `SMSG_TAXI_RESULT`, `SMSG_TAXI_NODE_DISCOVERED` y `SMSG_MAP_PLACES`. Sustituyen a los nombres provisionales de la tabla de mensajes.
+Opcodes reales (`shared/protocol/opcodes/17-zones.json`, 0x1101-0x1111): `SMSG_ZONE_CHANGED`, `SMSG_EXPLORATION`, `CMSG_BINDER_ACTIVATE`, `SMSG_BIND_POINT`, `CMSG_USE_HEARTHSTONE`, `SMSG_HEARTHSTONE_RESULT`, `SMSG_TELEPORT` (el cliente se coloca y reinicia la predicción), `CMSG_TAXI_NODES`, `SMSG_TAXI_NODES`, `CMSG_ACTIVATE_TAXI`, `SMSG_TAXI_RESULT`, `SMSG_TAXI_NODE_DISCOVERED`, `SMSG_MAP_PLACES`, `CMSG_SHIP_ROUTES`, `SMSG_SHIP_ROUTES`, `CMSG_SHIP_BOARD` y `SMSG_SHIP_RESULT`. Sustituyen a los nombres provisionales de la tabla de mensajes.
 
 ## Mensajes cliente-servidor
 | Opcode | Dirección | Estado de sesión | Contenido | Validación del servidor |
@@ -239,14 +247,14 @@ Sin nombres de personajes. Los nombres de regiones son contenido generado, no da
 20. Cambiar la versión del generador sin migración: el servidor no arranca y lo explica en el log.
 
 ## Preguntas abiertas
-1. ~~**v0.1 tiene un solo continente**~~ Decidido (C5): las 8 zonas iniciales en un único continente en la v0.1; las islas natales, en la v0.2. Pregunta original: (`idea.md`), pero `razas.md` da a cada raza una isla natal distinta (San Borondón, Frislanda, Hy-Brasil, Mayda, Thule, Buss, Antilia, Isla de los Demonios). ¿En la v0.1 las 8 zonas iniciales están en el mismo continente (cada facción en un extremo) y las islas natales llegan en la v0.2? Hay que decidirlo antes de diseñar el generador.
+1. ~~**v0.1 tiene un solo continente**~~ Primero se decidió uno solo (C5); con el mundo grande son seis, y cada raza empieza en el de su facción. Pregunta original: (`idea.md`), pero `razas.md` da a cada raza una isla natal distinta (San Borondón, Frislanda, Hy-Brasil, Mayda, Thule, Buss, Antilia, Isla de los Demonios). ¿En la v0.1 las 8 zonas iniciales están en el mismo continente (cada facción en un extremo) y las islas natales llegan en la v0.2? Hay que decidirlo antes de diseñar el generador.
 2. **Nombres:** «insignia de hogar» (insignia de peregrino), «casas de postas» y «plañidera» (esta última, a decidir junto con `07-muerte-y-resurreccion.md`). ¿Te gustan?
 3. **Monturas por raza:** caballos, carneros, ciervos, mulas, renos, alces, asnos y caballos ahogados. ¿Vale, o prefieres otras? (He evitado lobos, raptores y mecazancudos por ser demasiado de WoW).
 4. **Niveles de montura:** 20 y 30 con nivel máximo 30. ¿O la montura antes (nivel 10) para que el mundo enorme no se haga pesado?
 5. **Insignia antes de la campana:** ¿se bloquea su uso en regiones en disputa justo antes de la batalla? Como la batalla se resuelve en lote, quizá no hace falta.
 6. **Cementerio de la Brecha:** ¿cambia de dueño con la Brecha (como los cementerios de los campos de batalla de WoW) o es siempre neutral?
 7. **Barcos con horario:** ¿cada 10 minutos? Hacen bonito pero obligan a esperar.
-8. **Tamaño del mundo:** ¿cuántas regiones por continente y de qué tamaño? Afecta al ritmo de descubrimiento (experiencia) y a cuántos cementerios y postas hay.
+8. ~~**Tamaño del mundo**~~ Decidido (`odd/tasks/mundo-grande.md`): 64 × 64 provincias de 256 casillas, 891 con tierra. Pregunta original: ¿cuántas regiones por continente y de qué tamaño? Afecta al ritmo de descubrimiento (experiencia) y a cuántos cementerios y postas hay.
 
 ## Fuentes
 - [Warcraft Wiki: Hearthstone (posadero, 10 s de canalización, 30 minutos desde el parche 3.1)](https://warcraft.wiki.gg/wiki/Hearthstone)

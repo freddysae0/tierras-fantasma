@@ -12,6 +12,7 @@ things at the end of their list once the game is released.
 """
 import copy
 import json
+import math
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -80,7 +81,7 @@ class World:
         self.marks = {}
         for p in placed:
             plan = plans.setdefault(p["plan"], load(DATA / f"s22_worldgen/structures/{p['plan']}.json"))
-            self.marks[p["key"]] = set(plan["marks"])
+            self.marks[p["key"]] = plan["marks"]
         self.taken = {(r["anchor"].get("place"), r["anchor"].get("mark")) for r in self.fixed if not r.get("dx") and not r.get("dy")}
         for r in load(DATA / "s08_creatures/creature_spawns.json")["fixed"]:  # inns, post houses...: in every place of a kind
             for key, p in self.places.items():
@@ -127,6 +128,15 @@ class Story:
             raise Bad(f"{who}: en {place}/{mark} ya hay alguien")
         self.w.taken.add((place, mark))
         return {"place": place, "mark": mark}
+
+    def keep_the_peace(self, template, enemy):
+        """You can talk to who gives the quest without its enemy jumping on you (it sees 6 tiles, walks 3 and you stand at 3)."""
+        marks = self.w.marks[enemy["at"][0]]
+        gap = min((math.dist(marks[enemy["at"][1]], marks[n["at"][1]]) for n in self.d.get("npcs", []) if n["at"][0] == enemy["at"][0]), default=99)
+        if gap < 8.5:
+            template["ai_type"] = "DEFENSIVE"
+        elif gap < 12:
+            template["aggro_radius_override"] = 2.5
 
     def like(self, row, entry):
         """A creature with the body of another one: same stats and abilities, its own name, levels and loot."""
@@ -196,6 +206,7 @@ class Story:
             t = self.like(n, self.named[n["key"]])
             t.setdefault("wander_radius", 3)
             t.pop("skinnable", None), t.pop("skinning_loot_id", None)
+            self.keep_the_peace(t, n)
             templates.append(t)
             fixed.append({"entry": t["entry"], "anchor": self.anchor(n["at"], n["key"])})
         for i in d.get("items", []):

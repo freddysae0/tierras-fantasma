@@ -100,10 +100,14 @@ TF_TEST(zones_real_world_post_houses_stand_at_their_mark_and_reach_every_town) {
         TF_CHECK(node->name.find(w.place(key).name) != std::string::npos);
     }
     for (const auto& town : w.terrain().points_of_interest(0, PoiKind::town)) {
-        const char* capital = town.faction == Faction::seal ? "city_human" : "city_orc";
-        const auto route = network.route(w.place(capital).poi_id, town.poi_id,
-                                         [&](const zones::TaxiNode& n) { return n.faction == town.faction; });
-        TF_CHECK(!route.empty());
+        // From the port where you land on its continent.
+        for (const auto& port : w.terrain().points_of_interest(0, PoiKind::port)) {
+            if (port.continent_id != town.continent_id) continue;
+            const auto route = network.route(port.poi_id, town.poi_id, [&](const zones::TaxiNode& n) {
+                return n.faction == town.faction || n.faction == Faction::none;
+            });
+            TF_CHECK(!route.empty());
+        }
     }
 }
 
@@ -170,19 +174,19 @@ TF_TEST(zones_named_places_are_sent_in_several_messages) {
         }
     }
     state.places.insert(999999);  // of another world: ignored
-    TF_CHECK(known > 100 && known <= 200);
+    TF_CHECK(known > 200);
     w.tw.world().events().publish(PlayerEnteredWorld{p.guid(), false});
-    bool more = false;
-    const auto first = client.expect(Opcode::SMSG_MAP_PLACES);
-    TF_CHECK(first.has_value());
-    if (!first) return;
-    TF_CHECK_EQ(read_places(*first, more).size(), 100u);
-    TF_CHECK(more);
-    const auto second = client.expect(Opcode::SMSG_MAP_PLACES);
-    TF_CHECK(second.has_value());
-    if (!second) return;
-    TF_CHECK_EQ(read_places(*second, more).size(), known - 100);
-    TF_CHECK(!more);
+    bool more = true;
+    std::size_t sent = 0;
+    while (more) {
+        const auto packet = client.expect(Opcode::SMSG_MAP_PLACES);
+        TF_CHECK(packet.has_value());
+        if (!packet) return;
+        const auto part = read_places(*packet, more).size();
+        TF_CHECK_EQ(part, std::min<std::size_t>(100, known - sent));
+        sent += part;
+    }
+    TF_CHECK_EQ(sent, known);
 }
 
 // The insignia was bound where there is a wall now.

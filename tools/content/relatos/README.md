@@ -58,5 +58,5 @@ Cada `zona_<id>.json` cuenta lo que pasa en una zona: criaturas (solo en zonas n
   "rares": [["sword", "phys", "Nombre", "Descripción"]]
 ```
 
-- `creatures`: de 7 a 9, en este orden de nivel: normales que cubran sin huecos todos los niveles de la zona, una élite (`"rank": 1`) y una rara (`"rank": 4`), las dos cerca del nivel máximo. `like`: criatura de un nivel parecido cuyo cuerpo y habilidades copia (elige una que pegue: un animal para un animal). `sprite_key`: solo de los que ya existen (`grep -o '"mob\.[a-z_@]*"' client/assets/manifest.json | sort -u`).
+- `creatures`: de 7 a 9, en este orden de nivel: normales que cubran sin huecos todos los niveles de la zona, una élite (`"rank": 1`) y una rara (`"rank": 4`), las dos cerca del nivel máximo. `like`: criatura de un nivel parecido cuyo cuerpo y habilidades copia (elige una que pegue: un animal para un animal). `sprite_key`: solo de los que ya existen (`grep -o '"mob\.[a-z_@]*"' client/assets/manifest.json | sort -u`). `like` copia también el rango, la familia y el tipo; se cambian con `rank`, `family`, `type`, `health_mod` y `damage_mod`, aquí y en `enemies`. Ojo: los perros de linde (2000) son de nivel 9-12.
 - `rares`: 8 piezas raras, como las de `tools/content/rares.py` (mismos tipos y perfiles).

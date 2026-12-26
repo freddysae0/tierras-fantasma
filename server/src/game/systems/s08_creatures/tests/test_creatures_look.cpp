@@ -45,8 +45,8 @@ int options(const nlohmann::json& characters, int race_id, const char* slot) {
 }  // namespace
 
 TF_TEST(creatures_npcs_are_sent_with_the_look_of_their_template) {
-    // Marta, Inés, Brígida, Morgana, Ragnhild, the Plañidera, Leonor and Sancha.
-    const std::set<std::uint32_t> women{102, 106, 112, 114, 115, 120, 1302, 1305};
+    // Marta, Inés, Brígida, Morgana, Ragnhild, the Plañidera, the captain and the innkeeper of the ports, Leonor and Sancha.
+    const std::set<std::uint32_t> women{102, 106, 112, 114, 115, 120, 133, 136, 1302, 1305};
     const auto characters = read_json(std::filesystem::path(TF_SHARED_DATA_DIR) / "characters.json");
     const auto templates = read_data("creature_templates.json");
 

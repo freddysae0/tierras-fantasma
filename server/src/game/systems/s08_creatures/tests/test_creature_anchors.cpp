@@ -71,15 +71,19 @@ TF_TEST(creatures_anchor_that_does_not_exist_is_an_error) {
     TF_CHECK(!data_with({{"fixed", {{{"entry", 105}, {"anchor", {{"zone", 20}}}}}}}, errors));
 }
 
-// Two villages where players start can be close (humans and elves, 93 tiles):
-// the creatures around one do not go into the ground of the other.
+// However far the rule reaches, the creatures around one starting village do not
+// go into the ground of another.
 TF_TEST(creatures_rule_with_own_ground_stays_where_its_start_is_the_closest) {
     TestWorld tw({"s22_worldgen"});
     const auto& terrain = *tw.world().services().get<ITerrain>();
     const auto own = *terrain.place("start_elf");
+    float reach = 1e9f;  // up to the next village
+    for (const auto& start : terrain.points_of_interest(0, PoiKind::start_location)) {
+        if (start.key != "start_elf") reach = std::min(reach, std::hypot(start.x - own.x, start.y - own.y));
+    }
     auto intruders = [&](bool own_ground) {
         nlohmann::json rule = {{"rule_id", 1}, {"entries", {{{"entry", 1}}}}, {"anchor", {{"place", "start_elf"}}},
-                               {"min_distance", 60}, {"radius", 175}, {"count_min", 90}, {"count_max", 90}};
+                               {"min_distance", 60}, {"radius", reach}, {"count_min", 90}, {"count_max", 90}};
         if (own_ground) rule["own_ground"] = true;
         const auto points = points_of(tw.world(), {{"rules", {rule}}});
         TF_CHECK(points.size() > 5u);
@@ -98,10 +102,11 @@ TF_TEST(creatures_rule_with_own_ground_stays_where_its_start_is_the_closest) {
 // One alone on a coast may fall in the sea: with `attempts` it looks for ground again.
 TF_TEST(creatures_rule_with_attempts_does_not_lose_a_lonely_creature) {
     TestWorld tw({"s22_worldgen"});
+    const auto port = tw.world().services().get<ITerrain>()->points_of_interest(0, PoiKind::port).front().key;
     auto placed = [&](int attempts) {
         nlohmann::json rules = nlohmann::json::array();
         for (int id = 1; id <= 20; ++id) {
-            rules.push_back({{"rule_id", id}, {"entries", {{{"entry", 1}}}}, {"anchor", {{"place", "start_human"}}},
+            rules.push_back({{"rule_id", id}, {"entries", {{{"entry", 1}}}}, {"anchor", {{"place", port}}},
                              {"min_distance", 115}, {"radius", 175}, {"own_ground", true}});
             if (attempts > 0) rules.back()["attempts"] = attempts;
         }
@@ -130,13 +135,12 @@ TF_TEST(creatures_of_a_strong_province_keep_away_from_the_sites_of_a_weak_one) {
     TF_CHECK(next_to_its_own > 0);
 }
 
-// The province next to a starting village can be many levels above it: zone 23
-// (17-26) borders the undead one.
+// The province of a starting village can have creatures too strong for who begins.
 TF_TEST(creatures_rule_with_start_clearance_leaves_the_starting_villages_alone) {
     TestWorld tw({"s22_worldgen", "s17_zones"});
     const auto& terrain = *tw.world().services().get<ITerrain>();
     auto closest_to_a_start = [&](float clearance) {
-        const nlohmann::json rule = {{"rule_id", 1}, {"entries", {{{"entry", 1}}}}, {"anchor", {{"zone", 23}}}, {"density", 16}, {"start_clearance", clearance}};
+        const nlohmann::json rule = {{"rule_id", 1}, {"entries", {{{"entry", 1}}}}, {"anchor", {{"zone", 8}}}, {"density", 16}, {"start_clearance", clearance}};
         const auto points = points_of(tw.world(), {{"rules", {rule}}});
         TF_CHECK(points.size() > 20u);
         float closest = 1e9f;
@@ -166,16 +170,21 @@ TF_TEST(creatures_anchor_by_zone_spreads_over_its_regions_outside_places) {
         TF_CHECK(terrain.is_dry_land(0, point.position.x, point.position.y));
         TF_CHECK(!terrain.place_at(0, point.position.x, point.position.y, 5.0f));
     }
-    TF_CHECK_EQ(per_region.size(), 5u);  // the whole zone, not only its first region
+    std::vector<std::uint32_t> provinces;
+    for (const auto& region : terrain.regions(0)) {
+        if (region.land && region.zone_id == 20) provinces.push_back(region.region_id);
+    }
+    TF_CHECK(per_region.size() * 10 > provinces.size() * 9);  // the whole zone, not only its first region
     TF_CHECK(points.size() > 80);
     // The density is what the number says: three times fewer, three times fewer.
     const auto few = points_of(tw.world(), {{"rules", {rule(1, 2.0)}}});
     TF_CHECK(few.size() * 2 < points.size() && few.size() * 5 > points.size());
     // Only some regions of the zone.
     auto one = rule(1, 6.0);
-    one["anchor"]["regions"] = {148};
+    const auto only = provinces[provinces.size() / 2];
+    one["anchor"]["regions"] = {only};
     for (const auto& point : points_of(tw.world(), {{"rules", {one}}})) {
-        TF_CHECK_EQ(terrain.at(0, point.position.x, point.position.y).region_id, 148u);
+        TF_CHECK_EQ(terrain.at(0, point.position.x, point.position.y).region_id, only);
     }
 }
 

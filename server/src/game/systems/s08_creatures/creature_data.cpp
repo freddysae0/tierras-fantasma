@@ -78,6 +78,7 @@ std::optional<PoiKind> parse_poi(const std::string& code) {
 std::optional<Faction> parse_player_faction(const std::string& code) {
     if (code == "SEAL") return Faction::seal;
     if (code == "VEIL") return Faction::veil;
+    if (code == "NONE") return Faction::none;  // a place of nobody
     return std::nullopt;
 }
 
