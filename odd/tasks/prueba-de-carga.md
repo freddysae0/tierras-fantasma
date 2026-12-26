@@ -21,7 +21,7 @@ S8. Observabilidad: `World.TickTraceFile` escribe una línea por tick (total y p
 - T1 | S1-S2, S4 | `tf_loadbots`: los bots (`server/tools/loadbots/`) · principal | hecho | commit: 5fc3fcc2
 - T2 | S3, S8 | Traza de ticks del servidor y tráfico del cliente ENet · principal | hecho | commit: 6f7f8c5c
 - T3 | S3-S6 | `tools/carga.ps1` y `tools/carga.py` · principal | hecho | commit: el que añade este documento
-- T4 | S3, S7 | Medir, informe con el límite y el cuello de botella, y propuestas · principal | pendiente | commit: —
+- T4 | S3, S7 | Medir, informe con el límite y el cuello de botella, y propuestas · principal | hecho; repetir con el PC libre | commit: el que añade el resultado
 
 ## Log
 L1. Petición original, palabra por palabra (de la sesión que coordina, 25/12/2026): "Crea un programa de bots sin gráficos que averigüe cuántos jugadores aguanta el worldserver. `tools/multijugador.py` solo prueba con tres clientes de Godot.
@@ -31,3 +31,6 @@ Hecho = un comando en `tools/`, un informe con el límite medido y el cuello de 
 L2. La rama salía de `main`; se fusionó `jc/integracion` (83ba2b2) con un merge normal, acordado con la sesión que coordina.
 L3. Mientras mide, `carga.ps1` ocupa el turno de compilar C++ y cada escalón espera a que el PC se calme; si otros programas gastan más del 25 % de la CPU, el escalón sale como no fiable.
 L4. Batería completa en Release: 8 de 9 grupos. Falló `dungeon_alone_with_the_gear_of_the_level` (1,04 frente a un máximo de 1,0), que depende del azar: repetido 6 veces, pasó las 6. Es anterior a esta rama y no se toca aquí.
+L5. El límite incluye también el retraso del movimiento (p95 de 250 ms): 200 repartidos cumplían el tick pero tardaban medio segundo en moverse.
+L6. Resultado y propuestas en `prueba-de-carga.md`. Casi todos los escalones salieron no fiables por otras sesiones: falta una pasada con el PC libre.
+L7. Fallo del authserver al dar el pase (500 sin log): documentado con su prueba, sin arreglar.

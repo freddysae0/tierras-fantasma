@@ -55,6 +55,46 @@ Compila en Release si falta algún programa (por la cola de `turno.ps1`), monta 
 - **Núcleos:** cuántos usa el worldserver. El mundo va en un solo hilo: cerca de 1, está lleno.
 - **CPU ajena** y **Fiable:** si otros programas gastan más del 25 % del procesador, o si los bots van tarde, la medida no vale. Mientras mide, el comando ocupa el turno de compilar C++ de `turno.ps1`. Los bots corren en la misma máquina que el servidor, así que compiten con él.
 
+## Resultado (26/12/2026)
+
+i5-10400F, Release, cifrado, 8 s por escalón. **Es una primera cifra, no la definitiva:** el ordenador estaba ocupado por otras sesiones y solo el escalón de 150 repartidos cumplió la condición de CPU ajena. Lo ajeno frena al servidor, así que en vacío debería salir igual o mejor.
+
+| Escenario | Aguanta | Empieza a fallar | Por qué |
+|---|---|---|---|
+| Repartidos | **150** | 200 | El movimiento tarda 300 ms en confirmarse (tick p95 de 37 ms). Con 300, tick p95 de 79 ms |
+| Juntos | **75** | 100 | Dudoso: una pasada lo aguantó (tick p95 de 38 ms) y otra no (59 ms) |
+
+Repartidos, última pasada: 150 bots, tick p50 16,6, p95 19,1 y p99 21,2 ms; 268 kbit/s de bajada por jugador; 57 MB de memoria. Ningún bot se desconectó en los escalones medidos y la memoria no pasó de 63 MB: ni una cosa ni la otra son el límite. En una pasada descartada hubo un tick suelto de 563 ms con 50 bots, sin explicar.
+
+El ancho de banda importa al elegir alojamiento: 100 jugadores juntos bajan unos 630 kbit/s cada uno, **63 Mbit/s** de subida para el servidor.
+
+### El cuello de botella: un paquete cifrado por cada movimiento que ve cada jugador
+
+- Enviar (`flush`) es el 71 % del tick con 200 repartidos y el 86 % con 100 juntos. Las criaturas no llegan a 2 ms.
+- Más del 90 % de los paquetes son `SMSG_MOVE_UPDATE`: 70.000 por segundo con 100 juntos. Crecen con el cuadrado de la gente que se ve.
+- Cada paquete cuesta unos 7 µs cifrado y unos 2 µs sin cifrar (`--sin-cifrar`). Con 100 juntos, el tick p95 baja de 38 a 13 ms sin cifrar. `PacketCipher::seal` genera un IV aleatorio, prepara la clave AES y calcula un HMAC en **cada** paquete, y le suma entre 53 y 68 bytes.
+
+## Arreglos propuestos
+
+Sin hacer. Por orden; cada uno con la prueba que diría si ha funcionado.
+
+| # | Arreglo | Prueba |
+|---|---|---|
+| 1 | **Juntar los movimientos:** un solo paquete por jugador y tick con todos los que ve (opcode nuevo, cambia el cliente) | `--escenario juntos --escalones 100,200`: los paquetes por segundo bajan más de 10 veces y 200 juntos pasan |
+| 2 | **Vaciar la cola de movimientos atrasados:** `apply_next_input` aplica uno por tick, así que un retraso ya no se recupera (hasta 10 × 50 ms). Aplicar dos por tick mientras haya atraso, sin permitir ir más deprisa de media | Test: 8 entradas de golpe y después una por tick; en 10 ticks la cola queda en 1 o menos. Y 200 repartidos con el movimiento p95 por debajo de 250 ms |
+| 3 | **Preparar la clave AES una vez por sesión**, no por paquete. No cambia el protocolo | Los vectores de prueba del cifrado siguen iguales y `flush` baja con los mismos paquetes por segundo |
+| 4 | **Contar paquetes sin crear textos:** `count_packet` monta cuatro cadenas por paquete; usar una tabla por opcode | Los mismos contadores y menos `flush` con `--sin-cifrar` |
+| 5 | **Avisar menos de quien está lejos** (por ejemplo, 10 veces por segundo en vez de 20) | Paquetes por segundo en `juntos`, y mirar en el cliente que no va a saltos |
+
+### Un fallo encontrado de paso: el authserver a veces no da el pase
+
+Con mucha gente entrando, `POST /v1/realm-ticket` responde a veces **500 sin escribir nada en el log**: 3 y 1 de 400 en dos preparaciones; en una prueba aparte, 7 de 480 con otro proceso escribiendo en `auth.db` y 0 de 100 sin él.
+
+Causa más probable (el mecanismo está reproducido en SQLite; la excepción no se ha visto en el servidor): `AuthService::realm_ticket` tiene abierta la lectura de `realmlist` cuando inserta el pase. Si otro proceso escribe entre medias, SQLite devuelve `SQLITE_BUSY_SNAPSHOT` al momento, sin esperar el `busy_timeout`.
+
+- **Arreglo:** cerrar la lectura antes de insertar, o hacerlo todo en un `BEGIN IMMEDIATE`. Y apuntar en el log cualquier excepción de una ruta.
+- **Prueba:** 480 pases con otro proceso escribiendo en `auth.db`: ni un 500. Al ser código de login, pasa por el verificador.
+
 ## Lo que no mide
 
 - Una red de verdad: todo va por `127.0.0.1`, sin pérdidas ni retrasos.
