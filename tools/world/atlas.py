@@ -71,6 +71,9 @@ ATLAS = {
     40: (6, 12, 59, 34, 18, 57, (.40, .50, .10)),
 }
 
+# Provinces put by hand where carve() closed the only way between two zones.
+PASSES = {(43, 9): 27, (44, 9): 27}
+
 
 def zone_levels():
     return {z["zone_id"]: (z["min_level"], z["max_level"]) for z in json.loads(ZONES_FILE.read_text("utf8"))["zones"]}
@@ -113,13 +116,18 @@ def carve(owner, ranges):
         level = {}
         for zone, row in ATLAS.items():
             own = [c for c, z in owner.items() if z == zone]
-            level.update(spread(own, (row[4], row[5]), ranges[zone]))
+            level.update(spread(own, way_in(own, row), ranges[zone]))
         drowned = {max(c, n, key=level.get) for c in owner for n in ((c[0] + dx, c[1] + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
                    if n in owner and abs(level[n] - level[c]) > MAX_JUMP}
         if not drowned:
             return
         for c in drowned:
             del owner[c]
+
+
+def way_in(own, row):
+    """The province of the zone closest to where we want its way in: it always has land."""
+    return min(own, key=lambda c: (math.dist(c, (row[4], row[5])), c))
 
 
 def spread(own, way_in, levels):
@@ -138,13 +146,14 @@ def build():
             print(f"continente {continent}, zonas sin todo su sitio:", lost, file=sys.stderr)
         owner.update(cells)
     carve(owner, ranges)
+    owner.update(PASSES)
     letter = dict(zip(ATLAS, LETTERS))
     rows = ["".join(letter[owner[x, y]] if (x, y) in owner else SEA for x in range(SIDE)) for y in range(SIDE)]
     return {
         "notes": "Generado por tools/world/atlas.py: no lo edites a mano. rows: a qué zona pertenece cada provincia (celda de 256 casillas, de oeste a este y de norte a sur); el punto es mar. way_in: celda por la que se entra a la zona; el nivel de cada provincia crece con la distancia a ella. climate: temperatura, humedad y altura (0-1).",
         "map_chunks": SIDE * 4,
         "continents": [{"id": i, "name": name} for i, (name, _) in CONTINENTS.items()],
-        "zones": [{"zone_id": z, "letter": letter[z], "continent": r[0], "way_in": [r[4], r[5]],
+        "zones": [{"zone_id": z, "letter": letter[z], "continent": r[0], "way_in": list(way_in([c for c, o in owner.items() if o == z], r)),
                    "climate": dict(zip(("temperature", "moisture", "height"), r[6]))} for z, r in ATLAS.items()],
         "rows": rows,
     }
