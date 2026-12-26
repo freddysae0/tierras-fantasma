@@ -54,6 +54,8 @@ public:
     bool can_receive(const Player& player, std::uint64_t amount) const;
     bool reserve(Player& player, std::uint64_t amount);
     void release(Player& player, std::uint64_t amount);
+    // How much there is. The change is 0 when it only tells it.
+    void send_money(const Player& player, std::int64_t delta, MoneyReason reason);
 
     CharacterPart character_part() const;
 

@@ -73,6 +73,7 @@ public:
         world.events().subscribe<CreatureKilled>([service](const CreatureKilled& e) { service->on_killed(e); });
         world.events().subscribe<DamageDealt>([service](const DamageDealt& e) { service->on_damage(e); });
         world.events().subscribe<SessionClosed>([service](const SessionClosed& e) { service->forget_session(e.session_id); });
+        world.events().subscribe<PlayerEnteredWorld>([service](const PlayerEnteredWorld& e) { service->on_entered_world(e.player); });
         world.opcodes().add(Opcode::CMSG_GOSSIP_HELLO, SessionState::in_world,
                             [service](Session& s, Packet& p) { service->handle_gossip_hello(s, p); });
         world.opcodes().add(Opcode::CMSG_GOSSIP_SELECT_OPTION, SessionState::in_world,

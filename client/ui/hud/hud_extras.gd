@@ -2,16 +2,17 @@ class_name HudExtras
 extends RefCounted
 ## The parts of the interface that hang from WorldSystems: quest tracker,
 ## big announcements, boss and party frames, hints and the windows of
-## talents, group, friends, professions, trade, mail, achievements and
-## dungeons. The Hud creates one and only gives it its place.
+## talents, group, friends, guild, professions, trade, mail, achievements,
+## fame, privacy and dungeons. The Hud creates one and only gives it its place.
 
 ## Action of the keys -> the window it opens.
 const WINDOW_KEYS := {"open_talents": "talents_window", "open_friends": "friends_window", "open_professions": "professions_window",
-	"open_achievements": "achievements_window", "open_group": "group_window"}
+	"open_achievements": "achievements_window", "open_group": "group_window", "open_guild": "guild_window", "open_fame": "fame_window"}
 ## The menu of windows at the bottom right: [text, window].
 const MENU: Array = [["QUESTLOG_TITLE", "quest_log_window"], ["SPELLBOOK_TITLE", "spellbook_window"], ["TALENTS_TITLE", "talents_window"],
 	["PROFESSIONS_TITLE", "professions_window"], ["GROUP_TITLE", "group_window"], ["FRIENDS_TITLE", "friends_window"],
-	["ACHIEVEMENTS_TITLE", "achievements_window"], ["MAP_TITLE", "map_window"]]
+	["GUILD_TITLE", "guild_window"], ["ACHIEVEMENTS_TITLE", "achievements_window"], ["FAME_TITLE", "fame_window"], ["MAP_TITLE", "map_window"],
+	["PRIVACY_TITLE", "privacy_window"]]
 const LEVELS_PER_TALENT_ROW := 10
 
 var hud: Hud
@@ -32,6 +33,10 @@ var trade_window := TradeWindow.new()
 var mail_window := MailWindow.new()
 var achievements_window := AchievementsWindow.new()
 var dungeon_window := DungeonWindow.new()
+var guild_window := GuildWindow.new()
+var fame_window := FameWindow.new()
+var privacy_window := PrivacyWindow.new()
+var watched_faction := WatchedFaction.new()
 var player_menu := PlayerMenu.new()
 var _mail_note := UiKit.dynamic_label("MailNote")
 var _dungeon_told := 0  # the one whose name has been shown
@@ -69,12 +74,14 @@ func build_frames(owner: Hud) -> void:
 	_mail_note.visible = false
 	_dungeon_button.visible = false
 	notes.add_child(_dungeon_button)
+	notes.add_child(watched_faction)
 	hud.add_child(notes)
 	notes.resized.connect(func() -> void: tracker.offset_top = 212.0 + notes.size.y)
 
 
 func build_windows(bottom_right: Control) -> void:
-	for w in [talents_window, group_window, friends_window, professions_window, profession_trainer_window, trade_window, mail_window, achievements_window, dungeon_window]:
+	for w in [talents_window, group_window, friends_window, professions_window, profession_trainer_window, trade_window, mail_window, achievements_window, dungeon_window,
+			guild_window, fame_window, privacy_window]:
 		hud.add_child(w)
 	for entry in MENU:
 		_windows_menu.add_item(entry[0])
@@ -105,8 +112,14 @@ func setup(world_systems: WorldSystems, screen_view: WorldView) -> void:
 	group_window.setup(systems.social)
 	group_window.target_name = func() -> String: return _friendly_target(screen_view)
 	friends_window.setup(systems.social)
-	player_menu.setup(systems.social, systems.trade)
-	for who_asks: Object in [friends_window, player_menu]:
+	guild_window.setup(systems.guild)
+	guild_window.target_name = group_window.target_name
+	fame_window.setup(systems.fame, quests)
+	fame_window.own_look = func() -> Dictionary: return Game.session["character"]
+	privacy_window.setup(systems.privacy)
+	watched_faction.setup(quests)
+	player_menu.setup(systems.social, systems.trade, systems.guild)
+	for who_asks: Object in [friends_window, guild_window, player_menu]:
 		who_asks.connect("whisper_requested", func(who: String) -> void: hud.chat_frame.open_input("/w %s " % who))
 	hud.target_frame.gui_input.connect(func(event: InputEvent) -> void:
 		var who := _friendly_target(screen_view)
@@ -146,6 +159,12 @@ func _connect_news() -> void:
 	systems.social.invited.connect(func(who: String, seconds: int) -> void:
 		_ask("GROUP_TITLE", hud.tr("GROUP_INVITE_PROMPT").format({"name": who}), systems.social.answer_invite, seconds))
 	systems.rolls.told.connect(_tell_roll)
+	systems.guild.message.connect(_say)
+	systems.guild.news.connect(hud.system_line)
+	systems.guild.invited.connect(func(who: String, guild: String, seconds: int) -> void:
+		_ask("GUILD_TITLE", hud.tr("GUILD_INVITE_PROMPT").format({"name": who, "guild": guild}), systems.guild.answer_invite, seconds))
+	systems.fame.message.connect(_say)
+	systems.privacy.message.connect(_say)
 	systems.trade.proposed.connect(func(guid: int) -> void:
 		_ask("TRADE_TITLE", hud.tr("TRADE_PROMPT").format({"name": hud.state.unit(guid).get("name", "?")}), systems.trade.answer, 30))
 	systems.trade.message.connect(func(key: String, ok: bool) -> void: hud.errors.show_message(key, "gold" if ok else "error"))

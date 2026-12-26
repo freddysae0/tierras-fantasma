@@ -47,6 +47,8 @@ const DEFAULTS := {
 		"open_professions": KEY_K,
 		"open_achievements": KEY_Y,
 		"open_group": KEY_G,
+		"open_guild": KEY_J,
+		"open_fame": KEY_H,
 		"target_next": KEY_TAB,
 		"toggle_debug_overlay": KEY_F3,
 	},

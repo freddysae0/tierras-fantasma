@@ -9,6 +9,8 @@
   servidores que haya abiertos ni los datos del jugador. Abre el juego en el
   monitor principal, sin sonido y sin quitar el foco.
 
+  -Social abre dos clientes y prueba la hermandad, los titulos, las
+  clasificaciones, la privacidad y los canales (client/dev/social_player.gd).
   -Multijugador abre tres clientes a la vez contra el mismo servidor: A y B,
   del Sello, y C, del Velo. Siguen un guion (verse, andar, atacarse, morir,
   volver, desconectarse) y apuntan en report.json que se cumple y que no. Dura
@@ -38,6 +40,8 @@ param(
   [switch]$Zonas,                      # mirada corta a las 8 zonas iniciales
   [switch]$Multijugador,               # tres clientes a la vez
   [switch]$Botin,                      # tres clientes en grupo que se reparten el botin
+  [switch]$Social,                     # dos clientes: hermandad, fama y privacidad
+  [int]$Puerto = 7500,                 # el del login; el del mundo es el siguiente
   [switch]$AtaquePorProtocolo,         # ensayo: si el clic no ataca, se lo pide al servidor
   [switch]$Compilar,
   [switch]$SinVentana,                 # sin capturas, para comprobar la logica
@@ -45,16 +49,16 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if (@($Zonas, $Multijugador, $Social, $Botin | Where-Object { $_ }).Count -gt 1) { throw 'Elige -Zonas, -Multijugador, -Social o -Botin.' }
 if ($Botin) { $Multijugador = $true }
-if ($Zonas -and $Multijugador) { throw 'Elige -Zonas o -Multijugador.' }
 if ($AtaquePorProtocolo -and -not $Multijugador) { throw '-AtaquePorProtocolo solo sirve con -Multijugador.' }
 $Root = Split-Path -Parent $PSScriptRoot
 $Project = Join-Path $Root 'client'
 if (-not $env:TF_BUILD_DIR) { $env:TF_BUILD_DIR = Join-Path $Root 'server\out\calidad' }
 if (-not $env:TF_BUILD_JOBS) { $env:TF_BUILD_JOBS = '6' }
 $Bin = Join-Path $env:TF_BUILD_DIR 'bin'
-$AuthPort = 7500
-$WorldPort = 7501
+$AuthPort = $Puerto
+$WorldPort = $Puerto + 1
 
 if ($Compilar -or -not (Test-Path (Join-Path $Bin 'worldserver.exe'))) {
   & (Join-Path $PSScriptRoot 'server.ps1') build
@@ -105,6 +109,12 @@ if ($Botin) {  # las criaturas siempre sueltan algo que sortear
   $world['World.DataDir'] = "$db/data"
 }
 Write-ServerConfig 'worldserver' $world
+if ($Social) {
+  # Quien sale de una hermandad espera un dia para entrar en otra: aqui, 20 s.
+  $rules = Join-Path $Server 'worldserver.d\s15_social.conf.dist'
+  $text = [IO.File]::ReadAllText($rules, $utf8) -replace '(?m)^(Social\.Guild\.JoinCooldownSeconds\s*=\s*)\d+', '${1}20'
+  [IO.File]::WriteAllText($rules, $text, $utf8)
+}
 
 # Copia de los ejecutables: asi se puede compilar mientras se juega.
 Copy-Item (Join-Path $Bin 'authserver.exe'), (Join-Path $Bin 'worldserver.exe') $Server
@@ -124,11 +134,15 @@ try {
   $servers += Start-GameServer 'authserver'
   Start-Sleep -Seconds 2
   $servers += Start-GameServer 'worldserver'
-  # Listo es cuando ya da ticks: el primero, que puebla el mundo, puede tardar 20 s.
-  $started = (Get-Date).AddSeconds(120)
-  while ((Get-Date) -lt $started -and -not $servers[1].HasExited -and
-      -not (Select-String -Path (Join-Path $Salida 'worldserver.log') -SimpleMatch '"world.tick_summary"' -Quiet)) { Start-Sleep -Milliseconds 500 }
-  Start-Sleep -Seconds 1
+  # Hasta que el mundo tiene sus criaturas no atiende a nadie: con el ordenador
+  # ocupado tarda mucho mas que en vacio.
+  $worldLog = Join-Path $Salida 'worldserver.log'
+  $until = (Get-Date).AddSeconds(180)
+  while (-not (Select-String -Path $worldLog -SimpleMatch 'creatures.populated' -Quiet)) {
+    if ($servers | Where-Object { $_.HasExited }) { break }
+    if ((Get-Date) -gt $until) { throw "El worldserver no termina de cargar: mira $worldLog" }
+    Start-Sleep -Milliseconds 500
+  }
   foreach ($s in $servers) { if ($s.HasExited) { throw "Un servidor no ha arrancado: mira los .log de $Salida" } }
 
   $env:TF_PASSWORD = -join ((1..20) | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) })
@@ -144,12 +158,13 @@ try {
   }
 
   $runs = @()
-  if ($Multijugador) {
+  if ($Multijugador -or $Social) {
     # Directo, sin el _console: asi se mide y se cierra el propio juego.
     $game = $Godot -replace '_console\.exe$', '.exe'
     if (-not (Test-Path $game)) { $game = $Godot }
     $multi = @((Join-Path $PSScriptRoot 'multijugador.py'), '--godot', $game, '--project', $Project,
       '--auth', "http://127.0.0.1:$AuthPort", '--personajes', (Join-Path $Server 'characters.db'), '--salida', $Salida)
+    if ($Social) { $multi += @('--guion', 'social') }
     if ($AtaquePorProtocolo) { $multi += @('--ataque', 'protocol') }
     if ($SinVentana) { $multi += '--sin-ventana' }
     if ($Botin) { $multi += @('--guion', 'loot') }

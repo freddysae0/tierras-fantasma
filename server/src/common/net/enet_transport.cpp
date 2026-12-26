@@ -224,6 +224,11 @@ bool EnetClient::send_raw(const std::vector<std::uint8_t>& bytes, Channel channe
     return ok;
 }
 
+EnetClient::Traffic EnetClient::traffic() const {
+    if (!host_) return {};
+    return {host_->totalReceivedData, host_->totalSentData, host_->totalReceivedPackets, host_->totalSentPackets};
+}
+
 void EnetClient::disconnect() {
     if (peer_) enet_peer_disconnect(peer_, 0);
 }

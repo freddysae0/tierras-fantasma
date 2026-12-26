@@ -456,6 +456,13 @@ std::vector<SpawnPoint> CreaturesService::generate_spawn_points() const {
         }
     }
 
+    std::vector<std::pair<PointOfInterest, int>> sites;  // and the level of their region
+    if (terrain) {
+        for (const auto& site : terrain->points_of_interest(settings_.world_map, PoiKind::landmark)) {
+            if (const auto region = terrain->region(site.map_id, site.region_id)) sites.emplace_back(site, region->level);
+        }
+    }
+
     std::uint32_t next_pack = 1;
     for (const auto& rule : data_.rules()) {
         std::uint32_t total_weight = 0;
@@ -473,9 +480,26 @@ std::vector<SpawnPoint> CreaturesService::generate_spawn_points() const {
             return place && place->key != own_place;
         };
         const bool by_zone = rule.anchor.zone != 0;
+        const auto villages = terrain && (rule.own_ground || rule.start_clearance > 0.0f) ? terrain->points_of_interest(settings_.world_map, PoiKind::start_location)
+                                                         : std::vector<PointOfInterest>{};
+        // Whoever goes for a quest to a site of a weak province does not find at its
+        // door the creatures of the strong one next to it.
+        auto next_to_weaker_site = [&](const Position& at) {
+            const auto region = terrain->region(at.map_id, terrain->at(at.map_id, at.x, at.y).region_id);
+            return region && std::any_of(sites.begin(), sites.end(), [&](const auto& site) {
+                return site.second + settings_.weaker_site_levels <= region->level &&
+                       centre_distance(site.first.x, site.first.y, at.x, at.y) < settings_.weaker_site_clearance;
+            });
+        };
         auto fits = [&](const Position& at, const Anchor& anchor) {
+            if (by_zone && terrain && next_to_weaker_site(at)) return false;
             if (!clear_of_graveyards(at)) return false;
             if (inside_other_place(at)) return false;
+            if (std::any_of(villages.begin(), villages.end(), [&](const PointOfInterest& village) {
+                    const float distance = std::hypot(at.x - village.x, at.y - village.y);
+                    return village.map_id == at.map_id &&
+                           (distance < rule.start_clearance || (rule.own_ground && distance + 0.1f < std::hypot(at.x - anchor.x, at.y - anchor.y)));
+                })) return false;
             return anchor.region_id == 0 || terrain->at(at.map_id, at.x, at.y).region_id == anchor.region_id;
         };
         for (const auto& anchor : resolve_anchors(rule.anchor, terrain, settings_.world_map, missing)) {
@@ -489,9 +513,10 @@ std::vector<SpawnPoint> CreaturesService::generate_spawn_points() const {
             for (std::uint32_t group = 0; group < groups; ++group) {
                 // Centre of the group: a few tries to land on clear, dry ground.
                 std::optional<Position> centre;
-                // By zone there is only one: what falls in the sea or in the next
-                // region is lost, so the density is the same everywhere.
-                for (int attempt = 0; attempt < (by_zone ? 1 : 6) && !centre; ++attempt) {
+                // By zone, or on its own ground, there is only one: what falls in the sea
+                // or in the ground next to it is lost, so the density is the same everywhere.
+                const std::uint32_t attempts = rule.attempts != 0 ? rule.attempts : by_zone || rule.own_ground ? 1 : 6;
+                for (std::uint32_t attempt = 0; attempt < attempts && !centre; ++attempt) {
                     const float angle = std::uniform_real_distribution<float>(0.0f, 2.0f * std::numbers::pi_v<float>)(rng);
                     float dist = std::uniform_real_distribution<float>(rule.min_distance, rule.radius)(rng);
                     if (by_zone) {  // even over the area, not crowded in the middle

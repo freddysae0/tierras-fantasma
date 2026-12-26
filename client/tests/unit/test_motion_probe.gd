@@ -60,8 +60,9 @@ func test_a_long_frame_followed_by_a_short_one_is_not_a_jump() -> void:
 
 
 func test_a_real_jump_is_seen_also_among_long_frames() -> void:
+	# Never right after a stop: with the computer busy that frame is so long that 30 pixels are a normal step.
 	for stalls in [[5], [45, 0, 0, 0]]:
-		var found := await _measure(stalls, {21: [US, 30.0], 23: [WOLF, 30.0], 30: [WOLF, -30.0]})
+		var found := await _measure(stalls, {22: [US, 30.0], 23: [WOLF, 30.0], 30: [WOLF, -30.0]})
 		assert_eq([found["own_jumps"], found["others_jumps"]], [1, 2], str(stalls))
 
 

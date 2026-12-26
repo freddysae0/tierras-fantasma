@@ -206,6 +206,7 @@ Las invitaciones pendientes viven solo en memoria (caducan en 60 s).
 | `CMSG_ADD_IGNORE` | cliente → servidor | `in_world` | `name` | R1, R3, R4 |
 | `CMSG_DEL_IGNORE` | cliente → servidor | `in_world` | `char_guid` | Está en la lista |
 | `CMSG_SET_APPEAR_OFFLINE` | cliente → servidor | `in_world` | `enabled` bool | Ritmo 1 cada 10 s |
+| `SMSG_APPEAR_OFFLINE` | servidor → cliente | — | `enabled` bool | Cómo está la opción (R6): al entrar en el mundo y después de cada cambio |
 | `SMSG_FRIEND_STATUS` | servidor → cliente | — | `result` (`added`, `removed`, `online`, `offline`, `list_full`, `not_found`, `already`, `self`), `char_guid`, datos si es mutuo | — |
 | `CMSG_GROUP_INVITE` | cliente → servidor | `in_world` | `name` | R13-R15 |
 | `SMSG_GROUP_INVITE` | servidor → cliente | — | `inviter_name`, `expires_in_s` | — |

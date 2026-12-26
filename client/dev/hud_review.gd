@@ -36,6 +36,7 @@ func _ready() -> void:
 	if "windows" in OS.get_cmdline_user_args():
 		await _seconds(1.0)
 		await _windows()
+		await _guild_and_fame()
 		get_tree().quit()
 		return
 	await _seconds(6.0)  # the sign with the name of the zone goes away
@@ -144,11 +145,40 @@ func _windows() -> void:
 	_hud.battle_window.controller.cancel()
 	Game.world.send_fields(Opcodes.CMSG_GROUP_ACCEPT, {})
 	for window: Control in [_hud.battle_window, _hud.character_window, _hud.options_window, _hud.spellbook_window, _hud.quest_log_window,
-			_hud.help_window, _hud.map_window, extras.dungeon_window, extras.talents_window, extras.group_window, extras.friends_window, extras.professions_window, extras.achievements_window]:
+			_hud.help_window, _hud.map_window, extras.dungeon_window, extras.talents_window, extras.group_window, extras.friends_window, extras.professions_window, extras.achievements_window, extras.privacy_window]:
 		_close_windows()
 		window.open()
 		await _seconds(0.5)
 		await _shot(window.name.to_snake_case())
+
+
+## Each state of the guild and of the fame.
+func _guild_and_fame() -> void:
+	var extras := _hud.extras
+	_close_windows()
+	extras.guild_window.open()
+	await _seconds(0.5)
+	await _shot("guild_none")
+	_screen.systems.guild.found("Los del Faro")
+	await _seconds(0.5)
+	extras.guild_window._choose_member(5004)
+	await _seconds(0.4)
+	await _shot("guild_members")
+	extras.guild_window.go_to(GuildWindow.Tab.RANKS)
+	extras.guild_window._choose_rank(2)
+	await _seconds(0.4)
+	await _shot("guild_ranks")
+	_close_windows()
+	_receive(Opcodes.SMSG_TITLE_CHANGED, {"character_guid": _named("Bruma"), "title_id": 2, "show_in_chat": 1})
+	_screen.quests.watch(2)
+	await _seconds(0.5)
+	await _shot("title_and_watched_faction")
+	extras.fame_window.open()
+	for tab: Array in FameWindow.TABS:
+		extras.fame_window.go_to(tab[0])
+		await _seconds(0.6)
+		await _shot(String(tab[1]).to_lower())
+	_close_windows()
 
 
 func _close_windows() -> void:

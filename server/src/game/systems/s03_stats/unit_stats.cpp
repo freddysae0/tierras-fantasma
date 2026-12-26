@@ -415,6 +415,11 @@ PowerType UnitStatsService::power_type(const Entity& unit) const { return mutabl
 std::uint32_t UnitStatsService::power(const Entity& unit) const { return floor_u32(mutable_state(unit).power); }
 std::uint32_t UnitStatsService::max_power(const Entity& unit) const { return mutable_state(unit).max_power; }
 
+std::uint32_t UnitStatsService::base_power(const Entity& unit) const {
+    const auto& s = mutable_state(unit);
+    return s.power_type == PowerType::mana ? s.base_mana : s.max_power;
+}
+
 std::int32_t UnitStatsService::modify_power(Entity& unit, std::int32_t delta) {
     auto& s = state(unit);
     if (s.power_type == PowerType::none || delta == 0) return 0;

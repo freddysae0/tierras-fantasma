@@ -101,6 +101,7 @@ public:
     PowerType power_type(const Entity& unit) const override;
     std::uint32_t power(const Entity& unit) const override;
     std::uint32_t max_power(const Entity& unit) const override;
+    std::uint32_t base_power(const Entity& unit) const override;
     std::int32_t modify_power(Entity& unit, std::int32_t delta) override;
     std::uint32_t stat(const Entity& unit, Stat stat) const override;
     std::uint32_t armor(const Entity& unit) const override;

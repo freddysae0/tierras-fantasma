@@ -372,6 +372,9 @@ AuthService::Reply AuthService::realm_ticket(const std::string& bearer, const js
     if (!ticket_limit_.allow(std::to_string(*account_id), t)) return {200, {{"result", "TICKET_RATE_LIMITED"}}};
 
     std::lock_guard lock(mutex_);
+    // Reads and then writes: it takes the turn to write from the start. If the worldserver
+    // wrote in between, SQLite would refuse the insert at once, without waiting.
+    db::Transaction tx(*db_);
     auto realm = db_->prepare("SELECT address, port, online, allowed_access_level FROM realmlist WHERE id = ?1");
     realm.bind(1, realm_id);
     if (!realm.step() || realm.column_int(3) > store::access_level(*db_, *account_id, static_cast<std::int32_t>(realm_id))) {
@@ -392,6 +395,7 @@ AuthService::Reply AuthService::realm_ticket(const std::string& bearer, const js
         .bind(4, t)
         .bind(5, t + settings_.ticket_seconds)
         .run();
+    tx.commit();
     log::info("auth.realm_ticket", {{"result", "TICKET_OK"}, {"account_id", *account_id}, {"realm_id", realm_id}});
     return {200,
             {{"result", "TICKET_OK"},
@@ -415,6 +419,18 @@ void AuthService::register_routes(httplib::Server& server) {
         res.status = reply.status;
         res.set_content(reply.body.dump(), "application/json");
     };
+    // Whatever goes wrong inside a route is a 500, but never a silent one.
+    server.set_exception_handler([respond](const httplib::Request& req, httplib::Response& res, std::exception_ptr failure) {
+        std::string error = "unknown";
+        try {
+            std::rethrow_exception(failure);
+        } catch (const std::exception& e) {
+            error = e.what();
+        } catch (...) {
+        }
+        log::error("auth.route_failed", {{"path", req.path}, {"error", error}});
+        respond(res, {500, {{"error", "internal_error"}}});
+    });
     auto parse = [](const httplib::Request& req) -> std::optional<json> {
         auto body = json::parse(req.body, nullptr, false);
         if (body.is_discarded() || !body.is_object()) return std::nullopt;

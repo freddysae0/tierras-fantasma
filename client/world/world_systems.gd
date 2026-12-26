@@ -2,7 +2,7 @@ class_name WorldSystems
 extends RefCounted
 ## The controllers of the world that came after the first ones: places,
 ## dungeons, bosses, warned areas, group and friends, trade, mail,
-## professions, achievements and the first hints. The world screen creates one
+## professions, achievements, guild, fame, privacy and the first hints. The world screen creates one
 ## and closes it when leaving.
 
 var creatures: CreatureCache
@@ -18,6 +18,9 @@ var trade: TradeController
 var mail: MailController
 var professions: ProfessionController
 var achievements: AchievementController
+var guild: GuildController
+var fame: FameController
+var privacy: PrivacyController
 var hints := Hints.new()
 var _all: Array = []
 
@@ -33,6 +36,10 @@ func _init(world: Transport, view: WorldView, units: UnitState, quests: QuestCon
 	mail = MailController.new(world)
 	professions = ProfessionController.new(world)
 	achievements = AchievementController.new(world, my_guid)
+	guild = GuildController.new(world, my_guid)
+	fame = FameController.new(world, my_guid)
+	privacy = PrivacyController.new(world)
+	fame.title_shown.connect(_show_title.bind(view))
 	marks.view = view
 	marks.quests = quests
 	marks.places = places
@@ -42,7 +49,8 @@ func _init(world: Transport, view: WorldView, units: UnitState, quests: QuestCon
 	ground.setup(world)
 	view.add_child(ground)
 	view.move_child(ground, view.entities.get_index())  # on the terrain, under everybody
-	_all = [places, encounter, dungeon, social, rolls, trade, mail, professions, achievements, fx, ground]
+	_all = [places, encounter, dungeon, social, rolls, trade, mail, professions, achievements, guild, fame, privacy, fx, ground]
+	guild.ask_roster()  # the server does not send it when entering
 
 
 func close() -> void:
@@ -55,6 +63,11 @@ func close() -> void:
 func _show_phase(view: WorldView) -> void:
 	for guid: int in view.views:
 		view.views[guid].set_phase(encounter.fight["phase"] if encounter.is_boss(guid) else 0)
+
+
+func _show_title(guid: int, title_id: int, view: WorldView) -> void:
+	if view.views.has(guid):
+		view.views[guid].wear_title(title_id)
 
 
 ## Another map: nothing of the old one stays.

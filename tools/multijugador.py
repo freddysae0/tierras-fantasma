@@ -8,10 +8,13 @@ A y B son del Sello y C del Velo. Cada cliente juega su parte del guion
 (client/dev/group_player.gd) y espera a los demas con archivos en la carpeta
 sync/. Aqui se abren los clientes, se prepara el nivel y el sitio de los
 personajes en la base de datos de la partida cuando estan fuera del mundo, se
-mide la memoria y se juntan los tres informes en report.json.
+mide la memoria y se juntan los informes en report.json.
 
 Con --guion loot (tools/jugar.ps1 -Botin) los tres son del Sello y se reparten el
 botin (client/dev/loot_player.gd; los datos y el recuento, en partida_botin.py).
+
+Con --guion social (jugar.ps1 -Social) solo juegan A y B: la hermandad, la
+fama, la privacidad y los canales (client/dev/social_player.gd).
 """
 
 from __future__ import annotations
@@ -45,7 +48,9 @@ LOOT_LEVEL = 30  # the loot is what is tried: the creatures of a starting zone m
 CONTESTED = (2167.5, 2108.5)
 OFFSETS = {"A": (0, 0), "B": (-5, 3), "C": (6, 0)}  # nobody's dot covers another's
 # Who has to be out of the world for each place.
-PLACES = {"loot": ROLES, "safe": ROLES, "contested": ROLES, "novice": ("B",)}
+PLACES = {"loot": ROLES, "safe": ROLES, "contested": ROLES, "novice": ("B",), "social": ("A", "B")}
+MONEY = 50_000  # copper: more than what a guild costs
+TITLES = {"A": (1, 2)}  # one before the name and another after it
 
 SMALLEST = (960, 540)  # the interface is drawn for this size (client/project.godot)
 LARGEST = (1280, 720)
@@ -181,11 +186,17 @@ def prepare(database: Path, names: dict[str, str], place: str, who: list[str] | 
             db.execute("UPDATE characters SET level = ? WHERE name = ?", (NOVICE_LEVEL, names["B"]))
         else:
             center = CONTESTED
-            if place in ("safe", "loot"):  # the starting zone of A
+            if place in ("safe", "loot", "social"):  # the starting zone of A
                 center = db.execute("SELECT position_x, position_y FROM characters WHERE name = ?", (names["A"],)).fetchone()
             for r in roles:
                 db.execute("UPDATE characters SET level = ?, map_id = 0, position_x = ?, position_y = ? WHERE name = ?",
                            (LOOT_LEVEL if place == "loot" else LEVEL, center[0] + OFFSETS[r][0], center[1] + OFFSETS[r][1], names[r]))
+        if place == "social":
+            for r in roles:
+                guid, = db.execute("SELECT guid FROM characters WHERE name = ?", (names[r],)).fetchone()
+                db.execute("INSERT OR REPLACE INTO character_money (character_guid, money) VALUES (?, ?)", (guid, MONEY))
+                for title in TITLES.get(r, ()):
+                    db.execute("INSERT OR IGNORE INTO character_title (character_guid, title_id, earned_at, source_ref) VALUES (?, ?, 0, 'gm')", (guid, title))
         # Without this row they enter with all the health of their new level (03).
         db.execute(f"DELETE FROM character_stats WHERE guid IN (SELECT guid FROM characters WHERE name IN ({marks}))",
                    [names[r] for r in roles])
@@ -221,12 +232,14 @@ STEPS = {1: "Zona inicial, dos aliados", 2: "Enemigos donde no hay JcJ", 3: "Los
          7: "Novato, alejarse y desconectarse"}
 LOOT_STEPS = {1: "Grupo de tres", 2: "Necesidad gana a codicia", 3: "Nadie contesta", 4: "Gana quien se ha ido",
               5: "Vuelve a tiempo", 6: "Maestro despojador", 7: "Libre", 8: "Por turnos, y sale del grupo"}
+SOCIAL_STEPS = {1: "Fundar la hermandad e invitar", 2: "Mensaje, rangos y permisos", 3: "Chat y canales", 4: "Privacidad",
+                5: "Titulos, reputacion, clasificaciones y estadisticas", 6: "Salir y volver", 7: "Expulsar, ceder el mando y disolver"}
 
 
 def join_reports(reports: dict[str, dict | None], memory: dict) -> dict:
-    checks = [c for role in ROLES for c in (reports.get(role) or {}).get("checks", [])]
+    checks = [c for role in reports for c in (reports[role] or {}).get("checks", [])]
     checks.sort(key=lambda c: c["step"])
-    return {"results": {r: (reports.get(r) or {}).get("result", "no_report") for r in ROLES},
+    return {"results": {r: (reports.get(r) or {}).get("result", "no_report") for r in reports},
             "totals": {"yes": sum(c["ok"] is True for c in checks), "no": sum(c["ok"] is False for c in checks),
                        "not_checked": sum(c["ok"] is None for c in checks)},
             "memory": memory, "checks": checks}
@@ -274,10 +287,12 @@ def start_client(args, role: str, window: Window | None, sync: Sync) -> subproce
 
 
 def play(args) -> int:
+    social = args.guion == "social"
+    roles = ("A", "B") if social else ROLES
     sync = Sync(args.salida / "sync")
     sync.post("creatures", PREPARER, creature_tones(read_templates()))
     sync.post("with_loot", PREPARER, {"entries": [t["entry"] for t in read_templates() if t.get("loot_id", 0)]})
-    names = {r: characters_of(args.guion)[r][0] for r in ROLES}
+    names = {r: characters_of(args.guion)[r][0] for r in roles}
     free_before = free_memory_mb()
     hidden = without_window(free_before, args.sin_ventana)
     if hidden and not args.sin_ventana:
@@ -286,7 +301,7 @@ def play(args) -> int:
     clients: dict[str, subprocess.Popen] = {}
     memory = {"free_before_mb": round(free_before), "free_least_mb": round(free_before), "without_window": sorted(hidden), "clients": {}}
     try:
-        for role, window in zip(ROLES, windows):
+        for role, window in zip(roles, windows):
             clients[role] = start_client(args, role, None if role in hidden else window, sync)
         until = time.monotonic() + args.segundos + 30
         while any(c.poll() is None for c in clients.values()) and time.monotonic() < until:
@@ -300,7 +315,7 @@ def play(args) -> int:
             place = next_place(sync)
             if place:
                 try:
-                    prepare(args.personajes, names, place, [r for r in ROLES if sync.has(f"out_{place}", r)])
+                    prepare(args.personajes, names, place, [r for r in roles if sync.has(f"out_{place}", r)])
                     print(f"Personajes preparados: {place}")
                     sync.post(f"placed_{place}", PREPARER)
                 except (StillOnline, sqlite3.Error) as error:
@@ -313,7 +328,7 @@ def play(args) -> int:
                 client.kill()
                 client.wait()
     reports: dict[str, dict | None] = {}
-    for role in ROLES:
+    for role in roles:
         path = args.salida / role / "report.json"
         reports[role] = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
     report = join_reports(reports, memory)
@@ -323,7 +338,7 @@ def play(args) -> int:
         report["loot"] = partida_botin.count(args.personajes, args.salida / "worldserver.log")
         counted = saved and report["loot"]["dropped"] == report["loot"]["all"] > 0
     (args.salida / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    print_report(report, LOOT_STEPS if args.guion == "loot" else STEPS)
+    print_report(report, {"loot": LOOT_STEPS, "social": SOCIAL_STEPS}.get(args.guion, STEPS))
     for line in unfinished(report):
         print(line)
     if "loot" in report:
@@ -344,7 +359,7 @@ def main() -> int:
     parser.add_argument("--personajes", type=Path, required=True, help="base de datos de personajes de la partida")
     parser.add_argument("--salida", type=Path, required=True)
     parser.add_argument("--segundos", type=int, default=900, help="limite de la partida entera")
-    parser.add_argument("--guion", choices=["group", "loot"], default="group")
+    parser.add_argument("--guion", choices=["group", "loot", "social"], default="group")
     parser.add_argument("--ataque", choices=["click", "protocol"], default="click")
     parser.add_argument("--sin-ventana", action="store_true")
     args = parser.parse_args()

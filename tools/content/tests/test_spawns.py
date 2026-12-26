@@ -22,8 +22,8 @@ PLACES = [{"key": "start_human", "zone": 1, "region": 5}, {"key": "poi_20_low", 
 
 
 class SpawnsTest(unittest.TestCase):
-    def rules(self, chosen=None):
-        return spawns.build(ZONE_SPAWNS, CREATURES, REGIONS, PLACES, chosen or {})["rules"]
+    def rules(self, chosen=None, hosts=()):
+        return spawns.build(ZONE_SPAWNS, CREATURES, REGIONS, PLACES, chosen or {}, hosts)["rules"]
 
     def entries(self, rules, **anchor):
         return [e["entry"] for r in rules if r["anchor"] == anchor for e in r["entries"]]
@@ -31,6 +31,23 @@ class SpawnsTest(unittest.TestCase):
     def test_weak_creatures_live_closer_to_the_start(self):
         ring = {r["entries"][0]["entry"]: r["radius"] for r in self.rules() if r["anchor"] == {"place": "start_human"}}
         self.assertLess(ring[1], ring[2])
+
+    def test_the_creatures_of_a_start_stay_on_its_ground(self):
+        self.assertTrue(all(r.get("own_ground") for r in self.rules() if r["anchor"] == {"place": "start_human"}))
+
+    def test_the_creatures_of_a_region_leave_the_starts_alone(self):
+        clearance = {r["anchor"]["zone"]: r.get("start_clearance") for r in self.rules() if "zone" in r["anchor"]}
+        self.assertEqual(clearance, {20: 175, 11: 115})  # by the capitals live the creatures of the last ring
+
+    def test_only_the_lairs_have_packs(self):  # alone in the open, two at once kill whoever is of their level
+        packs = [r["anchor"] for r in self.rules() if r.get("pack_max", 1) > 1]
+        self.assertTrue(packs)
+        self.assertTrue(all(a.get("place", "").startswith("poi_") for a in packs), packs)
+
+    def test_a_lair_with_someone_to_talk_to_leaves_a_clearing_around_them(self):
+        nearest = {p["key"]: min(r["min_distance"] for r in self.rules(hosts={"poi_20_high"}) if r["anchor"] == {"place": p["key"]}) for p in PLACES[1:3]}
+        self.assertGreaterEqual(nearest["poi_20_high"], 14)
+        self.assertLess(nearest["poi_20_low"], 14)
 
     def test_a_region_only_has_creatures_of_its_level(self):
         self.assertEqual(self.entries(self.rules(), zone=20, regions=[7]), [10, 11])

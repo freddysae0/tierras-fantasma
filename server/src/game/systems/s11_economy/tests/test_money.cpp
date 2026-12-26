@@ -56,6 +56,22 @@ TF_TEST(s11_money_update_packet_tells_the_client) {
     TF_CHECK_EQ(b.read_u8().value_or(0), static_cast<std::uint8_t>(MoneyReasonCode::MONEY_REPAIR));
 }
 
+// The purse shows what there is from the first moment, not after the first income.
+TF_TEST(s11_money_is_told_when_entering_the_world) {
+    EconomyWorld ew;
+    auto client = ew.tw.connect();
+    Player& player = ew.tw.spawn_player(client);
+    ew.money().modify_money(player, 500, MoneyReason::loot);
+    client.take_received();
+    ew.tw.world().events().publish(PlayerEnteredWorld{player.guid(), false});
+    auto packet = client.expect(Opcode::SMSG_MONEY_UPDATE);
+    TF_CHECK(packet.has_value());
+    if (!packet) return;
+    auto b = payload_of(*packet);
+    TF_CHECK_EQ(b.read_u64().value_or(0), 500u);
+    TF_CHECK_EQ(b.read_u64().value_or(9), 0u);  // nothing has come in
+}
+
 TF_TEST(s11_money_persists_with_its_ledger) {  // R2
     EconomyWorld ew;
     auto client = ew.tw.connect();

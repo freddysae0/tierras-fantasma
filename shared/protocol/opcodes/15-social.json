@@ -291,7 +291,21 @@
           "type": "u8"
         }
       ],
-      "doc": "Aparecer desconectado para los amigos (R6)."
+      "doc": "Aparecer desconectado para los amigos (R6). Responde con SMSG_APPEAR_OFFLINE y SMSG_SOCIAL_RESULT."
+    },
+    {
+      "opcode": "0x0F08",
+      "name": "SMSG_APPEAR_OFFLINE",
+      "service": "worldserver",
+      "direction": "server_to_client",
+      "state": "in_world",
+      "fields": [
+        {
+          "name": "enabled",
+          "type": "u8"
+        }
+      ],
+      "doc": "Cómo está la opción de aparecer desconectado (R6): al entrar en el mundo y después de cada cambio."
     },
     {
       "opcode": "0x0F10",

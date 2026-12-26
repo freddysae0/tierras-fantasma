@@ -14,6 +14,8 @@ const ENTRY_BUDGET_MS := 6.0
 const SHADOW_OPACITY := 0.3
 const CLOCK_SMOOTHING := 0.05
 const CLOCK_RESET_MS := 500.0
+## Units looked after in each frame, more or less (names, water).
+const UNITS_PER_TURN := 40
 
 var terrain_art := TerrainArt.new()
 var terrain_root := Node2D.new()
@@ -239,9 +241,20 @@ func _process(delta: float) -> void:
 	last_build_ms = (Time.get_ticks_usec() - start) / 1000.0
 
 
+## In a crowd, what is not noticed a few frames later is done by turns: this
+## is how many frames a whole round takes (1 when there are few units).
+func _turns() -> int:
+	return 1 + views.size() / UNITS_PER_TURN
+
+
 ## Only the look: whoever has drawn water under the feet is in it.
 func _put_in_water() -> void:
+	var turns := _turns()
+	var i := Engine.get_process_frames() % turns
 	for guid in views:
+		i += 1
+		if i % turns != 0:
+			continue
 		var e: EntityView = views[guid]
 		if e.fields["type"] != Opcodes.ObjectType.OBJECT_GAMEOBJECT:
 			e.set_water(water_at(e.tile_position()))
@@ -261,6 +274,8 @@ func _put_art_on(budget: int) -> void:
 func _place_names() -> void:
 	var screen := _seen()
 	lights.shine(views, screen, director.darkness())
+	if Engine.get_process_frames() % _turns() != 0:
+		return  # they go with their owners meanwhile
 	NamePlacer.place(views, hovered_guid, target_guid, screen, get_tree().get_nodes_in_group(FloatingText.GROUP),
 		_in_world(notices, screen), _in_world(usual_notices, screen))
 

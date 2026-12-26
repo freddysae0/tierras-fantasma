@@ -162,6 +162,25 @@ TF_TEST(creatures_ai_one_hit_on_an_animal_does_not_last_forever) {
     }
 }
 
+// The poison of a creature that is back home and asleep puts its victim on its
+// threat table again: it has to wake up and let go, however far the victim is.
+TF_TEST(creatures_ai_poison_left_behind_does_not_keep_anybody_in_combat) {
+    tf::test::TestWorld tw({"s03_stats", "s05_combat", "s08_creatures", "s21_movement"});
+    auto& combat = *tw.world().services().get<ICombat>();
+    tw.tick();
+    auto client = tw.connect();
+    Player& player = tw.spawn_player(client, {.name = "Aldara", .level = 10, .position = {0, 100, 100, Facing::south}});
+    tw.world().events().publish(PlayerEnteredWorld{player.guid(), false});
+    Creature& wolf = *tw.world().services().get<ICreatures>()->spawn(1, Position{0, 400, 400, Facing::south});
+    tw.advance(5000ms);  // nobody near: it sleeps
+    TF_CHECK(!combat.in_combat(player));
+    combat.deal_damage(wolf, player, 1, DamageSchool::nature, 60038, false, true);
+    TF_CHECK(combat.in_combat(player));
+    tw.advance(60s, 100ms);
+    TF_CHECK(combat.top_threat(wolf).empty());
+    TF_CHECK(!combat.in_combat(player));
+}
+
 // S31: an attack that misses only adds threat (05 publishes no DamageDealt),
 // and an idle creature reacts to it as if it had been hit.
 TF_TEST(creatures_ai_idle_creature_reacts_to_threat_without_damage) {

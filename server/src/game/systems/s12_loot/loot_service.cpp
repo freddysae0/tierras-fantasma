@@ -212,11 +212,15 @@ void LootService::sync_sparkles(CorpseLoot& loot) {
         if (lootable == loot.sparkling.contains(guid)) continue;
         if (lootable) loot.sparkling.insert(guid);
         else loot.sparkling.erase(guid);
-        ByteBuffer b;
-        b.write_u64(loot.corpse.raw);
-        b.write_u8(lootable ? 1 : 0);
-        world_.send_to(*player, {Opcode::SMSG_LOOT_AVAILABLE, std::move(b)});
+        send_available(*player, loot, lootable);
     }
+}
+
+void LootService::send_available(const Player& player, const CorpseLoot& loot, bool lootable) {
+    ByteBuffer b;
+    b.write_u64(loot.corpse.raw);
+    b.write_u8(lootable ? 1 : 0);
+    world_.send_to(player, {Opcode::SMSG_LOOT_AVAILABLE, std::move(b)});
 }
 
 void LootService::send_response(Player& player, ObjectGuid target, LootResult result, const CorpseLoot* loot) {

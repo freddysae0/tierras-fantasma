@@ -11,9 +11,11 @@
 
 #include <httplib.h>
 
+#include <atomic>
 #include <filesystem>
 #include <memory>
 #include <sstream>
+#include <thread>
 
 using namespace tf;
 using nlohmann::json;
@@ -28,8 +30,8 @@ struct Fixture {
     std::shared_ptr<std::int64_t> clock = std::make_shared<std::int64_t>(kStart);
     std::unique_ptr<auth::AuthService> service;
 
-    explicit Fixture(const std::function<void(auth::AuthSettings&)>& tweak = {}) {
-        auto db = db::Database::open(":memory:");
+    explicit Fixture(const std::function<void(auth::AuthSettings&)>& tweak = {}, const std::string& path = ":memory:") {
+        auto db = db::Database::open(path);
         auto result = db::apply_migrations(*db, std::filesystem::path(TF_SQL_DIR) / "auth");
         if (!result.ok()) throw std::runtime_error(result.error);
         db->exec("INSERT INTO realmlist (id, name, address, port, online) VALUES (1, 'Brumaria', '127.0.0.1', 7401, 1)");
@@ -303,6 +305,43 @@ TF_TEST(auth_realm_ticket_rate_limit_three_per_minute) {
     TF_CHECK_EQ(result_of(f.service->realm_ticket(token, {{"realm_id", 1}}).body), std::string("TICKET_RATE_LIMITED"));
     f.advance(60);
     TF_CHECK_EQ(result_of(f.service->realm_ticket(token, {{"realm_id", 1}}).body), std::string("TICKET_OK"));
+}
+
+// The worldserver writes in the same file (used tickets, characters of each realm).
+TF_TEST(auth_realm_ticket_is_given_while_another_process_writes) {
+    const auto dir = std::filesystem::temp_directory_path() / ("tf_auth_busy_" + crypto::to_hex(crypto::random_bytes(8)));
+    std::filesystem::create_directories(dir);
+    {
+        const std::string path = (dir / "auth.db").string();
+        Fixture f({}, path);
+        f.register_account("aldara");
+        const auto token = f.token("aldara");
+        std::atomic<bool> stop = false;
+        std::thread writer([&] {
+            auto other = db::Database::open(path);
+            while (!stop) {
+                try {
+                    other->exec("UPDATE realmlist SET port = port + 1");
+                } catch (const db::DbError&) {  // its own wait is not what is tested
+                }
+            }
+        });
+        int given = 0, errors = 0;
+        for (int i = 0; i < 400; ++i) {
+            f.advance(60);
+            try {
+                given += result_of(f.service->realm_ticket(token, {{"realm_id", 1}}).body) == "TICKET_OK";
+            } catch (const std::exception&) {
+                ++errors;
+            }
+        }
+        stop = true;
+        writer.join();
+        TF_CHECK_EQ(errors, 0);
+        TF_CHECK_EQ(given, 400);
+    }
+    std::error_code ignored;
+    std::filesystem::remove_all(dir, ignored);
 }
 
 // ------------------------------------------------------ password change ---

@@ -6,7 +6,8 @@ extends RefCounted
 ## receives each message; the client only shows.
 ##
 ## Commands (WoW-style): /s say, /y yell, /e emote, /w Name whisper,
-## /r reply to the last whisper, /1 general channel, /f faction channel.
+## /r reply to the last whisper, /1 general channel, /2 trade, /4 looking for
+## group, /f faction channel, /p party, /g guild.
 ## Without a command, the last type used ("sticky", like WoW).
 
 signal line_added(line: Dictionary)
@@ -73,6 +74,14 @@ func parse(input: String) -> Dictionary:
 				message = {"chat_type": Opcodes.ChatMsgType.CHAT_MSG_EMOTE, "target_name": "", "channel_id": 0}
 			"/1", "/general":
 				message = {"chat_type": Opcodes.ChatMsgType.CHAT_MSG_CHANNEL, "target_name": "", "channel_id": CHANNEL_GENERAL}
+			"/2", "/comercio":
+				message = {"chat_type": Opcodes.ChatMsgType.CHAT_MSG_CHANNEL, "target_name": "", "channel_id": CHANNEL_TRADE}
+			"/4", "/buscar":
+				message = {"chat_type": Opcodes.ChatMsgType.CHAT_MSG_CHANNEL, "target_name": "", "channel_id": CHANNEL_LFG}
+			"/p", "/grupo":
+				message = {"chat_type": Opcodes.ChatMsgType.CHAT_MSG_PARTY, "target_name": "", "channel_id": 0}
+			"/g", "/hermandad":
+				message = {"chat_type": Opcodes.ChatMsgType.CHAT_MSG_GUILD, "target_name": "", "channel_id": 0}
 			"/f", "/faccion", "/facción":
 				message = {"chat_type": Opcodes.ChatMsgType.CHAT_MSG_FACTION, "target_name": "", "channel_id": 0}
 			"/w", "/susurrar":

@@ -31,9 +31,10 @@ var play_directory := ""
 var play_account := ""
 var play_character := {}
 ## "full", "zone" to only look around the starting zone, or, to play with the
-## other clients, "group" (dev/group_player.gd) or "loot" (dev/loot_player.gd).
+## other clients, "group" (dev/group_player.gd), "loot" (dev/loot_player.gd) or
+## "social", the guild and the rest of the social life (dev/social_player.gd).
 var play_mode := "full"
-## With --play-mode=group or loot: who we are (A, B or C) and the folder where the
+## With group, loot or social: who we are (A, B or C) and the folder where the
 ## clients wait for each other.
 var play_role := ""
 var play_sync := ""
@@ -73,7 +74,7 @@ static func from_os() -> LaunchArgs:
 
 
 func plays_with_others() -> bool:
-	return play_mode in ["group", "loot"]
+	return play_mode in ["group", "loot", "social"]
 
 
 func _parse_one(arg: String) -> void:
@@ -111,10 +112,10 @@ func _parse_one(arg: String) -> void:
 		"--play-character":
 			play_character = _character(name, value)
 		"--play-mode":
-			if value in ["full", "zone", "group", "loot"]:
+			if value in ["full", "zone", "group", "loot", "social"]:
 				play_mode = value
 			else:
-				errors.append("--play-mode needs full, zone, group or loot")
+				errors.append("--play-mode needs full, zone, group, loot or social")
 		"--play-role":
 			if value in ["A", "B", "C"]:
 				play_role = value

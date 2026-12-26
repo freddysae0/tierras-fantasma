@@ -126,6 +126,8 @@ func _on_friend_status(f: Dictionary) -> void:
 
 ## What went well shows in the lists; only the invitation needs saying.
 func _on_result(f: Dictionary) -> void:
+	if GuildController.is_guild_command(f["command"]):
+		return  # GuildController tells it
 	var key: String = Opcodes.SocialResult.find_key(f["result"])
 	if f["result"] != Opcodes.SocialResult.SOCIAL_OK:
 		message.emit(TranslationServer.translate(key).format({"name": f["name"]}), "error")

@@ -9,6 +9,10 @@
 
 - `turno.ps1`: ejecuta una orden pesada (compilar, tests, Godot) por turnos y con prioridad baja, para que varios agentes en paralelo no agoten la memoria.
 
-- `jugar.ps1`: el juego se juega solo y deja capturas e informe ([`bucle-de-calidad.md`](../docs/proceso/bucle-de-calidad.md)). Con `-Multijugador` usa `multijugador.py`, que abre tres clientes a la vez; con `-Botin`, se reparten el botín (`partida_botin.py`). Tests: `py -m unittest discover -s tools/tests`.
+- `carga.ps1`: cuántos jugadores aguanta el worldserver, con bots sin gráficos ([`prueba-de-carga.md`](../docs/arquitectura/prueba-de-carga.md)). Tests: `py -m unittest discover -s tools/tests`.
+
+- `jugar.ps1`: el juego se juega solo y deja capturas e informe ([`bucle-de-calidad.md`](../docs/proceso/bucle-de-calidad.md)). Con `-Multijugador` usa `multijugador.py`, que abre tres clientes a la vez; con `-Botin`, los tres se reparten el botín (`partida_botin.py`); con `-Social`, dos prueban la hermandad, la fama, la privacidad y los canales. Tests: `py -m unittest discover -s tools/tests`.
+
+- `tf_playthrough` (en `server/tools/playthrough/`): un personaje juega solo del 1 al 60 contra el servidor de verdad, sin cliente. Ver [`server/README.md`](../server/README.md).
 
 Aquí irán también la importación de tiles a Godot y utilidades de desarrollo.
