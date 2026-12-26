@@ -728,7 +728,7 @@ def quest_gaps(c):
             for side in SIDES:
                 if z["side"] not in (side, "DISPUTED"):
                     continue
-                many = sum(q["id"] // 100 in (first + i, 400 + i) and q["faction_side"].upper() in (side, "ANY") for q in c.quests)
+                many = sum(q["id"] // 100 in (first + i, 400 + i) and q.get("faction_side", "none").upper() in (side, "NONE", "BOTH", "ANY") for q in c.quests)
                 wanted = 20 if z["side"] == "DISPUTED" else least
                 if many < wanted:
                     out.append(f"zona {i} ({z['name']}), {side}: {many} misiones de {wanted}")

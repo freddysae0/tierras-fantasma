@@ -191,6 +191,12 @@ class CheckTests(unittest.TestCase):
         full = [{**QUEST, "id": 22001 + i, "quest_level": 15, "reward_xp": 4000} for i in range(2)]
         self.assertFalse(any("11-20" in g for g in check.quest_gaps(content(xp_to_next=xp, quests=full))))
 
+    def test_a_zone_needs_enough_quests_of_each_side(self):
+        few = [{**QUEST, "id": 22001 + i, "faction_side": "seal"} for i in range(39)]
+        self.assertFinds(check.quest_gaps(content(quests=few)), "SEAL: 39 misiones de 40")
+        enough = few + [{**QUEST, "id": 22099, "faction_side": "any"}]
+        self.assertFalse(any("zona 20" in g for g in check.quest_gaps(content(quests=enough))))
+
     def test_files_of_a_folder_are_joined(self):
         with tempfile.TemporaryDirectory() as folder:
             base = Path(folder) / "s09_items"

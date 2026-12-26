@@ -37,7 +37,7 @@ class SpawnsTest(unittest.TestCase):
 
     def test_the_creatures_of_a_region_leave_the_starts_alone(self):
         clearance = {r["anchor"]["zone"]: r.get("start_clearance") for r in self.rules() if "zone" in r["anchor"]}
-        self.assertEqual(clearance, {20: 175, 11: 115})  # by the capitals live the creatures of the last ring
+        self.assertEqual(clearance, {1: 175, 20: 175, 11: 115})  # the rest of its province too; by the capitals live the creatures of the last ring
 
     def test_only_the_lairs_have_packs(self):  # alone in the open, two at once kill whoever is of their level
         packs = [r["anchor"] for r in self.rules() if r.get("pack_max", 1) > 1]
