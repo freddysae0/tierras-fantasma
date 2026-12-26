@@ -1,0 +1,20 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_32.json: no lo edites a mano.",
+  "items": [
+    {"entry": 13200, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.quest_item@bone"},
+    {"entry": 13201, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.quest_item@bone"},
+    {"entry": 13202, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.quest_item@sealed_letter"},
+    {"entry": 13203, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.bag@leather"},
+    {"entry": 13204, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.quest_item@sealed_letter"},
+    {"entry": 13205, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.scroll"},
+    {"entry": 13206, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.scroll"},
+    {"entry": 13207, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.herb@mandrake"},
+    {"entry": 13208, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.parchment@ink"},
+    {"entry": 13209, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.food@bread"},
+    {"entry": 13210, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.trophy"},
+    {"entry": 13211, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.tool@needle"},
+    {"entry": 13212, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.quest_item@sealed_letter"},
+    {"entry": 13213, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.bar@bronze"},
+    {"entry": 13214, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.dagger@silver"}
+  ]
+}

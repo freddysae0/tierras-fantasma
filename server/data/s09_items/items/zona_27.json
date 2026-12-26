@@ -1,0 +1,21 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_27.json: no lo edites a mano.",
+  "items": [
+    {"entry": 12700, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.food@cake"},
+    {"entry": 12701, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.parchment@ink"},
+    {"entry": 12702, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.field@bark_salve"},
+    {"entry": 12703, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.leather@fur"},
+    {"entry": 12704, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.scroll"},
+    {"entry": 12705, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.herb@mist_moss"},
+    {"entry": 12706, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.tool@smith_hammer"},
+    {"entry": 12707, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.stone@cut"},
+    {"entry": 12708, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.quest_item@tooth"},
+    {"entry": 12709, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.gear@springs"},
+    {"entry": 12710, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.quest_item@bone"},
+    {"entry": 12711, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.junk@bone"},
+    {"entry": 12712, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.thread"},
+    {"entry": 12713, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.herb@mushroom"},
+    {"entry": 12714, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.map"},
+    {"entry": 12715, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.gem_rough"}
+  ]
+}

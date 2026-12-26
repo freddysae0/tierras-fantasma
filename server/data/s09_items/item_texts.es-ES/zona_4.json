@@ -1,0 +1,12 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_4.json: no lo edites a mano.",
+  "items": {
+    "10400": {"name": "Llave con dientes de más", "description": "Los de la izquierda son de rata."},
+    "10401": {"name": "Zapato izquierdo de Nicanor", "description": "Humea. Han pasado dos años."},
+    "10402": {"name": "Termómetro robado", "description": "Marca «cangrejo»."},
+    "10403": {"name": "Etiqueta de peligro", "description": "«No agitar». Está muy arrugada."},
+    "10404": {"name": "Corazón de cuerda", "description": "Todavía le quedan once vueltas."},
+    "10405": {"name": "Suspiro condensado", "description": "Pesa poco, pero desanima."},
+    "10406": {"name": "Mendrugo desmolido", "description": "Ayer era pan. Hoy es trigo con recuerdos."}
+  }
+}

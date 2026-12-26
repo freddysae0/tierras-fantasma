@@ -1,0 +1,19 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_21.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 12100, "anchor": {"place": "town_21", "mark": "quest_4"}},
+    {"entry": 12101, "anchor": {"place": "port_feria", "mark": "quest_1"}},
+    {"entry": 12102, "anchor": {"place": "port_feria", "mark": "quest_2"}},
+    {"entry": 12103, "anchor": {"place": "port_feria", "mark": "quest_3"}},
+    {"entry": 12104, "anchor": {"place": "outpost_21", "mark": "quest_1"}},
+    {"entry": 12105, "anchor": {"place": "outpost_21", "mark": "quest_2"}},
+    {"entry": 12106, "anchor": {"place": "outpost_21", "mark": "quest_3"}},
+    {"entry": 12107, "anchor": {"place": "poi_21_mercadillo", "mark": "quest_1"}},
+    {"entry": 12108, "anchor": {"place": "poi_21_fuerte_madera", "mark": "quest_1"}},
+    {"entry": 12109, "anchor": {"place": "poi_21_huerta_salada", "mark": "quest_1"}},
+    {"entry": 12160, "anchor": {"place": "poi_21_piedras_cuatro", "mark": "spawn_1"}},
+    {"entry": 12161, "anchor": {"place": "poi_21_fuerte_madera", "mark": "spawn_2"}},
+    {"entry": 12162, "anchor": {"place": "poi_21_mercadillo", "mark": "spawn_3"}},
+    {"entry": 12163, "anchor": {"place": "poi_21_huerta_salada", "mark": "spawn_2"}}
+  ]
+}

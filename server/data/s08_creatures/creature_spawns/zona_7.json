@@ -1,0 +1,11 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_7.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 10700, "anchor": {"place": "poi_7_muelle_hundido", "mark": "quest_1"}},
+    {"entry": 10701, "anchor": {"place": "poi_7_alijo", "mark": "quest_1"}},
+    {"entry": 10702, "anchor": {"place": "poi_7_lonja", "mark": "quest_1"}},
+    {"entry": 10703, "anchor": {"place": "poi_7_garita_aduana", "mark": "quest_1"}},
+    {"entry": 10760, "anchor": {"place": "poi_7_muelle_hundido", "mark": "spawn_1"}},
+    {"entry": 10761, "anchor": {"place": "poi_7_lonja", "mark": "spawn_4"}}
+  ]
+}

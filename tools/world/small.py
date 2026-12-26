@@ -167,12 +167,13 @@ def camp():
     p.polygon("dirt", walls), p.wall("wall_wood", walls, 1.5)
     p.gate("dirt", 17, 30, 22, 34, (19, 31)), p.gate("dirt", 17, 1, 22, 5, (19, 3))
     p.build("keep_{side}", 19, 13, "quest_1"), p.build("tent_{side}", 9, 12, "vendor_1"), p.build("tent_{side}", 30, 12, "quest_2")
-    p.build("tent_{side}", 9, 20), p.build("tent_{side}", 30, 20), p.build("tent_{side}", 9, 27), p.build("tent_{side}", 30, 27, "quest_3")
+    p.build("tent_{side}", 9, 20, "inn"), p.build("tent_{side}", 30, 20), p.build("tent_{side}", 9, 27), p.build("tent_{side}", 30, 27, "quest_3")
     p.object("watchtower", 12, 7), p.object("watchtower", 28, 7), p.object("weapon_rack", 14, 20), p.object("cart", 25, 26)
     p.object("campfire", 19.5, 20.5), p.object("shrine_{side}", 25, 19), p.object("training_dummy", 14.5, 24.5), p.object("training_dummy", 16.5, 25.5)
     p.object("banner_{side}", 16.5, 29.5), p.object("banner_{side}", 23.5, 29.5), p.object("banner_{side}", 15.5, 14.5), p.object("banner_{side}", 24.5, 14.5)
     p.object("crate_a", 12.5, 13.5), p.object("barrel", 6.5, 13.5), p.object("torch", 13.5, 28.5), p.object("torch", 26.5, 29.5)
-    for name, x, y in (("plaza", 19, 23), ("guard_1", 17, 28), ("guard_2", 22, 28)):
+    p.object("mailbox", 12.5, 21.5)
+    for name, x, y in (("plaza", 19, 23), ("guard_1", 17, 28), ("guard_2", 22, 28), ("flight", 24, 23)):
         p.mark(name, x, y)
     p.fill(["tent_{side}"], 5, {"dirt"}, side=0, behind=1)
     p.spread(["weapon_rack", "table", "stall_red", "cart"], 4, {"dirt"}, 2)
@@ -358,13 +359,14 @@ def port_south():
 
 TOWN = ["plaza", "inn", "mailbox", "flight", "vendor_1", "vendor_2", "guard_1", "guard_2", "quest_1", "quest_2", "quest_3", "quest_4"]
 HAMLET = ["plaza", "vendor_1", "guard_1", "guard_2", "quest_1", "quest_2", "quest_3"]
+CAMP = HAMLET + ["inn", "flight", "mailbox"]
 SITE = ["center", "quest_1", "spawn_1", "spawn_2", "spawn_3", "spawn_4"]
 PORT = ["plaza", "inn", "mailbox", "flight", "vendor_1", "vendor_2", "guard_1", "guard_2", "quest_1", "quest_2", "quest_3"] + [
     f"{k}_{i}" for k in ("captain", "pier") for i in (1, 2, 3)]
 PLANS = {
     "port_north": (port_north, PORT), "port_south": (port_south, PORT),
     "town_cross": (town_cross, TOWN), "town_street": (town_street, TOWN), "town_ring": (town_ring, TOWN),
-    "hamlet_well": (hamlet_well, HAMLET), "hamlet_yard": (hamlet_yard, HAMLET), "camp": (camp, HAMLET), "entrance": (entrance, ["entrance"]),
+    "hamlet_well": (hamlet_well, HAMLET), "hamlet_yard": (hamlet_yard, HAMLET), "camp": (camp, CAMP), "entrance": (entrance, ["entrance"]),
 }
 PLANS.update({f"site_{f.__name__}": (f, SITE) for f in
               (farm, shipwreck, mine, circle, spring, graves, campsite, tower, battlefield, dock, chapel, rift)})

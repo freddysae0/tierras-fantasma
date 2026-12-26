@@ -1,0 +1,12 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_5.json: no lo edites a mano.",
+  "items": [
+    {"entry": 10500, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.armor_leather@boots_apprentice"},
+    {"entry": 10501, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.quest_item@tooth"},
+    {"entry": 10502, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.armor_leather@boots_master"},
+    {"entry": 10503, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.parchment@ink"},
+    {"entry": 10504, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.stone@rough"},
+    {"entry": 10505, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.wood@log"},
+    {"entry": 10506, "item_class": 7, "item_subclass": 0, "quality": 1, "item_level": 1, "bonding": 4, "stack_size": 20, "buy_price": 0, "sell_price": 0, "icon_key": "icon.leather@thin"}
+  ]
+}

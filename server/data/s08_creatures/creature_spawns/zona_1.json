@@ -1,0 +1,11 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_1.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 10100, "anchor": {"place": "start_human", "mark": "quest_3"}},
+    {"entry": 10101, "anchor": {"place": "poi_1_primera_cruz", "mark": "quest_1"}},
+    {"entry": 10102, "anchor": {"place": "poi_1_era_vacia", "mark": "quest_1"}},
+    {"entry": 10103, "anchor": {"place": "poi_1_playa_primera", "mark": "quest_1"}},
+    {"entry": 10160, "anchor": {"place": "poi_1_era_vacia", "mark": "spawn_3"}},
+    {"entry": 10161, "anchor": {"place": "poi_1_playa_primera", "mark": "spawn_4"}}
+  ]
+}

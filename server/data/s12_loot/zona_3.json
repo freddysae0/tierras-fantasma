@@ -1,0 +1,11 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_3.json: no lo edites a mano.",
+  "tables": [
+    {"loot_id": 10360, "source": "CREATURE", "comment": "La del Revés", "entries": [{"item": 417, "chance": 30000, "min": 1, "max": 1}, {"reference": 10001, "chance": 25000, "max": 1}, {"reference": 10100, "chance": 4000, "max": 1}, {"reference": 10200, "chance": 1800, "max": 1}, {"item": 10302, "chance": 100000, "quest": 40305}]},
+    {"loot_id": 10361, "source": "CREATURE", "comment": "El Galán de los Setos", "entries": [{"item": 417, "chance": 30000, "min": 1, "max": 1}, {"reference": 10001, "chance": 25000, "max": 1}, {"reference": 10101, "chance": 4000, "max": 1}, {"reference": 10201, "chance": 1800, "max": 1}]}
+  ],
+  "additions": [
+    {"loot_id": 2400, "entries": [{"item": 10300, "chance": 60000, "quest": 40301}]},
+    {"loot_id": 2403, "entries": [{"item": 10303, "chance": 45000, "quest": 40307}, {"item": 10304, "chance": 45000, "quest": 40309}]}
+  ]
+}

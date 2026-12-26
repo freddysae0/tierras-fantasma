@@ -1,0 +1,16 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_24.json: no lo edites a mano.",
+  "tables": [
+    {"loot_id": 12460, "source": "CREATURE", "comment": "Raposo el Tasador", "entries": [{"item": 4840, "chance": 35000, "min": 1, "max": 2}, {"reference": 10121, "chance": 35000, "max": 1}, {"item": 4701, "chance": 6000, "min": 1, "max": 1}, {"item": 4721, "chance": 3000, "min": 1, "max": 1}, {"item": 4731, "chance": 3000, "min": 1, "max": 1}, {"reference": 10107, "chance": 20000, "max": 1}, {"reference": 10207, "chance": 30000, "max": 1}, {"reference": 10302, "chance": 6000, "max": 1}, {"item": 12402, "chance": 100000, "quest": 42405}]},
+    {"loot_id": 12461, "source": "CREATURE", "comment": "Nudo Corredizo", "entries": [{"item": 4830, "chance": 45000, "min": 1, "max": 2}, {"reference": 10121, "chance": 40000, "max": 1}, {"reference": 10107, "chance": 4000, "max": 1}, {"reference": 10207, "chance": 1800, "max": 1}]},
+    {"loot_id": 12462, "source": "CREATURE", "comment": "La Dama de Salmuera", "entries": [{"item": 417, "chance": 30000, "min": 1, "max": 1}, {"reference": 10121, "chance": 25000, "max": 1}, {"reference": 10107, "chance": 4000, "max": 1}, {"reference": 10207, "chance": 1800, "max": 1}, {"item": 12410, "chance": 100000, "quest": 42416}]},
+    {"loot_id": 12463, "source": "CREATURE", "comment": "La Carcoma", "entries": [{"item": 4840, "chance": 35000, "min": 1, "max": 2}, {"reference": 10121, "chance": 35000, "max": 1}, {"item": 4701, "chance": 6000, "min": 1, "max": 1}, {"item": 4721, "chance": 3000, "min": 1, "max": 1}, {"item": 4731, "chance": 3000, "min": 1, "max": 1}, {"reference": 10107, "chance": 20000, "max": 1}, {"reference": 10207, "chance": 30000, "max": 1}, {"reference": 10302, "chance": 6000, "max": 1}]}
+  ],
+  "additions": [
+    {"loot_id": 2041, "entries": [{"item": 12401, "chance": 50000, "quest": 42402}]},
+    {"loot_id": 2042, "entries": [{"item": 12400, "chance": 45000, "quest": 42404}, {"item": 12412, "chance": 45000, "quest": 42418}]},
+    {"loot_id": 2040, "entries": [{"item": 12403, "chance": 50000, "quest": 42406}]},
+    {"loot_id": 2043, "entries": [{"item": 12404, "chance": 50000, "quest": 42407}, {"item": 12409, "chance": 50000, "quest": 42415}]},
+    {"loot_id": 2044, "entries": [{"item": 12407, "chance": 50000, "quest": 42412}, {"item": 12401, "chance": 50000, "quest": 42421}]}
+  ]
+}

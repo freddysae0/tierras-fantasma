@@ -1,0 +1,12 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_1.json: no lo edites a mano.",
+  "items": {
+    "10100": {"name": "Paño de amasar", "description": "Huele a pan. Al zorro le olió igual."},
+    "10101": {"name": "Cinta de luto", "description": "Alguien le hizo un lazo con mucho cuidado."},
+    "10102": {"name": "Losa de horno", "description": "Plana, gruesa y con una esquina rota. Al fuego le da igual."},
+    "10103": {"name": "Vale de siega", "description": "«Se pagará en agosto». No dice de qué año."},
+    "10104": {"name": "Bolsa de jornales", "description": "Pesa lo que pesan cuarenta días al sol."},
+    "10105": {"name": "Farol de engaño", "description": "Desde el mar parece un puerto."},
+    "10106": {"name": "Tablilla con un nombre", "description": "El nombre está tallado por los dos lados, por si vuelca."}
+  }
+}

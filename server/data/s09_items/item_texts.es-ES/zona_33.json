@@ -1,0 +1,17 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_33.json: no lo edites a mano.",
+  "items": {
+    "13300": {"name": "Piedra templada", "description": "La sostienes y se te pasa el enfado."},
+    "13301": {"name": "Sebo de oso blanco", "description": "Blanco también. Lo único limpio de la comarca."},
+    "13302": {"name": "Bandera blanca, blanca", "description": "Recién lavada. Deslumbra."},
+    "13303": {"name": "Brasero con lazo", "description": "Calienta. Pide algo a cambio."},
+    "13304": {"name": "Jabón de ceniza", "description": "Hecho con lo que ensucia. Tiene su gracia."},
+    "13305": {"name": "Ascua gallinera", "description": "Del calor justo para sentarse encima."},
+    "13306": {"name": "Eslabón a medio cerrar", "description": "Le falta un golpe. Que no se lo den."},
+    "13307": {"name": "Estufa pequeña", "description": "En una pata se lee un número de cadena."},
+    "13308": {"name": "Rescoldo de baño", "description": "Burbujea si lo miras."},
+    "13309": {"name": "Látigo de Thule", "description": "Está muy usado. Por los dos lados."},
+    "13310": {"name": "Lista de Eskil", "description": "Ciento ochenta nombres. Ninguna excusa."},
+    "13311": {"name": "Mango de látigo sin látigo", "description": "La marca de la mano sigue ahí."}
+  }
+}

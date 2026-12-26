@@ -1,0 +1,30 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_43.json: no lo edites a mano.",
+  "items": {
+    "14300": {"name": "Taco de leña con sebo", "description": "Arde el doble. Por eso le gusta a la hoguera y también a los zorros."},
+    "14301": {"name": "Brasa en un cuerno", "description": "Si la soplas de vez en cuando, llega. Si se te olvida, llevas un cuerno."},
+    "14302": {"name": "Cola de zorro peinada", "description": "Peinarla no estaba en el encargo."},
+    "14303": {"name": "Factura por no traer nada", "description": "Doscientos toneles vacíos, a tanto el vacío."},
+    "14304": {"name": "Abrigo garantizado", "description": "La garantía cubre el abrigo. A ti, no del todo."},
+    "14305": {"name": "Chapa de collar", "description": "Por un lado, un número. Por el otro, «si lo encuentra, devuélvalo»."},
+    "14306": {"name": "Canto de votar", "description": "Blanco para el sí, negro para el no. Pican igual."},
+    "14307": {"name": "Cinta roja de hito", "description": "La llevan las varas que marcan el paso de los renos. Esta la llevaba un pico."},
+    "14308": {"name": "Tendón de sabueso", "description": "Tira de ti si lo sueltas. Sigue adiestrado."},
+    "14309": {"name": "Liquen enredado en el asta", "description": "Tiene polvo de siete sitios. Los siete son el mismo."},
+    "14310": {"name": "Odre de agua que humea", "description": "Templa las manos y ablanda a la gente terca."},
+    "14311": {"name": "Nudo helado", "description": "Sigue apretado. Quien lo hizo sabía hacer nudos."},
+    "14312": {"name": "Los diecinueve nudos", "description": "Una sola cuerda, otra vez. Le falta un extremo."},
+    "14313": {"name": "El cabo cortado", "description": "Un corte limpio. De cuchillo, con prisa y sin temblar."},
+    "14314": {"name": "Cencerro de la manada", "description": "Cada familia de renos suena distinto. Este suena a mareo."},
+    "14315": {"name": "Vara de hito arrancada", "description": "Tiene tierra en la punta. No es tierra de aquí al lado."},
+    "14316": {"name": "Lazo corredizo", "description": "Aprieta cuanto más tiras. Se nota que tiene experiencia."},
+    "14317": {"name": "Pelo de reno para pinceles", "description": "Del cogote, que es el que mejor pinta."},
+    "14318": {"name": "Saquito de sal de cebo", "description": "Un reno anda dos días por esto. Un goblin, tres."},
+    "14319": {"name": "Trozo de carta raspada", "description": "Hay notas en el margen. En medio, un sitio donde el pergamino está demasiado fino."},
+    "14320": {"name": "Viruta de pergamino", "description": "Fina como la piel de una cebolla. Tenía tinta."},
+    "14321": {"name": "Llave de la garita", "description": "Abre una puerta. Los amos tenían quien se la sujetara."},
+    "14322": {"name": "Margen recortado", "description": "Quien lo cortó tenía buen pulso y muy poca curiosidad."},
+    "14323": {"name": "La carta del paso", "description": "Alguien le ha quitado la raya del medio con mucho cuidado."},
+    "14324": {"name": "La carta, con la raya de Pulga", "description": "La raya va torcida. Los renos también."}
+  }
+}

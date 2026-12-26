@@ -1,0 +1,16 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_41.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 14100, "anchor": {"place": "outpost_41", "mark": "quest_1"}},
+    {"entry": 14101, "anchor": {"place": "outpost_41", "mark": "quest_2"}},
+    {"entry": 14102, "anchor": {"place": "outpost_41", "mark": "quest_3"}},
+    {"entry": 14103, "anchor": {"place": "poi_41_hoja_doblada", "mark": "quest_1"}},
+    {"entry": 14104, "anchor": {"place": "poi_41_oasis_tinta", "mark": "quest_1"}},
+    {"entry": 14105, "anchor": {"place": "poi_41_osamenta", "mark": "quest_1"}},
+    {"entry": 14106, "anchor": {"place": "town_41", "mark": "quest_4"}},
+    {"entry": 14160, "anchor": {"place": "poi_41_oasis_tinta", "mark": "spawn_2"}},
+    {"entry": 14161, "anchor": {"place": "poi_41_hoja_doblada", "mark": "spawn_1"}},
+    {"entry": 14162, "anchor": {"place": "poi_41_osamenta", "mark": "spawn_3"}},
+    {"entry": 14163, "anchor": {"place": "poi_41_osamenta", "mark": "spawn_1"}}
+  ]
+}

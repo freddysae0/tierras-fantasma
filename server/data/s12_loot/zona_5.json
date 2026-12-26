@@ -1,0 +1,13 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_5.json: no lo edites a mano.",
+  "tables": [
+    {"loot_id": 10560, "source": "CREATURE", "comment": "El Cabo de Vara", "entries": [{"item": 417, "chance": 15000, "min": 1, "max": 1}, {"item": 410, "chance": 18000, "min": 1, "max": 1}, {"reference": 10001, "chance": 40000, "max": 1}, {"reference": 10100, "chance": 4000, "max": 1}, {"reference": 10200, "chance": 1800, "max": 1}]},
+    {"loot_id": 10561, "source": "CREATURE", "comment": "Skeggi Marcapasos", "entries": [{"item": 409, "chance": 35000, "min": 1, "max": 2}, {"reference": 10001, "chance": 35000, "max": 1}, {"item": 300, "chance": 6000, "min": 1, "max": 1}, {"item": 304, "chance": 3000, "min": 1, "max": 1}, {"item": 305, "chance": 3000, "min": 1, "max": 1}, {"reference": 10101, "chance": 4000, "max": 1}, {"reference": 10201, "chance": 1800, "max": 1}]}
+  ],
+  "additions": [
+    {"loot_id": 2440, "entries": [{"item": 10500, "chance": 60000, "quest": 40501}]},
+    {"loot_id": 2441, "entries": [{"item": 10501, "chance": 50000, "quest": 40503}]},
+    {"loot_id": 2442, "entries": [{"item": 10503, "chance": 45000, "quest": 40508}]},
+    {"loot_id": 2443, "entries": [{"item": 10505, "chance": 45000, "quest": 40511}]}
+  ]
+}

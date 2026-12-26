@@ -1,0 +1,28 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_48.json: no lo edites a mano.",
+  "items": {
+    "14800": {"name": "Estaca de sendero", "description": "Lleva una cinta y tres picotazos."},
+    "14801": {"name": "Croquis contradictorio", "description": "El norte está en las cuatro esquinas."},
+    "14802": {"name": "Mapa de los seis croquis", "description": "Seis verdades cosidas con hilo."},
+    "14803": {"name": "Tijeras de plata", "description": "Cortan ramas, caminos y conversaciones."},
+    "14804": {"name": "Hoja sin comprobar", "description": "Tiene ríos por nervios. Uno se mueve."},
+    "14805": {"name": "Frasco de tinta viva", "description": "Se inclina hacia donde hay papel."},
+    "14806": {"name": "Lente del Pergamino", "description": "Para mirar de cerca lo que apunta lejos."},
+    "14807": {"name": "Aguja imantada", "description": "Tiembla cuando la nombras."},
+    "14808": {"name": "Sello de plata de la Estación", "description": "Recién fundido. Ya tiene un borde pálido."},
+    "14809": {"name": "Plata descolorida", "description": "No está oxidada. Está menos."},
+    "14810": {"name": "Saco de tierra de Buss", "description": "Huele a pino y a paciencia."},
+    "14811": {"name": "Semilla de mapa", "description": "Dentro cabe un valle, si hay sitio."},
+    "14812": {"name": "Pedido de tinta", "description": "«La de siempre, pero que no crezca»."},
+    "14813": {"name": "Agalla de araña", "description": "Parece fruta. No es fruta."},
+    "14814": {"name": "Recado de Sturla", "description": "Una sola línea. Tardó dos días."},
+    "14815": {"name": "Aceite de ensanchar", "description": "Se guarda con el tapón mirando hacia arriba. Muy hacia arriba."},
+    "14816": {"name": "Jirón con color", "description": "Rojo de feria. Todavía."},
+    "14817": {"name": "Aviso de Nemesio", "description": "La letra se va aclarando hacia el final."},
+    "14818": {"name": "Escama verde de víbora", "description": "Da el verde bueno, el que no se come el sol."},
+    "14819": {"name": "Carta escrita en una hoja", "description": "Seis renglones y un dibujo de un loro."},
+    "14820": {"name": "Tarro de tinta verde", "description": "Pone «Usar poca». Dos veces."},
+    "14821": {"name": "Lomo de víbora", "description": "Para quien no muerde si ha cenado."},
+    "14822": {"name": "Pliego de nombres", "description": "Doce bestias, con su nombre y lo que comen."}
+  }
+}

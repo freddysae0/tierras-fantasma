@@ -1,0 +1,11 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_8.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 10800, "anchor": {"place": "start_undead", "mark": "quest_3"}},
+    {"entry": 10801, "anchor": {"place": "poi_8_capilla", "mark": "quest_1"}},
+    {"entry": 10802, "anchor": {"place": "poi_8_charca_faroles", "mark": "quest_1"}},
+    {"entry": 10803, "anchor": {"place": "poi_8_rueda_carro", "mark": "quest_1"}},
+    {"entry": 10860, "anchor": {"place": "poi_8_charca_faroles", "mark": "spawn_2"}},
+    {"entry": 10861, "anchor": {"place": "poi_8_rueda_carro", "mark": "spawn_3"}}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_24.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 12400, "anchor": {"place": "outpost_24", "mark": "quest_1"}},
+    {"entry": 12401, "anchor": {"place": "outpost_24", "mark": "quest_2"}},
+    {"entry": 12402, "anchor": {"place": "outpost_24", "mark": "quest_3"}},
+    {"entry": 12403, "anchor": {"place": "hamlet_24", "mark": "quest_3"}},
+    {"entry": 12404, "anchor": {"place": "poi_24_cordeleria", "mark": "quest_1"}},
+    {"entry": 12405, "anchor": {"place": "poi_24_salinas", "mark": "quest_1"}},
+    {"entry": 12406, "anchor": {"place": "poi_24_quilla_varada", "mark": "quest_1"}},
+    {"entry": 12460, "anchor": {"place": "poi_24_buzos", "mark": "spawn_3"}},
+    {"entry": 12461, "anchor": {"place": "poi_24_cordeleria", "mark": "spawn_1"}},
+    {"entry": 12462, "anchor": {"place": "poi_24_salinas", "mark": "spawn_1"}},
+    {"entry": 12463, "anchor": {"place": "poi_24_quilla_varada", "mark": "spawn_1"}}
+  ]
+}

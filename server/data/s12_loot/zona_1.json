@@ -1,0 +1,13 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_1.json: no lo edites a mano.",
+  "tables": [
+    {"loot_id": 10160, "source": "CREATURE", "comment": "Tomasón el de la Criba", "entries": [{"item": 409, "chance": 35000, "min": 1, "max": 2}, {"reference": 10001, "chance": 35000, "max": 1}, {"item": 300, "chance": 6000, "min": 1, "max": 1}, {"item": 304, "chance": 3000, "min": 1, "max": 1}, {"item": 305, "chance": 3000, "min": 1, "max": 1}, {"reference": 10100, "chance": 4000, "max": 1}, {"reference": 10200, "chance": 1800, "max": 1}, {"item": 10104, "chance": 100000, "quest": 40108}]},
+    {"loot_id": 10161, "source": "CREATURE", "comment": "La Candelas", "entries": [{"item": 409, "chance": 35000, "min": 1, "max": 2}, {"reference": 10001, "chance": 35000, "max": 1}, {"item": 300, "chance": 6000, "min": 1, "max": 1}, {"item": 304, "chance": 3000, "min": 1, "max": 1}, {"item": 305, "chance": 3000, "min": 1, "max": 1}, {"reference": 10101, "chance": 4000, "max": 1}, {"reference": 10201, "chance": 1800, "max": 1}]}
+  ],
+  "additions": [
+    {"loot_id": 2360, "entries": [{"item": 10100, "chance": 60000, "quest": 40101}]},
+    {"loot_id": 2361, "entries": [{"item": 10101, "chance": 50000, "quest": 40104}]},
+    {"loot_id": 2362, "entries": [{"item": 10103, "chance": 45000, "quest": 40107}]},
+    {"loot_id": 2363, "entries": [{"item": 10105, "chance": 45000, "quest": 40110}]}
+  ]
+}

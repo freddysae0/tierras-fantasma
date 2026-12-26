@@ -1,0 +1,21 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_30.json: no lo edites a mano.",
+  "items": {
+    "13000": {"name": "Flecha de poste", "description": "Dice «Por aquí». Ha dejado de ser verdad."},
+    "13001": {"name": "Puñado de crin de humo", "description": "Blanda. Se sueña raro encima."},
+    "13002": {"name": "Saquito de anillos", "description": "Dieciocho. Ninguno es de Remigio."},
+    "13003": {"name": "Pañuelo de tregua", "description": "Fue blanco. Se nota la intención."},
+    "13004": {"name": "Escoplo de media luna", "description": "Tiene polvo de nombres en el filo."},
+    "13005": {"name": "Cartilla del Concilio", "description": "Lección primera: «El Sello me protege»."},
+    "13006": {"name": "Cartilla del Juramento", "description": "Lección primera: «Nadie manda en mí, salvo la lección primera»."},
+    "13007": {"name": "Redacciones para el capitán", "description": "Tema: «Mi soldado». Hay veintitrés y un dibujo de una cabra."},
+    "13008": {"name": "Redacciones para Grishka", "description": "Tema: «Si yo fuera libre». Una está en blanco, a propósito."},
+    "13009": {"name": "Carta de rescate", "description": "«Devuélvannos a Colás». Con sello, lacre y mala conciencia."},
+    "13010": {"name": "Carta de asilo", "description": "«Colás se queda». Escrita apretando mucho."},
+    "13011": {"name": "Orden de derribo", "description": "Un puente, tachado con una regla."},
+    "13012": {"name": "Orden de refuerzo", "description": "Un puente, dibujado con cariño y demasiadas flechas."},
+    "13013": {"name": "Clavo maestro", "description": "Largo como un antebrazo. Un puente entero cuelga de seis como este."},
+    "13014": {"name": "Frasco de vinagre de heridas", "description": "Escuece. Por eso los trasgos lo devuelven a mordiscos."},
+    "13015": {"name": "Estaca de medir", "description": "Lleva una muesca por cada noche que alguien la ha movido."}
+  }
+}

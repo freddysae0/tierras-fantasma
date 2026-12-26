@@ -1,0 +1,19 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_20.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 12000, "anchor": {"place": "outpost_20", "mark": "quest_1"}},
+    {"entry": 12001, "anchor": {"place": "outpost_20", "mark": "quest_2"}},
+    {"entry": 12002, "anchor": {"place": "outpost_20", "mark": "quest_3"}},
+    {"entry": 12003, "anchor": {"place": "port_lindes", "mark": "quest_1"}},
+    {"entry": 12004, "anchor": {"place": "port_lindes", "mark": "quest_2"}},
+    {"entry": 12005, "anchor": {"place": "port_lindes", "mark": "quest_3"}},
+    {"entry": 12006, "anchor": {"place": "poi_20_molino_dos", "mark": "quest_1"}},
+    {"entry": 12007, "anchor": {"place": "poi_20_ermita_lindes", "mark": "quest_1"}},
+    {"entry": 12008, "anchor": {"place": "poi_20_vado_pago", "mark": "quest_1"}},
+    {"entry": 12060, "anchor": {"place": "poi_20_mirador_nao", "mark": "spawn_1"}},
+    {"entry": 12061, "anchor": {"place": "poi_20_campo_banderas", "mark": "spawn_2"}},
+    {"entry": 12062, "anchor": {"place": "poi_20_molino_dos", "mark": "spawn_1"}},
+    {"entry": 12063, "anchor": {"place": "poi_20_vado_pago", "mark": "spawn_2"}},
+    {"entry": 12064, "anchor": {"place": "poi_20_ermita_lindes", "mark": "spawn_2"}}
+  ]
+}

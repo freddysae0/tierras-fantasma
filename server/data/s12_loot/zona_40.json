@@ -1,0 +1,17 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_40.json: no lo edites a mano.",
+  "tables": [
+    {"loot_id": 14060, "source": "CREATURE", "comment": "El Sudario Vacío", "entries": [{"item": 4860, "chance": 15000, "min": 1, "max": 1}, {"item": 4842, "chance": 18000, "min": 1, "max": 1}, {"reference": 10124, "chance": 40000, "max": 1}, {"reference": 10113, "chance": 4000, "max": 1}, {"reference": 10213, "chance": 1800, "max": 1}]},
+    {"loot_id": 14061, "source": "CREATURE", "comment": "La Vieja Pinza", "entries": [{"item": 4873, "chance": 35000, "min": 1, "max": 2}, {"reference": 10124, "chance": 40000, "max": 1}, {"reference": 10112, "chance": 4000, "max": 1}, {"reference": 10212, "chance": 1800, "max": 1}]},
+    {"loot_id": 14062, "source": "CREATURE", "comment": "La Abadesa de la Marea", "entries": [{"item": 4842, "chance": 35000, "min": 1, "max": 2}, {"reference": 10124, "chance": 35000, "max": 1}, {"item": 4704, "chance": 6000, "min": 1, "max": 1}, {"item": 4724, "chance": 3000, "min": 1, "max": 1}, {"item": 4734, "chance": 3000, "min": 1, "max": 1}, {"reference": 10113, "chance": 4000, "max": 1}, {"reference": 10213, "chance": 1800, "max": 1}]},
+    {"loot_id": 14063, "source": "CREATURE", "comment": "El Farero de Abajo", "entries": [{"item": 4860, "chance": 15000, "min": 1, "max": 1}, {"item": 4842, "chance": 18000, "min": 1, "max": 1}, {"reference": 10124, "chance": 40000, "max": 1}, {"reference": 10113, "chance": 20000, "max": 1}, {"reference": 10213, "chance": 30000, "max": 1}, {"reference": 10306, "chance": 6000, "max": 1}, {"item": 14013, "chance": 100000, "quest": 44015}]},
+    {"loot_id": 14064, "source": "CREATURE", "comment": "El Patrón en Salazón", "entries": [{"item": 4860, "chance": 15000, "min": 1, "max": 1}, {"item": 4842, "chance": 18000, "min": 1, "max": 1}, {"reference": 10124, "chance": 40000, "max": 1}, {"reference": 10113, "chance": 20000, "max": 1}, {"reference": 10213, "chance": 30000, "max": 1}, {"reference": 10306, "chance": 6000, "max": 1}]}
+  ],
+  "additions": [
+    {"loot_id": 2120, "entries": [{"item": 14000, "chance": 50000, "quest": 44002}, {"item": 14005, "chance": 50000, "quest": 44009}]},
+    {"loot_id": 2121, "entries": [{"item": 14002, "chance": 50000, "quest": 44005}, {"item": 14007, "chance": 50000, "quest": 44011}]},
+    {"loot_id": 2123, "entries": [{"item": 14012, "chance": 50000, "quest": 44014}, {"item": 14009, "chance": 50000, "quest": 44017}]},
+    {"loot_id": 2122, "entries": [{"item": 14010, "chance": 50000, "quest": 44018}]},
+    {"loot_id": 2124, "entries": [{"item": 14014, "chance": 50000, "quest": 44020}, {"item": 14015, "chance": 50000, "quest": 44021}]}
+  ]
+}

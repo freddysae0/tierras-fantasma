@@ -1,0 +1,20 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_25.json: no lo edites a mano.",
+  "items": {
+    "12500": {"name": "Frasco de silencio", "description": "Acércatelo al oído. Eso es."},
+    "12501": {"name": "Aviso de inspección", "description": "Con tres sellos y una amenaza muy educada."},
+    "12502": {"name": "Piel de lobo de caravana", "description": "Todavía busca de quién cobrar."},
+    "12503": {"name": "Medio recibo", "description": "La otra mitad la tiene el que te debe."},
+    "12504": {"name": "Última letra de A Medio Pago", "description": "Vencía ayer. O mañana. Depende de quién lea."},
+    "12505": {"name": "Paleta de puja", "description": "Tiene un número y mucha malicia."},
+    "12506": {"name": "Sueño ajeno en un frasco", "description": "Se oye un perro contento."},
+    "12507": {"name": "Colmillo de hierba seca", "description": "Fino como una aguja y con peor intención."},
+    "12508": {"name": "Pala de Yusta", "description": "Cambiada por un burro. El burro no está de acuerdo."},
+    "12509": {"name": "Contrato caducado", "description": "Las partes ya no están. El trato, sí."},
+    "12510": {"name": "El contrato más viejo de la Estepa", "description": "Una huella, un casco y dos palabras."},
+    "12511": {"name": "Mazo de sobres", "description": "Papel bueno, cola mala."},
+    "12512": {"name": "Carta chamuscada", "description": "Se lee «querida» y se lee «pronto»."},
+    "12513": {"name": "Carta con doce años de retraso", "description": "Para Zoraida. Urgente."},
+    "12514": {"name": "Respuesta de Zoraida", "description": "Pesa poco. Le ha costado mucho."}
+  }
+}

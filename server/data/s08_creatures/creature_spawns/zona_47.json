@@ -1,0 +1,27 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_47.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 14700, "anchor": {"place": "camp_47_seal", "mark": "quest_1"}},
+    {"entry": 14701, "anchor": {"place": "camp_47_seal", "mark": "quest_2"}},
+    {"entry": 14702, "anchor": {"place": "camp_47_seal", "mark": "quest_3"}},
+    {"entry": 14703, "anchor": {"place": "camp_47_veil", "mark": "quest_1"}},
+    {"entry": 14704, "anchor": {"place": "camp_47_veil", "mark": "quest_2"}},
+    {"entry": 14705, "anchor": {"place": "camp_47_veil", "mark": "quest_3"}},
+    {"entry": 14706, "anchor": {"place": "outpost_47", "mark": "quest_1"}},
+    {"entry": 14707, "anchor": {"place": "outpost_47", "mark": "quest_2"}},
+    {"entry": 14708, "anchor": {"place": "outpost_47", "mark": "quest_3"}},
+    {"entry": 14709, "anchor": {"place": "poi_47_ermita_conchas", "mark": "quest_1"}},
+    {"entry": 14710, "anchor": {"place": "poi_47_mojon_cien", "mark": "quest_1"}},
+    {"entry": 14711, "anchor": {"place": "poi_47_fuente_tres_canos", "mark": "quest_1"}},
+    {"entry": 14712, "anchor": {"place": "poi_47_reliquias", "mark": "center"}},
+    {"entry": 14713, "anchor": {"place": "poi_47_reliquias", "mark": "quest_1"}},
+    {"entry": 14760, "anchor": {"place": "poi_47_ermita_conchas", "mark": "spawn_4"}},
+    {"entry": 14761, "anchor": {"place": "poi_47_hospital_viejo", "mark": "spawn_3"}},
+    {"entry": 14762, "anchor": {"place": "poi_47_mojon_cien", "mark": "spawn_4"}},
+    {"entry": 14763, "anchor": {"place": "poi_47_penitentes", "mark": "spawn_2"}},
+    {"entry": 14764, "anchor": {"place": "poi_47_fuente_tres_canos", "mark": "spawn_2"}},
+    {"entry": 14765, "anchor": {"place": "poi_47_castillo_ladron", "mark": "spawn_4"}},
+    {"entry": 14766, "anchor": {"place": "poi_47_castillo_ladron", "mark": "spawn_2"}},
+    {"entry": 14767, "anchor": {"place": "poi_47_reliquias", "mark": "spawn_3"}}
+  ]
+}

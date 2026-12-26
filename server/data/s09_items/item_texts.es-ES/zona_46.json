@@ -1,0 +1,32 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_46.json: no lo edites a mano.",
+  "items": {
+    "14600": {"name": "Oferta de protección", "description": "Tres páginas. La palabra «gracias» no aparece."},
+    "14601": {"name": "Cabo mordido", "description": "El corte es de pinza. O de alguien muy raro."},
+    "14602": {"name": "Orden de prórroga", "description": "Diez días más. Van tres como esta."},
+    "14603": {"name": "Cuño de plata robado", "description": "Frío incluso al sol."},
+    "14604": {"name": "Vale de rescate", "description": "Vale por media bodega."},
+    "14605": {"name": "Sello de plata mojado", "description": "El agua a su alrededor está quieta."},
+    "14606": {"name": "Muestra envuelta en lona", "description": "No la desenvuelvas en una barca."},
+    "14607": {"name": "Indulto con un hueco", "description": "Falta el nombre. Y la fecha. Y las ganas."},
+    "14608": {"name": "Hoja del sumario", "description": "Pone «visto». No pone quién lo vio."},
+    "14609": {"name": "Mecha de lona nueva", "description": "Cortesía del Concilio. Con recibo."},
+    "14610": {"name": "Lágrima de aceite de fanal", "description": "Arde sin que se lo pidas."},
+    "14611": {"name": "Cédula roída", "description": "Queda un nombre y medio."},
+    "14612": {"name": "Petición de alta", "description": "La firman doce huellas de pulgar."},
+    "14613": {"name": "Aviso para los Barracones", "description": "Escrito en un papel de envolver queso."},
+    "14614": {"name": "Corcho con nombre", "description": "Alguien lo ató a la red para que lo leyeran."},
+    "14615": {"name": "Saco de sal fina", "description": "Blanca, seca y más cara que tú."},
+    "14616": {"name": "Etiqueta de lote", "description": "«Varón, sano, sabe nudos. Sin reclamar»."},
+    "14617": {"name": "Pan con lima", "description": "Crujiente por fuera. Más crujiente por dentro."},
+    "14618": {"name": "Paño negro de vela", "description": "Tapa una luz sin apagarla."},
+    "14619": {"name": "Pata de cangrejo de amarre", "description": "Sigue apretando."},
+    "14620": {"name": "Lista de La Paciencia", "description": "Cuarenta y seis nombres con buena letra."},
+    "14621": {"name": "Certificado de Evaristo", "description": "«El paciente sigue igual». Es verdad."},
+    "14622": {"name": "Alta sellada", "description": "Válida para vivos, muertos y dudosos."},
+    "14623": {"name": "Tablilla del camposanto", "description": "Un nombre a punta de cuchillo, con cuidado."},
+    "14624": {"name": "Tubo de plomo lacrado", "description": "Dentro hay papel. No se oye agua."},
+    "14625": {"name": "Carta náutica raspada", "description": "Hay costa, costa, costa y un roto."},
+    "14626": {"name": "Libro de tasas", "description": "De la pimienta a las personas, por orden alfabético."}
+  }
+}

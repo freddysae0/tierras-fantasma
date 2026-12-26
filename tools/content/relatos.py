@@ -56,6 +56,8 @@ class World:
         own = lambda f: not f.stem.startswith("zona_")
         rows = lambda folder, key: [r for f in sorted((DATA / folder).glob("*.json")) if own(f) for r in load(f).get(key, [])]
         self.creatures = {t["entry"]: t for t in rows("s08_creatures/creature_templates", "templates")}
+        loose = load(DATA / "s08_creatures/creature_templates.json")     # the first ones
+        self.creatures |= {t["entry"]: t for rows in loose.values() if isinstance(rows, list) for t in rows}
         self.fixed = rows("s08_creatures/creature_spawns", "fixed")
         self.spawns = [s for s in load(DATA / "s08_creatures/zone_spawns.json")["spawns"]]
         self.loot = {t["loot_id"]: t for t in rows("s12_loot", "tables")}
@@ -312,6 +314,7 @@ class Story:
         own = next((n for n in self.d.get("npcs", []) if self.people[n["key"]] == entry), None)
         if own:
             its = own.get("side") or RACE_SIDE(own["race"])
+            its = "any" if its == "none" else its
         else:
             t = self.w.creatures.get(entry, {})
             if "QUEST_GIVER" not in t.get("npc_flags", []):

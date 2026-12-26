@@ -1,0 +1,25 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_42.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 14200, "anchor": {"place": "town_42", "mark": "quest_1"}},
+    {"entry": 14201, "anchor": {"place": "town_42", "mark": "quest_2"}},
+    {"entry": 14202, "anchor": {"place": "town_42", "mark": "quest_3"}},
+    {"entry": 14203, "anchor": {"place": "town_42", "mark": "quest_4"}},
+    {"entry": 14204, "anchor": {"place": "port_frislanda", "mark": "quest_1"}},
+    {"entry": 14205, "anchor": {"place": "port_frislanda", "mark": "quest_2"}},
+    {"entry": 14206, "anchor": {"place": "poi_42_menhir_torcido", "mark": "quest_1"}},
+    {"entry": 14207, "anchor": {"place": "outpost_42", "mark": "quest_1"}},
+    {"entry": 14208, "anchor": {"place": "outpost_42", "mark": "quest_3"}},
+    {"entry": 14209, "anchor": {"place": "poi_42_queseria", "mark": "quest_1"}},
+    {"entry": 14210, "anchor": {"place": "hamlet_42", "mark": "quest_1"}},
+    {"entry": 14211, "anchor": {"place": "hamlet_42", "mark": "quest_2"}},
+    {"entry": 14212, "anchor": {"place": "hamlet_42", "mark": "quest_3"}},
+    {"entry": 14213, "anchor": {"place": "poi_42_abrevadero", "mark": "quest_1"}},
+    {"entry": 14260, "anchor": {"place": "poi_42_redil_piedra", "mark": "spawn_2"}},
+    {"entry": 14261, "anchor": {"place": "poi_42_rebano_blanco", "mark": "spawn_2"}},
+    {"entry": 14262, "anchor": {"place": "poi_42_mina_carbon", "mark": "spawn_2"}},
+    {"entry": 14263, "anchor": {"place": "poi_42_mina_carbon", "mark": "spawn_4"}},
+    {"entry": 14264, "anchor": {"place": "poi_42_abrevadero", "mark": "spawn_2"}},
+    {"entry": 14265, "anchor": {"place": "poi_42_torre_pastor", "mark": "spawn_2"}}
+  ]
+}

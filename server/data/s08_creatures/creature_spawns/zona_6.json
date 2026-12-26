@@ -1,0 +1,11 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_6.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 10600, "anchor": {"place": "start_troll", "mark": "quest_5"}},
+    {"entry": 10601, "anchor": {"place": "poi_6_claro_cuervos", "mark": "quest_1"}},
+    {"entry": 10602, "anchor": {"place": "poi_6_nido_tormenta", "mark": "quest_1"}},
+    {"entry": 10603, "anchor": {"place": "poi_6_arroyo_salmon", "mark": "quest_1"}},
+    {"entry": 10660, "anchor": {"place": "poi_6_claro_cuervos", "mark": "spawn_3"}},
+    {"entry": 10661, "anchor": {"place": "poi_6_arroyo_salmon", "mark": "spawn_2"}}
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_31.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 13100, "anchor": {"place": "town_31", "mark": "quest_4"}},
+    {"entry": 13101, "anchor": {"place": "outpost_31", "mark": "quest_1"}},
+    {"entry": 13102, "anchor": {"place": "outpost_31", "mark": "quest_2"}},
+    {"entry": 13103, "anchor": {"place": "outpost_31", "mark": "quest_3"}},
+    {"entry": 13104, "anchor": {"place": "hamlet_31", "mark": "quest_3"}},
+    {"entry": 13105, "anchor": {"place": "poi_31_sexta_puerta", "mark": "quest_1"}},
+    {"entry": 13106, "anchor": {"place": "poi_31_molino_diezmo", "mark": "quest_1"}},
+    {"entry": 13107, "anchor": {"place": "poi_31_pila_seca", "mark": "quest_1"}},
+    {"entry": 13160, "anchor": {"place": "poi_31_arca_tributo", "mark": "spawn_3"}},
+    {"entry": 13161, "anchor": {"place": "poi_31_sexta_puerta", "mark": "spawn_1"}},
+    {"entry": 13162, "anchor": {"place": "poi_31_molino_diezmo", "mark": "spawn_2"}},
+    {"entry": 13163, "anchor": {"place": "poi_31_pila_seca", "mark": "spawn_3"}}
+  ]
+}

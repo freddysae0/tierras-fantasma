@@ -1,0 +1,15 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_23.json: no lo edites a mano.",
+  "tables": [
+    {"loot_id": 12360, "source": "CREATURE", "comment": "El Contador de Latigazos", "entries": [{"item": 417, "chance": 15000, "min": 1, "max": 1}, {"item": 4840, "chance": 18000, "min": 1, "max": 1}, {"reference": 10120, "chance": 40000, "max": 1}, {"reference": 10104, "chance": 4000, "max": 1}, {"reference": 10204, "chance": 1800, "max": 1}]},
+    {"loot_id": 12361, "source": "CREATURE", "comment": "La Rata Almirante", "entries": [{"item": 4830, "chance": 45000, "min": 1, "max": 2}, {"reference": 10121, "chance": 40000, "max": 1}, {"reference": 10105, "chance": 4000, "max": 1}, {"reference": 10205, "chance": 1800, "max": 1}]},
+    {"loot_id": 12362, "source": "CREATURE", "comment": "Lino Pagamuertos", "entries": [{"item": 4840, "chance": 35000, "min": 1, "max": 2}, {"reference": 10120, "chance": 35000, "max": 1}, {"item": 4700, "chance": 6000, "min": 1, "max": 1}, {"item": 4720, "chance": 3000, "min": 1, "max": 1}, {"item": 4730, "chance": 3000, "min": 1, "max": 1}, {"reference": 10104, "chance": 4000, "max": 1}, {"reference": 10204, "chance": 1800, "max": 1}]},
+    {"loot_id": 12363, "source": "CREATURE", "comment": "La Candela", "entries": [{"item": 417, "chance": 30000, "min": 1, "max": 1}, {"reference": 10120, "chance": 25000, "max": 1}, {"reference": 10104, "chance": 4000, "max": 1}, {"reference": 10204, "chance": 1800, "max": 1}]}
+  ],
+  "additions": [
+    {"loot_id": 2160, "entries": [{"item": 12300, "chance": 55000, "quest": 42301}, {"item": 12306, "chance": 45000, "quest": 42310}]},
+    {"loot_id": 2161, "entries": [{"item": 12302, "chance": 50000, "quest": 42303}, {"item": 12304, "chance": 50000, "quest": 42308}]},
+    {"loot_id": 2163, "entries": [{"item": 12306, "chance": 45000, "quest": 42310}, {"item": 12310, "chance": 50000, "quest": 42317}]},
+    {"loot_id": 2164, "entries": [{"item": 12308, "chance": 55000, "quest": 42313}, {"item": 12310, "chance": 50000, "quest": 42317}]}
+  ]
+}

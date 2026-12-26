@@ -1,0 +1,18 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_23.json: no lo edites a mano.",
+  "items": {
+    "12300": {"name": "Muda de culebra", "description": "Larga, seca y entera. Se la quitó como quien se quita un calcetín."},
+    "12301": {"name": "Cesta que no gotea", "description": "Está jurado por la cestera."},
+    "12302": {"name": "Llave de grillete", "description": "Abre un tobillo."},
+    "12303": {"name": "Cazo de achicar", "description": "El mango tiene la forma de una mano."},
+    "12304": {"name": "Remo sin dueño", "description": "Pulido por el uso, que no fue por gusto."},
+    "12305": {"name": "Saquito de sal limpia", "description": "Con el nudo de Dunia."},
+    "12306": {"name": "Tablilla de morosos", "description": "La mitad está mojada. La otra mitad miente."},
+    "12307": {"name": "Oda a una muela", "description": "Catorce versos y un presupuesto."},
+    "12308": {"name": "Cabo roído", "description": "Aún aguanta, si no lo miras mucho."},
+    "12309": {"name": "Argolla de la campana", "description": "Tiene cinco siglos de tirones."},
+    "12310": {"name": "Tarja de raciones", "description": "Muescas de pan que no se repartió."},
+    "12311": {"name": "Tapón de cera", "description": "Encaja en un oído de roca. Más o menos."},
+    "12312": {"name": "Barrilito de brea", "description": "Pone «frágil». Debería poner otra cosa."}
+  }
+}

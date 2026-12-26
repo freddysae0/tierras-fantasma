@@ -1,0 +1,17 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_28.json: no lo edites a mano.",
+  "items": {
+    "12800": {"name": "Teja de la casa catorce", "description": "Roja por un lado. Por el otro, nada."},
+    "12801": {"name": "Saco de provisiones mordido", "description": "Pone «Tercera Guar». El resto lo tiene un perro."},
+    "12802": {"name": "Marmita de lentejas", "description": "Pesa, humea y lleva una etiqueta: «CENADO: NO»."},
+    "12803": {"name": "Muñeco de trapo a medias", "description": "Tiene un solo ojo. Se le nota contento."},
+    "12804": {"name": "Astilla de bronce callada", "description": "La golpeas y no pasa nada."},
+    "12805": {"name": "Cuerda de la campana muda", "description": "Desgastada por dos manos y un propósito."},
+    "12806": {"name": "Ladrillo de turba seca", "description": "Huele a lluvia muy vieja."},
+    "12807": {"name": "Broche de la turba", "description": "Alguien lo eligió con cuidado hace mil años."},
+    "12808": {"name": "Olla con brasas", "description": "No la destapes. No la sacudas. No la mires mucho."},
+    "12809": {"name": "Carta sin destinatario", "description": "«A quien viva en la casa verde»."},
+    "12810": {"name": "Tarro de pintura verde", "description": "Verde de puerta, no de árbol."},
+    "12811": {"name": "Yesquero de amotinado", "description": "Lo usan para lo contrario."}
+  }
+}

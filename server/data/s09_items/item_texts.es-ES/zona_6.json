@@ -1,0 +1,12 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_6.json: no lo edites a mano.",
+  "items": {
+    "10600": {"name": "Ovillo con dientes", "description": "Lana gris. Lleva una liebre de menos."},
+    "10601": {"name": "Cerda para cardar", "description": "Pincha por los dos lados."},
+    "10602": {"name": "Bufanda para un abuelo", "description": "Mide lo que una casa. Es el primer trozo."},
+    "10603": {"name": "Pluma marcada", "description": "Tiene tres muescas. Tres quiere decir «vuelve»."},
+    "10604": {"name": "Pluma tiznada", "description": "Huele a tormenta."},
+    "10605": {"name": "Mechón chamuscado", "description": "Oso, muy hecho."},
+    "10606": {"name": "Cubo con un salmón", "description": "Te mira con el ojo que tiene. Con el otro, también."}
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_6.json: no lo edites a mano.",
+  "tables": [
+    {"loot_id": 10660, "source": "CREATURE", "comment": "Rodolfo Hachafina", "entries": [{"item": 409, "chance": 35000, "min": 1, "max": 2}, {"reference": 10001, "chance": 35000, "max": 1}, {"item": 300, "chance": 6000, "min": 1, "max": 1}, {"item": 304, "chance": 3000, "min": 1, "max": 1}, {"item": 305, "chance": 3000, "min": 1, "max": 1}, {"reference": 10100, "chance": 4000, "max": 1}, {"reference": 10200, "chance": 1800, "max": 1}]},
+    {"loot_id": 10661, "source": "CREATURE", "comment": "Zampabancos", "entries": [{"item": 408, "chance": 45000, "min": 1, "max": 2}, {"item": 407, "chance": 20000, "min": 1, "max": 1}, {"reference": 10001, "chance": 40000, "max": 1}, {"reference": 10101, "chance": 4000, "max": 1}, {"reference": 10201, "chance": 1800, "max": 1}]}
+  ],
+  "additions": [
+    {"loot_id": 2460, "entries": [{"item": 10600, "chance": 60000, "quest": 40601}]},
+    {"loot_id": 2461, "entries": [{"item": 10601, "chance": 50000, "quest": 40602}]},
+    {"loot_id": 2462, "entries": [{"item": 10603, "chance": 45000, "quest": 40605}]},
+    {"loot_id": 2463, "entries": [{"item": 10605, "chance": 45000, "quest": 40608}]}
+  ]
+}

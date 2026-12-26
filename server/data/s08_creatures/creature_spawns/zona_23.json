@@ -1,0 +1,17 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_23.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 12300, "anchor": {"place": "town_23", "mark": "quest_4"}},
+    {"entry": 12301, "anchor": {"place": "poi_23_galera_amos", "mark": "quest_1"}},
+    {"entry": 12302, "anchor": {"place": "outpost_23", "mark": "quest_1"}},
+    {"entry": 12303, "anchor": {"place": "outpost_23", "mark": "quest_2"}},
+    {"entry": 12304, "anchor": {"place": "outpost_23", "mark": "quest_3"}},
+    {"entry": 12305, "anchor": {"place": "poi_23_cabrestante", "mark": "quest_1"}},
+    {"entry": 12306, "anchor": {"place": "poi_23_tumba_comitre", "mark": "quest_1"}},
+    {"entry": 12307, "anchor": {"place": "poi_23_manantial_negro", "mark": "quest_1"}},
+    {"entry": 12360, "anchor": {"place": "poi_23_galera_amos", "mark": "spawn_2"}},
+    {"entry": 12361, "anchor": {"place": "poi_23_cabrestante", "mark": "spawn_1"}},
+    {"entry": 12362, "anchor": {"place": "poi_23_tumba_comitre", "mark": "spawn_2"}},
+    {"entry": 12363, "anchor": {"place": "poi_23_manantial_negro", "mark": "spawn_3"}}
+  ]
+}

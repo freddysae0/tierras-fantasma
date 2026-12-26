@@ -1,0 +1,13 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_8.json: no lo edites a mano.",
+  "items": {
+    "10800": {"name": "Aguja de coser gente", "description": "De hueso, muy fina. Duele menos de lo que parece."},
+    "10801": {"name": "Cabo de vela bendito", "description": "Osorio los guarda en el bolsillo, con pelusa y todo."},
+    "10802": {"name": "Pegote de cera", "description": "Con marcas de dientes. Alguna, reciente."},
+    "10803": {"name": "Vela de todos", "description": "Está hecha de restos de muchas. Arde de varios colores."},
+    "10804": {"name": "Farol sin cristal", "description": "En la base hay un nombre rascado con un clavo."},
+    "10805": {"name": "Farol encendido", "description": "No calienta. Acompaña."},
+    "10806": {"name": "Hebilla de los del carro", "description": "Atada con un hilo a un número."},
+    "10807": {"name": "Lista del carro", "description": "Doscientas once líneas. En todas pone algo, aunque sea «pelirrojo»."}
+  }
+}

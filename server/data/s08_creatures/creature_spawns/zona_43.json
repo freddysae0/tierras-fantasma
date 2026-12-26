@@ -1,0 +1,26 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_43.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 14300, "anchor": {"place": "town_43", "mark": "quest_1"}},
+    {"entry": 14301, "anchor": {"place": "town_43", "mark": "quest_2"}},
+    {"entry": 14302, "anchor": {"place": "town_43", "mark": "quest_3"}},
+    {"entry": 14303, "anchor": {"place": "port_thule", "mark": "quest_1"}},
+    {"entry": 14304, "anchor": {"place": "port_thule", "mark": "quest_2"}},
+    {"entry": 14305, "anchor": {"place": "poi_43_cadena_mayor", "mark": "quest_1"}},
+    {"entry": 14306, "anchor": {"place": "poi_43_tienda_consejo", "mark": "quest_1"}},
+    {"entry": 14307, "anchor": {"place": "outpost_43", "mark": "quest_1"}},
+    {"entry": 14308, "anchor": {"place": "outpost_43", "mark": "quest_2"}},
+    {"entry": 14309, "anchor": {"place": "poi_43_fuente_vapor", "mark": "quest_1"}},
+    {"entry": 14310, "anchor": {"place": "hamlet_43", "mark": "quest_1"}},
+    {"entry": 14311, "anchor": {"place": "hamlet_43", "mark": "quest_2"}},
+    {"entry": 14312, "anchor": {"place": "hamlet_43", "mark": "quest_3"}},
+    {"entry": 14313, "anchor": {"place": "poi_43_piedra_renos", "mark": "quest_1"}},
+    {"entry": 14360, "anchor": {"place": "poi_43_cadena_mayor", "mark": "spawn_4"}},
+    {"entry": 14361, "anchor": {"place": "poi_43_tienda_consejo", "mark": "spawn_3"}},
+    {"entry": 14362, "anchor": {"place": "poi_43_mamut", "mark": "spawn_3"}},
+    {"entry": 14363, "anchor": {"place": "poi_43_fuente_vapor", "mark": "spawn_2"}},
+    {"entry": 14364, "anchor": {"place": "poi_43_puesto_trampero", "mark": "spawn_2"}},
+    {"entry": 14365, "anchor": {"place": "poi_43_garita_amos", "mark": "spawn_1"}},
+    {"entry": 14366, "anchor": {"place": "poi_43_garita_amos", "mark": "spawn_3"}}
+  ]
+}

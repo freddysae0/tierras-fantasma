@@ -1,0 +1,11 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_5.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 10500, "anchor": {"place": "start_orc", "mark": "quest_4"}},
+    {"entry": 10501, "anchor": {"place": "poi_5_fogata_libres", "mark": "quest_1"}},
+    {"entry": 10502, "anchor": {"place": "poi_5_cantera_amos", "mark": "quest_1"}},
+    {"entry": 10503, "anchor": {"place": "poi_5_tambor", "mark": "quest_1"}},
+    {"entry": 10560, "anchor": {"place": "poi_5_cantera_amos", "mark": "spawn_3"}},
+    {"entry": 10561, "anchor": {"place": "poi_5_tambor", "mark": "spawn_4"}}
+  ]
+}

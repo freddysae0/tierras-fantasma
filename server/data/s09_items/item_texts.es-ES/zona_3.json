@@ -1,0 +1,11 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_3.json: no lo edites a mano.",
+  "items": {
+    "10300": {"name": "Nota colgada de una rama", "description": "«Acuérdate». No dice de qué."},
+    "10301": {"name": "Cántaro prestado", "description": "«Devolver a Dervla». Fechado hace cuatro años."},
+    "10302": {"name": "Gota que no moja", "description": "Dentro se ve una cara, muy pequeña. Se aparta el pelo."},
+    "10303": {"name": "Cabo de columpio", "description": "Trenzado con crin. Alguien lo ha roído con mucha educación."},
+    "10304": {"name": "Eco en un frasco", "description": "Repite lo último que oyó. Lo último fue «ay»."},
+    "10305": {"name": "Canción copiada en corteza", "description": "Nueve compases. El décimo está en blanco."}
+  }
+}

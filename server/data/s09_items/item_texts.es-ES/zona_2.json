@@ -1,0 +1,14 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_2.json: no lo edites a mano.",
+  "items": {
+    "10200": {"name": "Carta mordisqueada", "description": "Empieza en «Querida» y termina en babas."},
+    "10201": {"name": "Carta para Otto", "description": "La única que a la cabra no le gustó."},
+    "10202": {"name": "Vela de turno", "description": "Dura exactamente lo que dura un turno. O eso dice el que las vende."},
+    "10203": {"name": "Espita de barril", "description": "Sin ella, el barril es un mueble."},
+    "10204": {"name": "Jarro de cerveza helada", "description": "Lleva escarcha por fuera. En un horno. Radim no quiere hablar de eso."},
+    "10205": {"name": "Cascabel de escarabajero", "description": "Suena en cualquier sitio menos en uno."},
+    "10206": {"name": "Campanilla de mano", "description": "Para llamar a cenar. O para saber dónde se acaba el ruido."},
+    "10207": {"name": "Pesa limada", "description": "Dice una libra. Miente por poco."},
+    "10208": {"name": "Pesa patrón", "description": "La única del valle que nunca ha mentido."}
+  }
+}

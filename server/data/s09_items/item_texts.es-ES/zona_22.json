@@ -1,0 +1,19 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_22.json: no lo edites a mano.",
+  "items": {
+    "12200": {"name": "Escoria con brillo", "description": "Lo que sobró de lo que sobraba."},
+    "12201": {"name": "Crisol rajado", "description": "Tiene marcas de lengua."},
+    "12202": {"name": "Camisa de los domingos", "description": "Fue blanca. Lo pone por dentro."},
+    "12203": {"name": "Lana de risco", "description": "Las cabras la dejan en las zarzas y en los dientes."},
+    "12204": {"name": "Carta con mala letra", "description": "«Querido padre: ya sé escribir “padre”.»"},
+    "12205": {"name": "Trozo de tiza", "description": "Bueno, de yeso. Bueno, de techo."},
+    "12206": {"name": "Hatillo de Ludmila", "description": "Dos camisas, un peine y un pan de marzo."},
+    "12207": {"name": "Jaula de mimbre vacía", "description": "Aquí vivía el que avisaba."},
+    "12208": {"name": "Candil abollado", "description": "Lleva una letra rascada en la base."},
+    "12209": {"name": "Vela que no prende", "description": "Bendecida con mucho cuidado."},
+    "12210": {"name": "Pedernal de coblynau", "description": "Lo golpean por gusto."},
+    "12211": {"name": "Frasco de pólvora tímida", "description": "Hace «puf». Ella esperaba más."},
+    "12212": {"name": "Herradura de la Señora", "description": "Gastada solo por delante. Frenaba mucho."},
+    "12213": {"name": "Alforja de la mula", "description": "Pesa, y dentro algo ha hecho ruido de papel."}
+  }
+}

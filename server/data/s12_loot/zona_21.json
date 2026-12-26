@@ -1,0 +1,15 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_21.json: no lo edites a mano.",
+  "tables": [
+    {"loot_id": 12160, "source": "CREATURE", "comment": "Doña Cereza", "entries": [{"item": 408, "chance": 45000, "min": 1, "max": 2}, {"reference": 10001, "chance": 40000, "max": 1}, {"reference": 10102, "chance": 4000, "max": 1}, {"reference": 10202, "chance": 1800, "max": 1}]},
+    {"loot_id": 12161, "source": "CREATURE", "comment": "Lope Medialmena", "entries": [{"item": 409, "chance": 35000, "min": 1, "max": 2}, {"reference": 10001, "chance": 35000, "max": 1}, {"item": 300, "chance": 6000, "min": 1, "max": 1}, {"item": 304, "chance": 3000, "min": 1, "max": 1}, {"item": 305, "chance": 3000, "min": 1, "max": 1}, {"reference": 10102, "chance": 4000, "max": 1}, {"reference": 10202, "chance": 1800, "max": 1}]},
+    {"loot_id": 12162, "source": "CREATURE", "comment": "El Cambista Cuatrocaras", "entries": [{"item": 409, "chance": 35000, "min": 1, "max": 2}, {"reference": 10001, "chance": 35000, "max": 1}, {"item": 300, "chance": 6000, "min": 1, "max": 1}, {"item": 304, "chance": 3000, "min": 1, "max": 1}, {"item": 305, "chance": 3000, "min": 1, "max": 1}, {"reference": 10102, "chance": 4000, "max": 1}, {"reference": 10202, "chance": 1800, "max": 1}, {"item": 12109, "chance": 100000, "quest": 42114}]},
+    {"loot_id": 12163, "source": "CREATURE", "comment": "La Salobre", "entries": [{"item": 417, "chance": 30000, "min": 1, "max": 1}, {"reference": 10120, "chance": 25000, "max": 1}, {"reference": 10103, "chance": 4000, "max": 1}, {"reference": 10203, "chance": 1800, "max": 1}]}
+  ],
+  "additions": [
+    {"loot_id": 2140, "entries": [{"item": 12100, "chance": 50000, "quest": 42102}]},
+    {"loot_id": 2142, "entries": [{"item": 12102, "chance": 30000, "quest": 42103}, {"item": 12111, "chance": 50000, "quest": 42116}, {"item": 12113, "chance": 55000, "quest": 42119}]},
+    {"loot_id": 2141, "entries": [{"item": 12103, "chance": 50000, "quest": 42106}, {"item": 12104, "chance": 50000, "quest": 42108}]},
+    {"loot_id": 2143, "entries": [{"item": 12108, "chance": 55000, "quest": 42113}, {"item": 12111, "chance": 50000, "quest": 42116}, {"item": 12115, "chance": 45000, "quest": 42123}]}
+  ]
+}

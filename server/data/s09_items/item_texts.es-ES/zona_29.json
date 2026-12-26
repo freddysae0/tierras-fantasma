@@ -1,0 +1,18 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_29.json: no lo edites a mano.",
+  "items": {
+    "12900": {"name": "Cuarto de hora envuelto", "description": "Quince minutos justos, atados con cuerda."},
+    "12901": {"name": "Recado de hace un mes", "description": "«Ven corriendo». Está bastante arrugado."},
+    "12902": {"name": "Sonajero de hojalata", "description": "Suena un poco antes de moverlo."},
+    "12903": {"name": "Pelo de zorro que ya pasó", "description": "Todavía está caliente de la carrera."},
+    "12904": {"name": "Minuto muerto", "description": "Se perdió esperando a alguien."},
+    "12905": {"name": "Bolsa de ratos cobrados", "description": "Sobremesas, siestas y un beso en un portal."},
+    "12906": {"name": "Lista de minutos por enterrar", "description": "Al final hay uno sin gastar."},
+    "12907": {"name": "Carbón de la caldera", "description": "Quema hoy lo que cargaron mañana."},
+    "12908": {"name": "Billete de ida", "description": "Ida a dónde, no lo pone."},
+    "12909": {"name": "Tornillo de andén", "description": "Sujeta algo que ya se ha ido."},
+    "12910": {"name": "Perno del péndulo", "description": "Tiembla hacia un lado y luego hacia el otro."},
+    "12911": {"name": "Pan de pasado mañana", "description": "Todavía no está hecho, pero está bueno."},
+    "12912": {"name": "Agenda de Gil", "description": "Lunes: levantarse. Martes: levantarse."}
+  }
+}

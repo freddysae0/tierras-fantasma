@@ -1,0 +1,16 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_29.json: no lo edites a mano.",
+  "tables": [
+    {"loot_id": 12960, "source": "CREATURE", "comment": "El Recaudador de Ratos", "entries": [{"item": 4813, "chance": 35000, "min": 1, "max": 2}, {"item": 4852, "chance": 5000, "min": 1, "max": 1}, {"reference": 10124, "chance": 40000, "max": 1}, {"reference": 10112, "chance": 20000, "max": 1}, {"reference": 10212, "chance": 30000, "max": 1}, {"reference": 10305, "chance": 6000, "max": 1}, {"item": 12905, "chance": 100000, "quest": 42911}]},
+    {"loot_id": 12961, "source": "CREATURE", "comment": "La de las Once", "entries": [{"item": 4813, "chance": 35000, "min": 1, "max": 2}, {"item": 4852, "chance": 5000, "min": 1, "max": 1}, {"reference": 10124, "chance": 40000, "max": 1}, {"reference": 10112, "chance": 20000, "max": 1}, {"reference": 10212, "chance": 30000, "max": 1}, {"reference": 10305, "chance": 6000, "max": 1}]},
+    {"loot_id": 12962, "source": "CREATURE", "comment": "El Contrapeso", "entries": [{"item": 4813, "chance": 35000, "min": 1, "max": 2}, {"item": 4852, "chance": 5000, "min": 1, "max": 1}, {"reference": 10124, "chance": 40000, "max": 1}, {"reference": 10112, "chance": 20000, "max": 1}, {"reference": 10212, "chance": 30000, "max": 1}, {"reference": 10305, "chance": 6000, "max": 1}]},
+    {"loot_id": 12963, "source": "CREATURE", "comment": "La Siesta Larga", "entries": [{"item": 4813, "chance": 35000, "min": 1, "max": 2}, {"item": 4852, "chance": 5000, "min": 1, "max": 1}, {"reference": 10124, "chance": 40000, "max": 1}, {"reference": 10112, "chance": 20000, "max": 1}, {"reference": 10212, "chance": 30000, "max": 1}, {"reference": 10305, "chance": 6000, "max": 1}]}
+  ],
+  "additions": [
+    {"loot_id": 2100, "entries": [{"item": 12900, "chance": 50000, "quest": 42902}]},
+    {"loot_id": 2102, "entries": [{"item": 12901, "chance": 50000, "quest": 42904}, {"item": 12904, "chance": 50000, "quest": 42910}]},
+    {"loot_id": 2101, "entries": [{"item": 12902, "chance": 30000, "quest": 42906}, {"item": 12907, "chance": 50000, "quest": 42913}]},
+    {"loot_id": 2103, "entries": [{"item": 12903, "chance": 50000, "quest": 42906}, {"item": 12911, "chance": 50000, "quest": 42908}, {"item": 12910, "chance": 50000, "quest": 42917}]},
+    {"loot_id": 2104, "entries": [{"item": 12908, "chance": 50000, "quest": 42915}]}
+  ]
+}

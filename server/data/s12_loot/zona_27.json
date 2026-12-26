@@ -1,0 +1,15 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_27.json: no lo edites a mano.",
+  "tables": [
+    {"loot_id": 12760, "source": "CREATURE", "comment": "El Mordaza", "entries": [{"item": 4841, "chance": 35000, "min": 1, "max": 2}, {"reference": 10122, "chance": 35000, "max": 1}, {"item": 4702, "chance": 6000, "min": 1, "max": 1}, {"item": 4722, "chance": 3000, "min": 1, "max": 1}, {"item": 4732, "chance": 3000, "min": 1, "max": 1}, {"reference": 10108, "chance": 4000, "max": 1}, {"reference": 10208, "chance": 1800, "max": 1}, {"item": 12709, "chance": 100000, "quest": 42710}]},
+    {"loot_id": 12761, "source": "CREATURE", "comment": "La Tejedora del Osario", "entries": [{"item": 4841, "chance": 35000, "min": 1, "max": 2}, {"reference": 10122, "chance": 40000, "max": 1}, {"reference": 10108, "chance": 4000, "max": 1}, {"reference": 10208, "chance": 1800, "max": 1}, {"item": 12712, "chance": 100000, "quest": 42715}]},
+    {"loot_id": 12762, "source": "CREATURE", "comment": "La Novia del Mirador", "entries": [{"item": 417, "chance": 30000, "min": 1, "max": 1}, {"item": 4860, "chance": 10000, "min": 1, "max": 1}, {"reference": 10122, "chance": 25000, "max": 1}, {"reference": 10109, "chance": 4000, "max": 1}, {"reference": 10209, "chance": 1800, "max": 1}]},
+    {"loot_id": 12763, "source": "CREATURE", "comment": "Mano de Ganga", "entries": [{"item": 4841, "chance": 35000, "min": 1, "max": 2}, {"reference": 10122, "chance": 35000, "max": 1}, {"item": 4702, "chance": 6000, "min": 1, "max": 1}, {"item": 4722, "chance": 3000, "min": 1, "max": 1}, {"item": 4732, "chance": 3000, "min": 1, "max": 1}, {"reference": 10108, "chance": 4000, "max": 1}, {"reference": 10208, "chance": 1800, "max": 1}, {"item": 12707, "chance": 100000, "quest": 42704}]}
+  ],
+  "additions": [
+    {"loot_id": 2200, "entries": [{"item": 12703, "chance": 55000, "quest": 42703}, {"item": 12700, "chance": 50000, "quest": 42721}]},
+    {"loot_id": 2201, "entries": [{"item": 12706, "chance": 50000, "quest": 42707}]},
+    {"loot_id": 2203, "entries": [{"item": 12708, "chance": 50000, "quest": 42709}, {"item": 12711, "chance": 50000, "quest": 42714}, {"item": 12713, "chance": 55000, "quest": 42718}]},
+    {"loot_id": 2202, "entries": [{"item": 12708, "chance": 50000, "quest": 42709}, {"item": 12711, "chance": 50000, "quest": 42714}, {"item": 12713, "chance": 55000, "quest": 42718}]}
+  ]
+}

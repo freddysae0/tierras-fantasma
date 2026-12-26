@@ -1,0 +1,16 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_20.json: no lo edites a mano.",
+  "tables": [
+    {"loot_id": 12060, "source": "CREATURE", "comment": "El Rabadán Negro", "entries": [{"item": 4840, "chance": 35000, "min": 1, "max": 2}, {"reference": 10120, "chance": 35000, "max": 1}, {"item": 4700, "chance": 6000, "min": 1, "max": 1}, {"item": 4720, "chance": 3000, "min": 1, "max": 1}, {"item": 4730, "chance": 3000, "min": 1, "max": 1}, {"reference": 10103, "chance": 20000, "max": 1}, {"reference": 10203, "chance": 30000, "max": 1}, {"reference": 10300, "chance": 6000, "max": 1}, {"item": 12004, "chance": 100000, "quest": 42006}]},
+    {"loot_id": 12061, "source": "CREATURE", "comment": "Sarna", "entries": [{"item": 408, "chance": 45000, "min": 1, "max": 2}, {"item": 407, "chance": 20000, "min": 1, "max": 1}, {"item": 4871, "chance": 35000, "min": 1, "max": 1}, {"reference": 10001, "chance": 40000, "max": 1}, {"reference": 10102, "chance": 4000, "max": 1}, {"reference": 10202, "chance": 1800, "max": 1}]},
+    {"loot_id": 12062, "source": "CREATURE", "comment": "El Verraco de la Muela", "entries": [{"item": 408, "chance": 45000, "min": 1, "max": 2}, {"item": 412, "chance": 35000, "min": 1, "max": 1}, {"reference": 10120, "chance": 40000, "max": 1}, {"reference": 10102, "chance": 4000, "max": 1}, {"reference": 10202, "chance": 1800, "max": 1}]},
+    {"loot_id": 12063, "source": "CREATURE", "comment": "El Arrendador del Vado", "entries": [{"item": 4840, "chance": 35000, "min": 1, "max": 2}, {"reference": 10120, "chance": 35000, "max": 1}, {"item": 4700, "chance": 6000, "min": 1, "max": 1}, {"item": 4720, "chance": 3000, "min": 1, "max": 1}, {"item": 4730, "chance": 3000, "min": 1, "max": 1}, {"reference": 10103, "chance": 20000, "max": 1}, {"reference": 10203, "chance": 30000, "max": 1}, {"reference": 10300, "chance": 6000, "max": 1}]},
+    {"loot_id": 12064, "source": "CREATURE", "comment": "Pero Ojodellave", "entries": [{"item": 417, "chance": 30000, "min": 1, "max": 1}, {"reference": 10120, "chance": 25000, "max": 1}, {"reference": 10103, "chance": 4000, "max": 1}, {"reference": 10203, "chance": 1800, "max": 1}, {"item": 12010, "chance": 100000, "quest": 42018}]}
+  ],
+  "additions": [
+    {"loot_id": 2000, "entries": [{"item": 12000, "chance": 50000, "quest": 42001}]},
+    {"loot_id": 2001, "entries": [{"item": 12003, "chance": 45000, "quest": 42005}, {"item": 12007, "chance": 40000, "quest": 42011}]},
+    {"loot_id": 2002, "entries": [{"item": 12005, "chance": 50000, "quest": 42007}]},
+    {"loot_id": 2003, "entries": [{"item": 12011, "chance": 50000, "quest": 42020}]}
+  ]
+}

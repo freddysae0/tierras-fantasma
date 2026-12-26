@@ -1,0 +1,16 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_29.json: no lo edites a mano.",
+  "fixed": [
+    {"entry": 12900, "anchor": {"place": "outpost_29", "mark": "quest_1"}},
+    {"entry": 12901, "anchor": {"place": "outpost_29", "mark": "quest_2"}},
+    {"entry": 12902, "anchor": {"place": "outpost_29", "mark": "quest_3"}},
+    {"entry": 12903, "anchor": {"place": "poi_29_puente_minutos", "mark": "quest_1"}},
+    {"entry": 12904, "anchor": {"place": "poi_29_estacion_vapor", "mark": "quest_1"}},
+    {"entry": 12905, "anchor": {"place": "poi_29_pendulo_roto", "mark": "quest_1"}},
+    {"entry": 12906, "anchor": {"place": "hamlet_29", "mark": "quest_3"}},
+    {"entry": 12960, "anchor": {"place": "poi_29_puente_minutos", "mark": "spawn_1"}},
+    {"entry": 12961, "anchor": {"place": "poi_29_estacion_vapor", "mark": "spawn_1"}},
+    {"entry": 12962, "anchor": {"place": "poi_29_pendulo_roto", "mark": "spawn_2"}},
+    {"entry": 12963, "anchor": {"place": "poi_29_campanario", "mark": "spawn_1"}}
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_31.json: no lo edites a mano.",
+  "items": {
+    "13100": {"name": "Mecha trenzada", "description": "Huele a aceite y a esquina."},
+    "13101": {"name": "Farol sin calle", "description": "La placa está rayada. El cristal, limpio."},
+    "13102": {"name": "Hilo de oro de casulla", "description": "Fino, tieso y muy pagado de sí mismo."},
+    "13103": {"name": "La Mitra", "description": "Pesa menos de lo que parecía."},
+    "13104": {"name": "Instancia sin contestar", "description": "«Suplica a Vuestra Ilustrísima que, si no es molestia…»"},
+    "13105": {"name": "Costal de trigo", "description": "Todavía tiene color de trigo."},
+    "13106": {"name": "Masa madre de Crisanto", "description": "Está viva. Más que algunos."},
+    "13107": {"name": "Grano dorado", "description": "Brilla un poco. Se le nota el campo."},
+    "13108": {"name": "La canción del molino", "description": "Un verso por vuelta. Falta el último."},
+    "13109": {"name": "Libro de saludos", "description": "Todo el que pasó, y cómo le iba."},
+    "13110": {"name": "Gota con nombre", "description": "Si la miras de cerca, mueve los labios."},
+    "13111": {"name": "Cantarillo de la Pila", "description": "Tres dedos de agua. Alcanza para uno."}
+  }
+}

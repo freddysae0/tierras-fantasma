@@ -1,0 +1,20 @@
+{
+  "notes": "Generado por tools/content/relatos.py a partir de tools/content/relatos/zona_41.json: no lo edites a mano.",
+  "items": {
+    "14100": {"name": "Esterilla de sombra", "description": "Fresca por un lado. Por el otro, también."},
+    "14101": {"name": "Toldo robado", "description": "Todavía guarda un poco de tarde."},
+    "14102": {"name": "Estaca de camino", "description": "Dice «por aquí». Lo dice con menos seguridad que antes."},
+    "14103": {"name": "Cuerda de Gurda", "description": "Un nudo por legua. Han sobrado nudos."},
+    "14104": {"name": "Odre de Yusuf", "description": "Agua del pozo casi seco. Está buenísima."},
+    "14105": {"name": "Sandalia de peregrino", "description": "La suela ha visto cosas."},
+    "14106": {"name": "Esquina de papel", "description": "Dobla sola hacia el mismo sitio."},
+    "14107": {"name": "Saludo doblado en cuatro", "description": "Es de Leandro para Leandro."},
+    "14108": {"name": "Letra tendida", "description": "Es una eñe. Se mueve."},
+    "14109": {"name": "Medallita sin nombre", "description": "Se nota al tacto que ahí ponía algo."},
+    "14110": {"name": "Tintero limpio", "description": "Tinta que solo escribe si es verdad."},
+    "14111": {"name": "Astilla de costilla", "description": "Grande como un remo y ligera como un pan."},
+    "14112": {"name": "Escama de vigía", "description": "Mira hacia fuera."},
+    "14113": {"name": "Aceite de víbora", "description": "Para las costillas. Las de ella."},
+    "14114": {"name": "Vieira de Tello", "description": "Ha andado más que quien la lleva."}
+  }
+}
