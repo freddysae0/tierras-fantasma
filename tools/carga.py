@@ -480,7 +480,8 @@ def port_in_use(port: int) -> bool:
 
 def prepare(realm: Realm, bots: int, password: str) -> None:
     print(f"Preparando {bots} cuentas y personajes...", flush=True)
-    done = subprocess.run([realm.folder / "tf_loadbots.exe", "prepare", "--bots", str(bots), "--auth", f"https://127.0.0.1:{AUTH_PORT}", "--ramp", "50"],
+    done = subprocess.run([realm.folder / "tf_loadbots.exe", "prepare", "--bots", str(bots), "--auth", f"https://127.0.0.1:{AUTH_PORT}", "--ramp", "50",
+                           *(["--plain"] if realm.options.sin_cifrar else [])],
                           cwd=realm.folder, env={**os.environ, "TF_LOAD_PASSWORD": password}, capture_output=True, text=True, encoding="utf-8")
     if done.returncode:
         raise RuntimeError(f"no se han podido preparar los bots: {done.stderr[-500:]} {done.stdout[-500:]}")
