@@ -1,5 +1,7 @@
 #include "game/systems/s22_worldgen/worldgen_data.hpp"
 
+#include <algorithm>
+#include <map>
 #include <fstream>
 
 namespace tf::worldgen {
@@ -135,6 +137,7 @@ bool parse(const json& terrain_json, const json& objects_json, const json& chara
             if (!biome.secondary) return false;
             biome.secondary_threshold = number(b, "secondary_threshold", 1.0f);
         }
+        biome.zones = b.value("zones", std::vector<std::uint32_t>{});
         biome.object_density = number(b, "object_density", 0.0f);
         for (const auto& o : b.value("objects", json::array())) {
             auto kind = object_id(o.at("kind").get<std::string>());
@@ -159,6 +162,21 @@ bool parse(const json& terrain_json, const json& objects_json, const json& chara
         error = "invalid region settings";
         return false;
     }
+
+    const json drawn = worldgen_json.value("atlas", json::object());
+    s.coast_scale = number(drawn, "coast_scale", s.coast_scale);
+    s.coast_noise = number(drawn, "coast_noise", s.coast_noise);
+    s.relief_scale = number(drawn, "relief_scale", s.relief_scale);
+    s.zone_temperature_noise = number(drawn, "temperature_noise", s.zone_temperature_noise);
+    s.zone_moisture_noise = number(drawn, "moisture_noise", s.zone_moisture_noise);
+    s.road_half_width = number(drawn, "road_half_width", s.road_half_width);
+    s.breaches_per_zone = drawn.value("breaches_per_zone", s.breaches_per_zone);
+    const auto road = terrain_id(drawn.value("road", std::string("dirt")));
+    const auto bridge = terrain_id(drawn.value("bridge", std::string("deck")));
+    if (!drawn.empty() && (!road || !bridge)) return false;
+    if (road) s.road_terrain = *road;
+    if (bridge) s.bridge_terrain = *bridge;
+    error.clear();
 
     for (const auto& home : worldgen_json.at("faction_homes")) {
         const auto faction = static_cast<Faction>(home.at("faction").get<std::uint8_t>());
@@ -191,6 +209,76 @@ bool parse(const json& terrain_json, const json& objects_json, const json& chara
 }
 
 }  // namespace
+
+std::optional<Atlas> load_atlas(const json& atlas_json, const json& zones_json, std::string& error) {
+    Atlas atlas;
+    try {
+        atlas.map_chunks = atlas_json.at("map_chunks").get<int>();
+        const auto& rows = atlas_json.at("rows");
+        atlas.side = static_cast<int>(rows.size());
+        std::map<char, int> by_letter;
+        std::vector<Atlas::Cell> climate;
+        for (const auto& row : atlas_json.at("zones")) {
+            AtlasZone zone;
+            zone.zone_id = row.at("zone_id").get<std::uint32_t>();
+            zone.continent_id = row.at("continent").get<std::uint8_t>();
+            zone.way_in_x = row.at("way_in").at(0).get<int>();
+            zone.way_in_y = row.at("way_in").at(1).get<int>();
+            const auto& all = zones_json.at("zones");
+            const auto def = std::find_if(all.begin(), all.end(), [&](const json& z) { return z.at("zone_id") == zone.zone_id; });
+            if (def == all.end()) {
+                error = "atlas.json: zone " + std::to_string(zone.zone_id) + " is not in zones.json";
+                return std::nullopt;
+            }
+            const auto kind = def->at("kind").get<std::string>(), owner = def->at("owner").get<std::string>();
+            zone.starter = kind == "starter";
+            zone.capital = kind == "capital";
+            zone.race_id = def->value("race_id", std::uint8_t{0});
+            zone.faction = owner == "seal" ? Faction::seal : owner == "veil" ? Faction::veil : Faction::none;
+            zone.min_level = def->at("min_level").get<std::uint8_t>();
+            zone.max_level = def->at("max_level").get<std::uint8_t>();
+            const auto& c = row.at("climate");
+            climate.push_back({1.0f, c.at("temperature").get<float>(), c.at("moisture").get<float>(), c.at("height").get<float>()});
+            by_letter[row.at("letter").get<std::string>().at(0)] = static_cast<int>(atlas.zones.size());
+            atlas.zones.push_back(zone);
+        }
+        for (const auto& row : rows) {
+            const auto line = row.get<std::string>();
+            if (static_cast<int>(line.size()) != atlas.side) {
+                error = "atlas.json: every row needs as many letters as rows there are";
+                return std::nullopt;
+            }
+            for (const char letter : line) {
+                const auto at = by_letter.find(letter);
+                if (letter != '.' && at == by_letter.end()) {
+                    error = std::string("atlas.json: no zone has the letter ") + letter;
+                    return std::nullopt;
+                }
+                atlas.zone_of_cell.push_back(letter == '.' ? -1 : at->second);
+            }
+        }
+        for (int j = 0; j < atlas.side; ++j) {
+            for (int i = 0; i < atlas.side; ++i) {
+                Atlas::Cell cell;
+                int best = 1 << 30;
+                for (int dj = -2; dj <= 2; ++dj) {  // the weather of a coast reaches the sea
+                    for (int di = -2; di <= 2; ++di) {
+                        const int zone = atlas.zone_index(i + di, j + dj), d = di * di + dj * dj;
+                        if (zone < 0 || d >= best) continue;
+                        best = d;
+                        cell = climate[static_cast<std::size_t>(zone)];
+                    }
+                }
+                cell.land = atlas.zone_index(i, j) >= 0 ? 1.0f : 0.0f;
+                atlas.cells.push_back(cell);
+            }
+        }
+    } catch (const std::exception& e) {
+        error = std::string("atlas.json: ") + e.what();
+        return std::nullopt;
+    }
+    return atlas;
+}
 
 std::optional<WorldgenData> load_worldgen_data(const json& terrain_json, const json& objects_json,
                                                const json& characters_json, const json& worldgen_json,

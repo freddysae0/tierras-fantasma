@@ -76,7 +76,52 @@ bool WorldGenerator::tile_in_map(std::int64_t tx, std::int64_t ty) const {
 
 // ------------------------------------------------------------ layers ---
 
+// The drawn world: the atlas says where there is land and its weather, smoothed
+// between the centres of the provinces; the noise makes the coasts and the hills.
+WorldGenerator::Layers WorldGenerator::drawn_layers_at(const Atlas& atlas, float x, float y) const {
+    const GeneratorSettings& s = data_.settings;
+    const auto side = static_cast<float>(s.region_cell_tiles);
+    const float wx = x + 0.6f * s.warp_strength * (fbm(seed_warp_x_, x * s.warp_scale, y * s.warp_scale, 2) * 2.0f - 1.0f);
+    const float wy = y + 0.6f * s.warp_strength * (fbm(seed_warp_y_, x * s.warp_scale, y * s.warp_scale, 2) * 2.0f - 1.0f);
+    const float u = wx / side - 0.5f, v = wy / side - 0.5f;
+    const int i = static_cast<int>(std::floor(u)), j = static_cast<int>(std::floor(v));
+    const float fu = u - static_cast<float>(i), fv = v - static_cast<float>(j);
+    const float su = fu * fu * (3.0f - 2.0f * fu), sv = fv * fv * (3.0f - 2.0f * fv);
+    Atlas::Cell mix{0.0f, 0.0f, 0.0f, 0.0f};
+    float heaviest = 0.0f;
+    std::uint32_t zone_id = 0;
+    for (int dj = 0; dj <= 1; ++dj) {
+        for (int di = 0; di <= 1; ++di) {
+            const float w = (di ? su : 1.0f - su) * (dj ? sv : 1.0f - sv);
+            const Atlas::Cell& c = atlas.cell(i + di, j + dj);
+            mix.land += w * c.land;
+            mix.temperature += w * c.temperature;
+            mix.moisture += w * c.moisture;
+            mix.height += w * c.height;
+            const int zone = atlas.zone_index(i + di, j + dj);
+            if (zone >= 0 && w > heaviest) {
+                heaviest = w;
+                zone_id = atlas.zones[static_cast<std::size_t>(zone)].zone_id;
+            }
+        }
+    }
+    if (mix.land <= 0.0f) return {0.0f, 0.5f, 0.5f, 0};  // open sea
+    const float ragged = s.coast_noise * (fbm(seed_continent_, x * s.coast_scale, y * s.coast_scale, 4) - 0.5f);
+    // 0 at the shore. The heart of a province is always land.
+    const float inland = mix.land > 0.97f ? 0.47f : mix.land + ragged * (1.0f - mix.land * mix.land) - 0.5f;
+    if (inland <= 0.0f) return {0.45f + inland * 0.6f, mix.temperature, mix.moisture, zone_id};
+    const float relief = stretch(fbm(seed_detail_ + 1, x * s.relief_scale, y * s.relief_scale, 4));
+    const float ground = 0.49f + relief * (0.12f + 0.30f * mix.height);
+    const float rise = clamp01((inland - 0.04f) / 0.2f);
+    const float elevation = 0.45f + std::min(inland * 0.5f, 0.026f) + rise * std::max(0.0f, ground - 0.476f);
+    const float temperature = mix.temperature - std::max(0.0f, elevation - 0.60f) * s.altitude_cooling +
+                              s.zone_temperature_noise * (stretch(fbm(seed_temperature_, x * s.temperature_scale, y * s.temperature_scale, 2)) - 0.5f);
+    const float moisture = mix.moisture + s.zone_moisture_noise * (stretch(fbm(seed_moisture_, x * s.moisture_scale, y * s.moisture_scale, 3)) - 0.5f);
+    return {elevation, temperature, moisture, zone_id};
+}
+
 WorldGenerator::Layers WorldGenerator::layers_at(float x, float y) const {
+    if (const Atlas* atlas = data_.drawn()) return drawn_layers_at(*atlas, x, y);
     const GeneratorSettings& s = data_.settings;
     const auto size = static_cast<float>(map_tiles());
 
@@ -104,7 +149,8 @@ WorldGenerator::Layers WorldGenerator::layers_at(float x, float y) const {
 const Biome& WorldGenerator::biome_for(const Layers& l) const {
     for (const Biome& b : data_.settings.biomes) {
         if (l.elevation >= b.elevation_min && l.elevation < b.elevation_max && l.temperature >= b.temperature_min &&
-            l.temperature < b.temperature_max && l.moisture >= b.moisture_min && l.moisture < b.moisture_max) {
+            l.temperature < b.temperature_max && l.moisture >= b.moisture_min && l.moisture < b.moisture_max &&
+            (b.zones.empty() || std::find(b.zones.begin(), b.zones.end(), l.zone_id) != b.zones.end())) {
             return b;
         }
     }
@@ -136,6 +182,9 @@ CornerSample WorldGenerator::natural_corner(std::int32_t gx, std::int32_t gy) co
         layers.elevation < s.river_elevation_max) {
         const float r = fbm(seed_river_, x * s.river_scale, y * s.river_scale, 3);
         if (std::fabs(r - 0.5f) < s.river_width) terrain = s.river_terrain;
+    }
+    if (!road_pieces_.empty() && road_distance(x, y) <= s.road_half_width) {
+        terrain = data_.terrain.water(terrain) ? s.bridge_terrain : s.road_terrain;
     }
     return {terrain, biome.id};
 }
@@ -249,6 +298,7 @@ void WorldGenerator::place_objects(ChunkData& chunk) const {
         for (const auto& c : clearings) {
             if (distance(x, y, c.x, c.y) <= c.r) return true;
         }
+        if (!road_pieces_.empty() && road_distance(x, y) <= data_.settings.road_half_width + 1.0f) return true;
         return false;
     };
     for (int by = 0; by < kChunkTiles / kBlock; ++by) {
@@ -311,9 +361,11 @@ std::uint32_t WorldGenerator::region_at(float x, float y) const {
     const auto cell = static_cast<float>(data_.settings.region_cell_tiles);
     const int ci = std::min(cells - 1, static_cast<int>(x / cell));
     const int cj = std::min(cells - 1, static_cast<int>(y / cell));
-    // The nearest seed is always in one of the 9 cells around.
-    float best = 1e30f;
-    std::uint32_t best_id = 0;
+    // The nearest seed is always in one of the 9 cells around. In the drawn world a
+    // beach belongs to the land behind it, never to a province of the sea.
+    const Atlas* atlas = data_.drawn();
+    float best = 1e30f, best_land = 1e30f;
+    std::uint32_t best_id = 0, land_id = 0;
     for (int j = std::max(0, cj - 1); j <= std::min(cells - 1, cj + 1); ++j) {
         for (int i = std::max(0, ci - 1); i <= std::min(cells - 1, ci + 1); ++i) {
             float sx = 0.0f, sy = 0.0f;
@@ -323,9 +375,48 @@ std::uint32_t WorldGenerator::region_at(float x, float y) const {
                 best = d;
                 best_id = static_cast<std::uint32_t>(j * cells + i + 1);
             }
+            if (atlas && d < best_land && atlas->zone_index(i, j) >= 0) {
+                best_land = d;
+                land_id = static_cast<std::uint32_t>(j * cells + i + 1);
+            }
         }
     }
-    return best_id;
+    return land_id != 0 ? land_id : best_id;
+}
+
+// ------------------------------------------------------------- roads ---
+
+// Every piece of a road, in the chunks it may reach.
+void WorldGenerator::index_roads() {
+    road_pieces_.clear();
+    if (places_.map_chunks != map_chunks() || places_.seed != seed()) return;
+    const float reach = data_.settings.road_half_width + 1.5f;
+    for (const Road& road : places_.roads) {
+        for (std::size_t i = 1; i < road.points.size(); ++i) {
+            const auto [ax, ay] = road.points[i - 1];
+            const auto [bx, by] = road.points[i];
+            const auto chunk_of = [](float v) { return static_cast<int>(std::floor(v / kChunkTiles)); };
+            for (int cy = chunk_of(std::min(ay, by) - reach); cy <= chunk_of(std::max(ay, by) + reach); ++cy) {
+                for (int cx = chunk_of(std::min(ax, bx) - reach); cx <= chunk_of(std::max(ax, bx) + reach); ++cx) {
+                    if (chunk_in_map(cx, cy)) road_pieces_[std::int64_t{cy} * map_chunks() + cx].push_back({ax, ay, bx, by});
+                }
+            }
+        }
+    }
+}
+
+float WorldGenerator::road_distance(float x, float y) const {
+    const auto cx = static_cast<std::int64_t>(x) / kChunkTiles, cy = static_cast<std::int64_t>(y) / kChunkTiles;
+    const auto it = road_pieces_.find(cy * map_chunks() + cx);
+    float best = 1e30f;
+    if (it == road_pieces_.end()) return best;
+    for (const RoadPiece& p : it->second) {
+        const float dx = p.bx - p.ax, dy = p.by - p.ay;
+        const float length2 = dx * dx + dy * dy;
+        const float t = length2 > 0.0f ? clamp01(((x - p.ax) * dx + (y - p.ay) * dy) / length2) : 0.0f;
+        best = std::min(best, distance(x, y, p.ax + t * dx, p.ay + t * dy));
+    }
+    return best;
 }
 
 std::optional<Position> WorldGenerator::find_land_near(float x, float y, float max_radius, int step,
@@ -372,6 +463,8 @@ bool WorldGenerator::build_layout(std::string& error) {
     pois_.clear();
     stamps_.clear();
     stamps_by_chunk_.assign(static_cast<std::size_t>(map_chunks()) * static_cast<std::size_t>(map_chunks()), {});
+    index_roads();
+    const Atlas* atlas = data_.drawn();
 
     // 0. A coarse land map (one sample every kCoarse tiles), so finding land
     //    in a province does not search the open sea tile by tile.
@@ -393,6 +486,11 @@ bool WorldGenerator::build_layout(std::string& error) {
             region.region_id = static_cast<std::uint32_t>(j * cells + i + 1);
             region.map_id = kContinentMapId;
             region_seed(i, j, region.center_x, region.center_y);
+            const int zone = atlas ? atlas->zone_index(i, j) : -1;
+            if (atlas && zone < 0) {  // drawn as sea
+                regions_.push_back(region);
+                continue;
+            }
             // A province never reaches farther than one cell from its own.
             const int g0i = std::max(0, (i - 1) * cell / kCoarse), g1i = std::min(coarse_n - 1, (i + 2) * cell / kCoarse);
             const int g0j = std::max(0, (j - 1) * cell / kCoarse), g1j = std::min(coarse_n - 1, (j + 2) * cell / kCoarse);
@@ -425,6 +523,12 @@ bool WorldGenerator::build_layout(std::string& error) {
             } else {
                 region.faction = to_seal < to_veil ? Faction::seal : Faction::veil;
             }
+            if (atlas) {
+                const AtlasZone& of = atlas->zones[static_cast<std::size_t>(zone)];
+                region.zone_id = of.zone_id;
+                region.continent_id = of.continent_id;
+                region.faction = of.faction;
+            }
             const float from_home = std::min(to_seal, to_veil);
             region.level = static_cast<std::uint8_t>(
                 std::clamp(1 + static_cast<int>(from_home / s.tiles_per_level), 1, s.max_level));
@@ -444,10 +548,36 @@ bool WorldGenerator::build_layout(std::string& error) {
         poi.region_id = region_id;
         poi.faction = faction;
         poi.race_id = race;
+        poi.continent_id = regions_[region_id - 1].continent_id;
         pois_.push_back(poi);
     };
+    level_drawn_zones();
     std::vector<PointOfInterest> capitals;
+    // The drawn world says where: the way in of the starting zone, and of the capital.
+    for (const auto& race : data_.races) {
+        if (!atlas) break;
+        const RegionInfo *start = nullptr, *capital = nullptr;
+        for (const AtlasZone& zone : atlas->zones) {
+            if (zone.race_id != race.race_id) continue;
+            const RegionInfo& region = regions_[region_id_of(zone.way_in_x, zone.way_in_y) - 1];
+            if (region.land && region.zone_id == zone.zone_id) (zone.starter ? start : capital) = &region;
+        }
+        if (!start || !capital) {
+            error = "the atlas has no start location or capital for race " + std::to_string(static_cast<int>(race.race_id));
+            return false;
+        }
+        add_poi(PoiKind::start_location, start->center_x, start->center_y, start->region_id, race.faction, race.race_id);
+        PointOfInterest c;
+        c.kind = PoiKind::capital;
+        c.x = capital->center_x;
+        c.y = capital->center_y;
+        c.region_id = capital->region_id;
+        c.faction = race.faction;
+        c.race_id = race.race_id;
+        capitals.push_back(c);
+    }
     for (const Faction faction : {Faction::seal, Faction::veil}) {
+        if (atlas) break;
         const float hx = faction == Faction::seal ? seal_x : veil_x;
         const float hy = faction == Faction::seal ? seal_y : veil_y;
         std::vector<RegionInfo*> candidates;
@@ -494,7 +624,7 @@ bool WorldGenerator::build_layout(std::string& error) {
         auto spot = find_land_near(region.center_x + 12.0f, region.center_y + 12.0f, 24.0f, 1, region.region_id);
         const Position graveyard = spot.value_or(Position{kContinentMapId, region.center_x, region.center_y});
         add_poi(PoiKind::graveyard, graveyard.x, graveyard.y, region.region_id, region.faction, 0);
-        if (region.faction == Faction::none) {
+        if (region.faction == Faction::none && (!atlas || has_breach(region))) {
             add_poi(PoiKind::breach, region.center_x, region.center_y, region.region_id, Faction::none, 0);
         }
     }
@@ -624,6 +754,7 @@ bool WorldGenerator::place_structures(const CoarseLand& coarse, std::string& err
                                 ? def.region_id
                                 : region_at(static_cast<float>(def.x) + 0.5f, static_cast<float>(def.y) + 0.5f);
             poi.faction = def.faction;
+            poi.continent_id = regions_[poi.region_id - 1].continent_id;
             pois_.push_back(poi);
             stamp_of_poi_.push_back(-1);
             if (!build(pois_.size() - 1, def)) return false;
@@ -667,6 +798,7 @@ void WorldGenerator::move_graveyards_out_of_places() {
 // The zone decides the levels: its regions share its range, the closest to home
 // first. The creatures of a region go up to its level + 3 (08, R4).
 void WorldGenerator::level_zones() {
+    if (data_.drawn()) return;  // level_drawn_zones
     if (places_.map_chunks != map_chunks() || places_.seed != seed()) return;
     const GeneratorSettings& s = data_.settings;
     const auto size = static_cast<float>(map_tiles());
@@ -691,6 +823,44 @@ void WorldGenerator::level_zones() {
             members[i]->level = static_cast<std::uint8_t>(zone.min_level + up);
         }
     }
+}
+
+// The drawn world: the farther from the way in of its zone, the higher the level
+// (the same sum as in tools/world/atlas.py, spread).
+void WorldGenerator::level_drawn_zones() {
+    const Atlas* atlas = data_.drawn();
+    if (!atlas) return;
+    const int cells = region_cells();
+    for (const AtlasZone& zone : atlas->zones) {
+        const auto far = [&](const RegionInfo& r) {
+            const int cell = static_cast<int>(r.region_id) - 1;
+            return std::hypot(static_cast<float>(cell % cells - zone.way_in_x), static_cast<float>(cell / cells - zone.way_in_y));
+        };
+        float near = 1e30f, top = 0.0f;
+        for (const auto& r : regions_) {
+            if (r.zone_id != zone.zone_id) continue;
+            near = std::min(near, far(r));
+            top = std::max(top, far(r));
+        }
+        const auto spread = static_cast<float>(std::max(0, zone.max_level - zone.min_level - 3));
+        for (auto& r : regions_) {
+            if (r.zone_id == zone.zone_id) r.level = static_cast<std::uint8_t>(zone.min_level + std::lround((far(r) - near) / std::max(top - near, 1e-6f) * spread));
+        }
+    }
+}
+
+// A few provinces of each disputed zone, one after another on the way through it.
+bool WorldGenerator::has_breach(const RegionInfo& region) const {
+    std::vector<std::pair<int, std::uint32_t>> own;
+    for (const auto& r : regions_) {
+        if (r.land && r.zone_id == region.zone_id) own.emplace_back(r.level, r.region_id);
+    }
+    std::sort(own.begin(), own.end());
+    const auto many = static_cast<std::size_t>(data_.settings.breaches_per_zone);
+    for (std::size_t k = 1; k <= many; ++k) {
+        if (own[k * own.size() / (many + 1)].second == region.region_id) return true;
+    }
+    return false;
 }
 
 bool WorldGenerator::check_object_count(std::string& error) const {

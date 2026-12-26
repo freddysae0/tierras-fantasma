@@ -15,6 +15,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace tf::worldgen {
@@ -38,11 +39,17 @@ struct ZoneRegions {
     std::vector<std::uint32_t> regions;
 };
 
+// A road of the drawn world, between two places: corners it passes through.
+struct Road {
+    std::vector<std::pair<float, float>> points;
+};
+
 struct Places {
     std::uint64_t seed = 0;
     int map_chunks = 0;  // 0 = no designed world
     std::vector<PlaceDef> places;
     std::vector<ZoneRegions> zones;
+    std::vector<Road> roads;  // server/data/s22_worldgen/roads.json
 };
 
 // Replaces "{name}" by its value in every text of a plan: a plan with

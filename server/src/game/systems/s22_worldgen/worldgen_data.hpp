@@ -8,6 +8,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <filesystem>
@@ -53,6 +54,7 @@ struct Biome {
     float temperature_min = -1.0f, temperature_max = 2.0f;
     float moisture_min = -1.0f, moisture_max = 2.0f;
     std::uint8_t ground = 0;
+    std::vector<std::uint32_t> zones;       // only in these zones of the atlas; empty = anywhere
     std::optional<std::uint8_t> secondary;  // patches where the detail noise > secondary_threshold
     float secondary_threshold = 1.0f;
     float object_density = 0.0f;  // probability of one object per 4 x 4 block
@@ -63,6 +65,36 @@ struct Biome {
 struct PoiMark {
     std::optional<std::uint8_t> terrain;  // painted on walkable land corners
     int radius = 0;                       // also the radius without objects (+2)
+};
+
+// The drawn world (server/data/s22_worldgen/atlas.json, made by tools/world/atlas.py):
+// which zone each province belongs to. A province is a cell of the grid of regions.
+struct AtlasZone {
+    std::uint32_t zone_id = 0;
+    std::uint8_t continent_id = 0;
+    Faction faction = Faction::none;
+    std::uint8_t race_id = 0;  // of a starting zone or a capital
+    bool starter = false, capital = false;
+    std::uint8_t min_level = 1, max_level = 1;
+    int way_in_x = 0, way_in_y = 0;  // the levels grow with the distance to this cell
+};
+struct Atlas {
+    // What a cell tells the noise. At sea, the climate of the closest land.
+    struct Cell {
+        float land = 0.0f, temperature = 0.5f, moisture = 0.5f, height = 0.2f;
+    };
+    int map_chunks = 0;
+    int side = 0;  // cells
+    std::vector<AtlasZone> zones;
+    std::vector<int> zone_of_cell;  // index in zones, -1 = sea; row by row
+    std::vector<Cell> cells;
+
+    int zone_index(int i, int j) const {
+        return i >= 0 && j >= 0 && i < side && j < side ? zone_of_cell[static_cast<std::size_t>(j * side + i)] : -1;
+    }
+    const Cell& cell(int i, int j) const {
+        return cells[static_cast<std::size_t>(std::clamp(j, 0, side - 1) * side + std::clamp(i, 0, side - 1))];
+    }
 };
 
 struct GeneratorSettings {
@@ -98,6 +130,14 @@ struct GeneratorSettings {
 
     std::array<PoiMark, kPoiKindCount> marks{};  // indexed by PoiKind
 
+    // The drawn world only.
+    float coast_scale = 0.009f, coast_noise = 0.9f;  // how ragged the coasts are
+    float relief_scale = 0.0045f;
+    float zone_temperature_noise = 0.16f, zone_moisture_noise = 0.35f;
+    float road_half_width = 1.6f;
+    std::uint8_t road_terrain = 4, bridge_terrain = 37;
+    int breaches_per_zone = 2;
+
     int map_tiles() const { return map_chunks * kChunkTiles; }
 };
 
@@ -111,7 +151,14 @@ struct WorldgenData {
     std::vector<std::uint16_t> object_kinds;  // ids of shared/data/world_objects.json
     std::vector<RaceStart> races;
     GeneratorSettings settings;
+    std::optional<Atlas> atlas;
+
+    // The atlas is of one size of world: tests use smaller ones, all noise.
+    const Atlas* drawn() const { return atlas && atlas->map_chunks == settings.map_chunks ? &*atlas : nullptr; }
 };
+
+// Reads the atlas; owners, levels and races come from the zones (17).
+std::optional<Atlas> load_atlas(const nlohmann::json& atlas_json, const nlohmann::json& zones_json, std::string& error);
 
 // Parses everything. On failure returns nullopt and writes the reason in `error`.
 std::optional<WorldgenData> load_worldgen_data(const nlohmann::json& terrain_json, const nlohmann::json& objects_json,
