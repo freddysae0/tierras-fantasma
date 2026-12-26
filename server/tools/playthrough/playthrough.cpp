@@ -621,7 +621,15 @@ private:
         }
     }
 
-    bool ready(const Known& k) {
+    bool ready(const Known& k) { return off_cooldown(k) && affordable(k); }
+
+    bool affordable(const Known& k) {
+        const auto& spell = *k.spell;
+        const auto cost = spell.power_cost + stats().max_power(me()) * spell.power_cost_pct / 100;
+        return cost == 0 || (spell.power_type == stats().power_type(me()) && stats().power(me()) >= cost);
+    }
+
+    bool off_cooldown(const Known& k) {
         const auto now = world().now_ms();
         const auto& spell = *k.spell;
         if (const auto it = not_before_.find(spell.spell_id); it != not_before_.end() && it->second > now) return false;
@@ -630,8 +638,7 @@ private:
             if (const auto it = cast->category_cooldowns.find(spell.category_id); spell.category_id && it != cast->category_cooldowns.end() && it->second > now) return false;
             if (cast->secondary < spell.secondary_cost || (k.finisher && cast->secondary < 3)) return false;
         }
-        const auto cost = spell.power_cost + stats().max_power(me()) * spell.power_cost_pct / 100;
-        return cost == 0 || (spell.power_type == stats().power_type(me()) && stats().power(me()) >= cost);
+        return true;
     }
 
     bool cast(const Known& k, const Entity& target) {
@@ -684,8 +691,11 @@ private:
         const int secondary = cast_state ? cast_state->secondary : 0;
         for (const auto& k : known_) {
             const auto& spell = *k.spell;
-            if (!ready(k)) continue;
-            const double seconds = std::max({spell.cast_time_ms, spell.gcd_ms, 1000u}) / 1000.0;
+            // Energy comes back by itself and is always short: what counts is what each point
+            // of it does, and it is worth waiting for the good blow.
+            const bool on_energy = stats().power_type(me()) == PowerType::energy && spell.power_type == PowerType::energy && spell.power_cost > 0;
+            if (!off_cooldown(k) || (!on_energy && !affordable(k))) continue;
+            const double seconds = on_energy ? spell.power_cost / 25.0 : std::max({spell.cast_time_ms, spell.gcd_ms, 1000u}) / 1000.0;
             double score = 0;
             const bool offensive = spell.target_type == spells::TargetType::enemy || spell.target_type == spells::TargetType::point;
             if (offensive && (distance > spell.range || distance < spell.min_range)) continue;
@@ -712,7 +722,7 @@ private:
                 best = &k;
             }
         }
-        return best;
+        return best && affordable(*best) ? best : nullptr;
     }
 
     void select_and_attack(const Entity& target, bool ranged) {
@@ -1264,9 +1274,23 @@ private:
         return best;
     }
 
+    bool guarded_by_the_others(const Position& at) {
+        const auto theirs = static_cast<std::uint8_t>(me().faction == Faction::seal ? Faction::veil : Faction::seal);
+        bool found = false;
+        around(at, 40.0f, [&](Creature& c) {
+            const auto* info = creatures().info(c.entry);
+            found = found || (info && info->template_faction == theirs && hostile(c) && aggressive(c));
+        });
+        return found;
+    }
+
     const std::vector<Position>& positions(std::uint32_t entry) {
         const auto [it, fresh] = positions_.try_emplace(entry);
-        if (fresh) it->second = creatures().spawn_positions(entry);
+        if (fresh) {
+            it->second = creatures().spawn_positions(entry);
+            // A neutral shop among the guards of the other side is no shop for us.
+            std::erase_if(it->second, [&](const Position& at) { return guarded_by_the_others(at); });
+        }
         return it->second;
     }
 
