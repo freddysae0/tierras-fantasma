@@ -52,11 +52,11 @@ S18. "una prueba con varios clientes reales": varios clientes contra authserver 
 - T4 | S6, S8 | `grant` con correo de 11 o buzón pendiente persistente · principal | hecho | commit: ver log L3
 - T5 | — | Spec a "implementado (v0.1)" con las decisiones · principal | hecho | commit: ver log L3
 - T6 | S15 | Opcodes de tirada y de maestro · principal | hecho | commit: ver `git log`
-- T7 | S9-S13, S17 | Servidor: modos, turnos, tiradas, maestro y moneda · principal | escrito, sin compilar ni probar | commit: wip
-- T8 | S16 | Cliente: ventana de tirada, maestro y modos · escritor (en paralelo: solo toca `client/`) | a medias, sin ejecutar | commit: —
-- T9 | S14 | Jefes de mazmorra · principal | test escrito, sin ejecutar | commit: —
-- T10 | S18 | Prueba con varios clientes reales · principal | pendiente | commit: —
-- T11 | S9-S15 | Verificación independiente · verificador (protocolo y objetos: alto riesgo) | pendiente | commit: —
+- T7 | S9-S13, S17 | Servidor: modos, turnos, tiradas, maestro y moneda · principal | hecho | commit: ver log L10
+- T8 | S16 | Cliente: ventana de tirada, maestro y modos · escritor (en paralelo: solo toca `client/`) | hecho | commit: ver log L10
+- T9 | S14 | Jefes de mazmorra · principal | hecho | commit: ver log L10
+- T10 | S18 | Prueba con varios clientes reales · principal | hecho | commit: ver log L11
+- T11 | S9-S15 | Verificación independiente · verificador (protocolo y objetos: alto riesgo) | hecho | commit: ver log L10
 
 ## Cambios fuera de mi sistema
 - `game/core/game_events.hpp`: evento nuevo al final, `LootCleared { ObjectGuid corpse; bool expired; }` (publica 12; 08 decide cuándo desaparece el cadáver).
@@ -102,3 +102,13 @@ L9. Parada por límite de uso (2026-12-25). Nada de T7-T9 se ha compilado ni eje
     2. Cliente: revisar lo escrito (`world/loot_rolls.gd`, `ui/hud/roll_panel.gd`, `test_loot_rolls.gd` y los cambios en ventanas) contra S16; falta comprobar textos (`mail.loot_won` → `MAIL_LOOT_WON`), tirada simulada y auditoría a 960 × 540.
     3. T10: guion con tres clientes del Sello en grupo sin ventana (base: `client/dev/group_player.gd` y `tools/multijugador.py`), con una copia de los datos en la que una criatura suelte siempre algo poco común.
     4. Suites completas, verificador, y `docs/sistemas/12-botin.md` y `15-social-grupos-y-hermandades.md` (R20) con las decisiones de L8.
+L10. Reanudación y verificación (2026-12-26). `verificador`, de solo lectura sobre el código del servidor: S9-S13 y S15 cumplen, S14 cumple con la suite de mazmorras, S17 a medias; ninguna secuencia duplica ni pierde objetos o monedas. Corregido, con un test cada uno salvo el log:
+    - F1. Quien ya miraba no veía lo que dejaba el turno hasta abrir otra vez.
+    - F2. En libre, cualquiera podía coger un objeto de misión.
+    - F3. `loot.roll` no guardaba lo que eligió cada uno, ni `loot.mailed_overflow` de qué botín era.
+    - F4. El sistema 08 retiraba el cadáver a los 300 s aunque se estuviera sorteando, y lo que nadie quiso caducaba al momento. Ahora 08 pregunta con `ILoot::holds_corpse` y queda un minuto para cogerlo.
+    - F6. Un grupo de dos que se deshacía antes de la muerte pasaba a libre: echar al otro daba derecho a todo.
+    Queda fuera de este trabajo:
+    - F5. `IMail::send_system_mail` (sistema 11) contesta que sí al encolar la carta. Si la base de datos falla después, la carta se pierde, sea de botín o de cualquier otro sistema.
+    - Un objeto de misión solo cae si la tiene quien se quedó con el derecho, y cae uno para todo el grupo (por ejemplo, el de un jefe). En WoW, cada uno que tiene la misión coge el suyo.
+L11. Partida con tres clientes reales sin ventana (`tools/jugar.ps1 -Botin -SinVentana`, 2026-12-26): 99 comprobaciones de 99 en los ocho casos. Cayeron 7 objetos buenos y hay 7: 6 en las bolsas y 1 en la carta de quien ganó desconectado. En esa partida el recuento salió como fallo porque no miraba `mail_items`; se corrigió después y se comprobó sobre la misma base de datos. Los fallos de las partidas anteriores eran del guion, no del juego.
