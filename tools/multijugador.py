@@ -38,6 +38,7 @@ ALLIES = {**CHARACTERS, "C": ("Clodia", 1, 1)}  # --guion loot
 
 LEVEL = 12  # from 10 on there is PvP (05, decision 28)
 NOVICE_LEVEL = 9
+LOOT_LEVEL = 30  # the loot is what is tried: the creatures of a starting zone must be no trouble
 # An open meadow of "Tierras Rasgadas" in the world of Worldgen.Seed 1347: far
 # from its creatures, with 60 free tiles to the east and a graveyard near. If
 # the world changes, the check zone_is_contested of the report says so.
@@ -184,7 +185,7 @@ def prepare(database: Path, names: dict[str, str], place: str, who: list[str] | 
                 center = db.execute("SELECT position_x, position_y FROM characters WHERE name = ?", (names["A"],)).fetchone()
             for r in roles:
                 db.execute("UPDATE characters SET level = ?, map_id = 0, position_x = ?, position_y = ? WHERE name = ?",
-                           (LEVEL, center[0] + OFFSETS[r][0], center[1] + OFFSETS[r][1], names[r]))
+                           (LOOT_LEVEL if place == "loot" else LEVEL, center[0] + OFFSETS[r][0], center[1] + OFFSETS[r][1], names[r]))
         # Without this row they enter with all the health of their new level (03).
         db.execute(f"DELETE FROM character_stats WHERE guid IN (SELECT guid FROM characters WHERE name IN ({marks}))",
                    [names[r] for r in roles])
@@ -275,6 +276,7 @@ def start_client(args, role: str, window: Window | None, sync: Sync) -> subproce
 def play(args) -> int:
     sync = Sync(args.salida / "sync")
     sync.post("creatures", PREPARER, creature_tones(read_templates()))
+    sync.post("with_loot", PREPARER, {"entries": [t["entry"] for t in read_templates() if t.get("loot_id", 0)]})
     names = {r: characters_of(args.guion)[r][0] for r in ROLES}
     free_before = free_memory_mb()
     hidden = without_window(free_before, args.sin_ventana)

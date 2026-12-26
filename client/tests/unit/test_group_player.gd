@@ -3,6 +3,7 @@ extends GutTest
 ## are mouse events that go through the interface, as those of a player.
 
 const GroupPlayer := preload("res://dev/group_player.gd")
+const LootPlayer := preload("res://dev/loot_player.gd")  # nothing else loads it in the tests
 const WorldSession := preload("res://tests/support/world_session.gd")
 const DEER := 900
 

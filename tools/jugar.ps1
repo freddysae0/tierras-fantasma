@@ -124,7 +124,11 @@ try {
   $servers += Start-GameServer 'authserver'
   Start-Sleep -Seconds 2
   $servers += Start-GameServer 'worldserver'
-  Start-Sleep -Seconds 4
+  # Listo es cuando ya da ticks: el primero, que puebla el mundo, puede tardar 20 s.
+  $started = (Get-Date).AddSeconds(120)
+  while ((Get-Date) -lt $started -and -not $servers[1].HasExited -and
+      -not (Select-String -Path (Join-Path $Salida 'worldserver.log') -SimpleMatch '"world.tick_summary"' -Quiet)) { Start-Sleep -Milliseconds 500 }
+  Start-Sleep -Seconds 1
   foreach ($s in $servers) { if ($s.HasExited) { throw "Un servidor no ha arrancado: mira los .log de $Salida" } }
 
   $env:TF_PASSWORD = -join ((1..20) | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) })
