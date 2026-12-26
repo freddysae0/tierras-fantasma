@@ -11,11 +11,11 @@ signal places_changed
 signal place_entered(place: Dictionary)
 
 ## The kinds of SMSG_MAP_PLACES (PoiKind of the server).
-enum Kind { NONE, START, CAPITAL, GRAVEYARD, BREACH, TOWN, HAMLET, CAMP, DUNGEON, LANDMARK }
+enum Kind { NONE, START, CAPITAL, GRAVEYARD, BREACH, TOWN, HAMLET, CAMP, DUNGEON, LANDMARK, PORT }
 
 ## How far from its centre one is in each kind of place with a banner, in
 ## tiles. Dungeons say it themselves (SMSG_DUNGEON_STATE).
-const ENTER_RADIUS := {Kind.CAPITAL: 32.0, Kind.TOWN: 20.0, Kind.HAMLET: 12.0}
+const ENTER_RADIUS := {Kind.CAPITAL: 32.0, Kind.TOWN: 20.0, Kind.HAMLET: 12.0, Kind.PORT: 20.0}
 ## Out only from this much further, so walking its edge does not repeat it.
 const LEAVE_FACTOR := 1.5
 

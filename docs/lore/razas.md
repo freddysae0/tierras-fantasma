@@ -29,7 +29,7 @@ Complementa a [`docs/diseno/idea.md`](../diseno/idea.md). Cada raza tiene su ori
 **Carácter:** supervivientes. Han visto morir a uno de cada tres; cruzaron el océano porque en casa ya no quedaba nada. Prácticos, divididos entre reinos rivales, y unidos solo por el miedo a otra peste.
 **Relación con el Velo:** para ellos, el Velo abierto es la peste. Fueron los que convocaron el Concilio de las Brumas.
 **Habilidad racial · Voluntad del superviviente:** una vez por batalla, ignora un efecto que le impediría luchar.
-**Zona inicial:** los campos del Desembarco, al sur de Puerto Borondón.
+**Zona inicial:** los campos del Desembarco, al oeste de Puerto Borondón.
 
 | Clase | Por qué |
 |---|---|

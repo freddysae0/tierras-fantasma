@@ -81,6 +81,24 @@ public:
 class FakeTerrain final : public ITerrain {
 public:
     std::vector<PointOfInterest> pois;
+    std::map<std::string, Position> marks;  // "port_a/pier_1"
+    float place_radius = 40.0f;             // around the pois with a key
+    std::optional<PointOfInterest> place(std::string_view key) const override {
+        for (const auto& p : pois) {
+            if (p.key == key) return p;
+        }
+        return std::nullopt;
+    }
+    std::optional<PointOfInterest> place_at(std::uint32_t map_id, float x, float y, float) const override {
+        for (const auto& p : pois) {
+            if (!p.key.empty() && p.map_id == map_id && std::hypot(p.x - x, p.y - y) <= place_radius) return p;
+        }
+        return std::nullopt;
+    }
+    std::optional<Position> mark(std::string_view key, std::string_view name, std::uint32_t) const override {
+        const auto it = marks.find(std::string(key) + "/" + std::string(name));
+        return it == marks.end() ? std::nullopt : std::optional(it->second);
+    }
     TerrainInfo at(std::uint32_t, float x, float) const override {
         TerrainInfo info;
         info.region_id = x < 0 ? 0 : 1 + static_cast<std::uint32_t>(x / 100.0f);

@@ -238,6 +238,55 @@
    "max_level": 60,
    "owner": "none",
    "map_id": 0
+  },
+  "42": {
+   "name": "Prados de Frislanda",
+   "min_level": 9,
+   "max_level": 18,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "44": {
+   "name": "Cumbres de la Escarcha",
+   "min_level": 18,
+   "max_level": 27,
+   "owner": "seal",
+   "map_id": 0
+  },
+  "43": {
+   "name": "Tundra de los Libres",
+   "min_level": 9,
+   "max_level": 18,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "45": {
+   "name": "Fiordos de Buss",
+   "min_level": 18,
+   "max_level": 27,
+   "owner": "veil",
+   "map_id": 0
+  },
+  "46": {
+   "name": "Costa Franca",
+   "min_level": 22,
+   "max_level": 31,
+   "owner": "none",
+   "map_id": 0
+  },
+  "47": {
+   "name": "Collados del Peregrino",
+   "min_level": 29,
+   "max_level": 38,
+   "owner": "none",
+   "map_id": 0
+  },
+  "48": {
+   "name": "Selva de los Mapas",
+   "min_level": 35,
+   "max_level": 44,
+   "owner": "none",
+   "map_id": 0
   }
  }
 }

@@ -257,7 +257,15 @@ func _put_in_water() -> void:
 			continue
 		var e: EntityView = views[guid]
 		if e.fields["type"] != Opcodes.ObjectType.OBJECT_GAMEOBJECT:
-			e.set_water(water_at(e.tile_position()))
+			e.on_board = e.ship == null and _on_a_ship(e)
+			e.set_water(0.0 if e.on_board or e.ship != null else water_at(e.tile_position()))
+
+
+func _on_a_ship(e: EntityView) -> bool:
+	for ship: EntityView in views.values().filter(func(v: EntityView) -> bool: return v.ship != null):
+		if ShipView.carries(ship.tile_position(), e.tile_position()):
+			return true
+	return false
 
 
 ## Puts on the art of the entities that have just come into sight.

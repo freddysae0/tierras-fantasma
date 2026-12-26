@@ -44,7 +44,7 @@ bool is_contested(const ZoneInfo& zone) { return zone.owner == Faction::none && 
 
 }  // namespace
 
-Zones::Zones(World& world, ZoneData data) : world_(world), data_(std::move(data)), start_unix_(db::unix_now()) {}
+Zones::Zones(World& world, ZoneData data) : world_(world), data_(std::move(data)), ships_(world, *this, data_.ships), start_unix_(db::unix_now()) {}
 
 std::int64_t Zones::now_s() const { return start_unix_ + static_cast<std::int64_t>(world_.now_ms() / 1000); }
 
@@ -53,7 +53,8 @@ std::int64_t Zones::now_s() const { return start_unix_ + static_cast<std::int64_
 std::vector<PointOfInterest> Zones::pois(std::uint32_t map_id) const {
     std::vector<PointOfInterest> result;
     if (const auto* terrain = world_.services().get<ITerrain>()) {
-        for (PoiKind kind : {PoiKind::start_location, PoiKind::capital, PoiKind::breach, PoiKind::town}) {
+        for (PoiKind kind : {PoiKind::start_location, PoiKind::capital, PoiKind::breach, PoiKind::town, PoiKind::camp,
+                             PoiKind::port}) {
             auto some = terrain->points_of_interest(map_id, kind);
             result.insert(result.end(), some.begin(), some.end());
         }
@@ -136,10 +137,11 @@ bool Zones::is_rest_area(const Position& position) const {
     if (const auto* terrain = world_.services().get<ITerrain>()) {
         const auto place = terrain->place_at(position.map_id, position.x, position.y);
         if (place && place->kind == PoiKind::capital) return true;
-        if (place && (place->kind == PoiKind::town || place->kind == PoiKind::start_location)) {
+        if (place && (place->kind == PoiKind::town || place->kind == PoiKind::start_location || place->kind == PoiKind::camp ||
+                      place->kind == PoiKind::port)) {
             const auto inn = terrain->mark(place->key, "inn");
             if (inn && tile_distance(position, *inn) <= data_.rules.town_rest_radius) return true;
-            if (place->kind == PoiKind::town) return false;  // a village also rests where players start
+            if (place->kind != PoiKind::start_location) return false;  // a village also rests where players start
         }
     }
     for (const auto& poi : pois(position.map_id)) {
@@ -156,6 +158,7 @@ bool Zones::is_rest_area(const Position& position) const {
 // sanctuary across the border).
 bool Zones::pvp_allowed(const Player& attacker, const Player& victim) const {
     if (attacker.faction == victim.faction || attacker.faction == Faction::none || victim.faction == Faction::none) return false;
+    if (is_traveling(attacker) || is_traveling(victim)) return false;  // nobody fights on a deck or in a carriage
     if (attacker.level < data_.rules.pvp_min_level || victim.level < data_.rules.pvp_min_level) return false;
     const ZoneInfo* a = zone_at(attacker.position);
     const ZoneInfo* v = zone_at(victim.position);
@@ -169,7 +172,7 @@ bool Zones::region_discovered(const Player& player, std::uint32_t region_id) con
 
 bool Zones::is_traveling(const Player& player) const {
     const auto* state = player.get<ZoneState>();
-    return state && state->trip.has_value();
+    return state && (state->trip || (state->passage && state->passage->sailing));
 }
 
 void Zones::refresh_location(Player& player, bool force_send) {
@@ -196,7 +199,7 @@ void Zones::refresh_location(Player& player, bool force_send) {
         b.write_u8(is_contested(*zone) && player.level >= data_.rules.pvp_min_level ? 1 : 0);
         world_.send_to(player, {Opcode::SMSG_ZONE_CHANGED, std::move(b)});
     }
-    if (!state.trip) {  // R24: no discoveries while the post house carries you
+    if (!is_traveling(player)) {  // R24: no discoveries while the post house or a ship carries you
         const auto region = region_at(player.position);
         if (region != 0 && !state.discovered.contains(region)) discover_region(player, state, region, zone);
         refresh_place(player, state);
@@ -371,6 +374,7 @@ void Zones::on_leaving_world(const PlayerLeavingWorld& event) {
         player->position = state.trip->path.back();
         state.trip.reset();
     }
+    if (state.passage) ships_.on_leaving_world(*player, *state.passage);
     state.hearth_cast_end_ms = 0;
     busy_.erase(player->guid());
 }
@@ -397,6 +401,7 @@ void Zones::on_gossip(const GossipOptionSelected& event) {
             send_taxi_nodes(*player, *node);
         }
     }
+    if (action == GossipAction::GOSSIP_ACTION_OPEN_SHIPS) ships_.send_routes(*player, *npc);
 }
 
 // --------------------------------------------------------------- hearth ---
@@ -471,7 +476,7 @@ void Zones::handle_use_hearthstone(Session& session, Packet&) {
 
 void Zones::use_hearthstone(Player& player) {
     auto& state = player.get_or_add<ZoneState>();
-    if (state.hearth_cast_end_ms != 0 || state.trip || !can_act(player)) {  // R20
+    if (state.hearth_cast_end_ms != 0 || is_traveling(player) || !can_act(player)) {  // R20
         send_hearth_result(player, HearthstoneResult::HEARTH_NOT_ALLOWED, 0);
         return;
     }
@@ -624,7 +629,7 @@ void Zones::handle_activate_taxi(Session& session, Packet& packet) {
     const auto* creatures = world_.services().get<ICreatures>();
     if (!npc || !creatures || !creatures->has_npc_flag(*npc, NpcFlag::flight_master)) return reject(TaxiResult::TAXI_NOT_A_MASTER);
     if (!creatures->can_interact(*player, *npc, NpcFlag::flight_master)) return reject(TaxiResult::TAXI_TOO_FAR);
-    if (state.trip || state.hearth_cast_end_ms != 0 || !can_act(*player)) return reject(TaxiResult::TAXI_NOT_ALLOWED);
+    if (is_traveling(*player) || state.hearth_cast_end_ms != 0 || !can_act(*player)) return reject(TaxiResult::TAXI_NOT_ALLOWED);
 
     const TaxiNetwork& network = taxi(npc->position.map_id);
     const TaxiNode* from = network.nearest(npc->position, data_.rules.taxi_master_search_radius);
@@ -698,6 +703,7 @@ void Zones::end_trip(Player& player, ZoneState& state) {
 }
 
 void Zones::update(std::chrono::milliseconds elapsed) {
+    ships_.update();
     const std::vector<ObjectGuid> busy(busy_.begin(), busy_.end());
     for (const auto guid : busy) {
         Player* player = world_.find_player(guid);

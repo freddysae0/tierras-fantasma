@@ -23,6 +23,12 @@ Position position_of(const PointOfInterest& poi) {
     return p;
 }
 
+// Over the land: nobody rides a horse across the sea.
+float by_land(const PointOfInterest& a, const PointOfInterest& b) {
+    if (a.continent_id != b.continent_id) return std::numeric_limits<float>::infinity();
+    return tile_distance(position_of(a), position_of(b));
+}
+
 // The closest capital of `faction` to `from` (none if there is no capital of that faction).
 const PointOfInterest* closest_capital(const std::vector<const PointOfInterest*>& capitals, const PointOfInterest& from,
                                        Faction faction) {
@@ -30,7 +36,7 @@ const PointOfInterest* closest_capital(const std::vector<const PointOfInterest*>
     float best_distance = std::numeric_limits<float>::infinity();
     for (const auto* capital : capitals) {
         if (capital->faction != faction) continue;
-        const float d = tile_distance(position_of(from), position_of(*capital));
+        const float d = by_land(from, *capital);
         if (d < best_distance) {
             best = capital;
             best_distance = d;
@@ -52,12 +58,12 @@ void TaxiNetwork::connect(std::uint32_t a, std::uint32_t b) {
 TaxiNetwork TaxiNetwork::build(const std::vector<PointOfInterest>& pois,
                                const std::function<std::string(const PointOfInterest&)>& name_of) {
     TaxiNetwork network;
-    std::vector<const PointOfInterest*> capitals, starts, breaches, towns;
+    std::vector<const PointOfInterest*> capitals, starts, breaches, stops;
     for (const auto& poi : pois) {
         if (poi.kind == PoiKind::capital) capitals.push_back(&poi);
         else if (poi.kind == PoiKind::start_location) starts.push_back(&poi);
         else if (poi.kind == PoiKind::breach) breaches.push_back(&poi);
-        else if (poi.kind == PoiKind::town) towns.push_back(&poi);
+        else if (poi.kind == PoiKind::town || poi.kind == PoiKind::camp || poi.kind == PoiKind::port) stops.push_back(&poi);
         else continue;
         network.nodes_.push_back({poi.poi_id, name_of(poi), poi.faction, position_of(poi)});
     }
@@ -67,11 +73,11 @@ TaxiNetwork TaxiNetwork::build(const std::vector<PointOfInterest>& pois,
             network.connect(start->poi_id, capital->poi_id);
         }
     }
-    // Prim's tree over the places of a faction.
+    // Prim's tree over the places a faction can use, one for each continent.
     auto join = [&](const std::vector<const PointOfInterest*>& places, Faction faction) {
         std::vector<const PointOfInterest*> left;
         for (const auto* c : places) {
-            if (c->faction == faction) left.push_back(c);
+            if (c->faction == faction || c->faction == Faction::none) left.push_back(c);
         }
         if (left.empty()) return;
         std::vector<const PointOfInterest*> joined{left.front()};
@@ -82,7 +88,7 @@ TaxiNetwork TaxiNetwork::build(const std::vector<PointOfInterest>& pois,
             const PointOfInterest* best_joined = nullptr;
             for (std::size_t i = 0; i < left.size(); ++i) {
                 for (const auto* j : joined) {
-                    const float d = tile_distance(position_of(*left[i]), position_of(*j));
+                    const float d = by_land(*left[i], *j);
                     if (d < best) {
                         best = d;
                         best_left = i;
@@ -90,7 +96,11 @@ TaxiNetwork TaxiNetwork::build(const std::vector<PointOfInterest>& pois,
                     }
                 }
             }
-            if (!best_joined) break;  // other maps: not reachable
+            if (!best_joined) {  // the rest is on another continent, or map: a new tree
+                joined.push_back(left.front());
+                left.erase(left.begin());
+                continue;
+            }
             network.connect(left[best_left]->poi_id, best_joined->poi_id);
             joined.push_back(left[best_left]);
             left.erase(left.begin() + static_cast<std::ptrdiff_t>(best_left));
@@ -98,16 +108,26 @@ TaxiNetwork TaxiNetwork::build(const std::vector<PointOfInterest>& pois,
     };
     for (Faction faction : {Faction::seal, Faction::veil}) {
         join(capitals, faction);
-        join(towns, faction);
+        join(stops, faction);
     }
-    for (const auto* town : towns) {
-        if (const auto* capital = closest_capital(capitals, *town, town->faction)) network.connect(town->poi_id, capital->poi_id);
+    for (const auto* stop : stops) {
+        for (Faction faction : {Faction::seal, Faction::veil}) {
+            if (stop->faction != faction && stop->faction != Faction::none) continue;
+            if (const auto* capital = closest_capital(capitals, *stop, faction)) network.connect(stop->poi_id, capital->poi_id);
+        }
     }
     for (const auto* breach : breaches) {
         for (Faction faction : {Faction::seal, Faction::veil}) {
             if (const auto* capital = closest_capital(capitals, *breach, faction)) {
                 network.connect(breach->poi_id, capital->poi_id);
+                continue;
             }
+            const PointOfInterest* closest = nullptr;  // no capitals here: its closest camp or port
+            for (const auto* stop : stops) {
+                if (stop->faction != faction && stop->faction != Faction::none) continue;
+                if (by_land(*breach, *stop) < (closest ? by_land(*breach, *closest) : std::numeric_limits<float>::infinity())) closest = stop;
+            }
+            if (closest) network.connect(breach->poi_id, closest->poi_id);
         }
     }
     return network;

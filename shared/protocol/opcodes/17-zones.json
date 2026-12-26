@@ -10,7 +10,12 @@
     "TeleportCause": {
       "type": "u8",
       "doc": "Por qué el servidor recoloca al personaje en SMSG_TELEPORT.",
-      "values": ["TELEPORT_HEARTHSTONE", "TELEPORT_TAXI_ARRIVAL", "TELEPORT_SERVER"]
+      "values": ["TELEPORT_HEARTHSTONE", "TELEPORT_TAXI_ARRIVAL", "TELEPORT_SERVER", "TELEPORT_SHIP_CROSSING", "TELEPORT_SHIP_ARRIVAL"]
+    },
+    "ShipResult": {
+      "type": "u8",
+      "doc": "Resultado de CMSG_SHIP_BOARD y de lo que pasa después con el pasaje (17, R26-R27). seconds: lo que falta para zarpar (SHIP_PASSAGE) o para llegar (SHIP_DEPARTED).",
+      "values": ["SHIP_PASSAGE", "SHIP_DEPARTED", "SHIP_MISSED", "SHIP_NOT_A_CAPTAIN", "SHIP_TOO_FAR", "SHIP_UNKNOWN_ROUTE", "SHIP_NOT_ALLOWED"]
     },
     "TaxiResult": {
       "type": "u8",
@@ -131,7 +136,44 @@
         {"name": "more", "type": "u8"},
         {"name": "places", "type": "array", "of": [{"name": "poi_id", "type": "u32"}, {"name": "kind", "type": "u8"}, {"name": "zone_id", "type": "u32"}, {"name": "name", "type": "string"}, {"name": "x", "type": "f32"}, {"name": "y", "type": "f32"}]}
       ],
-      "doc": "Lugares con nombre que el personaje conoce del continente, para el mapa: todos al entrar (more = 1 si sigue otro mensaje) y los nuevos al descubrirlos. kind: 0-9, el PoiKind del servidor."
+      "doc": "Lugares con nombre que el personaje conoce del continente, para el mapa: todos al entrar (more = 1 si sigue otro mensaje) y los nuevos al descubrirlos. kind: 0-10, el PoiKind del servidor."
+    },
+    {
+      "opcode": "0x110E", "name": "CMSG_SHIP_ROUTES", "direction": "client_to_server", "state": "in_world",
+      "fields": [{ "name": "npc_guid", "type": "u64" }],
+      "doc": "Preguntar a un capitán qué barcos salen de su puerto (R26)."
+    },
+    {
+      "opcode": "0x110F", "name": "SMSG_SHIP_ROUTES", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        { "name": "routes", "type": "array", "of": [
+          { "name": "route_id", "type": "u32" },
+          { "name": "name", "type": "string" },
+          { "name": "zone", "type": "string" },
+          { "name": "min_level", "type": "u8" },
+          { "name": "max_level", "type": "u8" },
+          { "name": "departs_in_s", "type": "u32" },
+          { "name": "duration_s", "type": "u32" }
+        ]}
+      ],
+      "doc": "Barcos del puerto: puerto de destino, zona en la que está y sus niveles, cuánto falta para la próxima salida y cuánto dura el viaje. Son gratis."
+    },
+    {
+      "opcode": "0x1110", "name": "CMSG_SHIP_BOARD", "direction": "client_to_server", "state": "in_world",
+      "fields": [
+        { "name": "npc_guid", "type": "u64" },
+        { "name": "route_id", "type": "u32" }
+      ],
+      "doc": "Pedir pasaje en la próxima salida de esa ruta. Quien lo tiene y sigue en el muelle cuando zarpa, embarca."
+    },
+    {
+      "opcode": "0x1111", "name": "SMSG_SHIP_RESULT", "direction": "server_to_client", "state": "in_world",
+      "fields": [
+        { "name": "result", "type": "u8", "enum": "ShipResult" },
+        { "name": "route_id", "type": "u32" },
+        { "name": "seconds", "type": "u32" }
+      ],
+      "doc": "Qué ha sido del pasaje. Con SHIP_DEPARTED el cliente no manda movimiento hasta el SMSG_TELEPORT con TELEPORT_SHIP_ARRIVAL; por medio llega otro, TELEPORT_SHIP_CROSSING, al aparecer frente al otro puerto."
     }
   ]
 }

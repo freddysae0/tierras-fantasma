@@ -40,6 +40,7 @@ var quest_log_window := QuestLogWindow.new()
 var vendor_window := VendorWindow.new()
 var help_window := HelpWindow.new()
 var taxi_window := TaxiWindow.new()
+var ship_window := ShipWindow.new()
 var trainer_window := TrainerWindow.new()
 var action_bar := ActionBar.new()
 var cast_bar := CastBar.new()
@@ -186,7 +187,7 @@ func _ready() -> void:
 			object.queue_redraw())
 	add_child(bottom_right)
 
-	for w in [battle_window, character_window, options_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window, quest_window, quest_log_window, vendor_window, help_window, taxi_window]:
+	for w in [battle_window, character_window, options_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window, quest_window, quest_log_window, vendor_window, help_window, taxi_window, ship_window]:
 		add_child(w)
 	extras.build_windows(bottom_right)
 	_death_panel.name = "DeathPanel"
@@ -423,6 +424,7 @@ func setup_quests_and_economy(quests: QuestController, economy: EconomyControlle
 func setup_support(support: SupportController) -> void:
 	help_window.setup(support)
 	taxi_window.setup(support, func() -> int: return target_frame.guid)
+	ship_window.setup(support, func() -> int: return target_frame.guid)
 	support.notice.connect(func(text: String, token: String) -> void:
 		errors.show_message(text, token)
 		system_line(text))

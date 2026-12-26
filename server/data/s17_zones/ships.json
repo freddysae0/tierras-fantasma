@@ -1,0 +1,17 @@
+{
+  "notes": "Barcos entre continentes (docs/sistemas/17, R26-R27). Lo escribe tools/world/lanes.py: no se edita a mano. Cada ruta tiene dos barcos que se cruzan: cada every_s segundos sale uno de cada puerto, y las rutas salen escalonadas stagger_s segundos. Son gratis y llevan a las dos facciones. board_radius: a cuántas casillas del muelle hay que estar cuando zarpa. ship_entry: la criatura (08) que se ve como barco. lane: del amarre a mar abierto, en casillas; de ahí el barco aparece al final de la del otro puerto.",
+  "every_s": 60,
+  "stagger_s": 7,
+  "speed_tiles_per_s": 7.0,
+  "board_radius": 26.0,
+  "ship_entry": 132,
+  "routes": [
+    {"id": 1, "ends": [{"port": "port_lindes", "jetty": 1, "lane": [[2720.5, 8895.5], [2630.5, 8895.5]]}, {"port": "port_frislanda", "jetty": 1, "lane": [[2472.5, 2872.5], [2382.5, 2872.5]]}]},
+    {"id": 2, "ends": [{"port": "port_feria", "jetty": 1, "lane": [[13872.5, 9455.5], [13824.5, 9393.5]]}, {"port": "port_thule", "jetty": 1, "lane": [[13936.5, 2856.5], [13901.5, 2926.5]]}]},
+    {"id": 3, "ends": [{"port": "port_lindes", "jetty": 3, "lane": [[2750.5, 8895.5], [2759.5, 8868.5], [2794.5, 8833.5]]}, {"port": "port_franco", "jetty": 1, "lane": [[8292.5, 2835.5], [8202.5, 2835.5]]}]},
+    {"id": 4, "ends": [{"port": "port_feria", "jetty": 3, "lane": [[13902.5, 9455.5], [13903.5, 9451.5], [13989.5, 9396.5]]}, {"port": "port_franco", "jetty": 3, "lane": [[8322.5, 2835.5], [8323.5, 2831.5], [8324.5, 2830.5], [8409.5, 2810.5]]}]},
+    {"id": 5, "ends": [{"port": "port_franco", "jetty": 2, "lane": [[8307.5, 2835.5], [8300.5, 2830.5], [8217.5, 2830.5]]}, {"port": "port_arena", "jetty": 1, "lane": [[8872.5, 9739.5], [8782.5, 9722.5]]}]},
+    {"id": 6, "ends": [{"port": "port_arena", "jetty": 3, "lane": [[8902.5, 9739.5], [8903.5, 9735.5], [8961.5, 9684.5], [8989.5, 9671.5]]}, {"port": "port_sudario", "jetty": 2, "lane": [[3795.5, 14587.5], [3788.5, 14582.5], [3705.5, 14582.5]]}]},
+    {"id": 7, "ends": [{"port": "port_frislanda", "jetty": 3, "lane": [[2502.5, 2872.5], [2503.5, 2876.5], [2571.5, 2943.5]]}, {"port": "port_thule", "jetty": 3, "lane": [[13966.5, 2856.5], [13967.5, 2860.5], [13968.5, 2861.5], [14053.5, 2861.5]]}]}
+  ]
+}

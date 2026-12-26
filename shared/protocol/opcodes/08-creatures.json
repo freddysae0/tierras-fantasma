@@ -20,7 +20,8 @@
         "GOSSIP_ACTION_OPEN_AUCTION",
         "GOSSIP_ACTION_OPEN_BATTLEMASTER",
         "GOSSIP_ACTION_OPEN_FLIGHT_MASTER",
-        "GOSSIP_ACTION_TEXT"
+        "GOSSIP_ACTION_TEXT",
+        "GOSSIP_ACTION_OPEN_SHIPS"
       ]
     },
     "GossipFailure": {

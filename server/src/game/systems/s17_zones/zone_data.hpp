@@ -9,6 +9,7 @@
 
 #include "game/core/contracts/s17_zones.hpp"
 #include "game/core/contracts/s22_terrain.hpp"
+#include "game/systems/s17_zones/ship_lines.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -57,6 +58,7 @@ struct ZoneData {
     std::unordered_map<std::uint32_t, std::uint32_t> region_zones;  // forced region -> zone
     std::vector<PointOfInterest> fallback_pois;               // used while 22 gives none
     TravelRules rules;
+    ShipLines ships;                                          // ships.json, parsed apart
 
     const ZoneDef* find(std::uint32_t zone_id) const;
     // First zone whose rectangle contains the position.

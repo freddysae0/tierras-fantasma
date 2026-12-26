@@ -109,6 +109,13 @@ static func draw_place(canvas: CanvasItem, at: Vector2, kind: int) -> void:
 		PlacesState.Kind.DUNGEON:  # a gate
 			_draw_shape(canvas, PackedVector2Array([at + Vector2(-6, 6), at + Vector2(-6, -2), at + Vector2(-3, -6), at + Vector2(3, -6), at + Vector2(6, -2), at + Vector2(6, 6)]), light)
 			canvas.draw_rect(Rect2(at + Vector2(-3, -2), Vector2(6, 8)), dark)
+		PlacesState.Kind.PORT:  # an anchor
+			for wide: float in [4.0, 2.0]:
+				var color := dark if wide > 2.0 else light
+				canvas.draw_line(at + Vector2(0, -4), at + Vector2(0, 6), color, wide)
+				canvas.draw_line(at + Vector2(-3, -2), at + Vector2(3, -2), color, wide)
+				canvas.draw_arc(at + Vector2(0, 1), 5.0, 0.15 * PI, 0.85 * PI, 10, color, wide)
+				canvas.draw_arc(at + Vector2(0, -6), 2.0, 0.0, TAU, 10, color, wide * 0.75)
 		_:  # a landmark, or something newer than this client
 			_draw_shape(canvas, PackedVector2Array([at + Vector2(0, -5), at + Vector2(5, 0), at + Vector2(0, 5), at + Vector2(-5, 0)]), light)
 

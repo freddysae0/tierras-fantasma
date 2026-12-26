@@ -75,7 +75,7 @@
     },
     "10103": {
       "title": "Huellas pequeñas",
-      "details": "El sargento dice que son bandidos. Los bandidos no pisan así: mira, me cabe la huella en la palma. El rastro sube hacia el norte, al Barco en Cuarentena. Nadie se acerca porque nadie quiere saber quién venía dentro. Yo tampoco, y por eso te lo pido a ti.",
+      "details": "El sargento dice que son bandidos. Los bandidos no pisan así: mira, me cabe la huella en la palma. El rastro baja hacia el sur, al Barco en Cuarentena. Nadie se acerca porque nadie quiere saber quién venía dentro. Yo tampoco, y por eso te lo pido a ti.",
       "objectives": "Llega al Barco en Cuarentena, habla con quien encuentres allí y vuelve con Berenguela Soto.",
       "completion": "¿Nueve? ¿El mayor, doce años? Vinieron en ese barco, enterraron a sus padres en la playa y nadie fue a llamar a la puerta. Lo tengo apuntado: «barco, sin supervivientes». Lo escribí yo.",
       "objective_texts": ["Encuentra el Barco en Cuarentena", "Habla con el chico del barco"]
@@ -117,7 +117,7 @@
     },
     "10109": {
       "title": "Gaspar el Regatón",
-      "details": "Está en la Granja Quemada, al este, con los avispados de escolta. Guarda allí el grano hasta que suba el precio, y el precio lo sube él. Yo pondría la proa hacia allí ahora mismo, pero una granja no tiene agua por ningún lado, así que te toca. Cuando acabes, díselo a Berenguela, que esta noche dormirá.",
+      "details": "Está en la Granja Quemada, al suroeste, con los avispados de escolta. Guarda allí el grano hasta que suba el precio, y el precio lo sube él. Yo pondría la proa hacia allí ahora mismo, pero una granja no tiene agua por ningún lado, así que te toca. Cuando acabes, díselo a Berenguela, que esta noche dormirá.",
       "objectives": "Derrota a Gaspar el Regatón en la Granja Quemada, y a 6 de sus avispados. Después vuelve con Berenguela Soto.",
       "completion": "Veintiún sacos en el pajar y nueve en su carro, tapados con mantas. Los he contado tres veces por gusto. Esta noche hay cuenco lleno para doscientas catorce. No: doscientas veintitrés. Ya he llenado el renglón.",
       "objective_texts": ["Gaspar el Regatón derrotado", "Avispados del Desembarco derrotados"]
@@ -236,10 +236,10 @@
     },
     "10211": {
       "title": "Una firma raspada",
-      "details": "El Consejo puso el sello, pero la plata la pagó alguien de fuera. Donde tendría que estar su nombre, el pergamino está raspado hasta verse la luz, y eso no lo hace un ratón. En Villamencía, en las Marcas del Concilio, manda la capitana Teresa Lobera. Pregúntale si le falta algún nombre a ella también.",
-      "objectives": "Viaja a Villamencía, en las Marcas del Concilio, y habla con Teresa Lobera.",
-      "completion": "Aquí todos los vecinos han raspado alguna escritura, así que como pista no me sirve. (Baja la voz.) Lo que tengo es un barco vacío y un pueblo entero mirándose las botas. Empieza por ahí y puede que acabes en lo tuyo.",
-      "objective_texts": ["Habla con Teresa Lobera"]
+      "details": "El Consejo puso el sello, pero la plata la pagó alguien de fuera. Donde tendría que estar su nombre, el pergamino está raspado hasta verse la luz, y eso no lo hace un ratón. Sal a los Prados de Frislanda y busca a Milota Tresquila en Vado del Carnero. Lleva cuentas de todo, y me escribe que en el catastro del pueblo también falta algo.",
+      "objectives": "Ve a Vado del Carnero, en los Prados de Frislanda, y habla con Milota Tresquila.",
+      "completion": "Raspado. Pues ya somos dos. A mí me faltan los linderos en el catastro y trescientas ovejas en el prado, y te digo desde ya qué me quita más el sueño. (Mira el pergamino al trasluz.) Si un día tomas el barco de las Lindes, enséñaselo a Teresa Lobera, en Villamencía.",
+      "objective_texts": ["Habla con Milota Tresquila"]
     },
     "10220": {
       "title": "Mecha corta",
@@ -320,14 +320,14 @@
     },
     "10308": {
       "title": "El agua se acuerda",
-      "details": "Las lucecillas solo obedecen a quien cruzó primero, y de aquellos quedan pocos en el bosque. Ve a la Fuente Velada, al este, y mírate en el agua: enseña lo que tienes detrás. Después ve a ver a Eithne, en el círculo de piedras. Hace como que reza. Lleva así desde que Diarmuid perdió el oficio.",
+      "details": "Las lucecillas solo obedecen a quien cruzó primero, y de aquellos quedan pocos en el bosque. Ve a la Fuente Velada, al noroeste, y mírate en el agua: enseña lo que tienes detrás. Después ve a ver a Eithne, en el círculo de piedras. Hace como que reza. Lleva así desde que Diarmuid perdió el oficio.",
       "objectives": "Llega a la Fuente Velada y habla después con Eithne, en el círculo de piedras de la Primera Niebla.",
       "completion": "Has visto un claro con trece piedras y una persona de pie. Yo lo veo cada noche. A las lucecillas se lo pedí yo. A Caoimhe se lo habría dicho, si alguna vez me lo hubiera preguntado mirándome. Siéntate. Tengo que contarte algo y no lo voy a contar dos veces.",
       "objective_texts": ["Mírate en la Fuente Velada"]
     },
     "10309": {
       "title": "La última en cruzar",
-      "details": "El claro está al norte, al otro lado de Alambique, donde los enanos cavan sin saber qué pisan. Allí cruzamos, y una de las nuestras se quedó en medio cuando la niebla se cerró. Se le ha ido el nombre y, con el nombre, todo lo demás. No te atacará si tú no la atacas, pero solo sabe quedarse. Ayúdala a irse: yo lo he intentado, y me reconoce.",
+      "details": "El claro está al noreste, aquí al lado, y todos lo rodean sin saber por qué. Allí cruzamos, y una de las nuestras se quedó en medio cuando la niebla se cerró. Se le ha ido el nombre y, con el nombre, todo lo demás. No te atacará si tú no la atacas, pero solo sabe quedarse. Ayúdala a irse: yo lo he intentado, y me reconoce.",
       "objectives": "Encuentra el Claro sin Nombre, libera a La Que Fue Alguien y vuelve con Eithne.",
       "completion": "Se llamaba Aoife. Yo llevaba la cuenta aquella noche. Conté trece, y éramos doce y un hueco. Dije «estamos todos» porque tenía frío. Ya está. Ahora lo sabemos dos.",
       "objective_texts": ["Encuentra el Claro sin Nombre", "La Que Fue Alguien, liberada"]
@@ -341,10 +341,10 @@
     },
     "10311": {
       "title": "La respuesta que no debí mandar",
-      "details": "Hace seis años me escribió una cartógrafa de Mallorca que había perdido a su hija. Quería saber cómo se cruza el Velo, escribía muy bien y yo le contesté. Aquel mismo invierno salieron las islas del mar, y no se lo he contado al Concilio. Ve a Villamencía y pregunta a Teresa Lobera si conoce la firma V. O. En voz baja, que allí las paredes son de tablas.",
-      "objectives": "Viaja a Villamencía, en las Marcas del Concilio, y habla con Teresa Lobera.",
-      "completion": "V. O. No me suena. Y si me sonara, no lo diría en mitad de la calle. (Mira a los lados.) Ha llegado un barco sin nadie dentro. En cuanto alguien se atreva a hablarme de él, esas dos letras serán lo primero que pregunte.",
-      "objective_texts": ["Habla con Teresa Lobera"]
+      "details": "Hace seis años me escribió una cartógrafa de Mallorca que había perdido a su hija. Quería saber cómo se cruza el Velo, escribía muy bien y yo le contesté. Aquel mismo invierno salieron las islas del mar, y no se lo he contado al Concilio. Ve a Vado del Carnero, en los Prados de Frislanda, y pregunta a Sárnait Dosorillas si conoce la firma V. O. En voz baja, que es jueza y lo apunta todo.",
+      "objectives": "Ve a Vado del Carnero, en los Prados de Frislanda, y habla con Sárnait Dosorillas.",
+      "completion": "V. O. He visto esas dos letras al pie de una carta, con ovejas dibujadas en el margen. (Cierra la puerta.) No voy a dictar nada sobre eso hoy: tengo un pastor en el cepo y un prado vacío. Pero no quemes lo que traes. Y si algún día vas en barco a Villamencía, que lo vea Teresa Lobera.",
+      "objective_texts": ["Habla con Sárnait Dosorillas"]
     },
     "10320": {
       "title": "La cama trece",
@@ -551,10 +551,10 @@
     },
     "10511": {
       "title": "Una pluma y una cuchilla",
-      "details": "He buscado ese punzón en todas mis cadenas y está en nueve. Una pluma y una cuchilla: quien escribe y borra con la misma mano. Skarne Sinremo tiene que saberlo. No manda a nadie, pero la siguen todos, así que la encontrarás donde haya más ruido. Está en Cuatro Juramentos, en la costa.",
-      "objectives": "Viaja a Cuatro Juramentos, en las Costas del Juramento, y habla con Skarne Sinremo.",
-      "completion": "(Se sienta. No suele.) Borrar un nombre es encadenar a alguien que ya no puede quejarse. Cuando encuentre la mano que usa esa cuchilla, te querré cerca. Antes necesito barcas.",
-      "objective_texts": ["Habla con Skarne Sinremo"]
+      "details": "He buscado ese punzón en todas mis cadenas y está en nueve. Una pluma y una cuchilla: quien escribe y borra con la misma mano. Valka Sinvoto tiene que saberlo. No manda a nadie, y te lo dirá ella antes que su nombre, pero en Hoguera Larga todos la miran antes de moverse.",
+      "objectives": "Ve a Hoguera Larga, en la Tundra de los Libres, y habla con Valka Sinvoto.",
+      "completion": "(Le da la vuelta al eslabón.) Borrar un nombre es encadenar a alguien que ya no puede quejarse. Skarne Sinremo querrá verlo, si un día cruzas el mar hasta Cuatro Juramentos. Aquí, de momento, lo que se ha borrado es una manada entera. Siéntate. O no te sientes, yo no mando.",
+      "objective_texts": ["Habla con Valka Sinvoto"]
     },
     "10520": {
       "title": "Quien no se acerca",
@@ -628,7 +628,7 @@
     },
     "10607": {
       "title": "La cuenta de los tocones",
-      "details": "Los furtivos no vienen a por madera: lo sé porque dejan la madera. Al oeste, en la cabaña del leñador, vive uno que era de los suyos, Torgils. Un día soltó el hacha y no la ha vuelto a coger. Quítales a esos lo que lleven en los sacos y enséñaselo. ¡Venga, venga!",
+      "details": "Los furtivos no vienen a por madera: lo sé porque dejan la madera. Al noreste, en la cabaña del leñador, vive uno que era de los suyos, Torgils. Un día soltó el hacha y no la ha vuelto a coger. Quítales a esos lo que lleven en los sacos y enséñaselo. ¡Venga, venga!",
       "objectives": "Consigue 5 astillas de piedra de los leñadores furtivos y llévaselas a Torgils, en la Cabaña del Leñador.",
       "completion": "Esto es una oreja. Y esto, una rodilla. Yo partí trece y creía que eran rocas. El catorce me pidió que parase. Tardó toda la mañana en decirlo, y yo oía un ruido y seguía. Le han puesto precio a los demás. Un tal Lucán.",
       "objective_texts": ["Astillas de piedra"]
@@ -656,10 +656,10 @@
     },
     "10611": {
       "title": "Preguntar a los que navegan",
-      "details": "Ya son tres los que miran al mar. No voy a mover a nadie, porque aquí se decide despacio y con razón. Pero alguien tendría que preguntar a los que navegan si en ese punto hay algo. Baja a las Costas del Juramento, al pueblo de Cuatro Juramentos, y enséñale la cuerda a Skarne Sinremo. Ha remado más que nadie, y no por gusto.",
-      "objectives": "Viaja a Cuatro Juramentos, en las Costas del Juramento, y habla con Skarne Sinremo.",
-      "completion": "Ahí no hay nada. He remado por encima. (Vuelve a mirar la cuerda.) Pero hace tres noches vino un barco de esa parte, contra el viento y sin nadie. Tres abuelos y un barco. Eso ya no es una casualidad, es un rumbo.",
-      "objective_texts": ["Habla con Skarne Sinremo"]
+      "details": "Ya son tres los que miran al mar. No voy a mover a nadie, porque aquí se decide despacio y con razón. Pero alguien tendría que preguntar si a otros les pasa lo mismo. Ve a la Tundra de los Libres, a Hoguera Larga, y enséñale la cuerda a Valka Sinvoto. Allí llega gente de los dos lados del hielo.",
+      "objectives": "Ve a Hoguera Larga, en la Tundra de los Libres, y habla con Valka Sinvoto.",
+      "completion": "Tres abuelos mirando al mismo sitio. (Tensa la cuerda.) Y aquí los renos, que siempre pasan por el mismo paso, este otoño no han pasado. Lo tuyo mira al mar y lo mío tendría que venir de tierra, pero no me gusta que falten dos cosas a la vez. Enséñasela también a Skarne Sinremo, si el barco te lleva a Cuatro Juramentos.",
+      "objective_texts": ["Habla con Valka Sinvoto"]
     },
     "10620": {
       "title": "Un palo en la arena",
@@ -705,7 +705,7 @@
     },
     "10703": {
       "title": "La equis",
-      "details": "Tú ve adonde pone la equis, que es el Muelle Hundido, al oeste. Allí no hay nada, puedes creerme, que la equis la puse yo. Tú vas, miras, vuelves con cara triste y yo te vendo otro. Los cangrejos te tirarán de las hebillas. Si alguno se pone pesado, dale.",
+      "details": "Tú ve adonde pone la equis, que es el Muelle Hundido, al este. Allí no hay nada, puedes creerme, que la equis la puse yo. Tú vas, miras, vuelves con cara triste y yo te vendo otro. Los cangrejos te tirarán de las hebillas. Si alguno se pone pesado, dale.",
       "objectives": "Busca la equis en el Muelle Hundido, abate 6 cangrejos ladrones y vuelve con Micer Cornado.",
       "completion": "¿Que había QUÉ? ¿Una caja? ¿De plomo? ¿Con doscientos cornados? No puede ser. Yo puse esa equis porque quedaba bonita. Siéntate. No, me siento yo. ¿Lo sabe alguien? ¿Has gritado? Has gritado.",
       "objective_texts": ["Busca la equis en el Muelle Hundido", "Cangrejos ladrones abatidos"]
@@ -868,7 +868,7 @@
       "title": "Un pozo y cuatro enfados",
       "details": "Este me salió anoche: un pozo, y alrededor cuatro personas enfadadas, cada una de una forma. Allí no he estado, ni en ningún sitio de los que dibujo, y luego la gente me dice «eso es tal». Fray Osorio dice que se parece a Cuatro Juramentos. ¿Me lo llevas y miras si existe? Si está la señora del hacha, salúdala, que me quedó regular la nariz.",
       "objectives": "Lleva el dibujo de Blanca a Cuatro Juramentos, en las Costas del Juramento, y enséñaselo a Skarne Sinremo.",
-      "completion": "Ese pozo es el nuestro. Y esa soy yo. (Acerca el papel a la luz.) Al fondo hay un barco. Llegó hace tres noches, y de Último Puerto aquí hay muchos días de camino. Dile a esa niña que no deje de dibujar. Y que la nariz está bien.",
+      "completion": "Ese pozo es el nuestro. Y esa soy yo. (Acerca el papel a la luz.) Al fondo hay un barco. Llegó hace tres noches, y desde Último Puerto no se ve. Dile a esa niña que no deje de dibujar. Y que la nariz está bien.",
       "objective_texts": ["Llega a Cuatro Juramentos", "Dibujo de un pueblo"]
     },
     "10820": {
