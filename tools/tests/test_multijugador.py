@@ -139,7 +139,9 @@ class Loot(unittest.TestCase):
             path, log = Path(folder) / "characters.db", Path(folder) / "worldserver.log"
             db = sqlite3.connect(path)
             db.execute("CREATE TABLE item_instance (entry INTEGER, location INTEGER)")
-            db.executemany("INSERT INTO item_instance VALUES (?, ?)", [(partida_botin.GOOD, 1), (partida_botin.GOOD, 2), (partida_botin.COMMON, 1)])
+            db.executemany("INSERT INTO item_instance VALUES (?, ?)", [(partida_botin.GOOD, 1), (partida_botin.COMMON, 1)])
+            db.execute("CREATE TABLE mail_items (item_entry INTEGER, count INTEGER)")
+            db.executemany("INSERT INTO mail_items VALUES (?, ?)", [(partida_botin.GOOD, 1), (partida_botin.COMMON, 1)])
             db.commit()
             db.close()
             log.write_text('{"event":"loot.generated","entries":2}\n{"event":"loot.generated","entries":3}\n{"event":"loot.taken"}\n', encoding="utf-8")

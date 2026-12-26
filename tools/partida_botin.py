@@ -55,11 +55,12 @@ def count(database: Path, server_log: Path) -> dict:
             dropped += 1
     db = sqlite3.connect(database, timeout=10)
     try:
-        # 1 in the bags, 2 in the mail, 9 destroyed
         where = dict(db.execute("SELECT location, COUNT(*) FROM item_instance WHERE entry = ? GROUP BY location", (GOOD,)))
+        # What comes in a letter is not an item_instance until somebody takes it (11).
+        in_letters = db.execute("SELECT COALESCE(SUM(count), 0) FROM mail_items WHERE item_entry = ?", (GOOD,)).fetchone()[0]
     finally:
         db.close()
-    return {"dropped": dropped, "in_bags": where.get(1, 0), "in_mail": where.get(2, 0), "all": sum(where.values())}
+    return {"dropped": dropped, "in_bags": where.get(1, 0), "in_mail": in_letters, "all": sum(where.values()) + in_letters}
 
 
 if __name__ == "__main__":
