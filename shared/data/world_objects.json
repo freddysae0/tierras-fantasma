@@ -191,6 +191,8 @@
     {"id": 580, "code": "column_broken", "blocks": true, "color": "5c5468", "art": "prop.column_broken", "footprint": [2, 2]},
     {"id": 581, "code": "cobweb", "blocks": false, "color": "5c5468", "art": "prop.cobweb"},
     {"id": 582, "code": "chains", "blocks": false, "color": "5c5468", "art": "prop.chains"},
-    {"id": 590, "code": "dungeon_exit", "blocks": false, "color": "5c5468", "art": "prop.dungeon_exit", "light": {"radius": 7, "color": "9ae8f0"}, "frames": 4}
+    {"id": 590, "code": "dungeon_exit", "blocks": false, "color": "5c5468", "art": "prop.dungeon_exit", "light": {"radius": 7, "color": "9ae8f0"}, "frames": 4},
+    {"id": 595, "code": "banner_free", "blocks": false, "color": "8a6a4a", "art": "prop.flag_kingdom@portugal"},
+    {"id": 596, "code": "tent_free", "blocks": true, "color": "8a8680", "art": "building.tent@seal", "footprint": [4, 3]}
   ]
 }

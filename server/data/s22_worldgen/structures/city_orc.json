@@ -272,7 +272,6 @@
     { "object": "torch", "x": 10.5, "y": 40.5 },
     { "object": "torch", "x": 73.5, "y": 40.5 },
     { "object": "torch", "x": 82.5, "y": 40.5 },
-    { "object": "torch", "x": 54.5, "y": 41.5 },
     { "object": "torch", "x": 27.5, "y": 59.5 },
     { "object": "torch", "x": 48.5, "y": 68.5 },
     { "object": "torch", "x": 42.5, "y": 75.5 },
