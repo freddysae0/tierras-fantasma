@@ -134,7 +134,8 @@ public:
             std::lock_guard lock(worker.mutex);
             for (const auto& [name, count] : worker.phases) phases[name] += count;
         }
-        return {{"event", "status"}, {"target", target_.load()}, {"phases", phases}, {"logins_failed", logins_failed_.load()}};
+        return {{"event", "status"}, {"target", target_.load()}, {"phases", phases}, {"logins_failed", logins_failed_.load()},
+                {"tickets_refused", tickets_refused_.load()}};
     }
 
     json report() {
@@ -218,11 +219,19 @@ private:
             const auto name = account_name(index);
             if (options_.prepare) http.register_account(name, options_.password);
             const auto logon = http.logon(name, options_.password);
-            const auto ticket = http.request_ticket(1);
+            auto ticket = http.request_ticket(1);
+            // A person would press the button again: so does the bot, but it is counted.
+            for (int attempt = 0; !ticket && attempt < 3; ++attempt) {
+                ++tickets_refused_;
+                std::this_thread::sleep_for(200ms);
+                ticket = http.request_ticket(1);
+            }
             if (!ticket) {
                 ++logins_failed_;
                 std::lock_guard lock(login_mutex_);
-                std::cerr << "login of " << name << " failed: " << logon.value("result", "no answer") << "\n";
+                // Status 0: the HTTPS connection itself failed.
+                std::cerr << "login of " << name << " failed: logon " << logon.value("result", "no answer") << ", last HTTP status "
+                          << http.last_status() << "\n";
                 continue;
             }
             {
@@ -301,6 +310,7 @@ private:
     std::atomic<bool> stopping_{false};
     std::atomic<std::size_t> target_{0};
     std::atomic<std::size_t> logins_failed_{0};
+    std::atomic<std::size_t> tickets_refused_{0};  // the authserver did not give it at the first try
     std::mutex login_mutex_;
     std::size_t next_login_ = 0;
     Clock::time_point login_at_{};

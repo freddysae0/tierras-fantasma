@@ -11,8 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import carga
 
 
-def step(bots, p95=10.0, lost=0, playing=None):
-    found = {"bots": bots, "playing": bots - lost if playing is None else playing, "lost": lost, "tick": {"p95": p95}}
+def step(bots, p95=10.0, lost=0, playing=None, move=60.0):
+    found = {"bots": bots, "playing": bots - lost if playing is None else playing, "lost": lost, "tick": {"p95": p95}, "move_ms": {"p95": move}}
     found["problems"] = carga.problems_of(found)
     return found
 
@@ -40,6 +40,7 @@ class Rules(unittest.TestCase):
         self.assertEqual(carga.limit_of([step(10), step(50), step(100, p95=61)]), (50, 100))
         self.assertEqual(carga.limit_of([step(10), step(50, lost=1)]), (10, 50))
         self.assertEqual(carga.limit_of([step(10), step(50, playing=40)]), (10, 50))
+        self.assertEqual(carga.limit_of([step(10), step(50, move=500)]), (10, 50))
         self.assertEqual(carga.limit_of([step(10), step(50)]), (50, None))
         self.assertEqual(carga.limit_of([]), (0, None))
 

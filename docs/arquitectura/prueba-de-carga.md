@@ -48,7 +48,7 @@ Compila en Release si falta algún programa (por la cola de `turno.ps1`), monta 
 
 ## Cómo se lee el informe
 
-- **Aguanta N jugadores:** el último escalón en el que entraron todos, no se cayó nadie y el **p95 del tick** no pasó de 50 ms.
+- **Aguanta N jugadores:** el último escalón en el que entraron todos, no se cayó nadie el **p95 del tick** no pasó de 50 ms y el **p95 del movimiento** no pasó de 250 ms.
 - **Tick:** solo el trabajo, sin la espera hasta el siguiente. `Ticks/s` tiene que ser casi 20 (Windows despierta el bucle algo tarde).
 - **Movimiento:** desde que el bot manda una entrada hasta que el servidor la confirma. Es lo que nota quien juega. **Ping** es lo mismo sin simular nada.
 - **Baja / sube:** por jugador, con las cabeceras de UDP e IP.

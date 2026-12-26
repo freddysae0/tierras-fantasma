@@ -32,6 +32,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 AUTH_PORT, WORLD_PORT = 7600, 7601  # 7400-7401 are the normal ones, 7500-7501 those of jugar.ps1
 TICK_MS = 50
+MOVE_MS = 250  # from the input to its confirmation: above this, one notices it when walking
 FOREIGN_CPU_PCT = 25  # of the whole computer, used by other programs: above this, do not trust the measurement
 UDP_IP_HEADER = 28  # bytes per datagram that ENet does not count
 LEVEL = 12  # from 10 on there is PvP (05) and one may choose in the Breaches (18)
@@ -71,6 +72,8 @@ def problems_of(step: dict) -> list[str]:
     found = []
     if step["tick"]["p95"] > TICK_MS:
         found.append(f"tick p95 de {step['tick']['p95']:.0f} ms (el presupuesto es {TICK_MS})")
+    if step["move_ms"]["p95"] > MOVE_MS:
+        found.append(f"el movimiento tarda {step['move_ms']['p95']:.0f} ms en confirmarse (el máximo es {MOVE_MS})")
     if step["lost"] > 0:
         found.append(f"{step['lost']} desconexiones")
     if step["playing"] < step["bots"] - step["lost"]:
@@ -404,6 +407,7 @@ def run_step(realm: Realm, bots: Bots, count: int, options: argparse.Namespace) 
     step = {
         "bots": count, "playing": report["phases"].get("playing", 0),
         "lost": report["phases"].get("failed", 0) + report["logins_failed"], "lost_entering": lost_entering,
+        "tickets_refused": report["tickets_refused"],  # since the first step
         "reasons": {k: v for k, v in {**entering["counters"], **report["counters"]}.items() if k.startswith("lost.")},
         "seconds": until - since,
         "tick": tick_summary(realm.ticks(int(since * 1e6), int(until * 1e6))),
@@ -438,7 +442,7 @@ def step_line(step: dict) -> str:
 
 def write_report(path: Path, results: list[dict], options: argparse.Namespace) -> None:
     lines = [f"# Prueba de carga del {time.strftime('%d/%m/%Y a las %H:%M')}", "",
-             f"Cifrado: {'no' if options.sin_cifrar else 'sí'} · {options.segundos:.0f} s de medida por escalón · límite: tick p95 de {TICK_MS} ms sin desconexiones.", ""]
+             f"Cifrado: {'no' if options.sin_cifrar else 'sí'} · {options.segundos:.0f} s de medida por escalón · límite: tick p95 de {TICK_MS} ms y movimiento p95 de {MOVE_MS} ms, sin desconexiones.", ""]
     for result in results:
         held, broke = limit_of(result["steps"])
         lines += [f"## {result['name']}", "",
@@ -455,6 +459,7 @@ def write_report(path: Path, results: list[dict], options: argparse.Namespace) -
                       + ", ".join(f"{phase} {share:.0f} %" for phase, share in sorted(last["tick"]["share_pct"].items(), key=lambda i: -i[1])) + ".", "",
                       "Sistemas más caros (ms por tick): "
                       + ", ".join(f"{name} {value / 1000 / ticks:.2f}" for name, value in top(last["server_counters"], "system.", ".update_us")) + ".", "",
+                      f"Pases que el authserver negó a la primera: {last['tickets_refused']}.", "",
                       "Paquetes que más salen (por segundo): "
                       + ", ".join(f"{name} {value / seconds:.0f}" for name, value in top(last["server_counters"], "net.tx.packets.")) + "."]
         lines.append("")
