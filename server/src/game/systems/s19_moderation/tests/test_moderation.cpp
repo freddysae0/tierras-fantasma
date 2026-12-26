@@ -4,8 +4,11 @@
 #include "common/log.hpp"
 #include "game/core/console_input.hpp"
 #include "game/core/contracts/s01_accounts.hpp"
+#include "game/core/contracts/s03_stats.hpp"
+#include "game/core/contracts/s05_combat.hpp"
 #include "game/core/contracts/s11_mail.hpp"
 #include "game/core/contracts/s19_moderation.hpp"
+#include "game/core/contracts/s21_movement.hpp"
 #include "game/core/contracts/s22_terrain.hpp"
 #include "game/core/game_events.hpp"
 #include "game/systems/s19_moderation/moderation.hpp"
@@ -245,6 +248,85 @@ TF_TEST(s19_cmd_ir_tele_and_volver) {
 }
 
 // Dungeon copies (25) open and close: nobody goes to a map that is not there.
+TF_TEST(s19_cmd_tele_to_a_place_by_its_key) {
+    struct Town final : ITerrain {
+        TerrainInfo at(std::uint32_t, float, float) const override { return {}; }
+        bool is_walkable(std::uint32_t, float x, float) const override { return x != 70.0f; }  // the fountain
+        std::uint64_t seed(std::uint32_t) const override { return 0; }
+        std::optional<PointOfInterest> place(std::string_view key) const override {
+            if (key != "town_20") return std::nullopt;
+            PointOfInterest town;
+            town.name = "Cantares";
+            town.x = town.y = 60.0f;
+            return town;
+        }
+        std::optional<Position> mark(std::string_view, std::string_view mark, std::uint32_t) const override {
+            return mark == "plaza" ? std::optional(Position{0, 70.0f, 60.0f, Facing::south}) : std::nullopt;
+        }
+        std::optional<Position> find_walkable_near(std::uint32_t, float x, float y, float) const override {
+            return Position{0, x + 1.0f, y, Facing::south};
+        }
+    };
+    Fixture f;
+    f.tw.world().services().provide<ITerrain>(std::make_shared<Town>());
+    auto gm = f.tw.connect();
+    auto& me = f.spawn(gm, "Moderna", 10, 1, {0, 1.0f, 1.0f});
+    TF_CHECK_EQ(f.run(gm, ".tele town_20").second, std::string("Teletransportado a Cantares."));
+    TF_CHECK(me.position.x == 71.0f && me.position.y == 60.0f);  // beside the fountain, not in it
+    f.run(gm, ".tele town_99");
+    TF_CHECK_EQ(me.position.x, 71.0f);
+    f.run(gm, ".volver");
+    TF_CHECK_EQ(me.position.x, 1.0f);
+}
+TF_TEST(s19_cmd_immortal_and_speed_only_for_the_staff) {
+    Fixture f;
+    auto gm = f.tw.connect();
+    auto& me = f.spawn(gm, "Moderna", 10, 1);
+    auto other = f.tw.connect();
+    auto& aldara = f.spawn(other, "Aldara", 1, 0);
+    f.run(gm, ".inmortal on");
+    f.run(gm, ".velocidad 4");
+    TF_CHECK(f.moderation->is_immortal(me) && f.moderation->speed_factor(me) == 4.0f);
+    f.run(gm, ".velocidad 50");
+    TF_CHECK_EQ(f.moderation->speed_factor(me), 4.0f);
+    f.run(other, ".inmortal on");
+    f.run(other, ".velocidad 4");
+    TF_CHECK(!f.moderation->is_immortal(aldara) && f.moderation->speed_factor(aldara) == 1.0f);
+    f.accounts->levels[10] = 0;  // it is not staff any more
+    TF_CHECK(!f.moderation->is_immortal(me) && f.moderation->speed_factor(me) == 1.0f);
+}
+TF_TEST(s19_immortal_and_speed_are_what_the_others_apply) {
+    test::TestWorld tw({"s03_stats", "s05_combat", "s19_moderation", "s21_movement"});
+    TF_CHECK(tw.installed_ok());
+    auto* commands = tw.world().services().get<ICommands>();
+    auto accounts = std::make_shared<FakeAccounts>(commands);
+    accounts->levels[10] = 1;
+    tw.world().services().provide<IAccounts>(accounts);
+    auto gm = tw.connect();
+    auto other = tw.connect();
+    Player& me = tw.spawn_player(gm, {.name = "Moderna", .account_id = 10});
+    Player& enemy = tw.spawn_player(other, {.name = "Aldara", .account_id = 1});
+    tw.tick();
+    auto run = [&](const std::string& line) {
+        CommandContext context;
+        context.session = &gm.session();
+        std::string output;
+        commands->execute(line, context, output);
+    };
+    auto& stats = *tw.world().services().get<IUnitStats>();
+    auto& combat = *tw.world().services().get<ICombat>();
+    auto& movement = *tw.world().services().get<IMovement>();
+    const auto health = stats.health(me);
+    const auto speed = movement.speed(me);
+    run(".inmortal on");
+    run(".velocidad 4");
+    combat.deal_damage(enemy, me, 5, DamageSchool::holy, 0, false, true);
+    TF_CHECK_EQ(stats.health(me), health);
+    TF_CHECK_EQ(movement.speed(me), speed * 4.0f);
+    run(".inmortal off");
+    combat.deal_damage(enemy, me, 5, DamageSchool::holy, 0, false, true);
+    TF_CHECK_EQ(stats.health(me), health - 5);
+}
 TF_TEST(s19_cmd_tele_and_volver_only_to_a_dungeon_copy_that_is_open) {
     struct Maps final : ITerrain {
         std::map<std::uint32_t, StaticMap> open;

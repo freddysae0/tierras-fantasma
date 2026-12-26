@@ -4,6 +4,7 @@ client/assets/ui/world_chart.png (the ground, one pixel for every CELL tiles).
 
     tf_worldmap --terrain painted.bin > painted.json      # with places and roads
     py tools/world/chart.py painted.json painted.bin      # needs numpy; after places.py and lanes.py
+    py tools/world/chart.py --places                      # only client/data/travel_places.json
 
 The client only shows the colours where the character has been: the rest is a
 drawing of the coast, as in the charts that promised these islands.
@@ -25,7 +26,23 @@ def png(rows, width, height):
             + part(b"IDAT", zlib.compress(raw, 9)) + part(b"IEND", b""))
 
 
+def travel_places():
+    """Where the staff panel of the client can go (.tele <key>), by zone."""
+    zone = {p["key"]: p["zone"] for p in json.loads((ROOT / "tools/content/regions.json").read_text("utf8"))["places"]}
+    places = json.loads((ROOT / "server/data/s22_worldgen/places.json").read_text("utf8"))["places"]
+    kinds = ["capital", "start_location", "town", "port", "hamlet", "camp", "dungeon"]
+    rows = sorted(({"key": p["key"], "name": p["name"], "kind": p["kind"], "zone_id": zone[p["key"]]} for p in places if p["kind"] in kinds),
+                  key=lambda p: (p["zone_id"], kinds.index(p["kind"]), p["key"]))
+    lines = ",\n".join("  " + json.dumps(p, ensure_ascii=False) for p in rows)
+    note = "Escrito por tools/world/chart.py --places: no se edita a mano."
+    (ROOT / "client/data/travel_places.json").write_text(f'{{"notes": "{note}", "places": [\n{lines}\n]}}\n', "utf8", newline="\n")
+    print(f"{len(rows)} lugares")
+
+
 def main():
+    travel_places()
+    if sys.argv[1:] == ["--places"]:
+        return
     import numpy as np
 
     world = json.loads(Path(sys.argv[1]).read_text("utf8"))

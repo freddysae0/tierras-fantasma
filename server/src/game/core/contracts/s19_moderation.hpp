@@ -63,6 +63,10 @@ public:
     virtual bool can_see(const Player& viewer, const Player& target) const = 0;
     // Frozen by a GM (.congelar): 21 must ignore its movement input.
     virtual bool is_frozen(const Player& player) const = 0;
+    // Tests of the staff: nothing takes health from them (.inmortal), and how many
+    // times faster they walk (.velocidad). The creatures fight them as anybody.
+    virtual bool is_immortal(const Player& /*player*/) const { return false; }
+    virtual float speed_factor(const Player& /*player*/) const { return 1.0f; }
     // Ticket opened by the server: category "auto_report" (14 R39, R25 of 19)
     // or "peligro_para_menor" (always top priority, alerts the admins).
     // `account_id`/`character_guid`: the reported player. Returns the ticket id.

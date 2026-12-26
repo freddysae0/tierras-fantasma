@@ -33,10 +33,12 @@ Las herramientas del equipo para cuidar el reino: **comandos de GM** dentro del 
 | Comando | Permiso | Nivel por defecto | Qué hace |
 |---|---|---|---|
 | `.gm on` / `.gm off` | `gm.mode` | 1 | Modo GM: invulnerable, marca `[GM]` en el chat, no puede ser atacado ni atacar jugadores |
+| `.inmortal on` / `.inmortal off` | `gm.mode` | 1 | Para probar el juego: las criaturas pelean contigo y no te quitan vida |
+| `.velocidad <1-10>` | `gm.mode` | 1 | Andar tantas veces más rápido, hasta salir del mundo |
 | `.gm visible si|no` | `gm.visibility` | 2 | Hacerse invisible para los jugadores (para observar acoso o trampas) |
 | `.ir <personaje>` | `character.teleport` | 1 | Ir junto a un personaje conectado |
 | `.traer <personaje>` | `character.summon` | 2 | Traer a un personaje junto a ti (con aviso al jugador) |
-| `.tele <lugar>` / `.tele <continente> <x> <y>` | `character.teleport` | 1 | Ir a un lugar con nombre (posada, capital, Brecha) o a coordenadas |
+| `.tele <lugar>` / `.tele <continente> <x> <y>` | `character.teleport` | 1 | Ir a un lugar por su clave (`town_20`) o a coordenadas. El panel de pruebas del cliente (`F4`, solo para cuentas con nivel de acceso) tiene un botón por lugar y para los comandos de arriba |
 | `.volver` | `character.teleport` | 1 | Volver a donde estabas antes del último `.ir`/`.tele` |
 | `.expulsar <personaje> <motivo>` | `character.kick` | 1 | Desconectar al personaje |
 | `.congelar <personaje> <motivo>` / `.descongelar` | `character.freeze` | 1 | Inmovilizar a un jugador mientras se habla con él |
@@ -74,7 +76,7 @@ Documento de trabajo: [`odd/tasks/sistema-19-moderation.md`](../../odd/tasks/sis
 - **Seguridad infantil:** `log::warn("moderation.child_safety_alert")` (sin texto), `SMSG_GM_MESSAGE` a los administradores conectados, `hold_evidence_until` = cierre + 90 días, y `log::error("moderation.child_safety_unassigned")` con un segundo aviso si a los 15 minutos sigue sin asignar.
 - **`PvpKillTradeSuspected`** (18) abre un ticket `trampas` del sistema (una vez al día por pareja) y avisa al equipo conectado.
 - **`.dar objeto|moneda`** van por el correo del sistema (`IMail`, `correlation_id` = id de acción que consta en la auditoría); sin correo, directos al inventario o la bolsa si el personaje está conectado. **`.dar nivel`** usa `IExperience::set_level`. **`.batalla repetir`** usa `IBreaches::replay_battle`.
-- **Pendiente:** `.desilenciar` necesita `IAccounts::lift_mute` (añadido al contrato, lo implementa el 01); `.tele <lugar>` (lugares del 17), `.renombrar`, `.renombrar_hermandad`, `.chatlog`, `.buscar`, `.brecha info`, `.filtro recargar`, `.reporte peso`, revisión por pares (v0.2).
+- **Pendiente:** `.desilenciar` necesita `IAccounts::lift_mute` (añadido al contrato, lo implementa el 01); `.renombrar`, `.renombrar_hermandad`, `.chatlog`, `.buscar`, `.brecha info`, `.filtro recargar`, `.reporte peso`, revisión por pares (v0.2).
 
 ## Requisitos
 

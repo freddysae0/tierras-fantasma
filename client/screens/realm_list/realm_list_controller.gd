@@ -42,6 +42,8 @@ var log_event: Callable = func(_event: String, _fields: Dictionary) -> void: pas
 
 var _world: Transport
 var _realm := {}
+## Of our account in this realm, as the server says: 0 player, 1 or more staff (19).
+var access_level := 0
 var _ticket := PackedByteArray()
 var _world_dispatcher := PacketDispatcher.new()
 
@@ -129,6 +131,7 @@ func _on_auth_response(fields: Dictionary) -> void:
 		_fail(AUTH_TEXT.get(fields["result"], "REALM_CONNECTION_FAILED"))
 		return
 	busy = false
+	access_level = fields["access_level"]
 	_world.disconnected.disconnect(_on_world_disconnected)
 	entered_realm.emit(_realm)
 

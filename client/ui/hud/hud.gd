@@ -41,6 +41,7 @@ var vendor_window := VendorWindow.new()
 var help_window := HelpWindow.new()
 var taxi_window := TaxiWindow.new()
 var ship_window := ShipWindow.new()
+var staff_window := StaffWindow.new()
 var trainer_window := TrainerWindow.new()
 var action_bar := ActionBar.new()
 var cast_bar := CastBar.new()
@@ -71,6 +72,7 @@ var _combat := UiKit.label("HUD_IN_COMBAT", "InCombat")
 func setup(unit_state: UnitState, chat_controller: ChatController, battle_controller: BattleController, view: WorldView, my_guid: int) -> void:
 	state = unit_state
 	chat = chat_controller
+	staff_window.chat = chat
 	battle = battle_controller
 	player_frame.setup(state, my_guid)
 	target_frame.setup(state, 0)
@@ -187,7 +189,7 @@ func _ready() -> void:
 			object.queue_redraw())
 	add_child(bottom_right)
 
-	for w in [battle_window, character_window, options_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window, quest_window, quest_log_window, vendor_window, help_window, taxi_window, ship_window]:
+	for w in [battle_window, character_window, options_window, bags_window, map_window, loot_window, gossip_window, spellbook_window, trainer_window, quest_window, quest_log_window, vendor_window, help_window, taxi_window, ship_window, staff_window]:
 		add_child(w)
 	extras.build_windows(bottom_right)
 	_death_panel.name = "DeathPanel"
@@ -465,6 +467,9 @@ func handle_key(event: InputEvent) -> bool:
 		return true
 	if chat_frame.is_typing():
 		return false
+	if event.is_action_pressed("open_staff") and Game.session.get("access_level", 0) > 0:
+		staff_window.toggle()
+		return true
 	if event.is_action_pressed("open_battle"):
 		battle_window.toggle()
 		return true

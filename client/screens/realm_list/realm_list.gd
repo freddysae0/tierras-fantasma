@@ -44,6 +44,7 @@ func _on_entered_realm(realm: Dictionary) -> void:
 	Settings.set_value("realm", "last_id", int(realm["id"]))
 	Settings.save()
 	Game.session["realm"] = realm
+	Game.session["access_level"] = controller.access_level
 	Game.change_screen(CHARACTER_SELECT)
 
 

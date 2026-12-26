@@ -5,7 +5,7 @@ extends GameWindow
 
 const ACTIONS: Array[String] = ["move_up", "move_down", "move_left", "move_right", "open_battle",
 	"open_bags", "open_character", "open_map", "open_spellbook", "open_quest_log", "open_talents", "open_friends",
-	"open_professions", "open_achievements", "open_group", "open_guild", "open_fame", "target_next", "toggle_debug_overlay"]
+	"open_professions", "open_achievements", "open_group", "open_guild", "open_fame", "target_next", "toggle_debug_overlay", "open_staff"]
 
 var _waiting_action := ""
 var _key_buttons := {}

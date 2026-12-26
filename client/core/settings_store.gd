@@ -51,6 +51,7 @@ const DEFAULTS := {
 		"open_fame": KEY_H,
 		"target_next": KEY_TAB,
 		"toggle_debug_overlay": KEY_F3,
+		"open_staff": KEY_F4,
 	},
 }
 

@@ -460,4 +460,14 @@ bool Moderation::is_frozen(const Player& player) const {
     return state && state->frozen;
 }
 
+bool Moderation::is_immortal(const Player& player) const {
+    const auto* state = player.get<GmState>();
+    return state && state->immortal && level_of(player) >= 1;
+}
+
+float Moderation::speed_factor(const Player& player) const {
+    const auto* state = player.get<GmState>();
+    return state && state->speed != 1.0f && level_of(player) >= 1 ? state->speed : 1.0f;
+}
+
 }  // namespace tf::moderation
