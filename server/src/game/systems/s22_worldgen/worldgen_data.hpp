@@ -100,7 +100,7 @@ struct Atlas {
 struct GeneratorSettings {
     std::uint32_t generator_version = 1;
     std::uint64_t seed = 1347;
-    int map_chunks = 64;
+    int map_chunks = 256;
 
     // Continent.
     float continent_scale = 0.0016f;

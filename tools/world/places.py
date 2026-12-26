@@ -3,6 +3,7 @@
 
     tf_worldmap --natural 1 --terrain land.bin > land.json
     py tools/world/places.py land.json land.bin      # needs numpy and scipy; also writes roads.json
+    py tools/world/places.py --roads land.json land.bin   # the land has changed, the places stay: only the roads
     py tools/world/places.py --check                 # are the plans up to date?
     py tools/world/places.py --plans                 # write the plans again; every place stays where it is
     py tools/world/places.py --show town_20 out.json # the plan of one place with its style filled in, to paint it
@@ -356,6 +357,12 @@ def write(files, world):
     print(f"{len(files)} plans, {len(world['places'])} places")
 
 
+def pave(lands, places, everything):
+    lines = [line for number, land in sorted(lands.items()) for line in roads.build(number, land, places, everything)]
+    (OUT / "roads.json").write_text(roads.to_json(lines), "utf8", newline="\n")
+    print(f"{len(lines)} caminos")
+
+
 def main():
     everything = plans()
     files = {STRUCTURES / f"{name}.json": plan.to_json(note) for name, (plan, note) in everything.items()}
@@ -379,15 +386,18 @@ def main():
         return
     import numpy as np
 
+    if sys.argv[1:2] == ["--roads"]:
+        world, places = json.loads(open(sys.argv[2], encoding="utf8").read()), json.loads((OUT / "places.json").read_text("utf8"))["places"]
+        terrain = np.memmap(sys.argv[3], np.uint8, "r", shape=(world["map_tiles"], world["map_tiles"]))
+        pave({r["continent"]: Continent(world, terrain, r["continent"]) for r in {r["continent"]: r for r in world["regions"]}.values()}, places, everything)
+        return
     zones = json.loads((DATA / "s17_zones" / "zones.json").read_text("utf8"))["zones"]
     places = list(rows(everything, zones))
     world = json.loads(open(sys.argv[1], encoding="utf8").read())
     terrain = np.memmap(sys.argv[2], np.uint8, "r", shape=(world["map_tiles"], world["map_tiles"]))
     lands = choose_sites(world, terrain, everything, places)
     write(files, {"seed": world["seed"], "places": places})
-    lines = [line for number, land in lands.items() for line in roads.build(number, land, places, everything)]
-    (OUT / "roads.json").write_text(roads.to_json(lines), "utf8", newline="\n")
-    print(f"{len(lines)} caminos")
+    pave(lands, places, everything)
 
 
 if __name__ == "__main__":

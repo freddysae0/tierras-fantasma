@@ -130,8 +130,18 @@ TerrainInfo WorldTerrain::at(std::uint32_t map_id, float x, float y) const {
         info.water = true;
         return info;
     }
-    auto data = chunk(ref->cx, ref->cy);
+    info.region_id = generator_->region_at(x, y);
+    // As in is_walkable: a chunk nobody needs is not generated for one tile.
+    auto data = cache_.find(ref->cx, ref->cy);
     const TerrainCatalog& catalog = generator_->terrain();
+    if (!data) {
+        const CornerSample corner = generator_->ground_corner(ref->tx, ref->ty);
+        info.tile = corner.terrain;
+        info.biome = corner.biome;
+        info.water = catalog.water(info.tile);
+        info.walkable = generator_->tile_walkable(ref->tx, ref->ty);
+        return info;
+    }
     info.tile = data->corner(ref->li, ref->lj);
     info.biome = data->biome(ref->li, ref->lj);
     info.water = catalog.water(info.tile);
@@ -141,7 +151,6 @@ TerrainInfo WorldTerrain::at(std::uint32_t map_id, float x, float y) const {
             if (!catalog.walkable(data->corner(ref->li + i, ref->lj + j))) info.walkable = false;
         }
     }
-    info.region_id = generator_->region_at(x, y);
     return info;
 }
 
@@ -216,7 +225,7 @@ std::optional<PointOfInterest> WorldTerrain::start_location(std::uint8_t race_id
 
 std::optional<PointOfInterest> WorldTerrain::nearest_poi(std::uint32_t map_id, PoiKind kind, float x, float y,
                                                          Faction faction) const {
-    std::optional<PointOfInterest> best;
+    const PointOfInterest* best = nullptr;
     float best_d = std::numeric_limits<float>::max();
     for (const auto& poi : generator_->points_of_interest()) {
         if (poi.map_id != map_id || poi.kind != kind) continue;
@@ -224,10 +233,10 @@ std::optional<PointOfInterest> WorldTerrain::nearest_poi(std::uint32_t map_id, P
         const float d = (poi.x - x) * (poi.x - x) + (poi.y - y) * (poi.y - y);
         if (d < best_d) {
             best_d = d;
-            best = poi;
+            best = &poi;
         }
     }
-    return best;
+    return best ? std::optional(*best) : std::nullopt;
 }
 
 std::optional<RegionInfo> WorldTerrain::region(std::uint32_t map_id, std::uint32_t region_id) const {

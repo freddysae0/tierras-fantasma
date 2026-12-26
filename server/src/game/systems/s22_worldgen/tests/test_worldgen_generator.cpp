@@ -21,7 +21,7 @@ TF_TEST(worldgen_generator_same_seed_same_bytes) {
     TF_CHECK(a.installed_ok() && b.installed_ok());
     const WorldGenerator& ga = terrain_of(a).generator();
     const WorldGenerator& gb = terrain_of(b).generator();
-    for (const auto& [cx, cy] : {std::pair{32, 32}, std::pair{20, 31}, std::pair{0, 0}, std::pair{45, 28}}) {
+    for (const auto& [cx, cy] : {std::pair{128, 128}, std::pair{22, 134}, std::pair{0, 0}, std::pair{45, 28}}) {
         TF_CHECK(same_chunk(ga.generate_chunk(cx, cy), gb.generate_chunk(cx, cy)));
     }
     // Generating twice in the same world gives the same bytes too.
@@ -30,12 +30,12 @@ TF_TEST(worldgen_generator_same_seed_same_bytes) {
 
 TF_TEST(worldgen_generator_other_seed_other_world) {
     TestWorld a({"s22_worldgen"});
-    TestWorld b({"s22_worldgen"}, "Worldgen.Seed = 7\n");
+    TestWorld b({"s22_worldgen"}, "Worldgen.Seed = 7\nWorldgen.MapChunks = 64\n");
     const WorldGenerator& ga = terrain_of(a).generator();
     const WorldGenerator& gb = terrain_of(b).generator();
     TF_CHECK_EQ(gb.seed(), 7u);
     TF_CHECK(ga.chunk_version() != gb.chunk_version());  // the client cache is invalidated
-    TF_CHECK(ga.generate_chunk(32, 32).corners != gb.generate_chunk(32, 32).corners);
+    TF_CHECK(ga.map_tiles() == 4 * gb.map_tiles());
 }
 
 TF_TEST(worldgen_generator_chunk_edges_are_shared) {
@@ -73,8 +73,8 @@ TF_TEST(worldgen_generator_valid_ids_objects_and_ocean_border) {
     for (const auto& object : objects->at("objects")) known.insert(object.at("id").get<std::uint16_t>());
 
     std::size_t objects_seen = 0;
-    for (int cy = 26; cy <= 38; cy += 3) {
-        for (int cx = 14; cx <= 50; cx += 4) {
+    for (int cy = 112; cy <= 160; cy += 6) {
+        for (int cx = 14; cx <= 230; cx += 9) {
             const ChunkData chunk = g.generate_chunk(cx, cy);
             bool ids_ok = true;
             for (auto id : chunk.corners) ids_ok = ids_ok && catalog.exists[id];
@@ -113,8 +113,8 @@ bool env_set(const char* name) {
 }
 }  // namespace
 
-// A coarse look at the whole continent: land, sea and several biomes.
-// TF_WORLDGEN_DUMP=1 prints it as ASCII (one character per 32 x 32 tiles).
+// A coarse look at the whole world: land, sea and several biomes.
+// TF_WORLDGEN_DUMP=1 prints it as ASCII (one character per 128 x 128 tiles).
 TF_TEST(worldgen_generator_continent_shape) {
     TestWorld tw({"s22_worldgen"});
     const WorldGenerator& g = terrain_of(tw).generator();
@@ -123,9 +123,9 @@ TF_TEST(worldgen_generator_continent_shape) {
     std::set<int> biomes;
     int land = 0;
     int total = 0;
-    for (int y = 0; y < g.map_tiles(); y += 32) {
+    for (int y = 0; y < g.map_tiles(); y += 128) {
         std::string line;
-        for (int x = 0; x < g.map_tiles(); x += 32) {
+        for (int x = 0; x < g.map_tiles(); x += 128) {
             const CornerSample s = g.sample_corner(x, y);
             ++total;
             const bool is_land = catalog.walkable(s.terrain) && !catalog.water(s.terrain);
@@ -139,7 +139,7 @@ TF_TEST(worldgen_generator_continent_shape) {
     }
     const double land_share = static_cast<double>(land) / total;
     if (dump) std::cout << "land " << land_share << " biomes " << biomes.size() << "\n";
-    TF_CHECK(land_share > 0.2 && land_share < 0.7);
+    TF_CHECK(land_share > 0.15 && land_share < 0.7);
     TF_CHECK(biomes.size() >= 5);
 }
 

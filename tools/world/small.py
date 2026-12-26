@@ -330,6 +330,8 @@ def port(sea):
     p.path("{road}", [(24, at(18)), (24, at(39))], 5), p.path("{road}", [(5, at(27)), (43, at(27))], 4)
     p.disc("{plaza}", 24, at(25), 8, 5.5)
     houses = 24 if sea == "n" else 11
+    for x, y in ((12, houses), (36, houses), (12, houses + 12), (36, houses + 12)):  # a port may be built on a corner of the beach
+        p.disc("sand", x, y, 8, 5.5, over={None})
     p.build("build_{race}_inn", 12, houses, "inn"), p.build("build_{race}_shop", 36, houses, "vendor_1")
     p.build("build_{race}_workshop", 12, houses + 12, "vendor_2"), p.build("build_{race}_house_large", 36, houses + 12, "quest_2")
     p.object("mailbox", 17.5, at(26) + .5), p.object("notice_board", 30.5, at(23) + .5)
@@ -341,7 +343,7 @@ def port(sea):
     for i, x in enumerate((9, 24, 39)):
         p.mark(f"captain_{i + 1}", x, at(15))
         p.mark(f"pier_{i + 1}", x, at(7))
-    for name, x, y in (("plaza", 24, 26), ("flight", 6, 27), ("guard_1", 21, 19), ("guard_2", 27, 19), ("quest_1", 21, 24), ("quest_3", 28, 25),
+    for name, x, y in (("plaza", 24, 26), ("flight", 6, 27), ("guard_1", 20, 22), ("guard_2", 28, 22), ("quest_1", 21, 24), ("quest_3", 28, 25),
                        ("gate_1", 24, 37)):
         p.mark(name, x, at(y))
     return live_in(p, 4, "lamp_post", 26, 10, 1, 0)

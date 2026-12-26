@@ -115,7 +115,7 @@ private:
         if (!sources) return nullptr;
         auto& data = sources->data;
         data.settings.seed = static_cast<std::uint64_t>(config.get_int("Worldgen.Seed", 1347));
-        data.settings.map_chunks = static_cast<int>(std::clamp<std::int64_t>(config.get_int("Worldgen.MapChunks", 64), 4, 1024));
+        data.settings.map_chunks = static_cast<int>(std::clamp<std::int64_t>(config.get_int("Worldgen.MapChunks", 256), 4, 1024));
         return std::make_unique<WorldGenerator>(std::move(data), std::move(sources->places));
     }
 

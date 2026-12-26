@@ -117,7 +117,85 @@ WorldGenerator::Layers WorldGenerator::drawn_layers_at(const Atlas& atlas, float
     const float temperature = mix.temperature - std::max(0.0f, elevation - 0.60f) * s.altitude_cooling +
                               s.zone_temperature_noise * (stretch(fbm(seed_temperature_, x * s.temperature_scale, y * s.temperature_scale, 2)) - 0.5f);
     const float moisture = mix.moisture + s.zone_moisture_noise * (stretch(fbm(seed_moisture_, x * s.moisture_scale, y * s.moisture_scale, 3)) - 0.5f);
+    // Two zones whose levels do not meet have a deep river between them.
+    const float bank = frontier_distance(x, y);
+    if (bank < kRiverReach) {
+        const float half = 12.0f + 5.0f * fbm(seed_river_, x * 0.03f, y * 0.03f, 2);
+        if (bank < half) return {0.2f, temperature, moisture, zone_id};
+        if (bank < half + 4.0f) return {0.43f, temperature, moisture, zone_id};
+        if (bank < half + 7.0f) return {std::min(elevation, 0.46f), temperature, moisture, zone_id};
+    }
     return {elevation, temperature, moisture, zone_id};
+}
+
+// The cells with a neighbour of another zone that begins more than kLevelGap levels
+// after this one ends, or the other way round.
+void WorldGenerator::find_frontiers() {
+    frontiers_.clear();
+    const Atlas* atlas = data_.drawn();
+    if (!atlas) return;
+    const int cells = region_cells();
+    frontiers_.assign(static_cast<std::size_t>(cells) * static_cast<std::size_t>(cells), false);
+    for (int j = 0; j < cells; ++j) {
+        for (int i = 0; i < cells; ++i) {
+            for (int dj = -2; dj <= 2; ++dj) {
+                for (int di = -2; di <= 2; ++di) {
+                    if (far_apart(*atlas, i, j, i + di, j + dj)) frontiers_[static_cast<std::size_t>(j * cells + i)] = true;
+                }
+            }
+        }
+    }
+}
+
+bool WorldGenerator::far_apart(const Atlas& atlas, int ai, int aj, int bi, int bj) const {
+    const int a = atlas.zone_index(ai, aj), b = atlas.zone_index(bi, bj);
+    if (a < 0 || b < 0 || a == b) return false;
+    const AtlasZone& p = atlas.zones[static_cast<std::size_t>(a)];
+    const AtlasZone& q = atlas.zones[static_cast<std::size_t>(b)];
+    return std::max<int>(p.min_level, q.min_level) - std::min<int>(p.max_level, q.max_level) > kLevelGap;
+}
+
+// Tiles to the border between the province of (x, y) and the next one, if their
+// zones are far apart in level; else, a lot.
+float WorldGenerator::frontier_distance(float x, float y) const {
+    constexpr float kNone = 1e30f;
+    if (frontiers_.empty()) return kNone;
+    const int cells = region_cells();
+    const auto cell = static_cast<float>(data_.settings.region_cell_tiles);
+    const int ci = std::clamp(static_cast<int>(x / cell), 0, cells - 1), cj = std::clamp(static_cast<int>(y / cell), 0, cells - 1);
+    const Atlas& atlas = *data_.drawn();
+    struct Seed {
+        float d2, x, y;
+        int i, j;
+    };
+    bool possible = false;
+    for (int j = std::max(0, cj - 1); j <= std::min(cells - 1, cj + 1); ++j) {
+        for (int i = std::max(0, ci - 1); i <= std::min(cells - 1, ci + 1); ++i) {
+            possible = possible || frontiers_[static_cast<std::size_t>(j * cells + i)];
+        }
+    }
+    if (!possible) return kNone;
+    std::array<Seed, 9> seeds;
+    std::size_t count = 0, own = 0;
+    for (int j = std::max(0, cj - 1); j <= std::min(cells - 1, cj + 1); ++j) {
+        for (int i = std::max(0, ci - 1); i <= std::min(cells - 1, ci + 1); ++i) {
+            if (atlas.zone_index(i, j) < 0) continue;
+            Seed& seed = seeds[count];
+            seed.i = i;
+            seed.j = j;
+            region_seed(i, j, seed.x, seed.y);
+            seed.d2 = (seed.x - x) * (seed.x - x) + (seed.y - y) * (seed.y - y);
+            if (seed.d2 < seeds[own].d2) own = count;
+            ++count;
+        }
+    }
+    // The border with another province is the line half way between their seeds.
+    float closest = kNone;
+    for (std::size_t k = 0; k < count; ++k) {
+        if (k == own || !far_apart(atlas, seeds[own].i, seeds[own].j, seeds[k].i, seeds[k].j)) continue;
+        closest = std::min(closest, (seeds[k].d2 - seeds[own].d2) / (2.0f * distance(seeds[own].x, seeds[own].y, seeds[k].x, seeds[k].y)));
+    }
+    return closest;
 }
 
 WorldGenerator::Layers WorldGenerator::layers_at(float x, float y) const {
@@ -263,6 +341,19 @@ void WorldGenerator::apply_marks(ChunkData& chunk) const {
             }
         }
     }
+}
+
+// The same corner that generate_chunk() paints, alone.
+CornerSample WorldGenerator::ground_corner(std::int32_t gx, std::int32_t gy) const {
+    CornerSample sample = sample_corner(gx, gy);
+    if (!data_.terrain.walkable(sample.terrain) || data_.terrain.water(sample.terrain)) return sample;
+    for (std::size_t index = 0; index < pois_.size(); ++index) {
+        const PoiMark& mark = data_.settings.marks[static_cast<std::size_t>(pois_[index].kind)];
+        if (!mark.terrain || mark.radius <= 0 || stamp_of_poi_[index] >= 0) continue;
+        if (distance(static_cast<float>(gx), static_cast<float>(gy), pois_[index].x, pois_[index].y) > static_cast<float>(mark.radius)) continue;
+        sample.terrain = *mark.terrain;
+    }
+    return sample;
 }
 
 // First the objects of the plans; then nature, at most one object per 4 x 4
@@ -453,12 +544,23 @@ std::optional<Position> WorldGenerator::find_land_near(float x, float y, float m
     return std::nullopt;
 }
 
+// No land drawn in the 9 cells around: most of the world, and nothing to sample there.
+static bool open_sea(const Atlas& atlas, int ci, int cj) {
+    for (int j = cj - 1; j <= cj + 1; ++j) {
+        for (int i = ci - 1; i <= ci + 1; ++i) {
+            if (atlas.zone_index(i, j) >= 0) return false;
+        }
+    }
+    return true;
+}
+
 bool WorldGenerator::build_layout(std::string& error) {
     const GeneratorSettings& s = data_.settings;
     const int cells = region_cells();
     const auto size = static_cast<float>(map_tiles());
     const float seal_x = s.seal_home_x * size, seal_y = s.seal_home_y * size;
     const float veil_x = s.veil_home_x * size, veil_y = s.veil_home_y * size;
+    find_frontiers();
     regions_.clear();
     pois_.clear();
     stamps_.clear();
@@ -472,6 +574,7 @@ bool WorldGenerator::build_layout(std::string& error) {
     CoarseLand coarse{coarse_n, std::vector<bool>(static_cast<std::size_t>(coarse_n) * coarse_n)};
     for (int gj = 0; gj < coarse_n; ++gj) {
         for (int gi = 0; gi < coarse_n; ++gi) {
+            if (atlas && open_sea(*atlas, gi * kCoarse / s.region_cell_tiles, gj * kCoarse / s.region_cell_tiles)) continue;
             const std::uint8_t t = sample_corner(gi * kCoarse + kCoarse / 2, gj * kCoarse + kCoarse / 2).terrain;
             coarse.land[static_cast<std::size_t>(gj * coarse_n + gi)] = data_.terrain.walkable(t) && !data_.terrain.water(t);
         }

@@ -25,6 +25,8 @@ namespace tf::worldgen {
 
 constexpr std::uint32_t kContinentMapId = 0;  // v0.1: a single continent
 constexpr float kPlaceMargin = 8.0f;  // how far from a plan place_at() can still find it
+constexpr int kLevelGap = 2;           // between the bands of two zones you can walk between
+constexpr float kRiverReach = 24.0f;   // tiles from the border where its river can still be
 constexpr std::size_t kMaxObjectsPerChunk = 255;  // the protocol array has a u8 count
 
 struct CornerSample {
@@ -75,6 +77,8 @@ public:
     // the land. Without the marks of the points of interest (they never change
     // whether you can walk).
     CornerSample sample_corner(std::int32_t gx, std::int32_t gy) const;
+    // With the ground of the places without a plan painted, as in the chunk.
+    CornerSample ground_corner(std::int32_t gx, std::int32_t gy) const;
     // A tile is walkable when its 4 corners are walkable terrain.
     bool tile_walkable(std::int32_t tx, std::int32_t ty) const;
     // All 4 corners are swimmable water.
@@ -140,6 +144,9 @@ private:
     std::uint32_t hash_layout() const;
     Layers layers_at(float x, float y) const;
     Layers drawn_layers_at(const Atlas& atlas, float x, float y) const;
+    void find_frontiers();
+    bool far_apart(const Atlas& atlas, int ai, int aj, int bi, int bj) const;  // two cells of the atlas
+    float frontier_distance(float x, float y) const;
     void index_roads();
     float road_distance(float x, float y) const;  // to the closest road, if there is one near; else, far
     const Biome& biome_for(const Layers& layers) const;
@@ -156,6 +163,7 @@ private:
     // One seed per noise layer, derived from the world seed.
     std::uint32_t seed_warp_x_, seed_warp_y_, seed_continent_, seed_temperature_, seed_moisture_, seed_detail_,
         seed_river_, seed_regions_, seed_objects_, seed_decals_;
+    std::vector<bool> frontiers_;  // by cell of the atlas: near a border that needs a river
     std::vector<RegionInfo> regions_;
     std::vector<PointOfInterest> pois_;
     std::vector<Stamp> stamps_;
