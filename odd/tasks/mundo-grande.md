@@ -8,7 +8,7 @@ S1. "el mundo es muy pequeño […] World of Warcraft, en el que el mundo es bas
 S2. "darle espacio a las facciones: tener sus ciudades, con sus territorios, con sus zonas para levelar".
     Aceptación: dos continentes del Sello y dos del Velo; cada raza tiene su zona inicial y su capital al lado, con sitio propio. Comprobación: test del atlas.
 S3. "si caminas 10 m, sales de una zona de level 2 a una zona de level 8, lo cual no debería ser".
-    Aceptación: cada zona es de una pieza; el nivel crece desde su entrada; entre dos provincias que se tocan nunca hay más de 11 niveles. Comprobación: `atlas.py --check`.
+    Aceptación: cada zona es de una pieza; el nivel crece desde su entrada; dentro de una zona, 4 niveles como mucho entre provincias vecinas; solo se tocan por tierra zonas con franjas que se encuentran, y entre las demás hay un río. Comprobación: `atlas.py --check` y `test_atlas.cpp`.
 S4. "llegar de nivel 1 a nivel 60, con todas las misiones que hay en cada una de estas zonas, que debería haber bastante".
     Aceptación: al menos 25 misiones por zona inicial y 40 por zona de nivel; las dos facciones llegan a 60 en la partida simulada. Comprobación: `check.py` y `tf_playthrough`.
 S5. "debe haber conexión entre" zonas.
@@ -29,16 +29,19 @@ S9. Observabilidad: el arranque registra tamaño del mundo, zonas, puertos, cria
 - Un mundo de otro tamaño que el del atlas (los de los tests) se genera como antes, solo con ruido.
 
 ## Tasks
-- T1 | S1-S3 | Atlas y generador | hecho (falta su test en C++) | commit: el de este documento
-- T2 | S5 | Lugares y caminos en el mundo nuevo | en curso | —
-- T3 | S1, S4 | Criaturas y contenido de las 7 zonas nuevas | pendiente | —
-- T4 | S6, S7, S9 | Barcos: protocolo, servidor y cliente | pendiente | —
-- T5 | S4 | Más misiones por zona | pendiente | —
-- T6 | S1 | Mapa del cliente al tamaño nuevo | pendiente | —
-- T7 | S8 | Migración de personajes | pendiente | —
-- T8 | todas | Rendimiento, partida del 1 al 60, suites enteras, docs 17 y 22 | pendiente | —
+- T1 | S1-S3 | Atlas, generador y ríos entre zonas de nivel lejano | hecho | `test_atlas.cpp`
+- T2 | S5 | Lugares y caminos en el mundo nuevo | hecho | `tf_worldmap --check 1`
+- T3 | S1, S4 | Criaturas y contenido de las 7 zonas nuevas | hecho | `check.py`
+- T4 | S6, S7, S9 | Barcos: protocolo, servidor y cliente | hecho | `test_ships.cpp`, `test_ships.gd`
+- T5 | S4 | Más misiones por zona (792 nuevas, 1368 en total) | hecho | `check.py`
+- T6 | S1 | Mapa del cliente al tamaño nuevo | hecho | `test_world_chart.gd`
+- T7 | S8 | Migración de personajes (`90_001_new_world.sql`) | hecho | `s02_new_world_brings_everyone_home_once`
+- T8 | todas | Rendimiento, partida del 1 al 60, suites enteras | en curso | —
 
 ## Log
 L1. Petición original, palabra por palabra: "Vale, hemos hecho un montón de cosas y lo veo genial, solo que veo que el mundo es muy pequeño. Piensa que lo que yo tengo en la mente es algo como World of Warcraft, en el que el mundo es bastante grande, pero este sería en 2D. Quisiera llevarlo a eso, a ese nivel de tamaño, para darle espacio a las facciones: tener sus ciudades, con sus territorios, con sus zonas para levelar, porque siento que ahora mismo, si caminas 10 m, sales de una zona de level 2 a una zona de level 8, lo cual no debería ser. Debería haber diferentes zonas con diferentes niveles. Un pensamiento: todas estas zonas pensadas para que el usuario pueda nivelar y llegar de nivel 1 a nivel 60, con todas las misiones que hay en cada una de estas zonas, que debería haber bastante. Piensa en que debe haber conexión entre horas. Debería haber sistema de barcos que te lleven a otros continentes. de forma que sea posible acceder a cada zona, no importa de qué facción seas. Si tienes alguna duda puedes ver cómo funciona World of Warcraft".
 L2. Causa del salto de niveles: las zonas eran listas de regiones repartidas por el mapa y las capitales de las cuatro razas de cada facción estaban pegadas.
 L3. Un solo mapa con mar entre continentes, no un mapa por continente: todo lo que supone el mapa 0 sigue valiendo.
+L4. Las pruebas en C++ usaban un mundo de 64 trozos, así que no veían el nuevo. Al pasarlas a 256 salieron tres fallos que ninguna otra comprobación veía: el sistema 17 no cargaba (el validador exigía `regions`), las Brechas de las batallas estaban en el mar, y 6 pares de zonas de nivel lejano se tocaban por tierra (25-33 junto a 38-46, por ejemplo). Lo último se arregla con un río profundo en la frontera.
+L5. El mundo entero tiene 114.572 criaturas y poblarlo tardaba 31 s, porque preguntar por una sola casilla generaba su trozo de 64 × 64. Ahora se calcula solo esa casilla y tarda 5 s. En reposo el servidor usa un 2 % de un núcleo y unos 180 MB.
+L6. Un enemigo con nombre a menos de 8,5 casillas de quien da la misión no ataca primero (`tools/content/relatos.py`, `keep_the_peace`): si no, hablar con el personaje era una pelea.

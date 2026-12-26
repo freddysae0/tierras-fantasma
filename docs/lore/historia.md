@@ -1,6 +1,6 @@
 # La historia · Tierras Fantasma
 
-La trama que se juega del nivel 1 al 60. Completa a [`razas.md`](razas.md) (origen y cronología) y a [`../diseno/idea.md`](../diseno/idea.md). Quien escriba misiones, personajes o mazmorras parte de aquí. Las zonas, los niveles y los ids están en [`../../odd/tasks/juego-completo.md`](../../odd/tasks/juego-completo.md).
+La trama que se juega del nivel 1 al 60. Completa a [`razas.md`](razas.md) (origen y cronología) y a [`../diseno/idea.md`](../diseno/idea.md). Quien escriba misiones, personajes o mazmorras parte de aquí. Las zonas, los niveles y los ids están en [`../sistemas/17-mundo-zonas-y-viaje.md`](../sistemas/17-mundo-zonas-y-viaje.md).
 
 > Esta página cuenta el final. En el juego se descubre poco a poco, en el orden de "Qué se sabe y cuándo".
 
@@ -68,6 +68,19 @@ Violante se queda en la costura. Blanca es quien firma por los no muertos.
 | 40-58 | Tierras Rasgadas, Bosque Partido, Desierto de la Sed | Las mismas, desde el otro campamento | La Séptima Ciudad | Los siete obispos ofrecieron un trato al Blanco: olvidar a cambio de durar |
 | 51-58 | Islas del Sudario | Arenas del Fin del Mapa | | El borde. Se ve el Blanco a simple vista. Violante sigue viva |
 | 56-60 | Cima del Velo | Cima del Velo | El Corazón del Velo | El final |
+
+### Las zonas del mundo grande
+No cambian la trama: son otros caminos para llegar a ella. Quien no va a las Marcas o a las Costas sube aquí, y ve lo mismo desde otro sitio.
+
+| Nivel | Zona | De quién | Qué pasa |
+|---|---|---|---|
+| 9-18 | Prados de Frislanda | Sello | Trescientas ovejas desaparecen de un prado que nadie encuentra: alguien ha raspado los linderos del catastro |
+| 9-18 | Tundra de los Libres | Velo | Juraron que nadie mandaría, y ahora nadie dice «vamos». El camino de los renos se ha borrado bajo sus pies |
+| 18-27 | Cumbres de la Escarcha | Sello | Un refugio, trineos sin nadie y algo que llama desde abajo con la voz de otro |
+| 18-27 | Fiordos de Buss | Velo | Un trozo de Buss, la isla de los trolls, cosido a Thule con un corte recto. La marea lleva cuarenta días sin subir |
+| 22-31 | Costa Franca | En disputa | El puerto de todos: contrabando, cuarentenas y la lista de pasajeros de La Paciencia |
+| 29-38 | Collados del Peregrino | En disputa | Un camino que llega siete veces al mismo sitio, y mojones que alguien ha movido |
+| 35-44 | Selva de los Mapas | En disputa | Cada expedición trae un mapa distinto de la misma selva, y todos son verdad hasta que alguien tacha |
 
 ## Prólogos (niveles 1-10)
 

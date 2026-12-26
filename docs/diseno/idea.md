@@ -201,8 +201,8 @@ Cada profesión nueva puede ser un momento del curso: se construye con el agente
 - Técnicas: latencia, tiempo de generación de cada trozo de mundo, tiempo de resolución de una batalla, errores.
 
 ## Versiones
-- **v0.1 (vídeos 2-6):** registro, elegir facción, raza y clase, un continente generado por semilla, las 4 profesiones de partida (Minería, Herboristería, Herrería, Alquimia), batalla cada 6 horas, experiencia y niveles hasta el 60 con las habilidades y talentos de las 10 clases, criaturas en todas las zonas, equipo por calidades (hasta raro), chat de facción.
-- **v0.2:** Desuello, Marroquinería, Sastrería y las profesiones secundarias, más continentes.
+- **v0.1 (vídeos 2-6):** registro, elegir facción, raza y clase, seis continentes unidos por barcos, las 4 profesiones de partida (Minería, Herboristería, Herrería, Alquimia), batalla cada 6 horas, experiencia y niveles hasta el 60 con las habilidades y talentos de las 10 clases, criaturas en todas las zonas, equipo por calidades (hasta raro), chat de facción.
+- **v0.2:** Desuello, Marroquinería, Sastrería y las profesiones secundarias.
 - **v0.3:** Joyería, Escribanía e Ingeniería, mercado, misiones, la crónica con IA.
 - **Más adelante:** órdenes, temporadas.
 
