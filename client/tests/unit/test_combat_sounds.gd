@@ -41,6 +41,7 @@ func before_each() -> void:
 	sfx.wait_for_files = true
 	_time += 1000.0
 	sfx.now = func() -> float: return _time
+	sfx._last_time.clear()  # the clock of each file of tests is another one
 	sfx.listener = screen.view.views[ME].position
 	_receive(Opcodes.SMSG_UNIT_HEALTH, {"guid": ME, "health": 100, "max_health": 100})
 	sounds.set_ready()
@@ -51,6 +52,7 @@ func after_each() -> void:
 	session.stop()
 	sfx.wait_for_files = false
 	sfx.now = func() -> float: return Time.get_ticks_msec() / 1000.0
+	sfx._last_time.clear()
 
 
 # --- The blows -----------------------------------------------------------------
