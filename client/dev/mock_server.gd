@@ -15,6 +15,7 @@ extends RefCounted
 const NameRules := preload("res://dev/name_rules.gd")
 const MockWorld := preload("res://dev/mock_world.gd")
 const MockExtra := preload("res://dev/mock_extra.gd")
+const MockFame := preload("res://dev/mock_fame.gd")
 
 const MAX_FAILED_LOGONS := 5
 const RATE_LIMIT_SECONDS := 300
@@ -49,6 +50,7 @@ var tickets := {}  # ticket hex -> {account, realm_id}
 ## Extra responders for tests: opcode -> func(fields, conn) -> Array of [opcode, fields].
 var overrides := {}
 var extra := MockExtra.new()  # the messages of the complete game
+var fame := MockFame.new()  # guild, titles, privacy, channels
 var world := MockWorld.new(1347, [Vector2(32.5, 32.5)])
 const PLAYER_SPEED := 4.0  # tiles per second
 const VIEW_CHUNKS := 1  # chunks around the player's chunk that the client gets
@@ -197,7 +199,7 @@ func handle(opcode: int, fields: Dictionary, conn: Dictionary) -> Array:
 			conn["state"] = Opcodes.STATE_AUTHENTICATED
 			return [[Opcodes.SMSG_LOGOUT_RESPONSE, {"result": Opcodes.LogoutResult.LOGOUT_OK, "instant": 1, "wait_seconds": 0}],
 				[Opcodes.SMSG_LOGOUT_COMPLETE, {}]]
-	return extra.handle(self, opcode, fields, conn)
+	return extra.handle(self, opcode, fields, conn) + fame.handle(opcode, fields, conn)
 
 
 # --- Authserver over HTTP + JSON (01-cuentas-y-acceso.md) ----------------------
@@ -381,6 +383,7 @@ func _player_login(fields: Dictionary, conn: Dictionary) -> Array:
 		_spawn_npcs(c["map_id"], Vector2(c["x"], c["y"]))
 	replies.append_array(_world_updates(conn))
 	replies.append_array(extra.login(c))
+	replies.append_array(fame.login(c))
 	return replies
 
 

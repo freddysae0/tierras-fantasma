@@ -109,6 +109,15 @@ static func reading(title_key: String) -> AcceptDialog:
 	return dialog
 
 
+## Empties what is going to be built again. The old nodes leave at once: until
+## they are freed they would keep their names, and the new ones would lose theirs.
+static func empty(containers: Array) -> void:
+	for container: Node in containers:
+		for child in container.get_children():
+			container.remove_child(child)
+			child.queue_free()
+
+
 ## The colour of the letters alone: `modulate` would also paint the coins and
 ## the icons inside the text.
 static func color_text(control: Control, color: Color) -> void:

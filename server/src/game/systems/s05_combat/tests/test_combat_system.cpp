@@ -318,6 +318,21 @@ TF_TEST(combat_state_enters_and_leaves_after_5_seconds) {
     TF_CHECK(out && read_u8(*out) == 0);
 }
 
+// A blow that kills and also adds threat (the ones of warriors and paladins):
+// the corpse hates nobody, or its killer would stay in combat until it is gone.
+TF_TEST(combat_a_corpse_keeps_nobody_in_combat) {
+    CombatFixture f;
+    auto client = f.tw.connect();
+    Player& player = f.spawn_player(client, "Guerrera", 9.3f);
+    Creature& boar = f.spawn_creature(10.0f, 0);
+    f.combat().deal_damage(player, boar, 1'000'000, DamageSchool::physical, 0, false, true);
+    TF_CHECK(!f.tw.world().services().get<IUnitStats>()->is_alive(boar));
+    f.combat().add_threat(boar, player, 50);
+    TF_CHECK(f.combat().top_threat(boar).empty());
+    f.tw.advance(std::chrono::milliseconds(6000));
+    TF_CHECK(!f.combat().in_combat(player));
+}
+
 // Case 17: tank 1000; a mage 8 tiles away needs > 1300, a melee rogue > 1100.
 TF_TEST(combat_threat_switch_needs_110_or_130_percent) {
     CombatFixture f;

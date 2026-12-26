@@ -126,6 +126,10 @@ void BossFights::update(std::chrono::milliseconds elapsed) {
     zones_.update(elapsed);
 }
 
+void BossFights::on_entered_world(ObjectGuid player) {
+    for (auto& [guid, fight] : fights_) fight->audience.erase(player.raw);
+}
+
 std::vector<Player*> BossFights::participants(ObjectGuid boss) const {
     std::vector<Player*> out;
     auto it = fights_.find(boss);

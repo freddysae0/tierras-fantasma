@@ -248,6 +248,7 @@ private:
     void handle_add_ignore(Player& player, Packet& packet);
     void handle_del_ignore(Player& player, Packet& packet);
     void handle_appear_offline(Player& player, Packet& packet);
+    void send_appear_offline(const Player& player, bool enabled);
     void finish_add_friend(ObjectGuid owner, const std::string& note, const CharacterRef& target);
     void finish_add_ignore(ObjectGuid owner, const CharacterRef& target);
     bool is_mutual(const Player& owner, ObjectGuid other) const;

@@ -287,6 +287,12 @@ func set_label_visible(on: bool) -> void:
 	_name_label.visible = on
 
 
+## The title a player has chosen (20) goes with the name; 0, without one.
+func wear_title(title_id: int) -> void:
+	_base_name = FameController.titled(fields["name"], title_id, int(fields.get("body_type", 0)))
+	_refresh_label()
+
+
 func _refresh_label() -> void:
 	if _name_label == null:
 		return
@@ -627,6 +633,16 @@ func portrait() -> Node2D:
 		copy = NodeSprite.new()
 		(copy as NodeSprite).setup(fields["template_id"], fields["name"])
 	return copy
+
+
+## Somebody who plays: in the interface it has its portrait (PortraitArt).
+func is_player() -> bool:
+	return int(fields.get("type", -1)) == Opcodes.ObjectType.OBJECT_PLAYER
+
+
+## The portrait of a player, [param tall] pixels high. A dead one has its eyes shut.
+func player_portrait(tall: float) -> Sprite2D:
+	return PortraitArt.figure(_race_for(fields), _look, tall, dead or ghost)
 
 
 ## Whether it is drawn with its own art, not with the provisional figure.

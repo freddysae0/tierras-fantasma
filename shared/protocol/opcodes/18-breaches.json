@@ -157,7 +157,12 @@
     {
       "opcode": "0x120B", "name": "CMSG_SET_CHRONICLE_OPT_IN", "direction": "client_to_server", "state": "in_world",
       "fields": [{"name": "enabled", "type": "u8"}],
-      "doc": "Activa o desactiva aparecer con nombre en la crónica (R32). Por defecto, desactivado. Responde con SMSG_HONOR_UPDATE (source HONOR_SOURCE_NONE). Ritmo: 1 cada 10 s."
+      "doc": "Activa o desactiva aparecer con nombre en la crónica (R32). Por defecto, desactivado. Responde con SMSG_CHRONICLE_OPT_IN y, si lo cambia, SMSG_HONOR_UPDATE (source HONOR_SOURCE_NONE). Ritmo: 1 cada 10 s."
+    },
+    {
+      "opcode": "0x120C", "name": "SMSG_CHRONICLE_OPT_IN", "direction": "server_to_client", "state": "in_world",
+      "fields": [{"name": "enabled", "type": "u8"}],
+      "doc": "Si el personaje sale con su nombre en la crónica (R32): al entrar en el mundo y como respuesta a cada CMSG_SET_CHRONICLE_OPT_IN, también al que llega demasiado pronto y no cambia nada."
     }
   ]
 }

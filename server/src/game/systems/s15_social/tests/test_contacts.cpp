@@ -113,6 +113,21 @@ TF_TEST(social_friend_appear_offline_hides_the_status) {  // case 2, R6
     TF_CHECK(!take_friend_status(a).has_value());
 }
 
+TF_TEST(social_the_client_is_told_whether_it_appears_offline) {  // R6: the option is a check box
+    SocialWorld sw;
+    auto a = sw.join("Aldara");
+    auto told = [](Character& c) {
+        auto packet = c.client.expect(Opcode::SMSG_APPEAR_OFFLINE);
+        return packet ? static_cast<int>(packet->payload.read_u8().value_or(9)) : -1;
+    };
+    TF_CHECK_EQ(told(a), 0);  // when entering
+    send(sw, a, Opcode::CMSG_SET_APPEAR_OFFLINE, [](ByteBuffer& w) { w.write_u8(1); });
+    TF_CHECK_EQ(told(a), 1);
+    a.client.take_received();
+    sw.tw.world().events().publish(PlayerEnteredWorld{a.player->guid(), false, true});  // comes back to the same body
+    TF_CHECK_EQ(told(a), 1);
+}
+
 TF_TEST(social_ignore_works_across_factions_and_removes_the_friend) {  // R3, R9
     SocialWorld sw;
     auto a = sw.join("Aldara");

@@ -55,7 +55,7 @@ R9. Un logro de «primero» de reino o de temporada se concede dentro de la tran
 **Títulos**
 R10. Los títulos están en `world.title` con texto masculino y femenino, posición (prefijo o sufijo) y origen (`achievement`, `pvp_rank`, `event`, `reputation`, `gm`).
 R11. El personaje guarda sus títulos en `character_title` y el elegido en `character_active_title`. Solo puede elegir uno que tenga.
-R12. El título elegido se envía a quien ve al personaje y se muestra en el chat junto al nombre si el jugador lo activa.
+R12. El título elegido se envía a quien ve al personaje, al elegirlo y cuando alguien nuevo lo tiene a la vista, y se muestra en el chat junto al nombre si el jugador lo activa.
 R13. Los títulos de rango de JcJ se conservan aunque termine la temporada (`18-brechas-y-jcj.md` R36).
 R14. Un GM puede retirar un título concedido por error, con motivo y auditoría (`19-gm-y-moderacion.md`).
 
