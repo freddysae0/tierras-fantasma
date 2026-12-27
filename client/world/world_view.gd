@@ -25,6 +25,8 @@ var shadows := CanvasGroup.new()
 var lights := UnitLights.new()
 var director := WorldObjectDirector.new()
 var camera := MouseCamera.new()
+## What each one looks at, of all that happens near it.
+var attention := Attention.new()
 var _entered := false
 var chunks := {}  # "cx:cy" -> ChunkView
 var views := {}  # guid -> EntityView
@@ -225,6 +227,7 @@ func _process(delta: float) -> void:
 	WorldTilt.look_from(_eye)
 	_put_in_water()
 	_place_names()
+	attention.advance(delta, views, target_guid)
 	var start := Time.get_ticks_usec()
 	var budget := start + int((BUILD_BUDGET_MS if _entered else ENTRY_BUDGET_MS) * 1000)
 	terrain_art.ground.set_light(director.world_light())

@@ -98,6 +98,8 @@ func level_up(guid: int) -> void:
 	var e: EntityView = view.views.get(guid)
 	if e != null:
 		FxSprite.spawn(e, "fx.levelup", Vector2(0, 2), true)
+		if e.puppet() is CharacterPuppet:
+			(e.puppet() as CharacterPuppet).cheer()
 
 
 func _process(delta: float) -> void:

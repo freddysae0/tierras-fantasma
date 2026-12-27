@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/gaze_film.gd" id="1"]
+
+[node name="GazeFilm" type="Node"]
+script = ExtResource("1")

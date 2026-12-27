@@ -14,14 +14,16 @@ La persona ha redefinido la dirección de arte. **Todo lo del mundo es cartoon v
 | **Luz** | Arriba a la izquierda. Las sombras caen abajo a la derecha |
 | **Sombras** | Una proyectada (la silueta tumbada en el suelo) y una de contacto, difusa, bajo la base. Las que se cruzan no se suman |
 | **Movimiento** | Anticipación, estirón y rebote. Los brazos cambian de largo; el volumen se conserva al aplastarse |
-| **Ojos** | Grandes y blancos con pupila: dicen hacia dónde mira |
+| **Ojos** | Blancos, con pupila grande, brillo y un párpado algo caído: abiertos del todo parecen de susto. Dicen hacia dónde mira, pestañean a menudo y se van a lo que pasa cerca. Al pestañear baja un párpado de piel: el ojo nunca desaparece. Los hombres no llevan pestañas; las mujeres, dos cortas |
+| **Pelo y orejas** | El pelo pasa por encima de la oreja y baja por detrás. Nunca por delante, se mire desde donde se mire |
+| **En reposo** | Las personas respiran y, cada pocos segundos, hacen un gesto al azar (`client/cartoon/idle_gesture.gd`): nunca el mismo dos veces seguidas ni uno que no pegue con lo que llevan en las manos. Cualquier otra cosa lo corta |
 | **Suelo** | Manchas planas de bordes redondeados con un reborde más oscuro. Detalle suelto y escaso |
 | **Lo que brilla** | La lava y el ácido tienen luz propia: de noche conservan su color (`glows` en `client/data/terrain_cartoon.json`) |
 | **Jefes** | Cada uno tiene su propio dibujo; un test comprueba que no hay dos fichas iguales. Si la pelea cambia de fase, el dibujo puede cambiar con ella (`client/data/bosses_cartoon.json`) |
 
 **Las piezas no se pintan: se describen.** Un personaje sale de su raza, su clase y su aspecto; una criatura, de su ficha en `client/data/creatures_cartoon.json`. Los colores y tamaños van en datos; el código solo sabe dibujar y mover.
 
-Para verlas (todas abren ventana, pide permiso antes): las marionetas en `res://dev/cartoon_review.tscn`, los jefes en `res://dev/boss_review.tscn` y las ciudades enteras en `res://dev/town_review.tscn`.
+Para verlas (todas abren ventana, pide permiso antes): las marionetas en `res://dev/cartoon_review.tscn`, los jefes en `res://dev/boss_review.tscn` los ojos en `res://dev/gaze_film.tscn` y las ciudades enteras en `res://dev/town_review.tscn`. Para cambiarlas viéndolas en vivo, `tools/client.ps1 taller`.
 
 ---
 

@@ -8,6 +8,7 @@ extends Node2D
 ## It stands on a ground seen at a slant (WorldTilt), so it is stretched back:
 ## its own measures are in pixels of its drawing, not of the world.
 
+const LITTLE_LIFE := 0.3  # part of its life under which it looks worn out
 const INTERPOLATION_DELAY_MS := 100.0
 const MAX_SNAPSHOTS := 20
 const TICK_MS := Movement.TICK_SECONDS * 1000.0
@@ -482,6 +483,12 @@ func set_health(health: int) -> void:
 	_health_known = true
 
 
+## How much of its life is left, from 0 to 1: with little, its face shows it.
+func set_life_left(part: float) -> void:
+	if _preview is CharacterPuppet:
+		(_preview as CharacterPuppet).mood = CharacterFace.Mood.TIRED if part <= LITTLE_LIFE else CharacterFace.Mood.CALM
+
+
 ## Dead units lie on the ground (07); a corpse we can loot sparkles (12).
 func set_dead(is_dead: bool, at_once: bool = false) -> void:
 	dead = is_dead
@@ -567,6 +574,8 @@ func _update_waterline() -> void:
 	_water_depth = roundi(_water_depth * clampf(inverse_lerp(SHORE, 1.0, _water), 0.0, 1.0))
 	# The dead lie on the surface: cutting them would leave only their boots.
 	var sunk := swimming and not dead
+	if _preview is CharacterPuppet:
+		(_preview as CharacterPuppet).gestures_on = not swimming  # nobody squats in the water
 	_clip.size.y = CLIP.y - (_water_depth if sunk else 0)
 	_clip.clip_contents = sunk
 	_clip.position.y = -CLIP.y

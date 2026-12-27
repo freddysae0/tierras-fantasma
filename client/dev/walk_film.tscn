@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/walk_film.gd" id="1"]
+
+[node name="WalkFilm" type="Node"]
+script = ExtResource("1")
