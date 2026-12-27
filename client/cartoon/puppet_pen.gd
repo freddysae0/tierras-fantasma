@@ -254,6 +254,13 @@ func glow(at: Vector2, radii: Vector2, color: Color) -> void:
 			Vector4(0, 0, 0, _packed(color)), Vector4(Kind.GLOW, 0.0, color.a, 0.0)])
 
 
+## The same light, but of the group that is open, under what comes after in it:
+## what is in front of the group hides it.
+func halo(at: Vector2, radii: Vector2, color: Color) -> void:
+	_group.lines.append_array([Vector4(at.x, at.y, 0, 0.12), Vector4(radii.x, radii.y, 0, 0),
+			Vector4(0, 0, 0, _packed(color)), Vector4(Kind.GLOW, 0.0, color.a, 0.0)])
+
+
 ## The contact shadow: the ground gets little light where something stands. It
 ## stays on the ground, whatever the body does.
 func contact(at: Vector2, radii: Vector2, strength := 0.42) -> void:

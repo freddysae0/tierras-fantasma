@@ -4,11 +4,13 @@ extends Node
 ## TF_FILM picks the sheets ("walk_7,hair_front"); empty, all of them.
 ##   walk_<class>  8 directions x every frame of a cycle of the legs at 30 a second
 ##   turn          every class, turning round
+##   faces         the head of each race, very big; faces_beard, with one
 ##   hair_<beard>  every hair style with that beard, turning round
 
 const CELL := Vector2i(150, 150)
 const FRAMES := 11
 const ZOOM := 1.9
+const FACE_ZOOM := 3.4
 const PACE := 128.0  # pixels per second
 const LOOKS := [  # one for each class: race, hair, colour, beard
 	[1, 0, 1, 0], [1, 0, 1, 1], [2, 2, 4, 3], [3, 2, 3, 0], [7, 4, 0, 0], [1, 5, 3, 0],
@@ -17,7 +19,7 @@ const LOOKS := [  # one for each class: race, hair, colour, beard
 
 func _ready() -> void:
 	var only := OS.get_environment("TF_FILM").split(",", false)
-	var sheets := {"turn": _turn}
+	var sheets := {"turn": _turn, "faces": _faces.bind(0), "faces_beard": _faces.bind(2)}
 	for id in range(1, 11):
 		sheets["walk_%d" % id] = _walk.bind(id)
 	for beard in 4:
@@ -41,10 +43,22 @@ func _film(title: String, rows: Array) -> void:
 	for row in rows.size():
 		for column in rows[row].size():
 			var puppet: Puppet = rows[row][column]
+			var zoom := FACE_ZOOM if title.begins_with("faces") else ZOOM
 			puppet.position = Vector2(column + 0.5, row + 0.88) * Vector2(CELL)
-			puppet.scale = Vector2.ONE * ZOOM
+			if title.begins_with("faces"):  # each head in its own window
+				puppet.position.y = (row + 0.5) * CELL.y - puppet.face_area().get_center().y * zoom
+			puppet.scale = Vector2.ONE * zoom
 			puppet.process_mode = Node.PROCESS_MODE_DISABLED
-			view.add_child(puppet)
+			if title.begins_with("faces"):
+				var pane := Control.new()
+				pane.clip_contents = true
+				pane.position = Vector2(column, row) * Vector2(CELL)
+				pane.size = CELL
+				view.add_child(pane)
+				pane.add_child(puppet)
+				puppet.position -= pane.position
+			else:
+				view.add_child(puppet)
 			puppet.show_pose()
 	for i in 3:
 		await get_tree().process_frame
@@ -81,6 +95,16 @@ func _turn() -> Array:
 		var row := []
 		for i in 12:
 			row.append(_person(LOOKS[class_id], class_id, i * TAU / 12))
+		rows.append(row)
+	return rows
+
+
+func _faces(beard: int) -> Array:
+	var rows := []
+	for race in range(1, 9):
+		var row := []
+		for i in 8:
+			row.append(_person([race, [0, 1, 2, 4, 3, 4, 0, 5][race - 1], race % 6, beard], 0, i * PI / 4))
 		rows.append(row)
 	return rows
 

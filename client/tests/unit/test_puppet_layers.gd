@@ -1,0 +1,138 @@
+extends GutTest
+## What goes in front of what in a person, walking in the eight directions.
+## The pieces of a pen are painted in order: the last one is on top.
+
+const EIGHT := 8
+const STAFF_CLASS := 5
+const GEM := Color("ffe27a")
+
+
+func _person(look: Dictionary, yaw: float, walked := -1.0) -> CharacterPuppet:
+	var puppet := CharacterPuppet.new()
+	add_child_autofree(puppet)
+	puppet.setup(int(look.get("race", 1)), look)
+	puppet._yaw = yaw
+	puppet._speed = 128.0 if walked >= 0.0 else 0.0
+	puppet.moving = walked >= 0.0
+	puppet.walked = maxf(walked, 0.0)
+	puppet._seed = 1.0
+	puppet.pose()
+	return puppet
+
+
+## Where the filled pieces of a colour are in the list (solid ones, not outlines).
+func _places(puppet: CharacterPuppet, color: Color, kind := -1) -> Array[int]:
+	var found: Array[int] = []
+	var parts := puppet._pen.parts
+	for i in range(0, parts.size(), PuppetPen.NUMBERS):
+		var is_line := parts[i + 3].y > 0.0
+		if not is_line and absf(parts[i + 3].z) > 0.99 and parts[i + 2].w == PuppetPen._packed(color) and (kind == -1 or int(parts[i + 3].x) == kind):
+			found.append(i)
+	return found
+
+
+func _torso(puppet: CharacterPuppet) -> int:
+	return _places(puppet, puppet._wear["torso"], PuppetPen.Kind.BALL)[0]
+
+
+func test_the_near_arm_does_not_hide_its_weapon() -> void:
+	for class_id: int in [1, 2, 5, 6, 7, 8, 9]:
+		for yaw: float in [-PI / 4, -PI / 2, -PI * 0.75]:
+			for step in 8:
+				var puppet := _person({"class_id": class_id}, yaw, step / 8.0 * CharacterPuppet.STRIDE)
+				var weapon: String = puppet._wear["weapon"]
+				var color := CharacterPuppet.STEEL if weapon == "sword" else CharacterPuppet.WOOD
+				var sleeve: int = _places(puppet, puppet._wear["torso"], PuppetPen.Kind.LIMB)[-1]
+				var hand: int = _places(puppet, puppet._skin, PuppetPen.Kind.BALL)[-1]
+				var last: int = _places(puppet, color, PuppetPen.Kind.LIMB)[-1]
+				assert_gt(last, sleeve, "%s at %.1f, step %d: over the sleeve" % [weapon, yaw, step])
+				assert_gt(hand, last, "%s at %.1f, step %d: in the fist" % [weapon, yaw, step])
+
+
+func test_the_light_of_a_staff_behind_the_head_does_not_show_over_it() -> void:
+	var puppet := _person({"class_id": STAFF_CLASS}, PI / 2)
+	var head: int = _places(puppet, puppet._skin, PuppetPen.Kind.BALL)[-1]
+	for i in range(0, puppet._pen.parts.size(), PuppetPen.NUMBERS):
+		if int(puppet._pen.parts[i + 3].x) == PuppetPen.Kind.GLOW and puppet._pen.parts[i + 2].w == PuppetPen._packed(GEM):
+			assert_lt(i, head)
+
+
+func test_long_hair_and_beards_hang_on_their_own_side_of_the_body() -> void:
+	for race in range(1, 9):
+		for style: int in [2, 5]:
+			var puppet := _person({"race": race, "hair_style": style}, 0.0)
+			for i in _places(puppet, puppet._hair, PuppetPen.Kind.LIMB):
+				assert_lt(i, _torso(puppet), "race %d, hair %d, from the front" % [race, style])
+		for beard: int in [1, 2, 3]:
+			var puppet := _person({"race": race, "beard": beard}, PI)
+			assert_false(_places(puppet, puppet._hair, PuppetPen.Kind.LIMB).is_empty())
+			for i in _places(puppet, puppet._hair, PuppetPen.Kind.LIMB):
+				assert_lt(i, _torso(puppet), "race %d, beard %d, from behind" % [race, beard])
+
+
+func test_the_mouth_shows_over_the_beard() -> void:
+	for beard in 4:
+		var puppet := _person({"beard": beard}, 0.0)
+		var smile := -1
+		var mouth := puppet.mouth_at()
+		for i in _places(puppet, PuppetPen.INK, PuppetPen.Kind.FLAT_LIMB):
+			var at := puppet._pen.parts[i]
+			if Vector2(at.x, at.y).distance_to(mouth) < 4.0:
+				smile = i
+		assert_gt(smile, -1, "beard %d" % beard)
+		for i in _places(puppet, puppet._hair, PuppetPen.Kind.LIMB):
+			assert_lt(i, smile, "beard %d" % beard)
+
+
+func test_the_knot_of_a_headband_is_behind_the_head() -> void:
+	for class_id: int in [4, 10]:
+		var puppet := _person({"class_id": class_id}, 0.0)
+		var head: int = _places(puppet, puppet._skin, PuppetPen.Kind.BALL)[0]
+		for i in _places(puppet, puppet._skin, PuppetPen.Kind.BALL):
+			if puppet._pen.parts[i + 1].x > puppet._pen.parts[head + 1].x:
+				head = i
+		for i in _places(puppet, puppet._wear["hat_color"], PuppetPen.Kind.LIMB):
+			assert_lt(i, head, "class %d" % class_id)
+
+
+func test_the_shield_stays_on_its_side_while_walking() -> void:
+	for direction in EIGHT:
+		var sides := {}
+		for step in 11:
+			var puppet := _person({"class_id": 1}, direction * PI / 4, step / 11.0 * CharacterPuppet.STRIDE)
+			var parts := puppet._pen.parts
+			for i in _places(puppet, puppet._wear["trim"], PuppetPen.Kind.BALL):
+				if is_equal_approx(parts[i + 1].x, 8.2):
+					sides[i > _torso(puppet)] = true
+		assert_eq(sides.size(), 1, "direction %d" % direction)
+
+
+## The hand is as solid as the arm it ends: no see-through hands.
+func test_an_arm_over_the_body_has_a_whole_hand() -> void:
+	for class_id: int in [0, 5, 10]:
+		for direction in EIGHT:
+			for step in 11:
+				var puppet := _person({"class_id": class_id}, direction * PI / 4, step / 11.0 * CharacterPuppet.STRIDE)
+				var parts := puppet._pen.parts
+				var hands := 0
+				var arms := 0
+				for i in range(_torso(puppet), parts.size(), PuppetPen.NUMBERS):
+					if parts[i + 3].y > 0.0:
+						continue
+					if parts[i + 2].w == PuppetPen._packed(puppet._wear["torso"]) and int(parts[i + 3].x) == PuppetPen.Kind.LIMB:
+						arms += 1
+					elif is_equal_approx(parts[i + 1].x, CharacterPuppet.HAND) and int(parts[i + 3].x) == PuppetPen.Kind.BALL and absf(parts[i + 3].z) > 0.99:
+						hands += 1
+				assert_true(hands >= arms, "class %d, direction %d, step %d" % [class_id, direction, step])
+
+
+func test_the_near_ear_is_over_the_head() -> void:
+	for race: int in [3, 4, 5, 6, 7]:
+		for yaw: float in [PI / 2, -PI / 2]:
+			var puppet := _person({"race": race, "hair_style": 2}, yaw)
+			var hair: int = _places(puppet, puppet._hair)[-1]
+			var ears := _places(puppet, puppet._skin, PuppetPen.Kind.BALL if race == 4 else PuppetPen.Kind.LIMB)
+			if race == 4:
+				ears = ears.filter(func(i: int) -> bool: return is_equal_approx(puppet._pen.parts[i + 1].x, 2.4))
+			assert_false(ears.is_empty())
+			assert_gt(ears[-1], hair, "race %d" % race)

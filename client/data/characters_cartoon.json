@@ -3,12 +3,12 @@
  "hair": ["2b2b38", "4a2413", "9a4a16", "f0bd45", "e8651b", "e9ecf2"],
  "races": {
   "1": {"skin": ["f7c7a0", "eeb06a", "b9764a", "94674a", "6f4630"]},
-  "2": {"skin": ["f7c7a0", "eeb06a", "b9764a", "94674a", "6f4630"], "tall": 0.8, "wide": 1.18, "nose": 1.5, "beard": 1.35},
+  "2": {"skin": ["f7c7a0", "eeb06a", "b9764a", "94674a", "6f4630"], "tall": 0.8, "wide": 1.18, "nose": "bulb", "beard": 1.35},
   "3": {"skin": ["fbe0cb"], "tall": 1.07, "wide": 0.92, "ears": "long"},
-  "4": {"skin": ["f9cdb2"], "tall": 0.72, "wide": 0.95, "head": 1.12, "ears": "round", "nose": 1.9},
+  "4": {"skin": ["f9cdb2"], "tall": 0.72, "wide": 0.95, "head": 1.12, "ears": "round", "nose": "button"},
   "5": {"skin": ["76b852"], "tall": 1.06, "wide": 1.2, "tusks": true, "ears": "short"},
-  "6": {"skin": ["7fa3c9"], "tall": 1.14, "wide": 1.0, "tusks": true, "ears": "long", "nose": 1.7},
-  "7": {"skin": ["b5cf3f"], "tall": 0.78, "wide": 0.95, "head": 1.12, "ears": "wing", "nose": 1.7},
+  "6": {"skin": ["7fa3c9"], "tall": 1.14, "wide": 1.0, "tusks": true, "ears": "long", "nose": "long"},
+  "7": {"skin": ["b5cf3f"], "tall": 0.78, "wide": 0.95, "head": 1.12, "ears": "wing", "nose": "pointed"},
   "8": {"skin": ["b9c4b4"], "tall": 1.0, "wide": 0.92, "hollow": true}
  },
  "classes": {
