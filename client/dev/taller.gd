@@ -32,7 +32,9 @@ const TURN_SECONDS := 1.3
 const REPLAY_SECONDS := 1.5
 const CAST_SECONDS := 0.7
 ## Key -> [field of the look, how many options].
-const LOOK_KEYS := {KEY_K: ["class_id", 11], KEY_H: ["hair_style", 6], KEY_C: ["hair_color", 6], KEY_B: ["beard", 4], KEY_P: ["skin_tone", 5]}
+const LOOK_KEYS := {KEY_K: ["class_id", 11], KEY_H: ["hair_style", 6], KEY_C: ["hair_color", 6], KEY_B: ["beard", 4], KEY_P: ["skin_tone", 5],
+	KEY_O: ["eyes", 6], KEY_J: ["brows", 6], KEY_M: ["mouth", 6], KEY_E: ["mood", 9]}
+const MOODS := ["tranquilo", "furioso", "concentrado", "dolor", "cansado", "contento", "sorpresa", "sueño", "muerto"]
 const WALK_SPEED := 4.0  # tiles per second, as in the world
 const GROUND := Color("8fcf5a")
 ## Where the chosen one walks, at the size of the game.
@@ -68,7 +70,7 @@ func _ready() -> void:
 		label.z_index = 10
 		add_child(label)
 	_status.position = Vector2(8, 4)
-	_help.position = Vector2(8, 520)
+	_help.position = Vector2(8, 504)
 	var saved: Variant = _read_json(DIR.path_join("estado.json"))
 	if saved is Dictionary:
 		_merge(saved)
@@ -145,6 +147,7 @@ func _add(key: String, at: Vector2, zoom: float, fixed := 0, room := Vector2.INF
 		look["body_type"] = int(key.get_slice(":", 1))
 		puppet = CharacterPuppet.new()
 		(puppet as CharacterPuppet).setup(int(key.get_slice(":", 0)), look)
+		(puppet as CharacterPuppet).mood = int(look.get("mood", 0)) as CharacterFace.Mood
 	else:
 		puppet = CreaturePuppet.new()
 		if key.is_valid_int():
@@ -220,10 +223,11 @@ func _refresh_text() -> void:
 	if view.page == "players":
 		var klass := GameData.klass(int(view.look.get("class_id", 0)))
 		clothes = "  |  " + (String(klass["name"]) if not klass.is_empty() else "sin clase")
+		clothes += "  |  " + MOODS[int(view.look.get("mood", 0))]
 	_status.text = "%s%s  |  %s  |  %s  |  giro: %s  |  x%.2f%s   %s" % [title, clothes, ANIMATIONS[view.animation],
 		DIRECTION_NAMES[int(view.direction)], view.turn, view.speed, "  PAUSA" if view.paused else "", _notice]
 	_help.text = "Clic: ampliar  Esc: volver  Tab: página  1-7: animación  WASD: girar  R: giro solo  +/-: velocidad  Espacio: pausa  .: fotograma" + (
-		"  K: clase  H C B P: pelo, color, barba, piel" if view.page == "players" else "")
+		"\nK: clase  H C B P: pelo, color, barba, piel  O: ojos  J: cejas  M: boca  E: expresión" if view.page == "players" else "")
 
 
 # ---------------------------------------------------------------- every frame

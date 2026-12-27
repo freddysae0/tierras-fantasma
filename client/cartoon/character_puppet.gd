@@ -719,7 +719,7 @@ func _draw_arm(pen: PuppetPen, side: float, arm: Arm, up: Callable, holds: Strin
 	# to the shoulder. With both hands up for a spell only the side counts.
 	var plane := NEARER + pen.depth_of(Vector3(0, 0, (from.z + hand.z) / 2.0 * action.cast_lift()))
 	# The hand is whole before the arm starts to come out, or the arm shows through it.
-	var hand_over := smoothstep(plane - 4.0, plane, pen.depth_of(hand))
+	var hand_over := smoothstep(plane - 4.6, plane - 3.4, pen.depth_of(hand))
 	# From the side of the fist, the weapon is over the sleeve; from the other, under.
 	var grip := smoothstep(-0.15, 0.15, pen.depth_of(GRIP * Vector3(side, 1, 1))) if holds != "" and holds != "shield" else 0.0
 	var stretch := 1.25 if blow > 0.3 and blow < 0.55 else 1.0

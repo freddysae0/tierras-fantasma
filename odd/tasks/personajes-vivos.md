@@ -17,7 +17,7 @@ Que los personajes cartoon (`client/cartoon/`) se vean bien en cada fotograma y 
 
 ## Tasks
 
-T1 | S1-S2 | Orden de las piezas, pelo y barba (`_draw_*` de `character_puppet.gd`) | principal | en curso
+T1 | S1-S2 | Orden de las piezas, pelo y barba (`_draw_*` de `character_puppet.gd`) | principal | hecha
 
 T2 | S3, S5 | Ojos: `client/cartoon/gaze.gd`, `puppet.gd` y quién llama la atención en el mundo | escritor, rama `feature/ojos-vivos` | en curso
 
@@ -25,7 +25,7 @@ T3 | S4, S5 | Gestos en reposo: `client/cartoon/idle_gesture.gd` y su enganche e
 
 T5 | S9 | Ojos, cejas y boca en `shared/`, servidor, base de datos y pantalla de creación | escritor, rama `feature/elegir-la-cara`; después, verificador (base de datos y protocolo) | en curso
 
-T6 | S6-S8, S10 | Dibujo de la cara grande, las opciones y las expresiones | principal, después de T2 | S6 y S7 hechas
+T6 | S6-S8, S10 | Dibujo de la cara grande, las opciones y las expresiones | principal, después de T2 | hecho: S6, S7, S8 y expresiones; falta unir los párpados (T2) y los estados del mundo: poca vida, victoria
 
 T4 | S1-S10 | Unir, revisar las hojas fotograma a fotograma y dejarlo en el taller | principal | pendiente
 
@@ -42,3 +42,7 @@ L4 «La cara de uno o cuatro personajes, por ejemplo, del enano, del gnomo, del 
 L5 «Todos están sonriendo siempre, lo cual no es bueno, y la cara ocupa ahora mismo un tercio de toda la cabeza. Esto hace que nos veamos obligados a trabajar menos las expresiones faciales pero a mí me gustaría que las expresiones faciales fueran expresivas (valga la redundancia): que puedas elegir la boca del personaje, puedas elegir los ojos y las cejas, que no siempre tengas que estar sonriendo. Todo esto cuando lo creas. entre otras cosas»
 
 L6 Decisión: tres campos nuevos (`eyes`, `brows`, `mouth`, u8, después de `beard`). `head` no cambia nada en el estilo cartoon: sigue en la base de datos y en el protocolo, pero sale de la pantalla y deja su sitio.
+
+L7 «La cara del brujo, de cuando está mirando hacia los lados o cuando está mirando en diagonal hacia la cámara y hacia un lado, está super, super rota.» Causa: el disco de la cara no giraba dentro de la capucha. Hecho y con test.
+
+L8 «Si tienes barba, la boca se mueve cuando caminas en diagonal hacia la cámara y un lado.» Causa: la barba colgaba de media cabeza y la boca, de delante. Hecho y con test.

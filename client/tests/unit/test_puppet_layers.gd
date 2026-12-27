@@ -186,3 +186,16 @@ func test_the_face_changes_with_what_happens() -> void:
 	puppet.pose()
 	for key: String in calm:
 		assert_almost_eq(float(puppet._face.shape[key]), float(calm[key]), 0.01, key)
+
+
+func test_nothing_is_half_transparent_when_it_stands() -> void:
+	for race in range(1, 9):
+		for class_id in range(1, 11):
+			for direction in EIGHT:
+				var puppet := _person({"race": race, "class_id": class_id}, direction * PI / 4)
+				var parts := puppet._pen.parts
+				var half := 0
+				for i in range(0, parts.size(), PuppetPen.NUMBERS):
+					if int(parts[i + 3].x) != PuppetPen.Kind.GLOW and parts[i + 2].w in [PuppetPen._packed(puppet._skin), PuppetPen._packed(CharacterPuppet.STEEL), PuppetPen._packed(CharacterPuppet.WOOD)]:
+						half += int(absf(parts[i + 3].z) > 0.02 and absf(parts[i + 3].z) < 0.98)
+				assert_eq(half, 0, "race %d, class %d, direction %d" % [race, class_id, direction])
