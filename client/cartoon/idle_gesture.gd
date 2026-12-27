@@ -353,7 +353,7 @@ func _scratch_head(p: Pose, t: float, side: float) -> void:
 	p.eyes_shut = 0.35 * up
 	p.stretch = 0.012 * nails
 	# From behind, it is the back of the head that we see it scratch.
-	var at := Vector3(1.02, -0.35, 0.7) if tall_hat else Vector3(0.72, 0.72, 0.7)
+	var at := Vector3(1.02, -0.35, 0.7) if tall_hat else Vector3(0.78, 1.12, 0.3)
 	if _is_from_behind():
 		at = Vector3(0.85, -0.3, -1.2) if tall_hat else Vector3(0.55, 0.5, -1.35)
 	_hand(p, side, up, at + Vector3(0.1, 0.16, 0) * nails, Vector3(17, 24, 4) if tall_hat else Vector3(22, 30, 1), true)

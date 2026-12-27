@@ -19,6 +19,7 @@ const NECK := 11.5  # from the shoulders to the middle of the head
 const HEAD := SHOULDER + NECK
 const HEAD_SIZE := Vector3(11.5, 10.5, 10.5)
 const HAND := 3.4
+const BEHIND_EAR := -2.6  # how far forward the hair of the sides comes
 const HAIR_AT := Vector3(0, 2.0, -3.4)  # from the middle of the head
 ## How near us a part of an arm has to be to go over the body.
 const NEARER := 4.0
@@ -442,9 +443,14 @@ func _draw_ear(pen: PuppetPen, center: Vector3, size: Vector3, side: float, shar
 		"long": pen.limb(point.call(0, 0, 0), point.call(4, 2.0, -2), point.call(8.0, 6.5, -6), 2.7 * thick, 0.5 * thick, _skin)
 		"wing": pen.limb(point.call(0, 0, 0), point.call(6, 1.0, -3), point.call(11.5, 4.5, -7), 3.6 * thick, 0.5 * thick, _skin)
 		"short": pen.limb(point.call(0, 0, 0), point.call(2, 1.4, -1.5), point.call(4.5, 4.0, -4), 2.6 * thick, 0.6 * thick, _skin)
-		"round": pen.ball(point.call(0.8, 0.4 if over else 1.2, -1.0), Vector3(2.4, 3.2, 2.2) * thick, _skin, true, not over)
-		# With a line round it, a small one on the hair looks like one more eye.
-		_: pen.ball(point.call(0, -1.4 if over else 0.0, -0.6), Vector3(2.0, 2.6, 2.0) * thick, _skin, true, not over)
+		"round":
+			pen.ball(point.call(0.8, 0.4 if over else 1.2, -1.0), Vector3(2.4, 3.2, 2.2) * thick, _skin.darkened(0.16) if over else _skin, not over, not over)
+			if over:
+				pen.ball(point.call(1.1, 0.5, -0.9), Vector3(1.7, 2.4, 1.6) * thick, _skin.lightened(0.08), false, false)
+		_:
+			pen.ball(point.call(0, -1.4 if over else 0.0, -0.6), Vector3(2.0, 2.6, 2.0) * thick, _skin.darkened(0.16) if over else _skin, not over, not over)
+			if over:  # with a black line, a small one looks like one more eye: a darker edge
+				pen.ball(point.call(0.3, -1.3, -0.5), Vector3(1.4, 1.9, 1.4) * thick, _skin.lightened(0.08), false, false)
 
 
 ## The nose of each race, of its own skin: a bulb, a button, a long one that
@@ -617,32 +623,36 @@ func _hair_that_hangs(pen: PuppetPen, center: Vector3, over := -1.0) -> void:
 	var line := over < 0.0
 	if int(appearance.get("hair_style", 0)) == 2:
 		# Over the head and from one side, it must not cover the cheek.
-		var top := 11.0 if line else lerpf(6.0, 11.0, smoothstep(0.0, 0.6, -cos(_yaw)))
-		pen.limb(center + Vector3(0, 0, -4), center + Vector3(0, -8, -8), center + Vector3(0, -14, -7), top * share, 7.5 * share, _hair, true, line)
+		var top := 11.0 if line else lerpf(6.0, 10.4, smoothstep(0.0, 0.6, -cos(_yaw)))
+		pen.limb(center + Vector3(0, 0, -4.0 if line else lerpf(-8.0, -4.5, smoothstep(0.0, 0.6, -cos(_yaw)))), center + Vector3(0, -8, -8), center + Vector3(0, -14, -7), top * share, 7.5 * share, _hair, true, line)
 	else:
 		pen.limb(center + Vector3(0, -2, -9), center + Vector3(1.5, -10, -12), center + Vector3(0.5, -19, -9), 4.0 * share, 2.2 * share, _hair, true, line)
 
 
-## The hair at both sides of the head, over it, from the temple to the nape. The
-## side that turns towards us grows; from behind, one covers it all.
+## The hair at both sides of the head, over it: it goes over the ear and down
+## behind it, never before it, as it is seen from the front. The side that turns
+## towards us grows; from behind, one covers it all.
 func _draw_hair_sides(pen: PuppetPen, center: Vector3, size: Vector3) -> void:
 	var style := int(appearance.get("hair_style", 0))
 	var bald := style == 1
-	var radii := Vector3(4.5, size.y * 0.42, size.z * 0.66) if bald else Vector3(5.0, size.y * 0.8, size.z * 0.6)
+	var behind := Vector3(4.5, size.y * 0.42, size.z * 0.5) if bald else Vector3(4.6, size.y * 0.78, size.z * 0.43)
 	for side: float in [-1.0, 1.0]:
 		var near := pen.depth_of(Vector3(side, 0, 0))
 		var share := smoothstep(0.1, 0.5, near)
 		if share <= 0.0:
 			continue
 		# What is nearer is drawn lower: it goes up as much.
-		var at := center + Vector3(side * size.x * 0.52, (-3.6 if bald else 3.2) + near * size.x * 0.26, -4.0 if bald else -5.8)
-		pen.ball(at, radii * share, _hair, true, false)
-		if style == 2:  # and down to the shoulders, without a hole over the ear
-			var low := at + Vector3(0, -7.0, -1.5)
-			pen.limb(at, (at + low) / 2.0, low, 6.6 * share, 6.0 * share, _hair, true, false)
+		var up := near * size.x * 0.26
+		var at := center + Vector3(side * size.x * 0.5, (-3.0 if bald else 2.6) + up, BEHIND_EAR - behind.z)
+		pen.ball(at, behind * share, _hair, true, false)
+		if not bald:
+			pen.ball(center + Vector3(side * size.x * 0.36, size.y * 0.66 + up * 0.7, -3.4), Vector3(4.8, size.y * 0.34, size.z * 0.68) * share, _hair, true, false)
+		if style == 2:  # and down to the shoulders
+			var low := at + Vector3(0, -7.0, -1.0)
+			pen.limb(at, (at + low) / 2.0, low, behind.z * share, behind.z * share, _hair, true, false)
 	var back := smoothstep(0.0, 0.5, -cos(_yaw))
 	if back > 0.0 and not bald:
-		pen.ball(center + Vector3(0, 3.2, -4.0).lerp(HAIR_AT, back), radii.lerp(_hair_size(size), back), _hair, back > 0.5, false)
+		pen.ball((center + Vector3(0, 3.2, -6.0)).lerp(center + HAIR_AT, back), behind.lerp(_hair_size(size), back), _hair, back > 0.5, false)
 
 
 func _draw_fringe(pen: PuppetPen, center: Vector3, size: Vector3, hat: String) -> void:

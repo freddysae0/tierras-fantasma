@@ -131,9 +131,9 @@ func test_the_near_ear_is_over_the_head() -> void:
 		for yaw: float in [PI / 2, -PI / 2]:
 			var puppet := _person({"race": race, "hair_style": 2}, yaw)
 			var hair: int = _places(puppet, puppet._hair)[-1]
-			var ears := _places(puppet, puppet._skin, PuppetPen.Kind.BALL if race == 4 else PuppetPen.Kind.LIMB)
-			if race == 4:
-				ears = ears.filter(func(i: int) -> bool: return is_equal_approx(puppet._pen.parts[i + 1].x, 2.4))
+			var ears := _places(puppet, puppet._skin, PuppetPen.Kind.LIMB)
+			if race == 4:  # round, with a darker edge instead of a line
+				ears = _places(puppet, puppet._skin.darkened(0.16), PuppetPen.Kind.BALL)
 			assert_false(ears.is_empty())
 			assert_gt(ears[-1], hair, "race %d" % race)
 
@@ -244,3 +244,24 @@ func test_the_face_goes_with_the_head_in_a_gesture() -> void:
 		eye.yaw = 0.0
 		var at := eye.project(Vector3(parts[fold[0]].x, parts[fold[0]].y, parts[fold[0]].z) + Vector3(parts[fold[0] + 1].x, parts[fold[0] + 1].y, parts[fold[0] + 1].z))
 		assert_between(at.y - parts[brows[0]].y, 1.0, 10.0, "step %d: the brow is just over its eye" % step)
+
+
+## From one side as from the front: at the height of the ear, only skin before it.
+func test_there_is_no_hair_before_the_ears() -> void:
+	for race in range(1, 9):
+		for style in 6:
+			for yaw: float in [PI / 2, -PI / 2]:
+				var puppet := _person({"race": race, "hair_style": style}, yaw)
+				var pen := puppet._pen
+				var parts := pen.parts
+				var skin := _places(puppet, puppet._skin, PuppetPen.Kind.BALL).filter(func(i: int) -> bool: return parts[i + 1].x > 9.0)
+				var head: int = skin[-1]
+				var center := Vector3(parts[head].x, parts[head].y, parts[head].z)
+				var big := parts[head + 1].y / CharacterPuppet.HEAD_SIZE.y
+				var cheek := pen.project(center + Vector3(0, 0.0, 2.6 * big))
+				for i in _places(puppet, puppet._hair, PuppetPen.Kind.BALL):
+					if i < head:
+						continue
+					var at := pen.project(Vector3(parts[i].x, parts[i].y, parts[i].z))
+					var radii := pen.flat_radii(Vector3(parts[i + 1].x, parts[i + 1].y, parts[i + 1].z))
+					assert_gt(((cheek - at) / radii).length(), 1.0, "race %d, hair %d, at %.1f" % [race, style, yaw])
