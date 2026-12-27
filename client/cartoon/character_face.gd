@@ -7,7 +7,7 @@ enum Mood { CALM, FIERCE, FOCUSED, PAINED, TIRED, HAPPY, SURPRISED, SLEEPY, DEAD
 
 const SECONDS := 0.07  # how fast one mood becomes another
 ## Numbers of a shape, all of them from 0 to 1 or in pixels of the drawing:
-## big, tall: of the eye; lid: how closed it is; slant: of the lid and the brow,
+## big, tall: of the eye; lid: how closed it is, from its rest (0) to shut (1) or wide open (-1); slant: of the lid and the brow,
 ## positive when angry, negative when sad; brow_up, arch, thick, long: of the
 ## brow; wide, curve (positive smiles), skew, open, teeth: of the mouth.
 const PLAIN := {"big": 1.0, "tall": 1.0, "lid": 0.0, "slant": 0.0, "brow_slant": 0.0, "brow_up": 0.0,
@@ -16,7 +16,7 @@ const EYES: Array[Dictionary] = [
 	{},  # round
 	{"lid": 0.38, "tall": 0.95},  # sleepy
 	{"lid": 0.26, "slant": 0.55, "tall": 0.92},  # stern
-	{"big": 1.14, "tall": 1.08},  # wide open
+	{"big": 1.12, "tall": 1.06, "lid": -0.6},  # wide open
 	{"big": 0.74, "tall": 0.8},  # small
 	{"lid": 0.22, "slant": -0.5, "big": 1.04, "tall": 0.95},  # gentle
 ]
@@ -43,7 +43,7 @@ const ADDS := {
 	Mood.PAINED: {"brow_slant": -0.9, "lid": 0.55, "brow_up": 0.2},
 	Mood.TIRED: {"brow_slant": -0.6, "lid": 0.3, "slant": -0.3},
 	Mood.HAPPY: {"brow_up": 0.9, "arch": 0.5},
-	Mood.SURPRISED: {"brow_up": 1.5, "arch": 0.6, "big": 0.1, "lid": -0.4},
+	Mood.SURPRISED: {"brow_up": 1.5, "arch": 0.6, "big": 0.1, "lid": -1.0},
 	Mood.SLEEPY: {"brow_up": 0.4, "lid": 0.5},
 }
 const SETS := {
@@ -88,5 +88,5 @@ func aim_of(which: Mood) -> Dictionary:
 	for key: String in more:
 		aim[key] += more[key]
 	aim.merge(SETS.get(which, {}), true)
-	aim["lid"] = clampf(aim["lid"], 0.0, 1.0)
+	aim["lid"] = clampf(aim["lid"], -1.0, 1.0)
 	return aim

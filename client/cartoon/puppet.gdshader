@@ -54,6 +54,17 @@ vec3 unpack(float packed) {
 	return vec3(floor(packed / 65536.0), floor(mod(packed, 65536.0) / 256.0), mod(packed, 256.0)) / 255.0;
 }
 
+// The upper lid of an eye and its lower edge at [x], from -1 (its top) to 1.
+// The upper one has a height and a slant (PuppetPen.packed_lid); as it comes
+// down it bends the other way, and the lower one goes up to meet it.
+vec2 eyelids(float packed, float x) {
+	float lid = floor(packed) / 1000.0 - 2.0;
+	float slant = fract(packed) * 4.0 - 2.0;
+	float down = smoothstep(-0.2, 0.45, lid);
+	float bow = max(1.0 - x * x, 0.0);
+	return vec2(lid + slant * x - mix(0.35, -0.2, down) * bow, min(sqrt(bow), mix(1.0, 0.5 + 0.2 * bow, down)));
+}
+
 void vertex() {
 	int part = int(VERTEX.x + 0.5);
 	int i = int(VERTEX.y + 0.5);
@@ -110,6 +121,28 @@ void vertex() {
 		local.x *= smoothstep(0.12, 0.42, front); // down to nothing at the edge: it does not vanish at once
 		float turn = c.x;
 		at = project(a.xyz + b.xyz) + vec2(local.x * cos(turn) - local.y * sin(turn), local.x * sin(turn) + local.y * cos(turn));
+		if (front < 0.12) at = vec2(0.0);
+	} else if (kind == 8) { // an eye, or what is in it: cut by its edge and by its lids
+		float front = (b.z * cos(yaw) - b.x * sin(yaw)) / max(length(b.xyz), 0.01);
+		vec2 spot = c.xy + circle * c.z; // 1 is the edge of the eye
+		spot /= max(1.0, length(spot));
+		// Where both lids meet is the corner: nothing goes further.
+		vec2 lids = eyelids(d.w, spot.x);
+		if (lids.x > lids.y) {
+			float open_x = 0.0;
+			float shut_x = spot.x;
+			for (int n = 0; n < 8; n++) {
+				float x = (open_x + shut_x) * 0.5;
+				lids = eyelids(d.w, x);
+				if (lids.x > lids.y) shut_x = x; else open_x = x;
+			}
+			spot.x = open_x;
+			lids = eyelids(d.w, open_x);
+		}
+		spot.y = clamp(spot.y, min(lids.x, lids.y), lids.y);
+		vec2 local = spot * vec2(a.w * min(1.0, front * 0.75 + 0.35), b.w) + circle * grow;
+		local.x *= smoothstep(0.12, 0.42, front);
+		at = project(a.xyz + b.xyz) + local;
 		if (front < 0.12) at = vec2(0.0);
 	} else if (kind == 6) { // light or air: fades from the middle
 		at = a.xy + circle * b.xy * (UV.x > 0.5 ? 1.0 : a.w);

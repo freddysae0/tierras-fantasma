@@ -387,7 +387,10 @@ func _draw_eye(pen: PuppetPen, center: Vector3, size: Vector3, side: float) -> v
 	if hollow:
 		pen.on_surface(center, at, Vector2(4.2, 5.0), _skin.darkened(0.45))
 	var radii: Vector2 = Vector2(3.4, 4.3) * how["big"] * Vector2(1.0, how["tall"]) * (0.82 if hollow else 1.0)
-	eye(pen, center, at, radii, Color("fff3a0") if hollow else Color.WHITE)
+	# At rest the lid is already a little down; the lid of the face goes from there.
+	var lid: float = how["lid"]
+	var shut := lerpf(LID_AWAKE, 1.0, lid) if lid >= 0.0 else LID_AWAKE * (1.0 + lid)
+	eye(pen, center, at, radii, Color("fff3a0") if hollow else Color.WHITE, PuppetPen.INK, shut, -side * how["slant"])
 	# The brow: over the eye, with the end that is nearer the nose down when
 	# angry. Its points are on the head, so that it turns with it.
 	var seen := pen.shows(at, 0.5, 5.0)

@@ -13,9 +13,9 @@ extends RefCounted
 ##   1  where it bends (or its radii), and its thickness at the end
 ##   2  where it ends, and its colour in one number
 ##   3  its kind, how much bigger it is (the outline), its opacity (negative: it
-##      does not flash with a blow) and whether it has a shade
+##      does not flash with a blow) and whether it has a shade (in an eye, its lid)
 
-enum Kind { LIMB, FLAT_LIMB, TRAIL, BALL, ELLIPSE, SPOT, GLOW, SLAB }
+enum Kind { LIMB, FLAT_LIMB, TRAIL, BALL, ELLIPSE, SPOT, GLOW, SLAB, EYE }
 
 const SHADER := preload("res://cartoon/puppet.gdshader")
 const RING := 24
@@ -172,6 +172,32 @@ func on_surface(center: Vector3, from: Vector3, radii: Vector2, color: Color, tu
 	if outlined:  # the outline of the group is under what it is stuck on: it needs its own
 		_group.fills.append_array([a, b, Vector4(turn, 0, 0, INK_PACKED), Vector4(Kind.SPOT, 0.9, -1.0, 0.0)])
 	_add(Kind.SPOT, a, b, Vector3(turn, 0, 0), color, false, false)
+
+
+## An eye stuck on a ball like on_surface(), or something in it: a disc at
+## [param at] and as big as [param big], both in eyes (1 is its edge). Nothing
+## comes out of the eye nor over its upper lid (see packed_lid()).
+func eye_piece(center: Vector3, from: Vector3, radii: Vector2, color: Color, at: Vector2, big: float, lid: float, grow := 0.0) -> void:
+	_group.fills.append_array([Vector4(center.x, center.y, center.z, radii.x), Vector4(from.x, from.y, from.z, radii.y),
+			Vector4(at.x, at.y, big, _packed(color)), Vector4(Kind.EYE, grow, -1.0, lid)])
+
+
+## Two numbers in one, because a piece has no room for more. [param height] of
+## the upper lid: -1 the top of the eye, 1 its bottom. [param slant]: how much
+## lower it is at the right edge than in the middle, from -1.5 to 1.5.
+static func packed_lid(height: float, slant: float) -> float:
+	return floorf((height + 2.0) * 1000.0 + 0.5) + clampf(slant / 4.0 + 0.5, 0.1, 0.9)
+
+
+## The height and the slant of a packed lid.
+static func lid_of(packed: float) -> Vector2:
+	return Vector2(floorf(packed) / 1000.0 - 2.0, (packed - floorf(packed)) * 4.0 - 2.0)
+
+
+## How wide an eye looks as its side turns away. [param front]: 1 facing us, 0
+## in profile. The same as in the shader.
+static func narrowed(front: float) -> float:
+	return minf(1.0, front * 0.75 + 0.35) * smoothstep(0.12, 0.42, front)
 
 
 ## An ellipse already on screen.
