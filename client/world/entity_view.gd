@@ -8,6 +8,7 @@ extends Node2D
 ## It stands on a ground seen at a slant (WorldTilt), so it is stretched back:
 ## its own measures are in pixels of its drawing, not of the world.
 
+const LITTLE_LIFE := 0.3  # part of its life under which it looks worn out
 const INTERPOLATION_DELAY_MS := 100.0
 const MAX_SNAPSHOTS := 20
 const TICK_MS := Movement.TICK_SECONDS * 1000.0
@@ -480,6 +481,12 @@ func set_health(health: int) -> void:
 		set_ghost(false)
 		set_dead(false)
 	_health_known = true
+
+
+## How much of its life is left, from 0 to 1: with little, its face shows it.
+func set_life_left(part: float) -> void:
+	if _preview is CharacterPuppet:
+		(_preview as CharacterPuppet).mood = CharacterFace.Mood.TIRED if part <= LITTLE_LIFE else CharacterFace.Mood.CALM
 
 
 ## Dead units lie on the ground (07); a corpse we can loot sparkles (12).

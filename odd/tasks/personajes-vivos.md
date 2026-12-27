@@ -25,7 +25,7 @@ T3 | S4, S5 | Gestos en reposo: `client/cartoon/idle_gesture.gd` y su enganche e
 
 T5 | S9 | Ojos, cejas y boca en `shared/`, servidor, base de datos y pantalla de creación | escritor, rama `feature/elegir-la-cara`; después, verificador (base de datos y protocolo) | en curso
 
-T6 | S6-S8, S10 | Dibujo de la cara grande, las opciones y las expresiones | principal, después de T2 | hecho: S6, S7, S8 y expresiones; faltan los estados del mundo: poca vida, victoria
+T6 | S6-S8, S10 | Dibujo de la cara grande, las opciones y las expresiones | principal, después de T2 | hecha: con menos del 30 % de vida, cara de agotado; al subir de nivel, sonríe
 
 T4 | S1-S10 | Unir, revisar las hojas fotograma a fotograma y dejarlo en el taller | principal | pendiente
 

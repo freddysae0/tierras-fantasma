@@ -31,8 +31,10 @@ func _init(world: Transport, world_view: WorldView, own_guid: int) -> void:
 	_dispatcher.register(Opcodes.SMSG_UNIT_HEALTH, func(f: Dictionary) -> void:
 		var e: EntityView = view.views.get(f["guid"])
 		# Something without a maximum (a gathering node) has no life to lose.
-		if e != null and not e.is_local and f["max_health"] > 0:
-			e.set_health(f["health"]))
+		if e != null and f["max_health"] > 0:
+			e.set_life_left(float(f["health"]) / f["max_health"])
+			if not e.is_local:
+				e.set_health(f["health"]))
 	_dispatcher.listen(world)
 
 

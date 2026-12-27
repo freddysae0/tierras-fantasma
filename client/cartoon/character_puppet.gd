@@ -51,6 +51,7 @@ var _mouth_at := Vector2.ZERO
 ## A mood that lasts until it is told otherwise (little life, a victory…); what
 ## it does, a blow or a spell, goes before.
 var mood := CharacterFace.Mood.CALM
+var _glad_until := 0.0
 var _face := CharacterFace.new()
 ## What it does now and then while it only stands; off, it just breathes.
 var gestures_on := true
@@ -477,7 +478,14 @@ func _mood(blow: float, lift: float) -> CharacterFace.Mood:
 		return CharacterFace.Mood.PAINED
 	if blow >= 0.0 and blow < 0.75:
 		return CharacterFace.Mood.FIERCE
-	return CharacterFace.Mood.FOCUSED if lift > 0.3 else mood
+	if lift > 0.3:
+		return CharacterFace.Mood.FOCUSED
+	return CharacterFace.Mood.HAPPY if _time < _glad_until else mood
+
+
+## Something good has happened to it: it smiles for [param seconds].
+func cheer(seconds := 4.0) -> void:
+	_glad_until = _time + seconds
 
 
 func _draw_face(pen: PuppetPen, center: Vector3, size: Vector3, blow: float, lift: float) -> void:
