@@ -46,3 +46,5 @@ L6 Decisión: tres campos nuevos (`eyes`, `brows`, `mouth`, u8, después de `bea
 L7 «La cara del brujo, de cuando está mirando hacia los lados o cuando está mirando en diagonal hacia la cámara y hacia un lado, está super, super rota.» Causa: el disco de la cara no giraba dentro de la capucha. Hecho y con test.
 
 L8 «Si tienes barba, la boca se mueve cuando caminas en diagonal hacia la cámara y un lado.» Causa: la barba colgaba de media cabeza y la boca, de delante. Hecho y con test.
+
+L9 «Intenta que el pelo de la cabeza no tape las cejas.» El flequillo y la cinta suben y las patillas se retiran: las cejas quedan siempre sobre la piel. Con test para las 8 razas, 6 peinados y 6 cejas.

@@ -393,7 +393,7 @@ func _draw_eye(pen: PuppetPen, center: Vector3, size: Vector3, side: float) -> v
 	var seen := pen.shows(at, 0.5, 5.0)
 	if seen <= 0.3:
 		return
-	var up := Vector2(0, -2.2 - how["brow_up"] * 1.3)
+	var up := Vector2(0, -1.8 - how["brow_up"] * 0.9)
 	var points: Array[Vector2] = []
 	for i in 3:  # from the nose outwards
 		var x := size.x * 0.4 + (i - 1) * 3.3 * float(how["long"])
@@ -513,14 +513,14 @@ func _hair_that_hangs(pen: PuppetPen, center: Vector3, over := -1.0) -> void:
 func _draw_hair_sides(pen: PuppetPen, center: Vector3, size: Vector3) -> void:
 	var style := int(appearance.get("hair_style", 0))
 	var bald := style == 1
-	var radii := Vector3(4.5, size.y * 0.42, size.z * 0.66) if bald else Vector3(5.0, size.y * 0.8, size.z * 0.7)
+	var radii := Vector3(4.5, size.y * 0.42, size.z * 0.66) if bald else Vector3(5.0, size.y * 0.8, size.z * 0.6)
 	for side: float in [-1.0, 1.0]:
 		var near := pen.depth_of(Vector3(side, 0, 0))
 		var share := smoothstep(0.1, 0.5, near)
 		if share <= 0.0:
 			continue
 		# What is nearer is drawn lower: it goes up as much.
-		var at := center + Vector3(side * size.x * 0.52, (-3.6 if bald else 3.2) + near * size.x * 0.26, -4.0)
+		var at := center + Vector3(side * size.x * 0.52, (-3.6 if bald else 3.2) + near * size.x * 0.26, -4.0 if bald else -5.8)
 		pen.ball(at, radii * share, _hair, true, false)
 		if style == 2:  # and down to the shoulders, without a hole over the ear
 			var low := at + Vector3(0, -7.0, -1.5)
@@ -534,15 +534,17 @@ func _draw_fringe(pen: PuppetPen, center: Vector3, size: Vector3, hat: String) -
 	var style := int(appearance.get("hair_style", 0))
 	if style == 1 or hat in ["hood", "helmet", "bandana"]:
 		return
-	# A cap down to the eyebrows, and the locks that hang from it: as big as the
+	# A cap that stops over the eyebrows, and the locks that hang from it: as big as the
 	# head, or a line of skin shows between them and the hair behind.
 	var big := size.y / HEAD_SIZE.y
-	pen.ball(center + Vector3(0, 8.6, -1.6) * big, Vector3(size.x * 0.86, 3.6 * big, size.z * 0.78), _hair, false, false)
+	var ahead := smoothstep(-0.7, -0.2, cos(_yaw))  # from behind, it would cover the outline
+	if ahead > 0.0:
+		pen.ball(center + Vector3(0, 9.6, -2.0) * big, Vector3(size.x * 0.88, 2.8 * big, size.z * 0.7) * ahead, _hair, false, false)
 	for lock: Vector2 in ([Vector2(-5.6, 4.4), Vector2(0.6, 5.0), Vector2(6.0, 4.0)] if style != 2 else [Vector2(-6.4, 5.0), Vector2(6.4, 5.0)]):
-		var from := Vector3(lock.x * big, 8.4 * big, size.z * 0.55)
-		var seen := pen.shows(from, 0.0, 5.0)
+		var from := Vector3(lock.x * big, 10.2 * big, size.z * 0.36)
+		var seen := pen.shows(from, 0.0, 5.0) * ahead
 		if seen > 0.0:
-			pen.ball(center + from, Vector3(lock.y, 3.0, 2.6) * big * seen, _hair, false, false)
+			pen.ball(center + from, Vector3(lock.y, 2.0, 2.0) * big * seen, _hair, false, false)
 
 
 func _draw_hat(pen: PuppetPen, center: Vector3, size: Vector3, hat: String) -> void:
@@ -568,7 +570,7 @@ func _draw_hat(pen: PuppetPen, center: Vector3, size: Vector3, hat: String) -> v
 		"bandana":
 			pen.ball(center + Vector3(0, 7.6, -2.0), Vector3(size.x + 0.4, size.y * 0.5, size.z * 0.86), color)
 		"headband":
-			var at := pen.project(center + Vector3(0, 6.4, 0))
+			var at := pen.project(center + Vector3(0, 8.6, 0))
 			var half := size.x * 0.97
 			pen.flat_limb(at + Vector2(-half, 0), at + Vector2(0, 4.0 * _round_the_front()), at + Vector2(half, 0), 1.6, 1.6, color, false, false)
 		"feather":

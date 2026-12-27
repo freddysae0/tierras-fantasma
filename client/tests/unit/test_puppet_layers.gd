@@ -199,3 +199,20 @@ func test_nothing_is_half_transparent_when_it_stands() -> void:
 					if int(parts[i + 3].x) != PuppetPen.Kind.GLOW and parts[i + 2].w in [PuppetPen._packed(puppet._skin), PuppetPen._packed(CharacterPuppet.STEEL), PuppetPen._packed(CharacterPuppet.WOOD)]:
 						half += int(absf(parts[i + 3].z) > 0.02 and absf(parts[i + 3].z) < 0.98)
 				assert_eq(half, 0, "race %d, class %d, direction %d" % [race, class_id, direction])
+
+
+func test_the_hair_does_not_reach_the_brows() -> void:
+	for race in range(1, 9):
+		for style in 6:
+			for brows in 6:
+				var puppet := _person({"race": race, "hair_style": style, "brows": brows}, 0.0)
+				var parts := puppet._pen.parts
+				var top := INF
+				for i in _places(puppet, puppet._hair.darkened(0.42), PuppetPen.Kind.FLAT_LIMB):
+					top = minf(top, minf(parts[i].y, parts[i + 1].y))
+				assert_lt(top, INF, "it has brows")
+				var head: int = _places(puppet, puppet._skin, PuppetPen.Kind.BALL)[-1]
+				for i in _places(puppet, puppet._hair, PuppetPen.Kind.BALL):
+					if i > head:
+						var low := puppet._pen.project(Vector3(parts[i].x, parts[i].y, parts[i].z)).y + puppet._pen.flat_radii(Vector3(parts[i + 1].x, parts[i + 1].y, parts[i + 1].z)).y
+						assert_lt(low, top + 0.8, "race %d, hair %d, brows %d" % [race, style, brows])
