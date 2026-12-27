@@ -20,7 +20,7 @@ const LOOKS := [  # one for each class: race, hair, colour, beard
 
 func _ready() -> void:
 	var only := OS.get_environment("TF_FILM").split(",", false)
-	var sheets := {"turn": _turn, "faces": _faces.bind(0), "faces_beard": _faces.bind(2), "looks": _looks, "moods": _moods, "hoods": _hoods, "faces_walk": _faces_walk}
+	var sheets := {"turn": _turn, "faces": _faces.bind(0), "faces_beard": _faces.bind(2), "looks": _looks, "moods": _moods, "hoods": _hoods, "faces_walk": _faces_walk, "short": _short, "blink": _blink}
 	for id in range(1, 11):
 		sheets["walk_%d" % id] = _walk.bind(id)
 	for beard in 4:
@@ -44,13 +44,13 @@ func _film(title: String, rows: Array) -> void:
 	for row in rows.size():
 		for column in rows[row].size():
 			var puppet: Puppet = rows[row][column]
-			var zoom := FACE_ZOOM if title.trim_suffix("_beard") in ["faces", "looks", "moods", "hoods", "faces_walk"] else ZOOM
+			var zoom := FACE_ZOOM if title.trim_suffix("_beard") in ["faces", "looks", "moods", "hoods", "faces_walk", "blink"] else ZOOM
 			puppet.position = Vector2(column + 0.5, row + 0.88) * Vector2(CELL)
-			if title.trim_suffix("_beard") in ["faces", "looks", "moods", "hoods", "faces_walk"]:  # each head in its own window
+			if title.trim_suffix("_beard") in ["faces", "looks", "moods", "hoods", "faces_walk", "blink"]:  # each head in its own window
 				puppet.position.y = (row + 0.5) * CELL.y - puppet.face_area().get_center().y * zoom
 			puppet.scale = Vector2.ONE * zoom
 			puppet.process_mode = Node.PROCESS_MODE_DISABLED
-			if title.trim_suffix("_beard") in ["faces", "looks", "moods", "hoods", "faces_walk"]:
+			if title.trim_suffix("_beard") in ["faces", "looks", "moods", "hoods", "faces_walk", "blink"]:
 				var pane := Control.new()
 				pane.clip_contents = true
 				pane.position = Vector2(column, row) * Vector2(CELL)
@@ -134,6 +134,38 @@ func _faces_walk() -> Array:
 				puppet.moving = true
 				puppet.walked = frame / float(FRAMES) * CharacterPuppet.STRIDE
 				puppet._speed = PACE
+				row.append(puppet)
+			rows.append(row)
+	return rows
+
+
+## The short ones walking and running, whole and big.
+func _short() -> Array:
+	var rows := []
+	for who: Array in [[4, 1], [7, 4]]:
+		for pace: float in [128.0, 210.0]:
+			for yaw: float in [0.0, PI / 4, PI / 2, PI]:
+				var row := []
+				for frame in FRAMES:
+					var puppet := _person([who[0], 0, 1, 0], who[1], yaw)
+					puppet.moving = true
+					puppet.walked = frame / float(FRAMES) * CharacterPuppet.STRIDE
+					puppet._speed = pace
+					row.append(puppet)
+				rows.append(row)
+	return rows
+
+
+## A blink, from open to shut.
+func _blink() -> Array:
+	var rows := []
+	for look: Array in [[1, 0, 1, 0, 0], [3, 2, 3, 0, 1], [8, 5, 2, 0, 0], [7, 4, 0, 0, 1]]:
+		for yaw: float in [0.0, PI / 4]:
+			var row := []
+			for i in 8:
+				var puppet := _person(look, 0, yaw, {"body_type": look[4]})
+				puppet.set_process(false)
+				puppet.gaze.open = 1.0 - i / 7.0
 				row.append(puppet)
 			rows.append(row)
 	return rows

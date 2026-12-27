@@ -70,6 +70,10 @@ func setup(race: int, look: Dictionary) -> void:
 	_skin = Color(String(look["skin"])) if look.has("skin") else _pick(_race["skin"], look.get("skin_tone", 0))
 	_hair = _pick(data()["hair"], look.get("hair_color", 0))
 	_face.setup(look)
+	eyelid = (_skin.darkened(0.45) if _race.get("hollow", false) else _skin).darkened(0.12)
+	var woman := int(look.get("body_type", 0)) == 1
+	lashes = 3 if woman else 2
+	lash_length = 1.25 if woman else 0.75
 	_tall = _race.get("tall", 1.0)
 	_wide = _race.get("wide", 1.0) * (0.92 if int(look.get("body_type", 0)) == 1 else 1.0)
 	body_size = Vector2(28.0 * _wide, SHOULDER * _tall + (NECK + 14.0) * _race.get("head", 1.0))

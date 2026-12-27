@@ -28,6 +28,9 @@ const LID_AWAKE := 0.62
 ## dark edge of the lid is, like lashes.
 const LID_LOWEST := 0.4
 const LASHES := 0.13
+## With a lid of skin: where it ends, and how thick the line of its edge is.
+const LID_SHUT := 0.45
+const LASH_LINE := 0.24
 ## How much the lid goes up with the eyes when they look up.
 const LID_FOLLOWS := 0.6
 const SPIN_SECONDS := 6.0
@@ -65,6 +68,10 @@ var _pen := PuppetPen.new()
 var _mesh: ArrayMesh
 var _time := 0.0
 var _yaw := 0.0
+## The colour of its eyelids; without one, the lids cut the eye.
+var eyelid := Color.TRANSPARENT
+var lashes := 2
+var lash_length := 1.0
 var waiting := false  # it has asked PuppetStage for a pose
 var _until_draw := 0.0
 var _seed := randf() * 10.0  # so they do not all breathe and blink together
@@ -336,7 +343,11 @@ func eye(pen: PuppetPen, center: Vector3, from: Vector3, size: Vector2, white :=
 			pen.flat_limb(at + Vector2(-wide * 0.8, -size.x * way), at, at + Vector2(wide * 0.8, size.x * way), line, line, PuppetPen.INK, false, false)
 		return
 	var open := minf((1.0 - shut) * (1.0 + gaze.lift * LID_FOLLOWS * shut), 1.0) * gaze.open
-	if blinking() or open < 0.05 or action.kind == UnitAction.Kind.HURT:
+	var is_shut := blinking() or open < 0.05 or action.kind == UnitAction.Kind.HURT
+	if eyelid.a > 0.0:
+		_eye_with_lid(pen, center, from, size, white, pupil, 0.0 if is_shut else open, slant)
+		return
+	if is_shut:
 		var low := at + Vector2(0, size.y * 0.3)
 		pen.flat_limb(low - Vector2(wide * 0.9, 0), low + Vector2(0, size.y * 0.4), low + Vector2(wide * 0.9, 0), line, line, PuppetPen.INK, false, false)
 		return
@@ -349,3 +360,40 @@ func eye(pen: PuppetPen, center: Vector3, from: Vector3, size: Vector2, white :=
 	var shine := clampf((look.y - height + 0.1) * 4.0, 0.0, 1.0)  # it goes before the lid gets there
 	if shine > 0.4:
 		pen.eye_piece(center, from, size, Color.WHITE, look + SHINE_AT, SHINE * shine, lid)
+
+
+## The eye stays whole: a lid of skin comes down over it, with its lashes. They
+## point up while it is open and down once it is shut.
+func _eye_with_lid(pen: PuppetPen, center: Vector3, from: Vector3, size: Vector2, white: Color, pupil: Color, open: float, slant: float) -> void:
+	var whole := PuppetPen.packed_lid(-1.6, 0.0)
+	pen.eye_piece(center, from, size, PuppetPen.INK, Vector2.ZERO, 1.0, whole, 0.9)
+	var height := lerpf(LID_SHUT, -1.0, open)
+	if height > -0.98:
+		pen.eye_piece(center, from, size, eyelid, Vector2.ZERO, 1.0, whole)
+		pen.eye_piece(center, from, size, PuppetPen.INK, Vector2.ZERO, 1.0, PuppetPen.packed_lid(height - LASH_LINE, slant))
+	if open >= 0.05:
+		var lid := PuppetPen.packed_lid(height, slant)
+		var look := gaze.pupil(pen.yaw)
+		pen.eye_piece(center, from, size, white, Vector2.ZERO, 1.0, lid)
+		pen.eye_piece(center, from, size, pupil, look, PUPIL, lid)
+		var shine := clampf((look.y - height + 0.1) * 4.0, 0.0, 1.0)
+		if shine > 0.4:
+			pen.eye_piece(center, from, size, Color.WHITE, look + SHINE_AT, SHINE * shine, lid)
+	else:  # below the line there is lid too: shut, the eye is all skin
+		pen.eye_piece(center, from, size, eyelid, Vector2.ZERO, 1.0, PuppetPen.packed_lid(height, slant))
+	var front := pen.depth_of(from) / maxf(from.length(), 0.01)
+	var wide := size.x * PuppetPen.narrowed(front)
+	if wide < size.x * 0.45:
+		return
+	var at := pen.project(center + from)
+	var out := signf(from.x)
+	for i in lashes:
+		var x := 0.92 - i * 0.3
+		var root := at + Vector2(out * x * wide, minf(_lid_height(height, slant, out * x), sqrt(1.0 - x * x)) * size.y)
+		var tip := root + Vector2(out * lerpf(0.42, 0.62, open) * (1.0 - i * 0.25), lerpf(0.5, -0.5, smoothstep(0.0, 0.3, open))) * size.x * lash_length
+		pen.flat_limb(root, (root + tip) / 2.0 + Vector2(0, 0.25), tip, 0.5, 0.25, PuppetPen.INK, false, false)
+
+
+## Where the edge of a lid is: the same curve as in the shader (eyelids()).
+static func _lid_height(height: float, slant: float, x: float) -> float:
+	return height + slant * x - lerpf(0.35, -0.2, smoothstep(-0.2, 0.45, height)) * maxf(1.0 - x * x, 0.0)
