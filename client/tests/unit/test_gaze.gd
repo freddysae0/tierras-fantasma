@@ -197,17 +197,20 @@ func test_the_eyes_stay_on_the_face() -> void:
 				assert_lt(absf(pen.project(from).x) + half, edge, "race %d, direction %d" % [race, direction])
 
 
-func test_shut_the_eye_is_a_line() -> void:
+func test_the_lid_of_skin_comes_down_over_the_eye() -> void:
 	var puppet := _person()
-	assert_eq(_pieces(puppet.pose()).size(), 8, "two eyes: outline, white, pupil and shine")
+	assert_eq(_pieces(puppet.pose()).size(), 12, "two eyes: fold, lid, outline, white, pupil and shine")
 	puppet.gaze.open = 0.0
 	assert_true(puppet.blinking())
-	assert_eq(_pieces(puppet.pose()).size(), 0)
+	assert_eq(_pieces(puppet.pose()).size(), 4, "shut, the eye is still there: its fold and its lid")
+	puppet.eyelid = Color.TRANSPARENT
+	assert_eq(_pieces(puppet.pose()).size(), 0, "without a lid, only a line")
 
 
 ## Anger, sleep, surprise: whoever draws the face says how the lid is.
 func test_the_lid_can_be_told_how_shut_and_how_slanted_it_is() -> void:
 	var puppet := _person()
+	puppet.eyelid = Color.TRANSPARENT
 	puppet.gaze.lift = 1.0  # looking up does not open what was told to be shut
 	var lids: Array[Vector2] = []
 	for wanted: Array in [[0.0, 0.0], [0.6, 0.0], [0.6, 0.5], [0.6, -0.5], [1.0, 0.0]]:

@@ -7,11 +7,14 @@ extends Node
 ##   faces         the head of each race, very big; faces_beard, with one
 ##   looks         each eyes, brows and mouth to choose; moods, each mood
 ##   hair_<beard>  every hair style with that beard, turning round
+##   idle_<view>_<class>  every gesture at rest x moments of it (front, side, back)
 
 const CELL := Vector2i(150, 150)
 const FRAMES := 11
 const ZOOM := 1.9
 const FACE_ZOOM := 3.4
+const MOMENTS := 12  # of a gesture
+const VIEWS := {"front": 0, "side": 2, "back": 3}  # facing
 const PACE := 128.0  # pixels per second
 const LOOKS := [  # one for each class: race, hair, colour, beard
 	[1, 0, 1, 0], [1, 0, 1, 1], [2, 2, 4, 3], [3, 2, 3, 0], [7, 4, 0, 0], [1, 5, 3, 0],
@@ -25,6 +28,9 @@ func _ready() -> void:
 		sheets["walk_%d" % id] = _walk.bind(id)
 	for beard in 4:
 		sheets["hair_%d" % beard] = _hair.bind(beard)
+	for view: String in VIEWS:
+		for id in range(1, 11):
+			sheets["idle_%s_%d" % [view, id]] = _idle.bind(id, VIEWS[view])
 	for title: String in sheets:
 		if only.is_empty() or title in only:
 			await _film(title, sheets[title].call())
@@ -73,6 +79,7 @@ func _person(look: Array, class_id: int, yaw: float, more := {}) -> CharacterPup
 	puppet.setup(look[0], {"hair_style": look[1], "hair_color": look[2], "beard": look[3], "class_id": class_id}.merged(more))
 	puppet._yaw = yaw
 	puppet._seed = 1.0
+	puppet._gesture._random.seed = 1
 	return puppet
 
 
@@ -200,5 +207,19 @@ func _hair(beard: int) -> Array:
 		var row := []
 		for i in 12:
 			row.append(_person([[1, 2, 3, 5, 8, 1][style], style, [1, 4, 3, 2, 5, 3][style], beard], 10 if style == 5 else 0, i * TAU / 12))
+		rows.append(row)
+	return rows
+
+
+func _idle(class_id: int, facing: int) -> Array:
+	var rows := []
+	for what: String in _person(LOOKS[class_id], class_id, 0.0).gestures():
+		var row := []
+		for i in MOMENTS:
+			var puppet := _person(LOOKS[class_id], class_id, Puppet.yaw_of(facing))
+			puppet.facing = facing
+			puppet.do_gesture(what)
+			puppet._gesture.advance(IdleGesture.SECONDS[what] * (i + 0.5) / MOMENTS, true, puppet._yaw)
+			row.append(puppet)
 		rows.append(row)
 	return rows

@@ -54,6 +54,7 @@ var _times := {}  # path -> modified time
 var _poll := POLL_SECONDS
 var _replay := 0.0
 var _turn := 0.0
+var _gesture := -1
 var _trial: Thread
 var _in_trial := OS.has_environment(TRIAL)
 var _trial_frames := 0
@@ -227,7 +228,7 @@ func _refresh_text() -> void:
 	_status.text = "%s%s  |  %s  |  %s  |  giro: %s  |  x%.2f%s   %s" % [title, clothes, ANIMATIONS[view.animation],
 		DIRECTION_NAMES[int(view.direction)], view.turn, view.speed, "  PAUSA" if view.paused else "", _notice]
 	_help.text = "Clic: ampliar  Esc: volver  Tab: página  1-7: animación  WASD: girar  R: giro solo  +/-: velocidad  Espacio: pausa  .: fotograma" + (
-		"\nK: clase  H C B P: pelo, color, barba, piel  O: ojos  J: cejas  M: boca  E: expresión" if view.page == "players" else "")
+		"\nK: clase  H C B P: pelo, color, barba, piel  O: ojos  J: cejas  M: boca  E: expresión  G: gesto" if view.page == "players" else "")
 
 
 # ---------------------------------------------------------------- every frame
@@ -312,6 +313,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif LOOK_KEYS.has(key) and view.page == "players":
 		var field: String = LOOK_KEYS[key][0]
 		view.look[field] = (int(view.look.get(field, 0)) + 1) % int(LOOK_KEYS[key][1])
+	elif key == KEY_G and view.page == "players":
+		_next_gesture()
+		return
 	elif key == KEY_ESCAPE:
 		view.focus = ""
 	elif key == KEY_TAB:
@@ -340,6 +344,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		_save_view()
 	else:
 		_changed()
+
+
+## Every player does the next gesture of the ones that do them while they stand.
+func _next_gesture() -> void:
+	if view.animation != "idle" or view.turn != "no":
+		view.animation = "idle"
+		view.turn = "no"
+		_changed()
+	_gesture = (_gesture + 1) % IdleGesture.SECONDS.size()
+	var what: String = IdleGesture.SECONDS.keys()[_gesture]
+	for actor in _actors:
+		(actor.puppet as CharacterPuppet).do_gesture(what)
+	_notice = "gesto: " + what
+	_refresh_text()
 
 
 func _changed() -> void:

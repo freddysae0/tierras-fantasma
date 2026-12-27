@@ -52,6 +52,11 @@ var body := Transform2D.IDENTITY
 ## Seconds since the last pose. With INF nothing is on its way: it is as it is.
 var elapsed := INF
 
+## Where what is being drawn is moved to (see place()).
+var _place := Transform3D.IDENTITY
+var _placed := false
+var _turn := 0.0  # how much of it is turning about the vertical axis
+var _roll := 0.0  # and how much it leans on screen
 var _cos := 1.0
 var _sin := 0.0
 var _groups: Array[Group] = []
@@ -81,6 +86,7 @@ class Place:
 
 
 func clear() -> void:
+	place(Transform3D.IDENTITY)
 	parts.clear()
 	_groups.clear()
 	_group = null
@@ -100,13 +106,27 @@ func group(at: Vector3, bias: float = 0.0, steady := false) -> void:
 	_groups.append(_group)
 
 
+## From now on everything is drawn moved by [param xf]: a head that nods or looks
+## to one side is described as if it were straight.
+func place(xf: Transform3D) -> void:
+	_place = xf
+	_placed = xf != Transform3D.IDENTITY
+	_turn = atan2(xf.basis.z.x, xf.basis.z.z)
+	var up := xf.basis.y
+	_roll = atan2(up.x * _cos + up.z * _sin, up.y - (up.z * _cos - up.x * _sin) * TILT)
+
+
 ## How near us a point is once turned.
 func depth_of(v: Vector3) -> float:
+	if _placed:
+		v = _place.basis * v
 	return v.z * _cos - v.x * _sin
 
 
 func project(v: Vector3) -> Vector2:
-	return Vector2(v.x * _cos + v.z * _sin, -v.y + depth_of(v) * TILT)
+	if _placed:
+		v = _place * v
+	return Vector2(v.x * _cos + v.z * _sin, -v.y + (v.z * _cos - v.x * _sin) * TILT)
 
 
 ## The group that is open is the body: the others are behind it or over it.
@@ -133,6 +153,26 @@ static func _packed(color: Color) -> float:
 
 
 func _add(kind: Kind, a: Vector4, b: Vector4, c: Vector3, color: Color, shaded: bool, outlined: bool) -> void:
+	if _placed:
+		match kind:
+			Kind.LIMB, Kind.SLAB:
+				a = _moved(a)
+				b = _moved(b)
+				c = _place * c
+			Kind.BALL:
+				a = _moved(a)
+				b = Vector4(Vector2(b.x * cos(_turn), b.z * sin(_turn)).length(), b.y, Vector2(b.x * sin(_turn), b.z * cos(_turn)).length(), b.w)
+				c.x = _roll
+			Kind.FLAT_LIMB:  # its middle is already in its place
+				var middle := Vector2(a.x + c.x, a.y + c.y) / 2.0
+				var from := middle + (Vector2(a.x, a.y) - middle).rotated(_roll)
+				var bend := middle + (Vector2(b.x, b.y) - middle).rotated(_roll)
+				var to := middle + (Vector2(c.x, c.y) - middle).rotated(_roll)
+				a = Vector4(from.x, from.y, 0, a.w)
+				b = Vector4(bend.x, bend.y, 0, b.w)
+				c = Vector3(to.x, to.y, 0)
+			Kind.ELLIPSE:
+				b.z += _roll
 	if outlined:
 		_group.lines.append(a)
 		_group.lines.append(b)
@@ -142,6 +182,11 @@ func _add(kind: Kind, a: Vector4, b: Vector4, c: Vector3, color: Color, shaded: 
 	_group.fills.append(b)
 	_group.fills.append(Vector4(c.x, c.y, c.z, _packed(color)))
 	_group.fills.append(Vector4(kind, 0.0, color.a, 1.0 if shaded else 0.0))
+
+
+func _moved(v: Vector4) -> Vector4:
+	var at := _place * Vector3(v.x, v.y, v.z)
+	return Vector4(at.x, at.y, at.z, v.w)
 
 
 ## An ellipsoid. [param over]: from 0 to 1, how much of it has come out over
@@ -167,6 +212,10 @@ func fade_group(over: float) -> void:
 func on_surface(center: Vector3, from: Vector3, radii: Vector2, color: Color, turn := 0.0, outlined := false) -> void:
 	if depth_of(from) < 0.12 * from.length():
 		return
+	if _placed:
+		center = _place * center
+		from = _place.basis * from
+		turn += _roll
 	var a := Vector4(center.x, center.y, center.z, radii.x)
 	var b := Vector4(from.x, from.y, from.z, radii.y)
 	if outlined:  # the outline of the group is under what it is stuck on: it needs its own
@@ -178,6 +227,11 @@ func on_surface(center: Vector3, from: Vector3, radii: Vector2, color: Color, tu
 ## [param at] and as big as [param big], both in eyes (1 is its edge). Nothing
 ## comes out of the eye nor over its upper lid (see packed_lid()).
 func eye_piece(center: Vector3, from: Vector3, radii: Vector2, color: Color, at: Vector2, big: float, lid: float, grow := 0.0) -> void:
+	if _placed:
+		center = _place * center
+		from = _place.basis * from
+		var how := lid_of(lid)
+		lid = packed_lid(how.x, how.y + sin(_roll))
 	_group.fills.append_array([Vector4(center.x, center.y, center.z, radii.x), Vector4(from.x, from.y, from.z, radii.y),
 			Vector4(at.x, at.y, big, _packed(color)), Vector4(Kind.EYE, grow, -1.0, lid)])
 
@@ -260,6 +314,15 @@ static func _nearer(a: float, b: float, c: float) -> Vector2:
 
 func flat_limb(a: Vector2, b: Vector2, c: Vector2, start: float, end: float, color: Color, shaded := false, outlined := true) -> void:
 	_add(Kind.FLAT_LIMB, Vector4(a.x, a.y, 0, start), Vector4(b.x, b.y, 0, end), Vector3(c.x, c.y, 0), color, shaded, outlined)
+
+
+## The same with its three points projected one by one: they already lean with
+## what is being drawn (see place()).
+func stroke(a: Vector2, b: Vector2, c: Vector2, start: float, end: float, color: Color) -> void:
+	var was := _placed
+	_placed = false
+	flat_limb(a, b, c, start, end, color, false, false)
+	_placed = was
 
 
 ## A flat board with the corners a, b, c and the one that is missing, rounded.

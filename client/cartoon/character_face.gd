@@ -72,9 +72,17 @@ func setup(look: Dictionary) -> void:
 	_then = -1.0
 
 
-## The face at [param time]: it goes to its mood little by little.
-func advance(time: float) -> void:
+## The face at [param time]: it goes to its mood little by little. A gesture can
+## open its mouth and shut its eyes, from 0 to 1 (a yawn).
+func advance(time: float, mouth_open := 0.0, eyes_shut := 0.0) -> void:
 	var aim := aim_of(mood)
+	aim["lid"] = lerpf(aim["lid"], 1.0, eyes_shut)
+	if mouth_open > 0.0:
+		var yawn := smoothstep(0.0, 0.35, mouth_open)
+		aim["open"] = maxf(aim["open"], mouth_open * 1.3)
+		for part: Array in [["wide", 0.75], ["teeth", 0.0], ["curve", 0.0], ["skew", 0.0]]:
+			aim[part[0]] = lerpf(aim[part[0]], part[1], yawn)
+		aim["brow_up"] += 0.7 * yawn
 	var share := 1.0 if _then < 0.0 or time < _then else 1.0 - exp(-(time - _then) / SECONDS)
 	_then = time
 	for key: String in aim:

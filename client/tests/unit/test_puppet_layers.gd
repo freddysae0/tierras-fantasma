@@ -216,3 +216,31 @@ func test_the_hair_does_not_reach_the_brows() -> void:
 					if i > head:
 						var low := puppet._pen.project(Vector3(parts[i].x, parts[i].y, parts[i].z)).y + puppet._pen.flat_radii(Vector3(parts[i + 1].x, parts[i + 1].y, parts[i + 1].z)).y
 						assert_lt(low, top + 0.8, "race %d, hair %d, brows %d" % [race, style, brows])
+
+
+func test_the_shirt_does_not_reach_the_boots() -> void:
+	for race in range(1, 9):
+		var puppet := _person({"race": race, "class_id": 1}, 0.0)
+		var parts := puppet._pen.parts
+		var belly := _torso(puppet)
+		var low := puppet._pen.project(Vector3(parts[belly].x, parts[belly].y, parts[belly].z)).y + puppet._pen.flat_radii(Vector3(parts[belly + 1].x, parts[belly + 1].y, parts[belly + 1].z)).y
+		assert_lt(low, -6.0, "race %d shows its trousers" % race)
+
+
+func test_the_face_goes_with_the_head_in_a_gesture() -> void:
+	var puppet := _person({"class_id": 10}, 0.0)
+	puppet.set_process(false)
+	assert_true(puppet.do_gesture("hop"))
+	for step in 20:
+		puppet._time += 0.06
+		puppet._gesture.advance(0.06, true, 0.0)
+		puppet.pose()
+		var parts := puppet._pen.parts
+		var brows := _places(puppet, puppet._hair.darkened(0.42), PuppetPen.Kind.FLAT_LIMB)
+		var fold := _places(puppet, puppet.eyelid, PuppetPen.Kind.EYE)
+		if fold.is_empty():
+			continue
+		var eye := PuppetPen.new()
+		eye.yaw = 0.0
+		var at := eye.project(Vector3(parts[fold[0]].x, parts[fold[0]].y, parts[fold[0]].z) + Vector3(parts[fold[0] + 1].x, parts[fold[0] + 1].y, parts[fold[0] + 1].z))
+		assert_between(at.y - parts[brows[0]].y, 1.0, 10.0, "step %d: the brow is just over its eye" % step)

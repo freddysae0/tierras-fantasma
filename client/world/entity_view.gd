@@ -567,6 +567,8 @@ func _update_waterline() -> void:
 	_water_depth = roundi(_water_depth * clampf(inverse_lerp(SHORE, 1.0, _water), 0.0, 1.0))
 	# The dead lie on the surface: cutting them would leave only their boots.
 	var sunk := swimming and not dead
+	if _preview is CharacterPuppet:
+		(_preview as CharacterPuppet).gestures_on = not swimming  # nobody squats in the water
 	_clip.size.y = CLIP.y - (_water_depth if sunk else 0)
 	_clip.clip_contents = sunk
 	_clip.position.y = -CLIP.y

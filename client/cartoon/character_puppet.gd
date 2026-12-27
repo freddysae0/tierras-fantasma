@@ -6,6 +6,7 @@ extends Puppet
 
 const DATA_PATH := "res://data/characters_cartoon.json"
 const STRIDE := 46.0  # pixels in two steps
+const SHORT_LEGS := 9.0
 ## Where things are, before the race makes it taller or wider.
 const HIP := 12.0
 const CHEST := 20.0
@@ -43,12 +44,17 @@ var _wear := {}
 var _skin := Color.WHITE
 var _hair := Color.WHITE
 var _tall := 1.0
+var _raise_body := 0.0  # on a short one, or its shirt would reach the ground and hide the legs
 var _wide := 1.0
 var _mouth_at := Vector2.ZERO
 ## A mood that lasts until it is told otherwise (little life, a victory…); what
 ## it does, a blow or a spell, goes before.
 var mood := CharacterFace.Mood.CALM
 var _face := CharacterFace.new()
+## What it does now and then while it only stands; off, it just breathes.
+var gestures_on := true
+var _gesture := IdleGesture.new(_seed)
+var _resting: IdleGesture.Pose  # how it moves the body in this pose; null, not at all
 
 
 static func data() -> Dictionary:
@@ -72,11 +78,13 @@ func setup(race: int, look: Dictionary) -> void:
 	_face.setup(look)
 	eyelid = (_skin.darkened(0.45) if _race.get("hollow", false) else _skin).darkened(0.12)
 	var woman := int(look.get("body_type", 0)) == 1
-	lashes = 3 if woman else 2
-	lash_length = 1.25 if woman else 0.75
+	lashes = 2 if woman else 0
 	_tall = _race.get("tall", 1.0)
+	_raise_body = maxf(0.0, 1.0 - _tall) * SHORT_LEGS
 	_wide = _race.get("wide", 1.0) * (0.92 if int(look.get("body_type", 0)) == 1 else 1.0)
-	body_size = Vector2(28.0 * _wide, SHOULDER * _tall + (NECK + 14.0) * _race.get("head", 1.0))
+	_gesture.holds = [_wear.get("offhand", ""), _wear.get("weapon", "")]
+	_gesture.tall_hat = _wear.get("hat", "") in ["pointy", "antlers", "halo", "cap"]
+	body_size = Vector2(28.0 * _wide, SHOULDER * _tall + _raise_body + (NECK + 14.0) * _race.get("head", 1.0))
 	settle()
 
 
@@ -91,6 +99,43 @@ func _in_sight() -> bool:
 
 func _is_somebody() -> bool:
 	return not _wear.is_empty()
+
+
+## The names of the gestures that it can do with what it holds.
+func gestures() -> Array[String]:
+	return _gesture.names()
+
+
+## Does the gesture [param what] now. Returns false if it cannot: it does not go
+## with its weapon, or it is not just standing there.
+func do_gesture(what: String) -> bool:
+	return _is_resting() and _gesture.play(what, _yaw)
+
+
+## The gesture of now; empty while it only breathes.
+func gesture() -> String:
+	return _gesture.current
+
+
+## From 0 to 1, for its face: how much a gesture opens its mouth and shuts its eyes.
+func mouth_open() -> float:
+	return _resting.mouth_open if _resting != null else 0.0
+
+
+func eyes_shut() -> float:
+	return clampf(_resting.eyes_shut, 0.0, 1.0) if _resting != null else 0.0
+
+
+func _is_resting() -> bool:
+	return (gestures_on and not spin and not moving and action.kind == UnitAction.Kind.NONE and not _wear.is_empty()
+			and absf(angle_difference(_yaw, _wanted_yaw())) < TURNED)
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	_gesture.advance(delta, _is_resting(), _yaw)
+	if _gesture.is_moving():
+		_until_draw = minf(_until_draw, 1.0 / WALK_FPS)
 
 
 ## The pose of an arm: where the hand is, how its elbow bends, where the
@@ -121,7 +166,7 @@ func light() -> Color:
 func face_area() -> Rect2:
 	var big: float = _race.get("head", 1.0)
 	var side := 32.0 * big * size
-	return Rect2(-side / 2.0, -(SHOULDER * _tall + NECK * big) * size - side * 0.52, side, side)
+	return Rect2(-side / 2.0, -(SHOULDER * _tall + _raise_body + NECK * big) * size - side * 0.52, side, side)
 
 
 func shoulder(side: float) -> Vector3:
@@ -146,23 +191,79 @@ func build(pen: PuppetPen) -> void:
 	if lift > 0.0:
 		squash *= 1.0 + 0.06 * lift
 		bob += lift * 1.6
-	pen.contact(Vector2(0, 0.5), Vector2(15.0 * _wide, 6.5))
+	bob += _raise_body
+	var standing := _trunk(squash, twist, lean, Vector3(0, bob, 0))
+	var trunk := standing
+	_resting = _gesture.pose()
+	var hop := 0.0
+	if _resting != null:
+		hop = _resting.hop
+		trunk = _trunk(squash * (1.0 + _resting.stretch), twist + _resting.twist, lean + _resting.lean,
+				Vector3(0, bob - _resting.drop * _tall, 0) + _resting.sway)
+	pen.contact(Vector2(0, 0.5), Vector2(15.0 * _wide, 6.5) * (1.0 - hop * 0.03))
+	pen.place(Transform3D(Basis.IDENTITY, Vector3(0, hop, 0)))
 	var up := func(v: Vector3) -> Vector3:  # the whole upper body moves together
-		var high := v.y / HEAD
-		var turned := v.rotated(Vector3.UP, twist)
-		return Vector3(turned.x * _wide / sqrt(squash), v.y * _tall * squash + bob, turned.z) + lean * high
+		return trunk * v
 	_draw_legs(pen, step, going, up)
 	_draw_cape(pen, swing, going, up)
 	_draw_body(pen, up)
+	var neck := _head_place(trunk)
+	pen.place(Transform3D(Basis.IDENTITY, Vector3(0, hop, 0)) * neck)
+	var straight := _yaw
+	_yaw += atan2(neck.basis.z.x, neck.basis.z.z)  # the head decides what it shows by where it looks
 	_draw_head(pen, up, blow, lift)
+	_yaw = straight
+	pen.place(Transform3D(Basis.IDENTITY, Vector3(0, hop, 0)))
 	var strong := _strong_arm(blow, lift, swing, going)
 	var weak := _weak_arm(blow, lift, swing, going)
+	if _resting != null:
+		_gesture_arm(pen, 1.0, strong, standing, trunk, neck)
+		_gesture_arm(pen, -1.0, weak, standing, trunk, neck)
 	_draw_arm(pen, 1.0, strong, up, _wear.get("weapon", ""), blow)
 	_draw_arm(pen, -1.0, weak, up, _wear.get("offhand", ""), -1.0)
 	if blow >= 0.0:
 		_draw_trail(pen, blow, up)
 	if lift > 0.05:
 		_draw_magic(pen, strong, weak, lift, up)
+
+
+## Where each point of the upper body goes: squashed, twisted, and leaning more
+## the higher it is.
+func _trunk(squash: float, twist: float, lean: Vector3, at: Vector3) -> Transform3D:
+	var thin := _wide / sqrt(squash)
+	return Transform3D(Vector3(cos(twist) * thin, 0, -sin(twist)), Vector3(0, _tall * squash, 0) + lean / HEAD,
+			Vector3(sin(twist) * thin, 0, cos(twist)), at)
+
+
+## How a gesture moves the head: it turns, nods and tilts on the neck.
+func _head_place(trunk: Transform3D) -> Transform3D:
+	if _resting == null:
+		return Transform3D.IDENTITY
+	var root := trunk * Vector3(0, SHOULDER, 1.0)
+	var turned := Basis(Vector3.UP, _resting.head.y) * Basis(Vector3.RIGHT, _resting.head.x) * Basis(Vector3.BACK, _resting.head.z)
+	return Transform3D(turned, root + _resting.neck) * Transform3D(Basis.IDENTITY, -root)
+
+
+## Takes an arm from its pose to where the gesture wants it. A staff stays where
+## it stands on the ground, whatever the body does.
+func _gesture_arm(pen: PuppetPen, side: float, arm: Arm, standing: Transform3D, trunk: Transform3D, neck: Transform3D) -> void:
+	var to := _resting.hands[1 if side > 0.0 else 0]
+	# The arm is drawn a little higher or lower than it is.
+	var root := Vector3(side * ARM.x, ARM.y, 0)
+	var lift := _near_lift(pen, trunk * root)
+	if _wear.get("weapon" if side > 0.0 else "offhand", "") in ["staff", "spear"]:
+		arm.hand = trunk.affine_inverse() * (standing * arm.hand + _near_lift(pen, standing * root) - lift)
+	if to.share == 0.0:
+		return
+	var at := to.at
+	if to.on_head:
+		var big: float = _race.get("head", 1.0)
+		var center := trunk * Vector3(0, SHOULDER, 1.0) + Vector3(0, NECK * big, 0)
+		at = trunk.affine_inverse() * (neck * (center + to.at * HEAD_SIZE * big) - lift)
+	arm.hand = arm.hand.lerp(at, to.share)
+	arm.elbow = arm.elbow.lerp(to.elbow, to.share)
+	if to.points_to != Vector3.ZERO:
+		arm.points_to = arm.points_to.lerp(to.points_to, to.share)
 
 
 ## -1 pulled back, 1 thrown forward, over a blow.
@@ -188,12 +289,16 @@ func _draw_legs(pen: PuppetPen, step: float, going: float, up: Callable) -> void
 	pen.group(Vector3.ZERO, -3.0)
 	for side: float in [-1.0, 1.0]:
 		var phase := step + (0.0 if side > 0.0 else PI)
-		var ahead := sin(phase) * (5.5 + going * 3.5) if moving else 0.0
-		var raised := maxf(0.0, cos(phase)) * (3.0 + going * 3.5) if moving else 0.0
+		var ahead := sin(phase) * (5.5 + going * 3.5) * minf(_tall + 0.1, 1.0) if moving else 0.0
+		var raised := maxf(0.0, cos(phase)) * (3.0 + going * 3.5) * minf(_tall, 1.0) if moving else 0.0
 		var foot := Vector3(side * 5.0 * _wide, 2.6 + raised, ahead + 0.8)
+		var knee := Vector3(0, 0, 2.0 + raised * 0.6)
+		if _resting != null:
+			foot += _resting.feet[1 if side > 0.0 else 0]
+			knee.x = side * _resting.knees
 		var hip: Vector3 = up.call(Vector3(side * 4.4, HIP, 0))
 		if not _wear.get("robe", false):
-			pen.limb(hip, (hip + foot) / 2 + Vector3(0, 0, 2.0 + raised * 0.6), foot + Vector3(0, 1.2, -0.8), 4.0 * _wide, 3.4, trousers)
+			pen.limb(hip, (hip + foot) / 2 + knee, foot + Vector3(0, 1.2, -0.8), 4.0 * _wide, 3.4, trousers)
 		pen.ball(foot + Vector3(0, 0, 0.8), Vector3(4.0, 2.9, 5.2), boots)
 
 
@@ -216,7 +321,10 @@ func _draw_body(pen: PuppetPen, up: Callable) -> void:
 	pen.group(Vector3.ZERO)
 	pen.is_the_body()
 	if _wear.get("robe", false):
-		pen.limb(up.call(Vector3(0, CHEST + 2, 0)), up.call(Vector3(0, 13, 0)), Vector3(0, 9.6, 0), 8.6 * _wide, 10.2 * _wide, cloth)
+		# Straight down: on a short body, or one that squats, any other bend would fold it.
+		var top: Vector3 = up.call(Vector3(0, CHEST + 2, 0))
+		var hem := Vector3(0, minf(9.6, top.y - 0.5), 0)
+		pen.limb(top, (top + hem) / 2.0, hem, 8.6 * _wide, 10.2 * _wide, cloth)
 	var belly: Vector3 = up.call(Vector3(0, CHEST - 1.5, 0))
 	pen.ball(belly, Vector3(9.8 * _wide, 10.6 * _tall, 8.4 * _wide), cloth)
 	if _wear.has("apron"):
@@ -368,7 +476,7 @@ func _mood(blow: float, lift: float) -> CharacterFace.Mood:
 
 func _draw_face(pen: PuppetPen, center: Vector3, size: Vector3, blow: float, lift: float) -> void:
 	_face.mood = _mood(blow, lift)
-	_face.advance(_time)
+	_face.advance(_time, mouth_open(), eyes_shut())
 	_draw_beard(pen, center, size, smoothstep(-0.35, 0.05, cos(_yaw)))
 	for side: float in [-1.0, 1.0]:
 		_draw_eye(pen, center, size, side)
@@ -407,7 +515,7 @@ func _draw_eye(pen: PuppetPen, center: Vector3, size: Vector3, side: float) -> v
 		var tilt := Vector2(0, (1 - i) * 1.7 * float(how["brow_slant"]) - (1.7 * float(how["arch"]) if i == 1 else 0.0))
 		points.append(_on_face(pen, center, size, side * x, 6.0) + up + tilt)
 	var thick: float = 1.05 * how["thick"] * seen
-	pen.flat_limb(points[0], points[1], points[2], thick, thick * 0.65, _hair.darkened(0.42), false, false)
+	pen.stroke(points[0], points[1], points[2], thick, thick * 0.65, _hair.darkened(0.42))
 
 
 func _draw_mouth(pen: PuppetPen, center: Vector3, size: Vector3) -> void:
@@ -432,19 +540,19 @@ func _draw_mouth(pen: PuppetPen, center: Vector3, size: Vector3) -> void:
 	if open < 0.12:
 		left.y += -curve * 0.6 + how["skew"] * 0.5
 		right.y += -curve * 0.6 - how["skew"] * 1.3
-		pen.flat_limb(left, middle + Vector2(0, curve), right, 0.62 * seen, 0.62 * seen, PuppetPen.INK, false, false)
+		pen.stroke(left, middle + Vector2(0, curve), right, 0.62 * seen, 0.62 * seen, PuppetPen.INK)
 		return
 	# Open: a thick stroke with round ends, that bends as the lips do; inside, the
 	# teeth or the tongue.
 	left.y -= curve * 0.45
 	right.y -= curve * 0.45
 	middle.y += curve * 0.45
-	pen.flat_limb(left, middle, right, tall + 0.7, tall + 0.7, PuppetPen.INK, false, false)
+	pen.stroke(left, middle, right, tall + 0.7, tall + 0.7, PuppetPen.INK)
 	var teeth: bool = how["teeth"] > 0.4
-	pen.flat_limb(left, middle, right, tall, tall, Color("fffaf0") if teeth else Color("7c2434"), false, false)
+	pen.stroke(left, middle, right, tall, tall, Color("fffaf0") if teeth else Color("7c2434"))
 	if teeth:
 		var out := (right - left).normalized() * tall * 0.6
-		pen.flat_limb(left - out, middle, right + out, 0.3, 0.3, PuppetPen.INK, false, false)
+		pen.stroke(left - out, middle, right + out, 0.3, 0.3, PuppetPen.INK)
 	elif open > 0.5:
 		pen.ellipse(middle + Vector2(0, tall * 0.45), Vector2(maxf(0.4, right.x - left.x) * 0.4 + tall * 0.3, tall * 0.42), Color("e0697a"))
 
