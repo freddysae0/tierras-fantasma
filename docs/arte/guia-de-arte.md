@@ -21,7 +21,7 @@ La persona ha redefinido la dirección de arte. **Todo lo del mundo es cartoon v
 
 **Las piezas no se pintan: se describen.** Un personaje sale de su raza, su clase y su aspecto; una criatura, de su ficha en `client/data/creatures_cartoon.json`. Los colores y tamaños van en datos; el código solo sabe dibujar y mover.
 
-Para verlas (todas abren ventana, pide permiso antes): las marionetas en `res://dev/cartoon_review.tscn`, los jefes en `res://dev/boss_review.tscn` y las ciudades enteras en `res://dev/town_review.tscn`.
+Para verlas (todas abren ventana, pide permiso antes): las marionetas en `res://dev/cartoon_review.tscn`, los jefes en `res://dev/boss_review.tscn` y las ciudades enteras en `res://dev/town_review.tscn`. Para cambiarlas viéndolas en vivo, `tools/client.ps1 taller`.
 
 ---
 
