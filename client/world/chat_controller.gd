@@ -22,6 +22,8 @@ const CHANNEL_LFG := 4
 const CHANNEL_FACTION := 5
 const CHANNEL_NAMES := {1: "CHAT_CHANNEL_GENERAL", 2: "CHAT_CHANNEL_TRADE", 3: "CHAT_CHANNEL_DEFENSE",
 	4: "CHAT_CHANNEL_LFG", 5: "CHAT_CHANNEL_FACTION"}
+## What those who are near hear, and so they look at who says it.
+const OUT_LOUD := [Opcodes.ChatMsgType.CHAT_MSG_SAY, Opcodes.ChatMsgType.CHAT_MSG_YELL, Opcodes.ChatMsgType.CHAT_MSG_EMOTE]
 ## Lines made by the client itself (server notices, errors, XP…): not a
 ## protocol type, so a value no ChatMsgType uses.
 const SYSTEM := -1

@@ -64,6 +64,9 @@ func _ready() -> void:
 	units = UnitState.new(Game.world)
 	units.my_guid = my_guid
 	chat = ChatController.new(Game.world)
+	chat.line_added.connect(func(line: Dictionary) -> void:
+		if line["chat_type"] in ChatController.OUT_LOUD:
+			view.attention.speaks(line["sender_guid"]))
 	battle = BattleController.new(Game.world)
 	inventory = InventoryState.new(Game.world)
 	combat = CombatController.new(Game.world, my_guid)

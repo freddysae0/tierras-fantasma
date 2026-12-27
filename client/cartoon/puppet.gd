@@ -18,6 +18,18 @@ const TRAVEL_RATE := 14.0
 const REAL_TURN := 0.8  # cosine: from 37 degrees on it is not a correction
 ## Less than this left to turn (radians) does not show.
 const TURNED := 0.01
+## An eye, in halves of its own size: the pupil, its shine and where that is.
+const PUPIL := 0.62
+const SHINE := 0.22
+const SHINE_AT := Vector2(-0.2, -0.2)
+## How shut the lid is when nothing happens: wide open, they look frightened.
+const LID_AWAKE := 0.62
+## Where the upper lid is just before the eye is only a line, and how thick the
+## dark edge of the lid is, like lashes.
+const LID_LOWEST := 0.4
+const LASHES := 0.13
+## How much the lid goes up with the eyes when they look up.
+const LID_FOLLOWS := 0.6
 const SPIN_SECONDS := 6.0
 ## Where the shadow of something [height] tall falls: to the right and down.
 const SHADOW_CAST := Vector2(0.62, 0.26)
@@ -37,6 +49,8 @@ var travel := Vector2.ZERO
 ## Turn slowly all the way round (character screens).
 var spin := false
 var action := UnitAction.new()
+## Where its eyes look and when it blinks.
+var gaze := Gaze.new()
 ## Width and height of its drawing, for its name and its portrait.
 var body_size := Vector2(28, 50)
 ## Whether it is what it has to be, or something to fill the gap.
@@ -54,6 +68,7 @@ var _yaw := 0.0
 var waiting := false  # it has asked PuppetStage for a pose
 var _until_draw := 0.0
 var _seed := randf() * 10.0  # so they do not all breathe and blink together
+var _has_eyes := false  # known once it has been drawn
 var _speed := 0.0  # pixels per second, smoothed
 var _last_walked := 0.0
 var _posed_at := -INF  # the time of its last pose
@@ -140,6 +155,10 @@ func _process(delta: float) -> void:
 	elif action.kind != UnitAction.Kind.DEATH:
 		turning = _turn(delta)
 	_until_draw -= delta
+	if _has_eyes and action.kind != UnitAction.Kind.DEATH:
+		gaze.advance(delta, _yaw, moving or action.is_busy())
+		if gaze.is_busy():
+			_until_draw = minf(_until_draw, 1.0 / WALK_FPS)
 	var lively := every_frame or spin or turning or action.is_busy() or _pen.is_sliding()
 	if (_until_draw <= 0.0 or lively) and _in_sight():
 		PuppetStage.ask(self)
@@ -205,7 +224,7 @@ func put_pose_on() -> void:
 	if action.kind == UnitAction.Kind.DEATH and not action.is_busy():
 		_until_draw = 1.0  # it does not move any more
 	else:
-		_until_draw = 1.0 / (WALK_FPS if moving else IDLE_FPS)
+		_until_draw = 1.0 / (WALK_FPS if moving or gaze.is_busy() else IDLE_FPS)
 	_pen.show_on(material)
 	var mesh := PuppetPen.mesh_for(_pen.part_count())
 	if mesh != _mesh:
@@ -253,7 +272,8 @@ func breath() -> float:
 
 ## Whether it has its eyes shut now.
 func blinking() -> bool:
-	return fmod(_time + _seed, 3.7) < 0.12
+	_has_eyes = true  # only who has them asks
+	return gaze.is_shut()
 
 
 ## Squashed by a hit, or lying on the ground.
@@ -299,19 +319,33 @@ static func spring(t: float) -> float:
 	return 1.0 - exp(-6.0 * t) * cos(11.0 * t)
 
 
-## An eye: white with its pupil, shut when it blinks, a cross when dead.
-func eye(pen: PuppetPen, center: Vector3, from: Vector3, size: Vector2, white := Color.WHITE, pupil := PuppetPen.INK) -> void:
-	if pen.depth_of(from) / maxf(from.length(), 0.01) < 0.12:
+## An eye: white with its pupil, which looks where its gaze does, under a lid.
+## Only a line when it is shut, and a cross when dead. Its face can say how much
+## the lid is [param shut] (0 wide open, 1 shut; blinking shuts the rest) and its
+## [param slant] (positive, lower on the right of the screen; 0.5 is a lot).
+func eye(pen: PuppetPen, center: Vector3, from: Vector3, size: Vector2, white := Color.WHITE, pupil := PuppetPen.INK,
+		shut := LID_AWAKE, slant := 0.0) -> void:
+	var front := pen.depth_of(from) / maxf(from.length(), 0.01)
+	if front < 0.12:
 		return
 	var at := pen.project(center + from)
+	var wide := size.x * PuppetPen.narrowed(front)
+	var line := maxf(0.65, size.x * 0.2)
 	if action.kind == UnitAction.Kind.DEATH:
-		var arm := size.x * 0.8
-		for way: float in [-1.0, 1.0]:
-			pen.flat_limb(at + Vector2(-arm, -arm * way), at, at + Vector2(arm, arm * way), 0.7, 0.7, PuppetPen.INK, false, false)
+		for way: float in [-0.8, 0.8]:
+			pen.flat_limb(at + Vector2(-wide * 0.8, -size.x * way), at, at + Vector2(wide * 0.8, size.x * way), line, line, PuppetPen.INK, false, false)
 		return
-	if blinking() or action.kind == UnitAction.Kind.HURT:
-		pen.flat_limb(at + Vector2(-size.x * 0.8, 0), at + Vector2(0, 1.2), at + Vector2(size.x * 0.8, 0), 0.65, 0.65, PuppetPen.INK, false, false)
+	var open := minf((1.0 - shut) * (1.0 + gaze.lift * LID_FOLLOWS * shut), 1.0) * gaze.open
+	if blinking() or open < 0.05 or action.kind == UnitAction.Kind.HURT:
+		var low := at + Vector2(0, size.y * 0.3)
+		pen.flat_limb(low - Vector2(wide * 0.9, 0), low + Vector2(0, size.y * 0.4), low + Vector2(wide * 0.9, 0), line, line, PuppetPen.INK, false, false)
 		return
-	pen.on_surface(center, from, size, white, 0.0, true)
-	pen.on_surface(center, from * 1.03 + Vector3(0, -size.y * 0.08, 0), Vector2(size.x * 0.52, size.y * 0.5), pupil)
-	pen.on_surface(center, from * 1.03 + Vector3(-size.x * 0.12, size.y * 0.2, 0), Vector2(size.x, size.y) * 0.17, Color.WHITE)
+	var height := lerpf(LID_LOWEST, -1.0, open)
+	var lid := PuppetPen.packed_lid(height, slant)
+	var look := gaze.pupil(pen.yaw)
+	pen.eye_piece(center, from, size, PuppetPen.INK, Vector2.ZERO, 1.0, PuppetPen.packed_lid(height - LASHES, slant), 0.9)
+	pen.eye_piece(center, from, size, white, Vector2.ZERO, 1.0, lid)
+	pen.eye_piece(center, from, size, pupil, look, PUPIL, lid)
+	var shine := clampf((look.y - height + 0.1) * 4.0, 0.0, 1.0)  # it goes before the lid gets there
+	if shine > 0.4:
+		pen.eye_piece(center, from, size, Color.WHITE, look + SHINE_AT, SHINE * shine, lid)
