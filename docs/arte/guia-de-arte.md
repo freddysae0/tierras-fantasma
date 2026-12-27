@@ -14,6 +14,7 @@ La persona ha redefinido la dirección de arte. **Todo lo del mundo es cartoon v
 | **Luz** | Arriba a la izquierda. Las sombras caen abajo a la derecha |
 | **Sombras** | Una proyectada (la silueta tumbada en el suelo) y una de contacto, difusa, bajo la base. Las que se cruzan no se suman |
 | **Movimiento** | Anticipación, estirón y rebote. Los brazos cambian de largo; el volumen se conserva al aplastarse |
+| **En reposo** | Las personas respiran y, cada pocos segundos, hacen un gesto al azar (`client/cartoon/idle_gesture.gd`): nunca el mismo dos veces seguidas ni uno que no pegue con lo que llevan en las manos. Cualquier otra cosa lo corta |
 | **Ojos** | Grandes y blancos con pupila: dicen hacia dónde mira |
 | **Suelo** | Manchas planas de bordes redondeados con un reborde más oscuro. Detalle suelto y escaso |
 | **Lo que brilla** | La lava y el ácido tienen luz propia: de noche conservan su color (`glows` en `client/data/terrain_cartoon.json`) |

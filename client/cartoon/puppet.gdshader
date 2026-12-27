@@ -96,8 +96,9 @@ void vertex() {
 			paint.a *= t * t;
 			light = true;
 		}
-	} else if (kind == 3) { // a ball
-		at = project(a.xyz) + circle * max(flat_radii(b.xyz) + grow, vec2(0.05));
+	} else if (kind == 3) { // a ball, turned on screen by c.x
+		vec2 local = circle * max(flat_radii(b.xyz) + grow, vec2(0.05));
+		at = project(a.xyz) + vec2(local.x * cos(c.x) - local.y * sin(c.x), local.x * sin(c.x) + local.y * cos(c.x));
 		shade_kind = d.w > 0.5 ? 1 : 0;
 	} else if (kind == 4) { // an ellipse on screen, turned by b.z
 		vec2 local = circle * max(b.xy + grow, vec2(0.05));
