@@ -136,3 +136,53 @@ func test_the_near_ear_is_over_the_head() -> void:
 				ears = ears.filter(func(i: int) -> bool: return is_equal_approx(puppet._pen.parts[i + 1].x, 2.4))
 			assert_false(ears.is_empty())
 			assert_gt(ears[-1], hair, "race %d" % race)
+
+
+func test_the_mouth_does_not_leave_the_beard_on_turning() -> void:
+	for race in range(1, 9):
+		for yaw: float in [0.0, PI / 4, -PI / 4]:
+			var puppet := _person({"race": race, "beard": 2}, yaw)
+			var parts := puppet._pen.parts
+			var beard: int = _places(puppet, puppet._hair, PuppetPen.Kind.LIMB).filter(func(i: int) -> bool: return parts[i].w > 5.0)[-1]
+			var chin := puppet._pen.project(Vector3(parts[beard].x, parts[beard].y, parts[beard].z))
+			assert_lt(absf(puppet.mouth_at().x - chin.x), 2.5, "race %d at %.1f" % [race, yaw])
+
+
+func test_the_face_stays_inside_the_hood() -> void:
+	for step in 24:
+		var puppet := _person({"race": 8, "class_id": 8}, step * TAU / 24)
+		var parts := puppet._pen.parts
+		var shell: int = _places(puppet, puppet._wear["hat_color"], PuppetPen.Kind.BALL)[-1]
+		var middle := puppet._pen.project(Vector3(parts[shell].x, parts[shell].y, parts[shell].z))
+		for i in _places(puppet, puppet._skin, PuppetPen.Kind.ELLIPSE):
+			assert_lt(absf(parts[i].x - middle.x) + parts[i + 1].x, parts[shell + 1].x, "turned %d of 24" % step)
+
+
+func test_not_everybody_smiles() -> void:
+	var face := CharacterFace.new()
+	face.setup({})
+	assert_almost_eq(float(face.shape["curve"]), 0.0, 0.2, "the first mouth is calm")
+	var seen := {}
+	for option in 6:
+		face.setup({"mouth": option})
+		seen[str(face.shape)] = true
+		face.setup({"eyes": option})
+		seen[str(face.shape)] = true
+		face.setup({"brows": option})
+		seen[str(face.shape)] = true
+	assert_eq(seen.size(), 16, "all the options differ (the first of each is the same face)")
+
+
+func test_the_face_changes_with_what_happens() -> void:
+	var puppet := _person({}, 0.0)
+	var calm: Dictionary = puppet._face.shape.duplicate()
+	puppet.action.hurt()
+	puppet._time += 0.15
+	puppet.pose()
+	assert_eq(puppet._face.mood, CharacterFace.Mood.PAINED)
+	assert_ne(puppet._face.shape, calm)
+	puppet.action.stop()
+	puppet._time += 1.0
+	puppet.pose()
+	for key: String in calm:
+		assert_almost_eq(float(puppet._face.shape[key]), float(calm[key]), 0.01, key)

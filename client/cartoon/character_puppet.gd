@@ -45,6 +45,10 @@ var _hair := Color.WHITE
 var _tall := 1.0
 var _wide := 1.0
 var _mouth_at := Vector2.ZERO
+## A mood that lasts until it is told otherwise (little life, a victory…); what
+## it does, a blow or a spell, goes before.
+var mood := CharacterFace.Mood.CALM
+var _face := CharacterFace.new()
 
 
 static func data() -> Dictionary:
@@ -65,6 +69,7 @@ func setup(race: int, look: Dictionary) -> void:
 	_wear = painted(_wear)
 	_skin = Color(String(look["skin"])) if look.has("skin") else _pick(_race["skin"], look.get("skin_tone", 0))
 	_hair = _pick(data()["hair"], look.get("hair_color", 0))
+	_face.setup(look)
 	_tall = _race.get("tall", 1.0)
 	_wide = _race.get("wide", 1.0) * (0.92 if int(look.get("body_type", 0)) == 1 else 1.0)
 	body_size = Vector2(28.0 * _wide, SHOULDER * _tall + (NECK + 14.0) * _race.get("head", 1.0))
@@ -250,7 +255,7 @@ func _draw_head(pen: PuppetPen, up: Callable, blow: float, lift: float) -> void:
 	if hat in ["hood", "helmet"]:
 		# The shell goes over the head and leaves the face in the open.
 		pen.ball(center + Vector3(0, 1.0, -0.8), size + Vector3(2.4, 2.4, 2.0), _wear["hat_color"])
-		pen.on_surface(center, Vector3(0, -1.2, size.z * 0.84), Vector2(size.x * 0.86, size.y * 0.8), _skin, 0.0, true)
+		_draw_opening(pen, center, size)
 	else:
 		pen.ball(center, size, _skin)
 		_draw_hair_sides(pen, center, size)
@@ -267,6 +272,34 @@ func _draw_head(pen: PuppetPen, up: Callable, blow: float, lift: float) -> void:
 ## Where the mouth is on screen, in pixels of its drawing.
 func mouth_at() -> Vector2:
 	return _mouth_at
+
+
+## The hole of a hood or a helmet with the face in it. It turns inside the
+## shell: there is always cloth, or steel, between the skin and the air.
+func _draw_opening(pen: PuppetPen, center: Vector3, size: Vector3) -> void:
+	var ahead := cos(_yaw)
+	var share := smoothstep(-0.5, -0.05, ahead)
+	if share < 0.25:
+		return
+	var half := size.x * lerpf(0.52, 0.86, maxf(ahead, 0.0)) * share
+	var limit := size.x + 0.4 - half
+	var at := pen.project(center + Vector3(0, 1.4, 0)) + Vector2(clampf(sin(_yaw) * size.z * 0.95, -limit, limit), maxf(ahead, 0.0) * size.z * 0.38)
+	var tall := size.y * 0.86 * lerpf(0.6, 1.0, share)
+	pen.ellipse(at, Vector2(half + 0.8, tall + 0.8), PuppetPen.INK)
+	pen.ellipse(at, Vector2(half, tall), _skin)
+
+
+## A point of the front of the head, at this height and this far from its middle.
+static func _on_head(size: Vector3, x: float, y: float) -> Vector3:
+	return Vector3(x, y, size.z * sqrt(maxf(0.05, 1.0 - pow(x / size.x, 2.0) - pow(y / size.y, 2.0))))
+
+
+## Where it is seen. Seen from the front, what is at the sides, farther, is not
+## higher than the middle: a straight mouth has to look straight.
+func _on_face(pen: PuppetPen, center: Vector3, size: Vector3, x: float, y: float) -> Vector2:
+	var at := _on_head(size, x, y)
+	var farther := _on_head(size, 0.0, y).z - at.z
+	return pen.project(center + at) + Vector2(0, farther * 0.5 * cos(_yaw))
 
 
 func _draw_ears(pen: PuppetPen, center: Vector3, size: Vector3) -> void:
@@ -310,7 +343,7 @@ func _draw_nose(pen: PuppetPen, center: Vector3, size: Vector3, over := -1.0) ->
 		return
 	var share := absf(over)
 	var color := _skin.lerp(Color("c0503c"), 0.13).darkened(0.05)
-	var bridge := center + Vector3(0, -0.4, size.z * 0.9)
+	var bridge := center + Vector3(0, 1.2, size.z * 0.93)
 	var line := over < 0.0
 	match _race["nose"]:
 		"bulb": pen.limb(bridge, bridge + Vector3(0, -1.0, 1.4), bridge + Vector3(0, -2.5, 1.6), 0.9 * share, 2.0 * share, color, true, line)
@@ -319,47 +352,94 @@ func _draw_nose(pen: PuppetPen, center: Vector3, size: Vector3, over := -1.0) ->
 		"pointed": pen.limb(bridge + Vector3(0, -0.6, 0), bridge + Vector3(0, -0.4, 3.5), bridge + Vector3(0, -2.2, 6.6), 1.6 * share, 0.6 * share, color, true, line)
 
 
+func _mood(blow: float, lift: float) -> CharacterFace.Mood:
+	if action.kind == UnitAction.Kind.DEATH:
+		return CharacterFace.Mood.DEAD
+	if action.kind == UnitAction.Kind.HURT:
+		return CharacterFace.Mood.PAINED
+	if blow >= 0.0 and blow < 0.75:
+		return CharacterFace.Mood.FIERCE
+	return CharacterFace.Mood.FOCUSED if lift > 0.3 else mood
+
+
 func _draw_face(pen: PuppetPen, center: Vector3, size: Vector3, blow: float, lift: float) -> void:
-	var hollow: bool = _race.get("hollow", false)
-	var white := Color("fff3a0") if hollow else Color.WHITE
+	_face.mood = _mood(blow, lift)
+	_face.advance(_time)
 	_draw_beard(pen, center, size, smoothstep(-0.35, 0.05, cos(_yaw)))
 	for side: float in [-1.0, 1.0]:
-		var at := Vector3(side * size.x * 0.4, 0.4, size.z * 0.86)
-		if hollow:
-			pen.on_surface(center, at, Vector2(4.0, 4.6), _skin.darkened(0.45))
-		eye(pen, center, at, Vector2(2.9, 3.9) * (0.8 if hollow else 1.0), white)
-		if blow >= 0.0 and blow < 0.7:  # frowning
-			var brow := pen.project(center + at + Vector3(0, 4.6, 0.6))
-			var seen := pen.shows(at, 1.0, 5.0)
-			if seen > 0.0:
-				pen.flat_limb(brow + Vector2(-side * 3.2, 2.0) * seen, brow, brow + Vector2(side * 3.2, -1.0) * seen, seen, seen, PuppetPen.INK, false, false)
+		_draw_eye(pen, center, size, side)
 	_draw_nose(pen, center, size, smoothstep(-0.05, 0.35, cos(_yaw)))
-	var mouth := Vector3(0, -5.6, size.z * 0.8)
-	_mouth_at = pen.project(center + mouth)
-	var mouth_seen := pen.shows(mouth, 1.0, 4.5)
-	if mouth_seen > 0.0:
-		if int(appearance.get("beard", 0)) > 0:  # the beard leaves the lips in the open
-			pen.on_surface(center, mouth + Vector3(0, -0.3, 0), Vector2(3.5, 2.1), _skin)
-		var open := 0.0
-		if blow >= 0.25 and blow < 0.75:
-			open = 1.0
-		elif lift > 0.4:
-			open = 0.7
-		elif action.kind == UnitAction.Kind.HURT:
-			open = 0.8
-		if open > 0.0:
-			pen.on_surface(center, mouth, Vector2(2.6, 2.4 * open), Color("6a1f2c"), 0.0, true)
-		else:
-			var at := pen.project(center + mouth)
-			pen.flat_limb(at + Vector2(-2.0, -0.4) * mouth_seen, at + Vector2(0, 1.4), at + Vector2(2.0, -0.4) * mouth_seen, 0.55 * mouth_seen, 0.55 * mouth_seen, PuppetPen.INK, false, false)
+	_draw_mouth(pen, center, size)
 	if _race.get("tusks", false):
 		for side: float in [-1.0, 1.0]:
-			var root := Vector3(side * 4.2, -7.6, size.z * 0.8)
+			var root := Vector3(side * 4.6, -6.0, size.z * 0.8)
 			var seen := pen.shows(root, 0.0, 4.0)
 			if seen > 0.0:
 				var at := center + root
 				pen.limb(at, at + Vector3(side * 0.8, 1.5, 1), at + Vector3(side * 0.6, 3.0, 1), 1.9 * seen, 1.3 * seen, PuppetPen.INK, false, false)
 				pen.limb(at, at + Vector3(side * 0.8, 1.5, 1), at + Vector3(side * 0.6, 3.0, 1), 1.1 * seen, 0.5 * seen, Color("fff6dc"), false, false)
+
+
+func _draw_eye(pen: PuppetPen, center: Vector3, size: Vector3, side: float) -> void:
+	var how := _face.shape
+	var hollow: bool = _race.get("hollow", false)
+	var at := Vector3(side * size.x * 0.4, 3.2, size.z * 0.86)
+	if hollow:
+		pen.on_surface(center, at, Vector2(4.2, 5.0), _skin.darkened(0.45))
+	var radii: Vector2 = Vector2(3.4, 4.3) * how["big"] * Vector2(1.0, how["tall"]) * (0.82 if hollow else 1.0)
+	eye(pen, center, at, radii, Color("fff3a0") if hollow else Color.WHITE)
+	# The brow: over the eye, with the end that is nearer the nose down when
+	# angry. Its points are on the head, so that it turns with it.
+	var seen := pen.shows(at, 0.5, 5.0)
+	if seen <= 0.3:
+		return
+	var up := Vector2(0, -2.2 - how["brow_up"] * 1.3)
+	var points: Array[Vector2] = []
+	for i in 3:  # from the nose outwards
+		var x := size.x * 0.4 + (i - 1) * 3.3 * float(how["long"])
+		var tilt := Vector2(0, (1 - i) * 1.7 * float(how["brow_slant"]) - (1.7 * float(how["arch"]) if i == 1 else 0.0))
+		points.append(_on_face(pen, center, size, side * x, 6.0) + up + tilt)
+	var thick: float = 1.05 * how["thick"] * seen
+	pen.flat_limb(points[0], points[1], points[2], thick, thick * 0.65, _hair.darkened(0.42), false, false)
+
+
+func _draw_mouth(pen: PuppetPen, center: Vector3, size: Vector3) -> void:
+	var how := _face.shape
+	var from := Vector3(0, -3.9, size.z * 0.84)
+	_mouth_at = _on_face(pen, center, size, 0.0, from.y)
+	var seen := pen.shows(from, 1.0, 4.5)
+	if seen <= 0.0:
+		return
+	var open: float = how["open"]
+	if int(appearance.get("beard", 0)) > 0:  # the beard leaves the lips in the open
+		pen.on_surface(center, _on_head(size, 0.0, from.y), Vector2(3.0 * how["wide"] + 1.4, 2.0 + open * 1.2), _skin)
+	# The lips go round the head: the side that turns away gets shorter.
+	var half: float = 2.8 * how["wide"]
+	var tall := (0.5 + open * 1.9) * seen
+	if open >= 0.12:
+		half = maxf(0.2, half - tall * 0.5)
+	var left := _on_face(pen, center, size, -half, from.y)
+	var middle := _on_face(pen, center, size, 0.0, from.y)
+	var right := _on_face(pen, center, size, half, from.y)
+	var curve: float = how["curve"] * 1.5
+	if open < 0.12:
+		left.y += -curve * 0.6 + how["skew"] * 0.5
+		right.y += -curve * 0.6 - how["skew"] * 1.3
+		pen.flat_limb(left, middle + Vector2(0, curve), right, 0.62 * seen, 0.62 * seen, PuppetPen.INK, false, false)
+		return
+	# Open: a thick stroke with round ends, that bends as the lips do; inside, the
+	# teeth or the tongue.
+	left.y -= curve * 0.45
+	right.y -= curve * 0.45
+	middle.y += curve * 0.45
+	pen.flat_limb(left, middle, right, tall + 0.7, tall + 0.7, PuppetPen.INK, false, false)
+	var teeth: bool = how["teeth"] > 0.4
+	pen.flat_limb(left, middle, right, tall, tall, Color("fffaf0") if teeth else Color("7c2434"), false, false)
+	if teeth:
+		var out := (right - left).normalized() * tall * 0.6
+		pen.flat_limb(left - out, middle, right + out, 0.3, 0.3, PuppetPen.INK, false, false)
+	elif open > 0.5:
+		pen.ellipse(middle + Vector2(0, tall * 0.45), Vector2(maxf(0.4, right.x - left.x) * 0.4 + tall * 0.3, tall * 0.42), Color("e0697a"))
 
 
 ## [param over]: under the head if it is negative; if not, how much of it is over it.
@@ -369,12 +449,13 @@ func _draw_beard(pen: PuppetPen, center: Vector3, size: Vector3, over := -1.0) -
 		return
 	var share := absf(over)
 	var long: float = _race.get("beard", 1.0) * [0.0, 0.6, 1.0, 1.5][mini(style, 3)]
-	var chin := center + Vector3(0, -8.0, size.z * 0.5)
-	pen.limb(chin, chin + Vector3(0, -3.0 * long, 1.5), chin + Vector3(0, -7.0 * long, 1.0), 6.0 * share, 2.2 * share, _hair, true, over < 0.0 or over == 1.0)
+	# In front, under the mouth: further back, they would come apart on turning.
+	var chin := center + Vector3(0, -6.8, size.z * 0.72)
+	pen.limb(chin, chin + Vector3(0, -3.0 * long, 1.0), chin + Vector3(0, -7.0 * long, -0.5), 5.9 * share, 2.2 * share, _hair, true, over < 0.0 or over == 1.0)
 	if over < 0.0:
 		return
 	for side: float in [-1.0, 1.0]:  # moustache
-		var at := center + Vector3(side * 0.6, -3.4, size.z * 0.96)
+		var at := center + Vector3(side * 0.6, -1.7, size.z * 0.98)
 		var seen := pen.shows(at - center, 0.0, 4.0)
 		if seen > 0.0:
 			pen.limb(at, at + Vector3(side * 2.6, 0.2, 0), at + Vector3(side * 5.2, -2.4, -1.6), 1.3 * seen, 0.8 * seen, _hair, false, false)
@@ -456,9 +537,9 @@ func _draw_fringe(pen: PuppetPen, center: Vector3, size: Vector3, hat: String) -
 	# A cap down to the eyebrows, and the locks that hang from it: as big as the
 	# head, or a line of skin shows between them and the hair behind.
 	var big := size.y / HEAD_SIZE.y
-	pen.ball(center + Vector3(0, 7.2, -0.6) * big, Vector3(size.x * 0.94, 4.2 * big, size.z * 0.86), _hair, false, false)
+	pen.ball(center + Vector3(0, 8.6, -1.6) * big, Vector3(size.x * 0.86, 3.6 * big, size.z * 0.78), _hair, false, false)
 	for lock: Vector2 in ([Vector2(-5.6, 4.4), Vector2(0.6, 5.0), Vector2(6.0, 4.0)] if style != 2 else [Vector2(-6.4, 5.0), Vector2(6.4, 5.0)]):
-		var from := Vector3(lock.x * big, 5.6 * big, size.z * 0.66)
+		var from := Vector3(lock.x * big, 8.4 * big, size.z * 0.55)
 		var seen := pen.shows(from, 0.0, 5.0)
 		if seen > 0.0:
 			pen.ball(center + from, Vector3(lock.y, 3.0, 2.6) * big * seen, _hair, false, false)
@@ -468,7 +549,7 @@ func _draw_hat(pen: PuppetPen, center: Vector3, size: Vector3, hat: String) -> v
 	if hat == "":
 		return
 	var color: Color = _wear["hat_color"]
-	var top := center + Vector3(0, size.y * 0.62, -0.5)
+	var top := center + Vector3(0, size.y * 0.8, -1.0)
 	match hat:
 		"pointy":
 			pen.group(Vector3(0, 0, 0.5), HAT_OVER)
@@ -485,9 +566,9 @@ func _draw_hat(pen: PuppetPen, center: Vector3, size: Vector3, hat: String) -> v
 				var a := lerpf(0.5, -1.25, i / 5.0)
 				pen.ball(center + Vector3(0, cos(a) * (size.y + 4.2), sin(a) * (size.z + 3.0)), Vector3(2.0, 3.0, 3.4), Color("d8433f"), false)
 		"bandana":
-			pen.ball(center + Vector3(0, 5.0, -1.0), Vector3(size.x + 1.0, size.y * 0.62, size.z + 0.4), color)
+			pen.ball(center + Vector3(0, 7.6, -2.0), Vector3(size.x + 0.4, size.y * 0.5, size.z * 0.86), color)
 		"headband":
-			var at := pen.project(center + Vector3(0, 4.2, 0))
+			var at := pen.project(center + Vector3(0, 6.4, 0))
 			var half := size.x * 0.97
 			pen.flat_limb(at + Vector2(-half, 0), at + Vector2(0, 4.0 * _round_the_front()), at + Vector2(half, 0), 1.6, 1.6, color, false, false)
 		"feather":

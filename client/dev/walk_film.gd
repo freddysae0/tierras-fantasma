@@ -5,6 +5,7 @@ extends Node
 ##   walk_<class>  8 directions x every frame of a cycle of the legs at 30 a second
 ##   turn          every class, turning round
 ##   faces         the head of each race, very big; faces_beard, with one
+##   looks         each eyes, brows and mouth to choose; moods, each mood
 ##   hair_<beard>  every hair style with that beard, turning round
 
 const CELL := Vector2i(150, 150)
@@ -19,7 +20,7 @@ const LOOKS := [  # one for each class: race, hair, colour, beard
 
 func _ready() -> void:
 	var only := OS.get_environment("TF_FILM").split(",", false)
-	var sheets := {"turn": _turn, "faces": _faces.bind(0), "faces_beard": _faces.bind(2)}
+	var sheets := {"turn": _turn, "faces": _faces.bind(0), "faces_beard": _faces.bind(2), "looks": _looks, "moods": _moods, "hoods": _hoods, "faces_walk": _faces_walk}
 	for id in range(1, 11):
 		sheets["walk_%d" % id] = _walk.bind(id)
 	for beard in 4:
@@ -43,13 +44,13 @@ func _film(title: String, rows: Array) -> void:
 	for row in rows.size():
 		for column in rows[row].size():
 			var puppet: Puppet = rows[row][column]
-			var zoom := FACE_ZOOM if title.begins_with("faces") else ZOOM
+			var zoom := FACE_ZOOM if title.trim_suffix("_beard") in ["faces", "looks", "moods", "hoods", "faces_walk"] else ZOOM
 			puppet.position = Vector2(column + 0.5, row + 0.88) * Vector2(CELL)
-			if title.begins_with("faces"):  # each head in its own window
+			if title.trim_suffix("_beard") in ["faces", "looks", "moods", "hoods", "faces_walk"]:  # each head in its own window
 				puppet.position.y = (row + 0.5) * CELL.y - puppet.face_area().get_center().y * zoom
 			puppet.scale = Vector2.ONE * zoom
 			puppet.process_mode = Node.PROCESS_MODE_DISABLED
-			if title.begins_with("faces"):
+			if title.trim_suffix("_beard") in ["faces", "looks", "moods", "hoods", "faces_walk"]:
 				var pane := Control.new()
 				pane.clip_contents = true
 				pane.position = Vector2(column, row) * Vector2(CELL)
@@ -67,9 +68,9 @@ func _film(title: String, rows: Array) -> void:
 	view.queue_free()
 
 
-func _person(look: Array, class_id: int, yaw: float) -> CharacterPuppet:
+func _person(look: Array, class_id: int, yaw: float, more := {}) -> CharacterPuppet:
 	var puppet := CharacterPuppet.new()
-	puppet.setup(look[0], {"hair_style": look[1], "hair_color": look[2], "beard": look[3], "class_id": class_id})
+	puppet.setup(look[0], {"hair_style": look[1], "hair_color": look[2], "beard": look[3], "class_id": class_id}.merged(more))
 	puppet._yaw = yaw
 	puppet._seed = 1.0
 	return puppet
@@ -105,6 +106,58 @@ func _faces(beard: int) -> Array:
 		var row := []
 		for i in 8:
 			row.append(_person([race, [0, 1, 2, 4, 3, 4, 0, 5][race - 1], race % 6, beard], 0, i * PI / 4))
+		rows.append(row)
+	return rows
+
+
+## A row for the eyes, another for the brows and another for the mouths; the
+## first ones, from the front, and then from one side.
+func _looks() -> Array:
+	var rows := []
+	for yaw: float in [0.0, PI / 4]:
+		for slot: String in ["eyes", "brows", "mouth"]:
+			var row := []
+			for option in 6:
+				row.append(_person([1 + option % 3, 0, option, 0], 0, yaw, {slot: option}))
+			rows.append(row)
+	return rows
+
+
+## Faces with a beard walking on the four diagonals and to both sides.
+func _faces_walk() -> Array:
+	var rows := []
+	for yaw: float in [PI / 4, -PI / 4, PI / 2, -PI / 2]:
+		for race: int in [1, 2]:
+			var row := []
+			for frame in FRAMES:
+				var puppet := _person([race, 0, 1, 2], 1, yaw, {"mouth": 1})
+				puppet.moving = true
+				puppet.walked = frame / float(FRAMES) * CharacterPuppet.STRIDE
+				puppet._speed = PACE
+				row.append(puppet)
+			rows.append(row)
+	return rows
+
+
+## Who wears a hood or a helmet, all the way round.
+func _hoods() -> Array:
+	var rows := []
+	for look: Array in [[8, 0, 0, 0, 8], [1, 2, 1, 2, 8], [2, 0, 4, 3, 8], [7, 4, 0, 0, 8], [6, 0, 3, 0, 8], [3, 2, 3, 0, 8]]:
+		var row := []
+		for i in 12:
+			row.append(_person(look, look[4], i * TAU / 12, {"mouth": 1, "brows": 1}))
+		rows.append(row)
+	return rows
+
+
+func _moods() -> Array:
+	var rows := []
+	for race in range(1, 9):
+		var row := []
+		for mood: int in CharacterFace.Mood.values():
+			var who := _person([race, 0, race % 6, 0], 0, 0.0, {"eyes": race % 6, "brows": race % 6, "mouth": race % 6})
+			who.mood = mood
+			row.append(who)
 		rows.append(row)
 	return rows
 
